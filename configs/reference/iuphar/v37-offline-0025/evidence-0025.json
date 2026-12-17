@@ -1,0 +1,701 @@
+[
+  {
+    "accession": "P04637",
+    "approval": "research_only_no_human_approval",
+    "approved_class": "Other Protein Target",
+    "assessment": "AI review",
+    "component_id": "3",
+    "entity_id": "chembl:CHEMBL4096",
+    "evidence_id": "V37-025-TF-CHEMBL4096",
+    "gene": "TP53",
+    "independent": "AI review / independent_tf",
+    "limitation": "Ядро в структуре не представляет весь белок. Слабый нуклеолиз in vitro не использован как основная функция. Гипотеза ядерного рецептора отклонена.",
+    "name": "Cellular tumor antigen p53",
+    "organism": "Homo sapiens",
+    "origin": "manual_review",
+    "prior_conflicts": [
+      "class_review_nuclear_receptor",
+      "source_unavailable"
+    ],
+    "prior_objection": "У p53 есть данные о слабой нуклеазе. Для многофункционального регулятора ведущий класс по этим опытам неоднозначен.",
+    "reason": "TP53. Семейство ChEMBL 12, прямое распознавание ДНК в 1TSR и активация транскрипции GO:0001228 IDA. Класс по специфической регуляции транскрипции в клетке.",
+    "recheck": "Смена таксона, последовательности, компонента, профиля или новая противоречащая аннотация функции",
+    "review_date": "2026-12-17",
+    "rule": "V37-025-TF",
+    "sequence_sha256": "e3ca60f18e3b6e98986ad6749215ee3b7a3abc09c191675213d1f243c035c9a3",
+    "source": [
+      "https://rest.uniprot.org/uniprotkb/P04637.json",
+      "https://www.ebi.ac.uk/chembl/api/data/target_component/3.json",
+      "https://data.rcsb.org/rest/v1/core/entry/1TSR",
+      "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11904389,28143931,18638442,19465398,15044455,19801675,38267598,40954369,15214843,7926004,1959619,23439681,32906067,31138989,34385445,27407183,28844695,31358969,33547171,10821277,11222770,19473839&retmode=xml",
+      "https://pubmed.ncbi.nlm.nih.gov/8023157/"
+    ],
+    "source_pins": {
+      "1TSR": "5bef9107d1054161c2392dbde8a2da3962c0256cb7accfee0ec29874fa2d4292",
+      "pubmed": "ec2716f5ed4ff6365ac88b44b8d6a12364eb1f32cc120be5ff0277ee8a359cd3"
+    },
+    "target_id": "CHEMBL4096",
+    "taxon": "9606",
+    "verdict": "CONFIRMED",
+    "version": "1.0.0"
+  },
+  {
+    "accession": "P67809",
+    "approval": "research_only_no_human_approval",
+    "approved_class": "Other Protein Target",
+    "assessment": "AI review",
+    "component_id": "18425",
+    "entity_id": "chembl:CHEMBL4296006",
+    "evidence_id": "V37-025-TF-CHEMBL4296006",
+    "gene": "YBX1",
+    "independent": "AI review / independent_tf",
+    "limitation": "Реакция нуклеолиза in vitro сохраняется в возражениях. Структуры не доказывают другие свойства полного белка. Нет основания для ядерного рецептора.",
+    "name": "Y-box-binding protein 1",
+    "organism": "Homo sapiens",
+    "origin": "manual_review",
+    "prior_conflicts": [
+      "class_review_nuclear_receptor",
+      "source_unavailable"
+    ],
+    "prior_objection": "Для YBX1 подтверждена реакция in vitro. Не установлено преимущество нуклеазной функции над ролью в регуляции мРНК.",
+    "reason": "YBX1. Человеческий домен в 6KTC и 5YTS узнаёт РНК. GO:0062153 IDA и основной профиль Swiss-Prot поддерживают клеточную роль регулятора РНК.",
+    "recheck": "Смена таксона, последовательности, компонента, профиля или новая противоречащая аннотация функции",
+    "review_date": "2026-12-17",
+    "rule": "V37-025-TF",
+    "sequence_sha256": "179380e5f15bc53b435184c51f8f9f82683e23db28354786dd1e218ee4ed49e0",
+    "source": [
+      "https://rest.uniprot.org/uniprotkb/P67809.json",
+      "https://www.ebi.ac.uk/chembl/api/data/target_component/18425.json",
+      "https://data.rcsb.org/rest/v1/core/entry/6KTC",
+      "https://data.rcsb.org/rest/v1/core/entry/5YTS",
+      "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11904389,28143931,18638442,19465398,15044455,19801675,38267598,40954369,15214843,7926004,1959619,23439681,32906067,31138989,34385445,27407183,28844695,31358969,33547171,10821277,11222770,19473839&retmode=xml",
+      "https://pubmed.ncbi.nlm.nih.gov/31358969/"
+    ],
+    "source_pins": {
+      "5YTS": "b468ec9de694d547918fd0bd5bec331eb40217e6c88d7a008e7c573a89447e2d",
+      "6KTC": "284930aa1432a4a3f8de16991f09f34b026ce09c7770b7efd0ec43e5c7c6ed87",
+      "pubmed": "ec2716f5ed4ff6365ac88b44b8d6a12364eb1f32cc120be5ff0277ee8a359cd3"
+    },
+    "target_id": "CHEMBL4296006",
+    "taxon": "9606",
+    "verdict": "CONFIRMED",
+    "version": "1.0.0"
+  },
+  {
+    "accession": "P15336",
+    "approval": "research_only_no_human_approval",
+    "approved_class": "Other Protein Target",
+    "assessment": "AI review",
+    "component_id": "20365",
+    "entity_id": "chembl:CHEMBL5291557",
+    "evidence_id": "V37-025-TF-CHEMBL5291557",
+    "gene": "ATF2",
+    "independent": "AI review / independent_tf",
+    "limitation": "В 1T2K фрагмент с заменой. Для HAT из PMID 10821277 есть предупреждение Swiss-Prot о возможной примеси. Гипотеза ядерного рецептора отклонена.",
+    "name": "Cyclic AMP-dependent transcription factor ATF-2",
+    "organism": "Homo sapiens",
+    "origin": "manual_review",
+    "prior_conflicts": [
+      "class_review_nuclear_receptor",
+      "source_unavailable"
+    ],
+    "prior_objection": "PMID 10821277 и GO IDA поддерживают HAT. Swiss-Prot CAUTION прямо допускает примесь чужой ацетилтрансферазы. Потеря сигнала CRE у мутантов не отличает дефект катализа от нарушения контакта с коактиватором. Структурная критика не доказывает отсутствия реакции.",
+    "reason": "ATF2. В комплексе 1T2K с Jun и IRF3 связывает ДНК. IDA GO:0001228 и ChEMBL 12 поддерживают основную роль активатора транскрипции.",
+    "recheck": "Смена таксона, последовательности, компонента, профиля или новая противоречащая аннотация функции",
+    "review_date": "2026-12-17",
+    "rule": "V37-025-TF",
+    "sequence_sha256": "8e145d97d547b01bd427f6a785fbbf56956cb8cd845bd87236ce3480787d423c",
+    "source": [
+      "https://rest.uniprot.org/uniprotkb/P15336.json",
+      "https://www.ebi.ac.uk/chembl/api/data/target_component/20365.json",
+      "https://data.rcsb.org/rest/v1/core/entry/1T2K",
+      "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11904389,28143931,18638442,19465398,15044455,19801675,38267598,40954369,15214843,7926004,1959619,23439681,32906067,31138989,34385445,27407183,28844695,31358969,33547171,10821277,11222770,19473839&retmode=xml",
+      "https://pubmed.ncbi.nlm.nih.gov/10821277/"
+    ],
+    "source_pins": {
+      "1T2K": "52d9af875930ad83e51518b82b4caad710afc7b4984c8caab814e3db9e392def",
+      "pubmed": "ec2716f5ed4ff6365ac88b44b8d6a12364eb1f32cc120be5ff0277ee8a359cd3"
+    },
+    "target_id": "CHEMBL5291557",
+    "taxon": "9606",
+    "verdict": "CONFIRMED",
+    "version": "1.0.0"
+  },
+  {
+    "accession": "Q8NCP5",
+    "approval": "research_only_no_human_approval",
+    "approved_class": "Other Protein Target",
+    "assessment": "AI review",
+    "component_id": "19954",
+    "entity_id": "chembl:CHEMBL5069367",
+    "evidence_id": "V37-025-TF-CHEMBL5069367",
+    "gene": "ZBTB44",
+    "independent": "AI review / independent_tf",
+    "limitation": "Нет полной валидации модификации. Специфичность мотива, репрессия и функциональность короткого продукта circRNA не следуют из результата.",
+    "name": "Zinc finger and BTB domain-containing protein 44",
+    "organism": "Homo sapiens",
+    "origin": "manual_review",
+    "prior_conflicts": [
+      "source_unavailable"
+    ],
+    "prior_objection": "Нужна проверка полноразмерного человеческого белка. Мышиная модель и короткий продукт circZBTB44 не решают вопрос.",
+    "reason": "ZBTB44. TF по ENSG00000196323 и ChEMBL 12. Проверены 16 853 консервативных пика ENCSR076STQ, eGFP-ZBTB44 в HEK293, две реплики одного опыта. Класс для белка, ассоциированного с хроматином.",
+    "recheck": "Смена таксона, последовательности, компонента, профиля или новая противоречащая аннотация функции",
+    "review_date": "2026-12-17",
+    "rule": "V37-025-TF",
+    "sequence_sha256": "f097f63f93fce4ce65c0e5199b3e8920f0b08446aa1f7419f35732c0d92bac1e",
+    "source": [
+      "https://rest.uniprot.org/uniprotkb/Q8NCP5.json",
+      "https://www.ebi.ac.uk/chembl/api/data/target_component/19954.json",
+      "https://humantfs.ccbr.utoronto.ca/all.php",
+      "https://www.encodeproject.org/experiments/ENCSR076STQ/?format=json",
+      "https://www.encodeproject.org/files/ENCFF202SYG/@@download/ENCFF202SYG.bed.gz"
+    ],
+    "source_pins": {
+      "ZBTB44": "c948995fff29e987a41db29c1eaec4460e98778f229179f3a19d431b4a52072d",
+      "encodedPeaks": "6fcb9c1a634de7d0e37b9fac519ae9e1112bfe2c91cc3936f09be631f3f2c464",
+      "tf": "fa6ba8a31dcc982ec3dbff1b0740e3c707b6a4005abcd16b91385fc4ca693889"
+    },
+    "target_id": "CHEMBL5069367",
+    "taxon": "9606",
+    "verdict": "CONFIRMED",
+    "version": "1.0.0"
+  },
+  {
+    "accession": "Q63HK3",
+    "approval": "research_only_no_human_approval",
+    "approved_class": "Other Protein Target",
+    "assessment": "AI review",
+    "component_id": "23609",
+    "entity_id": "chembl:CHEMBL6066418",
+    "evidence_id": "V37-025-TF-CHEMBL6066418",
+    "gene": "ZKSCAN2",
+    "independent": "AI review / independent_tf",
+    "limitation": "AUROC мотива 0,57. Прямую специфическую репрессию и выбор сайта не утверждаем. Анализ мотива использует тот же опыт.",
+    "name": "Zinc finger protein with KRAB and SCAN domains 2",
+    "organism": "Homo sapiens",
+    "origin": "manual_review",
+    "prior_conflicts": [
+      "source_unavailable"
+    ],
+    "prior_objection": "Две GO-аннотации IBA не независимы. Подтверждённого прямого распознавания участка ДНК или репрессии этим белком не найдено.",
+    "reason": "ZKSCAN2. ChEMBL 12, HumanTF ENSG00000155592 и 1 329 пиков ChIP-exo в 293T в GSM2466458 подтверждают ассоциацию меченого регулятора с хроматином.",
+    "recheck": "Смена таксона, последовательности, компонента, профиля или новая противоречащая аннотация функции",
+    "review_date": "2026-12-17",
+    "rule": "V37-025-TF",
+    "sequence_sha256": "86ec2fae0a561a755621d3df7f4fcc5fb472e61fe3f0f5cc8b66919c80a95613",
+    "source": [
+      "https://rest.uniprot.org/uniprotkb/Q63HK3.json",
+      "https://www.ebi.ac.uk/chembl/api/data/target_component/23609.json",
+      "https://humantfs.ccbr.utoronto.ca/all.php",
+      "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM2466nnn/GSM2466458/suppl/GSM2466458_ZKSCAN2_peaks_processed_score_signal_exo.bed.gz",
+      "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM2466458&targ=self&form=text&view=full",
+      "https://kznfmotifs.ccbr.utoronto.ca/krab.php"
+    ],
+    "source_pins": {
+      "geo": "fe28db3171252d1f977fde4bc0ed589a347bac2814cd9e45afd0ba8cb0ab90ea",
+      "peaks": "35fc9a4e3a35d15dfd5b86e2f6ee7ef2391d074236ff7fc18ca41f5578a8a05d",
+      "tf": "fa6ba8a31dcc982ec3dbff1b0740e3c707b6a4005abcd16b91385fc4ca693889",
+      "tf2": "ef87c735a7cd6f8c42e07ee5663645ddd02344fce061d1c6a6e66896869a48e2"
+    },
+    "target_id": "CHEMBL6066418",
+    "taxon": "9606",
+    "verdict": "CONFIRMED",
+    "version": "1.0.0"
+  },
+  {
+    "accession": "P32969",
+    "approval": "research_only_no_human_approval",
+    "approved_class": "Other Protein Target",
+    "assessment": "AI review",
+    "component_id": "17349",
+    "entity_id": "chembl:CHEMBL6066916",
+    "evidence_id": "V37-025-FUNCTION-CHEMBL6066916",
+    "gene": "RPL9",
+    "independent": "AI review / independent_complex",
+    "limitation": "Старый family-фильтр отверг набор символов RPL9 и псевдогенов. Локальное решение только на уровне белка. Не присваивать функции транскриптам псевдогенов.",
+    "name": "Large ribosomal subunit protein uL6",
+    "organism": "Homo sapiens",
+    "origin": "manual_review",
+    "prior_conflicts": [
+      "gold_family:ambiguous_component_gene_symbol",
+      "source_unavailable"
+    ],
+    "prior_objection": "Функция рибосомного белка подтверждена, но project_primary_component возвращает ambiguous_component_gene_symbol. Требуется техническая сверка двух обозначений.",
+    "reason": "uL6. Структурная цепь человеческой рибосомы 9VXN. HGNC:10369 в Gold и единственный кодирующий RPL9 для P32969 в HGNC определяют белок независимо от порядка символов.",
+    "recheck": "Смена таксона, последовательности, компонента, профиля или новая противоречащая аннотация функции",
+    "review_date": "2026-12-17",
+    "rule": "V37-025-FUNCTION",
+    "sequence_sha256": "7a65806f0880dec8d1a4820a3abd982d40ad5bba08a5349ba96de72514c4826f",
+    "source": [
+      "https://rest.uniprot.org/uniprotkb/P32969.json",
+      "https://www.ebi.ac.uk/chembl/api/data/target_component/17349.json",
+      "https://rest.genenames.org/fetch/uniprot_ids/P32969",
+      "https://data.rcsb.org/rest/v1/core/entry/9VXN",
+      "https://rest.genenames.org/fetch/prev_symbol/RPL9P9"
+    ],
+    "source_pins": {
+      "9VXN": "86815342f0fe513191384c90c0d50f91551d0cb872694936f00e315f3c16f510",
+      "HGNC": "d60fb294f1997ddc3d9b01a4bf5951fc413f6923f69c533b87b7b417d894ef34"
+    },
+    "target_id": "CHEMBL6066916",
+    "taxon": "9606",
+    "verdict": "CONFIRMED",
+    "version": "1.0.0"
+  },
+  {
+    "accession": "Q96CN7",
+    "approval": "research_only_no_human_approval",
+    "approved_class": "Other Protein Target",
+    "assessment": "AI review",
+    "component_id": "23053",
+    "entity_id": "chembl:CHEMBL5724662",
+    "evidence_id": "V37-025-FUNCTION-CHEMBL5724662",
+    "gene": "ISOC1",
+    "independent": "AI review / independent_complex",
+    "limitation": "Конкретная изоформа не разделена. Нельзя утверждать собственную E3-активность, гидролиз или точный механизм каркаса.",
+    "name": "Isochorismatase domain-containing protein 1",
+    "organism": "Homo sapiens",
+    "origin": "manual_review",
+    "prior_conflicts": [
+      "source_unavailable"
+    ],
+    "prior_objection": "Восстановление фенотипа пиримидинами не идентифицирует собственную реакцию. Каталитическая роль остаётся возможной, Other преждевременен.",
+    "reason": "ISOC1. В человеческих клетках пульпозного ядра обнаружен комплекс с BIRC6 и MYC. На рис. 5H–J разбор зависимости убиквитинирования MYC от BIRC6 поддерживает регуляторную роль ISOC1.",
+    "recheck": "Смена таксона, последовательности, компонента, профиля или новая противоречащая аннотация функции",
+    "review_date": "2026-12-17",
+    "rule": "V37-025-FUNCTION",
+    "sequence_sha256": "fdbc7039a5294d2edb2fd35ac14aca3542b96f30eb7a4b38bda9a8a0a01512fe",
+    "source": [
+      "https://rest.uniprot.org/uniprotkb/Q96CN7.json",
+      "https://www.ebi.ac.uk/chembl/api/data/target_component/23053.json",
+      "https://link.springer.com/article/10.1186/s12951-026-04748-w",
+      "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11904389,28143931,18638442,19465398,15044455,19801675,38267598,40954369,15214843,7926004,1959619,23439681,32906067,31138989,34385445,27407183,28844695,31358969,33547171,10821277,11222770,19473839&retmode=xml",
+      "https://pubmed.ncbi.nlm.nih.gov/33547171/"
+    ],
+    "source_pins": {
+      "isoc": "040a091dea99032fe589026b7a269883257b7706ba5f8a9fefe5e0cc8fcb7bad",
+      "pubmed": "ec2716f5ed4ff6365ac88b44b8d6a12364eb1f32cc120be5ff0277ee8a359cd3"
+    },
+    "target_id": "CHEMBL5724662",
+    "taxon": "9606",
+    "verdict": "CONFIRMED",
+    "version": "1.0.0"
+  },
+  {
+    "accession": "O14727",
+    "approval": "research_only_no_human_approval",
+    "approved_class": "Other Protein Target",
+    "assessment": "AI review",
+    "component_id": "4981",
+    "entity_id": "chembl:CHEMBL1795093",
+    "evidence_id": "V37-025-FUNCTION-CHEMBL1795093",
+    "gene": "APAF1",
+    "independent": "AI review / independent_complex",
+    "limitation": "Не переносим активность протеазы. Слабая собственная АТФаза мономера описана в PMID 19801675. Данные о необходимости гидролиза для сборки расходятся.",
+    "name": "Apoptotic protease-activating factor 1",
+    "organism": "Homo sapiens",
+    "origin": "manual_review",
+    "prior_conflicts": [
+      "source_unavailable"
+    ],
+    "prior_objection": "В разных моделях сборка либо зависит от гидролиза дАТФ, либо требует только связывания нуклеотида. Низкую АТФазную активность мономера нельзя игнорировать или приписать активной апоптосоме.",
+    "reason": "APAF1. 5WVE и 5WVC определяют платформу каспазы-9. В PMID 11904389 изолированный CARD без NBD поддерживает образование активного комплекса. Класс задан по адаптерной функции APAF1 в активации каспазы.",
+    "recheck": "Смена таксона, последовательности, компонента, профиля или новая противоречащая аннотация функции",
+    "review_date": "2026-12-17",
+    "rule": "V37-025-FUNCTION",
+    "sequence_sha256": "29b2db740200c028dd69ed8c4bfe70ccf4e416053affcbc578c9894bb9064828",
+    "source": [
+      "https://rest.uniprot.org/uniprotkb/O14727.json",
+      "https://www.ebi.ac.uk/chembl/api/data/target_component/4981.json",
+      "https://data.rcsb.org/rest/v1/core/entry/5WVE",
+      "https://data.rcsb.org/rest/v1/core/entry/5WVC",
+      "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11904389,28143931,18638442,19465398,15044455,19801675,38267598,40954369,15214843,7926004,1959619,23439681,32906067,31138989,34385445,27407183,28844695,31358969,33547171,10821277,11222770,19473839&retmode=xml",
+      "https://pubmed.ncbi.nlm.nih.gov/11904389/",
+      "https://pubmed.ncbi.nlm.nih.gov/19801675/"
+    ],
+    "source_pins": {
+      "5WVC": "47688734544ddb3e25df6d828ee3513d66a15ffefd384d22f9c8b781403b6f24",
+      "5WVE": "e399121c7ca5680fc30852121f3e33dfee136c7abc8ece11de4835590736c3a2",
+      "pubmed": "ec2716f5ed4ff6365ac88b44b8d6a12364eb1f32cc120be5ff0277ee8a359cd3"
+    },
+    "target_id": "CHEMBL1795093",
+    "taxon": "9606",
+    "verdict": "CONFIRMED",
+    "version": "1.0.0"
+  },
+  {
+    "accession": "Q9BVG4",
+    "approval": "research_only_no_human_approval",
+    "approved_class": "Other Protein Target",
+    "assessment": "AI review",
+    "component_id": "23318",
+    "entity_id": "chembl:CHEMBL5725172",
+    "evidence_id": "V37-025-FUNCTION-CHEMBL5725172",
+    "gene": "PBDC1",
+    "independent": "AI review / independent_remaining",
+    "limitation": "Два контекста одного исследования. Не утверждаем прямого контакта и измеренной шаперонной активности у человека.",
+    "name": "Protein PBDC1",
+    "organism": "Homo sapiens",
+    "origin": "manual_review",
+    "prior_conflicts": [
+      "source_unavailable"
+    ],
+    "prior_objection": "Он не доказывает шаперонной или другой физиологической функции в клетках человека.",
+    "reason": "PBDC1. Подтверждены взаимные пары GeneID 51260 с EEF1A1 и EEF1A2 в обеих линиях BioPlex. Семейство PF04669 и независимые данные о сборке eEF1A у дрожжей поддерживают роль вспомогательного партнёра.",
+    "recheck": "Смена таксона, последовательности, компонента, профиля или новая противоречащая аннотация функции",
+    "review_date": "2026-12-17",
+    "rule": "V37-025-FUNCTION",
+    "sequence_sha256": "479061f567b6fa8856ed8f6310b754d8ca94f1a3a74407e06593819bc7d21c34",
+    "source": [
+      "https://rest.uniprot.org/uniprotkb/Q9BVG4.json",
+      "https://www.ebi.ac.uk/chembl/api/data/target_component/23318.json",
+      "https://bioplex.hms.harvard.edu/data/BioPlex_3.0_293T_DirectedEdges.tsv",
+      "https://bioplex.hms.harvard.edu/data/BioPlex_3.0_HCT116_DirectedEdges.tsv",
+      "https://bioplex.hms.harvard.edu/data/BioPlex_293T_Network_10K_Dec_2019.tsv",
+      "https://bioplex.hms.harvard.edu/data/BioPlex_HCT116_Network_5.5K_Dec_2019.tsv",
+      "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11790920/fullTextXML",
+      "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10869706/fullTextXML"
+    ],
+    "source_pins": {
+      "293T": "5a98def087fc77c7bf07aac79e2553fd64ea1a27a7d0c4617870476f3f120833",
+      "D293": "2c807b5c2c377465000b542e33a7d9aceeb20bb858842dcf540e3fb6dce54ee3",
+      "DHCT": "1959ac2939668fe1056960e92a76ccead38898e126aa694aa628905d47540d1a",
+      "HCT116": "b37be6de6fe15e948151ab9480cfcb88a6795780cf7a4059b386b07f3c1e760d",
+      "PMC10869706": "56c0bf33b01635e721376a41e30b7e1d98b1a3ee66b31a5f014dd837db428271",
+      "PMC11790920": "e936b48c41f58578ff908f30e40279866847febcddb7d5cebc236a5876ac796f"
+    },
+    "target_id": "CHEMBL5725172",
+    "taxon": "9606",
+    "verdict": "CONFIRMED",
+    "version": "1.0.0"
+  },
+  {
+    "accession": "Q14146",
+    "approval": "research_only_no_human_approval",
+    "approved_class": "Other Protein Target",
+    "assessment": "AI review",
+    "component_id": "24136",
+    "entity_id": "chembl:CHEMBL6067278",
+    "evidence_id": "V37-025-FUNCTION-CHEMBL6067278",
+    "gene": "URB2",
+    "independent": "AI review / independent_remaining",
+    "limitation": "Отрицательное RNAi-исследование накопления RPL29-GFP ограничивает вывод об обязательности в сборке. Прямой катализ не показан.",
+    "name": "Unhealthy ribosome biogenesis protein 2 homolog",
+    "organism": "Homo sapiens",
+    "origin": "manual_review",
+    "prior_conflicts": [
+      "source_unavailable"
+    ],
+    "prior_objection": "Взаимодействия URB2 в BioPlex зависимы. Контакты комплекса и удалённый ортолог не доказывают функцию данной цепи.",
+    "reason": "URB2. В первичной работе по PDFC человеческого ядрышка показаны локализация и стабильное включение GFP-URB2. В HEK293T взаимные пары с RPL4 и RPLP0. Класс по структурной ассоциации.",
+    "recheck": "Смена таксона, последовательности, компонента, профиля или новая противоречащая аннотация функции",
+    "review_date": "2026-12-17",
+    "rule": "V37-025-FUNCTION",
+    "sequence_sha256": "de4d1408777fa09d8835de7391e7766df04d61970ae257fa2da9e58a112f51f5",
+    "source": [
+      "https://rest.uniprot.org/uniprotkb/Q14146.json",
+      "https://www.ebi.ac.uk/chembl/api/data/target_component/24136.json",
+      "https://www.nature.com/articles/s41586-023-05767-5",
+      "https://bioplex.hms.harvard.edu/data/BioPlex_3.0_293T_DirectedEdges.tsv",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8934630/"
+    ],
+    "source_pins": {
+      "D293": "2c807b5c2c377465000b542e33a7d9aceeb20bb858842dcf540e3fb6dce54ee3",
+      "urb": "2078360b5eafc274b4cf4c3393add8569c912587a52050a887296f67219980ef"
+    },
+    "target_id": "CHEMBL6067278",
+    "taxon": "9606",
+    "verdict": "CONFIRMED",
+    "version": "1.0.0"
+  },
+  {
+    "accession": "Q6DKI2",
+    "approval": "research_only_no_human_approval",
+    "approved_class": "Other Protein Target",
+    "assessment": "AI review",
+    "component_id": "23402",
+    "entity_id": "chembl:CHEMBL6066211",
+    "evidence_id": "V37-025-FUNCTION-CHEMBL6066211",
+    "gene": "LGALS9C",
+    "independent": "AI review / independent_remaining",
+    "limitation": "Структуры паралога LGALS9. В статье о galectin-8N название galectin-9C может обозначать C-концевой домен. Не считаем измерением сродства Q6DKI2. GO IBA и Swiss-Prot по сходству зависимы.",
+    "name": "Galectin-9C",
+    "organism": "Homo sapiens",
+    "origin": "manual_review",
+    "prior_conflicts": [
+      "source_unavailable"
+    ],
+    "prior_objection": "Общая экспрессия с HAVCR2 не доказывает связывания его белковым продуктом. LGALS9 и C-концевой домен LGALS9 не эквивалентны LGALS9C.",
+    "reason": "LGALS9C. В Q6DKI2 присутствуют обе CRD, PF00337 и аннотация галектинового связывания. Выровнены с 2EAK и 3NV2. Сохранены все 8 и 7 контактных остатков соответственно. Только широкий класс лектина.",
+    "recheck": "Смена таксона, последовательности, компонента, профиля или новая противоречащая аннотация функции",
+    "review_date": "2026-12-17",
+    "rule": "V37-025-FUNCTION",
+    "sequence_sha256": "573bb6398680c95f09c8b29b404da27b52af8f3433f93f5fa7f0a6f562c1bf30",
+    "source": [
+      "https://rest.uniprot.org/uniprotkb/Q6DKI2.json",
+      "https://www.ebi.ac.uk/chembl/api/data/target_component/23402.json",
+      "https://files.rcsb.org/download/2EAK.pdb",
+      "https://files.rcsb.org/download/3NV2.pdb",
+      "https://www.ebi.ac.uk/chembl/api/data/document/CHEMBL5579863.json",
+      "https://bioplex.hms.harvard.edu/data/BioPlex_293T_Network_10K_Dec_2019.tsv",
+      "https://bioplex.hms.harvard.edu/data/BioPlex_HCT116_Network_5.5K_Dec_2019.tsv"
+    ],
+    "source_pins": {
+      "293T": "5a98def087fc77c7bf07aac79e2553fd64ea1a27a7d0c4617870476f3f120833",
+      "2EAK": "5c12a79b3d6b01e056d0e3a9a36d434227f6f7548075ff4a94142e5a3ae89ad8",
+      "3NV2": "33e9365c930ed36468de54f3db1e39ddf37841d97d654ed267053690fbce1ec6",
+      "HCT116": "b37be6de6fe15e948151ab9480cfcb88a6795780cf7a4059b386b07f3c1e760d",
+      "gal9c": "f5d2553f520428a17ac520c05770b6df5feabb689f5c15cf2aa7fed0032d2ac5"
+    },
+    "target_id": "CHEMBL6066211",
+    "taxon": "9606",
+    "verdict": "CONFIRMED",
+    "version": "1.0.0"
+  },
+  {
+    "accession": "Q56D22",
+    "anchor": {
+      "accession": "P28845",
+      "direct_iuphar_id": 2763,
+      "relation": {
+        "dn_ds": null,
+        "method_link_type": "ENSEMBL_ORTHOLOGUES",
+        "source": {
+          "cigar_line": "292M",
+          "id": "ENSG00000117594",
+          "perc_id": 95.8904,
+          "perc_pos": 97.9452,
+          "protein_id": "ENSP00000355994",
+          "species": "homo_sapiens",
+          "taxon_id": 9606
+        },
+        "target": {
+          "cigar_line": "292M",
+          "id": "ENSMMUG00000059587",
+          "perc_id": 95.8904,
+          "perc_pos": 97.9452,
+          "protein_id": "ENSMMUP00000080914",
+          "species": "macaca_mulatta",
+          "taxon_id": 9544
+        },
+        "taxonomy_level": "Catarrhini",
+        "type": "ortholog_one2one"
+      },
+      "target_id": "CHEMBL4235",
+      "taxon": "9606"
+    },
+    "approval": "research_only_no_human_approval",
+    "approved_class": "Enzyme",
+    "assessment": "AI review",
+    "component_id": "3527",
+    "entity_id": "chembl:CHEMBL5227",
+    "evidence_id": "V37-025-ORTHO-CHEMBL5227",
+    "gene": "HSD11B1",
+    "independent": "AI review / independent_tf",
+    "limitation": "Класс относится к нативной мишени вида. Частичная последовательность Q56D22 — идентификатор. Для фрагмента активность не доказана. Обзор PMID 32088493 отдельно не засчитываем.",
+    "name": "Hydroxysteroid 11-beta dehydrogenase 1",
+    "organism": "Macaca mulatta",
+    "origin": "ortholog",
+    "prior_conflicts": [
+      "source_unavailable"
+    ],
+    "prior_objection": "Активность полной дегидрогеназы не гарантирует катализа неполной цепью.",
+    "reason": "HSD11B1 макаки. Совпадение 140/140 с F6SQD2 33–172. Ортолог 1:1 P28845 человека, IUPHAR 2763. Превращение меченого кортизона в кортизол в ткани макаки, PMID 18638442. ChEMBL 10.",
+    "recheck": "Смена таксона, последовательности, компонента, профиля или новая противоречащая аннотация функции",
+    "review_date": "2026-12-17",
+    "rule": "V37-025-ORTHO",
+    "sequence_sha256": "8fb6abc203b69bc78a7df01a4197811068e423542a33195b642a5f22a50fd791",
+    "source": [
+      "https://rest.uniprot.org/uniprotkb/Q56D22.json",
+      "https://www.ebi.ac.uk/chembl/api/data/target_component/3527.json",
+      "https://rest.ensembl.org/homology/symbol/homo_sapiens/HSD11B1?target_taxon=9544;type=orthologues;content-type=application/json;sequence=none",
+      "https://rest.uniprot.org/uniprotkb/search?query=gene_exact:HSD11B1%20AND%20organism_id:9544&format=json",
+      "https://rest.ensembl.org/lookup/symbol/macaca_mulatta/HSD11B1?content-type=application/json;expand=1",
+      "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11904389,28143931,18638442,19465398,15044455,19801675,38267598,40954369,15214843,7926004,1959619,23439681,32906067,31138989,34385445,27407183,28844695,31358969,33547171,10821277,11222770,19473839&retmode=xml",
+      "https://www.ebi.ac.uk/chembl/api/data/document/CHEMBL1136996.json",
+      "https://www.ebi.ac.uk/chembl/api/data/document/CHEMBL5244232.json",
+      "https://www.guidetopharmacology.org/GRAC/ObjectDisplayForward?objectId=2763",
+      "https://pubmed.ncbi.nlm.nih.gov/18638442/"
+    ],
+    "source_pins": {
+      "HSDRef": "54461cbb94ef100fdfcbd61c3565da8906743b06011af7c7e2c1b88f259e5eb4",
+      "doc1136996": "cf6f4c7595a526701b0ff32acf557a2e03c8f1b292a2be10307d2268e496a666",
+      "doc5244232": "050f48a8c52c43d39fa4d922422ddb0700cf48a967763f629ae1258cf12f2f01",
+      "geneHSD11B1": "8e04e5d998d3777ecc4673657209001be7a279e4dfc184b7115db7f915cd757d",
+      "ortHSD11B1": "aa617578c0082d031b1ce3be6cafb77ecea73988d3c95275fae80769ba2a141a",
+      "pubmed": "ec2716f5ed4ff6365ac88b44b8d6a12364eb1f32cc120be5ff0277ee8a359cd3"
+    },
+    "target_id": "CHEMBL5227",
+    "taxon": "9544",
+    "verdict": "CONFIRMED",
+    "version": "1.0.0"
+  },
+  {
+    "accession": "Q6QHH1",
+    "anchor": {
+      "accession": "P23458",
+      "direct_iuphar_id": 2047,
+      "relation": {
+        "dn_ds": null,
+        "method_link_type": "ENSEMBL_ORTHOLOGUES",
+        "source": {
+          "cigar_line": "1146M13D3M5D5M",
+          "id": "ENSG00000162434",
+          "perc_id": 95.7539,
+          "perc_pos": 97.0537,
+          "protein_id": "ENSP00000343204",
+          "species": "homo_sapiens",
+          "taxon_id": 9606
+        },
+        "target": {
+          "cigar_line": "486MD638M11D35MD",
+          "id": "ENSCAFG00845004547",
+          "perc_id": 95.3408,
+          "perc_pos": 96.635,
+          "protein_id": "ENSCAFP00845006435",
+          "species": "canis_lupus_familiaris",
+          "taxon_id": 9615
+        },
+        "taxonomy_level": "Eutheria",
+        "type": "ortholog_one2one"
+      },
+      "target_id": "CHEMBL2835",
+      "taxon": "9606"
+    },
+    "approval": "research_only_no_human_approval",
+    "approved_class": "Enzyme",
+    "assessment": "AI review",
+    "component_id": "20467",
+    "entity_id": "chembl:CHEMBL5303556",
+    "evidence_id": "V37-025-ORTHO-CHEMBL5303556",
+    "gene": "",
+    "independent": "AI review / independent_tf",
+    "limitation": "Класс нативной мишени. T вместо S1065 в частичной цепи не скрыта. Опыты на клетках не измеряют активность самого фрагмента и не доказывают селективность только к JAK1.",
+    "name": "Janus kinase 1",
+    "organism": "Canis lupus familiaris",
+    "origin": "ortholog",
+    "prior_conflicts": [
+      "source_unavailable"
+    ],
+    "prior_objection": "Фрагмент не подтверждает работающего фермента или отдельной регуляторной функции.",
+    "reason": "JAK1 собаки. Ортолог 1:1 P23458, IUPHAR 2047. Q6QHH1 соответствует A0A8I3RS40 1000–1067 по 67/68 позициям, другие собачьи JAK/TYK2 максимум 48/68. Механизм ChEMBL 9711 и ингибирование JAK1–STAT3 у собаки в разделе 3.1 согласуются с ферментом.",
+    "recheck": "Смена таксона, последовательности, компонента, профиля или новая противоречащая аннотация функции",
+    "review_date": "2026-12-17",
+    "rule": "V37-025-ORTHO",
+    "sequence_sha256": "6e58dfae04729949ed8de5c4d9f70cd32eeac3c2eebba3322fc14c74257a5fef",
+    "source": [
+      "https://rest.uniprot.org/uniprotkb/Q6QHH1.json",
+      "https://www.ebi.ac.uk/chembl/api/data/target_component/20467.json",
+      "https://rest.ensembl.org/homology/symbol/homo_sapiens/JAK1?target_taxon=9615;type=orthologues;content-type=application/json;sequence=none",
+      "https://rest.uniprot.org/uniprotkb/search?query=gene_exact:JAK1%20AND%20organism_id:9615&format=json",
+      "https://rest.ensembl.org/lookup/symbol/canis_lupus_familiaris/JAK1?content-type=application/json;expand=1",
+      "https://rest.uniprot.org/uniprotkb/search?query=((gene_exact:JAK2%20OR%20gene_exact:JAK3%20OR%20gene_exact:TYK2)%20AND%20organism_id:9615)&format=json",
+      "https://www.ebi.ac.uk/chembl/api/data/mechanism.json?target_chembl_id=CHEMBL5303556",
+      "https://www.guidetopharmacology.org/GRAC/ObjectDisplayForward?objectId=2047",
+      "https://bpspubs.onlinelibrary.wiley.com/doi/10.1111/bph.70055"
+    ],
+    "source_pins": {
+      "JAKRef": "2b523b3171d9af00cb77cf119648daed642a3cc020fb98e6b354f5f6bdc719d7",
+      "geneJAK1": "f9b3daec4b19ffb449f938695bbba57eaae66209884c12a3227ab1e7413e91ee",
+      "kinases": "bad0c06d59232fe23185566f56397f0ab00e6d96529ca7928527ba963ac6a74e",
+      "mek": "bd7a1658b2453df5943eefa7000244e0aad58f486040a94d76d45e2cb1092ee3",
+      "ortJAK1": "54adb4e2dfee6fe90c2f7302b2281c6fe6c36bfd8663e09f289496a4bdc591f4"
+    },
+    "target_id": "CHEMBL5303556",
+    "taxon": "9615",
+    "verdict": "CONFIRMED",
+    "version": "1.0.0"
+  },
+  {
+    "accession": "Q8AWE3",
+    "approval": "research_only_no_human_approval",
+    "approved_class": "Other Protein Target",
+    "assessment": "AI review",
+    "component_id": "1005",
+    "entity_id": "chembl:CHEMBL2669",
+    "evidence_id": "V37-025-B55-CHEMBL2669",
+    "gene": "",
+    "independent": "AI review / independent_complex",
+    "limitation": "Фрагмент маркирует идентичность белка. В 8TTB соответствуют 53/56 контактов, отсутствуют позиции 18–20. Не утверждаем активности изолированного фрагмента или идентичности каждого участка. Класс другого локально классифицированного белка не переносится.",
+    "name": "Serine-threonine protein phosphatase 2A regulatory subunit",
+    "organism": "Gallus gallus",
+    "origin": "manual_review",
+    "prior_conflicts": [
+      "source_unavailable"
+    ],
+    "prior_objection": "Катализ PP2A относится к другой цепи. Для Other нужна собственная подтверждённая функция этого фрагмента.",
+    "reason": "Регуляторная B55α в составе PP2A. 422/426 совпадений с куриным PPP2R2A A0A8V0YZY5, не более 382 у ближайшего паралога. Ensembl ENSGALG00010018438 ↔ ENSG00000221914 one-to-one. В выравнивании с человеческим P63151 (22–447) сохранены 23/23, 15/15 и 22/22 контактных позиции интерфейсов 9C6B, 9C7T и 8SO0 при пороге 4,5 Å. Консервативная роль белка в распознавании субстратов, каталитический центр принадлежит другой субъединице.",
+    "recheck": "Смена таксона, последовательности, компонента, профиля или новая противоречащая аннотация функции",
+    "review_date": "2026-12-17",
+    "rule": "V37-025-B55",
+    "sequence_sha256": "487e4f8b51290d0dc5f9524876cb76c10cc598f9d66190e2007ca223e4ab6b7d",
+    "source": [
+      "https://rest.uniprot.org/uniprotkb/Q8AWE3.json",
+      "https://www.ebi.ac.uk/chembl/api/data/target_component/1005.json",
+      "https://rest.uniprot.org/uniprotkb/P63151.json",
+      "https://rest.uniprot.org/uniprotkb/search?query=(gene:PPP2R2*%20AND%20organism_id:9031)&format=json",
+      "https://rest.ensembl.org/homology/symbol/homo_sapiens/PPP2R2A?target_taxon=9031;type=orthologues;content-type=application/json;sequence=none",
+      "https://www.nature.com/articles/s41594-025-01535-3",
+      "https://reactome.org/content/detail/R-GGA-377182",
+      "https://www.rcsb.org/structure/9C6B",
+      "https://www.rcsb.org/structure/9C7T",
+      "https://www.rcsb.org/structure/8SO0",
+      "https://www.rcsb.org/structure/8TTB"
+    ],
+    "source_pins": {
+      "pp2a": "3b7714afd6b3872108cf90643540d1d597c113e72cdd5d78b3f3e8969f33afa4",
+      "ppArticle": "31c25e20036638cb89bfbb812659c05d052b731c17c35a42190ee5eb2cb989b8",
+      "ppOrt": "8b4780c5967164f5f141aa1d3dace92dff65e37192eec54b07f23905da817640",
+      "ppSpecies": "d502d11724c3ea398bcbc71d8eb50c6ccb36baf8b26b15c143e90d04af25a617",
+      "ppref": "dd2aecd756b691694b56d3a88faf1b9e3407a556ce06007a86fce14874fbb871"
+    },
+    "target_id": "CHEMBL2669",
+    "taxon": "9031",
+    "verdict": "CONFIRMED",
+    "version": "1.0.0"
+  },
+  {
+    "accession": "Q8WU58",
+    "approval": "research_only_no_human_approval",
+    "approved_class": "Other Protein Target",
+    "assessment": "AI review",
+    "component_id": "23561",
+    "entity_id": "chembl:CHEMBL6066370",
+    "evidence_id": "V37-025-NLK-CHEMBL6066370",
+    "gene": "FAM222B",
+    "independent": "AI review / independent_remaining",
+    "limitation": "AP-MS не доказывает прямой контакт. Киназа S296 не установлена. Модель взаимодействия и эффект сверхэкспрессии не доказывают конкретный механизм в организме человека. Функция FAM222A не переносится.",
+    "name": "Protein FAM222B",
+    "organism": "Homo sapiens",
+    "origin": "manual_review",
+    "prior_conflicts": [
+      "source_unavailable"
+    ],
+    "prior_objection": "У FAM222B есть данные о фенотипе варианта и мышиной регуляции микроРНК. Функция нативной человеческой цепи недостаточно определена.",
+    "reason": "FAM222B (55731, C17orf63). В человеческих клетках BioPlex 293T выявляет ассоциацию с NLK (51701). Фосфосайт S296 в SPISR у Q8WU58. Отдельное сравнение мРНК человека дикого типа с R300H в модели данио показывает различный фенотип (PMC13499801, рис. 4). Совместные данные поддерживают роль белкового партнёра в сигнальном комплексе.",
+    "recheck": "Смена таксона, последовательности, компонента, профиля или новая противоречащая аннотация функции",
+    "review_date": "2026-12-17",
+    "rule": "V37-025-NLK",
+    "sequence_sha256": "e107e9d5bde7f5f4713a06798e21d5a883582a1f5a03cadcb2ded4bb5a382a91",
+    "source": [
+      "https://rest.uniprot.org/uniprotkb/Q8WU58.json",
+      "https://www.ebi.ac.uk/chembl/api/data/target_component/23561.json",
+      "https://bioplex.hms.harvard.edu/data/BioPlex_293T_Network_10K_Dec_2019.tsv",
+      "https://bioplex.hms.harvard.edu/data/BioPlex_3.0_293T_DirectedEdges.tsv",
+      "https://pmc-oa-opendata.s3.amazonaws.com/PMC13499801.1/PMC13499801.1.xml",
+      "https://research.bioinformatics.udel.edu/iptmnet/entry/Q8WU58/expand",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC13499801/"
+    ],
+    "source_pins": {
+      "293T": "5a98def087fc77c7bf07aac79e2553fd64ea1a27a7d0c4617870476f3f120833",
+      "D293": "2c807b5c2c377465000b542e33a7d9aceeb20bb858842dcf540e3fb6dce54ee3",
+      "famFull": "b5516d20db4158f057fdc3143c92699e8676e0787d2d87f3d641c64365b26fad",
+      "famPhos": "758d6b67426aa62e53795c8e52b185007deb8cec0a379b6b1ba43dce3e5b3102"
+    },
+    "target_id": "CHEMBL6066370",
+    "taxon": "9606",
+    "verdict": "CONFIRMED",
+    "version": "1.0.0"
+  }
+]
