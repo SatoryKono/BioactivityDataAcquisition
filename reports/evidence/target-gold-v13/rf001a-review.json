@@ -1,0 +1,112 @@
+{
+  "issue": 14520,
+  "review_type": "AI review + independent AI review",
+  "as_of": "2026-12-17",
+  "research_only": true,
+  "production_admitted": false,
+  "applied_to_gold": 0,
+  "baseline": {
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "version": 13,
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"
+  },
+  "sources": {
+    "packet": "gold13-l2-20261217-1215",
+    "archive_sha256": "2a29a551fde5d7ec8aa1611cc5c3908c31ff17105e2051f8ba9e1769d53f4d2a",
+    "uniprot_release": "2026_04",
+    "primary_sources_as_of": "2026-12-17",
+    "documents": {
+      "review-sheet.csv": "ac75ee251036ba124e943f7011d4a4c590d976a1a8156eb635c0b793d4213a4d",
+      "registry-3617.csv": "e8260ac2066df63a9cd200756e8d769a86ef1a5bff5588f24230ec5f11b1f043",
+      "review-owner.csv": "7b394facc7349acef3b3345cc495559e4aab93b10f8562b7e837b765a5c25d6b",
+      "review-orthology.csv": "5abcfddd2591e03a56f933d23f4e39ae762d4aac067beaf4c0e4df95e0cb16ed",
+      "proposed-vocabulary.csv": "827a610b30f0ae6570590dd41a3031d53e03b88018f31cd164f30310988ec6dc",
+      "orthology-pairs-585.csv": "c96c12781cf88e3bd238bcd70b55278704b97fc21433412bfe8d7bba28094a6c",
+      "evidence-inventory.csv": "d16bd444c115eff08af6ef9df681a46881aa6a489e3a21eadcd2d99a5d949ce6"
+    }
+  },
+  "selector": {
+    "file": "review-sheet.csv",
+    "already_used_under_parent": true
+  },
+  "ledger": "rf001a-review.csv",
+  "ledger_sha256": "569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8",
+  "sorted_target_id_lf_sha256": "a597a5b0fdc78868e0f9a953e8239375a336c0de62132d5ec0c6b834f6e383c1",
+  "unique_candidates": 100,
+  "overlap_with_remaining": 0,
+  "prior_user_proposals": [
+    "CHEMBL4105913",
+    "CHEMBL5280"
+  ],
+  "vocabulary": [
+    {
+      "parent": "Enzyme",
+      "subclass": "Hydrolase",
+      "baseline_count": 1443,
+      "candidates": 6
+    },
+    {
+      "parent": "Enzyme",
+      "subclass": "Isomerase",
+      "baseline_count": 88,
+      "candidates": 1
+    },
+    {
+      "parent": "Enzyme",
+      "subclass": "Multifunctional",
+      "baseline_count": 6,
+      "candidates": 12
+    },
+    {
+      "parent": "Enzyme",
+      "subclass": "Oxidoreductase",
+      "baseline_count": 624,
+      "candidates": 3
+    },
+    {
+      "parent": "Enzyme",
+      "subclass": "Transferase",
+      "baseline_count": 1364,
+      "candidates": 1
+    },
+    {
+      "parent": "Ion Channel",
+      "subclass": "Voltage-gated ion channels",
+      "baseline_count": 189,
+      "candidates": 3
+    },
+    {
+      "parent": "Receptor",
+      "subclass": "G protein-coupled receptors",
+      "baseline_count": 710,
+      "candidates": 62
+    },
+    {
+      "parent": "Transporter",
+      "subclass": "SLC",
+      "baseline_count": 292,
+      "candidates": 12
+    }
+  ],
+  "outcomes": {
+    "SUPPORTED": 54,
+    "FAMILY_ONLY": 32,
+    "CHECK_PROJECTION": 13,
+    "REQUIRES_HUMAN_REVIEW": 1
+  },
+  "orthology": {
+    "compara_one_to_one": 32,
+    "ncbi_ensembl_reference_check": {
+      "other_build_or_id": 24,
+      "same": 6,
+      "missing": 2
+    },
+    "function_cites_donor": 20,
+    "donor_status": {
+      "official": 31,
+      "local": 1
+    }
+  },
+  "new_human_approvals": 0
+}
