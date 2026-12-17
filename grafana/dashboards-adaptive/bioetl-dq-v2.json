@@ -1050,7 +1050,7 @@
       "type": "bioetl-selectorshell-panel",
       "title": "Review Selected Run Quality",
       "gridPos": {
-        "h": 6,
+        "h": 5,
         "w": 24,
         "x": 0,
         "y": 5
@@ -1678,9 +1678,9 @@
       "title": "Inspect Processed Records",
       "gridPos": {
         "x": 0,
-        "y": 11,
+        "y": 10,
         "w": 24,
-        "h": 7
+        "h": 6
       },
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
@@ -1867,7 +1867,7 @@
       "description": "Expand for saved stage rows (Inspect Selected Run Stages), domain verdicts (Inspect Selected Run Domains), full identity (Inspect Selected Run Identity), and recorded losses (Inspect Recorded Losses) of the selected Run ID.",
       "gridPos": {
         "x": 0,
-        "y": 18,
+        "y": 16,
         "w": 24,
         "h": 1
       },
@@ -1878,7 +1878,7 @@
           "title": "Inspect Selected Run Stages",
           "gridPos": {
             "x": 0,
-            "y": 19,
+            "y": 17,
             "w": 24,
             "h": 8
           },
@@ -2230,7 +2230,7 @@
           "title": "Inspect Selected Run Domains",
           "gridPos": {
             "x": 0,
-            "y": 27,
+            "y": 25,
             "w": 24,
             "h": 8
           },
@@ -2492,7 +2492,7 @@
           "description": "SELECTED RUN · Canonical identity is Overview 9300 (rev7 §2.4).",
           "gridPos": {
             "x": 0,
-            "y": 35,
+            "y": 33,
             "w": 24,
             "h": 8
           },
@@ -2509,7 +2509,7 @@
           "description": "SELECTED RUN · Ledger outcome counts in records. UNKNOWN means missing evidence. N/A means the outcome does not apply. QUERY ERROR means the accounting source could not be read. The saved stage report has its own removal counts in Inspect Selected Run Stages.",
           "gridPos": {
             "x": 0,
-            "y": 43,
+            "y": 41,
             "w": 24,
             "h": 6
           },

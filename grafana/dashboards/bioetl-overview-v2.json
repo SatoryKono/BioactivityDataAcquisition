@@ -1442,7 +1442,7 @@
         "x": 0,
         "y": 7,
         "w": 10,
-        "h": 5
+        "h": 9
       },
       "datasource": {
         "type": "datasource",
@@ -1672,7 +1672,7 @@
         "x": 10,
         "y": 7,
         "w": 14,
-        "h": 11
+        "h": 9
       },
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
@@ -1980,8 +1980,8 @@
       "title": "Review Run Identity",
       "gridPos": {
         "x": 0,
-        "y": 12,
-        "w": 10,
+        "y": 16,
+        "w": 24,
         "h": 6
       },
       "description": "SELECTED RUN · Pipeline and full Run ID identify the saved run. Run Type and Started at (with saved UTC offset) characterize its execution. SELECT RUN means no selected run context. Missing saved values are Not recorded; request failures remain QUERY ERROR. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed. If this panel has no result, inspect Review Run Domains (panel 9002) and its query status. No result alone cannot distinguish a successful query without evidence from a source query error.",
@@ -2118,7 +2118,7 @@
       "title": "Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "gridPos": {
         "x": 0,
-        "y": 18,
+        "y": 22,
         "w": 12,
         "h": 5
       },
@@ -2255,7 +2255,7 @@
       "title": "Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "gridPos": {
         "x": 12,
-        "y": 18,
+        "y": 22,
         "w": 12,
         "h": 5
       },
@@ -2481,7 +2481,7 @@
       "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state.",
       "gridPos": {
         "x": 0,
-        "y": 23,
+        "y": 27,
         "w": 24,
         "h": 7
       },
@@ -2865,7 +2865,7 @@
       "title": "Review Provider Evidence",
       "gridPos": {
         "x": 0,
-        "y": 30,
+        "y": 34,
         "w": 15,
         "h": 6
       },
@@ -3072,7 +3072,7 @@
       "title": "Review Provider Check",
       "gridPos": {
         "x": 15,
-        "y": 30,
+        "y": 34,
         "w": 9,
         "h": 6
       },
@@ -3369,7 +3369,7 @@
       "title": "Review Selected Run Stages",
       "gridPos": {
         "x": 0,
-        "y": 36,
+        "y": 40,
         "w": 15,
         "h": 6
       },
@@ -3849,7 +3849,7 @@
       "title": "Review Contract Exclusions",
       "gridPos": {
         "x": 15,
-        "y": 36,
+        "y": 40,
         "w": 9,
         "h": 6
       },
@@ -4095,7 +4095,7 @@
       "description": "SELECTED RUN · Persisted FK comparison in the exact parent workflow. selected-snapshot means absence only inside the pinned reference, not absence from the complete provider. Expiry can affect all selected rows while execution succeeds; remaining rows and scope stay explicit. Missing evidence is UNKNOWN and failed requests remain QUERY ERROR. Saved Evidence and Replay Readiness retain their independent checks. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. An empty comparison is not a blank table: N/A means no Run ID is selected, NO RECORDS means no runs are in scope, NO DATA means FK comparison rows were not returned.",
       "gridPos": {
         "x": 0,
-        "y": 42,
+        "y": 46,
         "w": 24,
         "h": 6
       },

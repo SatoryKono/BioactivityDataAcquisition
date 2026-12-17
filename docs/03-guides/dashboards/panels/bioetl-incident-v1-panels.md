@@ -193,8 +193,8 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | 9400 | Understand Incident Scope | text |
 | 9401 | Monitor Scope Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | stat |
 | 2010 | Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | table |
-| 2005 | Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | table |
 | 2001 | Start Incident Triage | text |
+| 2005 | Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | table |
 | 8809 | Observability Signals | row |
 | 8810 | Review Observability States | text |
 | 894 | Review Coverage Limits | text |

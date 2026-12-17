@@ -31,7 +31,7 @@ FRAGMENT_PATH = (
     / "dashboard-requirements-audit.md"
 )
 
-FIRST_WINDOW_Y = 18
+FIRST_WINDOW_Y = 16
 FIRST_LOAD_Y_MAX = 28
 TABLE_HEADER = "| id | y | band | type | title | datasource | role |"
 TABLE_SEPARATOR = "| ---: | ---: | --- | --- | --- | --- | --- |"

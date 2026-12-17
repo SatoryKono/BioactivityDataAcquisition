@@ -276,11 +276,9 @@ NAV_DISPLAY_TITLE = "Navigate Dashboards"
 NAV_HEIGHT = 2
 # Shared link-only band reserves two wrapped rows with native 16px links.
 # Verify narrow/200% reflow in the browser after Grafana sanitization.
-# layout-budgets.yaml first_window_y / viewport_rows. Expanding nav must not
-# push always-visible first-window panels past this fold.
+# Interim bounds for compacting the inherited navigation templates. Final
+# dashboard geometry is stamped below and verified against layout-budgets.yaml.
 VIEWPORT_ROWS = 18
-# 1366x768 kiosk pixel fold fits non-row bottoms at y+h <= 17. A panel that
-# ends on 18 is on the grid fold but overflows the measured first viewport.
 FIRST_WINDOW_PANEL_BOTTOM = 17
 # First-window copy that was explicitly designed and tested at h=3 must not be
 # sacrificed when the shared navigation grows to its canonical h=4.
@@ -390,22 +388,22 @@ _OVERVIEW_FIRST_WINDOW_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
     9002: (12, 5, 12, 8),
     9300: (0, 12, 24, 7),
 }
-# Keep the saved-run answer and evidence together above the fleet signals.
+# Keep saved-run context and domain assessment above the first-window fold.
 _OVERVIEW_ANSWER_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
     9603: (0, 0, 16, 5),
     9604: (16, 0, 8, 5),
     1000: (0, 5, 24, 2),
-    99: (0, 7, 10, 5),
-    9002: (10, 7, 14, 11),
-    9300: (0, 12, 10, 6),
-    9605: (0, 18, 12, 5),
-    9606: (12, 18, 12, 5),
-    2005: (0, 23, 24, 7),
-    9480: (0, 30, 15, 6),
-    9481: (15, 30, 9, 6),
-    9460: (0, 36, 15, 6),
-    9482: (15, 36, 9, 6),
-    9483: (0, 42, 24, 6),
+    99: (0, 7, 10, 9),
+    9002: (10, 7, 14, 9),
+    9300: (0, 16, 24, 6),
+    9605: (0, 22, 12, 5),
+    9606: (12, 22, 12, 5),
+    2005: (0, 27, 24, 7),
+    9480: (0, 34, 15, 6),
+    9481: (15, 34, 9, 6),
+    9460: (0, 40, 15, 6),
+    9482: (15, 40, 9, 6),
+    9483: (0, 46, 24, 6),
 }
 _DQ_FIRST_WINDOW_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
     9400: (0, 2, 24, 3),

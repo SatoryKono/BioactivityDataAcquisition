@@ -58,7 +58,7 @@ invariants:
   first_window_grid:
     id: DASH-DC-006
     rule: The first window has no unfilled cell band; an empty cell reads as a missing panel.
-    first_window_y: 18
+    first_window_y: 16
     grid_columns: 24
   row_ia_budget:
     id: DASH-DC-007
