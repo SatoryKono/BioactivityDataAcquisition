@@ -1,8 +1,11 @@
 const assert = require('node:assert/strict');
-const { createHash } = require('node:crypto');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const {
+  candidateSources, hash, verifyPilotAssets, verifyProvisionedModels,
+} = require('./rev04-source-evidence.cjs');
 const { createNativeZoomContext, capturePageScreenshot } = require(
   '../../../../../scripts/ops/observability/grafana/native_browser_zoom.cjs',
 );
@@ -18,17 +21,18 @@ const screens = [
 ];
 const viewportModes = [[1366, 768], [1440, 900], [1920, 1080], [2560, 1440]];
 const zoomModes = [100, 125, 150, 200];
-const output = process.argv[2];
-const profile = process.argv[3];
-const mode = process.argv[4];
+const profile = process.argv[2];
+const mode = process.argv[3];
 const smoke = mode === 'smoke';
+assert.ok(process.argv.length <= 4 && [undefined, 'smoke', 'rollback'].includes(mode),
+  'Use PROFILE [smoke|rollback]');
+const sources = candidateSources(path.resolve(__dirname, '../../../../..'), profile, screens.map(([uid]) => uid));
 const grafana = new URL(process.env.V02_GRAFANA_URL);
 assert.equal(grafana.hostname, '127.0.0.1', 'Use a disposable Grafana instance');
 const clock = new Date(process.env.V09_NOW);
 const selected = process.env.V09_RUN_ID;
 assert.ok(Number.isFinite(clock.valueOf()));
 assert.match(selected, /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/);
-const hash = (content) => createHash('sha256').update(content).digest('hex');
 
 function pilotURL(screen, theme) {
   const url = new URL('/public/bioetl-rev04/index.html', grafana);
@@ -45,10 +49,15 @@ function pilotURL(screen, theme) {
 
 
 async function main() {
+  const output = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'bioetl-rev04-'));
+  console.log('V09 evidence directory: ' + output);
   const render = await createNativeZoomContext(chromium, {
     executablePath: process.env.V02_CHROMIUM, locale: 'en-US', timezoneId: 'Asia/Baghdad',
   });
-  const report = { profile, selected, clock: clock.toISOString(), models: [], checks: [] };
+  const report = {
+    candidate: sources.commit, profile, selected, clock: clock.toISOString(),
+    models: [], modelsAfter: [], assets: [], assetsAfter: [], checks: [],
+  };
   try {
     const login = await render.context.request.post(new URL('/login', grafana).href, {
       data: { user: process.env.V02_GRAFANA_USER, password: process.env.V02_GRAFANA_PASSWORD },
@@ -69,19 +78,12 @@ async function main() {
       const missing = await request('/public/bioetl-rev04/' + asset);
       assert.equal(missing.status(), 404, 'Fixture assets are outside the pilot mount');
     }
-    for (const [uid] of screens) {
-      const response = await request('/api/dashboards/uid/' + uid);
-      assert.ok(response.ok());
-      const { dashboard, meta } = await response.json();
-      assert.equal(dashboard.uid, uid);
-      assert.equal(meta.provisioned, true);
-      report.models.push({ uid, route: meta.url, rootPanels: dashboard.panels.length, canSave: meta.canSave });
-      assert.equal(meta.canSave, false, 'Provisioned dashboard is read-only for Viewer');
-    }
+    const mounted = mode !== 'rollback';
+    await verifyProvisionedModels(request, sources.models, report.models);
+    await verifyPilotAssets(request, sources.assets, mounted, report.assets);
 
     const page = await render.context.newPage();
-    if (mode === 'rollback') {
-      assert.equal((await request('/public/bioetl-rev04/index.html')).status(), 404);
+    if (!mounted) {
       report.routes = [];
       for (const { uid, route } of report.models) {
         const response = await page.goto(new URL(route, grafana).href, { waitUntil: 'domcontentloaded' });
@@ -90,6 +92,8 @@ async function main() {
         assert.match(new URL(page.url()).pathname, new RegExp('/d/' + uid + '/'));
         report.routes.push({ uid, status: response.status() });
       }
+      await verifyProvisionedModels(request, sources.models, report.modelsAfter);
+      await verifyPilotAssets(request, sources.assets, mounted, report.assetsAfter);
       return;
     }
     await page.clock.setFixedTime(clock);
@@ -188,7 +192,8 @@ async function main() {
       await row.waitFor({ timeout: 20000 });
       report.navigation = { selected, destination: 'Run Overview', returnedToRunExplorer: true };
     }
-
+    await verifyProvisionedModels(request, sources.models, report.modelsAfter);
+    await verifyPilotAssets(request, sources.assets, mounted, report.assetsAfter);
   } finally {
     fs.writeFileSync(path.join(output, mode === 'rollback' ? 'rollback.json' : 'pilot-matrix.json'),
       JSON.stringify(report, null, 2) + '\n');
