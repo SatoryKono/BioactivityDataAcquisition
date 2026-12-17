@@ -1,0 +1,334 @@
+{
+  "applied_to_gold": 0,
+  "as_of": "2026-12-17",
+  "baseline": {
+    "additional_needed": 2703,
+    "decision": "ACCEPTED_RESEARCH_BASELINE",
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "denominator": 9142,
+    "effective_class": {
+      "filled": 9099,
+      "missing": 43
+    },
+    "effective_subclasses": {
+      "empty": 2867,
+      "generic": 272,
+      "specific": 5525,
+      "unresolved": 478
+    },
+    "gold_parquet_sha256": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d",
+    "missing_concrete": 3617,
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "silver_delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+    "silver_delta_version": 24,
+    "snapshot_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "source_git": "ef3a5a0b0fea8b7eb123c5a489e3737fbabf364d",
+    "source_run": "905a18e0-c00d-5a04-af9b-6af60a6a8958",
+    "subgroup_required": false,
+    "target_coverage": 0.9,
+    "version": 13
+  },
+  "controls": {
+    "Basic helix-loop-helix (BHLH) TFs": [
+      "Srebf1",
+      "PDF2",
+      "Проверять семейство и активную форму. HD-ZIP не основание для bHLH."
+    ],
+    "Basic leucine zipper domain TFs": [
+      "MAFG",
+      "skn-1",
+      "Исключать отсутствие характерной молнии."
+    ],
+    "Chemokines": [
+      "CXCL2",
+      "IL22",
+      "Для IL22 отдельное цитокиновое семейство. Активность укороченной формы GRO-β не обобщается."
+    ],
+    "Cyclins": [
+      "CCNE1",
+      "CCN2",
+      "Исключить матриксные белки CCN и ингибиторы CDK."
+    ],
+    "Cytokines": [
+      "LTA",
+      "LTB",
+      "Смешанный комплекс не доказывает автономную активность субъединицы."
+    ],
+    "Cytolytic pore-forming proteins": [
+      "Prf1",
+      "Mpeg1",
+      "Поддержана идентичность PRF1. Другое семейство требует расширения области."
+    ],
+    "Homeobox TFs": [
+      "PDF2",
+      "RHOXF2",
+      "Различать близкие паралоги."
+    ],
+    "Inhibitors of NF-kappaB (IκB) family proteins": [
+      "NFKBIE",
+      "CUL1",
+      "Ингибитор отличать от каркаса SCF, участвующего в убиквитинировании."
+    ],
+    "Methyllysine reader proteins": [
+      "SPIN3",
+      "RBBP4",
+      "Само связывание гистона недостаточно."
+    ],
+    "RNA-binding proteins (RBPs)": [
+      "WTAP",
+      "NCBP2",
+      "Требовать конкретного контакта с РНК. Проверять отрицания GO."
+    ],
+    "Rho GEFs": [
+      "DOCK5",
+      "MCF2L",
+      "Проверять мишень обмена, комплекс и изоформу."
+    ],
+    "Ribosomal proteins": [
+      "MRPS2",
+      "MRPL12",
+      "Уточнить зрелые формы и отдельные роли."
+    ],
+    "Zinc finger TFs": [
+      "KLF1",
+      "ZNF618",
+      "Проверять транскрипционную функцию, одного цинкового пальца мало."
+    ]
+  },
+  "controls_order": [
+    "include",
+    "exclude_or_defer",
+    "reason"
+  ],
+  "denominator": 9142,
+  "family_index": "rf002a-families.csv",
+  "family_index_sha256": "4fe1deeb80624f7e8217f684ee187dd2926bf573b687c0d2c2e60c0404eb84b3",
+  "independent_review_files_overlap": [
+    "HDGFL2",
+    "HDGFL3",
+    "GRB7"
+  ],
+  "issue": 14522,
+  "ledger": "rf002a-review.csv",
+  "ledger_sha256": "1ed076cf10413d5b9397151882a117aa8b3044e075c83f62919efeb4b650e421",
+  "multiple_family_ids": {
+    "0": 80,
+    "1": 518,
+    "2": 113,
+    "3": 16
+  },
+  "new_human_assignments": 0,
+  "no_overlap_with": [
+    "RF-001a",
+    "RF-001b"
+  ],
+  "not_go": 20,
+  "outcomes": {
+    "HOLD": 115,
+    "HOLD_GO": 16,
+    "NO_VALIDATED_MAPPING": 535,
+    "PRIORITY_REVIEW": 3,
+    "SUPPORT": 58
+  },
+  "pending_priority": [
+    "BACH2",
+    "SPIN4",
+    "ZBTB35"
+  ],
+  "production_admitted": false,
+  "proposals": {
+    "Basic helix-loop-helix (BHLH) TFs": 1,
+    "Basic leucine zipper domain TFs": 4,
+    "Chemokines": 1,
+    "Cyclins": 3,
+    "Cytokines": 12,
+    "Cytolytic pore-forming proteins": 1,
+    "Homeobox TFs": 4,
+    "Inhibitors of NF-kappaB (IκB) family proteins": 3,
+    "Methyllysine reader proteins": 11,
+    "RNA-binding proteins (RBPs)": 10,
+    "Rho GEFs": 2,
+    "Ribosomal proteins": 2,
+    "Zinc finger TFs": 4
+  },
+  "proposed_ids_sha256": "5af341a73f515a1d2832483484b4a6adfd2cc1f5afa1a1dde4b8df0064285fc3",
+  "proposed_unique": 58,
+  "rejected_reference": {
+    "MRPS27": "PMID 28714366 concerns MRPS23"
+  },
+  "requested_separate_family_review": {
+    "IPR004241": "ATG8 family proteins",
+    "IPR023332": "Proteasome alpha subunits",
+    "IPR027640": "Kinesin-like proteins",
+    "IPR045093": "Cullins"
+  },
+  "research_only": true,
+  "reviewed_cases": 176,
+  "selector": "Other Protein Target, empty packet, family_plus_function",
+  "signals": {
+    "form_signal": 582,
+    "homolog_signal": 305,
+    "kb_form": 26,
+    "kb_inference_present": 254,
+    "name_signal": 536,
+    "other_taxon_mesh": 449,
+    "review": 15,
+    "role_signal": 721,
+    "taxon_mesh": 712,
+    "title_only": 13
+  },
+  "sorted_target_id_lf_sha256": "1a24950f08796e110b00da970556c53c2261c4eacb6915633e4c9f59541e595e",
+  "source_git_sha": "49fcffdf00b6e01e3fd19b84c2f104c0763bc34b",
+  "sources": {
+    "exact_species_accession_hits": 0,
+    "gtopdb": {
+      "attribution": "IUPHAR/BPS Guide to PHARMACOLOGY, https://www.guidetopharmacology.org/",
+      "closure_sha256": "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+      "database_license": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "provider_contents_license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "raw_sha256": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "release": "2026.3.1",
+      "reviewed_family_sha256": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3",
+      "reviewed_target_sha256": "4756ff664c195aa5b54031d4403fe8eed8a144abfe9a6c3882978d1ec445b440",
+      "source": "https://www.guidetopharmacology.org/DATA/targets_and_families.csv"
+    },
+    "interpro": {
+      "accessed": "2026-12-17T14:49:44.768363+00:00",
+      "modified": "Wed, 04 Nov 2026 19:17:01 GMT",
+      "sha256": "5b01a29076944d7f56565951e27c70a15c8d623b67b5c21c5d10d70d9e5b70a0",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/interpro/current_release/entry.list"
+    },
+    "links": 2875,
+    "packet": "gold13-l2-20261217-1215",
+    "pubmed_snapshot_sha256": {
+      "01cee99d0b1f.xml": "d61037425f39709f931ddf7cc5fa0a9170d2d257820f2001d701ef2a80fb09a0",
+      "05d27539ac2b.xml": "2e69dca6939b9ae5f28274b43cea239e7a0105aaf91a672218d2ad4e3cc2868c",
+      "1240b21fe6f7.xml": "deebfb4863ca33b000ab3bd763191a6b199499aa7f84b97519008ff315c3ecfe",
+      "1258c39b7068.xml": "d83f4aa0dabf85f1d14518327048230a71981c14ef0e7e4b0af65c493cb9c110",
+      "2e10ed5a9c57.xml": "3088b463a4c892e1797e4ccb6ba3b750d7664ac3331d4700d91161dda680dedb",
+      "2f32ed9baa2d.xml": "4ab7ae1786abe4bdc6cb51911f2c76b44fdc0b38bc3ea3da55f4ff48e6fae248",
+      "2f6cd863f8e0.xml": "85702f9d4d48b45337a140a9d721a691d582dbd40cceca716271bd06d4499412",
+      "368bd0cf31f7.xml": "2d7314f2137bb98d1a101191a8930f803cebe93257a9b70464ae03c45d7ba6f3",
+      "3d797ce57c78.xml": "e8b2ff700b688ab000a4a17bebe496aa481821e7d087d2415bf85e15187f7234",
+      "4621a212860c.xml": "ce13ee6095561730ba9799723ee34c78b8f14b5f802326714667e82e3d35b878",
+      "4c647d25095a.xml": "ffdcf495f87255dc8568a30f17fa6f30173fe85d6347ee4d5d786c4113beec5c",
+      "53b6e9aec2f7.xml": "45874fd834f840947b41485659e78cfaf9e7431dd9bcb515cfb75f9257a0dd96",
+      "564bcfab7fee.xml": "36beb3141d9f52cb428cb17dbb420520a989df4dfdba73600f63cea902c334aa",
+      "6da87d265845.xml": "389f310dedcc3e848bc31dd41fad170acdf64ff39c91c91a99bd129e66e91cc4",
+      "75352252efa4.xml": "747421f43ef66802930a62769e08efbc085e63e96793d68438399d36472008cf",
+      "843bd52a93a3.xml": "dabedcb628120fc6274ab786ed6124f30963fcfdc4ce4fee9e2033e503c6bad1",
+      "99e484f0810e.xml": "474f38254f4f5e2e8d709c6b71ff416ddf4de1424351d00757c26bb3df12667e",
+      "9e220840239a.xml": "1005cc2a18f48cf05d3d49c53b37fc3f31eecec377f1ca983e43ed03af7b54c9",
+      "a955f53cabc3.xml": "edcd4f73d580c306c6278825da083c304b61dd3e51dd9db18fade21743358696",
+      "additional.xml": "cc7a6efe647d7c7ef42fc50de5517a6a3deaedc1c1e2d764274581c031b550d4",
+      "b3bc2c997ef1.xml": "15cc790bfa65eacc074ea81fcafb6abd79794d881a33b3da0f45f7552f178984",
+      "d359d098c1a7.xml": "54d3dcfb39c38e2b8e9a32859964cb69276fa0718747d7071f9560adb95fae26",
+      "d4fe5d1f7c80.xml": "a5fb1bd58a5d80064d59b9530a5c9f2337adf0881f5a8a9e0594de5a3bc2bfd1",
+      "ec02e5cbb681.xml": "30de788fa570e55526250b76394ac4c43590edc57a3ffc01b7fe31bf2e219c92",
+      "f430d8aaca6f.xml": "81bb281ab25e78e8458d94047a61b16c86822349bc1580096979f9e1f71ecd17"
+    },
+    "pubmed_unique": 2384,
+    "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
+    "quickgo": {
+      "sha256": "27ef4feb213b934331c978056bbd414835bf6ed6d592e1206696715193749007",
+      "terms": {
+        "GO:0003723": "RNA binding",
+        "GO:0003779": "actin binding",
+        "GO:0004013": "adenosylhomocysteinase activity",
+        "GO:0004157": "dihydropyrimidinase activity",
+        "GO:0004532": "RNA exonuclease activity",
+        "GO:0004568": "chitinase activity",
+        "GO:0004630": "D-type glycerophospholipase activity",
+        "GO:0004668": "protein-arginine deiminase activity",
+        "GO:0004835": "tubulin-tyrosine ligase activity",
+        "GO:0004867": "serine-type endopeptidase inhibitor activity",
+        "GO:0005216": "monoatomic ion channel activity",
+        "GO:0005524": "ATP binding",
+        "GO:0008013": "beta-catenin binding",
+        "GO:0008233": "peptidase activity",
+        "GO:0030414": "peptidase inhibitor activity",
+        "GO:0042162": "telomeric repeat DNA binding",
+        "GO:0061631": "ubiquitin conjugating enzyme activity",
+        "GO:0061849": "telomeric G-quadruplex DNA binding",
+        "GO:0140492": "metal-dependent deubiquitinase activity",
+        "GO:0140943": "histone H4K20 trimethyltransferase activity"
+      },
+      "url": "https://www.ebi.ac.uk/QuickGO/services/ontology/go/terms/"
+    },
+    "remaining_sha256": "e302b5bec678ccadcfcf95424059e45aa0558bc240b5d3f7cf4edb1634cc2012",
+    "supplemental_pmids": [
+      "10880535",
+      "16728974",
+      "18682226",
+      "18769450",
+      "19940926",
+      "20303951",
+      "23452851",
+      "25922909",
+      "26765314",
+      "28293301",
+      "31162607",
+      "32620764",
+      "32978226",
+      "7939715",
+      "8628301"
+    ],
+    "uniprot_license": "https://creativecommons.org/licenses/by/4.0/",
+    "uniprot_release": "2026_04",
+    "uniprot_sha256": {
+      "KB-0450.json": "9383aaf4cd0cbf9617bf3721293a17d464fe40f8a0994002eb860b5fa3da3615",
+      "KB-0540.json": "1e8b27eeee297faa736732455af23436f3c36936a2b608fb4df36f022018c6cd",
+      "KB-0630.json": "ecb252e8e9b78af67cd11775e446a8b1167677ffff1db2ed9ab8e3a3ec85885a",
+      "KB-0720.json": "55b4756ef973b3c21a031ed82e3a98688037f5234a18e979b1a4a4112c7b29d4",
+      "KB-0810.json": "0ad17812520201a0b67323c0438ac998dcbb01fb657fe10c61a8002db4cf5853",
+      "KB-0900.json": "c9c306d8287a7fa5cdbe00d32d21e6f0983f0f84752415bb882da63169da8071",
+      "KB-0990.json": "bbe74f02a52f3ae1bc17dae2f8a9ec4b89fb948d78f711f51d163cc108e289e9",
+      "KB-1080.json": "42dfe6b99e8b20a47b8dcdeef3cecb3ac20b830aa68dea91e09994797264bee6",
+      "KB-1170.json": "e42227c8448eabf174def50c50be0a13b1882c0ce649d335e7c0ea3e15586c44",
+      "KB-1260.json": "c8976657d8db8d944239a2b5b99307b91b09ed90dbc2b358f6085949f4974d0b",
+      "KB-1350.json": "fd044fd7c51e1b3a9fef8a10a4a0800fcd2eeae5e401f9e9154fe3f777e63146",
+      "KB-1440.json": "2fe8d90c4989fcf66970d6496a87f33daeb21419c9fe442ff8b1790982eb9c3f",
+      "KB-1530.json": "794eea2b38eaf9586afb1931eb56f30892407981a47a0d031fa813f085e68456",
+      "KB-1620.json": "9adf9a878bf2344a8b3782ff15ae7d64ee2b6d0f9c3dd5bb04af815b69779d2c",
+      "KB-1710.json": "da5877bde2092a6e7c4ebe7a26c2d3c037fae6de17dce3995b4baf6320db2df0",
+      "KB-1800.json": "96ff3f6b4caefca526a82e4811a48ae3e5aa13af897d890dea76135403ad3631",
+      "KB-1890.json": "a3ca3593872ab850f30de181defad4ee8e8aec8c27e0ad45debac2a8ac10a1de",
+      "KB-1980.json": "27147cdc998928b3df2760815f5e2023d15b9c2157780ded25710ced327dff81",
+      "KB-2070.json": "3f936b803c9344a888236423dbc27bc0182576a93dd1a6badabc19941591a730",
+      "KB-2160.json": "b2c71f0bb85eef7ec0a5b973fb35429492e6f594bc93f3521caa8d50c80a371b",
+      "KB-2250.json": "e527c3dd1e14c4dff93fdc96636ab2dac5623735ed3a0ebc84ac6fb327c8f02d",
+      "KB-2340.json": "346254e3d49aa9b9fb146962e4971b656d06e2cce824e64b81960f6a20f7bc9f",
+      "KB-2430.json": "bbbf9a70908f1015d2d9f5cd734cae6675773b74c4ec58d25341bf27808e04ce",
+      "KB-2520.json": "3764fb98aef4fdc7a89c5a7cb86e3634422cf364eded1e9ab3266a6eeca2435c",
+      "KB-2610.json": "38d209193b31d90011f71d49d8bb9985b73208a755240b8555749f8a70f3531e",
+      "KB-2700.json": "00d2946b30b32f5b4f7ba20240cd643a768b05cc3dc789881ab862cf2f3bd55a",
+      "KB-2790.json": "869001478c81ff4d859ab19703ec7c9c86c6fb1bb894b4f8856a840214293a7b",
+      "KB-2880.json": "1fbc540cf87768d2700ef098c5a929139294866e349a383eb70924ea28ad1fac",
+      "KB-2970.json": "73ea131e491fb7eaec1d5035d8242c4311b910a572e24081fed60b86074c23a3",
+      "KB-3060.json": "85565cb2e8cc29f2e8cd58762ed0298dc8baea752cf21fb54912a0f0d9f55cbd",
+      "KB-3150.json": "e90611d6c97e678d22d75404d3d5bbb225c579b1ae05f57c9ca47689d54aa5bf",
+      "KB-3240.json": "14d2fee7c0433a91e7a706c2ec6a1a0c7c324f1b0e6fc8cdab38287427dee7b3",
+      "KB-3330.json": "a863266ced9227500c5205cd932d3dd00c6ee337c06e374a32234da7380a7e70",
+      "KB-3420.json": "3c0f946a3686404e7c7184a251404b5dc50b53054552bc6ac35c171dbc846a3e",
+      "KB-3510.json": "16a301c5987f3e29b281ccf3ba7cad500e32e7f86e8412c081a06fb08ab4d527",
+      "KB-3600.json": "4d550a4d597cd8d3283996db96665f3cf8c19221a9fbfa93e092319d802b18d9"
+    },
+    "uniprot_url": "https://www.uniprot.org/uniprotkb/{accession}/entry",
+    "without_abstract": 16
+  },
+  "specific_gold_before": 5525,
+  "unique_ids": 727,
+  "vocabulary": {
+    "alias": {
+      "Cyclins (CCN)": "Cyclins"
+    },
+    "approved_local_labels": 57,
+    "date": "2026-12-17",
+    "decision": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/14521",
+    "file": "rf001b-vocabulary.csv",
+    "held_category": "949",
+    "scope": "Local labels only. No target assignment, profile activation or production admission.",
+    "sha256": "6297c4f37918991d4d05eaadcc7b62e25af6a5f712ac295386789f2cc6456cab"
+  }
+}
