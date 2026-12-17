@@ -17,6 +17,7 @@ from bioetl.domain.normalization.target_subclass_reviews import (
     valid_reviewed_working_subclass,
 )
 
+_SINGLE_PROTEIN = "SINGLE PROTEIN"
 # Public SHA-256 of v37-offline-l2a/profile-offline.template.json.
 L2A_PROFILE = "7a64a7b0b00fd4923d7d845603fc1c58a53cc34cfaf620b3b2b7c0fd6b486db4"  # pragma: allowlist secret
 _LEDGER = "569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8"  # pragma: allowlist secret
@@ -118,7 +119,7 @@ def scoped_subclass_review(
     reviews: Mapping[str, SubclassReview],
 ) -> SubclassReview | None:
     review = reviews.get(str(evidence.get("target_id")))
-    if review is None or evidence.get("entity") != "SINGLE PROTEIN":
+    if review is None or evidence.get("entity") != _SINGLE_PROTEIN:
         return None
     scope = (
         evidence.get("accession"),
@@ -182,7 +183,7 @@ def _component_columns(row: _Row, review: SubclassReview) -> bool:
         "component_id": int(review.component_id),
         "component_description": review.form,
         "component_type": "PROTEIN",
-        "relationship": "SINGLE PROTEIN",
+        "relationship": _SINGLE_PROTEIN,
     }
     if not component or any(component.get(k) != v for k, v in identity.items()):
         return False
@@ -190,7 +191,7 @@ def _component_columns(row: _Row, review: SubclassReview) -> bool:
         "component_ids": [int(review.component_id)],
         "component_descriptions": [review.form],
         "component_types": ["PROTEIN"],
-        "component_relationships": ["SINGLE PROTEIN"],
+        "component_relationships": [_SINGLE_PROTEIN],
     }
     return all(
         _parse_json_array(row.get(key)) == values for key, values in expected.items()
@@ -200,7 +201,7 @@ def _component_columns(row: _Row, review: SubclassReview) -> bool:
 def _matches_form(row: _Row, ec: _Row, review: SubclassReview) -> bool:
     return (
         row.get("target_id") == ec.get("target_id") == "CHEMBL4105913"
-        and row.get("target_type") == ec.get("entity") == "SINGLE PROTEIN"
+        and row.get("target_type") == ec.get("entity") == _SINGLE_PROTEIN
         and row.get("species_group_flag") is False
         and target_scope_taxon_id(row) == ec.get("taxon") == review.taxon
         and ec.get("accession") == review.accession
