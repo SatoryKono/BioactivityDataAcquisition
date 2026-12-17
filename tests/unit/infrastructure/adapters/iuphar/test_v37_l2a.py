@@ -14,7 +14,10 @@ from bioetl.domain.normalization.target_effective_subclass import (
     project_effective_subclass,
     valid_effective_subclasses,
 )
-from bioetl.domain.normalization.target_effective_subclass_scope import L2A_PROFILE
+from bioetl.domain.normalization.target_effective_subclass_scope import (
+    L2A_PROFILE,
+    L2C_PROFILE,
+)
 from bioetl.infrastructure.adapters.iuphar import load_profile
 from bioetl.infrastructure.adapters.iuphar.adapter import (
     IupharTargetClassificationAdapter,
@@ -51,16 +54,24 @@ def bundle(tmp_path_factory: pytest.TempPathFactory) -> Path:
     )
     for source in (_ROOT / "v37-offline/evidence.json", _BASE / "evidence-005.json"):
         shutil.copyfile(source, sink / source.name)
-    for folder, name in ((_BASE, "base"), (_ROOT / "v37-offline-l2a", "candidate")):
+    for folder, name in (
+        (_BASE, "base"),
+        (_ROOT / "v37-offline-l2a", "candidate"),
+        (_ROOT / "v37-offline-l2c", "joint"),
+    ):
         shutil.copyfile(folder / "profile-offline.template.json", sink / f"{name}.json")
     return sink
 
 
-@pytest.fixture(scope="module")
-def candidate(bundle: Path) -> IupharTargetClassificationAdapter:
-    profile = load_profile(
-        bundle / "candidate.json", L2A_PROFILE, require_acceptance=False
-    )
+@pytest.fixture(
+    scope="module",
+    params=[("candidate.json", L2A_PROFILE), ("joint.json", L2C_PROFILE)],
+)
+def candidate(
+    bundle: Path, request: pytest.FixtureRequest
+) -> IupharTargetClassificationAdapter:
+    filename, digest = request.param
+    profile = load_profile(bundle / filename, digest, require_acceptance=False)
     return IupharTargetClassificationAdapter(profile, table_contract="3.7.0")
 
 
@@ -154,6 +165,12 @@ def test_no_operational_or_v4_admission(bundle):
         {"species_group_flag": True},
         {"species_group_flag": None},
         {"taxonomy_id": 9606},
+        {"organism": "Homo sapiens"},
+        {"pref_name": _NAME + "-binding protein"},
+        {"pref_name": "Inactive " + _NAME},
+        {"pref_name": "Anti-" + _NAME},
+        {"pref_name": _NAME + " inhibitor"},
+        {"pref_name": "Pseudoprotease"},
         {"target_id": "CHEMBL5280"},
         {"primary_component_id": 1},
         {"component_accessions": '["P12345"]'},

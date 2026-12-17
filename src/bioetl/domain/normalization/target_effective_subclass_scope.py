@@ -22,6 +22,7 @@ _SPPL2A = "CHEMBL4105913"
 _SINGLE_PROTEIN = "SINGLE PROTEIN"
 # Public SHA-256 of v37-offline-l2a/profile-offline.template.json.
 L2A_PROFILE = "7a64a7b0b00fd4923d7d845603fc1c58a53cc34cfaf620b3b2b7c0fd6b486db4"  # pragma: allowlist secret
+L2C_PROFILE = "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2"  # pragma: allowlist secret
 _LEDGER = "569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8"  # pragma: allowlist secret
 _ACTIVITY = {
     _SPPL2A: SubclassReview(
@@ -52,10 +53,10 @@ _PARENT = {
     "target_working_subclass": None,
     "iuphar_subclasses": "[]",
     "local_subclasses": "[]",
-    "target_class_profile_sha256": L2A_PROFILE,
+    "organism": "Rattus norvegicus",
+    "pref_name": _ACTIVITY[_SPPL2A].form,
 }
 _ACTIVITY_EVIDENCE = {
-    "profile_sha256": L2A_PROFILE,
     "reason": "source_unavailable",
     "provider_target_id": None,
 }
@@ -160,9 +161,11 @@ def verified_transporter_review(
 
 
 def _unassigned(row: _Row, evidence: _Row) -> bool:
+    profile = row.get("target_class_profile_sha256")
     return (
-        all(row.get(k) == v for k, v in _PARENT.items())
-        and all(evidence.get(k) == v for k, v in _ACTIVITY_EVIDENCE.items())
+        evidence.get("profile_sha256") == profile in (L2A_PROFILE, L2C_PROFILE)
+        and _matches_columns(row, _PARENT)
+        and _matches_columns(evidence, _ACTIVITY_EVIDENCE)
         and row.get("effective_subclasses")
         in (None, "[]", '["Unresolved enzyme subclass"]', '["Hydrolase"]')
     )
@@ -263,7 +266,7 @@ def _matches_other_source(row: _Row, evidence: _Row, review: SubclassReview) -> 
     ec = _parse_json_object(row.get("ec_evidence"))
     target = row.get("target_id")
     expected = {
-        "profile_sha256": L2B_PROFILE,
+        "profile_sha256": row.get("target_class_profile_sha256"),
         "scope": "target",
         "target_id": target,
         "provider_target_id": None,

@@ -1430,6 +1430,19 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     **dict.fromkeys(
         (
+            "configs/reference/iuphar/v37-offline-l2c/profile-offline.template.json",
+            "reports/evidence/target-gold-v13/rf004c-regression.json",
+        ),
+        (
+            "tests/unit/infrastructure/adapters/iuphar/test_v37_l2a.py",
+            "tests/unit/infrastructure/adapters/iuphar/test_v37_l2b.py",
+            "tests/contract/test_target_candidate_decision.py",
+            "tests/contract/test_target_effective_subclass.py",
+            *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+        ),
+    ),
+    **dict.fromkeys(
+        (
             "configs/reference/iuphar/v37-offline-l2a/profile-offline.template.json",
             "reports/evidence/target-gold-v13/rf004a-replay.json",
         ),
@@ -2182,6 +2195,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr14509_review.json",
             "configs/quality/external_resource_inventory_pr14513_review.json",
             "configs/quality/external_resource_inventory_pr14567_review.json",
+            "configs/quality/external_resource_inventory_issue14535_review.json",
         ),
         (
             EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
