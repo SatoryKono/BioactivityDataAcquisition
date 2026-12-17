@@ -3900,7 +3900,12 @@
       ],
       "ref_id": "A",
       "runbook_urls": [],
-      "thresholds": [],
+      "thresholds": [
+        {
+          "color": "text",
+          "value": null
+        }
+      ],
       "unit": "suffix: h"
     },
     {
