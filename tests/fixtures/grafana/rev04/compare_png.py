@@ -89,7 +89,7 @@ def main() -> int:
         parser.error("Difference output must be separate from image inputs")
     results = compare(args.reference, args.candidate, spec, args.differences)
     json.dump(results, sys.stdout, indent=2)
-    print()
+    sys.stdout.write("\n")
     return int(
         len(results) != 38 or any(row["status"] != "PASS" for row in results.values())
     )
