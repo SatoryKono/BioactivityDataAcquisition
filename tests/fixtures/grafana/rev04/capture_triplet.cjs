@@ -1,0 +1,125 @@
+const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const { createHash, randomUUID } = require('node:crypto');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require('playwright');
+
+const spec = require('./capture.json');
+const scenario = require('./scenarios/rev04.json');
+const html = path.join(__dirname, spec.html);
+const fixtureURL = pathToFileURL(html).href;
+const sha256 = (value) => createHash('sha256').update(value).digest('hex');
+
+async function settled(page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
+  await page.mouse.move(0, 0);
+}
+
+async function capture(browserPath, directory, source) {
+  const browser = await chromium.launch({
+    executablePath: browserPath,
+    headless: true,
+    args: ['--force-color-profile=srgb'],
+  });
+  try {
+    assert.equal(browser.version(), spec.chromium, 'Pinned screenshot browser');
+    fs.mkdirSync(directory);
+    const context = await browser.newContext({
+      viewport: { width: spec.viewport[0], height: spec.viewport[1] },
+      deviceScaleFactor: spec.deviceScaleFactor,
+      locale: spec.locale,
+      timezoneId: spec.timezone,
+      reducedMotion: 'reduce',
+      serviceWorkers: 'block',
+    });
+    // This render uses the vendored HTML and its embedded fonts exclusively.
+    await context.route(/^https?:/, (route) => route.abort());
+    const page = await context.newPage();
+    await page.clock.setFixedTime(new Date(scenario.now));
+    let previous = null;
+    const frames = {};
+    for (const [name, frame] of Object.entries(spec.frames)) {
+      if (frame.fullPage) {
+        assert.deepEqual(previous, { route: frame.route, theme: frame.theme });
+      } else {
+        await page.goto('about:blank');
+        await page.goto(fixtureURL + frame.route, { waitUntil: 'load' });
+        await settled(page);
+        const light = await page.evaluate(() => document.body.classList.contains('light'));
+        if (light !== (frame.theme === 'light')) await page.locator('#theme').click();
+      }
+      await settled(page);
+      const actual = await page.evaluate((id) => {
+        const target = id && document.getElementById(id);
+        const bounds = target?.getBoundingClientRect();
+        return {
+          width: innerWidth,
+          height: innerHeight,
+          dpr: devicePixelRatio,
+          zoom: visualViewport.scale,
+          light: document.body.classList.contains('light'),
+          expanded: target?.matches('details') ? target.open
+            : bounds ? bounds.height > 0 && bounds.top >= 0 && bounds.top < innerHeight : null,
+        };
+      }, frame.expanded);
+      assert.deepEqual(actual, {
+        width: spec.viewport[0], height: spec.viewport[1], dpr: spec.deviceScaleFactor,
+        zoom: 1, light: frame.theme === 'light', expanded: frame.expanded ? true : null,
+      }, name);
+      const png = await page.screenshot({
+        path: path.join(directory, name),
+        fullPage: frame.fullPage,
+        animations: 'disabled',
+        caret: 'hide',
+        scale: 'device',
+      });
+      frames[name] = { sha256: sha256(png), route: frame.route, ...actual };
+      previous = { route: frame.route, theme: frame.theme };
+    }
+    fs.writeFileSync(path.join(directory, 'capture-receipt.json'),
+      JSON.stringify({ ...source, session: randomUUID(), browser: browser.version(), frames }, null, 2) + '\n');
+  } finally {
+    await browser.close();
+  }
+}
+
+async function main() {
+  const [binary, output] = process.argv.slice(2);
+  assert.ok(binary && output, 'Usage: node capture_triplet.cjs CHROMIUM NEW_OUTPUT_DIR');
+  const browserPath = path.resolve(binary);
+  assert.equal(sha256(fs.readFileSync(html)), spec.sha256, 'Immutable design reference');
+  const gitDirectory = process.env.BIOETL_REV04_GIT_DIR;
+  const gitArgs = gitDirectory ? ['--git-dir', gitDirectory] : [];
+  const commit = execFileSync('git', [...gitArgs, 'rev-parse', 'HEAD'], {
+    cwd: __dirname, encoding: 'utf8', timeout: 15000,
+  }).trim();
+  const source = {
+    commit,
+    profile: 'offline-reference',
+    fixtureSha256: spec.sha256,
+    clock: scenario.now,
+    locale: spec.locale,
+    timezone: spec.timezone,
+    authenticatedRole: null,
+    intendedRole: 'Viewer',
+    platform: process.platform,
+    osRelease: os.release(),
+    architecture: process.arch,
+    browserSha256: sha256(fs.readFileSync(browserPath)),
+    assets: 'fonts embedded in fixture',
+  };
+  fs.mkdirSync(output);
+  for (let i = 1; i <= 3; i++)
+    await capture(browserPath, path.join(output, 'capture-' + i), source);
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

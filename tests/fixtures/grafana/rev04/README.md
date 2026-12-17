@@ -28,8 +28,24 @@ page immediately after its matching dark viewport, without reloading.
 A browser restart per individual image changes glyph rasterization in this
 Chromium build. Run three independent browser sessions and retain failures.
 
-For the final gate use three independently recorded candidate directories.
-Run `python verify_triplet.py capture1 capture2 capture3 --output evidence --commit SHA --profile PROFILE`
-with a new output directory. Save the input images and the per-frame JSON
-reports. The caller must verify build provenance, data, role and independent
-sessions separately. A matching prototype capture does not certify the app.
+Use Node with Playwright and the pinned Chromium headless shell. Run
+`node capture_triplet.cjs BROWSER NEW_CAPTURE_DIR` from this directory.
+The runner renders each of the three passes from a fresh browser process,
+with the fixed fixture clock, 1366×768 viewport, DPR 1 and 100% zoom.
+Each capture receipt records the Git SHA, browser version and binary hash,
+OS release, architecture, role, route, theme and SHA-256 of every frame.
+The outline in capture.json preserves the reviewed order for viewport and
+full-page pairs.
+
+Run `python verify_triplet.py CAPTURE_DIR/capture-1 CAPTURE_DIR/capture-2 CAPTURE_DIR/capture-3 --output EVIDENCE --commit SHA --profile offline-reference`.
+Supply a new evidence directory. The gate checks the capture receipts and
+requires 114 identical complete RGBA frames. JSON reports record the differing
+pixel count and half-open bounding box. Full-size difference PNGs mark changed
+pixels in white. Retain the independent capture directories and the reviewed
+reference images with the reports.
+
+The offline-reference profile renders the approved mockup with its embedded
+data and fonts. Its intended role is Viewer and it has no authenticated user.
+Run the Native and Adaptive live tests separately. A matching mockup replay
+establishes reproducibility of the fixture. Live application acceptance uses
+an authenticated session and its own reviewed baseline.

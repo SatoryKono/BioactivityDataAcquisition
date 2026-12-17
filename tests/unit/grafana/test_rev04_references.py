@@ -1,9 +1,12 @@
 """Guard the complete offline Grafana baseline before visual comparison."""
 
 import json
+import runpy
 import struct
 from hashlib import sha256
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2] / "fixtures" / "grafana" / "rev04"
 
@@ -44,3 +47,57 @@ def test_reference_bytes_and_dimensions() -> None:
         assert frame["width"] == 1366
         assert frame["height"] >= 768 if frame["fullPage"] else frame["height"] == 768
         assert frame["role"] == "Viewer"
+
+
+def test_compare_detects_alpha_only_delta_and_records_coordinates(
+    tmp_path: Path,
+) -> None:
+    """Keep the entire frame and report the exact one-pixel box."""
+    Image = pytest.importorskip("PIL.Image")
+
+    check = runpy.run_path(str(ROOT / "compare_png.py"))["check"]
+    expected, actual, difference = (
+        tmp_path / f"{label}.png" for label in ("a", "b", "delta")
+    )
+    image = Image.new("RGBA", (4, 3), (22, 33, 44, 255))
+    image.save(expected)
+    image.putpixel((2, 1), (22, 33, 44, 254))
+    image.save(actual)
+    result = check(expected, actual, difference)
+    assert result == {
+        "status": "FAIL",
+        "pixels": 1,
+        "bbox": (2, 1, 3, 2),
+        "difference": "delta.png",
+    }
+    with Image.open(difference) as rendered:
+        assert rendered.size == (4, 3)
+        assert rendered.getpixel((2, 1)) == 255
+
+
+def test_compare_detects_inventory_dimensions_and_hash_errors(tmp_path: Path) -> None:
+    """Fail closed on missing inputs, unexpected frames or corrupt provenance."""
+    Image = pytest.importorskip("PIL.Image")
+
+    compare = runpy.run_path(str(ROOT / "compare_png.py"))["compare"]
+    reference, candidate = (tmp_path / label for label in ("expected", "actual"))
+    reference.mkdir()
+    candidate.mkdir()
+    correct = Image.new("RGBA", (3, 2))
+    manifest = {}
+    for name in ("size.png", "missing.png", "invalid.png"):
+        expected = reference / name
+        correct.save(expected)
+        manifest[name] = sha256(expected.read_bytes()).hexdigest()
+    manifest["invalid.png"] = "0" * 64
+    manifest["absent.png"] = "1" * 64
+    Image.new("RGBA", (4, 2)).save(candidate / "size.png")
+    correct.save(candidate / "extra.png")
+    results = compare(reference, candidate, manifest, None)
+    assert results == {
+        "size.png": {"status": "SIZE", "expected": (3, 2), "actual": (4, 2)},
+        "missing.png": {"status": "MISSING"},
+        "invalid.png": {"status": "BLOCKED", "reason": "reference SHA-256 differs"},
+        "absent.png": {"status": "BLOCKED", "reason": "reference missing"},
+        "extra.png": {"status": "EXTRA"},
+    }

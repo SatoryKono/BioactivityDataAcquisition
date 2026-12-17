@@ -2,9 +2,62 @@
 
 import argparse
 import json
-import subprocess
-import sys
+import re
+from hashlib import sha256
 from pathlib import Path
+from uuid import UUID
+
+from compare_png import compare
+
+
+def capture_receipt(folder, spec, commit, profile, clock):
+    """Validate the recorded build, environment and digests of the captured frames."""
+    receipt = json.loads((folder / "capture-receipt.json").read_text("utf-8"))
+    role = None if profile == "offline-reference" else "Viewer"
+    expected = {
+        "commit": commit,
+        "profile": profile,
+        "fixtureSha256": spec["sha256"],
+        "browser": spec["chromium"],
+        "locale": spec["locale"],
+        "timezone": spec["timezone"],
+        "clock": clock,
+        "intendedRole": "Viewer",
+        "authenticatedRole": role,
+    }
+    for key, value in expected.items():
+        if key not in receipt or receipt[key] != value:
+            raise ValueError(f"capture receipt has unexpected {key}")
+    for key in (
+        "platform",
+        "osRelease",
+        "architecture",
+        "browserSha256",
+        "assets",
+        "clock",
+    ):
+        if not receipt.get(key):
+            raise ValueError(f"capture receipt has no {key}")
+    if not re.fullmatch("[a-f0-9]{64}", receipt["browserSha256"]):
+        raise ValueError("capture receipt browser SHA-256 is invalid")
+    receipt["session"] = str(UUID(receipt["session"]))
+    frames = receipt["frames"]
+    if frames.keys() != spec["frames"].keys():
+        raise ValueError("capture receipt frame inventory differs")
+    for name, frame in frames.items():
+        expected_frame = spec["frames"][name]
+        if (
+            frame["route"] != expected_frame["route"]
+            or frame["light"] != (expected_frame["theme"] == "light")
+            or [frame["width"], frame["height"]] != spec["viewport"]
+            or frame["zoom"] != 1
+            or frame["dpr"] != spec["deviceScaleFactor"]
+            or frame["expanded"] != (True if expected_frame["expanded"] else None)
+        ):
+            raise ValueError(f"{name}: capture settings differ")
+        if sha256((folder / name).read_bytes()).hexdigest() != frame["sha256"]:
+            raise ValueError(f"{name}: candidate SHA-256 differs from receipt")
+    return receipt
 
 
 def main() -> int:
@@ -13,8 +66,12 @@ def main() -> int:
     parser.add_argument("candidates", nargs=3, type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--commit", required=True)
-    parser.add_argument("--profile", required=True)
+    parser.add_argument(
+        "--profile", choices=("offline-reference", "native", "adaptive"), required=True
+    )
     args = parser.parse_args()
+    if not re.fullmatch("[a-f0-9]{40}", args.commit):
+        parser.error("The commit must be a full Git SHA")
     folder = Path(__file__).resolve().parent
     reference = folder / "reference"
     dirs = {path.resolve() for path in args.candidates}
@@ -22,27 +79,75 @@ def main() -> int:
         parser.error(
             "Supply three distinct candidate folders outside the reference folder"
         )
+    if any(args.output.resolve().is_relative_to(path) for path in {*dirs, reference}):
+        parser.error("Report output must be outside the image inputs")
     args.output.mkdir(parents=True, exist_ok=False)
-    report = {"commit": args.commit, "profile": args.profile, "runs": []}
-    passed = True
+    manifest = json.loads((folder / "manifest.json").read_text("utf-8"))
+    spec = json.loads((folder / "capture.json").read_text("utf-8"))
+    scenario = json.loads((folder / "scenarios/rev04.json").read_text("utf-8"))
+    if len(manifest) != 38 or manifest != {
+        name: frame["sha256"] for name, frame in spec["frames"].items()
+    }:
+        parser.error("The reference inventory conflicts with capture.json")
+    runs = []
+    sessions = set()
+    environment = None
     for index, path in enumerate(args.candidates, 1):
-        run = subprocess.run(
-            [sys.executable, str(folder / "compare_png.py"), str(reference), str(path)],
-            capture_output=True,
-            text=True,
-            check=False,
+        problems = []
+        try:
+            receipt = capture_receipt(
+                path, spec, args.commit, args.profile, scenario["now"]
+            )
+            session = receipt["session"]
+            if session in sessions:
+                problems.append("capture session reused")
+            sessions.add(session)
+            current = tuple(
+                receipt[key]
+                for key in (
+                    "browserSha256",
+                    "platform",
+                    "osRelease",
+                    "architecture",
+                    "assets",
+                    "clock",
+                )
+            )
+            if environment is None:
+                environment = current
+            elif current != environment:
+                problems.append("capture environment differs")
+        except (ValueError, KeyError, TypeError, OSError) as exc:
+            problems.append(str(exc))
+        results = compare(
+            reference, path, manifest, args.output / f"differences-{index}"
         )
-        passed = passed and run.returncode == 0
-        output = args.output / f"run-{index}.json"
-        output.write_text(
-            run.stdout or json.dumps({"status": "BLOCKED"}), encoding="utf-8"
+        report = args.output / f"run-{index}.json"
+        report.write_text(
+            json.dumps({"provenanceIssues": problems, "frames": results}, indent=2),
+            encoding="utf-8",
         )
-        report["runs"].append(
-            {"id": index, "code": run.returncode, "report": output.name}
+        runs.append(
+            {
+                "id": index,
+                "report": report.name,
+                "provenanceIssues": problems,
+                "passed": sum(row["status"] == "PASS" for row in results.values()),
+                "frames": len(results),
+            }
         )
-        if run.stderr:
-            sys.stderr.write(run.stderr)
-    report["status"] = "PASS" if passed else "BLOCKED_OR_DIFFERENT"
+    passed = all(
+        not run["provenanceIssues"] and run["passed"] == run["frames"] == 38
+        for run in runs
+    )
+    report = {
+        "commit": args.commit,
+        "profile": args.profile,
+        "runs": runs,
+        "comparisons": sum(run["frames"] for run in runs),
+        "passed": sum(run["passed"] for run in runs),
+        "status": "PASS" if passed else "BLOCKED_OR_DIFFERENT",
+    }
     (args.output / "summary.json").write_text(
         json.dumps(report, indent=2), encoding="utf-8"
     )

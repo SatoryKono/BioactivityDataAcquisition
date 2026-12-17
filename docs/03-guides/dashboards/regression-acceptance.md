@@ -94,6 +94,21 @@ protocol and rejects retired UIDs / invalid `not_applicable` replacements.
 Page-goal approval and the primary role remain required. AI elapsed time includes
 tool/model latency and is descriptive; it cannot satisfy a human insight target.
 
+## Rev.04 frame verification
+
+Run the capture and verification commands in the rev.04 fixture README with
+the pinned Chromium binary. Three complete sessions each produce 31 viewport
+frames and seven full-page frames. The verifier requires a matching SHA-256
+manifest, distinct capture sessions for the candidate commit, and zero RGBA
+differences in all 114 comparisons. Keep the per-run reports, complete images
+and difference frames in the evidence bundle. Missing reference frames and
+invalid reference hashes block verification.
+
+The offline fixture uses its embedded data and fonts. Its successful replay
+establishes reference reproducibility. Native and Adaptive Viewer checks
+cover live data, navigation, zoom and rollback in separate receipts. Changes
+to the reviewed pictures require an explicit reference revision.
+
 ## Collection and publication
 
 For matched captures pass paired `--range-from` / `--range-to` to the ordinary
