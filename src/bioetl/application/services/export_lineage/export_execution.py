@@ -4,14 +4,13 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Protocol, cast, runtime_checkable
+from typing import TYPE_CHECKING, Any, cast
 
 from bioetl.application.services.export_lineage.export_manifests import (
     ExportManifestAccessInfo,
     write_export_sidecar_manifests,
 )
 from bioetl.application.services.export_lineage.export_models import (
-    COMPACT_TARGET_COLUMNS,
     ExportOptions,
     ExportResult,
     ExportSnapshotInfo,
@@ -19,6 +18,10 @@ from bioetl.application.services.export_lineage.export_models import (
     build_audit_ref,
     build_audit_ref_payload,
     extract_snapshot_provenance,
+)
+from bioetl.application.services.export_lineage.target_xlsx import (
+    current_gold_rows,
+    export_projection,
 )
 
 if TYPE_CHECKING:
@@ -39,25 +42,6 @@ _SENSITIVE_COLUMN_TOKENS = frozenset(
         "credential",
     }
 )
-
-
-@runtime_checkable
-class _GoldTable(_SelectableTable, Protocol):
-    def column(self, name: str) -> object: ...
-
-    def filter(self, mask: object) -> _GoldTable: ...
-
-    def slice(self, offset: int, length: int) -> _GoldTable: ...
-
-
-def _current_gold_rows(table: _SelectableTable, limit: int | None) -> _SelectableTable:
-    """Select live rows in the same Delta read, before applying the row limit."""
-    if not isinstance(table, _GoldTable):
-        raise TypeError("Compact Gold export requires a filterable table")
-    current = table.filter(table.column("_is_current"))
-    if limit is not None:
-        current = current.slice(0, limit)
-    return current.select(list(COMPACT_TARGET_COLUMNS))
 
 
 async def export_existing_table(
@@ -83,7 +67,7 @@ async def export_existing_table(
     table_path_str = (
         table_path if isinstance(table_path, str) else table_path.as_posix()
     )
-    columns, limit = options.export_projection(table_name, layer)
+    columns, limit = export_projection(options, table_name, layer)
     if options.table_version is None:
         table_payload = await reader.read_table(
             table_path_str, columns=columns, limit=limit
@@ -98,7 +82,7 @@ async def export_existing_table(
     if not isinstance(table_payload, _SelectableTable):
         raise TypeError("Delta reader returned a table without export capabilities")
     if options.target_xlsx_profile == "compact" and layer == "gold":
-        table_payload = _current_gold_rows(table_payload, limit=options.limit)
+        table_payload = current_gold_rows(table_payload, limit=options.limit)
     snapshot_provenance = extract_snapshot_provenance(
         table_payload,
         requested_version=options.table_version,

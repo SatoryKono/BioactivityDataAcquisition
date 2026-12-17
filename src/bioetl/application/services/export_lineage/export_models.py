@@ -35,40 +35,6 @@ _SCHEMA_VERSION_METADATA_KEY = b"bioetl.schema_version"
 _TARGET_CLASS_PROFILE_COLUMN = "target_class_profile_sha256"
 _SHA256_HEX_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 
-# Stable workbook order for both ChEMBL target layers.
-COMPACT_TARGET_COLUMNS = (
-    "target_id",
-    "entity_id",
-    "pref_name",
-    "target_type",
-    "organism",
-    "taxonomy_id",
-    "organism_class",
-    "species_group_flag",
-    "primary_component_id",
-    "component_ids",
-    "component_accessions",
-    "target_gene_synonyms",
-    "target_ec_numbers",
-    "ec_assignment_status",
-    "effective_class",
-    "effective_source",
-    "decision_status",
-    "conflict_codes",
-    "iuphar_target_id",
-    "iuphar_match_status",
-    "iuphar_annotation_status",
-    "iuphar_source_completeness",
-    "iuphar_class",
-    "local_class",
-    "local_status",
-    "effective_subclasses",
-    "target_working_subclass",
-    "target_subgroup",
-    "target_subclass_status",
-    "target_class_profile_sha256",
-)
-
 
 class _SchemaField(Protocol):
     @property
@@ -146,25 +112,6 @@ class ExportOptions:
     expires_at: str | None = None
     redaction_profile: ExportRedactionProfile = "default"
     target_xlsx_profile: TargetXlsxProfile | None = None
-
-    def export_projection(
-        self, table_name: str, layer: str
-    ) -> tuple[list[str] | None, int | None]:
-        """Push column selection down to the reader, deferring Gold limits."""
-        profile = self.target_xlsx_profile
-        if profile is None:
-            return self.columns, self.limit
-        if table_name != "chembl.target" or self.format != "xlsx":
-            raise ValueError("Target profiles require chembl.target in XLSX format")
-        if self.columns is not None:
-            raise ValueError("A target profile cannot be combined with custom columns")
-        if profile == "full":
-            return None, self.limit
-        if profile != "compact":
-            raise ValueError("Unknown target XLSX profile")
-        if layer == "gold":
-            return [*COMPACT_TARGET_COLUMNS, "_is_current"], None
-        return list(COMPACT_TARGET_COLUMNS), self.limit
 
 
 @dataclass(frozen=True, slots=True)
@@ -416,7 +363,6 @@ def extract_snapshot_provenance(
 
 
 __all__ = [
-    "COMPACT_TARGET_COLUMNS",
     "ColumnInfo",
     "ExportFormat",
     "ExportOptions",
