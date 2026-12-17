@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-17T15:45:28.948842+00:00",
+  "generated_at": "2026-12-17T17:24:33.881294+00:00",
   "summary": {
-    "total_scripts": 808,
+    "total_scripts": 809,
     "status_counts": {
-      "active": 335,
+      "active": 336,
       "supporting": 471,
       "temporary_diagnostic": 2
     },
@@ -12,11 +12,11 @@
       "agents": 11,
       "build": 18,
       "ci": 79,
-      "docs": 316,
+      "docs": 317,
       "other": 22,
-      "scripts": 698,
+      "scripts": 699,
       "skills": 13,
-      "tests": 620
+      "tests": 621
     }
   },
   "scripts": [
@@ -15777,7 +15777,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 4,
+      "reference_count": 5,
       "references": [
         {
           "path": "scripts/engineering/qa/README.md",
@@ -15802,6 +15802,12 @@
           "line": 24,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.check_dashboard_performance_budgets import ("
+        },
+        {
+          "path": "tests/unit/scripts/qa/test_dashboard_data_bearing.py",
+          "line": 7,
+          "source_group": "tests",
+          "text": "from scripts.engineering.qa import check_dashboard_performance_budgets as budgets"
         }
       ]
     },
@@ -16492,6 +16498,63 @@
       "lifecycle_decision": "legacy_manual_utility",
       "review_by": "2026-09-30",
       "next_step": "Consolidate this manual source-line counter with the canonical module-coverage inventory reporting path, then remove the duplicate utility after its output contract is covered."
+    },
+    {
+      "path": "scripts/engineering/qa/dashboard_data_bearing.py",
+      "type": "py",
+      "status": "active",
+      "agent_usage": [],
+      "reference_count": 17,
+      "references": [
+        {
+          "path": "docs/01-requirements/DASHBOARD_REQUIREMENTS.md",
+          "line": 57,
+          "source_group": "docs",
+          "text": "`scripts/engineering/qa/dashboard_data_bearing.py` to select that source."
+        },
+        {
+          "path": "docs/01-requirements/DASHBOARD_REQUIREMENTS.md",
+          "line": 364,
+          "source_group": "docs",
+          "text": "| Density, typography, and fill policy | `tests/integration/test_dashboard_presentation_requirements.py` + profile-aware extractor `scripts/engineering/qa/dashboard_data_bearing.py` + `tests/integrati"
+        },
+        {
+          "path": "scripts/engineering/qa/check_dashboard_performance_budgets.py",
+          "line": 35,
+          "source_group": "scripts",
+          "text": "from scripts.engineering.qa.dashboard_data_bearing import iter_promql_expressions"
+        },
+        {
+          "path": "scripts/engineering/qa/check_dashboard_performance_budgets.py",
+          "line": 41,
+          "source_group": "scripts",
+          "text": "from scripts.engineering.qa.dashboard_data_bearing import extract_query_bindings"
+        },
+        {
+          "path": "scripts/engineering/qa/generate_dashboard_audit_roster.py",
+          "line": 114,
+          "source_group": "scripts",
+          "text": "from scripts.engineering.qa.dashboard_data_bearing import is_data_bearing"
+        },
+        {
+          "path": "scripts/engineering/qa/generate_dashboard_audit_roster.py",
+          "line": 162,
+          "source_group": "scripts",
+          "text": "from scripts.engineering.qa.dashboard_data_bearing import index_panels_by_id"
+        },
+        {
+          "path": "scripts/engineering/qa/report_dashboard_inventory.py",
+          "line": 27,
+          "source_group": "scripts",
+          "text": "from scripts.engineering.qa.dashboard_data_bearing import ("
+        },
+        {
+          "path": "scripts/engineering/qa/report_dashboard_promql_scope.py",
+          "line": 32,
+          "source_group": "scripts",
+          "text": "from scripts.engineering.qa.dashboard_data_bearing import iter_promql_expressions"
+        }
+      ]
     },
     {
       "path": "scripts/engineering/qa/debt_governance_gate_evaluators.py",
@@ -17301,7 +17364,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 4,
+      "reference_count": 5,
       "references": [
         {
           "path": "docs/00-project/ai/prompts/fragments/dashboard-requirements-audit.md",
@@ -17326,6 +17389,12 @@
           "line": 75,
           "source_group": "tests",
           "text": "\"scripts/engineering/qa/generate_dashboard_audit_roster.py\","
+        },
+        {
+          "path": "tests/unit/scripts/qa/test_dashboard_data_bearing.py",
+          "line": 15,
+          "source_group": "tests",
+          "text": "from scripts.engineering.qa.generate_dashboard_audit_roster import _panel_role"
         }
       ],
       "owner": "@bioetl-observability",
@@ -18884,7 +18953,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 10,
+      "reference_count": 11,
       "references": [
         {
           "path": "scripts/engineering/qa/README.md",
@@ -18923,14 +18992,14 @@
           "text": "from scripts.engineering.qa.report_dashboard_inventory import ("
         },
         {
-          "path": "tests/integration/test_dashboard_geometry_and_purpose_contracts.py",
-          "line": 712,
+          "path": "tests/integration/test_dashboard_data_bearing_profiles.py",
+          "line": 14,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.report_dashboard_inventory import ("
         },
         {
-          "path": "tests/integration/test_dashboard_qa_check_gates.py",
-          "line": 31,
+          "path": "tests/integration/test_dashboard_geometry_and_purpose_contracts.py",
+          "line": 697,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.report_dashboard_inventory import ("
         }
@@ -27509,7 +27578,7 @@
       "references": [
         {
           "path": "docs/01-requirements/DASHBOARD_REQUIREMENTS.md",
-          "line": 342,
+          "line": 365,
           "source_group": "docs",
           "text": "| Computed title/body font floors | `scripts/ops/observability/grafana/rerender_grafana_screenshots.cjs` plus `check_grafana_dashboard_audit_preflight.py` and their unit tests |"
         },

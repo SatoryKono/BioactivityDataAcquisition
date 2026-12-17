@@ -74,7 +74,7 @@ from scripts.engineering.qa import report_dashboard_scalar_density as scalar_rep
 from scripts.engineering.qa.dashboard_data_bearing import (
     classify_data_bearing,
     index_panels_by_id,
-    is_data_bearing,
+    iter_promql_expressions,
 )
 
 pytestmark = pytest.mark.integration
@@ -133,15 +133,6 @@ def _grid(panel: dict[str, Any]) -> dict[str, Any]:
     return grid if isinstance(grid, dict) else {}
 
 
-def _has_live_target(
-    panel: dict[str, Any],
-    *,
-    panels_by_id: dict[int, dict[str, Any]] | None = None,
-) -> bool:
-    """DASH-COPY-007 live source via the shared effective-source extractor."""
-    return is_data_bearing(panel, panels_by_id=panels_by_id)
-
-
 def _walk_with_parent(panels: list[Any], parent: dict[str, Any] | None = None):
     for panel in panels or []:
         if not isinstance(panel, dict):
@@ -151,16 +142,6 @@ def _walk_with_parent(panels: list[Any], parent: dict[str, Any] | None = None):
             nested = panel.get("panels") or []
             if isinstance(nested, list):
                 yield from _walk_with_parent(nested, panel)
-
-
-def _uses_grafana_range(panel: dict[str, Any]) -> bool:
-    for target in panel.get("targets", []) or []:
-        if not isinstance(target, dict):
-            continue
-        expr = target.get("expr")
-        if isinstance(expr, str) and _RANGE_RE.search(expr):
-            return True
-    return False
 
 
 # --- DASH-LAYOUT-003: row header height is exactly 1 -----------------------
@@ -294,30 +275,22 @@ def test_data_panels_declare_a_live_target(profile: str) -> None:
         panel_map = index_panels_by_id(dashboard.get("panels"))
         for panel in get_dashboard_panels(dashboard):
             panel_type = panel.get("type")
-            if panel_type == "bioetl-selectorshell-panel":
-                verdict = classify_data_bearing(panel, panels_by_id=panel_map)
-                assert verdict.data_bearing, (
-                    f"{profile}:{dashboard_path.name}: {panel.get('title')!r} "
-                    f"(id={panel.get('id')}) SelectorShell must expose a valid "
-                    "currentView.queries or replayVerdict.requestHref source"
-                )
-                continue
-            if panel_type not in DATA_PANEL_TYPES:
-                continue
-            assert _has_live_target(panel, panels_by_id=panel_map), (
-                f"{profile}:{dashboard_path.name}: {panel.get('title')!r} "
-                f"(id={panel.get('id')}, type={panel_type}) must declare >=1 "
-                "live effective source"
-            )
             if (
-                isinstance(panel.get("datasource"), dict)
-                and panel["datasource"].get("uid") == "-- Dashboard --"
+                panel_type not in DATA_PANEL_TYPES
+                and panel_type != "bioetl-selectorshell-panel"
             ):
-                source_id = panel["targets"][0]["panelId"]
-                assert source_id != panel["id"]
-                assert source_id in panel_map
-                assert _has_live_target(panel_map[source_id], panels_by_id=panel_map)
-                assert panel_map[source_id].get("datasource") != panel["datasource"]
+                continue
+            verdict = classify_data_bearing(panel, panels_by_id=panel_map)
+            assert verdict.data_bearing, (
+                f"{profile}:{dashboard_path.name}: {panel.get('title')!r} "
+                f"(id={panel.get('id')}, type={panel_type}) must expose a valid "
+                f"source for its active mode, got {verdict.bindings!r}"
+            )
+            for binding in verdict.bindings:
+                if binding.donor_panel_id is not None:
+                    assert binding.valid, binding
+                    donor = panel_map[binding.donor_panel_id]
+                    assert donor.get("datasource") != panel.get("datasource")
 
 
 # --- DASH-FIT-002: no root panel straddles the first-window fold ------------
@@ -464,10 +437,12 @@ def test_section_71_title_drift_fails_closed() -> None:
 # --- DASH-COPY-004: first-window Monitor* must not use $__range -------------
 
 
-def test_first_window_monitor_panels_do_not_use_grafana_range() -> None:
+@pytest.mark.parametrize("profile", LAYOUT_PROFILES)
+def test_first_window_monitor_panels_do_not_use_grafana_range(profile: str) -> None:
     violations: list[str] = []
-    for dashboard_path in get_dashboard_files():
-        dashboard = load_dashboard(dashboard_path)
+    for dashboard_path in layout_dashboard_files(profile):
+        dashboard = load_layout_dashboard(dashboard_path)
+        panel_map = index_panels_by_id(dashboard.get("panels"))
         for panel in dashboard.get("panels") or []:
             if not isinstance(panel, dict) or panel.get("type") == "row":
                 continue
@@ -477,7 +452,10 @@ def test_first_window_monitor_panels_do_not_use_grafana_range() -> None:
             title = str(panel.get("title") or "")
             if title_leading_verb(title) != "Monitor":
                 continue
-            if _uses_grafana_range(panel):
+            if any(
+                _RANGE_RE.search(expr)
+                for _, expr in iter_promql_expressions(panel, panels_by_id=panel_map)
+            ):
                 violations.append(
                     f"{dashboard_path.name}: {title!r} (id={panel.get('id')}) "
                     "is a first-window Monitor panel and must not use $__range"

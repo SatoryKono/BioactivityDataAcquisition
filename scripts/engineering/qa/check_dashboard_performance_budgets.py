@@ -38,25 +38,10 @@ def _panel_exprs(panel: dict[str, Any]) -> list[str]:
 
 
 def _is_ops_http_panel(panel: dict[str, Any]) -> bool:
-    from scripts.engineering.qa.dashboard_data_bearing import iter_enabled_target_dicts
+    from scripts.engineering.qa.dashboard_data_bearing import extract_query_bindings
 
-    title = str(panel.get("title") or "").strip().lower()
-    if title in {"id", "processed records"}:
-        return True
-    for mechanism, target in iter_enabled_target_dicts(panel):
-        if mechanism == "replayVerdict.requestHref":
-            return True
-        if not isinstance(target, dict):
-            continue
-        url = str(target.get("url") or "")
-        if "/ops/" in url or "processed-records" in url or "run-identity" in url:
-            return True
-        ds = target.get("datasource")
-        if isinstance(ds, dict) and str(ds.get("type") or "").startswith(
-            "yesoreyeram-infinity"
-        ):
-            return True
-    return False
+    # Reused dashboard results do not issue another HTTP request.
+    return any(binding.ops_http for binding in extract_query_bindings(panel))
 
 
 def _expr_has_range_ref(expr: str) -> bool:

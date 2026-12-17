@@ -52,21 +52,27 @@ MUST NOT be treated as shipping requirements.
   only. It is not the visual fold and MUST stay distinct from `FIRST_WINDOW_Y`.
 - **Additional panel group**: a Grafana `row` and its child panels, whether the
   row is shipped collapsed or materialized for audit.
-- **Data-bearing panel**: a non-row panel with at least one **valid effective
-  query source**. The shared extractor
-  (`scripts/engineering/qa/dashboard_data_bearing.py`) resolves, in order:
-  1. enabled Grafana `targets[]` (`hide != true`) with a live payload
-     (`expr` / Infinity `url` / `rawSql`) or a resolvable `-- Dashboard --`
-     `panelId` donor (no missing or cyclic donors);
-  2. Adaptive SelectorShell `options.currentView.queries` with the same
-     enabled/live rules (canonical CURRENT projection empties host `targets`);
-  3. Adaptive replay verdict `options.replayVerdict.requestHref` when it is a
-     same-origin `/api/datasources/proxy/uid/bioetl-ops-http/ops/…` path.
-  Unknown datasource identities, empty or fully hidden query lists, missing or
-  cyclic donors, and malformed `requestHref` values do **not** count. A custom
-  panel type alone is never data-bearing. Text, navigation, and empty
-  containers do not count. The definition is profile-aware and identical for
-  canonical `grafana/dashboards/` and Adaptive `grafana/dashboards-adaptive/`.
+- **Data-bearing panel** has at least one valid source in the active panel
+  mode. Both canonical and Adaptive use
+  `scripts/engineering/qa/dashboard_data_bearing.py` to select that source.
+  1. Standard panels and SelectorShell modes that consume Grafana results
+     use enabled `targets[]`. Prometheus requires a nonblank `expr`, and
+     BioETL Ops HTTP requires an Infinity `url` under `/ops/`. A
+     `-- Dashboard --` target must resolve its integer `panelId` within
+     this dashboard to a valid source without cycles.
+  2. SelectorShell in `current` mode uses enabled Prometheus queries from
+     `options.currentView.queries` for a supported view and clock scope.
+     Host targets cannot substitute for these queries. CURRENT retains its
+     existing time semantics and cannot establish an exact Run ID.
+  3. SelectorShell in `replay-verdict` mode uses
+     `options.replayVerdict.requestHref` on the same-origin
+     `/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/selected-run-status`
+     route with one selected `run_id` variable and one `require_exact_run=1`.
+     The backend owns the read-only verdict.
+  A target inherits the panel datasource or the provisioned Prometheus
+  default when omitted. Unknown or inconsistent datasource identities,
+  hidden queries, empty payloads and unrelated plugin options do not count.
+  A panel type alone supplies no data. Rows and text are excluded.
 - **Area fill**: background severity (`colorMode=background` or
   `backgroundSolid`), stat sparkline `graphMode=area`, table-cell
   `color-background`, chart/state `fillOpacity > 0`, a non-`none` default or
@@ -117,6 +123,10 @@ size option.
 
 `REQ-DASH-001` / `DASH-DENSITY-001`:
 
+- Apply the effective source definition from §2 to every operator group in
+  each profile (currently 19 canonical and 19 Adaptive). The full inventory
+  also includes the two provisioned service dashboards per profile, which
+  contribute 29 of the 141 data-bearing panels and no operator groups.
 - Every additional panel group MUST contain at least one data-bearing panel.
 - Let `A(panel) = gridPos.w × gridPos.h`.
 - Let `A_total` be the sum of `A(panel)` for all non-row child panels.
@@ -282,7 +292,7 @@ Derived from the geometry-grounded proposal
 | `DASH-COPY-004` | First-window `Monitor*` panels MUST NOT use `$__range` (`Inspect + $__range` forensic panels remain allowed; `$__interval`/fixed windows are not range). | enforced |
 | `DASH-COPY-005` | Non-row content-panel titles MUST be unique within a dashboard and MUST NOT be generic placeholders. | enforced |
 | `DASH-COPY-006` | First-window verdict cards (background `stat` whose mappings encode `OK` plus `WARN`/`CRIT`) MUST state `OK`/`WARN`/`CRIT`/`UNKNOWN` in the description. Documented trust gates (`1. Trust`/`3. Pipeline Diagnostics` `9401`) MUST also state `INCOMPLETE`. Presence/coverage gates without that palette are out of scope. | enforced |
-| `DASH-COPY-007` | Data-typed panels MUST declare ≥1 live effective source (enabled `targets[]` with non-empty PromQL `expr` / Infinity `url` / `rawSql` or a resolvable dashboard donor; Adaptive MAY use `currentView.queries` or a valid `replayVerdict.requestHref` instead). | enforced |
+| `DASH-COPY-007` | Data-typed panels MUST expose at least one valid effective source for the active mode defined in §2. | enforced |
 | `DASH-PERF-003` | The answer fold (`FIRST_WINDOW_Y=16`) and the first-load budget window (`FIRST_LOAD_Y_MAX=28`) MUST stay distinct, named constants. | enforced |
 | `DASH-DENSITY-002` | Every additional panel group with ≥1 scalar panel MUST have scalar density (values / `w×h`, `stat`/`gauge`/`bargauge` only) greater than the dashboard's first-screen scalar density (§5.4). | enforced (all 5 uids in scalar_density_enforced_uids) |
 | `DASH-IA-001` | A collapsed row MUST NOT hide more child panels than `layout-budgets.yaml:ia_budget.max_children_per_row` and MUST NOT expand beyond `ia_budget.max_expanded_row_height` grid rows. A row that groups panels by operator question keeps the expansion cost of one theme instead of the whole fleet. Exceptions live in the governed `ia_row_children` / `ia_row_height` allowlists. | enforced |

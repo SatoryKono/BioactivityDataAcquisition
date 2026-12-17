@@ -75,20 +75,6 @@ def _datasource_name(value: Any) -> str:
     return raw
 
 
-def _is_dashboard_datasource(value: Any) -> bool:
-    return _datasource_name(value) == "-- Dashboard --"
-
-
-def _has_enabled_target(
-    panel: dict[str, Any],
-    *,
-    panels_by_id: dict[int, dict[str, Any]] | None = None,
-) -> bool:
-    from scripts.engineering.qa.dashboard_data_bearing import is_data_bearing
-
-    return is_data_bearing(panel, panels_by_id=panels_by_id)
-
-
 def _collect_row_children(panel: dict[str, Any]) -> list[dict[str, Any]]:
     children = panel.get("panels")
     if not isinstance(children, list):
@@ -125,9 +111,9 @@ def _panel_role(
     *,
     panels_by_id: dict[int, dict[str, Any]] | None = None,
 ) -> str:
-    if _has_enabled_target(panel, panels_by_id=panels_by_id):
-        return "data"
-    if _is_dashboard_datasource(panel.get("datasource")):
+    from scripts.engineering.qa.dashboard_data_bearing import is_data_bearing
+
+    if is_data_bearing(panel, panels_by_id=panels_by_id):
         return "data"
     return "chrome"
 

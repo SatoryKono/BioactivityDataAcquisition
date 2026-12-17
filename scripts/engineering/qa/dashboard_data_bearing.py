@@ -12,10 +12,10 @@ must resolve to a live donor without cycles.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs
 
 MECHANISM_TARGETS: Literal["targets"] = "targets"
 MECHANISM_CURRENT_VIEW_QUERIES: Literal["currentView.queries"] = "currentView.queries"
@@ -38,26 +38,21 @@ REASON_UNKNOWN_DATASOURCE = "unknown datasource"
 REASON_DONOR_INDEX_UNAVAILABLE = "donor index unavailable"
 REASON_DONOR_NO_VALID_QUERY = "donor has no valid query"
 
-ALLOWED_DATASOURCE_STRINGS = frozenset(
-    {"Prometheus", "BioETL Ops HTTP", "-- Grafana --", "Grafana", "prometheus"}
-)
-ALLOWED_DATASOURCE_TYPES = frozenset(
-    {"prometheus", "grafana", "datasource", "yesoreyeram-infinity-datasource"}
-)
-ALLOWED_DATASOURCE_UIDS = frozenset(
-    {
-        "prometheus",
-        "bioetl-ops-http",
-        "-- Grafana --",
-        "-- Dashboard --",
-        "grafana",
-    }
-)
-
-_OPS_HTTP_PROXY_PREFIX = "/api/datasources/proxy/uid/bioetl-ops-http/"
-_LIVE_QUERY_KEYS = ("expr", "url", "rawSql")
-_ADAPTIVE_ONLY_MECHANISMS = frozenset(
-    {MECHANISM_CURRENT_VIEW_QUERIES, MECHANISM_REPLAY_REQUEST_HREF}
+_SOURCE_TYPES = {
+    "prometheus": "prometheus",
+    "bioetl-ops-http": "yesoreyeram-infinity-datasource",
+    "-- Dashboard --": "datasource",
+    "-- Grafana --": "grafana",
+    "grafana": "grafana",
+}
+_SOURCE_NAMES = {
+    "Prometheus": "prometheus",
+    "BioETL Ops HTTP": "bioetl-ops-http",
+    "Grafana": "grafana",
+}
+_SELECTOR = "bioetl-selectorshell-panel"
+_PROXY_PATH = (
+    "/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/selected-run-status"
 )
 
 
@@ -70,6 +65,8 @@ class QueryBinding:
     reason: str | None = None
     ref_id: str | None = None
     donor_panel_id: int | None = None
+    ops_http: bool = False
+    expressions: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -103,62 +100,68 @@ def index_panels_by_id(
     indexed: dict[int, dict[str, Any]] = {}
     for panel in iter_panels(panels):
         panel_id = panel.get("id")
-        if isinstance(panel_id, int):
+        if type(panel_id) is int:
+            if panel_id in indexed:
+                raise ValueError(f"duplicate panel id: {panel_id}")
             indexed[panel_id] = panel
     return indexed
 
 
-def _datasource_is_allowed(datasource: Any) -> bool:
-    if datasource is None:
-        # Grafana falls back to the panel/dashboard default; callers that need a
-        # concrete identity still validate live query payload separately.
-        return True
+def datasource_uid(datasource: Any) -> str | None:
+    """Resolve a shipped name or a consistent UID/type pair, never a type alone."""
     if isinstance(datasource, str):
-        return datasource in ALLOWED_DATASOURCE_STRINGS
-    if not isinstance(datasource, dict):
-        return False
-    ds_type = str(datasource.get("type") or "")
-    ds_uid = str(datasource.get("uid") or "")
-    if ds_type and ds_type not in ALLOWED_DATASOURCE_TYPES:
-        return False
-    if ds_uid and ds_uid not in ALLOWED_DATASOURCE_UIDS:
-        return False
-    if not ds_type and not ds_uid:
-        return False
-    return True
+        uid = _SOURCE_NAMES.get(datasource, datasource)
+        return uid if uid in _SOURCE_TYPES else None
+    if isinstance(datasource, dict):
+        uid = datasource.get("uid")
+        if isinstance(uid, str) and uid in _SOURCE_TYPES:
+            expected = _SOURCE_TYPES[uid]
+            if datasource.get("type", expected) == expected:
+                return uid
+    return None
 
 
-def _target_has_live_payload(target: Mapping[str, Any]) -> bool:
-    for key in _LIVE_QUERY_KEYS:
-        value = target.get(key)
-        if isinstance(value, str) and value.strip():
-            return True
-    return isinstance(target.get("panelId"), int)
+def _enabled_targets(raw: Any) -> Iterator[dict[str, Any]]:
+    if isinstance(raw, list):
+        for target in raw:
+            if isinstance(target, dict) and target.get("hide", False) is False:
+                yield target
 
 
-def _enabled_targets(raw: Any) -> list[dict[str, Any]]:
-    if not isinstance(raw, list):
-        return []
-    return [
-        target
-        for target in raw
-        if isinstance(target, dict) and target.get("hide") is not True
-    ]
-
-
-def _request_href_is_valid(href: Any) -> tuple[bool, str | None]:
+def _replay_error(href: Any) -> str | None:
+    """Validate the actual SelectorShell proxy route and exact-run binding."""
     if not isinstance(href, str) or not href.strip():
-        return False, "requestHref missing or empty"
-    text = href.strip()
-    parts = urlsplit(text)
-    if parts.scheme or parts.netloc:
-        return False, "requestHref must be a same-origin absolute path"
-    if not text.startswith(_OPS_HTTP_PROXY_PREFIX):
-        return False, "requestHref must proxy uid bioetl-ops-http"
-    remainder = text[len(_OPS_HTTP_PROXY_PREFIX) :]
-    if not remainder.startswith("ops/"):
-        return False, "requestHref must target an /ops/ path"
-    return True, None
+        return "requestHref missing or empty"
+    if any(c.isspace() for c in href) or "#" in href:
+        return "malformed requestHref"
+    path, _, query = href.partition("?")
+    if not path.startswith("/") or path.startswith("//"):
+        return "requestHref must be a same-origin absolute path"
+    if path != _PROXY_PATH:
+        return "requestHref must use the Ops HTTP selected-run-status proxy"
+    params = parse_qs(query, keep_blank_values=True)
+    # Grafana interpolates the raw template before the browser decodes it.
+    if not any(part.startswith("run_id=$") for part in query.split("&")):
+        return "requestHref missing Run ID template"
+    if params.get("require_exact_run") != ["1"] or params.get("run_id") not in (
+        ["${run_id:percentencode}"],
+        ["${run_id}"],
+        ["$run_id"],
+    ):
+        return "requestHref must select the exact Run ID"
+    return None
+
+
+def _has_payload(target: Mapping[str, Any], uid: str) -> bool:
+    if uid == "prometheus":
+        expr = target.get("expr")
+        return isinstance(expr, str) and bool(expr.strip())
+    if uid == "bioetl-ops-http":
+        url = target.get("url")
+        return (
+            isinstance(url, str) and url.startswith("/ops/") and bool(url[5:].strip())
+        )
+    return False
 
 
 def _binding_from_target(
@@ -171,36 +174,42 @@ def _binding_from_target(
 ) -> QueryBinding:
     ref_id = target.get("refId")
     ref = str(ref_id) if isinstance(ref_id, str) else None
-    datasource = target.get("datasource", panel.get("datasource"))
-    if not _datasource_is_allowed(datasource):
-        return QueryBinding(
-            mechanism=mechanism,
-            valid=False,
-            reason=REASON_UNKNOWN_DATASOURCE,
-            ref_id=ref,
-        )
-
-    donor_id = target.get("panelId")
-    if isinstance(donor_id, int):
-        donor_mechanism: Mechanism = (
-            MECHANISM_DASHBOARD_DONOR if mechanism == MECHANISM_TARGETS else mechanism
-        )
+    # The provisioned default for a target without an explicit source is Prometheus.
+    # CurrentPanel uses its own Prometheus QueryRunner, even on a host
+    # that originally reused a -- Dashboard -- result.
+    inherited = (
+        "prometheus"
+        if mechanism == MECHANISM_CURRENT_VIEW_QUERIES
+        else panel.get("datasource", "prometheus")
+    )
+    datasource = target.get("datasource", inherited)
+    uid = datasource_uid(datasource)
+    if uid is None or (
+        mechanism == MECHANISM_CURRENT_VIEW_QUERIES and uid != "prometheus"
+    ):
+        return QueryBinding(mechanism, False, REASON_UNKNOWN_DATASOURCE, ref)
+    if uid == "-- Dashboard --":
+        donor_id = target.get("panelId")
+        if type(donor_id) is not int:
+            return QueryBinding(
+                MECHANISM_DASHBOARD_DONOR, False, REASON_MISSING_DONOR, ref
+            )
         return _resolve_donor_binding(
             donor_id,
-            mechanism=donor_mechanism,
+            mechanism=MECHANISM_DASHBOARD_DONOR,
             panels_by_id=panels_by_id,
             stack=stack,
             ref_id=ref,
         )
-
-    if not _target_has_live_payload(target):
-        return QueryBinding(
-            mechanism=mechanism,
-            valid=False,
-            reason=REASON_EMPTY_QUERY,
-            ref_id=ref,
-        )
-    return QueryBinding(mechanism=mechanism, valid=True, ref_id=ref)
+    if "panelId" in target or not _has_payload(target, uid):
+        return QueryBinding(mechanism, False, REASON_EMPTY_QUERY, ref)
+    return QueryBinding(
+        mechanism,
+        True,
+        ref_id=ref,
+        ops_http=uid == "bioetl-ops-http",
+        expressions=(target["expr"],) if uid == "prometheus" else (),
+    )
 
 
 def _resolve_donor_binding(
@@ -251,6 +260,9 @@ def _resolve_donor_binding(
             valid=True,
             ref_id=ref_id,
             donor_panel_id=donor_id,
+            expressions=tuple(
+                expr for b in donor_bindings if b.valid for expr in b.expressions
+            ),
         )
     return QueryBinding(
         mechanism=mechanism,
@@ -269,74 +281,34 @@ def _donor_failure_reason(donor_bindings: Sequence[QueryBinding]) -> str:
     return donor_bindings[0].reason or REASON_DONOR_NO_VALID_QUERY
 
 
-def _append_target_bindings(
-    bindings: list[QueryBinding],
-    *,
-    targets: Any,
-    mechanism: Mechanism,
+def iter_enabled_target_dicts(
     panel: Mapping[str, Any],
-    panels_by_id: Mapping[int, dict[str, Any]] | None,
-    stack: tuple[int, ...],
-) -> None:
-    for target in _enabled_targets(targets):
-        bindings.append(
-            _binding_from_target(
-                target,
-                mechanism=mechanism,
-                panel=panel,
-                panels_by_id=panels_by_id,
-                stack=stack,
-            )
-        )
-
-
-def _append_option_bindings(
-    bindings: list[QueryBinding],
-    *,
-    panel: Mapping[str, Any],
-    panels_by_id: Mapping[int, dict[str, Any]] | None,
-    stack: tuple[int, ...],
-) -> None:
-    options = panel.get("options")
-    if not isinstance(options, dict):
+) -> Iterator[tuple[Mechanism, dict[str, Any] | None]]:
+    """Select the active query surface before checking individual bindings."""
+    if panel.get("type") in ("row", "text"):
         return
-    current_view = options.get("currentView")
-    if isinstance(current_view, dict):
-        _append_target_bindings(
-            bindings,
-            targets=current_view.get("queries"),
-            mechanism=MECHANISM_CURRENT_VIEW_QUERIES,
-            panel=panel,
-            panels_by_id=panels_by_id,
-            stack=stack,
-        )
-    replay = options.get("replayVerdict")
-    if isinstance(replay, dict) and "requestHref" in replay:
-        ok, reason = _request_href_is_valid(replay.get("requestHref"))
-        bindings.append(
-            QueryBinding(
-                mechanism=MECHANISM_REPLAY_REQUEST_HREF,
-                valid=ok,
-                reason=None if ok else reason,
-            )
-        )
-
-
-def _cycle_guard(
-    panel_id: Any, stack: tuple[int, ...]
-) -> tuple[tuple[int, ...], list[QueryBinding] | None]:
-    if not isinstance(panel_id, int):
-        return stack, None
-    if panel_id in stack:
-        return stack, [
-            QueryBinding(
-                mechanism=MECHANISM_TARGETS,
-                valid=False,
-                reason=REASON_CYCLIC_DONOR,
-                donor_panel_id=panel_id,
-            )
-        ]
-    return (*stack, panel_id), None
+    if panel.get("type") == _SELECTOR:
+        options = panel.get("options")
+        if not isinstance(options, dict):
+            return
+        mode = options.get("viewMode")
+        if mode == "current":
+            view = options.get("currentView")
+            if (
+                isinstance(view, dict)
+                and view.get("pluginId") in ("stat", "table", "timeseries")
+                and view.get("clockScope", "selected") in ("selected", "global")
+            ):
+                for target in _enabled_targets(view.get("queries")):
+                    yield MECHANISM_CURRENT_VIEW_QUERIES, target
+            return
+        if mode == "replay-verdict":
+            yield MECHANISM_REPLAY_REQUEST_HREF, None
+            return
+        if mode not in ("runs", "record", "rows"):
+            return
+    for target in _enabled_targets(panel.get("targets")):
+        yield MECHANISM_TARGETS, target
 
 
 def extract_query_bindings(
@@ -345,26 +317,33 @@ def extract_query_bindings(
     panels_by_id: Mapping[int, dict[str, Any]] | None = None,
     stack: tuple[int, ...] = (),
 ) -> list[QueryBinding]:
-    """Extract enabled query bindings from every supported panel surface."""
-    local_stack, cycle = _cycle_guard(panel.get("id"), stack)
-    if cycle is not None:
-        return cycle
+    """Resolve enabled sources once, keeping errors for diagnostics."""
+    panel_id = panel.get("id")
+    if type(panel_id) is int:
+        if panel_id in stack:
+            return [QueryBinding(MECHANISM_DASHBOARD_DONOR, False, REASON_CYCLIC_DONOR)]
+        stack = (*stack, panel_id)
 
     bindings: list[QueryBinding] = []
-    _append_target_bindings(
-        bindings,
-        targets=panel.get("targets"),
-        mechanism=MECHANISM_TARGETS,
-        panel=panel,
-        panels_by_id=panels_by_id,
-        stack=local_stack,
-    )
-    _append_option_bindings(
-        bindings,
-        panel=panel,
-        panels_by_id=panels_by_id,
-        stack=local_stack,
-    )
+    for mechanism, target in iter_enabled_target_dicts(panel):
+        if target is None:
+            replay = panel["options"].get("replayVerdict")
+            error = _replay_error(
+                replay.get("requestHref") if isinstance(replay, dict) else None
+            )
+            bindings.append(
+                QueryBinding(mechanism, error is None, error, ops_http=error is None)
+            )
+        else:
+            bindings.append(
+                _binding_from_target(
+                    target,
+                    mechanism=mechanism,
+                    panel=panel,
+                    panels_by_id=panels_by_id,
+                    stack=stack,
+                )
+            )
     return bindings
 
 
@@ -401,38 +380,9 @@ def iter_promql_expressions(
     panels_by_id: Mapping[int, dict[str, Any]] | None = None,
 ) -> Iterator[tuple[str, str]]:
     """Yield ``(mechanism, expr)`` for enabled PromQL bindings."""
-    for mechanism, target in iter_enabled_target_dicts(panel):
-        if mechanism == MECHANISM_REPLAY_REQUEST_HREF:
-            continue
-        if not isinstance(target, dict) or target.get("hide") is True:
-            continue
-        donor_id = target.get("panelId")
-        if isinstance(donor_id, int) and panels_by_id is not None:
-            donor = panels_by_id.get(donor_id)
-            if donor is not None:
-                yield from iter_promql_expressions(donor, panels_by_id=panels_by_id)
-            continue
-        expr = target.get("expr")
-        if isinstance(expr, str) and expr.strip():
-            yield mechanism, expr
-
-
-def iter_enabled_target_dicts(
-    panel: Mapping[str, Any],
-) -> Iterator[tuple[Mechanism, dict[str, Any] | None]]:
-    """Yield raw enabled target dicts (and a sentinel for requestHref)."""
-    for target in _enabled_targets(panel.get("targets")):
-        yield MECHANISM_TARGETS, target
-    options = panel.get("options")
-    if not isinstance(options, dict):
-        return
-    current_view = options.get("currentView")
-    if isinstance(current_view, dict):
-        for target in _enabled_targets(current_view.get("queries")):
-            yield MECHANISM_CURRENT_VIEW_QUERIES, target
-    replay = options.get("replayVerdict")
-    if isinstance(replay, dict) and "requestHref" in replay:
-        yield MECHANISM_REPLAY_REQUEST_HREF, None
+    for binding in extract_query_bindings(panel, panels_by_id=panels_by_id):
+        for expr in binding.expressions:
+            yield binding.mechanism, expr
 
 
 def enabled_query_count(
@@ -446,20 +396,3 @@ def enabled_query_count(
         for binding in extract_query_bindings(panel, panels_by_id=panels_by_id)
         if binding.valid
     )
-
-
-def nonstandard_mechanisms(
-    panels: Iterable[Mapping[str, Any]],
-    *,
-    panels_by_id: Mapping[int, dict[str, Any]] | None = None,
-) -> list[tuple[Mapping[str, Any], tuple[Mechanism, ...]]]:
-    """Return data-bearing panels whose only effective sources are Adaptive."""
-    rows: list[tuple[Mapping[str, Any], tuple[Mechanism, ...]]] = []
-    for panel in panels:
-        verdict = classify_data_bearing(panel, panels_by_id=panels_by_id)
-        if not verdict.data_bearing:
-            continue
-        if set(verdict.mechanisms) - _ADAPTIVE_ONLY_MECHANISMS:
-            continue
-        rows.append((panel, verdict.mechanisms))
-    return rows

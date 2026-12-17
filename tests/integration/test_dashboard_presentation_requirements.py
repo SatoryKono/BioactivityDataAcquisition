@@ -15,6 +15,7 @@ from scripts.engineering.qa.check_dashboard_visual_semantics import (
 from scripts.engineering.qa.dashboard_data_bearing import (
     index_panels_by_id,
     is_data_bearing,
+    iter_panels,
 )
 from tests.integration._dashboard_layout_budgets import (
     FIRST_WINDOW_Y,
@@ -35,7 +36,6 @@ MIN_DATA_COUNT_DENSITY = 0.50
 MIN_BODY_FONT_PX = 16.0
 MIN_PANEL_TITLE_FONT_PX = 14.0 * 4.0 / 3.0
 OPERATOR_GROUPS_PER_PROFILE = 19
-EXPECTED_OPERATOR_GROUPS = OPERATOR_GROUPS_PER_PROFILE * len(LAYOUT_PROFILES)
 
 _FONT_SIZE_DECLARATION = re.compile(
     r"font-size\s*:\s*(?P<value>\d+(?:\.\d+)?)\s*(?P<unit>px|pt|rem)\b",
@@ -223,15 +223,16 @@ def test_dashboard_requirements_are_normatively_routed() -> None:
 
 
 def test_additional_panel_groups_meet_data_density_floor() -> None:
-    observed_rows = 0
+    assert (MIN_DATA_AREA_DENSITY, MIN_DATA_COUNT_DENSITY) == (0.60, 0.50)
     violations: list[str] = []
     for profile in LAYOUT_PROFILES:
+        observed_rows = 0
         for path, dashboard in _load_profile_dashboards(profile):
             root_panels = dashboard.get("panels")
             assert isinstance(root_panels, list), f"{path.name}: panels must be a list"
             panels_by_id = index_panels_by_id(root_panels)
-            for row in root_panels:
-                if not isinstance(row, dict) or row.get("type") != "row":
+            for row in iter_panels(root_panels):
+                if row.get("type") != "row":
                     continue
                 observed_rows += 1
                 area_density, count_density = _row_density(
@@ -245,10 +246,7 @@ def test_additional_panel_groups_meet_data_density_floor() -> None:
                         f"{profile}:{path.name}:{row.get('id')}:{row.get('title')} "
                         f"area={area_density:.3f} count={count_density:.3f}"
                     )
-    assert observed_rows == EXPECTED_OPERATOR_GROUPS, (
-        f"expected {EXPECTED_OPERATOR_GROUPS} operator groups "
-        f"(19 per profile × {len(LAYOUT_PROFILES)}), got {observed_rows}"
-    )
+        assert observed_rows == OPERATOR_GROUPS_PER_PROFILE, (profile, observed_rows)
     assert not violations, "additional panel groups are too sparse:\n" + "\n".join(
         violations
     )
