@@ -1,9 +1,9 @@
 # BioETL Мониторинг: Prometheus + Grafana
 
-**Версия документа:** 2.4.0
-**Дата обновления:** 2026-07-28
+**Версия документа** 2.4.0 от 2026-12-17
 **Статус:** Opt-in local adjunct (ADR-010) — not part of the default release bundle
-**Совместимость:** BioETL v6.x (current main), Grafana 12, Prometheus 3.x
+**Совместимость:** BioETL v6.x (current main), Prometheus 3.x
+[Compose](../docker-compose.monitoring.yml) поставляет [Grafana 13.2.3](tooling/router-v7-bridge/managed-image.json). Сверьте digest `services.grafana.image` с полем `image` манифеста. Версия сборки не задаёт диапазон совместимости.
 
 > **Removed 2026-07-23:** Loki, Promtail, Tempo, Quarantine Explorer UI
 > (`bioetl quarantine serve` / Infinity “Quarantine Explorer” / Silver Reject Explorer dashboard).
@@ -2823,18 +2823,18 @@ ______________________________________________________________________
 
 ### 28.1 Ограничение доступа к Grafana
 
-По умолчанию Grafana доступна без аутентификации (`GF_AUTH_ANONYMOUS_ENABLED=true`). Это подходит для локальной разработки, но в production необходимо включить аутентификацию:
+Compose публикует порт Grafana только на loopback хоста и отключает самостоятельную регистрацию.
+Параметр `GF_AUTH_ANONYMOUS_ENABLED` в Compose не задан. Анонимный доступ и права пользователей
+проверяйте по настройкам конкретного экземпляра Grafana и прокси, если он используется.
+Compose требует `GF_SECURITY_ADMIN_PASSWORD` при каждом запуске. Пароль задаётся при инициализации нового тома.
 
 ```yaml
-# docker-compose.monitoring.yml — production конфигурация
+ports:
+  - "127.0.0.1:3000:3000"
 environment:
-  GF_AUTH_ANONYMOUS_ENABLED: "false"
-  GF_SECURITY_ADMIN_USER: "admin"
-  GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD}"  # Из .env файла
-  GF_USERS_ALLOW_SIGN_UP: "false"
+  - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD:?GF_SECURITY_ADMIN_PASSWORD is required}
+  - GF_USERS_ALLOW_SIGN_UP=false
 ```
-
-Для организаций с SSO рекомендуется настроить OAuth2-интеграцию (поддерживаются Google, GitHub, LDAP, SAML).
 
 ### 28.2 Защита metrics endpoint
 
