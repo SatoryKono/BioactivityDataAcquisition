@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "82041e0d0c671b58ccfe52fa3cf0a0ea72b2829a",
+  "source_ref": "a8bfcfcd8f334f431bf33a5f800e9b1b0240789f",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_family_subclass_catalog.py": "Reviewed #14568 relative to the common catalog. Frozen local labels, a hash and an exact alias lookup use memory only and do not change resource ownership.",
+    "src/bioetl/domain/normalization/target_effective_subclass.py": "Reviewed the L2A activity lookup and L2B local family decision, including replay of its provenance and rejection of stale data. Both are pure operations on in-memory records with no acquired resources.",
+    "src/bioetl/domain/normalization/target_effective_subclass_scope.py": "The two offline scopes check component identity and evidence in already loaded JSON fields. They share a pure component matcher and do not acquire or retain external resources.",
+    "src/bioetl/domain/normalization/target_subclass_reviews.py": "The five exact Other Protein reviews are literal records with evidence identifiers. They perform no I/O and introduce no resource lifetime.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "L2A and L2B are added as unadmitted candidate rule versions for profile validation. No file acquisition, network or client lifecycle changes."
+  }
+}
