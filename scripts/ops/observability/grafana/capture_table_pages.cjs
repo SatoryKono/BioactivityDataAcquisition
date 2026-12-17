@@ -10,18 +10,11 @@ const RUN_EXPLORER_PANEL_ID = 3010;
 const sequential = (items, action) => items.reduce(
   (pending, item) => pending.then(() => action(item)), Promise.resolve());
 
-// Grafana 13 renders the TableNG count reducer as a grid row. It is chrome,
-// not a catalog record, so it must never be bound to a pinned run identity.
-const FOOTER_TESTID = '[data-testid*="footer"]';
-
-function isFooterCell(cell) {
-  const row = cell.closest('[role="row"]');
-  return Boolean(
-    cell.querySelector(FOOTER_TESTID) || (row && row.querySelector(FOOTER_TESTID))
-  );
-}
-
 function tableEvidence(el) {
+  // Playwright serializes only this callback. Keep TableNG detection in it.
+  const footer = '[data-testid*="tableng footer"]';
+  const isFooterCell = cell => cell.querySelector(footer)
+    || cell.closest('[role="row"]')?.querySelector(footer);
   const rect = node => {const r=node.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
   const comparison = el.querySelector('[data-bioetl-adaptive-table="comparison"] table');
   const grids = [...el.querySelectorAll('[role="grid"],[data-bioetl-adaptive-table="comparison"]')];
@@ -906,5 +899,5 @@ module.exports={
   pinRunCatalog,
   nativeCatalogRunIds,
   requireEmptyNativeCatalog,
-  isFooterCell,
+  tableEvidence,
 };

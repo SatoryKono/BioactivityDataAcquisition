@@ -47,7 +47,7 @@ def test_native_catalog_ignores_the_table_footer_row():
         pytest.skip("Node is required for the native catalog evidence contract")
     code = r"""
 const assert = require('node:assert/strict');
-const {nativeCatalogRunIds,isFooterCell} =
+const {nativeCatalogRunIds,tableEvidence} =
   require('./scripts/ops/observability/grafana/capture_table_pages.cjs');
 const expected='f27b61c2-1234-1234-1234-123456789abc';
 const link={href:'https://grafana.test/d/run?var-run_id='+expected};
@@ -58,10 +58,21 @@ const cells=[
   {role:'gridcell', row:'3', column:'2', text:'20', footer:true},
 ];
 assert.deepEqual(nativeCatalogRunIds([{cells}],[expected]),[expected]);
-const marker=(selector)=>selector.includes('footer')?{}:null;
-assert.equal(isFooterCell({querySelector:marker,closest:()=>null}),true);
-assert.equal(isFooterCell({querySelector:()=>null,closest:()=>null}),false);
-assert.equal(isFooterCell({querySelector:()=>null,closest:()=>({querySelector:marker})}),true);
+const capture = require('node:vm').runInNewContext('('+tableEvidence.toString()+')');
+const marker=selector=>selector.includes('tableng footer')?{}:null;
+const cell=(querySelector,closest)=>({
+  querySelector,closest,getAttribute:()=>null,getBoundingClientRect:()=>({}),
+  querySelectorAll:()=>[],
+});
+const observed=capture({
+  querySelector:()=>null,
+  querySelectorAll:selector=>selector.includes('gridcell') ? [
+    cell(marker,()=>null),
+    cell(()=>null,()=>null),
+    cell(()=>null,()=>({querySelector:marker,getAttribute:()=>null})),
+  ] : [],
+});
+assert.deepEqual(Array.from(observed.cells,c=>Boolean(c.footer)),[true,false,true]);
 """
     subprocess.run([node, "-e", code], check=True, timeout=15, capture_output=True)
 
