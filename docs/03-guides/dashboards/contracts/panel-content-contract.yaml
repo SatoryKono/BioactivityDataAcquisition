@@ -408,7 +408,7 @@ dashboards:
         - operator_guidance
         fixture_cases:
         - not_applicable
-        render_profiles: &id004
+        render_profiles: &id007
         - full_dark
         - full_light
         - zoom_200
@@ -455,7 +455,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: &id005
+        render_profiles: &id004
         - full_dark
         - full_light
         - zoom_200
@@ -499,21 +499,6 @@ dashboards:
         - telemetry_absent
         - backend_error
         render_profiles: *id003
-      '9452':
-        title: Inspect Selected Run Identity
-        role: guidance
-        tier: 4
-        scope: selected_run
-        scope_class: selected_run
-        evidence_source: grafana_builtin
-        empty_state_class: unsupported
-        state_model:
-        - N/A
-        required_copy:
-        - operator_guidance
-        fixture_cases:
-        - not_applicable
-        render_profiles: *id004
       '9460':
         title: Inspect Selected Run Stages
         role: forensic_table
@@ -2279,7 +2264,7 @@ dashboards:
         - operator_guidance
         fixture_cases:
         - not_applicable
-        render_profiles: *id005
+        render_profiles: *id004
       '2101':
         title: Review Selected Run Verdict
         role: evidence_table
@@ -2301,7 +2286,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id005
+        render_profiles: *id004
       '2460':
         title: Review Stage Progress · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}
         role: forensic_table
@@ -2529,7 +2514,7 @@ dashboards:
         - operator_guidance
         fixture_cases:
         - not_applicable
-        render_profiles: &id006
+        render_profiles: &id005
         - full_dark
         - full_light
         - zoom_200
@@ -2547,7 +2532,7 @@ dashboards:
         - operator_guidance
         fixture_cases:
         - not_applicable
-        render_profiles: *id006
+        render_profiles: *id005
       '8811':
         title: Fleet manifests and lineage
         role: row_group
@@ -2562,7 +2547,7 @@ dashboards:
         - operator_guidance
         fixture_cases:
         - not_applicable
-        render_profiles: &id007
+        render_profiles: &id006
         - full_dark
         - full_light
         - zoom_200
@@ -2580,7 +2565,7 @@ dashboards:
         - operator_guidance
         fixture_cases:
         - not_applicable
-        render_profiles: *id007
+        render_profiles: *id006
       '8813':
         title: Fleet stages and runtime errors
         role: row_group
@@ -2595,7 +2580,7 @@ dashboards:
         - operator_guidance
         fixture_cases:
         - not_applicable
-        render_profiles: *id007
+        render_profiles: *id006
       '8814':
         title: Fleet replay, checkpoints and ledger
         role: row_group
@@ -2610,7 +2595,7 @@ dashboards:
         - operator_guidance
         fixture_cases:
         - not_applicable
-        render_profiles: *id007
+        render_profiles: *id006
       '8815':
         title: Fleet storage and process signals
         role: row_group
@@ -2625,7 +2610,7 @@ dashboards:
         - operator_guidance
         fixture_cases:
         - not_applicable
-        render_profiles: *id007
+        render_profiles: *id006
       '8816':
         title: Fleet audit storage
         role: row_group
@@ -2640,7 +2625,7 @@ dashboards:
         - operator_guidance
         fixture_cases:
         - not_applicable
-        render_profiles: *id007
+        render_profiles: *id006
       '8817':
         title: Runtime blocker diagnostics
         role: row_group
@@ -2655,7 +2640,7 @@ dashboards:
         - operator_guidance
         fixture_cases:
         - not_applicable
-        render_profiles: *id007
+        render_profiles: *id006
       '9101':
         title: Review Runtime Blockers · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}
         role: severity_table
@@ -2831,7 +2816,7 @@ dashboards:
         - operator_guidance
         fixture_cases:
         - not_applicable
-        render_profiles: *id004
+        render_profiles: *id007
       '9460':
         title: Inspect Selected Run Stages · Data Quality
         role: guidance
@@ -2846,7 +2831,7 @@ dashboards:
         - operator_guidance
         fixture_cases:
         - not_applicable
-        render_profiles: *id004
+        render_profiles: *id007
       '9463':
         title: Review Total Run Duration
         role: indicator
@@ -3450,7 +3435,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id005
+        render_profiles: *id004
       '9604':
         title: Inspect Run Details
         role: indicator
