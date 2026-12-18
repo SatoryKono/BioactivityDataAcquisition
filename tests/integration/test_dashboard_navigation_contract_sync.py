@@ -202,10 +202,16 @@ def test_run_id_menu_uses_clicked_row(profile: str) -> None:
 
 def _in_navigation_zone(uid: str, grid: dict, contract: dict) -> bool:
     zone = contract["visual_bus_zone"]
+    override = {}
+    by_uid = zone.get("by_uid")
+    if isinstance(by_uid, dict) and isinstance(by_uid.get(uid), dict):
+        override = by_uid[uid]
+    width = override.get("width", zone["width"])
+    height = override.get("height", zone["height"])
     return (
         grid["x"] == 0
-        and grid["w"] == zone["width"]
-        and grid["h"] == zone["height"]
+        and grid["w"] == width
+        and grid["h"] == height
         and grid["y"] == zone["y_by_uid"][uid]
     )
 

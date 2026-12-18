@@ -75,11 +75,6 @@ allowlists:
     rationale: First-window identity for the selected Run ID. Inspect names the HTTP table, not a collapsed range
       dump.
     retire_when: 9402 leaves the first window or is retitled without Inspect
-  - dashboard: bioetl-dq-v2.json
-    id: 9403
-    owner: '@bioetl-observability'
-    rationale: First-window processed-record accounting for the selected Run ID.
-    retire_when: 9403 leaves the first window or is retitled without Inspect
   answer_panels_without_cta:
   - dashboard: bioetl-run-explorer-v1.json
     id: 3010

@@ -126,6 +126,19 @@ def test_shipped_dashboard_content_contract_is_generator_current() -> None:
     assert generator.main(["--check"]) == 0
 
 
+def test_dq_contract_keeps_context_clocks_and_drops_saved_identity_panel() -> None:
+    contract = yaml.safe_load(subject.CONTENT_CONTRACT_PATH.read_text(encoding="utf-8"))
+    dq = contract["dashboards"]["bioetl-dq-v2"]["panels"]
+    assert dq["9400"]["required_columns"] == [
+        "Context",
+        "Read at",
+        "Saved at",
+        "Saved age",
+    ]
+    assert "9402" in dq
+    assert "9452" not in dq
+
+
 def test_generator_check_fails_when_dashboard_title_drifts(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
