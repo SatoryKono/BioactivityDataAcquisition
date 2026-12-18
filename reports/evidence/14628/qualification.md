@@ -22,8 +22,7 @@
 
 ## Входы
 
-- Исходный SHA задачи фиксируется в PR; артефакты ниже пересобраны на head
-  ветки `cursor_back/l2-rf113-admission-rollback-0148`.
+- Исходный SHA артефактов `143ab7099570c7edadac617263260d08e115208e` (ветка `cursor_back/l2-rf113-admission-rollback-0148`).
 - Профиль IUPHAR `2026.3.1/profile-gold-family-v3.1.json`, SHA-256
   `769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716`.
 - Acceptance
