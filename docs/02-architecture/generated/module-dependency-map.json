@@ -1,12 +1,12 @@
 {
   "summary": {
-    "scanned_modules": 2841,
+    "scanned_modules": 2842,
     "total_internal_imports": 9826,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "cf73bba590ac4f1d8ebf9e9249831a527650d504bc22c9531de9dcf9b5254f5e"
+    "source_fingerprint": "df16d60977bbd537123dd881ce29ab337915b42204680d8cd4137bbd40934b6f"
   },
   "layer_edges": [
     {

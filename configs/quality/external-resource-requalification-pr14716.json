@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "catalog_ref": "aa99167bcbf776fd63a076732980af0b96e4a6f9",
-  "source_ref": "aa99167bcbf776fd63a076732980af0b96e4a6f9",
+  "catalog_ref": "bf4b9e0b31597cfe36d432b69d3fdf507b3bca4c",
+  "source_ref": "36c9258789b1de373d58911214e32c057ef1a5bb",
   "source_reviews": {
-    "src/bioetl/infrastructure/audit/gold_v13_audit.py": "Gold v13 snapshot audit after the complexity split. _snapshot still opens one pinned DeltaTable for the requested version and table id, then reads rows through to_pyarrow_table. The native table handle is not stored beyond the call. No filesystem write and no runtime qualification."
+    "src/bioetl/infrastructure/audit/gold_v13_audit.py": "Read the pinned Delta version using a function-local DeltaTable and to_pyarrow_table. No external file writes or new runtime qualification."
   },
   "new_resources": [
     {
@@ -22,15 +22,6 @@
       "lifetime": "owner/operation",
       "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
       "configuration_predicates": [],
-      "cleanup_selectors": [],
-      "site_selectors": [
-        {
-          "file": "src/bioetl/infrastructure/audit/gold_v13_audit.py",
-          "scope": "_snapshot",
-          "call": "DeltaTable",
-          "expression": "DeltaTable(str(path), version=version)"
-        }
-      ],
       "scenarios": {
         "normal": {
           "applicability": "applicable",
@@ -62,7 +53,15 @@
           "observation": "Compare acquisitions and cleanups across caller attempts.",
           "runtime_result": "NOT_RUN_12553"
         }
-      }
+      },
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/audit/gold_v13_audit.py",
+          "scope": "_snapshot",
+          "call": "DeltaTable",
+          "expression": "DeltaTable(str(path), version=version)"
+        }
+      ]
     }
   ]
 }
