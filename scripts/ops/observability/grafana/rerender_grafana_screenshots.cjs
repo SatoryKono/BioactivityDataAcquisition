@@ -2575,12 +2575,12 @@ async function collectVerifiedRenderContext(page, dashboard) {
   dashboard.accessibilityMeasurements = await page.evaluate(accessibilityMeasurementsFromDom);
   dashboard.graphicsMeasurements = await page.evaluate(graphicsMeasurementsFromDom);
   dashboard.requestedViewport = { ...CONFIG.viewport };
-  dashboard.layoutViewport =
-    page.viewportSize() || layoutViewportForZoom(CONFIG.viewport, CONFIG.browserZoom);
-  dashboard.actualViewport = physicalViewportFromLayout(
-    dashboard.layoutViewport,
-    CONFIG.browserZoom,
-  );
+  const native = page.nativeZoomEvidence;
+  dashboard.layoutViewport = native
+    ? {width: native.actual.innerWidth, height: native.actual.innerHeight}
+    : page.viewportSize() || layoutViewportForZoom(CONFIG.viewport, CONFIG.browserZoom);
+  dashboard.actualViewport = native?.physicalContentViewport ||
+    physicalViewportFromLayout(dashboard.layoutViewport, CONFIG.browserZoom);
   dashboard.requestedTheme = CONFIG.theme;
   dashboard.actualTheme = await detectActualTheme(page);
 
@@ -2705,7 +2705,11 @@ function screenshotOptions(dashboard, filePath) {
     caret: "hide",
   };
   if (CONFIG.captureSurface === "viewport") {
-    options.clip = { x: 0, y: 0, ...layoutViewportForZoom(CONFIG.viewport, CONFIG.browserZoom) };
+    // Native zoom captures the calibrated physical viewport without rounding
+    // through integer CSS pixels (e.g. 2560 pixels at 150%).
+    if (!dashboard.nativeBrowserZoom) {
+      options.clip = { x: 0, y: 0, ...layoutViewportForZoom(CONFIG.viewport, CONFIG.browserZoom) };
+    }
   } else if (CONFIG.expandCollapsedRows && Number.isFinite(dashboard.captureHeight)) {
     options.clip = {
       x: 0,
