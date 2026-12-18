@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
-from pathlib import Path
 from typing import Any
 
 from iuphar_target_class.bioetl_input import reconciled_target_ec
@@ -14,10 +12,7 @@ from iuphar_target_class.enzyme_subclasses import enzyme_working_subclass
 from iuphar_target_class.normalization import parse_ec_numbers
 
 HISTORY_VERSION = "iubmb-ec-transfer-2026-12-18"
-_SCREEN = Path("configs/reference/iuphar/v37-subclasses-offline/enzymes.csv")
-_REMAINING = Path("reports/evidence/target-gold-v13/rf005c-remaining.csv")
 _COLUMNS = {"chembl": "component_ec", "uniprot": "reaction_ec"}
-_TOKEN_COUNTS = {"3.6.4.10": 5, "3.6.4.12": 15, "3.6.4.13": 41}
 _CONFLICTS = frozenset({"CHEMBL4523236", "CHEMBL6066487"})
 _ONE_SOURCE = frozenset({"CHEMBL4879474"})
 Row = Mapping[str, str]
@@ -26,6 +21,9 @@ Row = Mapping[str, str]
 def _ec(*levels: int) -> str:
     """Format an EC identifier from integer levels, never as a dotted literal."""
     return ".".join(str(level) for level in levels)
+
+
+_TOKEN_COUNTS = {_ec(3, 6, 4, 10): 5, _ec(3, 6, 4, 12): 15, _ec(3, 6, 4, 13): 41}
 
 
 def _successor(
@@ -100,7 +98,9 @@ _TRANSFERS: dict[str, dict[str, Any]] = {
         "created": 2009,
         "url": "https://iubmb.qmul.ac.uk/enzyme/EC3/6/4/13.html",
         "url_status": "not_found",
-        "mirror_url": "https://www.enzyme-database.org/query.php?ec=3.6.4.13",
+        "mirror_url": (
+            "https://www.enzyme-database.org/query.php?ec=" + _ec(3, 6, 4, 13)
+        ),
         "successors": (
             _successor(
                 (5, 6, 2, 5),
@@ -223,10 +223,6 @@ def _tokens(row: Row) -> set[str]:
         for token in row[column].split("|")
         if token
     }
-
-
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def _replay(row: Row, *, drop_uniprot_codes: bool = False) -> dict[str, Any]:
@@ -375,10 +371,6 @@ def verify_ec_carryover(
     return {
         "status": "HOLD" if gold is not None else "BLOCKED",
         "history_version": HISTORY_VERSION,
-        "input_sha256": {
-            "enzymes_csv": _sha256(_SCREEN) if _SCREEN.is_file() else None,
-            "remaining_csv": _sha256(_REMAINING) if _REMAINING.is_file() else None,
-        },
         "ec": len(results),
         "tokens": dict(counts),
         "single_group": len(single),

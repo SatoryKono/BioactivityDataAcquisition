@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from bioetl.infrastructure.audit.ec_carryover_audit import (
+from iuphar_target_class.ec_carryover_audit import (
     classify_token,
     replacement_decision,
     same_reaction_labels,
