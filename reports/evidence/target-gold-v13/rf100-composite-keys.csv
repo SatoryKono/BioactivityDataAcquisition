@@ -1,0 +1,5 @@
+key_set,count,digest_or_note,source
+gold_v13_target_id,9142,e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf,qualification.json baseline
+silver_v24_target_id,10714,900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4,qualification.json qualification.silver
+composite_archive_seed,1000,d52a275a088e28cfbaca191c71d0fdb2f366c8a8f60a5d775d980cec152bc42d,rf005b-qualification.json composite.silver.keys
+owner_agreements,979,1:1 match in diagnostic; re-check on #14615 import,owner registry / Flow A 2026-12-18

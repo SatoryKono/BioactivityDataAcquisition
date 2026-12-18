@@ -9,7 +9,7 @@ Reviewers:
 - BioETL Team
   Priority: P2
   Runtime profile: Local-Only single-instance (ADR-010), local filesystem storage, MemoryLock.
-Last verified: '2026-12-18'
+Last verified: '2026-12-17'
 
 ______________________________________________________________________
 
@@ -3367,6 +3367,67 @@ Trichophyton (5550), а UniProtKB 2026_04 связывает Q4WLT4 и Q4JEY0 с
 по каждому ID, состав групп, границу 90%, матрицы и разделение проекций
 и записей. Для воспроизведения физической проверки нужны исходные
 Delta и локальные материалы RF-005b.
+
+### RF-100: фиксация выборки и полнота кэша Composite (#14633)
+
+**18 декабря 2026 года.** Перед L2D разделите готовность Target (ChEMBL 37)
+и полноту зависимостей Composite. Манифест ChEMBL передаётся в #14618,
+#14625, #14634, #14636, #14649 и #14650 независимо от Composite.
+Согласованный снимок для проверки сводки — в #14685. Готовность Target и
+полноту Composite передайте раздельно в #14627.
+
+Контракт 3.7.0 читает выбранный кэш целиком; объём кэша ограничен его
+ключами. Две отметки готовности принимаются раздельно. Для каждого
+обогащения сохраняйте хеш входных ключей, ответы и причины пропуска.
+Каталог попыток готовьте без записи в Delta. Разведите 10 702 первичных
+ключа `primary_component_id` и 10 704 уникальных компонента (+2 у
+`CHEMBL3390824` с тремя accession). Разницы ключей проверяйте в обе
+стороны до подстановки пустых ответов. Перед Composite необъяснённых
+пропусков по каждой зависимости должно быть ноль.
+
+Публичные артефакты:
+
+| Файл | Назначение |
+| --- | --- |
+| `reports/evidence/target-gold-v13/rf100-readiness.json` | Раздельные статусы Target / Composite, негативные пробы |
+| `reports/evidence/target-gold-v13/rf100-bronze-manifest.csv` | 12 партий Bronze 2026-12-16 и SHA-256 |
+| `reports/evidence/target-gold-v13/rf100-layer-diff.csv` | Переходы 11 055 → 10 714 → 9 142 |
+| `reports/evidence/target-gold-v13/rf100-cache-coverage.json` | Покрытие зависимостей и BLOCKED архива 2026-12-06 |
+| `reports/evidence/target-gold-v13/rf100-missing-cache-keys.csv` | 9 714 idmapping; 9 880 из 10 702 primary; баланс 10 704 unique |
+| `reports/evidence/target-gold-v13/rf100-composite-keys.csv` | Сводные множества ключей и дайджесты |
+| `reports/evidence/target-gold-v13/rf100-sample-control.csv` | 6 L2C + 9 EC (3 в Gold, 6 вне знаменателя) |
+
+Диагностика Flow A: Target/ChEMBL = READY, полный Composite = BLOCKED.
+Архив Composite от 2026-12-06 покрывает только 1 000 seed (AUD-012).
+Число внешних совпадений само по себе не является критерием полноты.
+Для каждого применимого ключа нужен конечный исход: `found`,
+`confirmed_absent`, `not_applicable`, `error` или `not_requested`.
+
+**Положительный сценарий.** Подтверждённый ответ без совпадения сохраняет
+исходный ключ.
+**Отрицательный сценарий.** Удалить одну из 12 партий либо оставить кэш
+на 1 000 ключей.
+
+Смешение кэшей разных дат запрещено. Баланс
+`11 055 − 341 = 10 714` и `10 714 − 1 326 − 245 − 1 = 9 142` должен
+воспроизводиться.
+
+Предварительная проверка:
+
+```powershell
+python -m scripts.ops rf100-cache-readiness verify-published
+python -m scripts.ops rf100-cache-readiness prepare-attempts --root reports/local/l2-rf100-<UTC>
+python -m scripts.ops rf100-cache-readiness evaluate-inventory `
+  --inventory reports/local/l2-rf100-<UTC>/inventory.json `
+  --out reports/local/l2-rf100-<UTC>/readiness.json
+```
+
+Четыре каталога попыток: `attempt-chembl-1`, `attempt-chembl-2`,
+`attempt-composite-1`, `attempt-composite-2` (без записи в Delta). Тест
+`tests/unit/iuphar_target_class/test_rf100_readiness.py` закрепляет
+арифметику слоёв, пины Bronze, баланс 10702/10704, контроль выборки и
+отказ ограниченного кэша до записи. Полные списки недостающих ключей
+остаются в локальном комплекте `l2-14615-14636-20261218T1051Z`.
 
 ### L3A. Правила исправления классов и подклассов (TC-RF-203, #14651)
 
