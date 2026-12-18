@@ -69,10 +69,7 @@ def projects_effective_subclass(row: Mapping[str, object]) -> bool:
     return (
         parent in ("Enzyme", "Transporter")
         or (parent == "Receptor" and confirmed_nuclear_receptor(row))
-        or (
-            parent == _ION_CHANNEL
-            and str(row.get("target_id")) in ION_CHANNEL_REVIEWS
-        )
+        or (parent == _ION_CHANNEL and str(row.get("target_id")) in ION_CHANNEL_REVIEWS)
     )
 
 

@@ -20,9 +20,7 @@ from bioetl.domain.normalization.target_subclass_reviews import (
 pytestmark = [pytest.mark.unit, pytest.mark.no_api]
 
 
-def _evidence(
-    target_id: str, accession: str, component_id: str, taxon: str
-) -> str:
+def _evidence(target_id: str, accession: str, component_id: str, taxon: str) -> str:
     return serialize_json_canonical(
         {
             "source": None,
@@ -149,9 +147,7 @@ def test_rf107_non_reviewed_ion_channel_stays_outside_projection() -> None:
         "component_accessions": '["Q28705"]',
         "primary_component_id": 1,
         "target_subclass_status": "unassigned",
-        "target_subclass_evidence": _evidence(
-            "CHEMBL1075200", "Q28705", "1", "9986"
-        ),
+        "target_subclass_evidence": _evidence("CHEMBL1075200", "Q28705", "1", "9986"),
     }
     assert projects_effective_subclass(row) is False
     assert "effective_subclasses" not in project_effective_subclass(row)

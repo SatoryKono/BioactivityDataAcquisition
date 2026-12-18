@@ -773,9 +773,7 @@ def test_rf107_transporter_name_only_does_not_transfer_slc(field, value):
         ),
     }
     projected = project_effective_subclass(row)
-    assert projected["effective_subclasses"] == (
-        '["Unresolved transporter subclass"]'
-    )
+    assert projected["effective_subclasses"] == ('["Unresolved transporter subclass"]')
 
 
 @pytest.mark.parametrize(
@@ -799,9 +797,7 @@ def test_rf107_auxiliary_transporter_subunit_does_not_inherit_slc(
         ),
     }
     projected = project_effective_subclass(row)
-    assert projected["effective_subclasses"] == (
-        '["Unresolved transporter subclass"]'
-    )
+    assert projected["effective_subclasses"] == ('["Unresolved transporter subclass"]')
 
 
 def test_rf107_auxiliary_channel_subunit_does_not_inherit_voltage_gated():
@@ -817,9 +813,7 @@ def test_rf107_auxiliary_channel_subunit_does_not_inherit_voltage_gated():
         ),
     }
     projected = project_effective_subclass(row)
-    assert projected["effective_subclasses"] == (
-        '["Unresolved ion channel subclass"]'
-    )
+    assert projected["effective_subclasses"] == ('["Unresolved ion channel subclass"]')
 
 
 def test_rf107_label_swap_without_matching_review_is_rejected_on_readback():

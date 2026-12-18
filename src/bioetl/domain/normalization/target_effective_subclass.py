@@ -205,9 +205,7 @@ def _ion_channel_decision(
             review.subgroup,
             "pore-forming alpha subunit",
         )
-    return _Decision(
-        _UNRESOLVED[_ION_CHANNEL], "unresolved", str(evidence["reason"])
-    )
+    return _Decision(_UNRESOLVED[_ION_CHANNEL], "unresolved", str(evidence["reason"]))
 
 
 def _select_effective_subclass(
