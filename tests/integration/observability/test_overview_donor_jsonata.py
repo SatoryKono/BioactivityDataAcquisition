@@ -608,6 +608,11 @@ def test_long_reason_shows_complete_operator_facing_text():
     assert domain["run_reason_brief"] == domain["run_reason"]
     assert "…" not in domain["domain_reason_brief"]
     assert "…" not in domain["run_reason_brief"]
+    card = domain["run_status_card"]
+    assert explanation in card
+    assert "…" not in card
+    assert "colspan=2" in card
+    assert "<strong>Reason</strong>" in card
 
 
 @pytest.mark.parametrize(
@@ -689,6 +694,11 @@ def test_workflow_failure_is_readable_without_changing_the_error_verdict(reason)
     assert domain["run_parent_workflow"] == "ERROR"
     assert domain["run_verdict"] == "ERROR"
     assert domain["execution_state"] == "SUCCESS"
+    card = domain["run_status_card"]
+    assert "<strong>Processing</strong><br>SUCCESS" in card
+    assert "<strong>Parent workflow</strong><br>ERROR" in card
+    assert "<strong>Overall verdict</strong><br>ERROR" in card
+    assert "Parent workflow failed" in card
     assert failure["step_id"] == "reconcile_assay_target"
     assert failure["meaning"] == payload["reconciliation_display"][0]["meaning"]
 
@@ -777,6 +787,8 @@ def test_exact_donor_landing_prompts_for_a_run() -> None:
     assert context["verdict"] == "SELECT RUN"
     summary = next(row for row in rows if row["_bioetl_frame"] == "domains")
     assert summary["run_reason_brief"] == "Choose a Run ID"
+    assert "SELECT RUN" in summary["run_status_card"]
+    assert "Choose a Run ID" in summary["run_status_card"]
 
 
 def test_parent_workflow_status_links_only_to_a_recorded_report():
@@ -789,6 +801,8 @@ def test_parent_workflow_status_links_only_to_a_recorded_report():
     rows = evaluate_donor(payload)
     domain = next(row for row in rows if row["_bioetl_frame"] == "domains")
     assert domain["run_parent_workflow"] == f"[OK]({parent_report})"
+    assert f'href="{parent_report.replace("&", "&amp;")}"' in domain["run_status_card"]
+    assert ">OK</a>" in domain["run_status_card"]
 
     payload["parent_workflow_report_path"] = ""
     payload["presentation_domains"] = [
@@ -1067,3 +1081,32 @@ def test_recent_actions_count_launches_only(profile: str) -> None:
         assert row["catalog_label"] == "chembl_assay"
         assert not row["pipeline_passport_url"]
         assert "pipeline_label" not in row
+
+
+@pytest.mark.parametrize(
+    ("state", "reason", "expected"),
+    [
+        ("SELECT RUN", "exact_run_required", "SELECT RUN"),
+        ("NO RUNS", "no_runs_in_scope", "NO RUNS"),
+        ("QUERY ERROR", "deadline_exceeded", "SOURCE TIMEOUT"),
+        ("QUERY ERROR", "capacity_exhausted", "SOURCE QUEUE"),
+        ("QUERY ERROR", "request_failed", "SOURCE ERROR"),
+    ],
+)
+def test_overview_status_card_keeps_selection_and_source_states(
+    state: str, reason: str, expected: str
+) -> None:
+    from bioetl.interfaces.http._selected_run_unavailable import unavailable_status
+
+    payload = unavailable_status(".*", "-", state, reason)
+    rows = evaluate_donor(payload)
+    summary = next(row for row in rows if row["_bioetl_frame"] == "domains")
+    card = summary["run_status_card"]
+    assert expected in card
+    assert summary["run_verdict"] == expected
+    if state == "SELECT RUN":
+        assert "Choose a Run ID" in card
+    if state == "QUERY ERROR":
+        assert (
+            "SOURCE TIMEOUT" in card or "SOURCE QUEUE" in card or "SOURCE ERROR" in card
+        )

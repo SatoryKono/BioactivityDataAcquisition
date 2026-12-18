@@ -75,17 +75,22 @@ exactly those five parameters.
 ## Inspect Run Details
 
 Panel `9604` opens the selected run's domains (`9002`) and full identity
-(`9300`) with the current scope and time range. Panel `9603` displays the
-saved verdict.
+(`9300`) with the current scope and time range. If the panel has no result,
+the fallback points at Review Run Domains (`9002`). The saved assessment does
+not authorize replay. Panel `9603` displays the saved verdict.
 
 ## Review Selected Run Status
 
 Table `9603` shares the source response of `9002` through the Dashboard datasource.
-The summary shows Processing, Parent workflow, Trust, Verdict and Reason in
-that order. Choose a Run ID appears before a selection. A failed parent workflow
-appears in Reason even when processing succeeded. The parent
-outcome links to its saved execution report when the workflow Run ID is recorded.
-Review Run Domains provides the full set of checks and reasons.
+The visible status card shows Processing, Parent workflow, Trust and Overall
+verdict in a two-column grid, with the full Reason on the following row. A
+dominant Overall verdict with three supporting fields was measured and rejected:
+at 200% width it left Parent workflow narrower than the 2×2 card, and the
+five-column row left Reason too narrow to read. The five source fields stay on
+the shared donor row for Inspect. Choose a Run ID appears before a selection.
+A failed parent workflow appears in Reason even when processing succeeded. The
+parent outcome links to its saved execution report when the workflow Run ID is
+recorded. Review Run Domains provides the full set of checks and reasons.
 
 ## Review Run Domains
 
