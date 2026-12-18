@@ -1,0 +1,71 @@
+{
+  "audit_v8_deltas": [
+    "Require current Target V37 qualification (3.7.0 / 1.7.0), not only historical V36",
+    "Attest fresh-root transition with marker 1.0.0→1.1.0 for both pairs",
+    "Keep V36 isolation; do not reuse a V36 occurrence as a V37 destination",
+    "Record rehearsal Go/No-Go separately from operational cutover #14025",
+    "Include Phase 0 п.1/п.6 matrix decisions before operator cutover rehearsal",
+    "Require XLSX readback against the selected Delta version, including v0",
+    "RF-113: pin registry/dictionary/identity/rules/receipt hashes in candidate baselines",
+    "RF-113: dual independent admissions and two recovery rehearsals before owner cutover"
+  ],
+  "instruction_version": "1.1.0",
+  "matrix": [
+    {
+      "destination": "V31",
+      "mode": "executable",
+      "notes": "Acting migrator pair; contracts 3.0.0→3.1.0",
+      "source": "V30"
+    },
+    {
+      "destination": "V31",
+      "mode": "executable",
+      "notes": "In-place V31 policy refresh through the acting migrator",
+      "source": "V31"
+    },
+    {
+      "destination": "V33",
+      "mode": "synthetic_or_isolated_rehearsal",
+      "notes": "Four-table synthetic/isolated rehearsal; needs candidates 3.3.0 / 1.2.0",
+      "source": "V31"
+    },
+    {
+      "destination": "V33",
+      "mode": "synthetic_or_isolated_rehearsal",
+      "notes": "Four-table synthetic/isolated rehearsal",
+      "source": "V32"
+    },
+    {
+      "destination": "V34",
+      "mode": "isolated_rehearsal_only",
+      "notes": "Historical isolated rehearsal; owner decision in #14012",
+      "source": "V31"
+    },
+    {
+      "destination": "V37",
+      "mode": "fresh_root_qualification",
+      "notes": "Not a migrator transition; rebuild marker 1.0.0→1.1.0 in a fresh root",
+      "source": "V36"
+    },
+    {
+      "destination": "V37",
+      "mode": "fresh_root_qualification",
+      "notes": "Standalone 3.7.0 + Composite 1.7.0 under one release id; in-place deferred",
+      "source": "any"
+    }
+  ],
+  "phase0": [
+    {
+      "decision": "V37 uses fresh-root qualification of both pairs with marker 1.0.0→1.1.0; V31→V34 stays historical isolated rehearsal; in-place migrator for V37 is deferred",
+      "item": "п.1",
+      "owner_issue": "#14011/#14012",
+      "verified_by": "target_v37_migration_matrix + resolve_target_migration_transition"
+    },
+    {
+      "decision": "Composite 1.7 partial-pair recovery, historical replay gates, and missing target.yaml fail-closed routes are owned by #14024; fresh-root cutover rehearses stop-writers → switch config → switch both pairs → rollback without manual path edits",
+      "item": "п.6",
+      "owner_issue": "#14024",
+      "verified_by": "cutover journal + composite_target_pair_recovery handoff"
+    }
+  ]
+}

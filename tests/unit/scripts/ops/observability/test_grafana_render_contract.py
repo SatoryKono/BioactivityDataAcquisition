@@ -638,6 +638,30 @@ def test_render_matrix_covers_standard_full_repeat_and_kiosk_profiles() -> None:
     assert narrow["900x768-dark"].height == 768
 
 
+def test_operator_header_matrix_covers_320_base_combinations() -> None:
+    profiles = render_matrix.build_operator_header_profiles()
+    assert len(profiles) == 32
+    assert {profile.width for profile in profiles} == {1280, 1440, 1920, 2560}
+    assert {profile.browser_zoom for profile in profiles} == {100, 125, 150, 200}
+    assert {profile.theme for profile in profiles} == {"dark", "light"}
+    assert all(profile.capture_surface == "viewport" for profile in profiles)
+    assert render_matrix.OPERATOR_HEADER_BASE_COMBINATIONS == 320
+    parsed = render_matrix._parse_args(
+        [
+            "--range-from",
+            "1",
+            "--range-to",
+            "2",
+            "--matrix",
+            "operator-header-v3",
+            "--dashboard-profile",
+            "both",
+        ]
+    )
+    assert parsed.matrix == "operator-header-v3"
+    assert parsed.dashboard_profile == "both"
+
+
 def test_render_contract_rejects_missing_typography_evidence() -> None:
     manifest = _manifest(classification="data")
     dashboard = manifest["dashboards"][0]
