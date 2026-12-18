@@ -112,6 +112,9 @@ REQUIRED_CHECKS_PROSE_TEST = (
     "tests/architecture/test_required_checks_prose_consistency.py"
 )
 DASHBOARD_SCENES_CONTRACT_TEST = "tests/architecture/test_dashboard_scenes_contract.py"
+DASHBOARD_SCENES_PARITY_TEST = (
+    "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py"
+)
 ADAPTIVE_DASHBOARD_PROFILE_TEST = (
     "tests/unit/scripts/test_adaptive_dashboard_profile.py"
 )
@@ -1823,16 +1826,6 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "tests/integration/test_prometheus_rules_inc05_partial_telemetry.py",
         ),
     ),
-    **dict.fromkeys(
-        (
-            "reports/observability/scenes-parity-ledger.json",
-            "reports/observability/scenes-parity-ledger.md",
-        ),
-        (
-            DASHBOARD_SCENES_CONTRACT_TEST,
-            "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
-        ),
-    ),
     # Exact/near PromQL duplicate inventory allowlist (RF-008 retain rationale).
     "configs/quality/dashboard_query_duplicate_allowlist.yaml": (
         "tests/unit/scripts/qa/test_report_dashboard_query_duplicates.py",
@@ -2816,14 +2809,20 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "scripts/engineering/ci/architecture_pilot_weights.json": (
         "tests/unit/scripts/ci/test_architecture_pilot.py",
     ),
-    "reports/observability/scenes-parity-ledger.json": (
-        "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
-        DASHBOARD_SCENES_CONTRACT_TEST,
+    **dict.fromkeys(
+        (
+            "reports/observability/scenes-parity-ledger.json",
+            "reports/observability/scenes-parity-ledger.md",
+        ),
+        (
+            DASHBOARD_SCENES_PARITY_TEST,
+            DASHBOARD_SCENES_CONTRACT_TEST,
+        ),
     ),
     ".github/workflows/dashboard-adaptive-profile.yml": (
         *DASHBOARD_LAYOUT_CONTRACT_TESTS,
         ADAPTIVE_DASHBOARD_PROFILE_TEST,
-        "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
+        DASHBOARD_SCENES_PARITY_TEST,
         DASHBOARD_SCENES_CONTRACT_TEST,
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
     ),
