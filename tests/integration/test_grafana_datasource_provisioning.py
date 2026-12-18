@@ -574,6 +574,8 @@ def _run_bootstrap_profile(
     runtime_source_id: str,
     ready: bool,
     require_ops: bool = False,
+    fail_write: bool = False,
+    missing_plugin: bool = False,
     missing_dashboard_model: str | None = None,
     ops_http_url: str = "http://bioetl:8000",
 ) -> tuple[subprocess.CompletedProcess[str], Path, Path, Path]:
@@ -635,7 +637,8 @@ def _run_bootstrap_profile(
             "BIOETL_GRAFANA_DASHBOARD_PROVIDER_FULL_DIR": str(provider_full),
             "BIOETL_GRAFANA_DASHBOARD_PROVIDER_FALLBACK_DIR": str(provider_fallback),
             "BIOETL_GRAFANA_BOOTSTRAP_STATUS_FILE": str(status_file),
-            "BIOETL_GRAFANA_RUN_SCRIPT": shutil.which("true") or "/bin/true",
+            "BIOETL_GRAFANA_RUN_SCRIPT": str(tmp_path / "bin" / "start-grafana"),
+            "BIOETL_INFINITY_PLUGIN_VERSION": "3.8.0",
             "BIOETL_EXPECTED_RUNTIME_SOURCE_ID": runtime_source_id,
             "BIOETL_OPS_HTTP_URL": ops_http_url,
             "BIOETL_GRAFANA_REQUIRE_OPS_HTTP": "1" if require_ops else "0",
@@ -658,16 +661,37 @@ def _run_bootstrap_profile(
     )
     wget.chmod(0o755)
     env["PATH"] = f"{fake_bin}{os.pathsep}{env.get('PATH', '')}"
-    if ready:
-        plugin_dir = tmp_path / "plugins" / "yesoreyeram-infinity-datasource"
+    for name, command in (
+        ("start-grafana", "echo TEST_GRAFANA_STARTED"),
+        ("grafana", "exit 1"),  # No real plugin install in any scenario.
+    ):
+        stub = fake_bin / name
+        stub.write_text(f"#!/bin/sh\n{command}\n", encoding="utf-8", newline="\n")
+        stub.chmod(0o755)
+    plugin_dir = tmp_path / "plugins" / "yesoreyeram-infinity-datasource"
+    env["BIOETL_INFINITY_PLUGIN_DIR"] = str(plugin_dir)
+    if ready and not missing_plugin:
         plugin_dir.mkdir(parents=True)
         (plugin_dir / "plugin.json").write_text(
             '{\n  "version": "3.8.0"\n}\n', encoding="utf-8"
         )
-        env["BIOETL_INFINITY_PLUGIN_DIR"] = str(plugin_dir)
 
+    script = Path("grafana/scripts/bootstrap-datasources.sh").resolve()
+    if fail_write:
+        before, after = script.read_text(encoding="utf-8").split(
+            "# --- Always provision Prometheus first", 1
+        )
+        script = tmp_path / "bootstrap-write-failure.sh"
+        script.write_text(
+            before
+            + 'provision_ops_http() { echo partial > "$TARGET_DIR/bioetl-ops-http.yml"; return 1; }\n'
+            + "# --- Always provision Prometheus first"
+            + after,
+            encoding="utf-8",
+            newline="\n",
+        )
     result = subprocess.run(
-        [shell, str(Path("grafana/scripts/bootstrap-datasources.sh").resolve())],
+        [shell, str(script)],
         cwd=Path.cwd(),
         env=env,
         capture_output=True,
@@ -676,6 +700,56 @@ def _run_bootstrap_profile(
         timeout=15,
     )
     return result, datasource_target, provider_target, status_file
+
+
+@pytest.mark.parametrize("require_ops", [False, True], ids=["soft", "strict"])
+@pytest.mark.parametrize(
+    ("scenario", "reason"),
+    [
+        ("write", "ops_http_provision_failed"),
+        ("timeout", "identity_timeout_or_unreachable"),
+        ("plugin", "infinity_plugin_install_failed"),
+        ("success", "identity_matched"),
+    ],
+)
+def test_bootstrap_ops_gate_controls_startup_and_files(
+    tmp_path: Path, require_ops: bool, scenario: str, reason: str
+) -> None:
+    source_id = "a" * 64
+    if not require_ops and scenario == "timeout":
+        # An existing recovery claim keeps the timeout case in the foreground.
+        (tmp_path / "bioetl-late-cutover" / f"{source_id}.claim").mkdir(parents=True)
+    result, datasources, providers, status_file = _run_bootstrap_profile(
+        tmp_path,
+        runtime_source_id=source_id,
+        ready=scenario != "timeout",
+        require_ops=require_ops,
+        fail_write=scenario == "write",
+        missing_plugin=scenario == "plugin",
+    )
+    success = scenario == "success"
+    blocked = require_ops and not success
+    status = json.loads(status_file.read_text(encoding="utf-8"))
+    assert result.returncode == int(blocked), result.stderr
+    assert ("TEST_GRAFANA_STARTED" in result.stdout) is not blocked
+    assert status["reason"] == reason
+    assert status["source_id_matched"] == ("0" if scenario == "timeout" else "1")
+    expected = {"prometheus.yml", "00-retired-prune.yml"}
+    if success:
+        expected.add("bioetl-ops-http.yml")
+    assert {path.name for path in datasources.iterdir()} == expected
+    if blocked:
+        assert status["ops_http"] == "failed"
+        assert status["dashboard_profile"] == "not_selected"
+        assert status["late_recovery_state"] == "disabled"
+        assert not providers.exists()
+    else:
+        profile = "full" if success else "prometheus_only"
+        assert status["ops_http"] == ("ready" if success else "deferred")
+        assert status["dashboard_profile"] == profile
+        assert f"profile: {profile}" in (providers / "bioetl.yaml").read_text(
+            encoding="utf-8"
+        )
 
 
 def test_bootstrap_selects_static_dashboard_profile_when_ops_http_is_deferred(

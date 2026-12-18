@@ -322,6 +322,8 @@ provision_dashboard_profile() {
 }
 
 fail_or_defer_ops() {
+  # A failed write can leave a partial file. Cleanup must precede strict exit.
+  rm -f "${TARGET_DIR}/bioetl-ops-http.yml" 2>/dev/null || note_error "cannot remove Ops HTTP datasource"
   OPS_HTTP_REASON="$1"
   OPS_HTTP_STATE="${OPS_HTTP_STATE_DEFERRED}"
   if [ "${REQUIRE_OPS_HTTP}" = "1" ]; then
@@ -658,20 +660,9 @@ fi
 if [ "${OPS_HTTP_STATE}" = "ready" ]; then
   if ! provision_ops_http; then
     note_error "failed to materialize Ops HTTP datasource"
-    OPS_HTTP_STATE="${OPS_HTTP_STATE_DEFERRED}"
-    OPS_HTTP_REASON="ops_http_provision_failed"
+    fail_or_defer_ops "ops_http_provision_failed"
   elif ! ensure_infinity_plugin; then
-    if [ "${REQUIRE_OPS_HTTP}" = "1" ]; then
-      OPS_HTTP_STATE="${OPS_HTTP_STATE_FAILED}"
-      OPS_HTTP_REASON="infinity_plugin_install_failed"
-      write_bootstrap_status
-      log_err "failed to install yesoreyeram-infinity-datasource"
-      exit 1
-    fi
-    rm -f "${TARGET_DIR}/bioetl-ops-http.yml" 2>/dev/null || true
-    OPS_HTTP_STATE="${OPS_HTTP_STATE_DEFERRED}"
-    OPS_HTTP_REASON="infinity_plugin_install_failed"
-    log_warn "Infinity install failed; Ops HTTP not provisioned (Prometheus-only fallback)"
+    fail_or_defer_ops "infinity_plugin_install_failed"
   fi
 fi
 
