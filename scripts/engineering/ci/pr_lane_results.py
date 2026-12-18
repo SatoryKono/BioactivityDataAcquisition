@@ -1808,9 +1808,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "grafana/prometheus-rules/tests/grafana_runtime_acceptance.test.yml",
             "docs/05-operations/runbooks/pipeline-failure-dq.md",
             "docs/03-guides/dashboards/panel-contract-inventory.json",
+            "grafana/prometheus-rules/bioetl_control_plane_current_status.yml",
             "grafana/prometheus-rules/bioetl_observability.yml",
             "grafana/prometheus-rules/bioetl_workflow_scope.yml",
             "grafana/prometheus-rules/tests/bioetl_observability.test.yml",
+            "grafana/prometheus-rules/tests/inc05_partial_telemetry.test.yml",
             "grafana/prometheus-rules/tests/workflow_selector_isolation.test.yml",
         ),
         (
@@ -1818,6 +1820,17 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             GRAFANA_METRIC_SEMANTICS_TEST,
             "tests/architecture/test_observability_metric_governance.py",
             INCIDENT_RUNBOOK_ALERT_SEMANTICS_TEST,
+            "tests/integration/test_prometheus_rules_inc05_partial_telemetry.py",
+        ),
+    ),
+    **dict.fromkeys(
+        (
+            "reports/observability/scenes-parity-ledger.json",
+            "reports/observability/scenes-parity-ledger.md",
+        ),
+        (
+            DASHBOARD_SCENES_CONTRACT_TEST,
+            "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
         ),
     ),
     # Exact/near PromQL duplicate inventory allowlist (RF-008 retain rationale).
