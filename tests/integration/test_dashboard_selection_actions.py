@@ -188,6 +188,26 @@ def test_run_explorer_styles_processing_without_obsolete_columns() -> None:
     assert panel["options"]["footer"]["enablePagination"] is False
 
 
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_overview_detail_actions_keep_missing_selection_fallback(profile: str) -> None:
+    dashboard = json.loads(
+        Path(f"grafana/{profile}/bioetl-overview-v2.json").read_text(encoding="utf-8")
+    )
+    action = next(panel for panel in panels(dashboard) if panel["id"] == 9604)
+    assert action["fieldConfig"]["defaults"]["noValue"] == (
+        "No result · inspect source panel 9002"
+    )
+    assert "cannot distinguish" in action["description"]
+    assert [link["title"] for link in action["links"]] == [
+        "Open Run Domains",
+        "Open Run Identity",
+    ]
+    for link, panel_id in zip(action["links"], (9002, 9300), strict=True):
+        assert f"viewPanel={panel_id}" in link["url"]
+        assert "${run_id:queryparam}" in link["url"]
+        assert "${__url_time_range}" in link["url"]
+
+
 def test_run_explorer_hidden_fields_cannot_enable_table_wide_wrapping() -> None:
     """Grafana 12 TableRT applies one field's wrap option to every row cell."""
     dashboard = json.loads(

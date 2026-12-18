@@ -278,6 +278,170 @@ def _stamp_status_links(panel: dict[str, object], uid: object) -> None:
         ]
 
 
+_OVERVIEW_STATUS_FIELDS = (
+    "execution_state",
+    "run_parent_workflow",
+    "saved_trust",
+    "run_verdict",
+    "run_reason_brief",
+    "run_status_card",
+)
+_OVERVIEW_STATUS_RENAMES = {
+    "execution_state": "Processing",
+    "run_parent_workflow": "Parent workflow",
+    "saved_trust": "Trust",
+    "run_verdict": "Overall verdict",
+    "run_reason_brief": "Reason",
+    "run_status_card": "Run status",
+}
+_OVERVIEW_HIDDEN_STATUS_COLUMNS = (
+    "Processing",
+    "Parent workflow",
+    "Trust",
+    "Overall verdict",
+    "Reason",
+)
+
+
+def _overrides_by_name(panel: dict[str, object], name: str) -> list[dict[str, object]]:
+    field_config = panel.setdefault("fieldConfig", {})
+    if not isinstance(field_config, dict):
+        field_config = {}
+        panel["fieldConfig"] = field_config
+    overrides = field_config.setdefault("overrides", [])
+    if not isinstance(overrides, list):
+        overrides = []
+        field_config["overrides"] = overrides
+    matched = [
+        override
+        for override in overrides
+        if isinstance(override, dict)
+        and isinstance(override.get("matcher"), dict)
+        and override["matcher"].get("id") == "byName"
+        and override["matcher"].get("options") == name
+    ]
+    if matched:
+        return matched
+    created: dict[str, object] = {
+        "matcher": {"id": "byName", "options": name},
+        "properties": [],
+    }
+    overrides.append(created)
+    return [created]
+
+
+def _set_override_property(
+    override: dict[str, object], prop_id: str, value: object
+) -> None:
+    properties = override.setdefault("properties", [])
+    if not isinstance(properties, list):
+        properties = []
+        override["properties"] = properties
+    for prop in properties:
+        if isinstance(prop, dict) and prop.get("id") == prop_id:
+            prop["value"] = value
+            return
+    properties.append({"id": prop_id, "value": value})
+
+
+def _drop_override_property(override: dict[str, object], prop_id: str) -> None:
+    properties = override.get("properties")
+    if not isinstance(properties, list):
+        return
+    override["properties"] = [
+        prop
+        for prop in properties
+        if not (isinstance(prop, dict) and prop.get("id") == prop_id)
+    ]
+
+
+def stamp_overview_status_card(panel: dict[str, object]) -> None:
+    """Show the 2×2 status card and keep the five source fields inspectable.
+
+    Fixed column widths before Reason clipped the explanation at 200% zoom.
+    The card is the only visible column; mappings on the hidden source columns
+    stay in place for Inspect and for consumers that still read those fields.
+    """
+    transforms = panel.get("transformations")
+    if not isinstance(transforms, list):
+        transforms = []
+        panel["transformations"] = transforms
+    projected = False
+    organized = False
+    for transform in transforms:
+        if not isinstance(transform, dict):
+            continue
+        if transform.get("id") == "filterFieldsByName":
+            options = transform.setdefault("options", {})
+            if isinstance(options, dict):
+                include = options.setdefault("include", {})
+                if isinstance(include, dict):
+                    include["names"] = list(_OVERVIEW_STATUS_FIELDS)
+                    projected = True
+        elif transform.get("id") == "organize":
+            options = transform.setdefault("options", {})
+            if isinstance(options, dict):
+                options["indexByName"] = {
+                    name: index for index, name in enumerate(_OVERVIEW_STATUS_FIELDS)
+                }
+                rename = options.setdefault("renameByName", {})
+                if isinstance(rename, dict):
+                    stale_keys = [
+                        key for key in rename if key not in _OVERVIEW_STATUS_RENAMES
+                    ]
+                    for stale in stale_keys:
+                        rename.pop(stale, None)
+                    rename.update(_OVERVIEW_STATUS_RENAMES)
+                organized = True
+    if not projected:
+        transforms.append(
+            {
+                "id": "filterFieldsByName",
+                "options": {"include": {"names": list(_OVERVIEW_STATUS_FIELDS)}},
+            }
+        )
+    if not organized:
+        transforms.append(
+            {
+                "id": "organize",
+                "options": {
+                    "indexByName": {
+                        name: index
+                        for index, name in enumerate(_OVERVIEW_STATUS_FIELDS)
+                    },
+                    "renameByName": dict(_OVERVIEW_STATUS_RENAMES),
+                },
+            }
+        )
+    options = panel.setdefault("options", {})
+    if isinstance(options, dict):
+        # Labels live inside the card. A one-line header would spend the
+        # compact first-window height that Reason needs for wrapping.
+        options["showHeader"] = False
+        options["cellHeight"] = "sm"
+    for name in _OVERVIEW_HIDDEN_STATUS_COLUMNS:
+        for override in _overrides_by_name(panel, name):
+            _set_override_property(override, "custom.hidden", True)
+            _drop_override_property(override, "custom.width")
+    card = _overrides_by_name(panel, "Run status")[0]
+    _set_override_property(card, "displayName", "Run status")
+    _set_override_property(card, "custom.hidden", False)
+    _set_override_property(card, "custom.inspect", True)
+    _set_override_property(card, "custom.wrapText", True)
+    _set_override_property(
+        card, "custom.cellOptions", {"type": "markdown", "wrapText": True}
+    )
+    _drop_override_property(card, "custom.width")
+    # Source Reason stays inspectable and keeps its operator mappings even
+    # though the visible card is what the operator copies from the cell.
+    for reason in _overrides_by_name(panel, "Reason"):
+        _set_override_property(reason, "custom.inspect", True)
+        _set_override_property(reason, "custom.wrapText", True)
+        _set_override_property(
+            reason, "custom.cellOptions", {"type": "auto", "wrapText": True}
+        )
+
+
 def _stamp_overview_derived_panels(panel: dict[str, object], uid: object) -> None:
     if uid != _OVERVIEW_UID:
         return
@@ -291,6 +455,7 @@ def _stamp_overview_derived_panels(panel: dict[str, object], uid: object) -> Non
                 transform["options"]["indexByName"].pop("verdict", None)
                 transform["options"]["indexByName"]["run_verdict"] = 1
                 transform["options"]["renameByName"]["run_verdict"] = "Status"
+        stamp_overview_status_card(panel)
     if panel.get("id") == 215:
         panel["title"] = "Review First Action"
         panel["description"] = _CURRENT_PREFIX + str(
