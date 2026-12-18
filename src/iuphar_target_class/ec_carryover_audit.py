@@ -15,6 +15,8 @@ HISTORY_VERSION = "iubmb-ec-transfer-2026-12-18"
 _COLUMNS = {"chembl": "component_ec", "uniprot": "reaction_ec"}
 _CONFLICTS = frozenset({"CHEMBL4523236", "CHEMBL6066487"})
 _ONE_SOURCE = frozenset({"CHEMBL4879474"})
+_DUPLEX_RNA = "duplex RNA"
+_RECONCILIATION_EVIDENCE = "reconciliation evidence"
 Row = Mapping[str, str]
 
 
@@ -105,22 +107,22 @@ _TRANSFERS: dict[str, dict[str, Any]] = {
             _successor(
                 (5, 6, 2, 5),
                 name="RNA 5'-3' helicase",
-                reaction="ATP hydrolysis unwinds duplex RNA",
-                substrate="duplex RNA",
+                reaction="ATP hydrolysis unwinds " + _DUPLEX_RNA,
+                substrate=_DUPLEX_RNA,
                 direction="5'-3'",
             ),
             _successor(
                 (5, 6, 2, 6),
                 name="RNA 3'-5' helicase",
-                reaction="ATP hydrolysis unwinds duplex RNA",
-                substrate="duplex RNA",
+                reaction="ATP hydrolysis unwinds " + _DUPLEX_RNA,
+                substrate=_DUPLEX_RNA,
                 direction="3'-5'",
             ),
             _successor(
                 (5, 6, 2, 7),
                 name="DEAD-box RNA helicase",
                 reaction="local strand separation without translocation",
-                substrate="duplex RNA",
+                substrate=_DUPLEX_RNA,
                 direction=None,
             ),
         ),
@@ -233,7 +235,7 @@ def _replay(row: Row, *, drop_uniprot_codes: bool = False) -> dict[str, Any]:
         raise ValueError("missing identity")
     pair = _pair(row, drop_uniprot_codes=drop_uniprot_codes)
     _, raw_evidence = reconciled_target_ec(pair)
-    evidence = _mapping(raw_evidence, "reconciliation evidence")
+    evidence = _mapping(raw_evidence, _RECONCILIATION_EVIDENCE)
     valid = {
         str(source["provider"]): _parsed_valid(source)
         for source in _source_rows(evidence)
@@ -358,7 +360,7 @@ def verify_ec_carryover(
     ):
         raise ValueError("provider reconciliation drift")
     dropped = _replay(cases["CHEMBL4879474"], drop_uniprot_codes=True)
-    dual = next(key for key in sorted(single - one_source))
+    dual = min(single - one_source)
     dual_dropped = _replay(cases[dual], drop_uniprot_codes=True)
     if (
         dual_dropped["reporting_sources"] != 1
@@ -395,14 +397,12 @@ def unbound_source_replay(row: Row) -> dict[str, Any]:
     """Repeat reconciliation with the UniProt source present but unbound."""
     pair = _pair(row)
     sources = pair["target_ec_sources_v1"]
-    if not isinstance(sources, dict):
-        raise ValueError("source pair missing")
     uniprot = sources["uniprot"]
     if not isinstance(uniprot, dict):
         raise ValueError("uniprot source missing")
     uniprot["bound"] = False
     _, raw_evidence = reconciled_target_ec(pair)
-    evidence = _mapping(raw_evidence, "reconciliation evidence")
+    evidence = _mapping(raw_evidence, _RECONCILIATION_EVIDENCE)
     valid = {
         str(source["provider"]): _parsed_valid(source)
         for source in _source_rows(evidence)
@@ -437,7 +437,7 @@ def same_reaction_labels(old: str, successor: str) -> dict[str, Any]:
         },
     }
     _, raw_evidence = reconciled_target_ec(pair)
-    evidence = _mapping(raw_evidence, "reconciliation evidence")
+    evidence = _mapping(raw_evidence, _RECONCILIATION_EVIDENCE)
     label = enzyme_working_subclass(
         "Enzyme", _status(evidence), _groups(evidence), pair
     )
