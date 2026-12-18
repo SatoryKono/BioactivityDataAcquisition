@@ -12,8 +12,10 @@ const messageStyle: React.CSSProperties = {
   height: '100%',
   justifyContent: 'safe center',
   overflowY: 'auto',
+  overflowWrap: 'anywhere',
   padding: '0 8px',
   textAlign: 'center',
+  whiteSpace: 'normal',
 };
 
 type SavedVerdict = {
@@ -100,7 +102,7 @@ const SavedReadiness: React.FC<{
   const firstBlocker = result.firstBlocker;
   return (
     <div style={messageStyle}>
-      <output><strong>{result.value}</strong></output>
+      <output><strong style={{ fontSize: 22 }}>{result.value}</strong></output>
       {firstBlocker && firstBlocker !== '—' && <span>First blocker: {firstBlocker.replaceAll('_', ' ')}</span>}
       {result.verdict === 'QUERY ERROR' ? (
         <span>{action}</span>
@@ -118,6 +120,7 @@ export const ReplayVerdict: React.FC<VerdictProps> = ({ eventBus, options, repla
   if (!runId || runId === '-' || runId === '${run_id}') {
     return (
       <div style={messageStyle}>
+        <output><strong>SELECT RUN</strong></output>
         <a href={replaceVariables(replay.catalogHref)}>{replay.nextActions?.['SELECT RUN'] ?? 'Select run'}</a>
       </div>
     );
