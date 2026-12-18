@@ -107,6 +107,43 @@ def test_incident_shared_runbooks_have_one_owner(profile: str) -> None:
         assert owners == [(9991, title)]
 
 
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_incident_diagnostic_panels_preserve_triage_context(profile: str) -> None:
+    dashboard = load_dashboard(Path("grafana") / profile / "bioetl-incident-v1.json")
+    expected = {
+        1,
+        2,
+        3,
+        21,
+        *range(101, 113),
+        120,
+        122,
+        *range(131, 139),
+        892,
+        894,
+        908,
+        *range(8804, 8808),
+        8810,
+        9102,
+        9491,
+    }
+    sources = {
+        panel["id"]: panel["links"]
+        for panel in get_dashboard_panels(dashboard)
+        if any("viewPanel=9991" in link["url"] for link in panel.get("links", []))
+    }
+    assert sources.keys() == expected
+    for links in sources.values():
+        (link,) = links
+        assert link["title"] == "Open Pipeline Triage Runbooks"
+        assert link["includeVars"] is False
+        assert link["targetBlank"] is False
+        url = link["url"]
+        assert _extract_dashboard_uid(url) == "bioetl-incident-v1"
+        assert _extract_link_vars(url) == {"workflow", "pipeline", "run_type", "run_id"}
+        assert "${__url_time_range}" in url
+
+
 def test_runtime_first_screen_status_panels_expose_actionable_drilldowns() -> None:
     """Runtime current-status panels should link directly to blocker drilldowns."""
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
