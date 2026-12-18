@@ -131,9 +131,7 @@ COMMAND_SPECS.update(
         "target-classification-rehearsal-receipt": module_command(
             "scripts.ops.target_classification_rehearsal_receipt"
         ),
-        "rf100-cache-readiness": module_command(
-            "scripts.ops.rf100_cache_readiness"
-        ),
+        "rf100-cache-readiness": module_command("scripts.ops.rf100_cache_readiness"),
         "promote-router-host-release": module_command(
             "scripts.ops.observability.promote_router_host_release"
         ),
