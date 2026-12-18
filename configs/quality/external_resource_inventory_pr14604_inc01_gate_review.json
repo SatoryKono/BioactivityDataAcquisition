@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "be030482ed292606ed3f1f12f0dac039dfed3ed8",
+  "source_ref": "be030482ed292606ed3f1f12f0dac039dfed3ed8",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/_health_server_records_table.py": "DQ-REASON #14610 adds endpoint=\"processed-records\" to the existing run_bounded_forensic_operation call. The asyncio.to_thread(operation) factory, limiter, ForensicEndpointUnavailable handling and response ownership are unchanged. No new resources or exclusions.",
+    "src/bioetl/interfaces/http/processed_records_table.py": "DQ-DEDUP #14587 renames the display-only Silver dedup hint to silver_deduplicated_estimate and exposes provenance fields (silver_deduplicated_source / estimate) without writing the estimate into measured metric_values except for the measured_zero case. Ledger reads, fill_report_accounting and payload builders keep their acquisition boundaries. No new resources or exclusions.",
+    "src/bioetl/interfaces/http/run_report_ops.py": "INC-09 / EX-C #14585 docstring-only clarification that missing run reports map to 404 versus read/format errors to 400/500. No control-flow, acquisition or resource changes."
+  },
+  "line_updates": {},
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": [],
+  "reference_moves": []
+}
