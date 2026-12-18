@@ -68,8 +68,7 @@ def test_missing_operational_admission_is_no_go(tmp_path: Path) -> None:
 def test_first_failure_without_confirmed_pair_is_no_go(tmp_path: Path) -> None:
     silver = tmp_path / "silver"
     gold = tmp_path / "gold"
-    silver.mkdir()
-    (silver / "part.parquet").write_bytes(b"x")
+    (silver / "_delta_log").mkdir(parents=True)
     gold.mkdir()
     verdict = rf113.first_failure_four_table_verdict(
         silver_path=silver,

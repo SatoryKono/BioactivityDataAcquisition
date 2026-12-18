@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import json
-from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -17,6 +15,9 @@ from bioetl.infrastructure.config.pipeline_config_api import (
 from bioetl.infrastructure.storage.target_v37_fresh_root_baseline import (
     capture_baseline,
     readback_matches_baseline,
+)
+from bioetl.infrastructure.storage.target_v37_fresh_root_pins import (
+    release_pins_from_document,
 )
 from bioetl.infrastructure.storage.target_v37_fresh_root_types import (
     FreshRootBaseline,
@@ -78,27 +79,25 @@ def _probe(
     return AdmissionProbe(pipeline, True, None)
 
 
-def _release_pins_from_profile(
-    profile: LoadedIupharProfile, *, table_contract: str, composite_contract: str
-) -> ReleasePins:
+def _release_pins_from_loaded(profile: LoadedIupharProfile) -> ReleasePins:
     acceptance = profile.acceptance_sha256
     if not isinstance(acceptance, str) or not acceptance:
         raise ValueError("RF-113 requires a verified IUPHAR profile receipt")
     registry = profile.reference_pins.get("gold_family_approvals")
     if not isinstance(registry, str) or not registry:
         raise ValueError("RF-113 requires gold_family_approvals registry pin")
-    return {
-        "profile_sha256": profile.profile_sha256,
-        "acceptance_sha256": acceptance,
-        "snapshot_manifest_sha256": profile.snapshot.snapshot_manifest_sha256,
-        "rules_version": profile.rules_version,
-        "matching_policy_version": profile.matching_policy_version,
-        "classification_schema_version": profile.classification_schema_version,
-        "normalization_version": profile.normalization_version,
-        "gold_family_approvals_sha256": registry,
-        "table_contract": table_contract,
-        "composite_contract": composite_contract,
-    }
+    return release_pins_from_document(
+        {
+            "acceptance": {"sha256": acceptance},
+            "snapshot": {"sha256": profile.snapshot.snapshot_manifest_sha256},
+            "rules_version": profile.rules_version,
+            "matching_policy_version": profile.matching_policy_version,
+            "classification_schema_version": profile.classification_schema_version,
+            "normalization_version": profile.normalization_version,
+            "gold_family_approvals": {"sha256": registry},
+        },
+        profile.profile_sha256,
+    )
 
 
 def evaluate_dual_write_admission(
@@ -110,9 +109,7 @@ def evaluate_dual_write_admission(
 ) -> DualAdmissionMatrix:
     """Run require_acceptance=True and both write admissions independently."""
     profile = load_profile(profile_path, profile_sha256, require_acceptance=True)
-    pins = _release_pins_from_profile(
-        profile, table_contract="3.7.0", composite_contract="1.7.0"
-    )
+    pins = _release_pins_from_loaded(profile)
     chembl = _probe(
         pipeline="chembl_target",
         config_root=config_root,
@@ -179,6 +176,11 @@ def evaluate_dual_write_admission_negatives(
     }
 
 
+def _delta_destination_ready(path: Path) -> bool:
+    """True when a Delta destination exposes its transaction log directory."""
+    return (path / "_delta_log").is_dir()
+
+
 def first_failure_four_table_verdict(
     *,
     silver_path: Path,
@@ -192,8 +194,8 @@ def first_failure_four_table_verdict(
             "verdict": "NO-GO",
             "reason": "four-table check requires both chembl Silver/Gold destinations",
         }
-    gold_ready = gold_path.exists() and any(gold_path.iterdir())
-    silver_ready = silver_path.exists() and any(silver_path.iterdir())
+    gold_ready = _delta_destination_ready(gold_path)
+    silver_ready = _delta_destination_ready(silver_path)
     if silver_ready and not gold_ready:
         return {
             "rule": "issue-14024-first-failure",
@@ -263,13 +265,6 @@ def matrix_document(matrix: DualAdmissionMatrix) -> dict[str, object]:
     }
 
 
-def load_operational_admission(path: Path) -> Mapping[str, object]:
-    document: object = json.loads(path.read_bytes())
-    if not isinstance(document, dict):
-        raise ValueError("operational admission must be a JSON object")
-    return document
-
-
 __all__ = [
     "AdmissionProbe",
     "DualAdmissionMatrix",
@@ -277,6 +272,5 @@ __all__ = [
     "evaluate_dual_write_admission",
     "evaluate_dual_write_admission_negatives",
     "first_failure_four_table_verdict",
-    "load_operational_admission",
     "matrix_document",
 ]
