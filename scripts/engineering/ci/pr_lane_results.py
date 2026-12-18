@@ -112,7 +112,7 @@ REQUIRED_CHECKS_PROSE_TEST = (
     "tests/architecture/test_required_checks_prose_consistency.py"
 )
 DASHBOARD_SCENES_CONTRACT_TEST = "tests/architecture/test_dashboard_scenes_contract.py"
-DASHBOARD_SCENES_PARITY_TEST = (
+DASHBOARD_SCENES_PARITY_REPORT_TEST = (
     "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py"
 )
 ADAPTIVE_DASHBOARD_PROFILE_TEST = (
@@ -1813,6 +1813,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "docs/03-guides/dashboards/panel-contract-inventory.json",
             "grafana/prometheus-rules/bioetl_control_plane_current_status.yml",
             "grafana/prometheus-rules/bioetl_observability.yml",
+            "grafana/prometheus-rules/bioetl_control_plane_current_status.yml",
             "grafana/prometheus-rules/bioetl_workflow_scope.yml",
             "grafana/prometheus-rules/tests/bioetl_observability.test.yml",
             "grafana/prometheus-rules/tests/inc04_stage_lag_or_preserve.test.yml",
@@ -2817,14 +2818,14 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "reports/observability/scenes-parity-ledger.md",
         ),
         (
-            DASHBOARD_SCENES_PARITY_TEST,
+            DASHBOARD_SCENES_PARITY_REPORT_TEST,
             DASHBOARD_SCENES_CONTRACT_TEST,
         ),
     ),
     ".github/workflows/dashboard-adaptive-profile.yml": (
         *DASHBOARD_LAYOUT_CONTRACT_TESTS,
         ADAPTIVE_DASHBOARD_PROFILE_TEST,
-        DASHBOARD_SCENES_PARITY_TEST,
+        DASHBOARD_SCENES_PARITY_REPORT_TEST,
         DASHBOARD_SCENES_CONTRACT_TEST,
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
     ),
