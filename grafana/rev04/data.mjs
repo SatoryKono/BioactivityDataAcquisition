@@ -217,16 +217,28 @@ export function reportClock(input, zone = 'UTC') {
 }
 
 export function reconcileSilver(stages, balance, selected) {
+  const expected = typeof selected === 'string' ? null : selected;
+  const runId = typeof selected === 'string' ? selected : selected?.run_id;
   const reports = stages.filter((s) => s.stage_id?.toLowerCase() === 'silver');
   const ledger = balance.filter((row) => row.parameter === '02 Silver');
-  if (reports.length !== 1 || ledger.length !== 1 || !identities.test(selected)) return null;
+  if (reports.length !== 1 || ledger.length !== 1 || !identities.test(runId)) return null;
   const [a] = reports;
   const [b] = ledger;
-  if (a.run_id !== selected || b.run_id !== selected) return null;
+  // run_id must match selected on both sides when present
+  if (a.run_id !== runId) return null;
+  if (b.run_id !== undefined && b.run_id !== runId) return null;
+  if (expected) {
+    for (const key of ['pipeline', 'interval', 'unit', 'population']) {
+      const expVal = expected[key];
+      if (typeof expVal !== 'string' || !expVal.trim() || /^(?:UNKNOWN(?:\s*·.*)?|N\/A|-)$/i.test(expVal.trim())) return null;
+      if (a[key] !== expVal) return null;
+      if (b[key] !== undefined && b[key] !== expVal) return null;
+    }
+  }
   for (const key of ['pipeline', 'interval', 'unit', 'population']) {
     const value = a[key];
-    if (typeof value !== 'string' || !value.trim() || value !== b[key] ||
-        /^(?:UNKNOWN(?:\s*·.*)?|N\/A|-)$/i.test(value.trim())) return null;
+    if (typeof value !== 'string' || !value.trim() || /^(?:UNKNOWN(?:\s*·.*)?|N\/A|-)$/i.test(value.trim())) return null;
+    if (!expected && value !== b[key]) return null;
   }
   return difference(a.records_out, b.value);
 }

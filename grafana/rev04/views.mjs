@@ -410,7 +410,16 @@ export async function reports({ api, model, screen, params, root }) {
     }
     return [layer, stage?.records_in, stage?.records_out, row.value, row.quarantined, share];
   });
-  const delta = reconcileSilver(stages, balance, selected);
+  const silverStage = stages.find((s) => s.stage_id?.toLowerCase() === 'silver');
+  const pipelineVal = part('identity').find((r) => r.parameter === 'Pipeline')?.value ?? first.pipeline ?? '';
+  const expectedScope = {
+    run_id: selected,
+    pipeline: String(pipelineVal),
+    interval: String(silverStage?.interval ?? ''),
+    unit: String(silverStage?.unit ?? ''),
+    population: String(silverStage?.population ?? ''),
+  };
+  const delta = reconcileSilver(stages, balance, expectedScope);
   const quality = domains.find((r) => /data quality/i.test(r.domain));
   return [
     panel(
