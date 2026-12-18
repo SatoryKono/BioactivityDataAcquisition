@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from collections import Counter
 from collections.abc import Iterable, Mapping
-from typing import Any
+from typing import NotRequired, TypedDict
 
 from iuphar_target_class.bioetl_input import reconciled_target_ec
 from iuphar_target_class.enzyme_subclasses import enzyme_working_subclass
@@ -25,7 +25,37 @@ _COLUMNS = {"chembl": "component_ec", "uniprot": "reaction_ec"}
 Row = Mapping[str, str]
 
 
-def _history(codes: set[str]) -> list[dict[str, Any]]:
+class _Transfer(TypedDict):
+    original: str
+    year: int
+    candidates: list[str]
+    url: str
+    direction_required: bool
+
+
+class _Case(TypedDict):
+    input: dict[str, str]
+    conditional: dict[str, object]
+    conditional_label: str | None
+    valid_codes: dict[str, list[str]]
+    reporting_sources: int
+    history: list[_Transfer]
+    write_allowed: bool
+    actual: NotRequired[dict[str, object]]
+
+
+class _Report(TypedDict):
+    status: str
+    ec: int
+    tokens: dict[str, int]
+    single_group: int
+    dual_source_single_group: int
+    one_source: list[str]
+    conflicts: list[str]
+    cases: dict[str, _Case]
+
+
+def _history(codes: set[str]) -> list[_Transfer]:
     return [
         {
             "original": code,
@@ -39,7 +69,7 @@ def _history(codes: set[str]) -> list[dict[str, Any]]:
     ]
 
 
-def _replay(row: Row) -> dict[str, Any]:
+def _replay(row: Row) -> _Case:
     """Model binding explicitly. These are not the actual provider bindings."""
     acc = row["accession"]
     if not all(
@@ -60,9 +90,17 @@ def _replay(row: Row) -> dict[str, Any]:
     }
     pair = {"component_accessions": [acc], "target_ec_sources_v1": sources}
     _, evidence = reconciled_target_ec(pair)
+    sources_used = evidence["sources"]
+    status, groups = evidence["status"], evidence["groups"]
+    if (
+        not isinstance(sources_used, list)
+        or not isinstance(status, str)
+        or not isinstance(groups, list)
+    ):
+        raise ValueError("unexpected EC evidence schema")
     valid = {
         s["provider"]: [t["raw"] for t in s["parsed"] if t["valid"]]
-        for s in evidence["sources"]
+        for s in sources_used
     }
     codes = {
         token
@@ -73,9 +111,7 @@ def _replay(row: Row) -> dict[str, Any]:
     return {
         "input": dict(row),
         "conditional": evidence,
-        "conditional_label": enzyme_working_subclass(
-            "Enzyme", evidence["status"], evidence["groups"], pair
-        ),
+        "conditional_label": enzyme_working_subclass("Enzyme", status, groups, pair),
         "valid_codes": valid,
         "reporting_sources": sum(bool(v) for v in valid.values()),
         "history": _history(codes),
@@ -83,13 +119,7 @@ def _replay(row: Row) -> dict[str, Any]:
     }
 
 
-def verify_ec_carryover(
-    screen: Iterable[Row],
-    remaining: Iterable[Row],
-    *,
-    gold: Iterable[Mapping[str, Any]] | None = None,
-) -> dict[str, Any]:
-    """Reject drift including swapped, duplicated and already missing assignments."""
+def _screen_cases(screen: Iterable[Row]) -> dict[str, Row]:
     records = list(screen)
     cases = {
         row["target_id"]: row
@@ -107,10 +137,16 @@ def verify_ec_carryover(
         r["label"] != "Hydrolase" for r in selected
     ):
         raise ValueError("independent screen mismatch")
+    return cases
+
+
+def _verify_remaining(remaining: Iterable[Row], cases: dict[str, Row]) -> None:
     gaps = [r["target_id"] for r in remaining]
     if len(set(gaps)) != 3617 or len(gaps) != 3617 or cases.keys() & set(gaps):
         raise ValueError("remaining cohort mismatch")
-    results = {k: _replay(cases[k]) for k in sorted(cases)}
+
+
+def _transfer_counts(results: dict[str, _Case]) -> Counter[str]:
     counts = Counter(
         entry["original"] for r in results.values() for entry in r["history"]
     )
@@ -119,6 +155,10 @@ def verify_ec_carryover(
         or sum(len(r["history"]) == 2 for r in results.values()) != 3
     ):
         raise ValueError("historical EC drift")
+    return counts
+
+
+def _check_providers(results: dict[str, _Case]) -> tuple[set[str], set[str], set[str]]:
     conflicts = {
         k
         for k, r in results.items()
@@ -134,6 +174,21 @@ def verify_ec_carryover(
         or one_source != {"CHEMBL4879474"}
     ):
         raise ValueError("provider reconciliation drift")
+    return single, one_source, conflicts
+
+
+def verify_ec_carryover(
+    screen: Iterable[Row],
+    remaining: Iterable[Row],
+    *,
+    gold: Iterable[Mapping[str, object]] | None = None,
+) -> _Report:
+    """Reject drift including swapped, duplicated and already missing assignments."""
+    cases = _screen_cases(screen)
+    _verify_remaining(remaining, cases)
+    results = {k: _replay(cases[k]) for k in sorted(cases)}
+    counts = _transfer_counts(results)
+    single, one_source, conflicts = _check_providers(results)
     if gold is not None:
         _attach_snapshot(results, gold)
     return {
@@ -149,11 +204,11 @@ def verify_ec_carryover(
 
 
 def _attach_snapshot(
-    results: dict[str, dict[str, Any]], gold: Iterable[Mapping[str, Any]]
+    results: dict[str, _Case], gold: Iterable[Mapping[str, object]]
 ) -> None:
     for row in gold:
         key = row["target_id"]
-        if key not in results:
+        if not isinstance(key, str) or key not in results:
             continue
         case = results[key]
         expected = case["input"]
@@ -164,7 +219,7 @@ def _attach_snapshot(
         ):
             raise ValueError(f"unbound or duplicate Gold row {key}")
         if (
-            json.loads(row["component_accessions"]) != [expected["accession"]]
+            json.loads(str(row["component_accessions"])) != [expected["accession"]]
             or row["effective_class"] != "Enzyme"
         ):
             raise ValueError("Gold accession or parent mismatch")
