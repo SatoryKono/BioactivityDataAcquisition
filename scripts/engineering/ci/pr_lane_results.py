@@ -2200,6 +2200,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr14513_review.json",
             "configs/quality/external_resource_inventory_pr14567_review.json",
             "configs/quality/external_resource_inventory_issue14535_review.json",
+            "configs/quality/external_resource_inventory_issue14584_review.json",
+            "configs/quality/external_resource_inventory_issue14584_sync14610_review.json",
+            "configs/quality/external_resource_inventory_issue14584_sync14642_review.json",
         ),
         (
             EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
@@ -2799,6 +2802,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "scripts/engineering/ci/architecture_pilot_weights.json": (
         "tests/unit/scripts/ci/test_architecture_pilot.py",
+    ),
+    "reports/observability/scenes-parity-ledger.json": (
+        "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
+        DASHBOARD_SCENES_CONTRACT_TEST,
     ),
     ".github/workflows/dashboard-adaptive-profile.yml": (
         *DASHBOARD_LAYOUT_CONTRACT_TESTS,
