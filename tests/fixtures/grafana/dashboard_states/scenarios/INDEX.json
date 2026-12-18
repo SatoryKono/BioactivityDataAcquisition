@@ -81,6 +81,24 @@
       "classification": "CATALOG_STALE",
       "http_status": 200,
       "reference_frame": "23_Old.png"
+    },
+    "catalog_available": {
+      "path": "tests/fixtures/grafana/dashboard_states/scenarios/catalog_available.json",
+      "classification": "CATALOG_AVAILABLE",
+      "http_status": 200,
+      "reference_frame": null
+    },
+    "catalog_unavailable": {
+      "path": "tests/fixtures/grafana/dashboard_states/scenarios/catalog_unavailable.json",
+      "classification": "CATALOG_UNAVAILABLE",
+      "http_status": 200,
+      "reference_frame": null
+    },
+    "long_identity": {
+      "path": "tests/fixtures/grafana/dashboard_states/scenarios/long_identity.json",
+      "classification": "LONG_IDENTITY",
+      "http_status": 200,
+      "reference_frame": null
     }
   }
 }
