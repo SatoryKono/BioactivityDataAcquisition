@@ -125,7 +125,8 @@ is_valid_ops_http_url() {
 # Status MUST NOT echo BIOETL_OPS_HTTP_URL — diagnose via reason + ops_http only.
 # END is required so an empty value still serializes as "".
 json_quote() {
-  printf '%s' "$1" | awk 'BEGIN { ORS = ""; s = "" }
+  _json_quote_value="$1"
+  printf '%s' "${_json_quote_value}" | awk 'BEGIN { ORS = ""; s = "" }
   { s = s $0 }
   END {
     gsub(/\\/, "\\\\", s)
