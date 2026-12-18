@@ -312,6 +312,16 @@ regexes = [
 ]
 
 [[rules.allowlists]]
+description = "Reviewed #14622 inventory blob OID and content_sha256 for target_ec_tokens.py (not a credential)"
+condition = "AND"
+paths = ['''^configs/quality/external_resource_inventory\.json$''']
+regexTarget = "line"
+regexes = [
+    '''^(?:\n)?[ \t]*"src/bioetl/domain/normalization/target_ec_tokens\.py"[ \t]*:[ \t]*"f97df6c7133a5fb9b330cd7d96d518e99c72681e",?[ \t]*\r?$''',
+    '''^(?:\n)?[ \t]*"src/bioetl/domain/normalization/target_ec_tokens\.py"[ \t]*:[ \t]*"5a5702030547e78959f6363f5c8714eb03c2dc547c723775af0bdd85e499a2e1",?[ \t]*\r?$''',
+]
+
+[[rules.allowlists]]
 description = "Reviewed #12474 exact public response metadata x-api-deployment-date"
 condition = "AND"
 paths = ['''^reports/evidence/12461/uniprot_headers\.txt$''']
