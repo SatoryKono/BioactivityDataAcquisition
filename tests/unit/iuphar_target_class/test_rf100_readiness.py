@@ -82,15 +82,23 @@ def test_archive_missing_counts_and_match_counts_are_separate() -> None:
     assert coverage["match_counts_are_not_completeness"] is True
     assert int(missing[("uniprot_idmapping", "target_id")]["missing_keys"]) == 9714
     assert (
-        int(missing[("chembl_target_component", "primary_component_id")]["missing_keys"])
+        int(
+            missing[("chembl_target_component", "primary_component_id")]["missing_keys"]
+        )
         == 9880
     )
     assert (
-        int(missing[("chembl_target_component", "primary_component_id")]["expected_keys"])
+        int(
+            missing[("chembl_target_component", "primary_component_id")][
+                "expected_keys"
+            ]
+        )
         == 10702
     )
     assert (
-        int(missing[("chembl_target_component", "unique_component_id")]["expected_keys"])
+        int(
+            missing[("chembl_target_component", "unique_component_id")]["expected_keys"]
+        )
         == 10704
     )
     deps = {row["pipeline"]: row for row in coverage["dependencies"]}
@@ -187,9 +195,7 @@ def test_gold_key_digest_helper_matches_published_pin() -> None:
     # Synthetic check of the encoding contract used by Gold v13.
     sample = ["CHEMBL2", "CHEMBL10", "CHEMBL1"]
     digest = rf100.ids_digest(sample)
-    expected = hashlib.sha256(
-        b"CHEMBL1\nCHEMBL10\nCHEMBL2\n"
-    ).hexdigest()
+    expected = hashlib.sha256(b"CHEMBL1\nCHEMBL10\nCHEMBL2\n").hexdigest()
     assert digest == expected
     assert rf100.GOLD_TARGET_IDS_SHA256 == (
         "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"

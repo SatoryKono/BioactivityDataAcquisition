@@ -374,9 +374,7 @@ IUPHAR_HIERARCHY_TEST = "tests/unit/iuphar_target_class/test_hierarchy.py"
 IUPHAR_RF005A_SUBCLASS_LOSSES_TEST = (
     "tests/unit/iuphar_target_class/test_rf005a_subclass_losses.py"
 )
-IUPHAR_RF100_READINESS_TEST = (
-    "tests/unit/iuphar_target_class/test_rf100_readiness.py"
-)
+IUPHAR_RF100_READINESS_TEST = "tests/unit/iuphar_target_class/test_rf100_readiness.py"
 AI_MEMORY_PROGRAM_TEST = "tests/architecture/test_ai_memory_program_contracts.py"
 CODEX_TASK_ROUTING_TEST = "tests/architecture/test_codex_task_routing.py"
 MEMORY_BASELINE_TEST_TARGETS: tuple[str, ...] = (

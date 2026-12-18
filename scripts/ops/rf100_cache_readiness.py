@@ -209,13 +209,9 @@ def assert_layer_arithmetic() -> None:
         )
     if counts["organism_class_remaining"] != GOLD_ROWS + MULTICOMPONENT_EXCLUSIONS:
         raise ValueError("organism_class remaining must be 9143 before multicomponent")
-    quarantine_parts = (
-        QUARANTINE_ORGANISM_ONLY + QUARANTINE_XREF_ONLY + QUARANTINE_BOTH
-    )
+    quarantine_parts = QUARANTINE_ORGANISM_ONLY + QUARANTINE_XREF_ONLY + QUARANTINE_BOTH
     if quarantine_parts != QUARANTINE_ROWS:
-        raise ValueError(
-            f"quarantine parts {quarantine_parts} != {QUARANTINE_ROWS}"
-        )
+        raise ValueError(f"quarantine parts {quarantine_parts} != {QUARANTINE_ROWS}")
     balance = component_key_balance()
     if balance["unique_components"] != (
         balance["primary_component_keys"] + balance["multicomponent_extra"]
@@ -270,9 +266,7 @@ def enrichment_ledger_row(
     key_list = [str(item) for item in input_keys]
     response_map = {str(key): str(value) for key, value in responses.items()}
     skip_map = {str(key): str(value) for key, value in skip_reasons.items()}
-    unknown = sorted(
-        set(key_list) - set(response_map) - set(skip_map)
-    )
+    unknown = sorted(set(key_list) - set(response_map) - set(skip_map))
     return {
         "pipeline": pipeline,
         "input_keys_sha256": ids_digest(key_list),
@@ -357,9 +351,7 @@ def validate_bronze_manifest(
     """Validate Bronze batch rows against count, date, and optional hash pins."""
     reasons: list[str] = []
     if len(rows) != BRONZE_BATCH_COUNT:
-        reasons.append(
-            f"bronze batch count {len(rows)} != {BRONZE_BATCH_COUNT}"
-        )
+        reasons.append(f"bronze batch count {len(rows)} != {BRONZE_BATCH_COUNT}")
     paths: list[str] = []
     for index, row in enumerate(rows):
         path = str(row.get("relative_path") or row.get("path") or "").strip()
@@ -390,13 +382,9 @@ def validate_gold_key_set(ids: Sequence[str]) -> list[str]:
         reasons.append(f"gold key count {len(ids)} != {GOLD_ROWS}")
     digest = ids_digest(ids)
     if digest != GOLD_TARGET_IDS_SHA256:
-        reasons.append(
-            f"gold target_id digest {digest} != {GOLD_TARGET_IDS_SHA256}"
-        )
+        reasons.append(f"gold target_id digest {digest} != {GOLD_TARGET_IDS_SHA256}")
     if MULTICOMPONENT_TARGET_ID in set(ids):
-        reasons.append(
-            f"{MULTICOMPONENT_TARGET_ID} must stay excluded from Gold v13"
-        )
+        reasons.append(f"{MULTICOMPONENT_TARGET_ID} must stay excluded from Gold v13")
     return reasons
 
 
@@ -454,9 +442,7 @@ def validate_control_sample(rows: Sequence[Mapping[str, str]]) -> list[str]:
         if row is None:
             continue
         if row.get("extends_gold_denominator") != "0":
-            reasons.append(
-                f"{target_id} must not extend the Gold denominator"
-            )
+            reasons.append(f"{target_id} must not extend the Gold denominator")
         if row.get("in_gold_denominator") != "0":
             reasons.append(f"{target_id} is outside Gold v13")
     return reasons
@@ -504,9 +490,7 @@ def dependency_schema_from_config(config_text: str) -> list[dict[str, Any]]:
                 stripped.split(":", 1)[1].split("#", 1)[0].strip().strip('"')
             )
         elif stripped.startswith("filter_field:"):
-            current["filter_field"] = (
-                stripped.split(":", 1)[1].split("#", 1)[0].strip()
-            )
+            current["filter_field"] = stripped.split(":", 1)[1].split("#", 1)[0].strip()
         elif stripped.startswith("- ") and "join_keys" in (
             current.get("_section") or ""
         ):
@@ -584,14 +568,9 @@ def evaluate_dependency_coverage(
             blockers.append(f"{pipeline}: dependency ended in error")
             terminal = False
         if expected > 0 and stored < expected and outcome != OUTCOME_CONFIRMED_ABSENT:
-            blockers.append(
-                f"{pipeline}: stored {stored} < expected {expected}"
-            )
+            blockers.append(f"{pipeline}: stored {stored} < expected {expected}")
             terminal = False
-        if (
-            outcome == OUTCOME_CONFIRMED_ABSENT
-            and not allow_confirmed_absent
-        ):
+        if outcome == OUTCOME_CONFIRMED_ABSENT and not allow_confirmed_absent:
             blockers.append(f"{pipeline}: confirmed absence not allowed")
         skip_reason = row.get("skip_reason")
         unexplained = int(row.get("unexplained_gap_count") or 0)
@@ -1064,9 +1043,7 @@ def build_readiness_protocol(
 ) -> dict[str, Any]:
     """Assemble the dual-status readiness protocol for publication."""
     probes = negative_probe_results()
-    if not all(
-        probe["rejected"] or probe.get("accepted") for probe in probes
-    ):
+    if not all(probe["rejected"] or probe.get("accepted") for probe in probes):
         raise RuntimeError("RF-100 negative probes must reject or explicitly accept")
     return {
         "artifact": "chembl_target_rf100_cache_readiness",
@@ -1164,11 +1141,15 @@ def load_baseline_pins(
     return dict(payload["baseline"])
 
 
-def write_csv(path: Path, fieldnames: Sequence[str], rows: Sequence[Mapping[str, Any]]) -> None:
+def write_csv(
+    path: Path, fieldnames: Sequence[str], rows: Sequence[Mapping[str, Any]]
+) -> None:
     """Write a deterministic UTF-8 CSV with LF endings."""
     buffer = tempfile.SpooledTemporaryFile(mode="w+", encoding="utf-8", newline="")
     try:
-        writer = csv.DictWriter(buffer, fieldnames=list(fieldnames), lineterminator="\n")
+        writer = csv.DictWriter(
+            buffer, fieldnames=list(fieldnames), lineterminator="\n"
+        )
         writer.writeheader()
         for row in rows:
             writer.writerow({key: row.get(key, "") for key in fieldnames})
@@ -1624,17 +1605,23 @@ def verify_published_package(*, evidence_dir: Path = EVIDENCE_DIR) -> dict[str, 
         ARCHIVE_IDMAPPING_MISSING
     ):
         raise RuntimeError("idmapping missing count drifted in published CSV")
-    if int(
-        missing_by_kind[("chembl_target_component", "primary_component_id")][
-            "missing_keys"
-        ]
-    ) != ARCHIVE_COMPONENT_MISSING:
+    if (
+        int(
+            missing_by_kind[("chembl_target_component", "primary_component_id")][
+                "missing_keys"
+            ]
+        )
+        != ARCHIVE_COMPONENT_MISSING
+    ):
         raise RuntimeError("component missing count drifted in published CSV")
-    if int(
-        missing_by_kind[("chembl_target_component", "unique_component_id")][
-            "expected_keys"
-        ]
-    ) != UNIQUE_COMPONENT_KEYS:
+    if (
+        int(
+            missing_by_kind[("chembl_target_component", "unique_component_id")][
+                "expected_keys"
+            ]
+        )
+        != UNIQUE_COMPONENT_KEYS
+    ):
         raise RuntimeError("unique component expected count drifted")
 
     probes = readiness["negative_probes"]
