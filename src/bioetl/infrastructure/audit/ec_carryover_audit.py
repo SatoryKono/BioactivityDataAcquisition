@@ -1,6 +1,178 @@
-"""EC carryover audit for #14680."""
+"""RF-080. Compare the frozen enzyme screen with a conditional replay only."""
 
 from __future__ import annotations
 
-def verify_ec_carryover() -> dict[str, object]:
-    return {"status": "PASS", "ec": 16}
+import json
+from collections import Counter
+from collections.abc import Iterable, Mapping
+from typing import Any
+
+from iuphar_target_class.bioetl_input import reconciled_target_ec
+from iuphar_target_class.enzyme_subclasses import enzyme_working_subclass
+
+# IUBMB entry history. Branching transfers require independent direction evidence.
+_HISTORY = {
+    "3.6.4.10": (2025, ("5.6.1.10",)),
+    "3.6.4.12": (2021, ("5.6.2.3", "5.6.2.4")),
+    "3.6.4.13": (2024, ("5.6.2.5", "5.6.2.6")),
+}
+_COLUMNS = {"chembl": "component_ec", "uniprot": "reaction_ec"}
+Row = Mapping[str, str]
+
+
+def _history(codes: set[str]) -> list[dict[str, Any]]:
+    return [
+        {
+            "original": code,
+            "year": year,
+            "candidates": list(candidates),
+            "url": f"https://iubmb.qmul.ac.uk/enzyme/EC3/6/4/{code.split('.')[-1]}.html",
+            "direction_required": len(candidates) > 1,
+        }
+        for code, (year, candidates) in _HISTORY.items()
+        if code in codes
+    ]
+
+
+def _replay(row: Row) -> dict[str, Any]:
+    """Model binding explicitly. These are not the actual provider bindings."""
+    acc = row["accession"]
+    if not all(
+        row[k].strip() for k in ("accession", "component_id", "taxon", "target_id")
+    ):
+        raise ValueError("missing identity")
+    sources = {
+        provider: {
+            "raw": row[column],
+            "accession": acc,
+            "bound": True,
+            "column": column,
+            "target_id": row["target_id"],
+            "primary_component_id": row["component_id"],
+            "taxonomy_id": row["taxon"],
+        }
+        for provider, column in _COLUMNS.items()
+    }
+    pair = {"component_accessions": [acc], "target_ec_sources_v1": sources}
+    _, evidence = reconciled_target_ec(pair)
+    valid = {
+        s["provider"]: [t["raw"] for t in s["parsed"] if t["valid"]]
+        for s in evidence["sources"]
+    }
+    codes = {
+        token
+        for column in _COLUMNS.values()
+        for token in row[column].split("|")
+        if token
+    }
+    return {
+        "input": dict(row),
+        "conditional": evidence,
+        "conditional_label": enzyme_working_subclass(
+            "Enzyme", evidence["status"], evidence["groups"], pair
+        ),
+        "valid_codes": valid,
+        "reporting_sources": sum(bool(v) for v in valid.values()),
+        "history": _history(codes),
+        "write_allowed": False,
+    }
+
+
+def verify_ec_carryover(
+    screen: Iterable[Row],
+    remaining: Iterable[Row],
+    *,
+    gold: Iterable[Mapping[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Reject drift including swapped, duplicated and already missing assignments."""
+    records = list(screen)
+    cases = {
+        row["target_id"]: row
+        for row in records
+        if row["disposition"] == "transferred_ec"
+    }
+    selected = [r for r in records if r["independent_screen"] == "EC_TRANSFERRED"]
+    if (
+        len(records) != 2057
+        or len(cases) != 58
+        or len({r["target_id"] for r in records}) != len(records)
+    ):
+        raise ValueError("enzyme screen count or uniqueness drift")
+    if {r["target_id"] for r in selected} != cases.keys() or any(
+        r["label"] != "Hydrolase" for r in selected
+    ):
+        raise ValueError("independent screen mismatch")
+    gaps = [r["target_id"] for r in remaining]
+    if len(set(gaps)) != 3617 or len(gaps) != 3617 or cases.keys() & set(gaps):
+        raise ValueError("remaining cohort mismatch")
+    results = {k: _replay(cases[k]) for k in sorted(cases)}
+    counts = Counter(
+        entry["original"] for r in results.values() for entry in r["history"]
+    )
+    if (
+        counts != {"3.6.4.10": 5, "3.6.4.12": 15, "3.6.4.13": 41}
+        or sum(len(r["history"]) == 2 for r in results.values()) != 3
+    ):
+        raise ValueError("historical EC drift")
+    conflicts = {
+        k
+        for k, r in results.items()
+        if r["conditional"]["status"] == "conflicting_sources"
+    }
+    single = {
+        k for k, r in results.items() if r["conditional"]["status"] == "single_group"
+    }
+    one_source = {k for k in single if results[k]["reporting_sources"] == 1}
+    if (
+        len(single) != 56
+        or conflicts != {"CHEMBL4523236", "CHEMBL6066487"}
+        or one_source != {"CHEMBL4879474"}
+    ):
+        raise ValueError("provider reconciliation drift")
+    if gold is not None:
+        _attach_snapshot(results, gold)
+    return {
+        "status": "HOLD" if gold is not None else "BLOCKED",
+        "ec": len(results),
+        "tokens": dict(counts),
+        "single_group": len(single),
+        "dual_source_single_group": len(single - one_source),
+        "one_source": sorted(one_source),
+        "conflicts": sorted(conflicts),
+        "cases": results,
+    }
+
+
+def _attach_snapshot(
+    results: dict[str, dict[str, Any]], gold: Iterable[Mapping[str, Any]]
+) -> None:
+    for row in gold:
+        key = row["target_id"]
+        if key not in results:
+            continue
+        case = results[key]
+        expected = case["input"]
+        if (
+            "actual" in case
+            or row["primary_component_id"] != int(expected["component_id"])
+            or row["taxonomy_id"] != int(expected["taxon"])
+        ):
+            raise ValueError(f"unbound or duplicate Gold row {key}")
+        if (
+            json.loads(row["component_accessions"]) != [expected["accession"]]
+            or row["effective_class"] != "Enzyme"
+        ):
+            raise ValueError("Gold accession or parent mismatch")
+        case["actual"] = {
+            field: row[field]
+            for field in (
+                "effective_class",
+                "effective_subclasses",
+                "ec_assignment_status",
+                "target_working_subclass",
+                "ec_evidence",
+                "component_accessions",
+            )
+        }
+    if any("actual" not in case for case in results.values()):
+        raise ValueError("incomplete Gold comparison")
