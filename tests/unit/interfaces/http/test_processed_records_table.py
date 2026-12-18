@@ -509,8 +509,12 @@ class TestProcessedRecordsTable:
 
         rows = {row["parameter"]: row for row in payload["rows"]}
         assert rows["02 silver_valid_records"]["value"] == ("  990")
-        assert rows["06 silver_deduplicated_records"]["value"] == ("    3")
-        assert rows["06 silver_deduplicated_records"]["percentage"] == ("0.3%")
+        # DQ-DEDUP #14587: snapshot−artifact diff is estimate, not measured dedup.
+        assert rows["06 silver_deduplicated_records"]["value"].strip() == "UNKNOWN"
+        assert rows["06 silver_deduplicated_records"]["percentage"].strip() == "UNKNOWN"
+        assert payload["silver_deduplicated_source"] == "estimate"
+        assert payload["silver_deduplicated_estimate"] == 3
+        assert payload["silver_deduplicated_estimate_text"] == "3 (оценка)"
         assert rows["02 silver_valid_records"]["row_status"] == ""
         assert rows["06 silver_deduplicated_records"]["row_status"] == ""
         assert rows["07 gold_written_records"]["value"] == ("  993")
