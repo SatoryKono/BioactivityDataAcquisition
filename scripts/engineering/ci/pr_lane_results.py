@@ -112,6 +112,9 @@ REQUIRED_CHECKS_PROSE_TEST = (
     "tests/architecture/test_required_checks_prose_consistency.py"
 )
 DASHBOARD_SCENES_CONTRACT_TEST = "tests/architecture/test_dashboard_scenes_contract.py"
+DASHBOARD_SCENES_PARITY_REPORT_TEST = (
+    "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py"
+)
 ADAPTIVE_DASHBOARD_PROFILE_TEST = (
     "tests/unit/scripts/test_adaptive_dashboard_profile.py"
 )
@@ -1829,7 +1832,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         (
             DASHBOARD_SCENES_CONTRACT_TEST,
-            "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
+            DASHBOARD_SCENES_PARITY_REPORT_TEST,
         ),
     ),
     # Exact/near PromQL duplicate inventory allowlist (RF-008 retain rationale).
@@ -2818,13 +2821,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/scripts/ci/test_architecture_pilot.py",
     ),
     "reports/observability/scenes-parity-ledger.json": (
-        "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
+        DASHBOARD_SCENES_PARITY_REPORT_TEST,
         DASHBOARD_SCENES_CONTRACT_TEST,
     ),
     ".github/workflows/dashboard-adaptive-profile.yml": (
         *DASHBOARD_LAYOUT_CONTRACT_TESTS,
         ADAPTIVE_DASHBOARD_PROFILE_TEST,
-        "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
+        DASHBOARD_SCENES_PARITY_REPORT_TEST,
         DASHBOARD_SCENES_CONTRACT_TEST,
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
     ),
