@@ -570,6 +570,8 @@ def _run_bootstrap_profile(
     ready: bool,
     require_ops: bool = False,
     missing_dashboard_model: str | None = None,
+    block_ops_http_write: bool = False,
+    install_infinity: bool = True,
 ) -> tuple[subprocess.CompletedProcess[str], Path, Path, Path]:
     shell = _require_posix_sh()
 
@@ -580,8 +582,13 @@ def _run_bootstrap_profile(
     provider_fallback = tmp_path / "dashboard-providers-prometheus-only"
     status_file = tmp_path / "bootstrap-status.json"
     datasource_core.mkdir()
+    datasource_target.mkdir()
     provider_full.mkdir()
     provider_fallback.mkdir()
+    # Directory obstacle: rm -f *.yml cannot remove it, so cat > bioetl-ops-http.yml
+    # fails after Prometheus is provisioned (isolated write-error seam).
+    if block_ops_http_write:
+        (datasource_target / "bioetl-ops-http.yml").mkdir()
     (datasource_core / "prometheus.yml").write_text(
         "apiVersion: 1\ndatasources: []\n", encoding="utf-8"
     )
@@ -654,10 +661,16 @@ def _run_bootstrap_profile(
     env["PATH"] = f"{fake_bin}{os.pathsep}{env.get('PATH', '')}"
     if ready:
         plugin_dir = tmp_path / "plugins" / "yesoreyeram-infinity-datasource"
-        plugin_dir.mkdir(parents=True)
-        (plugin_dir / "plugin.json").write_text(
-            '{\n  "version": "3.8.0"\n}\n', encoding="utf-8"
-        )
+        if install_infinity:
+            plugin_dir.mkdir(parents=True)
+            (plugin_dir / "plugin.json").write_text(
+                '{\n  "version": "3.8.0"\n}\n', encoding="utf-8"
+            )
+        else:
+            # Missing plugin + no working grafana-cli → ensure_infinity_plugin fails.
+            missing = tmp_path / "plugins" / "missing-infinity"
+            missing.mkdir(parents=True)
+            plugin_dir = missing
         env["BIOETL_INFINITY_PLUGIN_DIR"] = str(plugin_dir)
 
     result = subprocess.run(
@@ -764,6 +777,69 @@ def test_bootstrap_strict_timeout_never_launches_late_recovery(tmp_path: Path) -
     assert status["ops_http"] == "failed"
     assert status["late_recovery_state"] == "disabled"
     assert not list((tmp_path / "bioetl-late-cutover").glob("*.lease"))
+
+
+@pytest.mark.parametrize("require_ops", [True, False])
+def test_bootstrap_ops_http_write_failure_fail_or_defer(
+    tmp_path: Path, require_ops: bool
+) -> None:
+    """Write errors must fail-closed when Ops HTTP is required (#14592)."""
+    runtime_source_id = "b" * 64
+    result, datasource_target, provider_target, status_file = _run_bootstrap_profile(
+        tmp_path,
+        runtime_source_id=runtime_source_id,
+        ready=True,
+        require_ops=require_ops,
+        block_ops_http_write=True,
+    )
+    status = json.loads(status_file.read_text(encoding="utf-8"))
+    assert status["reason"] == "ops_http_provision_failed"
+    assert not (datasource_target / "bioetl-ops-http.yml").is_file()
+    assert (datasource_target / "prometheus.yml").is_file()
+    if require_ops:
+        assert result.returncode == 1, result.stderr
+        assert status["ops_http"] == "failed"
+        assert "Ops HTTP required but unavailable" in result.stderr
+        assert not provider_target.exists() or not (
+            provider_target / "bioetl.yaml"
+        ).exists()
+    else:
+        assert result.returncode == 0, result.stderr
+        assert status["ops_http"] == "deferred"
+        assert status["dashboard_profile"] == "prometheus_only"
+        assert "profile: prometheus_only" in (
+            provider_target / "bioetl.yaml"
+        ).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("require_ops", [True, False])
+def test_bootstrap_infinity_missing_fail_or_defer(
+    tmp_path: Path, require_ops: bool
+) -> None:
+    """Missing Infinity must not leave Ops HTTP provisioned (#14592)."""
+    runtime_source_id = "c" * 64
+    result, datasource_target, provider_target, status_file = _run_bootstrap_profile(
+        tmp_path,
+        runtime_source_id=runtime_source_id,
+        ready=True,
+        require_ops=require_ops,
+        install_infinity=False,
+    )
+    status = json.loads(status_file.read_text(encoding="utf-8"))
+    assert status["reason"] == "infinity_plugin_install_failed"
+    assert not (datasource_target / "bioetl-ops-http.yml").exists()
+    assert (datasource_target / "prometheus.yml").is_file()
+    if require_ops:
+        assert result.returncode == 1, result.stderr
+        assert status["ops_http"] == "failed"
+        assert "Ops HTTP required but unavailable" in result.stderr
+    else:
+        assert result.returncode == 0, result.stderr
+        assert status["ops_http"] == "deferred"
+        assert status["dashboard_profile"] == "prometheus_only"
+        assert "profile: prometheus_only" in (
+            provider_target / "bioetl.yaml"
+        ).read_text(encoding="utf-8")
 
 
 def _run_late_recovery_case(tmp_path: Path, scenario: str) -> dict:

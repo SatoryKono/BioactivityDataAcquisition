@@ -641,20 +641,12 @@ fi
 if [ "${OPS_HTTP_STATE}" = "ready" ]; then
   if ! provision_ops_http; then
     note_error "failed to materialize Ops HTTP datasource"
-    OPS_HTTP_STATE="${OPS_HTTP_STATE_DEFERRED}"
-    OPS_HTTP_REASON="ops_http_provision_failed"
-  elif ! ensure_infinity_plugin; then
-    if [ "${REQUIRE_OPS_HTTP}" = "1" ]; then
-      OPS_HTTP_STATE="${OPS_HTTP_STATE_FAILED}"
-      OPS_HTTP_REASON="infinity_plugin_install_failed"
-      write_bootstrap_status
-      log_err "failed to install yesoreyeram-infinity-datasource"
-      exit 1
-    fi
+    # Drop a partial/empty write so Grafana never loads a broken Ops HTTP UID.
     rm -f "${TARGET_DIR}/bioetl-ops-http.yml" 2>/dev/null || true
-    OPS_HTTP_STATE="${OPS_HTTP_STATE_DEFERRED}"
-    OPS_HTTP_REASON="infinity_plugin_install_failed"
-    log_warn "Infinity install failed; Ops HTTP not provisioned (Prometheus-only fallback)"
+    fail_or_defer_ops "ops_http_provision_failed"
+  elif ! ensure_infinity_plugin; then
+    rm -f "${TARGET_DIR}/bioetl-ops-http.yml" 2>/dev/null || true
+    fail_or_defer_ops "infinity_plugin_install_failed"
   fi
 fi
 
