@@ -1,5 +1,6 @@
 """Checks for the isolated target subclass qualification entrypoint."""
 
+import json
 from datetime import date
 from pathlib import Path
 
@@ -134,3 +135,73 @@ def test_v37_qualification_omits_limit_and_requires_gold_17(
         == 0
     )
     assert seen[:2] == ["run-composite", "--composite"]
+
+
+_EVIDENCE = (
+    Path(__file__).resolve().parents[4] / "reports" / "evidence" / "target-gold-v13"
+)
+
+
+@pytest.mark.parametrize("kind", ["workflow", "composite"])
+def test_v37_full_cache_qualification_is_not_a_sample(kind: str) -> None:
+    args = runner._qualification_command(kind, "3.7.0", date(2026, 12, 16))
+    assert "--limit" not in args
+    assert "--sample" not in args
+    assert "--use-cached-bronze" in args
+    assert args[args.index("--cached-bronze-date") + 1] == "2026-12-16"
+
+
+def test_rf005b_bounded_acceptance_does_not_admit_candidate_writers() -> None:
+    report = json.loads((_EVIDENCE / "rf005b-qualification.json").read_bytes())
+    profiles = json.loads((_EVIDENCE / "rf004c-regression.json").read_bytes())[
+        "profiles"
+    ]
+    for name in ("enzyme", "family", "joint1"):
+        receipt = report["rf008"][name]
+        assert receipt["qualification_profile_sha256"] == profiles[name]["sha256"]
+        assert receipt["reference_cases_accepted"]
+        assert not receipt["biological_accuracy_accepted"]
+        assert receipt["extension_overlap"] == 0
+    candidate = report["writers"]["matrix"]["candidate"]
+    assert candidate["profile"] == profiles["joint1"]["sha256"]
+    for pipeline in ("chembl_target", "composite_target"):
+        assert candidate[pipeline] != "ADMITTED"
+    for attempt in report["preflight"].values():
+        assert attempt["profile"] == candidate["profile"]
+        assert attempt["exit_code"] != 0
+        assert attempt["new_target_tables"] == 0
+    assert report["decision"] == "NO-GO"
+    assert report["production_writes"] == 0
+
+
+def test_rf005b_full_replays_separate_shadow_from_physical_coverage() -> None:
+    report = json.loads((_EVIDENCE / "rf005b-qualification.json").read_bytes())
+    baseline = json.loads((_EVIDENCE / "qualification.json").read_bytes())["baseline"]
+    for mode in ("shadow", "recovery"):
+        left, right = report["full_runs"][mode]
+        assert left["gold"]["id"] != right["gold"]["id"]
+        assert left["silver"]["id"] != right["silver"]["id"]
+        assert left["classification_digest"] == right["classification_digest"]
+        for attempt in (left, right):
+            assert (
+                attempt["gold"]["target_hash"] == baseline["sorted_target_id_lf_sha256"]
+            )
+            assert attempt["gold"]["current"] == baseline["denominator"]
+            assert not attempt["changed_parent"]
+            assert not attempt["lost"]
+            assert "--limit" not in attempt["command"]
+            physical = mode == "recovery"
+            assert attempt["classification_stored_in_delta"] is physical
+            if physical:
+                assert attempt["coverage"] == baseline["effective_subclasses"]
+            else:
+                assert (
+                    attempt["profile"]
+                    == report["writers"]["matrix"]["candidate"]["profile"]
+                )
+                assert attempt["coverage"]["specific"] == 5531
+    assert report["composite"]["different"] == {}
+    assert report["composite"]["l2c_overlap"] == []
+    for scenario in report["rollback"]["exercises"].values():
+        assert scenario["state"] == "rolled_back"
+        assert scenario["trees_equal"]
