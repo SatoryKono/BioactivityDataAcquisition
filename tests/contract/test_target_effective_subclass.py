@@ -1,5 +1,6 @@
 """Effective subclass contract for the standalone and joined target outputs."""
 
+import csv
 import json
 from pathlib import Path
 
@@ -37,6 +38,7 @@ from bioetl.domain.normalization.target_subclass_decision import (
 )
 from bioetl.domain.normalization.target_subclass_reviews import (
     ENZYME_REVIEWS,
+    ION_CHANNEL_REVIEWS,
     TRANSPORTER_REVIEWS,
     TRANSPORTER_ROLE_REVIEWS,
 )
@@ -520,11 +522,12 @@ def test_v37_review_provenance_covers_exact_review_scopes():
             ("enzyme", ENZYME_REVIEWS),
             ("transporter_family", TRANSPORTER_REVIEWS),
             ("transporter_role", TRANSPORTER_ROLE_REVIEWS),
+            ("ion_channel_family", ION_CHANNEL_REVIEWS),
         )
         for target_id, review in catalog.items()
     }
     rows = provenance["reviews"]
-    assert len(rows) == len(expected) == 22
+    assert len(rows) == len(expected) == 47
     assert {row["target_id"] for row in rows} == expected.keys()
     for row in rows:
         kind, review = expected[row["target_id"]]
@@ -676,3 +679,183 @@ def test_published_json_const_matches_generator(contract):
     assert "effective_subclass_projection_version" in published["required"]
     # schema hash must be distinct from legacy 1.0.0 — x-bioetl-schema-sha256 covers const change
     assert published["x-bioetl-schema-sha256"] not in (None, "")
+
+
+def _rf107_evidence(target_id: str, accession: str, component_id: str, taxon: str):
+    return _subclass_evidence(
+        {
+            "target_id": target_id,
+            "taxon": taxon,
+            "component_id": component_id,
+            "accession": accession,
+            "entity": "SINGLE PROTEIN",
+            "status": "unassigned",
+            "sources": [],
+        },
+        reason="source_unavailable",
+    )
+
+
+@pytest.mark.parametrize(
+    ("target_id", "accession", "component_id", "taxon", "label"),
+    [
+        ("CHEMBL6184", "Q63380", "4763", "10116", "SLC"),
+        ("CHEMBL6197", "Q7JHP9", "4776", "9544", "SLC"),
+        ("CHEMBL2683", "Q9I8D0", "1019", "9031", "V-type ATPases"),
+        (
+            "CHEMBL4169",
+            "P07293",
+            "5025",
+            "9986",
+            "Voltage-gated ion channels",
+        ),
+        (
+            "CHEMBL2366456",
+            "O35505",
+            "8011",
+            "10141",
+            "Voltage-gated ion channels",
+        ),
+    ],
+)
+def test_rf107_reviewed_family_accepts_exact_component_without_subgroup(
+    target_id, accession, component_id, taxon, label
+):
+    parent = "Ion Channel" if label == "Voltage-gated ion channels" else "Transporter"
+    row = {
+        "target_id": target_id,
+        "effective_class": parent,
+        "component_accessions": serialize_json_canonical([accession]),
+        "primary_component_id": int(component_id),
+        "target_subclass_status": "unassigned",
+        "target_subclass_evidence": _rf107_evidence(
+            target_id, accession, component_id, taxon
+        ),
+    }
+    projected = project_effective_subclass(row)
+    assert projected["effective_subclasses"] == serialize_json_canonical([label])
+    assert "target_subgroup" not in projected
+    evidence = json.loads(projected["target_subclass_evidence"])["effective_subclass"]
+    assert evidence["subgroup"] is None
+    assert evidence["reason"] == "reviewed_component_family"
+    if parent == "Ion Channel":
+        assert evidence["component_role"] == "pore-forming alpha subunit"
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("taxon", "9606"),
+        ("accession", "P12345"),
+        ("component_id", "9999"),
+    ],
+)
+def test_rf107_transporter_name_only_does_not_transfer_slc(field, value):
+    """CHEMBL6184 preferred name is Transporter; identity must still match."""
+    base = {
+        "target_id": "CHEMBL6184",
+        "taxon": "10116",
+        "component_id": "4763",
+        "accession": "Q63380",
+        "entity": "SINGLE PROTEIN",
+        "status": "unassigned",
+        "sources": [],
+    }
+    mutated = {**base, field: value}
+    row = {
+        "target_id": "CHEMBL6184",
+        "effective_class": "Transporter",
+        "component_accessions": serialize_json_canonical([mutated["accession"]]),
+        "primary_component_id": int(mutated["component_id"]),
+        "target_subclass_status": "unassigned",
+        "target_subclass_evidence": _subclass_evidence(
+            mutated, reason="source_unavailable"
+        ),
+    }
+    projected = project_effective_subclass(row)
+    assert projected["effective_subclasses"] == ('["Unresolved transporter subclass"]')
+
+
+@pytest.mark.parametrize(
+    ("accession", "component_id"),
+    [
+        ("P60468", "24032"),  # SEC61B auxiliary control
+        ("P60059", "24101"),  # SEC61G auxiliary control
+    ],
+)
+def test_rf107_auxiliary_transporter_subunit_does_not_inherit_slc(
+    accession, component_id
+):
+    row = {
+        "target_id": "CHEMBL6184",
+        "effective_class": "Transporter",
+        "component_accessions": serialize_json_canonical([accession]),
+        "primary_component_id": int(component_id),
+        "target_subclass_status": "unassigned",
+        "target_subclass_evidence": _rf107_evidence(
+            "CHEMBL6184", accession, component_id, "10116"
+        ),
+    }
+    projected = project_effective_subclass(row)
+    assert projected["effective_subclasses"] == ('["Unresolved transporter subclass"]')
+
+
+def test_rf107_auxiliary_channel_subunit_does_not_inherit_voltage_gated():
+    # KCNE1 auxiliary subunit must not receive the pore-forming VGIC label.
+    row = {
+        "target_id": "CHEMBL4169",
+        "effective_class": "Ion Channel",
+        "component_accessions": '["Q28705"]',
+        "primary_component_id": 9999,
+        "target_subclass_status": "unassigned",
+        "target_subclass_evidence": _rf107_evidence(
+            "CHEMBL4169", "Q28705", "9999", "9986"
+        ),
+    }
+    projected = project_effective_subclass(row)
+    assert projected["effective_subclasses"] == ('["Unresolved ion channel subclass"]')
+
+
+def test_rf107_label_swap_without_matching_review_is_rejected_on_readback():
+    from bioetl.domain.normalization.target_effective_subclass import (
+        valid_effective_subclasses,
+    )
+
+    row = {
+        "target_id": "CHEMBL4169",
+        "effective_class": "Ion Channel",
+        "component_accessions": '["P07293"]',
+        "primary_component_id": 5025,
+        "target_subclass_status": "unassigned",
+        "target_subclass_evidence": _rf107_evidence(
+            "CHEMBL4169", "P07293", "5025", "9986"
+        ),
+    }
+    sealed = {**row, **project_effective_subclass(row)}
+    assert valid_effective_subclasses(sealed)
+    swapped = {
+        **sealed,
+        "effective_subclasses": '["Ligand-gated ion channels"]',
+    }
+    assert not valid_effective_subclasses(swapped)
+
+
+def test_rf107_registry_covers_twenty_five_unique_decisions():
+    path = (
+        Path(__file__).resolve().parents[2]
+        / "configs/reference/iuphar/rf107-transporter-ion-channel-decisions.csv"
+    )
+    rows = list(csv.DictReader(path.open(encoding="utf-8")))
+    assert len(rows) == 25
+    assert len({row["target_id"] for row in rows}) == 25
+    assert sum(1 for row in rows if row["label"] == "SLC") == 20
+    assert sum(1 for row in rows if row["label"] == "V-type ATPases") == 1
+    assert sum(1 for row in rows if row["label"] == "Voltage-gated ion channels") == 4
+    assert all(row["subgroup"] == "" for row in rows)
+    assert all(row["verdict"] == "ACCEPT_LOCAL" for row in rows)
+    assert set(TRANSPORTER_REVIEWS) >= {
+        row["target_id"] for row in rows if row["parent"] == "Transporter"
+    }
+    assert set(ION_CHANNEL_REVIEWS) == {
+        row["target_id"] for row in rows if row["parent"] == "Ion Channel"
+    }
