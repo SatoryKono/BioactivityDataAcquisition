@@ -594,5 +594,28 @@
       "fresh_seconds": 30.0,
       "maximum_snapshot_age_seconds": 120.0
     }
+  },
+  "operator_header_scenarios": {
+    "issue": "#14704",
+    "required_states": [
+      "catalog_available",
+      "catalog_stale",
+      "catalog_unavailable",
+      "unselected_ok",
+      "long_identity",
+      "http_503",
+      "timeout",
+      "replay_resource_failure"
+    ],
+    "distinctions": {
+      "catalog_available": "fresh catalog; Retry remains available",
+      "catalog_stale": "stale catalog is not a run verdict",
+      "catalog_unavailable": "unavailable catalog is not healthy",
+      "unselected_ok": "no selection keeps SELECT RUN",
+      "long_identity": "full Run ID and Reason stay readable",
+      "http_503": "source unavailable is distinct from timeout",
+      "timeout": "SOURCE TIMEOUT is distinct from queue/error",
+      "replay_resource_failure": "replay source failure stays fail-closed"
+    }
   }
 }

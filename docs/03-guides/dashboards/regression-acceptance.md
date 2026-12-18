@@ -153,3 +153,26 @@ Verify the provisioned Native layout against `contracts/layout-budgets.yaml`.
 At 1366×768 and 100%, Overview panel 9002 displays all six domain rows in the
 first window. Scroll to the lower Overview panel 9300 to verify its five
 identity rows. The row limit and the first-window geometry stay separate.
+
+## Operator header v3 acceptance (#14704)
+
+The integrated matrix is 320 base combinations: five shipped boards × Native
+and Adaptive × dashboard-area widths 1280/1440/1920/2560 × browser zoom
+100/125/150/200 × dark/light. Capture heights are 800/900/1080/1440. Each cell
+records the actual CSS viewport, panel bounds, screenshot hash, overflow and
+keyboard-focus evidence. Missing cells, missing measurements or a claimed PASS
+without those fields fail closed.
+
+```bash
+python -m scripts.ops render-grafana-matrix \
+  --matrix operator-header-v3 --dashboard-profile both \
+  --range-from <unix-ms> --range-to <unix-ms>
+```
+
+Dynamic cases sit beside the 320 base cells: available/stale/unavailable
+catalog, Retry, no selection, long Run ID/Reason/label, existing verdicts,
+source failure states, expanded/collapsed groups, and navigation/action URLs.
+Prometheus-only notices and service dashboards stay outside this matrix and
+must remain unchanged. Live Grafana evidence names the commit, Grafana and
+plugin versions, profile and viewport. Blocked live checks stay `CANNOT_VERIFY`
+and do not count as epic acceptance.

@@ -39,6 +39,9 @@ REQUIRED_SCENARIOS = {
     "selected_ok",
     "unselected_ok",
     "catalog_stale",
+    "catalog_available",
+    "catalog_unavailable",
+    "long_identity",
 }
 REFERENCE_FRAMES = {
     "09_Error.png",
@@ -299,3 +302,10 @@ def test_protocol_bundle_is_deterministic_and_checked_in() -> None:
     assert set(first["reference_frames"]) == REFERENCE_FRAMES
     checked_in = _load(SCENARIO_ROOT / "protocol.json")
     assert checked_in == first
+    coverage = first["operator_header_scenarios"]
+    assert coverage["issue"] == "#14704"
+    assert set(coverage["required_states"]) <= set(REQUIRED_SCENARIOS)
+    assert (
+        coverage["distinctions"]["catalog_stale"]
+        != coverage["distinctions"]["catalog_available"]
+    )
