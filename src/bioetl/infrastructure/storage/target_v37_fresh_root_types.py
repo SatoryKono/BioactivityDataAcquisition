@@ -60,6 +60,22 @@ class TableBaseline(TypedDict):
     row_count: int | None
     marker: str | None
     path_sha256: str
+    key_set_sha256: NotRequired[str | None]
+
+
+class ReleasePins(TypedDict):
+    """Identity pins required by RF-113 recovery and dual-admission rehearsals."""
+
+    profile_sha256: str
+    acceptance_sha256: str
+    snapshot_manifest_sha256: str
+    rules_version: str
+    matching_policy_version: str
+    classification_schema_version: str
+    normalization_version: str
+    gold_family_approvals_sha256: str
+    table_contract: str
+    composite_contract: str
 
 
 class FreshRootBaseline(TypedDict):
@@ -73,6 +89,7 @@ class FreshRootBaseline(TypedDict):
     composite_gold_contract: str | None
     config_sha256: NotRequired[str]
     profile_sha256: NotRequired[str]
+    release_pins: NotRequired[ReleasePins]
     required_marker: str
     legacy_marker: str
     tables: list[TableBaseline]
@@ -223,6 +240,8 @@ def audit_v8_qualification_deltas() -> tuple[str, ...]:
         "Record rehearsal Go/No-Go separately from operational cutover #14025",
         "Include Phase 0 п.1/п.6 matrix decisions before operator cutover rehearsal",
         "Require XLSX readback against the selected Delta version, including v0",
+        "RF-113: pin registry/dictionary/identity/rules/receipt hashes in candidate baselines",
+        "RF-113: dual independent admissions and two recovery rehearsals before owner cutover",
     )
 
 
@@ -241,6 +260,7 @@ __all__ = [
     "LayerName",
     "MatrixRow",
     "Phase0Decision",
+    "ReleasePins",
     "TableBaseline",
     "TableOwner",
     "assert_migrator_matrix_unchanged",

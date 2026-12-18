@@ -115,6 +115,34 @@ def _cmd_active(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_admission_matrix(args: argparse.Namespace) -> int:
+    from bioetl.infrastructure.storage.target_rf113_admission_rehearsal import (
+        evaluate_dual_write_admission,
+        evaluate_dual_write_admission_negatives,
+        matrix_document,
+    )
+
+    matrix = evaluate_dual_write_admission(
+        config_root=args.config_root,
+        admission_path=args.admission,
+        profile_path=args.profile,
+        profile_sha256=args.profile_sha256,
+    )
+    negatives = evaluate_dual_write_admission_negatives(
+        config_root=args.config_root,
+        admission_path=args.admission,
+        profile_path=args.profile,
+        profile_sha256=args.profile_sha256,
+    )
+    payload = matrix_document(matrix)
+    payload["negatives"] = {
+        name: {"admitted": probe.admitted, "error": probe.error}
+        for name, probe in negatives.items()
+    }
+    _dump(args.output, payload)
+    return 0 if matrix.laboratory_verdict == "GO" else 2
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -182,11 +210,22 @@ def build_parser() -> argparse.ArgumentParser:
     interrupt.add_argument("--occurrence-root", type=Path, required=True)
     interrupt.add_argument(
         "--after",
-        choices=("switching_config", "switching_tables", "active"),
+        choices=("switching_config", "switching_tables", "active", "rolling_back"),
         required=True,
     )
     interrupt.add_argument("--output", type=Path)
     interrupt.set_defaults(func=_cmd_interrupt)
+
+    admission = sub.add_parser(
+        "admission-matrix",
+        help="RF-113 dual write-admission matrix for chembl_target and composite_target",
+    )
+    admission.add_argument("--config-root", type=Path, required=True)
+    admission.add_argument("--admission", type=Path, required=True)
+    admission.add_argument("--profile", type=Path, required=True)
+    admission.add_argument("--profile-sha256", required=True)
+    admission.add_argument("--output", type=Path)
+    admission.set_defaults(func=_cmd_admission_matrix)
     return parser
 
 
