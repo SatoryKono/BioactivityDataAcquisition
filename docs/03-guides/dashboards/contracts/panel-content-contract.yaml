@@ -3764,7 +3764,7 @@ dashboards:
         - backend_error
         render_profiles: *id013
         service_observation:
-          purpose: Dashboard count
+          purpose: Dashboard inventory at the selected range end. Each reporting Grafana target gives a dashboard count. Replicas can share a database, so compare counts separately. Missing targets leave coverage unknown. Check the Grafana scrape and query errors before investigating a drop.
           datasource:
             type: prometheus
             uid: prometheus
@@ -3813,7 +3813,7 @@ dashboards:
         - backend_error
         render_profiles: *id013
         service_observation:
-          purpose: User count
+          purpose: Total user count per reporting Grafana target at the selected range end. Replicas may share the same user directory. If a target is missing or the query fails, check scrape health before comparing with the user directory.
           datasource:
             type: prometheus
             uid: prometheus
@@ -3862,7 +3862,7 @@ dashboards:
         - backend_error
         render_profiles: *id013
         service_observation:
-          purpose: Playlist count
+          purpose: Saved playlists per reporting Grafana target at the selected range end. Replicas can report the same playlists. Only a returned zero confirms an empty count for that target. Check missing scrapes or query errors before reviewing playlist changes.
           datasource:
             type: prometheus
             uid: prometheus
@@ -4065,7 +4065,7 @@ dashboards:
         - backend_error
         render_profiles: *id013
         service_observation:
-          purpose: Grafana build
+          purpose: Identify one Grafana build at the selected range end. topk(1) selects one info series by value. The version is a label and the unitless 1 marks presence. Ties can hide other builds. Check both info metrics per instance for mixed versions, missing data or query errors.
           datasource:
             type: prometheus
             uid: prometheus
@@ -4308,7 +4308,7 @@ dashboards:
         - backend_error
         render_profiles: *id013
         service_observation:
-          purpose: Blocks Loaded
+          purpose: Track the count of loaded TSDB blocks per reporting Prometheus instance at each step of the selected range. Gaps leave the block count unknown. Check scrape or query errors first, then compare unexpected drops with retention and compaction logs.
           datasource:
             type: prometheus
             uid: prometheus
@@ -4353,7 +4353,7 @@ dashboards:
         - backend_error
         render_profiles: *id013
         service_observation:
-          purpose: Samples appended
+          purpose: Track samples appended per second across reporting Prometheus instances. At each step, irate uses the last two samples within 5 minutes per counter before summing. Missing instances can lower the total. Check query errors and scrape health before diagnosing an ingestion drop.
           datasource:
             type: prometheus
             uid: prometheus
@@ -4471,7 +4471,7 @@ dashboards:
         - backend_error
         render_profiles: *id013
         service_observation:
-          purpose: Memory Profile
+          purpose: Compare process memory in bytes at each step of the selected range. Resident memory is summed across reporting instances. Virtual memory is shown per instance and includes address space outside RAM. Check missing scrapes or query errors before comparing resident usage with memory limits.
           datasource:
             type: prometheus
             uid: prometheus
@@ -4523,7 +4523,7 @@ dashboards:
         - backend_error
         render_profiles: *id013
         service_observation:
-          purpose: Compaction Activity
+          purpose: Track TSDB compaction over a rolling 5 minutes. The p99 duration in seconds uses pooled histogram bucket rates. Per-series irate shows executed, failed and triggered compactions per second. No observations leave p99 undefined. Missing targets can skew p99. Check scrapes, query errors and compaction logs.
           datasource:
             type: prometheus
             uid: prometheus
@@ -4642,7 +4642,7 @@ dashboards:
         - backend_error
         render_profiles: *id013
         service_observation:
-          purpose: TSDB reload rate
+          purpose: Check TSDB block reloads from disk and failed reloads per second for each reporting series. Each point uses a 5-minute counter rate. Missing series leave activity unknown. Check scrapes and query errors before investigating failures in the storage logs.
           datasource:
             type: prometheus
             uid: prometheus
@@ -4696,7 +4696,7 @@ dashboards:
         - backend_error
         render_profiles: *id013
         service_observation:
-          purpose: Head Chunks
+          purpose: Track the number of chunks in the TSDB head per reporting Prometheus instance at each step of the selected range. Missing series leave memory pressure uncertain. Check scrapes and query errors, then compare growth with ingestion and resident memory.
           datasource:
             type: prometheus
             uid: prometheus
@@ -4741,7 +4741,7 @@ dashboards:
         - backend_error
         render_profiles: *id013
         service_observation:
-          purpose: Rule evaluation time
+          purpose: Compare rule evaluation latency in seconds at each step. Each quantile shows the maximum reported summary value across instances over their own summary windows. Missing instances can hide a slower evaluator. Check scrape and query errors, then inspect rule groups for missed iterations.
           datasource:
             type: prometheus
             uid: prometheus
@@ -4786,7 +4786,7 @@ dashboards:
         - backend_error
         render_profiles: *id013
         service_observation:
-          purpose: Head Block GC Activity
+          purpose: Track TSDB head garbage collection over 5 minutes. The mean in seconds per collection is the sum of duration rates divided by the sum of collection rates. Each series also shows collections per second using irate. Without collections the mean is undefined. Missing targets can skew the mean. Check scrape and query errors.
           datasource:
             type: prometheus
             uid: prometheus
@@ -4794,7 +4794,7 @@ dashboards:
           override_units:
           - matcher:
               id: byName
-              options: duration-p99
+              options: duration-avg
             unit: s
           query_timing:
           - ref: A
@@ -4893,7 +4893,7 @@ dashboards:
         - backend_error
         render_profiles: *id013
         service_observation:
-          purpose: Query duration p99
+          purpose: Track the reported p99 query duration in seconds per engine slice and instance. Each point uses the summary window defined by the exporter. A slice without observations can have an undefined p99. Check missing scrapes or query errors, then inspect slow queries for the affected slice.
           datasource:
             type: prometheus
             uid: prometheus
@@ -4938,7 +4938,7 @@ dashboards:
         - backend_error
         render_profiles: *id013
         service_observation:
-          purpose: Rule evaluations
+          purpose: Compare scheduled rule group evaluations per second, including missed iterations, with missed evaluations per second. Each series uses a rolling 5-minute rate per group and instance. Missing series leave coverage unknown. Check scrapes and query errors, then compare group duration with its evaluation interval.
           datasource:
             type: prometheus
             uid: prometheus
