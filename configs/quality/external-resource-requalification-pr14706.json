@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "bf4b9e0b31597cfe36d432b69d3fdf507b3bca4c",
-  "source_ref": "e7ce21acfc8b93031db0c0f0c77b9dfe48756374",
+  "catalog_ref": "81f70cb193f0e6cdbd7d3788fca0a793831d7cb3",
+  "source_ref": "c193599d3cf7a2edcfcf61381bb32eeda0b6411e",
   "source_reviews": {
     "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_hashes.py": "Deterministic hashes of provided bytes and decisions, no owned I/O.",
     "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_io.py": "Read the exact manifest and owner CSV through Path.read_bytes. Each call closes its own stream. No global handle.",
