@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "166a7fd1b2d448b260b401707eef4ec5022a0351",
+  "source_ref": "6d2069d9d4cb61a3ada3b0241c638f53056fefba",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/run_report_ops.py": "The JSON read now returns the same text used for schema and identity validation. Markdown retains its separate read. Path.read_text owns and closes the stream on both paths, including failures.",
+    "src/bioetl/interfaces/http/recent_pipeline_runs.py": "Only the bounded page calls the existing report loader to classify the exact action. No new file handle, pool, cache or task is acquired here.",
+    "src/bioetl/interfaces/http/_health_server_observability_routing.py": "Existing bounded operation and its asyncio.to_thread call retain ownership. ReportArtifactError is handled after the operation. The summary action skips the additional read."
+  },
+  "reference_moves": [
+    {
+      "identity": "health.run_report_ops.file",
+      "fields": [
+        "production_binding",
+        "cleanup_sources"
+      ],
+      "from": {
+        "file": "src/bioetl/interfaces/http/run_report_ops.py",
+        "line": 362
+      },
+      "to": {
+        "file": "src/bioetl/interfaces/http/run_report_ops.py",
+        "scope": "_load_versioned_payload",
+        "segment": "body = path.read_text(encoding=\"utf-8\")"
+      }
+    }
+  ],
+  "line_updates": {
+    "src/bioetl/interfaces/http/_health_server_observability_routing.py": {
+      "317": 327
+    }
+  },
+  "segment_updates": {
+    "src/bioetl/interfaces/http/run_report_ops.py": {
+      "return _load_versioned_payload(path, expected_schema=\"pipeline_run_report_v1\")": "payload, _ = _load_versioned_payload(path)"
+    }
+  }
+}
