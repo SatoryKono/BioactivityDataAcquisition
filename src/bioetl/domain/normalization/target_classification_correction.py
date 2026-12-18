@@ -186,13 +186,13 @@ def evaluate_correction(request: CorrectionRequest) -> CorrectionVerdict:
     if row is None:
         return CorrectionVerdict(False, "UNKNOWN_OPERATION_FOR_PROFILE", "REFUSE")
     _profile, _operation, required_roles, precondition, refusal = row
-    for check in (
-        lambda: _authority_refusal(request, required_roles),
-        lambda: _check_precondition(request, precondition, refusal),
-        lambda: _check_supersession(request),
-        lambda: _atomic_parent_refusal(operation, request),
-    ):
-        verdict = check()
+    checks: tuple[CorrectionVerdict | None, ...] = (
+        _authority_refusal(request, required_roles),
+        _check_precondition(request, precondition, refusal),
+        _check_supersession(request),
+        _atomic_parent_refusal(operation, request),
+    )
+    for verdict in checks:
         if verdict is not None:
             return verdict
     return CorrectionVerdict(True, "APPLY", "APPLY")
