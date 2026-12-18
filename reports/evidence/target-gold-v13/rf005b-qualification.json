@@ -1,0 +1,201 @@
+{
+  "artifact": "rf005b_chembl_composite_writer_qualification",
+  "as_of_utc": "2026-12-18T00:14:05Z",
+  "issue": 14537,
+  "scope": "Qualify candidate profile v37-offline-005 for ChEMBL Target and Composite Target writers. No production cutover.",
+  "qualification_git": "576925b5b95b5d8616a4e340fccdaf9219227778",
+  "predecessors": {
+    "rf004c": 14535,
+    "rf005a": 14536,
+    "rf005a_merge_commit": "576925b5b95b5d8616a4e340fccdaf9219227778",
+    "rf005a_pr": 14572
+  },
+  "baseline": {
+    "decision": "ACCEPTED_RESEARCH_BASELINE",
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "version": 13,
+    "denominator": 9142,
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "snapshot_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+    "silver_delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+    "silver_delta_version": 24,
+    "gold_parquet_sha256": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d",
+    "source_run": "905a18e0-c00d-5a04-af9b-6af60a6a8958"
+  },
+  "inputs_sha256": {
+    "qualification.json": "c9395bfed6d0c41710471056f71e681643e2d91f2988a802c35e5dbe8ce9611f",
+    "rf005a-control-set.json": "102ab2ef3208cf9c989666d06e6217208412db77d0c9785fdb6f0fc59c482495",
+    "rf005a-independent.json": "27b265468efbd513f079c4816b4b31a5d00a3946030f7a10391cb3d659dd37a6",
+    "rf004c-regression.json": "82ce77e72e578526285775e53cb575ffa0e58f7ab4b2fa5ecf5fb41067c12521",
+    "operational-admission.json": "9a174d707a658f29c61aeca72ab526b7dbc50104b4f158486c27759105306014",
+    "v37-offline-005/profile-offline.template.json": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477"
+  },
+  "production_decision": "NO_GO",
+  "production_writes": 0,
+  "live_cutover": "NOT_RUN",
+  "checks": {
+    "rf008_independent_reevaluation": {
+      "status": "BOUNDED_ONLY",
+      "result": "FAIL_FOR_NEW_DECISIONS",
+      "prior_receipt_status": "PASS",
+      "prior_run_id": "99aa6e33-c849-48c0-a666-7d149322ad78",
+      "independent_references": 22,
+      "separate_user_class_controls": 90,
+      "cohort": 112,
+      "extension_intersection_with_rf008": 0,
+      "applicability": "Prior RF-008 PASS covers only the bounded 22 independent references plus 90 class controls. After RF-005a control-set and independent-review etalon changes, that PASS does not admit the 685 extension or any new L2 decisions. biological_accuracy_accepted remains false.",
+      "controls": [
+        "rf005a-control-set.json controls.extension_intersection_with_rf008 == 0",
+        "qualification.json qualification.rf008.scientific_status == bounded_reference_cases_only",
+        "rf005a-independent.json admission blockers include RF008_BOUNDED_ONLY"
+      ]
+    },
+    "qualify_target_subclasses_workflow": {
+      "status": "FAIL",
+      "command": "python -m scripts.ops qualify-target-subclasses workflow --attempt-root <abs>/reports/local/rf005b-workflow-20261218T001241Z --bronze-date 2026-12-16",
+      "attempt_root": "reports/local/rf005b-workflow-20261218T001241Z",
+      "bronze_date": "2026-12-16",
+      "table_contract": "3.7.0",
+      "limit": null,
+      "limit_note": "For physical 3.7.0 the qualifier omits --limit and processes the full selected Bronze cache. The historical Composite slice of 1000 targets in qualification.json is recorded separately and is not a substitute for this full-cohort gate.",
+      "exit_code": 82,
+      "error": "Cached Bronze execution requires at least one persisted batch file for snapshot provenance",
+      "source_links": "NOT_VERIFIED",
+      "contracts": "NOT_VERIFIED",
+      "consumers": "NOT_VERIFIED",
+      "export_versions": "NOT_VERIFIED",
+      "rollback": "N/A_NO_WRITES"
+    },
+    "qualify_target_subclasses_composite": {
+      "status": "FAIL",
+      "command": "python -m scripts.ops qualify-target-subclasses composite --attempt-root <abs>/reports/local/rf005b-composite-20261218T001241Z --bronze-date 2026-12-16",
+      "attempt_root": "reports/local/rf005b-composite-20261218T001241Z",
+      "bronze_date": "2026-12-16",
+      "table_contract": "3.7.0",
+      "composite_gold_contract": "1.7.0",
+      "limit": null,
+      "embedded_1000_limit_note": "Built-in --limit 1000 applies only when physical contract is not 3.7.0. Prior isolated Composite evidence in qualification.json used 1000 rows and remains research-only.",
+      "exit_code": 82,
+      "error": "Composite child chembl_target failed: RuntimeError: Cached Bronze execution requires at least one persisted batch file for snapshot provenance",
+      "source_links": "NOT_VERIFIED",
+      "contracts": "NOT_VERIFIED",
+      "consumers": "NOT_VERIFIED",
+      "export_versions": "NOT_VERIFIED",
+      "rollback": "N/A_NO_WRITES"
+    },
+    "full_isolated_chembl_target_runs": {
+      "status": "FAIL",
+      "required_runs": 2,
+      "completed_runs": 0,
+      "limit": null,
+      "sample": null,
+      "blocker": "No persisted Bronze batch files in this checkout; Delta Silver/Gold destinations for a fresh isolated pair are absent.",
+      "physical_delta_silver_readback": "NOT_RUN",
+      "physical_delta_gold_readback": "NOT_RUN",
+      "historical_rows": "NOT_RUN",
+      "gold_key_identity_9142": "NOT_RUN",
+      "hashes": "NOT_RUN",
+      "provenance": "NOT_RUN",
+      "coverage": "NOT_RUN",
+      "business_decision_match": "NOT_RUN",
+      "prior_isolated_evidence": {
+        "source": "reports/evidence/target-gold-v13/qualification.json",
+        "mode": "PASS_ISOLATED",
+        "gold_rows": 9142,
+        "gold_target_ids_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+        "normalized_classification_differences": 0,
+        "physical_files_verified": 74998,
+        "isolated_rollback": "PASS",
+        "note": "Prior isolated PASS is research evidence only and does not grant writer admission or replace a fresh RF-005b full-run pair."
+      }
+    },
+    "regression_vs_v13_and_previous_accepted": {
+      "status": "NO_GO_INHERITED",
+      "rf004c_qualification": "NO-GO",
+      "rf005a_production_admitted": false,
+      "new_admitted_rule_packages": 0,
+      "result": "No new writer-admitted package in this iteration. Residual RF-004c and RF-005a NO-GO blockers remain open; no regression re-baseline of production tables was performed."
+    },
+    "writer_admission_chembl_target": {
+      "status": "REJECT",
+      "pipeline": "qualified_chembl_target",
+      "candidate_profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+      "candidate_acceptance_sha256": null,
+      "candidate_snapshot_manifest_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+      "operational_profile_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "operational_acceptance_sha256": "438cc2bf299ab81830193e1892bf37c67b603e12c21670ce01bd6fd0a4f26f29",
+      "operational_snapshot_manifest_sha256": "2dcfde4b7790845383781b79e540b52ede0abf01def04a53cf952fd2c7bc0f1e",
+      "error": "IUPHAR operational admission does not match the target writer",
+      "require_acceptance": "ValueError: enrich requires executed IUPHAR reference acceptance",
+      "controls": [
+        "rebuild offline-005 bundle → load_profile(require_acceptance=False) PASS",
+        "load_profile(require_acceptance=True) FAIL",
+        "profile_sha256 != operational-admission.profile_sha256",
+        "acceptance_sha256 is null"
+      ]
+    },
+    "writer_admission_composite_target": {
+      "status": "REJECT",
+      "pipeline": "qualified_composite_target",
+      "error": "IUPHAR operational admission does not match the target writer",
+      "same_hashes_as_chembl": true,
+      "controls": [
+        "operational-admission destinations.composite_target requires matching profile/acceptance/snapshot pins",
+        "candidate pins diverge on all three hashes"
+      ]
+    },
+    "physical_verification_and_rollback_protocol": {
+      "status": "NOT_RUN",
+      "reason": "No Silver/Gold writes completed in the RF-005b attempts; rollback of writer destinations is not applicable. Source snapshot and production tables were not modified.",
+      "production_tables_preserved": true,
+      "research_snapshot_preserved": true
+    }
+  },
+  "mandatory_step_failures": [
+    "rf008_independent_reevaluation:FAIL_FOR_NEW_DECISIONS",
+    "qualify_target_subclasses_workflow:FAIL",
+    "qualify_target_subclasses_composite:FAIL",
+    "full_isolated_chembl_target_runs:FAIL",
+    "writer_admission_chembl_target:REJECT",
+    "writer_admission_composite_target:REJECT"
+  ],
+  "self_check_passport_p312": {
+    "what_checked": [
+      "RF-008 applicability after RF-005a etalon/control-set changes",
+      "Fresh qualify-target-subclasses workflow and composite attempt roots under reports/local",
+      "Absence of Bronze cache and Delta destinations required for full isolated ChEMBL Target pairs",
+      "Candidate profile rebuild and operational-admission pin comparison for both writers",
+      "Continuity of NO-GO from qualification.json, rf004c-regression.json and rf005a-control-set.json",
+      "No production cutover and zero production writes"
+    ],
+    "cases_and_controls": [
+      "baseline.sorted_target_id_lf_sha256 e0155f93… denominator 9142",
+      "RF-008 22+90 with extension intersection 0",
+      "offline-005 profile template sha256 4357fa93… snapshot a476ffff…",
+      "operational admission profile 769fa794…",
+      "workflow/composite exit 82 with missing Bronze provenance"
+    ],
+    "named_results": {
+      "rf008": "BOUNDED_ONLY / FAIL_FOR_NEW_DECISIONS",
+      "qualify_workflow": "FAIL",
+      "qualify_composite": "FAIL",
+      "full_isolated_runs": "FAIL",
+      "chembl_writer_admission": "REJECT",
+      "composite_writer_admission": "REJECT",
+      "production_decision": "NO_GO",
+      "live_cutover": "NOT_RUN"
+    },
+    "honest_limits": [
+      "This cloud checkout has no ChEMBL Bronze partition and no readable production Delta Silver/Gold for a fresh 9142-key physical readback.",
+      "Prior PASS_ISOLATED evidence in qualification.json is not re-executed here and does not override writer rejection.",
+      "RF-008 PASS is not extended to the 685-extension or later L2 packets.",
+      "Embedded historical Composite 1000-row slice is not a full-cohort 3.7.0/1.7.0 admission."
+    ]
+  },
+  "limitations": [
+    "Bronze cache and Delta tables required for full isolated writer qualification are absent in this environment.",
+    "RF-005a human-approval and subclass-loss blockers remain open.",
+    "No change to operational-admission.json, production profiles, or live destinations."
+  ]
+}
