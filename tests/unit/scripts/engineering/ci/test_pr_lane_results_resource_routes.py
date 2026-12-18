@@ -57,6 +57,7 @@ def test_security_inventory_reviews_route_to_source_qualification_tests(audit):
         "configs/quality/external-resource-requalification-pr14568.json",
         "configs/quality/external-resource-requalification-pr14695.json",
         "configs/quality/external-resource-requalification-pr14718.json",
+        "configs/quality/external-resource-requalification-pr14718-parent-matrix.json",
         "configs/quality/external_resource_inventory_issue14566_review.json",
     ],
 )
