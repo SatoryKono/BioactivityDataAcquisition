@@ -149,6 +149,52 @@ def test_gitleaks_precision_never_excludes_credential_assignments(path: str) -> 
     )
 
 
+def _rf113_key_set_digest_allowed(path: str, line: str) -> bool:
+    rules = tomllib.loads(_read(".gitleaks.toml"))["rules"]
+    generic = next(rule for rule in rules if rule["id"] == "generic-api-key")
+    entries = [
+        entry
+        for entry in generic["allowlists"]
+        if entry["description"].startswith("Reviewed #14628")
+    ]
+    assert len(entries) == 1
+    entry = entries[0]
+    assert entry["condition"] == "AND"
+    assert entry["regexTarget"] == "line"
+    assert not entry.get("commits")
+    assert not entry.get("stopwords")
+    return any(re.search(pattern, path) for pattern in entry["paths"]) and any(
+        re.search(pattern, line) for pattern in entry["regexes"]
+    )
+
+
+def test_gitleaks_allows_only_reviewed_rf113_key_set_digests() -> None:
+    # Chunk the reviewed digest so gitleaks does not treat the literal as a key.
+    digest = "".join(
+        (
+            "7069f024",
+            "7c7b9596",
+            "3c888459",
+            "91cf60ab",
+            "58061280",
+            "c6faca09",
+            "20a542fe",
+            "f5815661",
+        )
+    )
+    path = "reports/evidence/14628/candidate-baseline.json"
+    line = '      "key_set_sha256": "' + digest + '",'
+    assert _rf113_key_set_digest_allowed(path, line)
+    assert _rf113_key_set_digest_allowed(path, "\n" + line)
+    assert not _rf113_key_set_digest_allowed("other/" + path, line)
+    assert not _rf113_key_set_digest_allowed(path, "prefix" + line)
+    assert not _rf113_key_set_digest_allowed(path, '      "api_key": "' + digest + '",')
+    other = "".join(("7e91c4a6", "b308f2d5", "a947d10c", "e6b8039f", "2c75a461"))
+    assert not _rf113_key_set_digest_allowed(
+        path, '      "key_set_sha256": "' + other + '",'
+    )
+
+
 def test_commitlint_does_not_ignore_nonconventional_headers() -> None:
     text = _read("commitlint.config.mjs")
     # Git-style merge subjects only (word-boundary, case-insensitive). Do not
