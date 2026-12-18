@@ -1,0 +1,147 @@
+# INC-05: Monitor Replay / Ledger display priority under partial telemetry.
+# Recording aliases bioetl_cpr / bioetl_cpl / bioetl_cpt are defined in
+# bioetl_control_plane_current_status.yml; panel formula is:
+#   (max(signal)>0) or (max(signal) unless (max(gap)>0))
+evaluation_interval: 1m
+tests:
+  - name: inc05-replay-A-covered-zero-is-ok
+    interval: 1m
+    input_series:
+      - series: bioetl_cpr{pipeline="a",run_type="rt"}
+        values: "0"
+      - series: bioetl_cpt{pipeline="a",run_type="rt"}
+        values: "0"
+    promql_expr_test:
+      - expr: >-
+          (max(bioetl_cpr{pipeline=~"a",run_type=~"rt"})>0)
+          or
+          (max(bioetl_cpr{pipeline=~"a",run_type=~"rt"})unless(max(bioetl_cpt{pipeline=~"a",run_type=~"rt"})>0))
+        eval_time: 0m
+        exp_samples:
+          - labels: "{}"
+            value: 0
+
+  - name: inc05-replay-B-positive-under-incomplete-coverage
+    interval: 1m
+    input_series:
+      - series: bioetl_cpr{pipeline="b",run_type="rt"}
+        values: "1"
+      - series: bioetl_cpt{pipeline="b",run_type="rt"}
+        values: "1"
+    promql_expr_test:
+      - expr: >-
+          (max(bioetl_cpr{pipeline=~"b",run_type=~"rt"})>0)
+          or
+          (max(bioetl_cpr{pipeline=~"b",run_type=~"rt"})unless(max(bioetl_cpt{pipeline=~"b",run_type=~"rt"})>0))
+        eval_time: 0m
+        exp_samples:
+          - labels: "{}"
+            value: 1
+      - expr: clamp_max(max(bioetl_cpt{pipeline=~"b",run_type=~"rt"}), 2)
+        eval_time: 0m
+        exp_samples:
+          - labels: "{}"
+            value: 1
+
+  - name: inc05-replay-All-A-plus-B-keeps-positive-not-false-ok
+    interval: 1m
+    input_series:
+      - series: bioetl_cpr{pipeline="a",run_type="rt"}
+        values: "0"
+      - series: bioetl_cpt{pipeline="a",run_type="rt"}
+        values: "0"
+      - series: bioetl_cpr{pipeline="b",run_type="rt"}
+        values: "1"
+      - series: bioetl_cpt{pipeline="b",run_type="rt"}
+        values: "1"
+    promql_expr_test:
+      - expr: >-
+          (max(bioetl_cpr{pipeline=~"a|b",run_type=~"rt"})>0)
+          or
+          (max(bioetl_cpr{pipeline=~"a|b",run_type=~"rt"})unless(max(bioetl_cpt{pipeline=~"a|b",run_type=~"rt"})>0))
+        eval_time: 0m
+        exp_samples:
+          - labels: "{}"
+            value: 1
+      # Legacy filter-before-max collapses to false OK (regression guard).
+      - expr: >-
+          clamp_max(
+            max(
+              bioetl_cpr{pipeline=~"a|b",run_type=~"rt"}
+              and on(pipeline,run_type)
+              (bioetl_cpt == 0)
+            ),
+            2
+          )
+        eval_time: 0m
+        exp_samples:
+          - labels: "{}"
+            value: 0
+
+  - name: inc05-replay-partial-zeros-are-unknown-not-ok
+    interval: 1m
+    input_series:
+      - series: bioetl_cpr{pipeline="a",run_type="rt"}
+        values: "0"
+      - series: bioetl_cpt{pipeline="a",run_type="rt"}
+        values: "0"
+      - series: bioetl_cpr{pipeline="c",run_type="rt"}
+        values: "0"
+      - series: bioetl_cpt{pipeline="c",run_type="rt"}
+        values: "1"
+    promql_expr_test:
+      - expr: >-
+          (max(bioetl_cpr{pipeline=~"a|c",run_type=~"rt"})>0)
+          or
+          (max(bioetl_cpr{pipeline=~"a|c",run_type=~"rt"})unless(max(bioetl_cpt{pipeline=~"a|c",run_type=~"rt"})>0))
+        eval_time: 0m
+        exp_samples: []
+
+  - name: inc05-replay-all-absent-is-unknown
+    interval: 1m
+    input_series: []
+    promql_expr_test:
+      - expr: >-
+          (max(bioetl_cpr{pipeline=~".+",run_type=~".+"})>0)
+          or
+          (max(bioetl_cpr{pipeline=~".+",run_type=~".+"})unless(max(bioetl_cpt{pipeline=~".+",run_type=~".+"})>0))
+        eval_time: 0m
+        exp_samples: []
+
+  - name: inc05-replay-positive-with-full-coverage
+    interval: 1m
+    input_series:
+      - series: bioetl_cpr{pipeline="a",run_type="rt"}
+        values: "2"
+      - series: bioetl_cpt{pipeline="a",run_type="rt"}
+        values: "0"
+    promql_expr_test:
+      - expr: >-
+          (max(bioetl_cpr{pipeline=~"a",run_type=~"rt"})>0)
+          or
+          (max(bioetl_cpr{pipeline=~"a",run_type=~"rt"})unless(max(bioetl_cpt{pipeline=~"a",run_type=~"rt"})>0))
+        eval_time: 0m
+        exp_samples:
+          - labels: "{}"
+            value: 2
+
+  - name: inc05-ledger-All-A-plus-B-keeps-positive-not-false-ok
+    interval: 1m
+    input_series:
+      - series: bioetl_cpl{pipeline="a",run_type="rt"}
+        values: "0"
+      - series: bioetl_cpt{pipeline="a",run_type="rt"}
+        values: "0"
+      - series: bioetl_cpl{pipeline="b",run_type="rt"}
+        values: "1"
+      - series: bioetl_cpt{pipeline="b",run_type="rt"}
+        values: "1"
+    promql_expr_test:
+      - expr: >-
+          (max(bioetl_cpl{pipeline=~"a|b",run_type=~"rt"})>0)
+          or
+          (max(bioetl_cpl{pipeline=~"a|b",run_type=~"rt"})unless(max(bioetl_cpt{pipeline=~"a|b",run_type=~"rt"})>0))
+        eval_time: 0m
+        exp_samples:
+          - labels: "{}"
+            value: 1

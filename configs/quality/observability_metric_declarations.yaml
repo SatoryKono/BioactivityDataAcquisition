@@ -9,6 +9,9 @@ recording_rule_metrics:
   - bioetl_control_plane_manifest_fail_severity_30m
   - bioetl_control_plane_run_type_universe
   - bioetl_control_plane_telemetry_missing_5m
+  - bioetl_cpl
+  - bioetl_cpr
+  - bioetl_cpt
   - bioetl_dq_current_activity_15m
   - bioetl_dq_current_degraded_signals_15m
   - bioetl_dq_current_failure_signals_15m
