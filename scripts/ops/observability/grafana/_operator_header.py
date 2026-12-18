@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 # Visible bus order is two rows, independent of the numbered portfolio titles.
 VISIBLE_NAV_ROWS: tuple[tuple[str, ...], ...] = (
     ("bioetl-run-explorer-v1", "bioetl-overview-v2"),
@@ -63,11 +61,6 @@ def visible_nav_label(uid: str, *, fallback: str | None = None) -> str:
     raise KeyError(uid)
 
 
-def header_bottom(uid: str) -> int:
-    """Return the first y after the shared header band."""
-    return max(y + height for _, y, _, height in HEADER_GEOMETRY[uid].values())
-
-
 def apply_header_geometry(panels: list[object], *, uid: str) -> None:
     """Stamp the approved header grid without shifting unrelated panels."""
     spec = HEADER_GEOMETRY.get(uid)
@@ -86,36 +79,3 @@ def apply_header_geometry(panels: list[object], *, uid: str) -> None:
         if not isinstance(grid, dict):
             raise SystemExit(f"{uid}: panel id={panel_id} missing gridPos")
         grid.update({"x": x, "y": y, "w": width, "h": height})
-
-
-def shift_root_panels_from(
-    panels: list[object],
-    *,
-    start_y: int,
-    delta: int,
-    protected_ids: set[int],
-) -> None:
-    """Move root panels at or below start_y, including nested row children."""
-    if not delta:
-        return
-
-    def _shift(panel: dict[str, Any]) -> None:
-        grid = panel.get("gridPos")
-        if isinstance(grid, dict) and isinstance(grid.get("y"), int):
-            grid["y"] = int(grid["y"]) + delta
-        children = panel.get("panels")
-        if isinstance(children, list):
-            for child in children:
-                if isinstance(child, dict):
-                    _shift(child)
-
-    for panel in panels:
-        if not isinstance(panel, dict) or panel.get("id") in protected_ids:
-            continue
-        grid = panel.get("gridPos")
-        if (
-            isinstance(grid, dict)
-            and isinstance(grid.get("y"), int)
-            and int(grid["y"]) >= start_y
-        ):
-            _shift(panel)

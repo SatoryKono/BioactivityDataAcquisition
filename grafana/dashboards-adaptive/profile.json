@@ -12,5 +12,5 @@
     "service/prometheus-2-0-stats.json": "e58230fab11aeb51513291f3819f8a97a3e28b50f0cd2c2efb3383b9516d64c7"
   },
   "plugin_version": "1.1.10",
-  "module_sha256": "41903bd50493d948abfd7f63046bb6acbe71ce6a4acf338b57c714550779e465"
+  "module_sha256": "46cbb472a965db764dde7142aa91c36e75a9d6f191771647306f1f3efb001c9f"
 }

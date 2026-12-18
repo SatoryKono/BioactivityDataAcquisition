@@ -61,7 +61,13 @@ function fieldText(field: Field, row: number): string {
     return field.config.noValue ?? 'UNKNOWN';
   }
   const display = field.display?.(raw);
-  return display ? `${display.prefix ?? ''}${display.text}${display.suffix ?? ''}` : String(raw);
+  if (display) {
+    return `${display.prefix ?? ''}${display.text}${display.suffix ?? ''}`;
+  }
+  if (typeof raw === 'string' || typeof raw === 'number' || typeof raw === 'boolean') {
+    return String(raw);
+  }
+  return field.config.noValue ?? 'UNKNOWN';
 }
 
 function FieldValue({ field, row }: Readonly<{ field: Field; row: number }>) {

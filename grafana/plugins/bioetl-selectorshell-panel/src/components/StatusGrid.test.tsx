@@ -51,6 +51,21 @@ it('matches source field names when Grafana keeps them and displays Verdict', ()
   expect(screen.queryByText('UNKNOWN · Required fields unavailable')).not.toBeInTheDocument();
 });
 
+it('does not stringify an object field value', () => {
+  const objectField = field('Processing', 'SUCCESS');
+  objectField.values = [{ state: 'SUCCESS' }];
+  objectField.display = undefined;
+  render(<StatusGrid {...props([
+    objectField,
+    field('Parent workflow', 'FAILED'),
+    field('Trust', 'OK'),
+    field('Overall verdict', 'ERROR'),
+    field('Reason', 'Choose a Run ID'),
+  ])} />);
+  expect(screen.getByText('UNKNOWN')).toBeInTheDocument();
+  expect(screen.queryByText('[object Object]')).not.toBeInTheDocument();
+});
+
 it('keeps a missing result distinct from a query error', () => {
   const empty = render(<StatusGrid {...props([])} />);
   expect(screen.getByText('No result · inspect source panel 9002')).toBeInTheDocument();
