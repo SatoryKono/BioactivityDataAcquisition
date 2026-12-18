@@ -726,7 +726,8 @@ def test_recent_projection_preserves_provider_prefixes_and_raw_identity(
         {"index_state": "ok", "items": items}, _recent_selector(profile)
     )
     for row, item in zip(rows, items, strict=True):
-        assert row["pipeline_label"] == item["pipeline"]
+        assert row["catalog_label"] == item["pipeline"]
+        assert "pipeline_label" not in row
         assert row["pipeline"] == item["pipeline"]
         assert row["run_id"] == item["run_id"]
 
@@ -742,10 +743,7 @@ def test_recent_projection_requires_complete_identity_for_actions(profile: str) 
     )
     assert rows[0]["run_id"] == run_id
     for row in rows[1:]:
-        assert row == {
-            "pipeline_label": "IDENTITY_UNHEALTHY",
-            "status": "IDENTITY_UNHEALTHY",
-        }
+        assert row == {"index_label": "IDENTITY_UNHEALTHY"}
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
@@ -754,8 +752,8 @@ def test_recent_refresh_warning_for_empty_and_nonempty_pages(profile):
     page = {"index_state": "stale", "snapshot_last_success_at": at, "items": []}
     selector = _recent_selector(profile)
     empty = evaluate_donor(page, selector)
-    assert "STALE" in empty[0]["pipeline_label"]
-    assert at in empty[0]["status"]
+    assert "STALE" in empty[0]["catalog_label"]
+    assert at in empty[0]["index_label"]
     row = {
         "pipeline": "chembl_assay",
         "run_id": "6d772e1f-13f7-59d3-8f08-0acb8cb609fd",
@@ -763,7 +761,7 @@ def test_recent_refresh_warning_for_empty_and_nonempty_pages(profile):
     }
     rows = evaluate_donor({**page, "items": [row]}, selector)
     result = rows[0] if isinstance(rows, list) else rows
-    assert result["pipeline_label"] == "STALE · chembl_assay"
+    assert result["catalog_label"] == "STALE · chembl_assay"
     assert result["pipeline"] == row["pipeline"]
     assert at in result["report_label"]
     assert "REFRESH FAILED" in result["report_label"]
@@ -1022,3 +1020,50 @@ def test_replay_check_order_preserves_all_twenty_rows(profile: str, last: str) -
         assert actual[1:] == expected_codes[:-1]
     else:
         assert actual == expected_codes
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_recent_actions_count_launches_only(profile: str) -> None:
+    selector = _recent_selector(profile)
+    for state, expected in (
+        ("valid_empty", {"catalog_label": "VALID EMPTY"}),
+        ("tree_missing", {"index_label": "TREE_MISSING"}),
+        ("layout_unhealthy", {"index_label": "LAYOUT_UNHEALTHY"}),
+        ("identity_unhealthy", {"index_label": "IDENTITY_UNHEALTHY"}),
+    ):
+        assert evaluate_donor(
+            {"index_state": state, "count": 0, "items": []}, selector
+        ) == [expected]
+
+    base = "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/04-reference/passports/pipelines/"
+    url = base + "chembl-assay.md"
+    items = [
+        {
+            "pipeline": "chembl_assay",
+            "pipeline_passport_url": url,
+            "run_id": f"6d772e1f-13f7-59d3-8f08-{idx:012x}",
+        }
+        for idx in range(20)
+    ]
+    for count in (1, 20):
+        result = evaluate_donor(
+            {"index_state": "ok", "count": count, "items": items[:count]}, selector
+        )
+        rows = result if isinstance(result, list) else [result]
+        assert len(rows) == count
+        for row, item in zip(rows, items, strict=False):
+            assert row["run_label"] and row["run_id"] == item["run_id"]
+            assert row["pipeline_label"] == "chembl_assay"
+            assert row["pipeline_passport_url"] == url
+    invalid = ["", base, base + "../other.md", "https://example.invalid/" + url]
+    rows = evaluate_donor(
+        {
+            "index_state": "ok",
+            "items": [dict(items[0], pipeline_passport_url=u) for u in invalid],
+        },
+        selector,
+    )
+    for row in rows:
+        assert row["catalog_label"] == "chembl_assay"
+        assert not row["pipeline_passport_url"]
+        assert "pipeline_label" not in row
