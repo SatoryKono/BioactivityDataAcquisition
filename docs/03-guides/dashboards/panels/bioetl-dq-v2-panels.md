@@ -23,12 +23,15 @@ current telemetry.
 ### Review Selected Run Context
 - **Type:** Stat
 - **Panel ID:** `9400`
-- Shows SELECT RUN until an exact Run ID is chosen. EXPLICIT shows the
-  requested Run ID, execution, verdict and Context checked at.
-- Uses the same donor frame as Review Selected Run Quality, without an extra
-  HTTP request. The clock records the Grafana query evaluation, not run start,
-  browser click, server cache load or catalog freshness. TIME RANGE telemetry
-  never proves this run.
+- Shows Context, Read at, Saved at and Saved age. SELECT RUN remains until an
+  exact Run ID is chosen. EXPLICIT keeps the requested Run ID and is the
+  selection context, not a success verdict.
+- Read at is the Grafana query evaluation clock. Saved at is the persisted
+  assessment clock. Saved age is elapsed evidence age since Saved at, shown as
+  a neutral duration. It is not source freshness, and this panel does not claim
+  a source freshness threshold. Uses the same donor frame as Review Selected
+  Run Quality, without an extra HTTP request. TIME RANGE telemetry never proves
+  this run.
 
 ### Review Selected Run Quality
 - **Type:** Table
@@ -48,7 +51,7 @@ current telemetry.
 - **Type:** Stat
 - **Purpose:** Choose a run or open its canonical saved identity.
 - **Data sources:** BioETL Ops HTTP through the shared selected-run status panel 9406.
-- **Contract:** Opens Run Explorer before exact selection and Overview panel `Review Run Identity` (9300) for an exact Run ID. Retains workflow, pipeline, run type, Run ID and period. Not a Prometheus panel.
+- **Contract:** The action opens Run Explorer before exact selection and Overview panel `Review Run Identity` (9300) for an exact Run ID. The panel link `Open Review Run Identity` keeps the same Overview target. Both retain workflow, pipeline, run type, Run ID and period. Unavailable evidence stays unavailable. Not a Prometheus panel.
 
 ### Inspect Processed Records
 - **Type:** Table
@@ -61,9 +64,9 @@ Panel 9402 routes to Run Explorer before selection and to Overview 9300 for an e
 
 ### Inspect Saved Run Evidence
 - **Type:** Row
-- **Purpose:** Saved domain and identity detail for the same Run ID.
-- **Panels:** `Inspect Selected Run Stages` (saved stage rows for the exact Run ID), `Inspect Selected Run Domains` (domain verdicts of this Run ID; not the page status), `Inspect Selected Run Identity` (text handoff to Overview `Review Run Identity` / 9300; the first-screen `Inspect Run Identity` is selection-aware).
-- **Data sources:** `/ops/observability/selected-run-status` with `run_id` for stages/domains; identity panels are markdown handoffs without local targets.
+- **Purpose:** Saved domain and recorded-loss detail for the same Run ID. Canonical run identity stays on Inspect Run Identity.
+- **Panels:** `Inspect Selected Run Stages` (saved stage rows for the exact Run ID), `Inspect Selected Run Domains` (domain verdicts of this Run ID; not the page status), `Inspect Recorded Losses` (ledger exclusions, quarantine, filtering, deduplication and skips).
+- **Data sources:** `/ops/observability/selected-run-status` with `run_id` for stages and domains.
 
 <!-- BEGIN SHIPPED PANEL INVENTORY -->
 ## Current shipped panel inventory
@@ -79,6 +82,5 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | 9450 | Inspect Saved Run Evidence | row |
 | 9460 | Inspect Selected Run Stages | table |
 | 9451 | Inspect Selected Run Domains | table |
-| 9452 | Inspect Selected Run Identity | text |
 | 9473 | Inspect Recorded Losses | table |
 <!-- END SHIPPED PANEL INVENTORY -->

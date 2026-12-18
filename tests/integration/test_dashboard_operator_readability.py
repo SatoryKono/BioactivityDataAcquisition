@@ -535,13 +535,15 @@ def test_dq_9406_description_names_verdict_columns() -> None:
     )
 
 
-def test_dq_9450_row_names_three_tables() -> None:
-    """#11571/#11572: the evidence row names its three tables."""
+def test_dq_9450_row_names_saved_evidence_without_identity_copy() -> None:
+    """Saved evidence names stages, domains and losses; identity stays on 9402."""
     panels = _dq_panels_by_id()
     description = str(panels[9450].get("description") or "")
     assert "Inspect Selected Run Stages" in description
     assert "Inspect Selected Run Domains" in description
-    assert "Inspect Selected Run Identity" in description
+    assert "Inspect Recorded Losses" in description
+    assert "Inspect Selected Run Identity" not in description
+    assert 9452 not in panels
 
 
 def test_dq_9451_reason_uses_dq_mappings() -> None:
@@ -787,7 +789,7 @@ def test_dq_renderer_copy_matches_shipped() -> None:
         _PROCESSED_RECORDS_NOVALUE,
     )
     from scripts.ops.observability.grafana._selected_run_panels import (
-        ROW_9450_DESCRIPTION,
+        ROW_9450_DQ_DESCRIPTION,
         STATUS_DESCRIPTION,
     )
     from scripts.ops.observability.grafana.render_nav_bus import (
@@ -805,17 +807,17 @@ def test_dq_renderer_copy_matches_shipped() -> None:
     assert (
         panels[9403]["fieldConfig"]["defaults"]["noValue"] == _PROCESSED_RECORDS_NOVALUE
     )
-    assert panels[9450]["description"] == ROW_9450_DESCRIPTION
+    assert panels[9450]["description"] == ROW_9450_DQ_DESCRIPTION
     assert panels[9451]["description"].startswith(
         f"{_DQ_DOMAINS_DESCRIPTION} {HTTP_EVIDENCE_STATES}"
     )
     assert (
         "Backend failure indicates an unavailable source" in panels[9451]["description"]
     )
-    # Phase 2.5 / §2.4: DQ identity is a handoff to Overview 9300.
-    assert panels[9452]["type"] == "text"
-    assert "Overview 9300" in panels[9452]["description"]
-    assert "viewPanel=9300" in panels[9452]["options"]["content"]
+    # Identity actions live on 9402; the saved-evidence row no longer hosts 9452.
+    assert 9452 not in panels
+    assert "viewPanel=9300" in json.dumps(panels[9402])
+    assert "Open Review Run Identity" in json.dumps(panels[9402].get("links"))
     assert _BRONZE_PERCENTAGE_DISPLAY == "% of Bronze"
     mappings: dict[str, Any] = {}
     for override in panels[9451].get("fieldConfig", {}).get("overrides", []):
