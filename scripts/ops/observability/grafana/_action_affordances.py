@@ -122,17 +122,13 @@ def apply_action_affordances(
             )
         options = panel.setdefault("options", {})
         footer = options.setdefault("footer", {})
-        footer["show"] = True
-        # Count the launch field only where a diagnostic may replace all data.
-        # Grafana migrates countRows=true to countAll, ignoring footer.fields.
-        count_field = entry.get("count_field")
-        footer["countRows"] = not count_field
-        if count_field:
-            footer["fields"] = [count_field]
-        # Grafana 12.2.5 migrates the legacy footer in
-        # `migrateFooterV2`: it reads `oldFooter.reducer` and dereferences
-        # `reducers[0]` without a guard, so a footer without a reducer makes
-        # the panel migration raise a TypeError. The legacy slot carries the
-        # reducer list, and `count` is migrated into the `countAll` row
-        # counter of the modern `fieldConfig.defaults.custom.footer`.
-        footer["reducer"] = ["count"]
+        _set_row_counter(footer, entry.get("count_field"))
+
+
+def _set_row_counter(footer: dict[str, Any], count_field: str | None) -> None:
+    """Count a launch field on lists that can show a diagnostic in place of data."""
+    # Grafana 12.2.5 requires reducer during migrateFooterV2. A true countRows
+    # selects countAll and ignores fields, which would count diagnostics too.
+    footer.update(show=True, countRows=not count_field, reducer=["count"])
+    if count_field:
+        footer["fields"] = [count_field]
