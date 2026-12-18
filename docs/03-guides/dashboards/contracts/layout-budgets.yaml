@@ -46,8 +46,8 @@ root_panel_geometry:
     9400: {x: 0, y: 0, w: 14, h: 4}
     9402: {x: 14, y: 0, w: 10, h: 7}
     1000: {x: 0, y: 4, w: 14, h: 3}
-    9406: {x: 0, y: 7, w: 24, h: 5}
-    9403: {x: 0, y: 12, w: 24, h: 6}
+    9406: {x: 0, y: 7, w: 24, h: 9}
+    9403: {x: 0, y: 16, w: 24, h: 6}
 root_gap_exceptions: []
 note: Distinct fold constants for the five shipped dashboards. Do not unify first_window_y with first_load_y_max.
   first_load_y_max MUST stay equal to performance-budgets.yaml:first_screen_y_max.
@@ -150,11 +150,6 @@ first_window_summary_tables:
   owner: '@bioetl-observability'
   bind: limit
 - dashboard: bioetl-dq-v2.json
-  id: 9403
-  max_rows: 3
-  owner: '@bioetl-observability'
-  bind: limit
-- dashboard: bioetl-dq-v2.json
   id: 9406
   max_rows: 1
   owner: '@bioetl-observability'
@@ -215,13 +210,6 @@ allowlists:
       Reconfirmed by the operator on 2026-11-17 after an automated pagination change.
       This changes page containment only; internal overflow and horizontal-scroll gates still apply.
     retire_when: the operator replaces the full twenty-row catalog with a first-screen summary
-  - dashboard: bioetl-dq-v2.json
-    id: 9403
-    owner: '@bioetl-observability'
-    rationale: Shared v3 header ends at y=7. Review Selected Run Quality keeps table min height 5,
-      so Inspect Processed Records starts at y=12 with height 6 and ends at y=18. Table min height
-      cannot shrink enough to finish at FIRST_WINDOW_Y=16. The quality answer stays fully above the fold.
-    retire_when: the processed-records table can end at or before FIRST_WINDOW_Y without dropping below table min height
   first_window_overflow: []
   synthetic_zero: []
   horizontal_scroll: []

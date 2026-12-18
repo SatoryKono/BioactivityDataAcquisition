@@ -112,7 +112,6 @@ def test_data_bearing_selected_run_uses_ops_http() -> None:
 @pytest.mark.parametrize(
     ("source", "panel_id", "target", "target_id"),
     [
-        ("bioetl-dq-v2", 9452, "bioetl-overview-v2", 9300),
         ("bioetl-incident-v1", 9452, "bioetl-overview-v2", 9300),
         ("bioetl-incident-v1", 9460, "bioetl-dq-v2", 9460),
     ],

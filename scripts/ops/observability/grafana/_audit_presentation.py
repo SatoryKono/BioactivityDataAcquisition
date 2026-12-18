@@ -747,11 +747,15 @@ def apply_portfolio_evidence_contract(payload: dict) -> None:
     if uid == "bioetl-dq-v2":
         panels[9400]["gridPos"].update(x=0, y=0, w=14, h=4)
         panels[9402]["gridPos"].update(x=14, y=0, w=10, h=7)
+        # Nav sits under the context card so the 10×7 action panel has a
+        # matching lower edge. Shared two-row nav labels stay with #14699.
         panels[1000]["gridPos"].update(x=0, y=4, w=14, h=3)
-        panels[9406]["gridPos"].update(x=0, y=7, w=24, h=5)
-        panels[9403]["gridPos"].update(x=0, y=12, w=24, h=6)
+        # The 7-row header leaves 9 first-window rows. 9406 fills that band so
+        # 9403 can start on the fold instead of straddling FIRST_WINDOW_Y.
+        panels[9406]["gridPos"].update(x=0, y=7, w=24, h=9)
+        panels[9403]["gridPos"].update(x=0, y=16, w=24, h=6)
         row = panels[9450]
-        _shift_panel(row, 18 - row["gridPos"]["y"])
+        _shift_panel(row, 22 - row["gridPos"]["y"])
         exact_run_guidance = "Choose a Run ID to inspect its saved evidence"
         payload["description"] = (
             payload.get("description", "")

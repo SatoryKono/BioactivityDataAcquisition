@@ -140,7 +140,7 @@ Below-fold: walk the shipped JSON, not this fragment.
 - Next action token: Open Run Explorer
 - Basis tokens: SELECTED RUN; QUERY ERROR
 - Data: Saved HTTP evidence. NOW / RUN / RANGE are not equal severity chips.
-- Snapshot panels: 10. Refresh `60s`, timezone `browser`.
+- Snapshot panels: 9. Refresh `60s`, timezone `browser`.
 
 | id | y | band | type | title | datasource | role |
 | ---: | ---: | --- | --- | --- | --- | --- |
@@ -148,10 +148,9 @@ Below-fold: walk the shipped JSON, not this fragment.
 | 9402 | 0 | first-window | stat | Inspect Run Identity | -- Dashboard -- | data |
 | 1000 | 4 | first-window | text | (empty in JSON) |  | chrome |
 | 9406 | 7 | first-window | table | Review Selected Run Quality | BioETL Ops HTTP | data |
-| 9403 | 12 | first-window | table | Inspect Processed Records | BioETL Ops HTTP | data |
-| 9450 | 18 | first-load | row | Inspect Saved Run Evidence |  | chrome |
-| 9460 | 19 | first-load | table | Inspect Selected Run Stages | -- Dashboard -- | data |
-| 9451 | 27 | first-load | table | Inspect Selected Run Domains | -- Dashboard -- | data |
+| 9403 | 16 | first-load | table | Inspect Processed Records | BioETL Ops HTTP | data |
+| 9450 | 22 | first-load | row | Inspect Saved Run Evidence |  | chrome |
+| 9460 | 23 | first-load | table | Inspect Selected Run Stages | -- Dashboard -- | data |
 
 Below-fold: walk the shipped JSON, not this fragment.
 

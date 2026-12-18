@@ -35,7 +35,6 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-dq-v2.json | 9450 | Inspect Saved Run Evidence |
 | bioetl-dq-v2.json | 9460 | Inspect Selected Run Stages |
 | bioetl-dq-v2.json | 9451 | Inspect Selected Run Domains |
-| bioetl-dq-v2.json | 9452 | Inspect Selected Run Identity |
 | bioetl-dq-v2.json | 9473 | Inspect Recorded Losses |
 | bioetl-incident-v1.json | 9401 | Monitor Scope Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-incident-v1.json | 9400 | Understand Incident Scope |

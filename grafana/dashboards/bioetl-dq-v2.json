@@ -748,7 +748,7 @@
         "type": "datasource",
         "uid": "-- Dashboard --"
       },
-      "description": "SELECTED RUN · SELECT RUN prompts for an exact Run ID. EXPLICIT keeps the requested Run ID and shows evidence for that run only. An explicit Run ID takes precedence over Pipeline. EXPLICIT · Override marks this case in Context. Context checked at is this Grafana query evaluation time, not run start, browser click, server cache load or catalog freshness. Refresh re-evaluates the displayed context. UNKNOWN is missing evidence. This context assesses that run only, not a fleet verdict. TIME RANGE telemetry never proves this run. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Saved at is the persisted assessment clock, and Saved age is elapsed time since that clock. No cadence or freshness threshold for the run's source data is provided by this endpoint: source freshness remains Not verified. The reader cache policy does not establish source freshness and is available only in raw context inspection. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
+      "description": "SELECTED RUN · SELECT RUN prompts for an exact Run ID. EXPLICIT keeps the requested Run ID and shows evidence for that run only. An explicit Run ID takes precedence over Pipeline. EXPLICIT · Override marks this case in Context. Context checked at is this Grafana query evaluation time, not run start, browser click, server cache load or catalog freshness. Refresh re-evaluates the displayed context. UNKNOWN is missing evidence. This context assesses that run only, not a fleet verdict. TIME RANGE telemetry never proves this run. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Saved at is the persisted assessment clock, and Saved age is elapsed time since that clock. No cadence or freshness threshold for the run's source data is provided by this endpoint: source freshness remains Not verified. The reader cache policy does not establish source freshness and is available only in raw context inspection. EXPLICIT is the selection context, not a success verdict. Saved age is elapsed evidence age, not source freshness. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
       "targets": [
         {
           "refId": "A",
@@ -804,56 +804,6 @@
           }
         },
         "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Evidence freshness"
-            },
-            "properties": [
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-text",
-                  "wrapText": true
-                }
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "regex",
-                    "options": {
-                      "pattern": "^Cache STALE.*",
-                      "result": {
-                        "color": "orange"
-                      }
-                    }
-                  },
-                  {
-                    "type": "regex",
-                    "options": {
-                      "pattern": "^Cache UNKNOWN.*",
-                      "result": {
-                        "color": "gray"
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Context checked at"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "time:YYYY-MM-DD HH:mm"
-              }
-            ]
-          },
           {
             "matcher": {
               "id": "byName",
@@ -991,7 +941,7 @@
       "id": 9402,
       "type": "stat",
       "title": "Inspect Run Identity",
-      "description": "SELECTED RUN · Choose an exact run in Run Explorer or open its saved identity in Run Overview.",
+      "description": "SELECTED RUN · Choose an exact run in Run Explorer, or open Review Run Identity on Overview (9300) for the selected Run ID. The action keeps workflow, pipeline, run type, Run ID and the time range. Unavailable evidence stays unavailable and is not a successful identity.",
       "gridPos": {
         "x": 14,
         "y": 0,
@@ -1090,7 +1040,15 @@
             ]
           }
         ]
-      }
+      },
+      "links": [
+        {
+          "title": "Open Review Run Identity",
+          "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9300&${__url_time_range}",
+          "includeVars": false,
+          "targetBlank": false
+        }
+      ]
     },
     {
       "gridPos": {
@@ -1164,7 +1122,7 @@
       "type": "table",
       "title": "Review Selected Run Quality",
       "gridPos": {
-        "h": 5,
+        "h": 9,
         "w": 24,
         "x": 0,
         "y": 7
@@ -1679,7 +1637,7 @@
       "title": "Inspect Processed Records",
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 16,
         "w": 24,
         "h": 6
       },
@@ -1865,10 +1823,10 @@
       "type": "row",
       "title": "Inspect Saved Run Evidence",
       "collapsed": true,
-      "description": "Expand for saved stage rows (Inspect Selected Run Stages), domain verdicts (Inspect Selected Run Domains), full identity (Inspect Selected Run Identity), and recorded losses (Inspect Recorded Losses) of the selected Run ID.",
+      "description": "Expand for saved stage rows (Inspect Selected Run Stages), domain verdicts (Inspect Selected Run Domains), and recorded losses (Inspect Recorded Losses) of the selected Run ID. Canonical run identity stays on Inspect Run Identity.",
       "gridPos": {
         "x": 0,
-        "y": 18,
+        "y": 22,
         "w": 24,
         "h": 1
       },
@@ -1879,7 +1837,7 @@
           "title": "Inspect Selected Run Stages",
           "gridPos": {
             "x": 0,
-            "y": 19,
+            "y": 23,
             "w": 24,
             "h": 8
           },
@@ -2231,7 +2189,7 @@
           "title": "Inspect Selected Run Domains",
           "gridPos": {
             "x": 0,
-            "y": 27,
+            "y": 31,
             "w": 24,
             "h": 8
           },
@@ -2487,30 +2445,13 @@
           "links": []
         },
         {
-          "id": 9452,
-          "type": "text",
-          "title": "Inspect Selected Run Identity",
-          "description": "SELECTED RUN · Canonical identity is Overview 9300 (rev7 §2.4).",
-          "gridPos": {
-            "x": 0,
-            "y": 35,
-            "w": 24,
-            "h": 8
-          },
-          "transparent": true,
-          "options": {
-            "mode": "html",
-            "content": "<div style=\"font-size:16px;line-height:1.5\"><strong>Canonical identity:</strong> <a href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9300&${__url_time_range}\">Open Review Run Identity on Overview</a></div>"
-          }
-        },
-        {
           "id": 9473,
           "title": "Inspect Recorded Losses",
           "type": "table",
           "description": "SELECTED RUN · Ledger outcome counts in records. UNKNOWN means missing evidence. N/A means the outcome does not apply. QUERY ERROR means the accounting source could not be read. The saved stage report has its own removal counts in Inspect Selected Run Stages.",
           "gridPos": {
             "x": 0,
-            "y": 43,
+            "y": 39,
             "w": 24,
             "h": 6
           },
