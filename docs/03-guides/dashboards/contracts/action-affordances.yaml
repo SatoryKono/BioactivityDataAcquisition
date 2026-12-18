@@ -58,6 +58,12 @@ cta_links:
     target:
       uid: bioetl-run-explorer-v1
   - dashboard: bioetl-dq-v2.json
+    id: 9402
+    label: Open Review Run Identity
+    target:
+      uid: bioetl-overview-v2
+      panel: 9300
+  - dashboard: bioetl-dq-v2.json
     id: 9473
     label: Open stage details
     target:
