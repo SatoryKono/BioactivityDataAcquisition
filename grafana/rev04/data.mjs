@@ -252,6 +252,15 @@ export function bronzeShare(value, base) {
   return Number(percent);
 }
 
+/** Format panel 40/C HTTP 5xx share for rev.04 screen 6 (#14602).
+ * Native/Adaptive emit 0..100 with unit percent; empty denominator is N/A. */
+export function formatHttp5xxPercent(value) {
+  if (value == null || value === '') return 'N/A';
+  const number = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(number)) return 'N/A';
+  return number.toFixed(1) + '%';
+}
+
 export function savedAge(input, now) {
   const elapsed = Math.floor((now - Date.parse(input)) / 60000);
   if (!Number.isFinite(elapsed) || elapsed < 0) return 'Age unknown';
