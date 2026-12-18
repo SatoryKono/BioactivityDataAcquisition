@@ -1,15 +1,16 @@
 {
   "schema_version": 1,
-  "catalog_ref": "cb4ffc0480fee11d5289043613a97b8a9c240a17",
-  "source_ref": "cb4ffc0480fee11d5289043613a97b8a9c240a17",
+  "catalog_ref": "176b1d518f4a063cb4ef341b9edb577049f150d2",
+  "source_ref": "6ec2736fbe4604ce24d05d0a302bfbb7f6942219",
   "source_reviews": {
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root.py": "Re-export the cutover write-alignment gate. No new resource acquisition.",
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": "Add a fail-closed ordinary-write gate and idempotent active table-switch retry. Existing journal and active-binding read_bytes lifetimes are unchanged; the binding read moved with the new gate."
+    "src/bioetl/domain/normalization/profiles/chembl_protein_class.py": "Main RF-107 normalization update after the RF-113 inventory pin. No file, directory, Delta, network or process acquisition.",
+    "src/bioetl/domain/normalization/profiles/chembl_target_component.py": "Main RF-107 normalization update after the RF-113 inventory pin. No file, directory, Delta, network or process acquisition.",
+    "src/bioetl/domain/normalization/target_composite_gold_validation.py": "Main RF-107 composite Gold validation update after the RF-113 inventory pin. No new resource acquisition.",
+    "src/bioetl/domain/normalization/target_ec_tokens.py": "Main RF-107 EC token normalization update after the RF-113 inventory pin. No new resource acquisition.",
+    "src/bioetl/domain/normalization/target_effective_subclass.py": "Main RF-107 effective-subclass normalization update after the RF-113 inventory pin. No new resource acquisition.",
+    "src/bioetl/domain/normalization/target_subclass_decision.py": "Main RF-107 subclass decision update after the RF-113 inventory pin. No new resource acquisition.",
+    "src/bioetl/domain/normalization/target_subclass_reviews.py": "Main RF-107 subclass review lookup update after the RF-113 inventory pin. No new resource acquisition."
   },
-  "line_updates": {
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": {
-      "280": 332
-    }
-  },
+  "line_updates": {},
   "new_resources": []
 }
