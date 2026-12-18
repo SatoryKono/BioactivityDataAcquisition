@@ -957,7 +957,7 @@ def test_processed_balance_preserves_query_error_in_recorded_losses() -> None:
             "deduplicated",
             "skipped",
         ):
-            assert row[field] == "QUERY ERROR"
+            assert row[field] == "SOURCE ERROR"
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
