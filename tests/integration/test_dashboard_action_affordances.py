@@ -186,7 +186,15 @@ def _list_completeness_violations(
     violations: list[str] = []
     options = panel.get("options") or {}
     footer = options.get("footer") or {}
-    if not footer.get("countRows") or not footer.get("show"):
+    count_field = (contracted.get(key) or {}).get("count_field")
+    counter = footer.get("countRows")
+    if count_field:
+        counter = (
+            counter is False
+            and footer.get("fields") == [count_field]
+            and footer.get("reducer") == ["count"]
+        )
+    if not counter or not footer.get("show"):
         violations.append(f"{key[0]}:id={panel.get('id')} must show the row counter")
         return violations
     if not footer.get("reducer"):

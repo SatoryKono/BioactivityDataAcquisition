@@ -412,6 +412,7 @@ list_completeness:
     mode: paginated
   - dashboard: bioetl-run-explorer-v1.json
     id: 3010
+    count_field: Run ID
     mode: limited
     limit: 20
     disclosure: title

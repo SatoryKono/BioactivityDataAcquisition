@@ -123,7 +123,12 @@ def apply_action_affordances(
         options = panel.setdefault("options", {})
         footer = options.setdefault("footer", {})
         footer["show"] = True
-        footer["countRows"] = True
+        # Count the launch field only where a diagnostic may replace all data.
+        # Grafana migrates countRows=true to countAll, ignoring footer.fields.
+        count_field = entry.get("count_field")
+        footer["countRows"] = not count_field
+        if count_field:
+            footer["fields"] = [count_field]
         # Grafana 12.2.5 migrates the legacy footer in
         # `migrateFooterV2`: it reads `oldFooter.reducer` and dereferences
         # `reducers[0]` without a guard, so a footer without a reducer makes
