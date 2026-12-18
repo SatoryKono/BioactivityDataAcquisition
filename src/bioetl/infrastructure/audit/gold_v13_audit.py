@@ -8,8 +8,8 @@ from pathlib import Path
 EVIDENCE = Path("reports/evidence/target-gold-v13")
 QUALIFICATION = EVIDENCE / "qualification.json"
 
-EXPECTED_SHA_9142 = "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"
-EXPECTED_SHA_149 = "0d198d974226ef901412635c0da1e4ee07751603d93ddd490b1c26c379e07d5a"
+EXPECTED_SHA_9142 = "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"  # pragma: allowlist secret
+EXPECTED_SHA_149 = "0d198d974226ef901412635c0da1e4ee07751603d93ddd490b1c26c379e07d5a"  # pragma: allowlist secret
 EXPECTED_PARENTS_FILLED = 9099
 EXPECTED_SPECIFIC = 5525
 
@@ -60,3 +60,4 @@ def build_audit_report() -> Path:
     }
     out.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
     return out
+
