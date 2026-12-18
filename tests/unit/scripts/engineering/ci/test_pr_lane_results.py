@@ -307,6 +307,29 @@ def test_shadow_compare_routes_monitoring_guide() -> None:
     assert report["covers_full_suite"] is False
 
 
+def test_shadow_compare_routes_inc05_control_plane_and_scenes_parity() -> None:
+    """INC-05 control-plane rules and scenes-parity reports keep fail-closed routes."""
+    repo_root = Path(__file__).resolve().parents[5]
+
+    report = build_shadow_compare(
+        [
+            "grafana/prometheus-rules/bioetl_control_plane_current_status.yml",
+            "grafana/prometheus-rules/tests/inc05_partial_telemetry.test.yml",
+            "reports/observability/scenes-parity-ledger.json",
+        ],
+        repo_root=repo_root,
+    )
+
+    for target in (
+        "tests/integration/test_prometheus_rules_config.py",
+        "tests/integration/test_prometheus_rules_inc05_partial_telemetry.py",
+        "tests/architecture/test_dashboard_scenes_contract.py",
+        "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
+    ):
+        assert target in report["selected"]
+    assert report["covers_full_suite"] is False
+
+
 def test_shadow_compare_routes_domain_layer_doc() -> None:
     """Domain layer doc edits keep a fail-closed impact route."""
     repo_root = Path(__file__).resolve().parents[5]

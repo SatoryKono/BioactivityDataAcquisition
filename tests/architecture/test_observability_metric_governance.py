@@ -233,7 +233,8 @@ def test_typed_observability_inventory_is_bidirectional_and_source_specific() ->
     # runtime alert counts, trust replay blockers). The four
     # bioetl_workflow_scope_* publication metrics stay policy aliases only;
     # they are runtime-emitted, not recording-rule outputs.
-    assert len(report["recording_rule_outputs"]) == 139
+    # +3 INC-05 aliases: bioetl_cpr / bioetl_cpl / bioetl_cpt (#14580).
+    assert len(report["recording_rule_outputs"]) == 142
     assert len(report["policy_alias_metrics"]) == 19
     assert report["recording_outputs_without_declaration"] == []
     assert report["recording_declarations_without_output"] == []
