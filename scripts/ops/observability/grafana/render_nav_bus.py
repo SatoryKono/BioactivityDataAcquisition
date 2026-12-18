@@ -2287,6 +2287,62 @@ def _expand_nav_height(
             grid["y"] += delta
 
 
+def _root_panel_sort_key(panel: object) -> tuple[int, int]:
+    if not isinstance(panel, dict):
+        return (0, 0)
+    grid = panel.get("gridPos")
+    if not isinstance(grid, dict):
+        return (0, 0)
+    return (int(grid.get("y") or 0), int(grid.get("x") or 0))
+
+
+def _operator_content_panels(
+    panels: list[object], header_ids: set[object]
+) -> list[dict[str, Any]]:
+    return [
+        panel
+        for panel in panels
+        if isinstance(panel, dict) and panel.get("id") not in header_ids
+    ]
+
+
+def _shift_operator_content(
+    uid: str,
+    content: list[dict[str, Any]],
+    *,
+    previous_y: int,
+    target_y: int,
+) -> None:
+    if not content:
+        return
+    content_y = min(int(panel["gridPos"]["y"]) for panel in content)
+    if content_y == target_y:
+        return
+    if content_y != previous_y or previous_y == target_y:
+        raise SystemExit(
+            f"{uid}: content starts at y={content_y}, expected {previous_y} or {target_y}"
+        )
+    delta = target_y - previous_y
+    for panel in content:
+        _shift_panel_tree(panel, delta=delta)
+
+
+def _stamp_operator_header(
+    uid: str,
+    panels: list[object],
+    spec: dict[int, tuple[int, int, int, int]],
+) -> None:
+    by_id = {panel.get("id"): panel for panel in panels if isinstance(panel, dict)}
+    missing = set(spec) - set(by_id)
+    if missing:
+        raise SystemExit(f"{uid}: missing header panels {sorted(missing)}")
+    for panel_id, (x, y, width, height) in spec.items():
+        grid = by_id[panel_id].setdefault("gridPos", {})
+        if not isinstance(grid, dict):
+            raise SystemExit(f"{uid}: panel id={panel_id} missing gridPos")
+        grid.update({"x": x, "y": y, "w": width, "h": height})
+
+
 def _apply_operator_header_geometry(payload: dict[str, Any]) -> None:
     """Stamp the shared v3 header and shift later panels once."""
     uid = str(payload.get("uid") or "")
@@ -2296,43 +2352,14 @@ def _apply_operator_header_geometry(payload: dict[str, Any]) -> None:
     panels = payload.get("panels")
     if not isinstance(panels, list):
         raise SystemExit(f"{uid}: dashboard panels must be a list")
-    header_ids = set(spec)
-    content = [
-        panel
-        for panel in panels
-        if isinstance(panel, dict) and panel.get("id") not in header_ids
-    ]
-    target_y = _OPERATOR_CONTENT_Y[uid]
-    previous_y = _OPERATOR_PREVIOUS_CONTENT_Y[uid]
-    if content:
-        content_y = min(int(panel["gridPos"]["y"]) for panel in content)
-        if content_y == previous_y and previous_y != target_y:
-            delta = target_y - previous_y
-            for panel in content:
-                _shift_panel_tree(panel, delta=delta)
-        elif content_y != target_y:
-            raise SystemExit(
-                f"{uid}: content starts at y={content_y}, expected {previous_y} or {target_y}"
-            )
-    by_id = {panel.get("id"): panel for panel in panels if isinstance(panel, dict)}
-    missing = header_ids - set(by_id)
-    if missing:
-        raise SystemExit(f"{uid}: missing header panels {sorted(missing)}")
-    for panel_id, (x, y, width, height) in spec.items():
-        grid = by_id[panel_id].setdefault("gridPos", {})
-        if not isinstance(grid, dict):
-            raise SystemExit(f"{uid}: panel id={panel_id} missing gridPos")
-        grid.update({"x": x, "y": y, "w": width, "h": height})
-    panels.sort(
-        key=lambda panel: (
-            (
-                int((panel.get("gridPos") or {}).get("y") or 0),
-                int((panel.get("gridPos") or {}).get("x") or 0),
-            )
-            if isinstance(panel, dict)
-            else (0, 0)
-        )
+    _shift_operator_content(
+        uid,
+        _operator_content_panels(panels, set(spec)),
+        previous_y=_OPERATOR_PREVIOUS_CONTENT_Y[uid],
+        target_y=_OPERATOR_CONTENT_Y[uid],
     )
+    _stamp_operator_header(uid, panels, spec)
+    panels.sort(key=_root_panel_sort_key)
 
 
 def _stamp_nav_panel(nav: dict[str, Any], panels: list[object]) -> None:

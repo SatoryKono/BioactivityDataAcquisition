@@ -27,18 +27,18 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-control-plane-v1.json | 9431 | Inspect Resume / Checkpoint |
 | bioetl-control-plane-v1.json | 9413 | Review Checkpoint Validation |
 | bioetl-control-plane-v1.json | 9406 | Compare Checkpoint Anchors |
-| bioetl-dq-v2.json | 1000 | Navigate Dashboards |
 | bioetl-dq-v2.json | 9400 | Review Selected Run Context |
-| bioetl-dq-v2.json | 9406 | Review Selected Run Quality |
 | bioetl-dq-v2.json | 9402 | Inspect Run Identity |
+| bioetl-dq-v2.json | 1000 | Navigate Dashboards |
+| bioetl-dq-v2.json | 9406 | Review Selected Run Quality |
 | bioetl-dq-v2.json | 9403 | Inspect Processed Records |
 | bioetl-dq-v2.json | 9450 | Inspect Saved Run Evidence |
 | bioetl-dq-v2.json | 9460 | Inspect Selected Run Stages |
 | bioetl-dq-v2.json | 9451 | Inspect Selected Run Domains |
 | bioetl-dq-v2.json | 9452 | Inspect Selected Run Identity |
 | bioetl-dq-v2.json | 9473 | Inspect Recorded Losses |
-| bioetl-incident-v1.json | 9400 | Understand Incident Scope |
 | bioetl-incident-v1.json | 9401 | Monitor Scope Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
+| bioetl-incident-v1.json | 9400 | Understand Incident Scope |
 | bioetl-incident-v1.json | 1000 | Navigate Dashboards |
 | bioetl-incident-v1.json | 2010 | Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-incident-v1.json | 2001 | Start Incident Triage |
@@ -162,5 +162,5 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-overview-v2.json | 9482 | Review Contract Exclusions |
 | bioetl-overview-v2.json | 9483 | Review FK Comparison Scope |
 | bioetl-run-explorer-v1.json | 1000 | Navigate Dashboards |
-| bioetl-run-explorer-v1.json | 3010 | Inspect Recent Runs (last 20) · independent of time range |
 | bioetl-run-explorer-v1.json | 1 | Understand Run Scope |
+| bioetl-run-explorer-v1.json | 3010 | Inspect Recent Runs (last 20) · independent of time range |
