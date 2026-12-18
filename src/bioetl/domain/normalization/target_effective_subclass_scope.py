@@ -12,7 +12,6 @@ from bioetl.domain.normalization._reference_id_support import (
 from bioetl.domain.normalization.reference_ids import target_scope_taxon_id
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.domain.normalization.target_subclass_reviews import (
-    ION_CHANNEL_REVIEWS,
     OTHER_PROTEIN_REVIEWS,
     TRANSPORTER_REVIEWS,
     SubclassReview,
@@ -159,15 +158,6 @@ def verified_transporter_review(
     } and not valid_reviewed_working_subclass(row, evidence):
         return None
     return scoped_subclass_review(row, evidence, TRANSPORTER_REVIEWS)
-
-
-def verified_ion_channel_review(
-    row: Mapping[str, object], evidence: Mapping[str, object]
-) -> SubclassReview | None:
-    """Admit only an exact pore-forming component for a reviewed channel."""
-    if evidence.get("reason") not in {"source_unavailable", "not_found"}:
-        return None
-    return scoped_subclass_review(row, evidence, ION_CHANNEL_REVIEWS)
 
 
 def _unassigned(row: _Row, evidence: _Row) -> bool:
