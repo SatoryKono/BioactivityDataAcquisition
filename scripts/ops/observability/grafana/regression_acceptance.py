@@ -811,6 +811,13 @@ def _operator_header_row_errors(
             errors.append(f"combination {index} missing {field}")
     if row.get("overflow") not in (False, "none"):
         errors.append(f"combination {index} overflow is not a measured pass")
+    focus = row.get("focus")
+    if focus is not True and not (
+        isinstance(focus, dict) and focus.get("status") == "PASS"
+    ):
+        errors.append(f"combination {index} focus is not a measured pass")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(row.get("screenshot_sha256"))):
+        errors.append(f"combination {index} invalid screenshot digest")
     if row.get("status") != "PASS":
         errors.append(f"combination {index} is not PASS")
     return (*group, uid), errors
@@ -821,11 +828,11 @@ def _operator_header_acceptance_status(
     missing: list[tuple],
     live_grafana: object,
 ) -> str:
-    if not errors and live_grafana != "BLOCKED":
-        return "PASS"
-    if live_grafana == "BLOCKED" or missing:
+    if missing or live_grafana not in ("PASS", "FAIL"):
         return "CANNOT_VERIFY"
-    return "FAIL"
+    if errors or live_grafana == "FAIL":
+        return "FAIL"
+    return "PASS"
 
 
 def evaluate_operator_header_acceptance(payload: dict[str, Any]) -> dict[str, Any]:
@@ -849,6 +856,8 @@ def evaluate_operator_header_acceptance(payload: dict[str, Any]) -> dict[str, An
             index, row, SHIPPED_DASHBOARD_UIDS
         )
         if key is not None:
+            if key in observed:
+                errors.append(f"duplicate combination {index}")
             observed.add(key)
         errors.extend(row_errors)
     expected = {
@@ -862,6 +871,8 @@ def evaluate_operator_header_acceptance(payload: dict[str, Any]) -> dict[str, An
         errors.append(f"missing combinations: {len(missing)}")
     if extra:
         errors.append(f"unexpected combinations: {len(extra)}")
+    if payload.get("live_grafana") not in ("PASS", "FAIL", "BLOCKED"):
+        errors.append("live Grafana verification missing or unknown")
     if payload.get("live_grafana") == "BLOCKED" and not payload.get("blocked_reason"):
         errors.append("blocked live checks require blocked_reason")
     status = _operator_header_acceptance_status(

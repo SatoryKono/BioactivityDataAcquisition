@@ -169,6 +169,16 @@ python -m scripts.ops render-grafana-matrix \
   --range-from <unix-ms> --range-to <unix-ms>
 ```
 
+The v3 runner requests native Chromium tab zoom for every cell, including
+100%. Record the measured integer CSS size (1707 × 960 at 2560 × 1440 and
+150%) and the original physical PNG size. The navigation focus probe must
+find a visible indicator inside the navigation panel. Keep client-side
+model substitutions and synthetic data separate from deployed evidence.
+Record `live_grafana` as `PASS`, `FAIL`, or `BLOCKED` with a reason for a
+blocked check. Each unique combination needs a SHA-256 screenshot digest
+and a successful focus measurement (`true` or an object with `status` set
+to `PASS`). A complete list alone cannot establish live acceptance.
+
 Dynamic cases sit beside the 320 base cells: available/stale/unavailable
 catalog, Retry, no selection, long Run ID/Reason/label, existing verdicts,
 source failure states, expanded/collapsed groups, and navigation/action URLs.

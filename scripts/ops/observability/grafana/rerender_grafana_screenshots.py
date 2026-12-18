@@ -88,6 +88,7 @@ class RenderConfig:
     capture_surface: str = "full"
     kiosk_mode: str = "off"
     browser_zoom: int = 100
+    native_browser_zoom: bool = False
     variables: tuple[tuple[str, str], ...] = ()
     navigation_only: bool = False
     fixture_manifest: Path | None = None
@@ -787,6 +788,11 @@ def _build_render_parser() -> argparse.ArgumentParser:
         help="Browser zoom percentage recorded and applied by Playwright.",
     )
     parser.add_argument(
+        "--native-browser-zoom",
+        action="store_true",
+        help="Use Chromium tab zoom and a calibrated physical viewport in Playwright.",
+    )
+    parser.add_argument(
         "--navigation-only",
         action="store_true",
         help=(
@@ -886,6 +892,7 @@ def _parse_args(argv: list[str] | None) -> RenderConfig:
         capture_surface=str(args.capture_surface),
         kiosk_mode=str(args.kiosk_mode),
         browser_zoom=int(args.browser_zoom),
+        native_browser_zoom=args.native_browser_zoom,
         dashboard_profile=str(args.dashboard_profile),
         variables=variables,
         navigation_only=bool(args.navigation_only),
@@ -1334,6 +1341,8 @@ def _playwright_env(config: RenderConfig) -> dict[str, str]:
     env["GRAFANA_SCREENSHOT_CAPTURE_SURFACE"] = config.capture_surface
     env["GRAFANA_SCREENSHOT_KIOSK_MODE"] = config.kiosk_mode
     env["GRAFANA_SCREENSHOT_BROWSER_ZOOM"] = str(config.browser_zoom)
+    if config.native_browser_zoom:
+        env["GRAFANA_NATIVE_BROWSER_ZOOM"] = "1"
     env["GRAFANA_SCREENSHOT_NAVIGATION_ONLY"] = (
         "true" if config.navigation_only else "false"
     )
@@ -1930,7 +1939,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
 
     try:
-        if config.fallback == "playwright":
+        if config.native_browser_zoom or config.fallback == "playwright":
             return _run_playwright_fallback(config)
         _render_via_api(config)
     except RenderApiFailure as exc:
