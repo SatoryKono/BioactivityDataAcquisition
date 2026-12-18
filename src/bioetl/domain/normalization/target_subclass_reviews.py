@@ -165,8 +165,8 @@ ENZYME_REVIEWS = {
     ),
 }
 
-_RF001A = "569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8"
-_RF003B = "bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768"
+_RF001A = "569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8"  # pragma: allowlist secret
+_RF003B = "bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768"  # pragma: allowlist secret
 
 
 def _ledger(packet: str, digest: str, target_id: str) -> str:
