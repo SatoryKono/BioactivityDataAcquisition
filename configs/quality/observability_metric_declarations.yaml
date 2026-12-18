@@ -19,6 +19,7 @@ recording_rule_metrics:
   - bioetl_dq_current_status
   - bioetl_dq_first_window_reason
   - bioetl_dq_monitor_disabled_current
+  - bioetl_fleet_alerts
   - bioetl_gold_terminal_records_15m
   - bioetl_incident_alert_priority
   - bioetl_incident_global_alerts
