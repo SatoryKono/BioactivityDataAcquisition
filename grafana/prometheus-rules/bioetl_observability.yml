@@ -197,21 +197,23 @@ groups:
       - record: bioetl_l0_input_status
         labels:
           input: runtime
+        # Positive-only `or`: same-label zero flags must not hide a sibling 1
+        # (Prometheus `or` keeps the left series when label sets match).
         expr: >-
           (max by (pipeline, run_type) (
-            bioetl_runtime_alert_condition_pipeline_runs_failed_15m
-            or bioetl_runtime_alert_condition_stage_backlog_active_15m
-            or bioetl_runtime_alert_condition_stage_lag_high_15m
-            or bioetl_runtime_alert_condition_gold_write_missing_15m
+            (bioetl_runtime_alert_condition_pipeline_runs_failed_15m > 0)
+            or (bioetl_runtime_alert_condition_stage_backlog_active_15m > 0)
+            or (bioetl_runtime_alert_condition_stage_lag_high_15m > 0)
+            or (bioetl_runtime_alert_condition_gold_write_missing_15m > 0)
           ) * 2)
           or (
             ((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total[15m])) > bool 0) * 0)
             unless on (pipeline, run_type)
             max by (pipeline, run_type) (
-              bioetl_runtime_alert_condition_pipeline_runs_failed_15m
-              or bioetl_runtime_alert_condition_stage_backlog_active_15m
-              or bioetl_runtime_alert_condition_stage_lag_high_15m
-              or bioetl_runtime_alert_condition_gold_write_missing_15m
+              (bioetl_runtime_alert_condition_pipeline_runs_failed_15m > 0)
+              or (bioetl_runtime_alert_condition_stage_backlog_active_15m > 0)
+              or (bioetl_runtime_alert_condition_stage_lag_high_15m > 0)
+              or (bioetl_runtime_alert_condition_gold_write_missing_15m > 0)
             )
           )
       - record: bioetl_l0_input_status
@@ -559,16 +561,32 @@ groups:
         expr: sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total[15m])) > bool 0
 
       - record: bioetl_runtime_current_failure_signals_15m
+        # Positive-only `or` before max: a zero backlog (or other) flag must not
+        # drop a same-label lag/failure flag of 1 (INC-04 / #14577).
         expr: >-
           (
-            max by (pipeline, run_type) (bioetl_runtime_alert_condition_pipeline_runs_failed_15m or bioetl_runtime_alert_condition_stage_backlog_active_15m or bioetl_runtime_alert_condition_stage_lag_high_15m or bioetl_runtime_alert_condition_gold_write_missing_15m)
+            max by (pipeline, run_type) (
+              (bioetl_runtime_alert_condition_pipeline_runs_failed_15m > 0)
+              or (bioetl_runtime_alert_condition_stage_backlog_active_15m > 0)
+              or (bioetl_runtime_alert_condition_stage_lag_high_15m > 0)
+              or (bioetl_runtime_alert_condition_gold_write_missing_15m > 0)
+            )
             or
             (bioetl_runtime_pipeline_run_type_universe
-            * on (pipeline) group_left() max by (pipeline) (bioetl_runtime_alert_condition_pipeline_preflight_failed_15m or bioetl_runtime_alert_condition_pipeline_infrastructure_failed_15m))
+            * on (pipeline) group_left() max by (pipeline) (
+              (bioetl_runtime_alert_condition_pipeline_preflight_failed_15m > 0)
+              or (bioetl_runtime_alert_condition_pipeline_infrastructure_failed_15m > 0)
+            ))
           ) > 0
 
       - record: bioetl_runtime_current_degraded_signals_15m
-        expr: max by (pipeline, run_type) (bioetl_runtime_alert_condition_no_terminal_run_30m or bioetl_runtime_alert_condition_ingestion_throughput_degraded_15m or bioetl_runtime_alert_condition_record_flow_invariant_violated_15m or bioetl_runtime_alert_condition_validation_backlog_active_15m) > 0
+        expr: >-
+          max by (pipeline, run_type) (
+            (bioetl_runtime_alert_condition_no_terminal_run_30m > 0)
+            or (bioetl_runtime_alert_condition_ingestion_throughput_degraded_15m > 0)
+            or (bioetl_runtime_alert_condition_record_flow_invariant_violated_15m > 0)
+            or (bioetl_runtime_alert_condition_validation_backlog_active_15m > 0)
+          ) > 0
 
       - record: bioetl_runtime_current_status
         expr: (bioetl_runtime_current_failure_signals_15m * 2) or (bioetl_runtime_current_degraded_signals_15m unless on (pipeline, run_type) bioetl_runtime_current_failure_signals_15m) or (((bioetl_runtime_current_activity_15m * 0) unless on (pipeline, run_type) bioetl_runtime_current_failure_signals_15m) unless on (pipeline, run_type) bioetl_runtime_current_degraded_signals_15m)
