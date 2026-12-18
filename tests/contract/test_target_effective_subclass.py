@@ -859,7 +859,7 @@ def test_rf107_registry_covers_twenty_five_unique_decisions():
     assert sum(1 for row in rows if row["label"] == "Voltage-gated ion channels") == 4
     assert all(row["subgroup"] == "" for row in rows)
     assert all(row["verdict"] == "ACCEPT_LOCAL" for row in rows)
-    assert {review for review in TRANSPORTER_REVIEWS} >= {
+    assert set(TRANSPORTER_REVIEWS) >= {
         row["target_id"] for row in rows if row["parent"] == "Transporter"
     }
     assert set(ION_CHANNEL_REVIEWS) == {

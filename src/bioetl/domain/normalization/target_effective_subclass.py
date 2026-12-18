@@ -39,7 +39,6 @@ from bioetl.domain.normalization.target_subclass_decision import (
 )
 from bioetl.domain.normalization.target_subclass_reviews import (
     ENZYME_REVIEWS,
-    ION_CHANNEL_REVIEWS,
     TRANSPORTER_ROLE_REVIEWS,
     SubclassReview,
 )

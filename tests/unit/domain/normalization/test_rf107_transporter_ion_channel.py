@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import json
-
 import pytest
 
 from bioetl.domain.normalization.json import serialize_json_canonical
