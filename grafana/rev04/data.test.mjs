@@ -47,7 +47,15 @@ test('keep telemetry gaps and rank positive evidence without treating null as he
   );
 });
 
-import { catalog, opsQuery, records, difference, comparisonProblem, comparisonReport } from './data.mjs';
+import {
+  catalog,
+  opsQuery,
+  records,
+  difference,
+  comparisonProblem,
+  comparisonReport,
+  formatHttp5xxPercent,
+} from './data.mjs';
 
 test('0, 1 and 20 launches are valid; reject duplicates and 21 records', () => {
   const rows = Array.from({ length: 21 }, (_, i) => ({
@@ -201,4 +209,17 @@ test('use grouped counts and percentages returned by the live balance panel', ()
   assert.equal(difference('9 007 199 254 740 992', 1), null);
   assert.equal(bronzeShare('86.0%', '1 000'), 86);
   assert.equal(bronzeShare('100.1%', '1 000'), 'Unknown');
+});
+
+test('HTTP 5xx percent keeps 0..100 with a percent mark and marks empty traffic', () => {
+  assert.equal(formatHttp5xxPercent(0), '0.0%');
+  assert.equal(formatHttp5xxPercent(2.5), '2.5%');
+  assert.equal(formatHttp5xxPercent(3), '3.0%');
+  assert.equal(formatHttp5xxPercent(100), '100.0%');
+  assert.equal(formatHttp5xxPercent('2.5'), '2.5%');
+  assert.equal(formatHttp5xxPercent(null), 'N/A');
+  assert.equal(formatHttp5xxPercent(undefined), 'N/A');
+  assert.equal(formatHttp5xxPercent(''), 'N/A');
+  assert.equal(formatHttp5xxPercent(Number.NaN), 'N/A');
+  assert.equal(formatHttp5xxPercent(Number.POSITIVE_INFINITY), 'N/A');
 });
