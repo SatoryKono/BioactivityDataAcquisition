@@ -61,9 +61,7 @@ def _history(item: Row, parent: Row | None) -> set[str]:
     if item["review_conflict"] == "1":
         result.add("prior_reviews34")
     decision = item["review_decision"]
-    if decision.endswith("_HOLD"):
-        result.add("history_" + decision)
-    elif decision in _REVIEW:
+    if decision.endswith("_HOLD") or decision in _REVIEW:
         result.add("history_" + decision)
     return result
 
