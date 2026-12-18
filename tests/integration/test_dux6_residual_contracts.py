@@ -207,8 +207,8 @@ def test_pfill_12_browse_explains_artifact_backing_and_backend_failure() -> None
     assert 'index_state = "valid_empty"' in selector
     assert "$exists(items)" in selector
     assert "$count(items) = 0" in selector
-    assert '"pipeline": "VALID EMPTY"' in selector
-    assert '"pipeline_label": "VALID EMPTY"' in selector
+    assert '{"catalog_label": "VALID EMPTY"}' in selector
+    assert '"pipeline_label": "VALID EMPTY"' not in selector
     # Identity-gated row merge: only UUID rows keep passport/report fields.
     assert "items.(($type(run_id)" in selector
     assert "$merge([$, {" in selector
@@ -233,11 +233,13 @@ def test_pfill_12_browse_explains_artifact_backing_and_backend_failure() -> None
         assert "var-run_id=${__data.fields.run_id:percentencode}" in link["url"]
     assert '"run_label": $substring(run_id,0,8)' in selector
     assert '"workflow_id": workflow_id != "" ? workflow_id : "N/A"' in selector
-    for field in ("workflow", "pipeline"):
-        assert (
-            f'"{field}_passport_path": $substringAfter({field}_passport_url,'
-            in selector
-        )
+    assert (
+        '"workflow_passport_path": $substringAfter(workflow_passport_url,' in selector
+    )
+    assert (
+        '"pipeline_passport_url": $validPassport ? pipeline_passport_url : ""'
+        in selector
+    )
     assert selector.endswith("})")
     assert target.get("url") == (
         "/ops/observability/pipeline-run-reports?pipeline=${pipeline:percentencode}&limit=20"

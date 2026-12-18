@@ -298,6 +298,34 @@ def test_grafana_health_separates_manual_refresh_from_http_window() -> None:
 
 
 @pytest.mark.parametrize("directory", ["dashboards", "dashboards-adaptive"])
+def test_grafana_http_5xx_uses_percent_unit_not_fraction(directory: str) -> None:
+    """Panel 40/C is 0..100 with unit percent; empty traffic maps to N/A (#14602)."""
+    path = Path("grafana", directory, "service", "grafana-metrics.json")
+    health = next(p for p in json.loads(path.read_bytes())["panels"] if p["id"] == 40)
+    errors = next(target for target in health["targets"] if target["refId"] == "C")
+    assert errors["legendFormat"] == "HTTP 5xx"
+    assert errors["expr"].startswith("(100 *")
+    assert "or vector(NaN)" in errors["expr"]
+    overrides = {
+        item["matcher"]["options"]: {
+            prop["id"]: prop["value"] for prop in item["properties"]
+        }
+        for item in health["fieldConfig"]["overrides"]
+    }
+    assert overrides["HTTP 5xx"]["unit"] == "percent"
+    assert overrides["HTTP 5xx"]["unit"] != "percentunit"
+    defaults = health["fieldConfig"]["defaults"]
+    assert defaults["noValue"] == "No telemetry"
+    nan = next(
+        mapping
+        for mapping in defaults["mappings"]
+        if mapping.get("type") == "special"
+        and mapping.get("options", {}).get("match") == "nan"
+    )
+    assert nan["options"]["result"]["text"] == "N/A"
+
+
+@pytest.mark.parametrize("directory", ["dashboards", "dashboards-adaptive"])
 def test_grafana_prometheus_alert_states_follow_acceptance_vectors(
     directory: str,
 ) -> None:

@@ -31,6 +31,7 @@ from tests.integration._dashboard_layout_budgets import (
     LAYOUT_PROFILES,
     layout_dashboard_files,
     load_layout_dashboard,
+    panel_declared_row_cap,
 )
 from tests.integration._grafana_test_support import (
     get_dashboard_files,
@@ -177,6 +178,20 @@ def _panel_level_links(panel: dict[str, Any]) -> list[dict[str, Any]]:
     return [link for link in panel.get("links") or [] if isinstance(link, dict)]
 
 
+def _all_rows_visible(panel: dict[str, Any], limit: int) -> bool:
+    """Use the same small-row and header budgets as the first-window checks."""
+    options = panel["options"]
+    panel_px = panel["gridPos"]["h"] * 38 - 8
+    return (
+        limit > 0
+        and panel_declared_row_cap(panel) == limit
+        and options.get("cellHeight") == "sm"
+        and not options.get("enablePagination")
+        and not options["footer"].get("enablePagination")
+        and panel_px >= limit * 36 + 64 + 40
+    )
+
+
 def _list_completeness_violations(
     panel: dict[str, Any],
     key: tuple[str, int],
@@ -186,7 +201,15 @@ def _list_completeness_violations(
     violations: list[str] = []
     options = panel.get("options") or {}
     footer = options.get("footer") or {}
-    if not footer.get("countRows") or not footer.get("show"):
+    count_field = (contracted.get(key) or {}).get("count_field")
+    counter = footer.get("countRows")
+    if count_field:
+        counter = (
+            counter is False
+            and footer.get("fields") == [count_field]
+            and footer.get("reducer") == ["count"]
+        )
+    if not counter or not footer.get("show"):
         violations.append(f"{key[0]}:id={panel.get('id')} must show the row counter")
         return violations
     if not footer.get("reducer"):
@@ -209,6 +232,11 @@ def _list_completeness_violations(
             str(link.get("title") or "") == label for link in panel_links(panel)
         ):
             violations.append(f"{key[0]}:id={panel.get('id')} must expose {label!r}")
+    elif disclosure == "counter":
+        if not _all_rows_visible(panel, int(entry["limit"])):
+            violations.append(
+                f"{key[0]}:id={panel.get('id')} must fit all rows without pagination"
+            )
     elif disclosure == "pagination":
         if not (options.get("enablePagination") or footer.get("enablePagination")):
             violations.append(
@@ -386,6 +414,23 @@ def test_bounded_lists_show_the_row_counter_and_the_disclosure() -> None:
         missing
     )
     assert not offenders, "bounded list affordance violations:\n" + "\n".join(offenders)
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_overview_domain_counter_requires_six_visible_rows(profile: str) -> None:
+    board = "bioetl-overview-v2.json"
+    dashboard = load_dashboard(Path("grafana") / profile / board)
+    panel = next(p for p in dashboard["panels"] if p["id"] == 9002)
+    key = (board, panel["id"])
+    entry = next(
+        item
+        for item in _contract()["list_completeness"]
+        if (item["dashboard"], item["id"]) == key
+    )
+    assert entry["disclosure"] == "counter" and entry["limit"] == 6
+    assert not _list_completeness_violations(panel, key, {key: entry})
+    short = {**panel, "gridPos": {**panel["gridPos"], "h": 8}}
+    assert _list_completeness_violations(short, key, {key: entry})
 
 
 def test_bounded_lists_inside_rows_are_checked() -> None:
