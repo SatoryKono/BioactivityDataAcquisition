@@ -5,6 +5,30 @@ define(['@grafana/data', '@grafana/runtime'], function (data, runtime) {
   const rootClass = 'bioetl-compact-dashboard';
   const styleId = 'bioetl-compact-dashboard-style';
 
+  // Grafana 13 strips roles and ARIA attributes from text panels on every render.
+  const navigationNames = new Map([
+    ['Runs', '1. Run Explorer'],
+    ['Overview', '3. Run Overview'],
+    ['Replay', '2. Replay Readiness'],
+    ['Quality', '4. Data Quality'],
+    ['Incidents', '5. Incident Workspace'],
+  ]);
+
+  function nameNavigation(nav) {
+    nav.setAttribute('role', 'navigation');
+    nav.setAttribute('aria-label', 'BioETL dashboards');
+    for (const item of nav.querySelectorAll('.bioetl-nav-link, .bioetl-nav-current')) {
+      const name = navigationNames.get(item.textContent.trim());
+      if (name) item.setAttribute('aria-label', name);
+      if (item.matches('span.bioetl-nav-current')) {
+        item.setAttribute('role', 'group');
+        item.setAttribute('aria-current', 'page');
+      }
+    }
+    nav.querySelector('.bioetl-run-catalog-status')?.setAttribute('role', 'status');
+    nav.querySelector('.bioetl-run-catalog-retry')?.setAttribute('aria-label', 'Retry catalog');
+  }
+
   class CompactDashboardPlugin extends data.AppPlugin {
     init() {
       if (document.getElementById(styleId)) return;
@@ -12,6 +36,11 @@ define(['@grafana/data', '@grafana/runtime'], function (data, runtime) {
       const style = document.createElement('style');
       style.id = styleId;
       style.textContent = `
+        html.bioetl-compact-dashboard .bioetl-nav a:focus-visible {
+          outline: 2px solid currentColor;
+          outline-offset: 1px;
+          box-shadow: 0 0 0 3px #101820;
+        }
         /* The native period clock is part of the Grafana panel heading. */
         html.bioetl-compact-dashboard section[data-testid*="Panel header"]
           h2[title*=" · Period End · "] {
@@ -66,8 +95,23 @@ define(['@grafana/data', '@grafana/runtime'], function (data, runtime) {
       `;
       document.head.appendChild(style);
 
+      const observer = new MutationObserver(records => {
+        for (const record of records) {
+          for (const node of record.addedNodes) {
+            if (!(node instanceof Element)) continue;
+            const nav = node.closest('.bioetl-nav') || node.querySelector('.bioetl-nav');
+            if (nav) nameNavigation(nav);
+          }
+        }
+      });
       const applyLayout = ({ pathname }) => {
-        document.documentElement.classList.toggle(rootClass, dashboardPath.test(pathname));
+        const active = dashboardPath.test(pathname);
+        document.documentElement.classList.toggle(rootClass, active);
+        observer.disconnect();
+        if (active) {
+          document.querySelectorAll('.bioetl-nav').forEach(nameNavigation);
+          observer.observe(document.body, { childList: true, subtree: true });
+        }
       };
       applyLayout(runtime.locationService.getLocation());
       runtime.locationService.getLocationObservable().subscribe(applyLayout);

@@ -66,6 +66,28 @@ const source = readFileSync(process.argv[1], 'utf8');
       '});',
     ].join(String.fromCharCode(10))});
 
+    const models = readFileSync("grafana/dashboards/bioetl-run-explorer-v1.json", "utf8");
+    const nav = JSON.parse(models).panels.find(panel => panel.id === 1000).options.content;
+    const redraw = () => page.evaluate(html => {
+      const box = document.createElement("div");
+      box.innerHTML = html;
+      for (const el of box.querySelectorAll("*")) {
+        for (const attr of ["role", "aria-label", "aria-current"]) el.removeAttribute(attr);
+      }
+      document.getElementById("pageContent").replaceChildren(box);
+    }, nav);
+    for (let draw = 0; draw < 2; draw++) {
+      await redraw();
+      const bus = page.getByRole("navigation", { name: "BioETL dashboards" });
+      const current = bus.locator('[aria-current="page"]');
+      assert.equal(await current.getAttribute("aria-label"), "1. Run Explorer");
+      assert.equal(await current.getAttribute("href"), null);
+      assert.deepEqual(await bus.locator("a.bioetl-nav-link").evaluateAll(
+        links => links.map(link => link.getAttribute("aria-label"))
+      ), ["3. Run Overview", "2. Replay Readiness", "4. Data Quality", "5. Incident Workspace"]);
+      assert.equal(await bus.getByRole("status").count(), 1);
+      assert.equal(await bus.getByRole("link", {name:"Retry catalog"}).count(), 1);
+    }
     const menu = page.getByTestId(menuId);
     const answer = page.locator('#pageContent');
     const menuBox = await menu.boundingBox();
@@ -80,6 +102,8 @@ const source = readFileSync(process.argv[1], 'utf8');
 
     await page.evaluate(() => window.navigate({pathname: '/d/bioetl-overview-v2-copy'}));
     assert.equal(await page.locator('html.bioetl-compact-dashboard').count(), 0);
+    await redraw();
+    assert.equal(await page.locator('.bioetl-nav [aria-current]').count(), 0);
   } finally {
     await browser.close();
   }
