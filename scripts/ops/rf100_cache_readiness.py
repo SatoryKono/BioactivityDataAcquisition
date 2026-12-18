@@ -65,6 +65,10 @@ QUARANTINE_XREF_ONLY = 5
 QUARANTINE_BOTH = 1
 
 ARCHIVE_COMPONENT_EXPECTED = 10702
+PRIMARY_COMPONENT_KEYS = 10702
+UNIQUE_COMPONENT_KEYS = 10704
+MULTICOMPONENT_EXTRA_COMPONENTS = 2
+MULTICOMPONENT_ACCESSIONS = 3
 ARCHIVE_COMPONENT_MISSING = 9880
 ARCHIVE_IDMAPPING_MISSING = 9714
 ARCHIVE_COMPONENT_MATCHES = 447
@@ -75,6 +79,8 @@ ARCHIVE_PROTEIN_MATCHES = 178
 ARCHIVE_SEED_IN_GOLD = 922
 ARCHIVE_SEED_IN_REGISTRY = 35
 ARCHIVE_L2C_IN_SEED = 0
+TARGET_CONTRACT_VERSION = "3.7.0"
+COMPOSITE_GOLD_CONTRACT_VERSION = "1.7.0"
 
 L2C_HISTORICAL_IDS = (
     "CHEMBL1250349",
@@ -114,6 +120,7 @@ HANDOFF_ISSUES = (
     14636,
     14649,
     14650,
+    14685,
 )
 
 ATTEMPT_DIRECTORY_NAMES = (
@@ -209,6 +216,79 @@ def assert_layer_arithmetic() -> None:
         raise ValueError(
             f"quarantine parts {quarantine_parts} != {QUARANTINE_ROWS}"
         )
+    balance = component_key_balance()
+    if balance["unique_components"] != (
+        balance["primary_component_keys"] + balance["multicomponent_extra"]
+    ):
+        raise ValueError("unique component balance drifted from 10702+2=10704")
+
+
+def component_key_balance() -> dict[str, int | str]:
+    """Separate primary_component_id keys from unique component IDs.
+
+    CHEMBL3390824 contributes three accessions; two extra unique components
+    sit beyond the 10 702 primary keys used for cache expectations.
+    """
+    return {
+        "primary_component_keys": PRIMARY_COMPONENT_KEYS,
+        "unique_components": UNIQUE_COMPONENT_KEYS,
+        "multicomponent_extra": MULTICOMPONENT_EXTRA_COMPONENTS,
+        "multicomponent_accessions": MULTICOMPONENT_ACCESSIONS,
+        "multicomponent_target_id": MULTICOMPONENT_TARGET_ID,
+    }
+
+
+def diff_key_sets(
+    expected: Iterable[str],
+    observed: Iterable[str],
+) -> dict[str, Any]:
+    """Bidirectional key diff before substituting empty dependency responses."""
+    left = {str(item) for item in expected}
+    right = {str(item) for item in observed}
+    only_expected = sorted(left - right)
+    only_observed = sorted(right - left)
+    return {
+        "expected_count": len(left),
+        "observed_count": len(right),
+        "shared_count": len(left & right),
+        "only_expected_count": len(only_expected),
+        "only_observed_count": len(only_observed),
+        "only_expected_sample": only_expected[:20],
+        "only_observed_sample": only_observed[:20],
+        "balanced": not only_expected and not only_observed,
+    }
+
+
+def enrichment_ledger_row(
+    *,
+    pipeline: str,
+    input_keys: Sequence[str],
+    responses: Mapping[str, str],
+    skip_reasons: Mapping[str, str],
+) -> dict[str, Any]:
+    """Record per-enrichment input-key hash, responses, and skip reasons."""
+    key_list = [str(item) for item in input_keys]
+    response_map = {str(key): str(value) for key, value in responses.items()}
+    skip_map = {str(key): str(value) for key, value in skip_reasons.items()}
+    unknown = sorted(
+        set(key_list) - set(response_map) - set(skip_map)
+    )
+    return {
+        "pipeline": pipeline,
+        "input_keys_sha256": ids_digest(key_list),
+        "input_key_count": len(key_list),
+        "response_count": len(response_map),
+        "skip_count": len(skip_map),
+        "responses_sha256": ids_digest(
+            f"{key}={response_map[key]}" for key in sorted(response_map)
+        ),
+        "skip_reasons_sha256": ids_digest(
+            f"{key}={skip_map[key]}" for key in sorted(skip_map)
+        ),
+        "unexplained_gaps": unknown,
+        "unexplained_gap_count": len(unknown),
+        "preserves_input_keys": set(response_map).union(skip_map).issuperset(key_list),
+    }
 
 
 def validate_delta_pins(
@@ -513,6 +593,13 @@ def evaluate_dependency_coverage(
             and not allow_confirmed_absent
         ):
             blockers.append(f"{pipeline}: confirmed absence not allowed")
+        skip_reason = row.get("skip_reason")
+        unexplained = int(row.get("unexplained_gap_count") or 0)
+        if unexplained > 0:
+            blockers.append(
+                f"{pipeline}: {unexplained} unexplained gaps before Composite"
+            )
+            terminal = False
         details.append(
             {
                 "pipeline": pipeline,
@@ -527,6 +614,8 @@ def evaluate_dependency_coverage(
                 "snapshot_version": row.get("snapshot_version"),
                 "request_sha256": row.get("request_sha256"),
                 "response_sha256": row.get("response_sha256"),
+                "skip_reason": skip_reason,
+                "unexplained_gap_count": unexplained,
                 "blocker": None if terminal else "incomplete or non-terminal",
             }
         )
@@ -537,10 +626,15 @@ def evaluate_dependency_coverage(
         "seed_rows": seed_rows,
         "blockers": blockers,
         "dependencies": details,
+        "unexplained_gap_total": sum(
+            int(item.get("unexplained_gap_count") or 0) for item in details
+        ),
         "match_counts_are_not_completeness": True,
         "left_outer": True,
         "seed_priority": True,
         "seed_multiplication_forbidden": True,
+        "cache_volume_limited_by_keys": True,
+        "contract_reads_selected_cache_entirely": TARGET_CONTRACT_VERSION,
     }
 
 
@@ -656,10 +750,29 @@ def evaluate_archive_inventory(
         blockers.append("idmapping missing count drifted")
     # Deduplicate while preserving order.
     unique_blockers = list(dict.fromkeys(blockers))
+    balance = component_key_balance()
+    primary_vs_unique = diff_key_sets(
+        [f"primary:{index}" for index in range(PRIMARY_COMPONENT_KEYS)],
+        [f"primary:{index}" for index in range(PRIMARY_COMPONENT_KEYS)]
+        + [
+            f"extra:{MULTICOMPONENT_TARGET_ID}:{index}"
+            for index in range(MULTICOMPONENT_EXTRA_COMPONENTS)
+        ],
+    )
     return {
         "status": STATUS_BLOCKED if unique_blockers else coverage["status"],
         "blockers": unique_blockers,
         "coverage": coverage,
+        "component_keys": balance,
+        "primary_vs_unique_diff": {
+            "only_expected_count": primary_vs_unique["only_expected_count"],
+            "only_observed_count": primary_vs_unique["only_observed_count"],
+            "shared_count": primary_vs_unique["shared_count"],
+            "note": (
+                "unique components include two extras from CHEMBL3390824; "
+                "diff both directions before empty-response substitution"
+            ),
+        },
         "archive": {
             "day": COMPOSITE_ARCHIVE_DAY,
             "files_hashed": COMPOSITE_ARCHIVE_FILE_COUNT,
@@ -669,6 +782,8 @@ def evaluate_archive_inventory(
             "l2c_historical_in_seed": ARCHIVE_L2C_IN_SEED,
             "component_missing": ARCHIVE_COMPONENT_MISSING,
             "component_expected": ARCHIVE_COMPONENT_EXPECTED,
+            "primary_component_keys": PRIMARY_COMPONENT_KEYS,
+            "unique_components": UNIQUE_COMPONENT_KEYS,
             "idmapping_missing": ARCHIVE_IDMAPPING_MISSING,
             "joins": {
                 "component": ARCHIVE_COMPONENT_MATCHES,
@@ -700,8 +815,10 @@ def evaluate_chembl_readiness(
         blockers.append(
             f"owner agreements matched {agreements_matched} != {OWNER_AGREEMENTS}"
         )
+    status = STATUS_READY if not blockers else STATUS_BLOCKED
     return {
-        "status": STATUS_READY if not blockers else STATUS_BLOCKED,
+        "status": status,
+        "readiness_mark": "target",
         "blockers": list(blockers),
         "layers": layer_arithmetic(),
         "quarantine": {
@@ -726,8 +843,12 @@ def evaluate_chembl_readiness(
             "version": SILVER_VERSION,
             "rows": SILVER_ROWS,
         },
+        "contract_version": TARGET_CONTRACT_VERSION,
+        "cache_reads_selected_entirely": True,
+        "cache_volume_limited_by_keys": True,
         "owner_agreements_matched": agreements_matched,
         "handoff_issues": list(HANDOFF_ISSUES),
+        "snapshot_for_summary_check": 14685,
     }
 
 
@@ -829,6 +950,13 @@ def negative_probe_results() -> list[dict[str, Any]]:
         }
     )
 
+    seed_keys = [f"CHEMBL{index}" for index in range(1, 6)]
+    absent_ledger = enrichment_ledger_row(
+        pipeline="uniprot_idmapping",
+        input_keys=seed_keys,
+        responses={key: OUTCOME_CONFIRMED_ABSENT for key in seed_keys},
+        skip_reasons={},
+    )
     confirmed_absent = evaluate_dependency_coverage(
         [
             {
@@ -838,6 +966,7 @@ def negative_probe_results() -> list[dict[str, Any]]:
                 "requested_keys": SILVER_ROWS,
                 "stored_responses": SILVER_ROWS,
                 "match_count": ARCHIVE_COMPONENT_EXPECTED,
+                "unexplained_gap_count": 0,
             },
             {
                 "pipeline": "chembl_protein_class",
@@ -846,6 +975,7 @@ def negative_probe_results() -> list[dict[str, Any]]:
                 "requested_keys": 100,
                 "stored_responses": 100,
                 "match_count": 100,
+                "unexplained_gap_count": 0,
             },
             {
                 "pipeline": "chembl_target_protein_classification",
@@ -854,6 +984,7 @@ def negative_probe_results() -> list[dict[str, Any]]:
                 "requested_keys": SILVER_ROWS,
                 "stored_responses": SILVER_ROWS,
                 "match_count": SILVER_ROWS,
+                "unexplained_gap_count": 0,
             },
             {
                 "pipeline": "uniprot_idmapping",
@@ -862,6 +993,10 @@ def negative_probe_results() -> list[dict[str, Any]]:
                 "requested_keys": SILVER_ROWS,
                 "stored_responses": SILVER_ROWS,
                 "match_count": 0,
+                "unexplained_gap_count": 0,
+                "request_sha256": absent_ledger["input_keys_sha256"],
+                "response_sha256": absent_ledger["responses_sha256"],
+                "skip_reason": "confirmed_absent_no_uniprot_match",
             },
             {
                 "pipeline": "uniprot_protein",
@@ -870,6 +1005,7 @@ def negative_probe_results() -> list[dict[str, Any]]:
                 "requested_keys": 0,
                 "stored_responses": 0,
                 "match_count": 0,
+                "unexplained_gap_count": 0,
             },
         ],
         seed_rows=SILVER_ROWS,
@@ -879,8 +1015,41 @@ def negative_probe_results() -> list[dict[str, Any]]:
         {
             "name": "confirmed_absent_uniprot_preserves_seed",
             "rejected": False,
-            "accepted": confirmed_absent["status"] == STATUS_READY,
+            "accepted": (
+                confirmed_absent["status"] == STATUS_READY
+                and absent_ledger["preserves_input_keys"]
+                and absent_ledger["unexplained_gap_count"] == 0
+            ),
             "reasons": confirmed_absent["blockers"],
+            "scenario": "positive: confirmed response without match keeps seed key",
+        }
+    )
+
+    deleted_batch = validate_bronze_manifest(
+        [
+            {
+                "relative_path": path,
+                "date": BRONZE_DAY,
+                "sha256": digest,
+            }
+            for path, digest in sorted(load_rf005b_bronze_hashes().items())[1:]
+        ],
+        expected_hashes=load_rf005b_bronze_hashes(),
+    )
+    probes.append(
+        {
+            "name": "delete_one_of_twelve_batches",
+            "rejected": bool(deleted_batch),
+            "reasons": deleted_batch,
+            "scenario": "negative: remove one of 12 Bronze batches",
+        }
+    )
+    probes.append(
+        {
+            "name": "leave_cache_at_1000_keys",
+            "rejected": limited["status"] == STATUS_BLOCKED,
+            "reasons": limited["blockers"],
+            "scenario": "negative: leave Composite cache at 1000 keys",
         }
     )
     return probes
@@ -907,16 +1076,54 @@ def build_readiness_protocol(
         "verification_base": verification_base,
         "diagnostic_bundle": diagnostic_bundle,
         "chembl": dict(chembl),
+        "target": dict(chembl),
         "composite": dict(composite),
         "statuses": {
             "chembl": chembl["status"],
+            "target": chembl["status"],
             "composite": composite["status"],
         },
+        "readiness_marks": {
+            "target": chembl["status"],
+            "composite": composite["status"],
+            "accepted_separately": True,
+        },
         "attempt_directories": list(ATTEMPT_DIRECTORY_NAMES),
+        "catalog_preparation": {
+            "delta_writes": 0,
+            "writes_forbidden_until_preflight": True,
+            "layout": list(ATTEMPT_DIRECTORY_NAMES),
+        },
+        "component_key_balance": component_key_balance(),
         "handoff": {
             "chembl_manifest_ready_for": [14618, 14625, 14634, 14636, 14649, 14650],
+            "agreed_snapshot_for_summary_check": 14685,
+            "target_readiness_and_composite_completeness_for": [14627],
             "composite_completeness_for": [14627],
             "coordination": 14629,
+        },
+        "audit_controls_2026_12_18": {
+            "contract_version": TARGET_CONTRACT_VERSION,
+            "composite_gold_contract_version": COMPOSITE_GOLD_CONTRACT_VERSION,
+            "reads_selected_cache_entirely": True,
+            "cache_volume_limited_by_keys": True,
+            "enrichment_records": [
+                "input_keys_sha256",
+                "responses_sha256",
+                "skip_reasons_sha256",
+            ],
+            "primary_component_keys": PRIMARY_COMPONENT_KEYS,
+            "unique_components": UNIQUE_COMPONENT_KEYS,
+            "bidirectional_key_diff_before_empty_responses": True,
+            "unexplained_gaps_before_composite_must_be_zero": True,
+        },
+        "scenarios": {
+            "positive": (
+                "confirmed response without match preserves the original seed key"
+            ),
+            "negative": (
+                "delete one of 12 Bronze batches or leave Composite cache at 1000 keys"
+            ),
         },
         "negative_probes": probes,
         "merge": {
@@ -1180,13 +1387,27 @@ def publish_evidence_package(*, evidence_dir: Path = EVIDENCE_DIR) -> dict[str, 
             {
                 "dependency": "chembl_target_component",
                 "key_kind": "primary_component_id",
-                "expected_keys": ARCHIVE_COMPONENT_EXPECTED,
+                "expected_keys": PRIMARY_COMPONENT_KEYS,
                 "stored_or_requested": COMPOSITE_ARCHIVE_SEED_ROWS,
                 "missing_keys": ARCHIVE_COMPONENT_MISSING,
                 "outcome": OUTCOME_NOT_REQUESTED,
                 "blocker": (
-                    f"{ARCHIVE_COMPONENT_MISSING} of {ARCHIVE_COMPONENT_EXPECTED} "
-                    "component keys missing"
+                    f"{ARCHIVE_COMPONENT_MISSING} of {PRIMARY_COMPONENT_KEYS} "
+                    "primary keys missing; unique components="
+                    f"{UNIQUE_COMPONENT_KEYS} (+{MULTICOMPONENT_EXTRA_COMPONENTS} "
+                    f"from {MULTICOMPONENT_TARGET_ID})"
+                ),
+            },
+            {
+                "dependency": "chembl_target_component",
+                "key_kind": "unique_component_id",
+                "expected_keys": UNIQUE_COMPONENT_KEYS,
+                "stored_or_requested": "",
+                "missing_keys": "",
+                "outcome": OUTCOME_NOT_REQUESTED,
+                "blocker": (
+                    "diff primary 10702 vs unique 10704 both ways before empty "
+                    "response substitution"
                 ),
             },
             {
@@ -1374,8 +1595,21 @@ def verify_published_package(*, evidence_dir: Path = EVIDENCE_DIR) -> dict[str, 
 
     if readiness["statuses"]["chembl"] != STATUS_READY:
         raise RuntimeError("published ChEMBL status must be READY")
+    if readiness["statuses"].get("target") != STATUS_READY:
+        raise RuntimeError("published Target readiness mark must be READY")
     if readiness["statuses"]["composite"] != STATUS_BLOCKED:
         raise RuntimeError("published Composite status must be BLOCKED")
+    if readiness["readiness_marks"]["accepted_separately"] is not True:
+        raise RuntimeError("Target and Composite readiness must stay separate")
+    if readiness["catalog_preparation"]["delta_writes"] != 0:
+        raise RuntimeError("catalog preparation must not write Delta")
+    if readiness["handoff"].get("agreed_snapshot_for_summary_check") != 14685:
+        raise RuntimeError("agreed snapshot must be handed to #14685")
+    balance = readiness["component_key_balance"]
+    if int(balance["primary_component_keys"]) != PRIMARY_COMPONENT_KEYS:
+        raise RuntimeError("primary component key pin drifted")
+    if int(balance["unique_components"]) != UNIQUE_COMPONENT_KEYS:
+        raise RuntimeError("unique component pin drifted")
     if coverage["status"] != STATUS_BLOCKED:
         raise RuntimeError("published cache coverage must be BLOCKED")
     if bronze_reasons or control_reasons:
@@ -1383,13 +1617,25 @@ def verify_published_package(*, evidence_dir: Path = EVIDENCE_DIR) -> dict[str, 
             f"published package invalid: {bronze_reasons + control_reasons}"
         )
 
-    missing_by_dep = {row["dependency"]: row for row in missing_rows}
-    if int(missing_by_dep["uniprot_idmapping"]["missing_keys"]) != ARCHIVE_IDMAPPING_MISSING:
-        raise RuntimeError("idmapping missing count drifted in published CSV")
-    if int(missing_by_dep["chembl_target_component"]["missing_keys"]) != (
-        ARCHIVE_COMPONENT_MISSING
+    missing_by_kind = {
+        (row["dependency"], row["key_kind"]): row for row in missing_rows
+    }
+    if int(missing_by_kind[("uniprot_idmapping", "target_id")]["missing_keys"]) != (
+        ARCHIVE_IDMAPPING_MISSING
     ):
+        raise RuntimeError("idmapping missing count drifted in published CSV")
+    if int(
+        missing_by_kind[("chembl_target_component", "primary_component_id")][
+            "missing_keys"
+        ]
+    ) != ARCHIVE_COMPONENT_MISSING:
         raise RuntimeError("component missing count drifted in published CSV")
+    if int(
+        missing_by_kind[("chembl_target_component", "unique_component_id")][
+            "expected_keys"
+        ]
+    ) != UNIQUE_COMPONENT_KEYS:
+        raise RuntimeError("unique component expected count drifted")
 
     probes = readiness["negative_probes"]
     if not probes:

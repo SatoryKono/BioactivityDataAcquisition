@@ -49,8 +49,14 @@ def test_published_readiness_separates_chembl_ready_from_composite_blocked() -> 
     assert readiness["issue"] == 14633
     assert readiness["statuses"] == {
         "chembl": "READY",
+        "target": "READY",
         "composite": "BLOCKED",
     }
+    assert readiness["readiness_marks"]["accepted_separately"] is True
+    assert readiness["catalog_preparation"]["delta_writes"] == 0
+    assert readiness["handoff"]["agreed_snapshot_for_summary_check"] == 14685
+    assert readiness["component_key_balance"]["primary_component_keys"] == 10702
+    assert readiness["component_key_balance"]["unique_components"] == 10704
     assert readiness["source_tables_unchanged"] is True
     assert readiness["active_config_unchanged"] is True
     assert readiness["chembl"]["owner_agreements_matched"] == 979
@@ -68,17 +74,67 @@ def test_bronze_manifest_pins_twelve_chembl37_batches() -> None:
 
 def test_archive_missing_counts_and_match_counts_are_separate() -> None:
     coverage = json.loads((EVIDENCE / "rf100-cache-coverage.json").read_bytes())
-    missing = {row["dependency"]: row for row in _csv_rows("rf100-missing-cache-keys.csv")}
+    missing = {
+        (row["dependency"], row["key_kind"]): row
+        for row in _csv_rows("rf100-missing-cache-keys.csv")
+    }
     assert coverage["status"] == "BLOCKED"
     assert coverage["match_counts_are_not_completeness"] is True
-    assert int(missing["uniprot_idmapping"]["missing_keys"]) == 9714
-    assert int(missing["chembl_target_component"]["missing_keys"]) == 9880
-    assert int(missing["chembl_target_component"]["expected_keys"]) == 10702
+    assert int(missing[("uniprot_idmapping", "target_id")]["missing_keys"]) == 9714
+    assert (
+        int(missing[("chembl_target_component", "primary_component_id")]["missing_keys"])
+        == 9880
+    )
+    assert (
+        int(missing[("chembl_target_component", "primary_component_id")]["expected_keys"])
+        == 10702
+    )
+    assert (
+        int(missing[("chembl_target_component", "unique_component_id")]["expected_keys"])
+        == 10704
+    )
     deps = {row["pipeline"]: row for row in coverage["dependencies"]}
     assert deps["uniprot_idmapping"]["match_count"] == 227
     assert deps["chembl_target_component"]["match_count"] == 447
     assert deps["chembl_target_protein_classification"]["match_count"] == 922
     assert deps["uniprot_protein"]["match_count"] == 178
+
+
+def test_primary_and_unique_component_keys_diff_both_ways() -> None:
+    balance = rf100.component_key_balance()
+    assert balance["primary_component_keys"] == 10702
+    assert balance["unique_components"] == 10704
+    assert balance["multicomponent_extra"] == 2
+    assert balance["multicomponent_target_id"] == "CHEMBL3390824"
+    primary = {f"p{index}" for index in range(10702)}
+    unique = primary | {"extra-a", "extra-b"}
+    diff = rf100.diff_key_sets(primary, unique)
+    assert diff["only_expected_count"] == 0
+    assert diff["only_observed_count"] == 2
+    assert not diff["balanced"]
+    reverse = rf100.diff_key_sets(unique, primary)
+    assert reverse["only_expected_count"] == 2
+    assert reverse["only_observed_count"] == 0
+
+
+def test_enrichment_ledger_preserves_seed_on_confirmed_absent() -> None:
+    keys = ["CHEMBL1", "CHEMBL2"]
+    ledger = rf100.enrichment_ledger_row(
+        pipeline="uniprot_idmapping",
+        input_keys=keys,
+        responses={key: "confirmed_absent" for key in keys},
+        skip_reasons={},
+    )
+    assert ledger["preserves_input_keys"]
+    assert ledger["unexplained_gap_count"] == 0
+    gap = rf100.enrichment_ledger_row(
+        pipeline="uniprot_idmapping",
+        input_keys=keys,
+        responses={"CHEMBL1": "found"},
+        skip_reasons={},
+    )
+    assert gap["unexplained_gap_count"] == 1
+    assert gap["unexplained_gaps"] == ["CHEMBL2"]
 
 
 def test_control_sample_keeps_out_of_gold_ec_ids_outside_denominator() -> None:
@@ -115,9 +171,13 @@ def test_negative_probes_reject_limited_and_mixed_inputs() -> None:
         "foreign_delta_version",
         "incomplete_dependency_chain",
         "limited_1000_row_cache",
+        "delete_one_of_twelve_batches",
+        "leave_cache_at_1000_keys",
     ):
         assert probes[name]["rejected"], name
     assert probes["confirmed_absent_uniprot_preserves_seed"]["accepted"]
+    scenario = probes["confirmed_absent_uniprot_preserves_seed"]["scenario"]
+    assert "keeps seed key" in scenario or "preserves" in scenario
     mixed = rf100.evaluate_archive_inventory(mixed_cache_dates=True)
     assert mixed["status"] == rf100.STATUS_BLOCKED
     assert any("mixed cache dates" in item for item in mixed["blockers"])
