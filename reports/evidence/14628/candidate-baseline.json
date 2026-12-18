@@ -1,0 +1,80 @@
+{
+  "artifact": "bioetl_target_v37_fresh_root_cutover_v1",
+  "composite_gold_contract": "1.7.0",
+  "config_root": "<isolated-workspace>/candidate/configs",
+  "config_sha256": "7dcdd88afa68be1e185298d06b42f030e3d7a45ddba2dc3c5a462df15ac97385",
+  "data_root": "<isolated-workspace>/candidate/data",
+  "instruction_version": "1.1.0",
+  "legacy_marker": "1.0.0",
+  "profile_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+  "release_id": "rf113-14628-lab",
+  "release_pins": {
+    "acceptance_sha256": "438cc2bf299ab81830193e1892bf37c67b603e12c21670ce01bd6fd0a4f26f29",
+    "classification_schema_version": "3.1.0",
+    "composite_contract": "1.7.0",
+    "gold_family_approvals_sha256": "b172a2ed38ccdb32a5dbaca9c61d16d6694f3ca795fdfccf42f66cdc8b95eac8",
+    "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v3",
+    "normalization_version": "bioetl-iuphar-input-v1",
+    "profile_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+    "rules_version": "local-rules-2026.11.23",
+    "snapshot_manifest_sha256": "2dcfde4b7790845383781b79e540b52ede0abf01def04a53cf952fd2c7bc0f1e",
+    "table_contract": "3.7.0"
+  },
+  "required_marker": "1.1.0",
+  "schema_version": 2,
+  "standalone_contract": "3.7.0",
+  "tables": [
+    {
+      "delta_schema_sha256": "c3756b348f2b1c27f0d43d12c11a9f30f1bb539e10e064cf00143bcdf2adbd70",
+      "delta_table_id": "e996da5b-5306-46e9-8b60-3201efe90a47",
+      "delta_version": 0,
+      "exists": true,
+      "key_set_sha256": "7069f0247c7b95963c88845991cf60ab58061280c6faca0920a542fef5815661",
+      "layer": "silver",
+      "marker": "1.1.0",
+      "owner": "chembl",
+      "path": "<isolated-workspace>/candidate/data/output/silver/chembl/target",
+      "path_sha256": "d4207b5a8dfa19eabde55e9831385379e927b2b3374f954a965b30be0e29ec86",
+      "row_count": 1
+    },
+    {
+      "delta_schema_sha256": "c3756b348f2b1c27f0d43d12c11a9f30f1bb539e10e064cf00143bcdf2adbd70",
+      "delta_table_id": "2ec3c84d-cec2-406c-88df-4a19416c63c5",
+      "delta_version": 0,
+      "exists": true,
+      "key_set_sha256": "7069f0247c7b95963c88845991cf60ab58061280c6faca0920a542fef5815661",
+      "layer": "gold",
+      "marker": "1.1.0",
+      "owner": "chembl",
+      "path": "<isolated-workspace>/candidate/data/output/gold/chembl/target",
+      "path_sha256": "352d23da391264e20fdf2572048ed30840a7f4fbf4070b2b8c3ca1f36feb5a86",
+      "row_count": 1
+    },
+    {
+      "delta_schema_sha256": "c3756b348f2b1c27f0d43d12c11a9f30f1bb539e10e064cf00143bcdf2adbd70",
+      "delta_table_id": "b27b2320-b4c1-4bf6-a0fd-672b6d846986",
+      "delta_version": 0,
+      "exists": true,
+      "key_set_sha256": "e4c2f994f116de2f0a46066b994ab4354fc7270fd2e85c3739699fe0a8568cf9",
+      "layer": "silver",
+      "marker": "1.1.0",
+      "owner": "composite",
+      "path": "<isolated-workspace>/candidate/data/output/silver/composite/target",
+      "path_sha256": "8641c2a7c0cbbc1d3dbeb18071a7c010a35a1d5159c3199ac6503912fc719d09",
+      "row_count": 1
+    },
+    {
+      "delta_schema_sha256": "c3756b348f2b1c27f0d43d12c11a9f30f1bb539e10e064cf00143bcdf2adbd70",
+      "delta_table_id": "24f870e9-77f7-4f4d-b928-1f0631678ea9",
+      "delta_version": 0,
+      "exists": true,
+      "key_set_sha256": "e4c2f994f116de2f0a46066b994ab4354fc7270fd2e85c3739699fe0a8568cf9",
+      "layer": "gold",
+      "marker": "1.1.0",
+      "owner": "composite",
+      "path": "<isolated-workspace>/candidate/data/output/gold/composite/target",
+      "path_sha256": "5b30dd531c42f909c53960709638e246cabd65d19a6de0e95276b9bc6fd2dd83",
+      "row_count": 1
+    }
+  ]
+}
