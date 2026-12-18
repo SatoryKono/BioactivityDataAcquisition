@@ -1043,6 +1043,7 @@ _DQ_STAGE_SPECS = (
 )
 _DQ_STAGE_BALANCE = (
     "($rows := rows; $failed := status = 'unavailable'; "
+    "$source := silver_deduplicated_source; $estimate := silver_deduplicated_estimate; "
     "$inputs := $type(stage_inputs) = 'array' ? stage_inputs : []; "
     "$input := function($stage) { ($n := $inputs[stage_id=$stage][0].records_in; "
     "$type($n) = 'number' ? $string($n) : 'UNKNOWN · PARTIAL') }; "
