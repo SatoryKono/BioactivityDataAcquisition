@@ -216,6 +216,15 @@ def test_dq_saved_evidence_drops_identity_and_keeps_expanded_geometry(
     assert 9452 not in panels
     assert panels[9400]["gridPos"] == {"x": 0, "y": 0, "w": 14, "h": 4}
     assert panels[9402]["gridPos"] == {"x": 14, "y": 0, "w": 10, "h": 7}
+    assert panels[1000]["gridPos"] == {"x": 0, "y": 4, "w": 14, "h": 3}
+    assert (
+        panels[9400]["gridPos"]["y"] + panels[9400]["gridPos"]["h"]
+        == panels[1000]["gridPos"]["y"]
+    )
+    assert (
+        panels[1000]["gridPos"]["y"] + panels[1000]["gridPos"]["h"]
+        == panels[9402]["gridPos"]["y"] + panels[9402]["gridPos"]["h"]
+    )
     row = next(panel for panel in dashboard["panels"] if panel.get("id") == 9450)
     children = sorted(row["panels"], key=lambda panel: panel["gridPos"]["y"])
     assert [child["id"] for child in children] == [9460, 9451, 9473]
