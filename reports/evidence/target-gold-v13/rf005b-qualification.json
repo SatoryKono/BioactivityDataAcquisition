@@ -1,201 +1,1046 @@
 {
-  "artifact": "rf005b_chembl_composite_writer_qualification",
-  "as_of_utc": "2026-12-18T00:14:05Z",
-  "issue": 14537,
-  "scope": "Qualify candidate profile v37-offline-005 for ChEMBL Target and Composite Target writers. No production cutover.",
-  "qualification_git": "576925b5b95b5d8616a4e340fccdaf9219227778",
-  "predecessors": {
-    "rf004c": 14535,
-    "rf005a": 14536,
-    "rf005a_merge_commit": "576925b5b95b5d8616a4e340fccdaf9219227778",
-    "rf005a_pr": 14572
-  },
+  "as_of": "2026-12-18T00:48:13.741857+00:00",
   "baseline": {
+    "additional_needed": 2703,
     "decision": "ACCEPTED_RESEARCH_BASELINE",
     "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
-    "version": 13,
     "denominator": 9142,
-    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "effective_class": {
+      "filled": 9099,
+      "missing": 43
+    },
+    "effective_subclasses": {
+      "empty": 2867,
+      "generic": 272,
+      "specific": 5525,
+      "unresolved": 478
+    },
+    "gold_parquet_sha256": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d",
+    "missing_concrete": 3617,
     "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
-    "snapshot_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
     "silver_delta_id": "74b18345-f598-419c-8141-e64b8d434076",
     "silver_delta_version": 24,
-    "gold_parquet_sha256": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d",
-    "source_run": "905a18e0-c00d-5a04-af9b-6af60a6a8958"
+    "snapshot_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "source_git": "ef3a5a0b0fea8b7eb123c5a489e3737fbabf364d",
+    "source_run": "905a18e0-c00d-5a04-af9b-6af60a6a8958",
+    "subgroup_required": false,
+    "target_coverage": 0.9,
+    "version": 13
   },
-  "inputs_sha256": {
-    "qualification.json": "c9395bfed6d0c41710471056f71e681643e2d91f2988a802c35e5dbe8ce9611f",
-    "rf005a-control-set.json": "102ab2ef3208cf9c989666d06e6217208412db77d0c9785fdb6f0fc59c482495",
-    "rf005a-independent.json": "27b265468efbd513f079c4816b4b31a5d00a3946030f7a10391cb3d659dd37a6",
-    "rf004c-regression.json": "82ce77e72e578526285775e53cb575ffa0e58f7ab4b2fa5ecf5fb41067c12521",
-    "operational-admission.json": "9a174d707a658f29c61aeca72ab526b7dbc50104b4f158486c27759105306014",
-    "v37-offline-005/profile-offline.template.json": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477"
-  },
-  "production_decision": "NO_GO",
-  "production_writes": 0,
-  "live_cutover": "NOT_RUN",
-  "checks": {
-    "rf008_independent_reevaluation": {
-      "status": "BOUNDED_ONLY",
-      "result": "FAIL_FOR_NEW_DECISIONS",
-      "prior_receipt_status": "PASS",
-      "prior_run_id": "99aa6e33-c849-48c0-a666-7d149322ad78",
-      "independent_references": 22,
-      "separate_user_class_controls": 90,
-      "cohort": 112,
-      "extension_intersection_with_rf008": 0,
-      "applicability": "Prior RF-008 PASS covers only the bounded 22 independent references plus 90 class controls. After RF-005a control-set and independent-review etalon changes, that PASS does not admit the 685 extension or any new L2 decisions. biological_accuracy_accepted remains false.",
-      "controls": [
-        "rf005a-control-set.json controls.extension_intersection_with_rf008 == 0",
-        "qualification.json qualification.rf008.scientific_status == bounded_reference_cases_only",
-        "rf005a-independent.json admission blockers include RF008_BOUNDED_ONLY"
-      ]
-    },
-    "qualify_target_subclasses_workflow": {
-      "status": "FAIL",
-      "command": "python -m scripts.ops qualify-target-subclasses workflow --attempt-root <abs>/reports/local/rf005b-workflow-20261218T001241Z --bronze-date 2026-12-16",
-      "attempt_root": "reports/local/rf005b-workflow-20261218T001241Z",
-      "bronze_date": "2026-12-16",
-      "table_contract": "3.7.0",
-      "limit": null,
-      "limit_note": "For physical 3.7.0 the qualifier omits --limit and processes the full selected Bronze cache. The historical Composite slice of 1000 targets in qualification.json is recorded separately and is not a substitute for this full-cohort gate.",
-      "exit_code": 82,
-      "error": "Cached Bronze execution requires at least one persisted batch file for snapshot provenance",
-      "source_links": "NOT_VERIFIED",
-      "contracts": "NOT_VERIFIED",
-      "consumers": "NOT_VERIFIED",
-      "export_versions": "NOT_VERIFIED",
-      "rollback": "N/A_NO_WRITES"
-    },
-    "qualify_target_subclasses_composite": {
-      "status": "FAIL",
-      "command": "python -m scripts.ops qualify-target-subclasses composite --attempt-root <abs>/reports/local/rf005b-composite-20261218T001241Z --bronze-date 2026-12-16",
-      "attempt_root": "reports/local/rf005b-composite-20261218T001241Z",
-      "bronze_date": "2026-12-16",
-      "table_contract": "3.7.0",
-      "composite_gold_contract": "1.7.0",
-      "limit": null,
-      "embedded_1000_limit_note": "Built-in --limit 1000 applies only when physical contract is not 3.7.0. Prior isolated Composite evidence in qualification.json used 1000 rows and remains research-only.",
-      "exit_code": 82,
-      "error": "Composite child chembl_target failed: RuntimeError: Cached Bronze execution requires at least one persisted batch file for snapshot provenance",
-      "source_links": "NOT_VERIFIED",
-      "contracts": "NOT_VERIFIED",
-      "consumers": "NOT_VERIFIED",
-      "export_versions": "NOT_VERIFIED",
-      "rollback": "N/A_NO_WRITES"
-    },
-    "full_isolated_chembl_target_runs": {
-      "status": "FAIL",
-      "required_runs": 2,
-      "completed_runs": 0,
-      "limit": null,
-      "sample": null,
-      "blocker": "No persisted Bronze batch files in this checkout; Delta Silver/Gold destinations for a fresh isolated pair are absent.",
-      "physical_delta_silver_readback": "NOT_RUN",
-      "physical_delta_gold_readback": "NOT_RUN",
-      "historical_rows": "NOT_RUN",
-      "gold_key_identity_9142": "NOT_RUN",
-      "hashes": "NOT_RUN",
-      "provenance": "NOT_RUN",
-      "coverage": "NOT_RUN",
-      "business_decision_match": "NOT_RUN",
-      "prior_isolated_evidence": {
-        "source": "reports/evidence/target-gold-v13/qualification.json",
-        "mode": "PASS_ISOLATED",
-        "gold_rows": 9142,
-        "gold_target_ids_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
-        "normalized_classification_differences": 0,
-        "physical_files_verified": 74998,
-        "isolated_rollback": "PASS",
-        "note": "Prior isolated PASS is research evidence only and does not grant writer admission or replace a fresh RF-005b full-run pair."
-      }
-    },
-    "regression_vs_v13_and_previous_accepted": {
-      "status": "NO_GO_INHERITED",
-      "rf004c_qualification": "NO-GO",
-      "rf005a_production_admitted": false,
-      "new_admitted_rule_packages": 0,
-      "result": "No new writer-admitted package in this iteration. Residual RF-004c and RF-005a NO-GO blockers remain open; no regression re-baseline of production tables was performed."
-    },
-    "writer_admission_chembl_target": {
-      "status": "REJECT",
-      "pipeline": "qualified_chembl_target",
-      "candidate_profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
-      "candidate_acceptance_sha256": null,
-      "candidate_snapshot_manifest_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
-      "operational_profile_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
-      "operational_acceptance_sha256": "438cc2bf299ab81830193e1892bf37c67b603e12c21670ce01bd6fd0a4f26f29",
-      "operational_snapshot_manifest_sha256": "2dcfde4b7790845383781b79e540b52ede0abf01def04a53cf952fd2c7bc0f1e",
-      "error": "IUPHAR operational admission does not match the target writer",
-      "require_acceptance": "ValueError: enrich requires executed IUPHAR reference acceptance",
-      "controls": [
-        "rebuild offline-005 bundle → load_profile(require_acceptance=False) PASS",
-        "load_profile(require_acceptance=True) FAIL",
-        "profile_sha256 != operational-admission.profile_sha256",
-        "acceptance_sha256 is null"
-      ]
-    },
-    "writer_admission_composite_target": {
-      "status": "REJECT",
-      "pipeline": "qualified_composite_target",
-      "error": "IUPHAR operational admission does not match the target writer",
-      "same_hashes_as_chembl": true,
-      "controls": [
-        "operational-admission destinations.composite_target requires matching profile/acceptance/snapshot pins",
-        "candidate pins diverge on all three hashes"
-      ]
-    },
-    "physical_verification_and_rollback_protocol": {
-      "status": "NOT_RUN",
-      "reason": "No Silver/Gold writes completed in the RF-005b attempts; rollback of writer destinations is not applicable. Source snapshot and production tables were not modified.",
-      "production_tables_preserved": true,
-      "research_snapshot_preserved": true
-    }
-  },
-  "mandatory_step_failures": [
-    "rf008_independent_reevaluation:FAIL_FOR_NEW_DECISIONS",
-    "qualify_target_subclasses_workflow:FAIL",
-    "qualify_target_subclasses_composite:FAIL",
-    "full_isolated_chembl_target_runs:FAIL",
-    "writer_admission_chembl_target:REJECT",
-    "writer_admission_composite_target:REJECT"
+  "classification_fields": [
+    "target_id",
+    "iuphar_target_id",
+    "iuphar_class",
+    "iuphar_match_status",
+    "iuphar_annotation_status",
+    "local_class",
+    "effective_class",
+    "effective_source",
+    "decision_status",
+    "target_class_profile_sha256",
+    "iuphar_type_raw",
+    "iuphar_source_completeness",
+    "iuphar_family_ids",
+    "iuphar_subclasses",
+    "iuphar_family_paths",
+    "local_status",
+    "local_subclasses",
+    "local_rule_ids",
+    "effective_subclasses",
+    "conflict_codes",
+    "classification_evidence_refs",
+    "iuphar_family_name",
+    "iuphar_family_id",
+    "iuphar_type_name",
+    "iuphar_type_index",
+    "target_working_subclass",
+    "target_subgroup",
+    "target_subclass_status",
+    "target_subclass_evidence",
+    "ec_top_level_categories",
+    "ec_assignment_status",
+    "ec_evidence",
+    "effective_subclass_projection_version"
   ],
-  "self_check_passport_p312": {
-    "what_checked": [
-      "RF-008 applicability after RF-005a etalon/control-set changes",
-      "Fresh qualify-target-subclasses workflow and composite attempt roots under reports/local",
-      "Absence of Bronze cache and Delta destinations required for full isolated ChEMBL Target pairs",
-      "Candidate profile rebuild and operational-admission pin comparison for both writers",
-      "Continuity of NO-GO from qualification.json, rf004c-regression.json and rf005a-control-set.json",
-      "No production cutover and zero production writes"
-    ],
-    "cases_and_controls": [
-      "baseline.sorted_target_id_lf_sha256 e0155f93… denominator 9142",
-      "RF-008 22+90 with extension intersection 0",
-      "offline-005 profile template sha256 4357fa93… snapshot a476ffff…",
-      "operational admission profile 769fa794…",
-      "workflow/composite exit 82 with missing Bronze provenance"
-    ],
-    "named_results": {
-      "rf008": "BOUNDED_ONLY / FAIL_FOR_NEW_DECISIONS",
-      "qualify_workflow": "FAIL",
-      "qualify_composite": "FAIL",
-      "full_isolated_runs": "FAIL",
-      "chembl_writer_admission": "REJECT",
-      "composite_writer_admission": "REJECT",
-      "production_decision": "NO_GO",
-      "live_cutover": "NOT_RUN"
+  "composite": {
+    "config": "2160ebe59ccca8c5f9e02b784d51aaf4708d417373e1b438c0a8ed6640abb317",
+    "different": {},
+    "envelope": "a1297d824ed9c88c493c91fa106a970dd8d1b4e47a3d7b5cbef0215a067d7a6d",
+    "gold": {
+      "fields": 66,
+      "id": "9203b40a-c3a9-4c49-862e-5d9943be66e8",
+      "identical": true,
+      "key": "target_id",
+      "keys": "d52a275a088e28cfbaca191c71d0fdb2f366c8a8f60a5d775d980cec152bc42d",
+      "replayed_id": "64739bab-6574-4aa7-a4f7-819dfc599ee8",
+      "rows": 1000,
+      "version": 0
     },
-    "honest_limits": [
-      "This cloud checkout has no ChEMBL Bronze partition and no readable production Delta Silver/Gold for a fresh 9142-key physical readback.",
-      "Prior PASS_ISOLATED evidence in qualification.json is not re-executed here and does not override writer rejection.",
-      "RF-008 PASS is not extended to the 685-extension or later L2 packets.",
-      "Embedded historical Composite 1000-row slice is not a full-cohort 3.7.0/1.7.0 admission."
+    "joins": {
+      "chembl.protein_class.pref_name": 447,
+      "chembl.target_component.component_id": 447,
+      "chembl.target_protein_classification.target_id": 922,
+      "uniprot.idmapping.mapping_status": 227,
+      "uniprot.idmapping.uniprot_accession": 227,
+      "uniprot.protein.protein_name": 178,
+      "uniprot.protein.taxonomy_id": 178
+    },
+    "l2c_overlap": [],
+    "objects": 8027,
+    "profile": "fb2d4de886e32e380b21094ef878686a0c99b521186d68c019d9d93e2a9168cb",
+    "report": "a16c81ba8fb5efcf3316af8bfd8573a7f2a57b18060c54beaf0454bdffdf6e47",
+    "run_id": "7427dcb3-a271-52fd-b1d9-20fe24eac11c",
+    "shared_fields": 25,
+    "silver": {
+      "fields": 220,
+      "id": "7c4cd6fc-3785-4304-8619-ed16079526bf",
+      "identical": true,
+      "key": "chembl.target.target_id",
+      "keys": "d52a275a088e28cfbaca191c71d0fdb2f366c8a8f60a5d775d980cec152bc42d",
+      "replayed_id": "e9e848fc-6a4e-4a30-8ae5-97333eb99ca0",
+      "rows": 1000,
+      "version": 0
+    },
+    "verification": "a413d2b6aff321098e17fedffb522d02abeb9a519e69562eb27a2d4f4c274c75"
+  },
+  "cutover": false,
+  "decision": "NO-GO",
+  "exports": [
+    {
+      "changed": {},
+      "checksums": "9ebe9e2eda3b42e9edd067ed49ac4d73223e4042f692b8872e86f56d408a2cab",
+      "columns": 63,
+      "delta_id": "3fc7a420-9bd1-48cf-8901-26e4f29600b3",
+      "entity": "chembl",
+      "layer": "gold",
+      "omitted": [
+        "iuphar_type_raw"
+      ],
+      "rows": 9142,
+      "sha256": "9be08649d10c7e5b889c3c4c027a36ab59affc92c388269cc1ed6e3cee0810a0",
+      "verified_files": 3,
+      "version": 11
+    },
+    {
+      "changed": {},
+      "checksums": "73e997a12824aeca710a2fbdb26a25559b004fbf0f41c13854844e170bc742d7",
+      "columns": 63,
+      "delta_id": "f3c2e39f-f3c0-47e9-9b72-ec367d2d506c",
+      "entity": "chembl",
+      "layer": "silver",
+      "omitted": [
+        "iuphar_type_raw"
+      ],
+      "rows": 10714,
+      "sha256": "17257ca5c24b44675a53a06a2562cbd984e9b080708fc3bab7ae250ac118a0fe",
+      "verified_files": 3,
+      "version": 22
+    },
+    {
+      "changed": {},
+      "checksums": "7ba8843a7e13b00c951b46737b055834e95f5d7053219d87ec8add27843aa9d0",
+      "columns": 66,
+      "delta_id": "9203b40a-c3a9-4c49-862e-5d9943be66e8",
+      "entity": "composite",
+      "layer": "gold",
+      "omitted": [],
+      "rows": 1000,
+      "sha256": "09ea7302e5258aad6aa05743c5909aaf050eaef6bbae42301434c5fc00a4653a",
+      "verified_files": 3,
+      "version": 0
+    },
+    {
+      "changed": {},
+      "checksums": "3cb71f878e2cc3c899b7e8a58ec622001f709466949d9b8a880b1ac53a07f855",
+      "columns": 214,
+      "delta_id": "7c4cd6fc-3785-4304-8619-ed16079526bf",
+      "entity": "composite",
+      "layer": "silver",
+      "omitted": [
+        "iuphar_type_raw",
+        "uniprot.protein.alternative_products_raw_json",
+        "uniprot.protein.biophysicochemical_properties_raw_json",
+        "uniprot.protein.cofactors_raw_json",
+        "uniprot.protein.features_raw_json",
+        "uniprot.protein.reactions_raw_json"
+      ],
+      "rows": 1000,
+      "sha256": "6a36a6c7581b8d3f6f6731f226d653c1a1a6922eb699c53ef95e645837651a03",
+      "verified_files": 3,
+      "version": 0
+    }
+  ],
+  "full_runs": {
+    "recovery": [
+      {
+        "changed_parent": 0,
+        "classification_digest": "0c20ad6ec25ad7bfd5031d1272a70c3959a71f24b89576f38f3a8054c0ea7503",
+        "classification_manifest": "58b83a857e3efc067e95dfcdcc8b422b089ee98f116251998405373ab8a23cc6",
+        "classification_stored_in_delta": true,
+        "command": [
+          "workflow",
+          "run",
+          "chembl_target",
+          "--use-cached-bronze",
+          "--cached-bronze-date",
+          "2026-12-16",
+          "--required-persistence-profile",
+          "degraded_observable",
+          "--no-ensure-observability-backend"
+        ],
+        "config": "33a6e3d8a938b342666b582f00b3959d0fc170127eb2c401ea0be57c5f4dfec9",
+        "coverage": {
+          "empty": 2867,
+          "generic": 272,
+          "specific": 5525,
+          "unresolved": 478
+        },
+        "excluded": {
+          "acellular": 245,
+          "multicellular": 1,
+          "unicellular": 1326
+        },
+        "gold": {
+          "classification_differences": {},
+          "current": 9142,
+          "entity_hash": "25031d94ac8987d00999aefd0723b3ca85062f2d7532360c1ba81ea59acb89ac",
+          "historical": 0,
+          "id": "3fc7a420-9bd1-48cf-8901-26e4f29600b3",
+          "schema": "c9907b0bbb830aba2af48fb5a505db76c4d157a953b99d9844b92e0a7be05ddc",
+          "target_hash": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+          "version": 11
+        },
+        "head": "576925b5b95b5d8616a4e340fccdaf9219227778",
+        "inputs_vs_v13": {},
+        "inputs_vs_v24": {},
+        "layers": {
+          "bronze_records": 11055,
+          "gold_deduplicated": 0,
+          "gold_excluded_by_contract": 1572,
+          "gold_quarantined": 0,
+          "gold_skipped": 0,
+          "gold_written": 9142,
+          "silver_deduplicated": 0,
+          "silver_filtered_out": 0,
+          "silver_quarantined": 341,
+          "silver_skipped": 0,
+          "silver_valid": 10714
+        },
+        "lost": [],
+        "manifest": "8e8a3336-bf26-5bdd-8b28-bf407b745d94",
+        "missing_class": 43,
+        "mode": "enrich",
+        "new_specific": [],
+        "objects": {
+          "business_decision_digest": "1378b58a29eb713c593f785d76b1bace37a45bab3fd180b46daea97234e4f4c0",
+          "decisions": 10714,
+          "keys": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+          "manifest_sha256": "58b83a857e3efc067e95dfcdcc8b422b089ee98f116251998405373ab8a23cc6",
+          "mode": "enrich",
+          "run_id": "4abaa5cd-968a-5318-ade8-7bdb1380f01d",
+          "verified_objects": 74998
+        },
+        "profile": "fb2d4de886e32e380b21094ef878686a0c99b521186d68c019d9d93e2a9168cb",
+        "quarantine": {
+          "changed_reason_or_hash": 0,
+          "id": "6fc89f61-8218-4c27-b64e-295337a071db",
+          "rows": 341,
+          "truncated": {
+            "CHEMBL1075067": {
+              "full": 96816,
+              "full_sha256": "54b2a9ef8280aa56ff42c6d925b1049419e9fbba7af3ee5d790b892e7ab70abd",
+              "stored": 65536,
+              "stored_sha256": "6b80cb925adff753f9c6bd457de03c879b1dfd73938543f52ff958aedb1f7a74"
+            }
+          },
+          "version": 11
+        },
+        "report": "c32de3e1ff72f455c2433535d7cfaac91805d44725919cdfcb9df89e5b7e4567",
+        "run": "4abaa5cd-968a-5318-ade8-7bdb1380f01d",
+        "silver": {
+          "classification_differences": {},
+          "current": 10714,
+          "entity_hash": "bc954d260f243ef60f449c63cb6361dae6968c522628951e7ee9bc68cf2e6605",
+          "historical": 0,
+          "id": "f3c2e39f-f3c0-47e9-9b72-ec367d2d506c",
+          "schema": "620e1b086b38bbadcab99c239d50cf90c0b6b6573590bfbbae38a4d042ce212e",
+          "target_hash": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+          "version": 22
+        }
+      },
+      {
+        "changed_parent": 0,
+        "classification_digest": "0c20ad6ec25ad7bfd5031d1272a70c3959a71f24b89576f38f3a8054c0ea7503",
+        "classification_manifest": "077857a996df873fd157ed54b71223b0159dbdabc10167404ae5a698a65e37f6",
+        "classification_stored_in_delta": true,
+        "command": [
+          "workflow",
+          "run",
+          "chembl_target",
+          "--use-cached-bronze",
+          "--cached-bronze-date",
+          "2026-12-16",
+          "--required-persistence-profile",
+          "degraded_observable",
+          "--no-ensure-observability-backend"
+        ],
+        "config": "33a6e3d8a938b342666b582f00b3959d0fc170127eb2c401ea0be57c5f4dfec9",
+        "coverage": {
+          "empty": 2867,
+          "generic": 272,
+          "specific": 5525,
+          "unresolved": 478
+        },
+        "excluded": {
+          "acellular": 245,
+          "multicellular": 1,
+          "unicellular": 1326
+        },
+        "gold": {
+          "classification_differences": {},
+          "current": 9142,
+          "entity_hash": "25031d94ac8987d00999aefd0723b3ca85062f2d7532360c1ba81ea59acb89ac",
+          "historical": 0,
+          "id": "21ef2f21-c16c-4356-ab65-28cecfa8e21d",
+          "schema": "c9907b0bbb830aba2af48fb5a505db76c4d157a953b99d9844b92e0a7be05ddc",
+          "target_hash": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+          "version": 11
+        },
+        "head": "576925b5b95b5d8616a4e340fccdaf9219227778",
+        "inputs_vs_v13": {},
+        "inputs_vs_v24": {},
+        "layers": {
+          "bronze_records": 11055,
+          "gold_deduplicated": 0,
+          "gold_excluded_by_contract": 1572,
+          "gold_quarantined": 0,
+          "gold_skipped": 0,
+          "gold_written": 9142,
+          "silver_deduplicated": 0,
+          "silver_filtered_out": 0,
+          "silver_quarantined": 341,
+          "silver_skipped": 0,
+          "silver_valid": 10714
+        },
+        "lost": [],
+        "manifest": "6b0d8fe7-0318-5273-a31a-61de33ec4598",
+        "missing_class": 43,
+        "mode": "enrich",
+        "new_specific": [],
+        "objects": {
+          "business_decision_digest": "1378b58a29eb713c593f785d76b1bace37a45bab3fd180b46daea97234e4f4c0",
+          "decisions": 10714,
+          "keys": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+          "manifest_sha256": "077857a996df873fd157ed54b71223b0159dbdabc10167404ae5a698a65e37f6",
+          "mode": "enrich",
+          "run_id": "83a23d68-47b7-5763-8950-2cadc4381487",
+          "verified_objects": 74998
+        },
+        "profile": "fb2d4de886e32e380b21094ef878686a0c99b521186d68c019d9d93e2a9168cb",
+        "quarantine": {
+          "changed_reason_or_hash": 0,
+          "id": "25d6188f-6eb8-465d-9398-0342e7046831",
+          "rows": 341,
+          "truncated": {
+            "CHEMBL1075067": {
+              "full": 96816,
+              "full_sha256": "54b2a9ef8280aa56ff42c6d925b1049419e9fbba7af3ee5d790b892e7ab70abd",
+              "stored": 65536,
+              "stored_sha256": "6b80cb925adff753f9c6bd457de03c879b1dfd73938543f52ff958aedb1f7a74"
+            }
+          },
+          "version": 11
+        },
+        "report": "aba2b1d3dc5e3bc72a5469a9b5026a1ad4e8dc21a24973cb9fe86e41521287ae",
+        "run": "83a23d68-47b7-5763-8950-2cadc4381487",
+        "silver": {
+          "classification_differences": {},
+          "current": 10714,
+          "entity_hash": "bc954d260f243ef60f449c63cb6361dae6968c522628951e7ee9bc68cf2e6605",
+          "historical": 0,
+          "id": "bad06a56-2299-4efd-b3eb-a64d8ee8f324",
+          "schema": "620e1b086b38bbadcab99c239d50cf90c0b6b6573590bfbbae38a4d042ce212e",
+          "target_hash": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+          "version": 22
+        }
+      }
+    ],
+    "shadow": [
+      {
+        "changed_parent": 0,
+        "classification_digest": "13a7264f56a7ae8c40905408d0f5222487f838de30d4e5d1f200a0f087fca068",
+        "classification_manifest": "ece0d97d771be3989c889c7be0ea3b67607db218df69adf1d9c95d6850fed0f8",
+        "classification_stored_in_delta": false,
+        "command": [
+          "bioetl",
+          "run",
+          "--pipeline",
+          "chembl_target",
+          "--run-type",
+          "backfill",
+          "--use-cached-bronze",
+          "--cached-bronze-path",
+          "<attempt>\\data\\output\\bronze\\chembl\\target\\2026-12-16",
+          "--no-health-server",
+          "--yes"
+        ],
+        "compared_against": "RF-004c joint1",
+        "config": "4bae037bee3b78d228a2a317381bdbbbe0844132820e632e338364181311caf2",
+        "coverage": {
+          "empty": 2862,
+          "generic": 272,
+          "specific": 5531,
+          "unresolved": 477
+        },
+        "different": {},
+        "excluded": {
+          "acellular": 245,
+          "multicellular": 1,
+          "unicellular": 1326
+        },
+        "gold": {
+          "current": 9142,
+          "entity_hash": "25031d94ac8987d00999aefd0723b3ca85062f2d7532360c1ba81ea59acb89ac",
+          "historical": 0,
+          "id": "daaac53a-7b1e-4483-b5da-5f04984e5c70",
+          "schema": "87ac9f52accb1b0ae5cb0a368bee02a8dd78c8ee9b52e53e0507dceff89f314a",
+          "target_hash": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+          "version": 11
+        },
+        "head": "576925b5b95b5d8616a4e340fccdaf9219227778",
+        "inputs_vs_v13": {},
+        "inputs_vs_v24": {},
+        "layers": {
+          "bronze_records": 11055,
+          "gold_deduplicated": 0,
+          "gold_excluded_by_contract": 1572,
+          "gold_quarantined": 0,
+          "gold_skipped": 0,
+          "gold_written": 9142,
+          "silver_deduplicated": 0,
+          "silver_filtered_out": 0,
+          "silver_quarantined": 341,
+          "silver_skipped": 0,
+          "silver_valid": 10714
+        },
+        "lost": [],
+        "manifest": "c97f763a-87e8-5370-9e07-73707b71963a",
+        "missing_class": 43,
+        "mode": "shadow",
+        "new_specific": [
+          "CHEMBL1250349",
+          "CHEMBL2311237",
+          "CHEMBL4105913",
+          "CHEMBL4630804",
+          "CHEMBL4680035",
+          "CHEMBL5045"
+        ],
+        "objects": {
+          "business_decision_digest": "1378b58a29eb713c593f785d76b1bace37a45bab3fd180b46daea97234e4f4c0",
+          "decisions": 10714,
+          "keys": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+          "manifest_sha256": "ece0d97d771be3989c889c7be0ea3b67607db218df69adf1d9c95d6850fed0f8",
+          "mode": "shadow",
+          "run_id": "274ebd8b-0c00-5470-a696-fbe480e738df",
+          "verified_objects": 74998
+        },
+        "profile": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+        "projection_parquet": "5a451e2acb66308e4c32bcb63156fa1e72f88dc095af9db8b5a9db62ce7161d7",
+        "quarantine": {
+          "changed_reason_or_hash": 0,
+          "id": "34df8dd5-d94e-482f-b62b-73e80b89505c",
+          "rows": 341,
+          "truncated": {
+            "CHEMBL1075067": {
+              "full": 96816,
+              "full_sha256": "54b2a9ef8280aa56ff42c6d925b1049419e9fbba7af3ee5d790b892e7ab70abd",
+              "stored": 65536,
+              "stored_sha256": "6b80cb925adff753f9c6bd457de03c879b1dfd73938543f52ff958aedb1f7a74"
+            }
+          },
+          "version": 11
+        },
+        "report": "ebc9d9b7b06ad8d0ed0f717758db3f4d248ec702eaa766af7e886d4c5e66ce40",
+        "run": "274ebd8b-0c00-5470-a696-fbe480e738df",
+        "silver": {
+          "current": 10714,
+          "entity_hash": "bc954d260f243ef60f449c63cb6361dae6968c522628951e7ee9bc68cf2e6605",
+          "historical": 0,
+          "id": "99eed9de-001b-47ad-8e22-a13a7a9b2449",
+          "schema": "10e58fa10da0525142d491b7270d904f85b08b186ad926e7f5b2bb9b96476431",
+          "target_hash": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+          "version": 22
+        }
+      },
+      {
+        "changed_parent": 0,
+        "classification_digest": "13a7264f56a7ae8c40905408d0f5222487f838de30d4e5d1f200a0f087fca068",
+        "classification_manifest": "d7d88eca388fa08325fe7c3d986fe746f75ae2a0ddb0f030d533d9f27de97801",
+        "classification_stored_in_delta": false,
+        "command": [
+          "bioetl",
+          "run",
+          "--pipeline",
+          "chembl_target",
+          "--run-type",
+          "backfill",
+          "--use-cached-bronze",
+          "--cached-bronze-path",
+          "<attempt>\\data\\output\\bronze\\chembl\\target\\2026-12-16",
+          "--no-health-server",
+          "--yes"
+        ],
+        "compared_against": "RF-004c joint1",
+        "config": "4bae037bee3b78d228a2a317381bdbbbe0844132820e632e338364181311caf2",
+        "coverage": {
+          "empty": 2862,
+          "generic": 272,
+          "specific": 5531,
+          "unresolved": 477
+        },
+        "different": {},
+        "excluded": {
+          "acellular": 245,
+          "multicellular": 1,
+          "unicellular": 1326
+        },
+        "gold": {
+          "current": 9142,
+          "entity_hash": "25031d94ac8987d00999aefd0723b3ca85062f2d7532360c1ba81ea59acb89ac",
+          "historical": 0,
+          "id": "ef589236-4596-4d26-b51c-9a6eae5402b3",
+          "schema": "87ac9f52accb1b0ae5cb0a368bee02a8dd78c8ee9b52e53e0507dceff89f314a",
+          "target_hash": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+          "version": 11
+        },
+        "head": "576925b5b95b5d8616a4e340fccdaf9219227778",
+        "inputs_vs_v13": {},
+        "inputs_vs_v24": {},
+        "layers": {
+          "bronze_records": 11055,
+          "gold_deduplicated": 0,
+          "gold_excluded_by_contract": 1572,
+          "gold_quarantined": 0,
+          "gold_skipped": 0,
+          "gold_written": 9142,
+          "silver_deduplicated": 0,
+          "silver_filtered_out": 0,
+          "silver_quarantined": 341,
+          "silver_skipped": 0,
+          "silver_valid": 10714
+        },
+        "lost": [],
+        "manifest": "6582db6b-0f7b-5cd9-ad90-8335ebeae2a3",
+        "missing_class": 43,
+        "mode": "shadow",
+        "new_specific": [
+          "CHEMBL1250349",
+          "CHEMBL2311237",
+          "CHEMBL4105913",
+          "CHEMBL4630804",
+          "CHEMBL4680035",
+          "CHEMBL5045"
+        ],
+        "objects": {
+          "business_decision_digest": "1378b58a29eb713c593f785d76b1bace37a45bab3fd180b46daea97234e4f4c0",
+          "decisions": 10714,
+          "keys": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+          "manifest_sha256": "d7d88eca388fa08325fe7c3d986fe746f75ae2a0ddb0f030d533d9f27de97801",
+          "mode": "shadow",
+          "run_id": "bbe7efb2-ca7e-5689-ba14-8b9976b747e8",
+          "verified_objects": 74998
+        },
+        "profile": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+        "projection_parquet": "5a451e2acb66308e4c32bcb63156fa1e72f88dc095af9db8b5a9db62ce7161d7",
+        "quarantine": {
+          "changed_reason_or_hash": 0,
+          "id": "5c736e31-7e29-41b3-8d42-1f2fd6642e05",
+          "rows": 341,
+          "truncated": {
+            "CHEMBL1075067": {
+              "full": 96816,
+              "full_sha256": "54b2a9ef8280aa56ff42c6d925b1049419e9fbba7af3ee5d790b892e7ab70abd",
+              "stored": 65536,
+              "stored_sha256": "6b80cb925adff753f9c6bd457de03c879b1dfd73938543f52ff958aedb1f7a74"
+            }
+          },
+          "version": 11
+        },
+        "report": "256a56aa6a0a051f38f3ece641d08dd24f7da1e93cba4c920830efc2020fadea",
+        "run": "bbe7efb2-ca7e-5689-ba14-8b9976b747e8",
+        "silver": {
+          "current": 10714,
+          "entity_hash": "bc954d260f243ef60f449c63cb6361dae6968c522628951e7ee9bc68cf2e6605",
+          "historical": 0,
+          "id": "0c15b200-d1ce-43ad-a892-c4e222b1f3c3",
+          "schema": "10e58fa10da0525142d491b7270d904f85b08b186ad926e7f5b2bb9b96476431",
+          "target_hash": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+          "version": 22
+        }
+      }
     ]
   },
-  "limitations": [
-    "Bronze cache and Delta tables required for full isolated writer qualification are absent in this environment.",
-    "RF-005a human-approval and subclass-loss blockers remain open.",
-    "No change to operational-admission.json, production profiles, or live destinations."
-  ]
+  "head": "576925b5b95b5d8616a4e340fccdaf9219227778",
+  "inputs": {
+    "qualification.json": "c9395bfed6d0c41710471056f71e681643e2d91f2988a802c35e5dbe8ce9611f",
+    "rf004c-regression.json": "82ce77e72e578526285775e53cb575ffa0e58f7ab4b2fa5ecf5fb41067c12521",
+    "rf005a-independent.json": "27b265468efbd513f079c4816b4b31a5d00a3946030f7a10391cb3d659dd37a6"
+  },
+  "issue": 14537,
+  "l2c_target_writes_in_enrich": 0,
+  "limits": [
+    "RF-008 only covers the previous 112 controls. New assignments not covered.",
+    "L2C can only run in research mode. Its separate projection is not a Gold write.",
+    "RF-004c inherited binding defects and RF-005a losses, unresolved decisions and absent release approval remain.",
+    "Composite covered the available 1000 keys with no overlap with the six proposals. No operational promotion."
+  ],
+  "preflight": {
+    "reject1": {
+      "config": "488868de724145d261a7f62f4d0e4e2c8bcf901c8de2882316c5036a8147a385",
+      "contracts": [
+        "3.7.0"
+      ],
+      "exit_code": 2,
+      "log": "4d69cacae317869f2f588280b447b23fb63bcad4c3ec1cd024aac1f5e85c8404",
+      "manifest": "21e52ebc509b38edff3a4a1fe99f2696c122a19f7b88751a9d42ce68097e8f46",
+      "new_target_tables": 0,
+      "pipeline": "workflow",
+      "profile": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+      "result": "REJECTED_BEFORE_TARGET_WRITE",
+      "selected_date": "2026-12-16",
+      "selected_files": 36
+    },
+    "reject2": {
+      "config": "488868de724145d261a7f62f4d0e4e2c8bcf901c8de2882316c5036a8147a385",
+      "contracts": [
+        "3.7.0"
+      ],
+      "exit_code": 2,
+      "log": "61b407fd895eac7bbd94c1e1828cdd022d05f63c39303e8153b8f2dd87df703d",
+      "manifest": "428ef43768abbdf1a5ccad3e66cc5e2faeebfe78a008e269ccccdec43801a576",
+      "new_target_tables": 0,
+      "pipeline": "workflow",
+      "profile": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+      "result": "REJECTED_BEFORE_TARGET_WRITE",
+      "selected_date": "2026-12-16",
+      "selected_files": 36
+    },
+    "rejectcmp": {
+      "config": "488868de724145d261a7f62f4d0e4e2c8bcf901c8de2882316c5036a8147a385",
+      "contracts": [
+        "3.7.0",
+        "1.7.0"
+      ],
+      "exit_code": 82,
+      "log": "87564ea3e3e9a5db3b44d1589f0a83fe8117b84c29e52f96c9ba863add7e14b1",
+      "manifest": "f8b1643d0c32c958612b100703289338aee0d38ae347c7de76ff8cbc346114de",
+      "new_target_tables": 0,
+      "pipeline": "composite",
+      "profile": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+      "result": "REJECTED_BEFORE_TARGET_WRITE",
+      "selected_date": "2026-12-06",
+      "selected_files": 130
+    }
+  },
+  "production_gain": 0,
+  "production_writes": 0,
+  "profile_metadata": [
+    "target_class_profile_sha256",
+    "target_subclass_evidence.profile_sha256"
+  ],
+  "rf008": {
+    "enzyme": {
+      "biological_accuracy_accepted": false,
+      "checks": {
+        "evidence_integrity": "PASS",
+        "pipeline_integration": "PASS",
+        "reference_cases": "PASS",
+        "semantic_determinism": "PASS",
+        "stage0_admission": "PASS"
+      },
+      "class_control_ids": 90,
+      "control_ids": 22,
+      "expected_labels_sha256": "637ae349415b4d6878a0eb0339c416f1c7103b083b48e258c743146c8da6edc6",
+      "extension_overlap": 0,
+      "kernel_objects": 6,
+      "labels_changed": 0,
+      "metadata_changed": [
+        "profile_sha256",
+        "rules_version"
+      ],
+      "pipeline_proof_sha256": "9a03773b73d8ee066d33a97d9c9fbe9d9424101b7e811a4a55fa289361bd2826",
+      "pipeline_report_sha256": "c905abec46a72a110a8da4a04b8901e0b9be0f492fa270c75e6d210703e6a836",
+      "proof_files": 784,
+      "qualification_profile_sha256": "7a64a7b0b00fd4923d7d845603fc1c58a53cc34cfaf620b3b2b7c0fd6b486db4",
+      "receipt": "f0d327bf089ce454a70b532514df736a087069623c3d3791ec9119a69c8f89d0",
+      "reference_cases_accepted": true,
+      "reference_files": 25,
+      "rows": 112,
+      "rules_version": "local-rules-2026.12.17-l2a-candidate",
+      "run_id": "da361cc7-7498-42e4-a9ec-4316ee92987d",
+      "scientific_status": "bounded_reference_cases_only",
+      "scope": "offline_target_integration",
+      "snapshot_manifest_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+      "stage0_manifest_sha256": "8053038b1765e17998f11bcf7d03139e44a81c3ebf85286de77e096d46f1a1db",
+      "status": "PASS"
+    },
+    "family": {
+      "biological_accuracy_accepted": false,
+      "checks": {
+        "evidence_integrity": "PASS",
+        "pipeline_integration": "PASS",
+        "reference_cases": "PASS",
+        "semantic_determinism": "PASS",
+        "stage0_admission": "PASS"
+      },
+      "class_control_ids": 90,
+      "control_ids": 22,
+      "expected_labels_sha256": "9dfc4b13e2d42e397941fde787fa707db8a4567f976285c09da5892a9367fbc3",
+      "extension_overlap": 0,
+      "kernel_objects": 6,
+      "labels_changed": 0,
+      "metadata_changed": [
+        "profile_sha256",
+        "rules_version"
+      ],
+      "pipeline_proof_sha256": "38e5c2d3d75b7cd48d0887476e586f49dcdba126343d0cac7a8eea0bf8a228cf",
+      "pipeline_report_sha256": "5a1ddae5ebcf076247691c5ac15cdae52edd93aa976aaf20900c18579fa77d54",
+      "proof_files": 784,
+      "qualification_profile_sha256": "e964bae9ccf4c782f94163031183b1195beba013194c13839ce86677a592fd44",
+      "receipt": "51bb50c47cb48fc68344c6a5ea4c642db3fae98676e9a42e1cb79c227efd4464",
+      "reference_cases_accepted": true,
+      "reference_files": 25,
+      "rows": 112,
+      "rules_version": "local-rules-2026.12.17-l2b-candidate",
+      "run_id": "fe0fb78c-16d3-44c5-ad44-507427d2d637",
+      "scientific_status": "bounded_reference_cases_only",
+      "scope": "offline_target_integration",
+      "snapshot_manifest_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+      "stage0_manifest_sha256": "8053038b1765e17998f11bcf7d03139e44a81c3ebf85286de77e096d46f1a1db",
+      "status": "PASS"
+    },
+    "joint1": {
+      "biological_accuracy_accepted": false,
+      "checks": {
+        "evidence_integrity": "PASS",
+        "pipeline_integration": "PASS",
+        "reference_cases": "PASS",
+        "semantic_determinism": "PASS",
+        "stage0_admission": "PASS"
+      },
+      "class_control_ids": 90,
+      "control_ids": 22,
+      "expected_labels_sha256": "5778ef474fa058daaec0517cc0d263618728f7c866b1bc7ecea2e634744b1ae9",
+      "extension_overlap": 0,
+      "kernel_objects": 6,
+      "labels_changed": 0,
+      "metadata_changed": [
+        "profile_sha256",
+        "rules_version"
+      ],
+      "pipeline_proof_sha256": "51b31bebd7e840ea6ad500314a98d60f4ca4fa5216352495054d22a99072487f",
+      "pipeline_report_sha256": "7f19646b960b32c026fb685a2b96961548468fc54c0772fb92378008b454fa69",
+      "proof_files": 784,
+      "qualification_profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+      "receipt": "1394a6c0ba1262c0fd7b9524dedaf9dc62a57ec88450d4d869b0c32b0ff5addc",
+      "reference_cases_accepted": true,
+      "reference_files": 25,
+      "rows": 112,
+      "rules_version": "local-rules-2026.12.18-l2c-candidate",
+      "run_id": "37bad9f5-57fd-4bc7-b3f3-28c66e217196",
+      "scientific_status": "bounded_reference_cases_only",
+      "scope": "offline_target_integration",
+      "snapshot_manifest_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+      "stage0_manifest_sha256": "8053038b1765e17998f11bcf7d03139e44a81c3ebf85286de77e096d46f1a1db",
+      "status": "PASS"
+    }
+  },
+  "rf008_first_attempt": {
+    "reason": "reference profile versions differ from executing code",
+    "receipt": "3fb41ac9103593683905c9b549e3b3e6d489e585882e7b5a4ace5bccb52017af",
+    "run_id": "c81ebcd4-2544-40c6-8ab1-a4f09a67ee0b",
+    "status": "BLOCKED_INPUT"
+  },
+  "rollback": {
+    "binding": "fb2d4de886e32e380b21094ef878686a0c99b521186d68c019d9d93e2a9168cb",
+    "deltas": [
+      {
+        "delta_schema_sha256": "9cee43610ffae6229c188dc936045ada140a5fd76caaa2ceefd133d004ded768",
+        "delta_table_id": "f3c2e39f-f3c0-47e9-9b72-ec367d2d506c",
+        "delta_version": 22,
+        "layer": "silver",
+        "marker": "1.1.0",
+        "owner": "chembl",
+        "row_count": 10714
+      },
+      {
+        "delta_schema_sha256": "246456088384b68eedb735d039f560495da077f5754104fa59563e7496f2f874",
+        "delta_table_id": "3fc7a420-9bd1-48cf-8901-26e4f29600b3",
+        "delta_version": 11,
+        "layer": "gold",
+        "marker": "1.1.0",
+        "owner": "chembl",
+        "row_count": 9142
+      },
+      {
+        "delta_schema_sha256": "e16babab098d8642eb514b4c06df20a190b8a5094681eb2c9f986154f82208db",
+        "delta_table_id": "7c4cd6fc-3785-4304-8619-ed16079526bf",
+        "delta_version": 0,
+        "layer": "silver",
+        "marker": "1.1.0",
+        "owner": "composite",
+        "row_count": 1000
+      },
+      {
+        "delta_schema_sha256": "9a2dd991d050eaf97e775c7b6bc78a1d8d002cd00b72d64189d278cd24f0b1e5",
+        "delta_table_id": "9203b40a-c3a9-4c49-862e-5d9943be66e8",
+        "delta_version": 0,
+        "layer": "gold",
+        "marker": "1.1.0",
+        "owner": "composite",
+        "row_count": 1000
+      }
+    ],
+    "exercises": {
+      "forward": {
+        "sha256": "83935a4eef7e2cbae6e28b5b2f6400f246a43ea836718762f5a92f2562df5233",
+        "state": "rolled_back",
+        "trees_equal": true
+      },
+      "interrupt": {
+        "sha256": "db52e882def65646adfb0e7f49d2c60cc7718c34737ff7c52333efdf2dda968c",
+        "state": "rolled_back",
+        "trees_equal": true
+      }
+    },
+    "legacy_profile": "a60c4b7da1baf42828ff7a50a4ad478cb53f3e09537eca02c085f77fcaf0cfab",
+    "release": "l2c-no-go-recovery1",
+    "scope": "isolated legacy and recovery only",
+    "trees": {
+      "candidate": "a1887db4810b2933648c10779c41a1da754262807ae0f864fc3344decbc7f47b",
+      "legacy": "53f111ce946d8f6468fe00c444e9a0f72a46316ed2fba45be518f99dea77bf31"
+    }
+  },
+  "source": {
+    "batches": 12,
+    "composite_day": "2026-12-06",
+    "composite_files": {
+      "chembl/protein_class/2026-12-06/batch_2026-12-06_26f21e43-8bc2-50a7-ae1e-57bf9607806e.jsonl.zst": "8ae5a705a3cb05c3454045463c953aca5362badf8cadfccdf50d38bf38368f76",
+      "chembl/protein_class/2026-12-06/batch_2026-12-06_26f21e43-8bc2-50a7-ae1e-57bf9607806e.jsonl.zst.meta.json": "ce1cea2e538b9ee31a27b3d04db922bd3e1113263f7c5f12c6aa1f0a18c33d37",
+      "chembl/protein_class/2026-12-06/batch_2026-12-06_b86dbace-e408-587f-8345-75ffd646b189.jsonl.zst": "7db2555d5b2a6fe0e111ee123d092423b11d0a922cf4e1527b1027b8029ef776",
+      "chembl/protein_class/2026-12-06/batch_2026-12-06_b86dbace-e408-587f-8345-75ffd646b189.jsonl.zst.meta.json": "6a66257974b87f5f1187c6c1c3da444e62cb075eca366a0ed2b9753379249531",
+      "chembl/target/2026-12-06/batch_2026-12-06_ca8e12d8-2ca1-534f-a894-9bcc1c2c27fa.jsonl.zst": "6c7742eb101a6c79759a13bd6d7b0748604f5f5b9038d321314f179332aab6f2",
+      "chembl/target/2026-12-06/batch_2026-12-06_ca8e12d8-2ca1-534f-a894-9bcc1c2c27fa.jsonl.zst.meta.json": "1a3ef42239518781ef001603b657573db432aeaa9122dcb8bf6d42144aa33d4d",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_04a32679-5b6c-554c-9791-dcf0b2c7b7cc.jsonl.zst": "f55a8e97f90810b6b1043979eaf3d60e7e2a2de254dc847ac033f86f0f518b5c",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_04a32679-5b6c-554c-9791-dcf0b2c7b7cc.jsonl.zst.meta.json": "70a1b706f11ae2720eaaebb6afcec1b0ea8c5121239048044f724d89c6d072a0",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_0dc4eab4-b5c2-5c29-8fcb-ec29f613560f.jsonl.zst": "f45958a69bb54b6794b3e476dfa29006be71e268ea27b3c4f930f33362680a25",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_0dc4eab4-b5c2-5c29-8fcb-ec29f613560f.jsonl.zst.meta.json": "878f88ac6396e06fe97c6c93b7395072a6c816e30a4e57a33cf8b13755521793",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_0f287d25-39df-5bc9-b3cc-38951d2c4c19.jsonl.zst": "96692f62f77e0b83ab5dfcc5df65f0812b1280120b83b7a310cefc0bb85de8d0",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_0f287d25-39df-5bc9-b3cc-38951d2c4c19.jsonl.zst.meta.json": "6ffdb13fd17db2fdb5677aba4de30b9ec9da63aa85a9de51699ad5bfddc579c7",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_108b034a-36ee-570d-95b4-bb4679d81e33.jsonl.zst": "8e6476cb9e7e40e839fa080cd69fe95e5051c05465910039b258e605a09aa9b6",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_108b034a-36ee-570d-95b4-bb4679d81e33.jsonl.zst.meta.json": "58c4834d4acc320eacb9646dc320d06b2b5ddfda9478af8b9069f3269ecd9927",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_144f9aa3-c71d-5791-8776-76e36bad345a.jsonl.zst": "f4e57499e000b3a2f9006ed4df2b43f0008e51040409c275ae2daaeaecfe1681",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_144f9aa3-c71d-5791-8776-76e36bad345a.jsonl.zst.meta.json": "7249818ce6f97a0022622c9a3a980b2d27eea015a8d968c68c7d5bedb470fc2f",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_1576d320-417a-52c0-953f-00099536e64e.jsonl.zst": "c9b892b8fa62f9369cb65ac4a3514acf7ccfc4ae1ca0c677fd7c43f5caa4817a",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_1576d320-417a-52c0-953f-00099536e64e.jsonl.zst.meta.json": "f503d1b2e1a863c8ccae0e0594c896f26b68ef815f821793119d3ce23b39ac4d",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_20292109-f6c4-594a-a8e3-bbbae9575047.jsonl.zst": "3608ea755a7916837e53c997bde8c6dc51c7b18a9714457d760535f11bf8a31e",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_20292109-f6c4-594a-a8e3-bbbae9575047.jsonl.zst.meta.json": "5e69df207a440b2ba242efd690a89dca89befdaa7f51a1ce4a293177ee9775e5",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_2082da3c-8a2c-56a6-ab4f-d23e2cd8512b.jsonl.zst": "461f293d5c8689f8d389944b61a4546e15bacdd2cb1dd882ff8fc973709c6ecc",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_2082da3c-8a2c-56a6-ab4f-d23e2cd8512b.jsonl.zst.meta.json": "5d472a4c4e819c78973b8bc607820ab6b7c8d2fae2019b7c56516b7f65e5ac79",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_289bbfbb-238d-51a7-868c-39be81b6dc01.jsonl.zst": "0ca0f13acf234ea53ad70072b85317c1774e619b11a3f30b241cfa0a45fafe91",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_289bbfbb-238d-51a7-868c-39be81b6dc01.jsonl.zst.meta.json": "0b2d204c49e93b88218098d12634cad14b4c4143c46ee43858f5caef16c05905",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_38b9b499-8d0a-5b9e-b85c-42d35d24aab5.jsonl.zst": "dc19d24f7476c5de934baee786251bdc9be8f3eb984574b10549488e6b104659",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_38b9b499-8d0a-5b9e-b85c-42d35d24aab5.jsonl.zst.meta.json": "252f9ce09f9bbc8ff28e8dc3bb1ff399cc4a347eff15cf5adbc7d97e8835e94d",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_3dc7fabf-16d0-5d8b-805b-f1ee0bfbf022.jsonl.zst": "d712d25ba2b3ad694a8b918335cf4a0925dc5e52751d856a6ef738e0ae3ad937",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_3dc7fabf-16d0-5d8b-805b-f1ee0bfbf022.jsonl.zst.meta.json": "fb8ed42f000caa1a3c579d9c55f43741a872ddac4a95e613f81aaefc1c84b9bf",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_3f9d6d81-a33c-5988-bde0-849ba9a1ab33.jsonl.zst": "27ce1f8935a6726c7d7d929362ad43bc57590e17ca05638005a32179c738f81a",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_3f9d6d81-a33c-5988-bde0-849ba9a1ab33.jsonl.zst.meta.json": "144a2c0e97f9fc280546a46d05f6c452f04cbb78cb8330b6261707c889617fbe",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_48b980f4-dfcf-5d68-8193-e8893b4a73b6.jsonl.zst": "8f1b8e20ffdd14f80294a1e30810e230b0fdf6253302a6cc18188caf9570d502",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_48b980f4-dfcf-5d68-8193-e8893b4a73b6.jsonl.zst.meta.json": "17a2a5e67b421ee62294c0f2e5bed9b5f85a05933ea7da82c08d3f51dd3a73b6",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_4a85ad28-fa99-5729-871f-bcf033172ad4.jsonl.zst": "e70cfd17f057c683f91ca8da1c00350d3a29367109a4c49bc4f639dcf717a854",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_4a85ad28-fa99-5729-871f-bcf033172ad4.jsonl.zst.meta.json": "7bb084e98fa40545ed7718b59734d6a0681086729a93ac6694fe67a3bf360ba9",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_5365a4a9-dd91-5e62-90c5-58cec3053023.jsonl.zst": "d725328fbf8747d93ce8844e9382438edea1915eb914ad45ad93ccfe6920268d",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_5365a4a9-dd91-5e62-90c5-58cec3053023.jsonl.zst.meta.json": "60bbe1e1e0638277801ce5d9e9b734449ff9ad1e149c8d99edc8b0ca599ea877",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_5526eeab-18d2-5e5b-83f6-44966d2ea0bb.jsonl.zst": "2642b4b42b9d5f33256de12a5be2744809aeff47a8493ae171493e1d76b2e49c",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_5526eeab-18d2-5e5b-83f6-44966d2ea0bb.jsonl.zst.meta.json": "e96e1722e7390a5fce557f6be08314911ce6542977e3d0e1a7e197ef141d83fd",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_61b503b4-1e72-5b2a-80b5-be95418cb8f7.jsonl.zst": "0e4daaf22a3f0959f535711e02f6350000a20461e1446f2e090f897dc841686f",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_61b503b4-1e72-5b2a-80b5-be95418cb8f7.jsonl.zst.meta.json": "87b255352e90d331cb60643aef4ea486745ab87636ba40ba09cf5b4c99b5a49c",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_6252e13c-3d4b-5991-bd07-9893bfb48bc0.jsonl.zst": "ff7708fb7764644937c19cc17b825d5145202ed1ac8c3e03a7e541f71f3713ae",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_6252e13c-3d4b-5991-bd07-9893bfb48bc0.jsonl.zst.meta.json": "def0554a7399c73d6aa24c2f4e596eacb5a7650c38c53fdb4a07fa8e09e57f06",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_627a1f48-752a-51ed-aef6-fa6721054e63.jsonl.zst": "c4b1462efb0e5d2ef0c629a7d7b7313f6e99ec0d08022c4bc8b90da637be9f78",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_627a1f48-752a-51ed-aef6-fa6721054e63.jsonl.zst.meta.json": "33c0215c39259ed474974a433af8b63c52b2f8e1a87aad0ca9ff4321d873f07d",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_6d390ef2-a091-5c6d-a752-6b21cdf75d50.jsonl.zst": "e099fb1f6368797d454fb4ebfd16ef8d4565982ee714b48ebcd9a8c428060496",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_6d390ef2-a091-5c6d-a752-6b21cdf75d50.jsonl.zst.meta.json": "de05eee950e54cfad96d28424e5266e22d69966c5deeb05638a09c56041a0b94",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_7b04f58b-1743-532b-ad2e-24d92316e724.jsonl.zst": "974f105e3a1aaddfddc333bb3daaa8c23d8de6dd3061af9430f419ed4e6b69cf",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_7b04f58b-1743-532b-ad2e-24d92316e724.jsonl.zst.meta.json": "a8689e0feb61df9f8ebb09c084f47c2425bed3821e72d3bff09a8c678fb1eb46",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_7c7f96a7-9c5f-547f-82f2-19a4d6cece4c.jsonl.zst": "8e1a1b5e03c297714f721a4eb92445c93d240c7c0a0c579b7ab910416ca1fa69",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_7c7f96a7-9c5f-547f-82f2-19a4d6cece4c.jsonl.zst.meta.json": "a75f66c5d9f10128f51a427349545bddce78a90976b328dd5cc513b6b7a4fcde",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_7cd56cf6-b12f-5eac-b60d-7967aaef637c.jsonl.zst": "045acedd26da4b05122819ded841f7f59193bfc0739d9c54d8371ce06cad12aa",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_7cd56cf6-b12f-5eac-b60d-7967aaef637c.jsonl.zst.meta.json": "4e1d7ec017a05680e44fac36285b432b3b330a81f53d085fb4252633de00a5dd",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_7de70ec0-1bed-51a5-9475-65cbb3386200.jsonl.zst": "ba2c5371e5f1757fd72c2b5f2fa503feeb0cd01d22fb74917e667bb9f52fa754",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_7de70ec0-1bed-51a5-9475-65cbb3386200.jsonl.zst.meta.json": "0595b0e37cd77285ad260763e26cca019cb4d6482faeb0c2864aba706cb0aa94",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_7f9628bb-9dcb-5ebf-93b6-3d32d17aa964.jsonl.zst": "164e5a4d453f59ddd0fd0d809a4145678317aab4b47a9e4b06351d90ef155c10",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_7f9628bb-9dcb-5ebf-93b6-3d32d17aa964.jsonl.zst.meta.json": "e732bd91c3b053ba7051ca4aaf578df46c2a2353526a7b66a6352ada5ff19599",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_7fd6cccd-e5e9-5890-ada3-07c594b14a5a.jsonl.zst": "f07539352892bf2045cee8af7b74d6d0ddd8635faf8daf963744a52caf6023dd",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_7fd6cccd-e5e9-5890-ada3-07c594b14a5a.jsonl.zst.meta.json": "0a2516c45bc1d38598945d1e5e5b8ba1a1b194ed77095c869f19ebb2ed8fc571",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_8ae4ca36-a2f8-5f01-8a25-ef7ab08fcebb.jsonl.zst": "db804a74b28d5ff908f54ab0b8945f7a1723ffae8c77b4c6bb67ffa6aac9cacc",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_8ae4ca36-a2f8-5f01-8a25-ef7ab08fcebb.jsonl.zst.meta.json": "2f7d9f4b039344a972aad786cce48b53ff6e6ddb0aded0c860da1a4ac44ab269",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_9ba04451-5af4-5e57-a815-26121c674449.jsonl.zst": "bf693ecb4ba502e4cbd5312c1bad9f6654c483846fa54b579a2051feb10d7146",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_9ba04451-5af4-5e57-a815-26121c674449.jsonl.zst.meta.json": "a7b0712a6ee77eeadb385446f389e476af91d94acce1d9bb6bc13be2eff9288a",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_a72c5658-a3fe-5519-9c7a-5a9de35de6e0.jsonl.zst": "b9d15358ea260dfa0efd6348d8cf8b3e8472b9133908e09f6b81c7c6f0c7ebc6",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_a72c5658-a3fe-5519-9c7a-5a9de35de6e0.jsonl.zst.meta.json": "8a56f5dfa7bb26c754e8e65ab1cc3953d74c16ea9471a5956b6378117c12a48b",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_ac303ce9-ab43-54a7-8426-641361b7841c.jsonl.zst": "35a0bfdf5c456aa239bca98065648d2c981949688e301aa9931a2f7aa6a95288",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_ac303ce9-ab43-54a7-8426-641361b7841c.jsonl.zst.meta.json": "7d19972906eba7d575aa976101c0a78408b160b965dfb626c69eb257cf1913f7",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_ac9001a1-f009-5e72-bff3-f0277805bdd9.jsonl.zst": "0109599bdf2da6c843ad08757dff949f2e4e75a7460c7aa6848e3c927fa8dc72",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_ac9001a1-f009-5e72-bff3-f0277805bdd9.jsonl.zst.meta.json": "0afc981e448de7abbe2c63d6d921f69cc292cf5fcfeab50dde5dd0aba2fa557d",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_b0d5a5ff-02af-57ff-b53b-9c110daf4d40.jsonl.zst": "e8195799d9a06fb5a4b47990ed50ece8b2b0591dca07a762a76c8cb6db88a9d0",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_b0d5a5ff-02af-57ff-b53b-9c110daf4d40.jsonl.zst.meta.json": "e5a153bfb5a2ef94db7c1042133b03b2e18ff5f81f2d794e9a2952b374f8c499",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_bc30ec97-ea10-5f72-b5a0-6bc9ac910039.jsonl.zst": "c5e2d57595f2ef2fef49909caa4f7d110cebb59daf2f056c4f6048c3f2de894e",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_bc30ec97-ea10-5f72-b5a0-6bc9ac910039.jsonl.zst.meta.json": "ebaca5aa50700322f04a7c5289e52eb2d71400aed7de1cf98f8817f2c171bb61",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_bd2ce3d0-7061-5c97-b142-a94550299646.jsonl.zst": "22c08d58ca9cc789ff78616fc7e01939234b0d6a495d8f3533278bb99e9d2aa5",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_bd2ce3d0-7061-5c97-b142-a94550299646.jsonl.zst.meta.json": "ae7fc8cd2ae9c6da8188d5f92ff3c9cdf5441e8b3654f99d3825caabc74567a8",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_c12508c4-842b-5f08-865d-d76530ed9d6c.jsonl.zst": "9fd5ee5396fa299bad3985e33d2fe347b3d51ce93d691b1598c3185bfba4def1",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_c12508c4-842b-5f08-865d-d76530ed9d6c.jsonl.zst.meta.json": "08057f085fa432c83bdce37b310832690f6838f9eb5f9842897cce57b9e81134",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_c376dfc5-4300-5144-afb7-197f5245e607.jsonl.zst": "1de83a35078811a53c26c5a836f805907beb8737be54e81690e80d386cb56e7b",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_c376dfc5-4300-5144-afb7-197f5245e607.jsonl.zst.meta.json": "e9576ea7fe8f8ff886baff6af698ad0bc575f44579ce33ff72980641c246af68",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_cabe163b-cdbe-5c2b-b4e3-24fdd7133e5c.jsonl.zst": "7c609cd019c47f67b675c9b5be0c22d14dfcb7ec93bb0386add2a7264b4ed5ca",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_cabe163b-cdbe-5c2b-b4e3-24fdd7133e5c.jsonl.zst.meta.json": "21233a1dad3f912e3563c4827671d99052a7c64856be958c0427b13612926c03",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_cbe1d265-dbeb-59d4-aba9-204c5eeb2e3e.jsonl.zst": "040cdb7de5e7e4ea71e0c5e15d027472f584a7cd1f9d1d1b9e1ffab1bf65d3cf",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_cbe1d265-dbeb-59d4-aba9-204c5eeb2e3e.jsonl.zst.meta.json": "9ad4836751ec2992bf0808e2f658e277bf88e9fa86634b62fc98ececb70d888f",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_d1ee1c03-aaa7-5121-881c-7e390ed5cfab.jsonl.zst": "e31a5b8233d92770e5ac9e3e88f4f73be1748b684aa735db792c1c6607d01ae3",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_d1ee1c03-aaa7-5121-881c-7e390ed5cfab.jsonl.zst.meta.json": "ae7c409196ffdb2839c1d3a02f7b90b9f8276ca18544616d6fcd49e852c489cf",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_d3e69fce-08b4-5a06-8fa0-dcefbde345f7.jsonl.zst": "b1f1e9cd919277c39c746b629877442cde249bc6c26fa36c8bf7ada0e52c8bcf",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_d3e69fce-08b4-5a06-8fa0-dcefbde345f7.jsonl.zst.meta.json": "d3f07484009035562553801a989f1f5721133168cb5f98c3251a2b0793065652",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_d97b8766-dc2c-52f6-b77d-a201409d0a8f.jsonl.zst": "c43608e448948406651fcdf57f6dbdc9aa196a2d4cff9a18c587db8b27b23879",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_d97b8766-dc2c-52f6-b77d-a201409d0a8f.jsonl.zst.meta.json": "e4e1a4a5b1b36a54915ecdb7d4fee9c9a96c9278d2f3c0df8586eed5b987bd9a",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_e0449bad-2d1c-53e5-87ad-0426477be398.jsonl.zst": "a0dd834421a0022bb0387be7ff5f9135c8e26d97c7ee8418bab7be25018b1ee8",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_e0449bad-2d1c-53e5-87ad-0426477be398.jsonl.zst.meta.json": "446224f27b56694a324fd2affebbca3e6601426165523daba03621cf76f3a676",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_e0c658f8-77bb-5a13-b9e2-a9d366ea4d99.jsonl.zst": "dea82cc44373d92cfeb743fe42b6e5441cf458f9b1dd72dac5d1ca4a92804c44",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_e0c658f8-77bb-5a13-b9e2-a9d366ea4d99.jsonl.zst.meta.json": "7a4a535d9ddee9c7fa39e0b94d12c98c20d1bc7d322481b32e313b349a6df9e6",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_e21f8b4c-48fd-5ce4-9b98-38bb7be95315.jsonl.zst": "9ee7b9c11d333117f8f72ec9ca58729495aa77d7ab443954cd3e98866842194a",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_e21f8b4c-48fd-5ce4-9b98-38bb7be95315.jsonl.zst.meta.json": "5948f95d0762b8cf1255ee2fabe12d2d3671e31d557eb2a04d5b37e094018a1c",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_e39a4567-f5e3-5537-8dd5-647615ed2257.jsonl.zst": "1ea21abdaa654bcd0de2aa51fa07411c86b6f017d6949d8a87d52d36c31dcd24",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_e39a4567-f5e3-5537-8dd5-647615ed2257.jsonl.zst.meta.json": "6d0bfffbdff59312299ecef3fdf15d13c2ae2521c35beb7642ef16e24103cd4f",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_ea4e9e42-65ef-5514-8a12-af3c5b05e044.jsonl.zst": "c10bb9470807108b54ccc6ab5bd9435b736b943febf6134a62812dd9f37514b7",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_ea4e9e42-65ef-5514-8a12-af3c5b05e044.jsonl.zst.meta.json": "0cb277979e75e3ef16859c890ddb193647f20a9b28bb3c20e5b4ec263f5c9ecb",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_ecf9beb4-f8c0-532e-92b6-e88c3e4de7ac.jsonl.zst": "aa9fccf94b38ed6b5c90bc63e50ca14ca68fa4822cf60782e55003a9aa495712",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_ecf9beb4-f8c0-532e-92b6-e88c3e4de7ac.jsonl.zst.meta.json": "883af661dd45110c287f869e071059cd3f9fedf9c3f537603ba0f42cdf1f71f6",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_fa1c90df-4927-5e84-abd5-846b020e55e5.jsonl.zst": "68ddd1796f6138d6a9629963bafe7bb90e2e63b35fce488552c22937d54df595",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_fa1c90df-4927-5e84-abd5-846b020e55e5.jsonl.zst.meta.json": "56968e7768bbd85299010ba0f4e155be162be9ad00103bf2a0d2b73405972ff9",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_fc67de05-2662-5510-8be3-f8dd19616a1e.jsonl.zst": "7f78563a32b9c09ef37aa1860e063829dd553fea95569ab9e513eaa492c53b7f",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_fc67de05-2662-5510-8be3-f8dd19616a1e.jsonl.zst.meta.json": "70504a5b780e4a513b4140fc2a3eaefa73737fbda0f67ed42b6d2c5acf3948ee",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_ff905a0b-8e32-58e7-912a-4004bb4f7b47.jsonl.zst": "3500f86a903f971cf05c28f27ee96f371e2c5b428e815b58efcc7b5b49f02fab",
+      "chembl/target_component/2026-12-06/batch_2026-12-06_ff905a0b-8e32-58e7-912a-4004bb4f7b47.jsonl.zst.meta.json": "63edad8b530f8e9ff4cd85098fffbc3aa93f2c4df8164fd8ba4fedbffea7b14c",
+      "chembl/target_protein_classification/2026-12-06/batch_2026-12-06_5497b1be-08f5-5ad7-8890-372408ab1eac.jsonl.zst": "90b0e6966c4e91c4948670b1e2b1c400b41afb8f19623eff060b4e31d0da16ce",
+      "chembl/target_protein_classification/2026-12-06/batch_2026-12-06_5497b1be-08f5-5ad7-8890-372408ab1eac.jsonl.zst.meta.json": "896bbaca0eef2450922689e24a95cb39253e913c6b3d280f7a85c02a4280b6f1",
+      "chembl/target_protein_classification/2026-12-06/batch_2026-12-06_8d8c807e-6c63-5163-9cc7-0f7aebbbff0f.jsonl.zst": "3516c2df9dc1b6be2e1f28ebbb5e98a164fd3e36ab59e3df32848c0d0a7c1d8a",
+      "chembl/target_protein_classification/2026-12-06/batch_2026-12-06_8d8c807e-6c63-5163-9cc7-0f7aebbbff0f.jsonl.zst.meta.json": "f695e9d2d0af7d9a87cf6508d6637d57faa2050253e8671a4f3abcd60e5c3553",
+      "uniprot/idmapping/2026-12-06/batch_2026-12-06_4fa53634-c8b2-5313-b86a-33318384aec0.jsonl.zst": "f0dab1d25ea530ccfd3188f477d4733eb41084af6fcd01c7e2bafcafc5293d95",
+      "uniprot/idmapping/2026-12-06/batch_2026-12-06_4fa53634-c8b2-5313-b86a-33318384aec0.jsonl.zst.meta.json": "135aa97f26fe384154e4bc2c738a4fa1c41e7081d9adbbed6f75c31fe0bd4c86",
+      "uniprot/idmapping/2026-12-06/batch_2026-12-06_829e7881-6e65-5533-b3dd-d2a929609fc9.jsonl.zst": "6599aa61dd1bd0223b975df8a769ae3e1b928f21dca9247e0ab92e8228e96863",
+      "uniprot/idmapping/2026-12-06/batch_2026-12-06_829e7881-6e65-5533-b3dd-d2a929609fc9.jsonl.zst.meta.json": "a17d5e16fcaf7e25f658de62ddc4a6cb05a890fce8d602efadf6540572cffb62",
+      "uniprot/idmapping/2026-12-06/batch_2026-12-06_b408f3ed-257e-551b-81be-88e6a1ae47dd.jsonl.zst": "b9153040a49c1c637f54da4fc43aab1434ed3debf511258686a54e5224ea41dd",
+      "uniprot/idmapping/2026-12-06/batch_2026-12-06_b408f3ed-257e-551b-81be-88e6a1ae47dd.jsonl.zst.meta.json": "7565a949a269014e52a47343c49fc7ee8103cff5172cd33962bc173f6d41ffa1",
+      "uniprot/idmapping/2026-12-06/batch_2026-12-06_f15ff97b-c39e-5af8-a527-0eb8af36002b.jsonl.zst": "7b641d85f897d7357f59a9c62a17533c911c7587571337e2587bb164b1811180",
+      "uniprot/idmapping/2026-12-06/batch_2026-12-06_f15ff97b-c39e-5af8-a527-0eb8af36002b.jsonl.zst.meta.json": "509e5d5f1cc71c902ab621b7f3850eb095d04767af2336e472a3e913a2f5adb8",
+      "uniprot/idmapping/2026-12-06/batch_2026-12-06_f5bdcecf-1e3a-5157-be0b-d4c7e29bc801.jsonl.zst": "ce95796643d7f38219f44327ba58abea94d7befd6887430e13802cf98103da24",
+      "uniprot/idmapping/2026-12-06/batch_2026-12-06_f5bdcecf-1e3a-5157-be0b-d4c7e29bc801.jsonl.zst.meta.json": "771a72b174d7cdbd4f6c2a4a9a852a14896836720b3e7c7366778862d23bb231",
+      "uniprot/protein/2026-12-06/batch_2026-12-06_531d927a-57c2-5270-8fd8-d36a30ee397b.jsonl.zst": "34920e8ce77529b00540d8be62164dda1b8528c8f0b70be99434b0b33f1bf9c8",
+      "uniprot/protein/2026-12-06/batch_2026-12-06_531d927a-57c2-5270-8fd8-d36a30ee397b.jsonl.zst.meta.json": "fd60b0d6ab7a06809040558d3e406e8ff1a10a8fca259622f68afadb13e8bf46",
+      "uniprot/protein/2026-12-06/batch_2026-12-06_6ca8072a-d397-5685-acd8-af6fcc5e97e6.jsonl.zst": "de9e078cc318573e11ac455577fd253d0cd2ff8e532ee3d3c2ad78043bef9081",
+      "uniprot/protein/2026-12-06/batch_2026-12-06_6ca8072a-d397-5685-acd8-af6fcc5e97e6.jsonl.zst.meta.json": "40eaf789af663e4762adee86527759c1b3b0cf7725736ccc04142c9dc765f8d4",
+      "uniprot/protein/2026-12-06/batch_2026-12-06_7d9a5b58-a1fc-575a-9c36-3e32448ecc2d.jsonl.zst": "a523fa6c0e23527886773c5e274c4075960b0666811bfdcc14c5e0390d119591",
+      "uniprot/protein/2026-12-06/batch_2026-12-06_7d9a5b58-a1fc-575a-9c36-3e32448ecc2d.jsonl.zst.meta.json": "0911e94568fb3fa0a013ae916759f76c1709d73dd1314fd4d81bc04a300b53d9",
+      "uniprot/protein/2026-12-06/batch_2026-12-06_ba7d8121-f155-5a71-9bc0-4d1b32034aea.jsonl.zst": "213648d2d19ae8c87446b80dd9c48e18baaf8f38335df3419931203cc47c43d4",
+      "uniprot/protein/2026-12-06/batch_2026-12-06_ba7d8121-f155-5a71-9bc0-4d1b32034aea.jsonl.zst.meta.json": "2a296532c219387adad21db5b0d403c0afad98d22b3775ae555f1b56bcfb66ef",
+      "uniprot/protein/2026-12-06/batch_2026-12-06_c05c770e-ca6a-54e6-bff7-3525f3e733bb.jsonl.zst": "94fdc25e37d633f03387239b993e40e8122b226fd623f0cacdd869df4c449181",
+      "uniprot/protein/2026-12-06/batch_2026-12-06_c05c770e-ca6a-54e6-bff7-3525f3e733bb.jsonl.zst.meta.json": "56a877271a6582079681574949fa3041be59da18dc184a390ed5565f43922060"
+    },
+    "composite_manifest": "d734e13b5cfdcca7cab4229acbcf276bd9ea8a4432fa8accac780097206a89c9",
+    "contracts": {
+      "composite": "1.7.0",
+      "projection": "3.7.0",
+      "shadow": "3.0.0",
+      "standalone": "3.7.0"
+    },
+    "day": "2026-12-16",
+    "files": {
+      "chembl/target/2026-12-16/batch_2026-12-16_021b3dbc-8103-5781-8284-97791976d34a.jsonl": "e6efd8a4d3401e1ea339d0b26d1c3e6ed8d8ddfca8142abe10411fe56a2c494f",
+      "chembl/target/2026-12-16/batch_2026-12-16_021b3dbc-8103-5781-8284-97791976d34a.jsonl.zst": "5b1bbe67b3ef5bae4c7aec966441956cf20774e308375e212a6d5143f34ed080",
+      "chembl/target/2026-12-16/batch_2026-12-16_021b3dbc-8103-5781-8284-97791976d34a.jsonl.zst.meta.json": "d33ce1964b788fae8d103aa62472ac06a1f263a83e2d40fabdb9bd0e628fd57a",
+      "chembl/target/2026-12-16/batch_2026-12-16_0435800c-a431-57db-87cc-6a9604ff8b68.jsonl": "09c6a0443a8103b7e2ef8053e9923cc9f3440d337968f6ce80402a1bf68c41d6",
+      "chembl/target/2026-12-16/batch_2026-12-16_0435800c-a431-57db-87cc-6a9604ff8b68.jsonl.zst": "c100441f346ddab5812ed9f039b03940c48bfd2269dded8922d8169a52aeb6b5",
+      "chembl/target/2026-12-16/batch_2026-12-16_0435800c-a431-57db-87cc-6a9604ff8b68.jsonl.zst.meta.json": "9cd4b962208ec02b31b309a60cf70afca0110bd9ba92e799d35e1a2ca0288071",
+      "chembl/target/2026-12-16/batch_2026-12-16_1b866165-9677-54f5-a74b-efc068fe0b78.jsonl": "8f0141e1403fec0e4ffc5aef859d16ca6942552b8ff4c05a4597b0599721f2a5",
+      "chembl/target/2026-12-16/batch_2026-12-16_1b866165-9677-54f5-a74b-efc068fe0b78.jsonl.zst": "64f35af92dabdc76f613930fc164045741d632ed51e789527c917d11455b20ed",
+      "chembl/target/2026-12-16/batch_2026-12-16_1b866165-9677-54f5-a74b-efc068fe0b78.jsonl.zst.meta.json": "9d77d1dd420e2f32d65aa4958ebb87a2065fc9a8c5dbe48451b1ab3282813d34",
+      "chembl/target/2026-12-16/batch_2026-12-16_40532b38-7b23-5781-bbc8-c18812cc3556.jsonl": "592bbce11a68e9f030e20795e98c9345956d089bfee2a9608d75eea87c867e38",
+      "chembl/target/2026-12-16/batch_2026-12-16_40532b38-7b23-5781-bbc8-c18812cc3556.jsonl.zst": "966fd1dce4461232dbce9a812e561e2052a027fb87afe926e59bd9ae1bdbeb00",
+      "chembl/target/2026-12-16/batch_2026-12-16_40532b38-7b23-5781-bbc8-c18812cc3556.jsonl.zst.meta.json": "442cadaae0f03ccc991196746f8c464689bc3704c20f0ac344c7ee42c0bcd944",
+      "chembl/target/2026-12-16/batch_2026-12-16_44c7af06-4f13-59e8-a6ea-ad5c9f48eb87.jsonl": "fb96d5b61b655acec8b9f9f46b138b081eeeeb621f081988d431a8d92aff6710",
+      "chembl/target/2026-12-16/batch_2026-12-16_44c7af06-4f13-59e8-a6ea-ad5c9f48eb87.jsonl.zst": "6ed1ffbacca612a033605546a460dd2a22ecbc80744bc0c5fbb70ce66764ab8a",
+      "chembl/target/2026-12-16/batch_2026-12-16_44c7af06-4f13-59e8-a6ea-ad5c9f48eb87.jsonl.zst.meta.json": "464bc15de25e2678bb2116167354992accdb3c22ceae225af5d8eee3dc8f51cc",
+      "chembl/target/2026-12-16/batch_2026-12-16_5ff1567b-2fa7-54bf-828c-d523e67c96e6.jsonl": "9a8f9198370c9f53475f6dc0b8faf2009e48932cb7e3f0e82e90e42a798db0a7",
+      "chembl/target/2026-12-16/batch_2026-12-16_5ff1567b-2fa7-54bf-828c-d523e67c96e6.jsonl.zst": "f5f7bdefd2f7fd5f7f57aecd57035a4e877b9cae7308e33feb43cee1555ac81f",
+      "chembl/target/2026-12-16/batch_2026-12-16_5ff1567b-2fa7-54bf-828c-d523e67c96e6.jsonl.zst.meta.json": "1f420a1b6765c46721535c44e15f1f931ca393655414c268cda7f3bb29511f59",
+      "chembl/target/2026-12-16/batch_2026-12-16_8316b61e-aa5b-5b79-a155-e769bba329ad.jsonl": "57be763f0ff29ed42e8ace98a76e04cc218e90f6450de054e0c4ad6a44a7cc5d",
+      "chembl/target/2026-12-16/batch_2026-12-16_8316b61e-aa5b-5b79-a155-e769bba329ad.jsonl.zst": "eebf4a3e4a092bf7196ec69e21371c34a29cd884968f502a43dd65df4f801606",
+      "chembl/target/2026-12-16/batch_2026-12-16_8316b61e-aa5b-5b79-a155-e769bba329ad.jsonl.zst.meta.json": "421d39cd89cf177d01a6003dfcef919ca2a928b2d41693c25ec19d2863b454b2",
+      "chembl/target/2026-12-16/batch_2026-12-16_96107aa0-bb37-5ac6-bb6c-c52bf58516b9.jsonl": "a665f9b59f6be4fd06d22d638a13019d9d1a7ec69a16bc4fbb4610f87fac7625",
+      "chembl/target/2026-12-16/batch_2026-12-16_96107aa0-bb37-5ac6-bb6c-c52bf58516b9.jsonl.zst": "6fb34671897e3ee8aedef1cbd342da438833ebb1565b5ddd3887240ec14d7dd1",
+      "chembl/target/2026-12-16/batch_2026-12-16_96107aa0-bb37-5ac6-bb6c-c52bf58516b9.jsonl.zst.meta.json": "19c9a7f7bd9dbebbaf4018defab2ea43f9a6179529c03e66af4f6ca4a0744ad3",
+      "chembl/target/2026-12-16/batch_2026-12-16_9c9cf933-3ed5-5bc7-bec2-853041336e3f.jsonl": "ecf8f5fc65918a1ab00c41b580ebc06f737cd1aa0541871dbbcfda5cbd9de56f",
+      "chembl/target/2026-12-16/batch_2026-12-16_9c9cf933-3ed5-5bc7-bec2-853041336e3f.jsonl.zst": "234ba66854d59262feb60bc4eb728d9370ccd4d3e36bebe8f97528515ac5302a",
+      "chembl/target/2026-12-16/batch_2026-12-16_9c9cf933-3ed5-5bc7-bec2-853041336e3f.jsonl.zst.meta.json": "c3c7c70e7300a8ed3978beebadf3847ec47b457c773028f3e8daff9d54a552f3",
+      "chembl/target/2026-12-16/batch_2026-12-16_c088882f-8b19-58d0-9124-752008baa25b.jsonl": "dc9d74b2897bef0289e4ab82b797e37cd1292f8f80675587946a68a8f18a5b35",
+      "chembl/target/2026-12-16/batch_2026-12-16_c088882f-8b19-58d0-9124-752008baa25b.jsonl.zst": "3e9d6d92a646afbee8cf2fe8e12b773767205d26ede310c6e2df1a791ab572af",
+      "chembl/target/2026-12-16/batch_2026-12-16_c088882f-8b19-58d0-9124-752008baa25b.jsonl.zst.meta.json": "3f0dca4d9de3cb081eb3ed92724211e7a783113813d584fac9f2d5ffbf6c2d43",
+      "chembl/target/2026-12-16/batch_2026-12-16_c7eb9b37-46bb-5eb0-baaf-2120b43ab8cb.jsonl": "f424148c5ce88e73bb4232fa5038530be3b5084146d22a402957df8eea4e2884",
+      "chembl/target/2026-12-16/batch_2026-12-16_c7eb9b37-46bb-5eb0-baaf-2120b43ab8cb.jsonl.zst": "86291d641d223dae549df829c002bae1f53b388f08a15c4cbd26d482fd9d4d3a",
+      "chembl/target/2026-12-16/batch_2026-12-16_c7eb9b37-46bb-5eb0-baaf-2120b43ab8cb.jsonl.zst.meta.json": "dd3cf8321d3f7552121ad402a8febc2b95ce5996d3898e903e31eea19fe881fb",
+      "chembl/target/2026-12-16/batch_2026-12-16_c9b9c4c0-885e-5a79-b13b-5e2e6753365c.jsonl": "bd4899f0cd6a7627c70bbafd1500aee658266394641afec56f188a2d1c2d350b",
+      "chembl/target/2026-12-16/batch_2026-12-16_c9b9c4c0-885e-5a79-b13b-5e2e6753365c.jsonl.zst": "edae2485c7898bf22ddc1b07d42cbe62e57819a76d4733f09410ca54fbcf278e",
+      "chembl/target/2026-12-16/batch_2026-12-16_c9b9c4c0-885e-5a79-b13b-5e2e6753365c.jsonl.zst.meta.json": "04885ae5bb83eeaacfbddaa1db87d5cfcea4db0354ec661afb919e3f61ee44e6"
+    },
+    "origin_run": "905a18e0-c00d-5a04-af9b-6af60a6a8958",
+    "release": "ChEMBL 37",
+    "source_manifest": "40727b1b796f764a75d2d5a3558bc018068c9510046af0d8951b416318e382d9"
+  },
+  "stage": "RF-005b",
+  "writers": {
+    "admission": "9a174d707a658f29c61aeca72ab526b7dbc50104b4f158486c27759105306014",
+    "authority": "issue-14009",
+    "l2c.json": [
+      "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+      "effective-class candidate requires an unadmitted profile"
+    ],
+    "matrix": {
+      "active": {
+        "acceptance": "438cc2bf299ab81830193e1892bf37c67b603e12c21670ce01bd6fd0a4f26f29",
+        "chembl_target": "ADMITTED",
+        "composite_target": "ADMITTED",
+        "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+        "snapshot": "2dcfde4b7790845383781b79e540b52ede0abf01def04a53cf952fd2c7bc0f1e"
+      },
+      "candidate": {
+        "acceptance": null,
+        "chembl_target": "IUPHAR operational admission does not match the target writer",
+        "composite_target": "IUPHAR operational admission does not match the target writer",
+        "profile": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+        "snapshot": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5"
+      }
+    },
+    "profile-qualified.json": [
+      "68da69a6dc7ef01c9f1416de928687ba1dc42888e09c1d2d480ea9bfe7ccd179",
+      "effective-class candidate requires an unadmitted profile"
+    ],
+    "recovery": {
+      "acceptance": "bcaaa20d16892fd560e869c080a8f888fd086ad80f49eee04250ea898d217785",
+      "chembl_target": "IUPHAR operational admission does not match the target writer",
+      "composite_target": "IUPHAR operational admission does not match the target writer",
+      "profile": "fb2d4de886e32e380b21094ef878686a0c99b521186d68c019d9d93e2a9168cb",
+      "snapshot": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5"
+    }
+  }
 }
