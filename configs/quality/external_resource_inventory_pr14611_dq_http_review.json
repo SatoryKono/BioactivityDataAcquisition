@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "d350acf3a630645fbead7d5ba3321653b94288c2",
+  "source_ref": "53a2e7bdf2f9a1eb29aa392e743535b57e71f284",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/processed_records_table.py": "DQ-DEDUP (#14607) renames the snapshot-minus-artifact Silver difference to an estimate and records silver_deduplicated_source on the existing payload. Ledger, report and Prometheus readers stay caller-injected; no new sockets, files, threads or executors are acquired.",
+    "src/bioetl/interfaces/http/_health_server_records_table.py": "DQ-REASON (#14610) passes endpoint='processed-records' into the existing run_bounded_forensic_operation call. Limiter and asyncio.to_thread ownership are unchanged."
+  },
+  "expression_updates": {
+    "src/bioetl/interfaces/http/_health_server_records_table.py": {
+      "asyncio.to_thread(operation)": "asyncio.to_thread(operation)"
+    }
+  },
+  "line_updates": {}
+}
