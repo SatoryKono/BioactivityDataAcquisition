@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "968a4f3bbdce9c4f46bd2f5a33a162a4d9fb4775",
+  "source_ref": "51e394e499a5b2e39956f3c58c81f2e288d5f6ee",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/_health_server_records_table.py": "Merged #14610 labels the existing forensic operation processed-records. asyncio.to_thread still delegates the same operation and the caller keeps ownership of the limiter. No additional resource or shutdown path. INC-04 does not change this module; catalog catch-up only.",
+    "src/bioetl/interfaces/http/processed_records_table.py": "Thin processed-records table surface already present on main after #14607/#14610. No new executor, task, or file handle. INC-04 catalog catch-up only."
+  }
+}
