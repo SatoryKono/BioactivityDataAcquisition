@@ -69,6 +69,13 @@ def test_run_explorer_has_explicit_header_reset(profile: str) -> None:
     assert "Run ID / Details for evidence and quality" in html
     assert "Last 20 launches" in html
     assert "independent of the time range" in html
+    assert html.index("Reset filters") < html.index("Last 20 launches")
+    assert html.index("Last 20 launches") < html.index("Run ID / Details")
+    assert html.count("<br>") >= 2
+    description = header["description"]
+    assert "Running means a recorded start" in description
+    assert "REPORT MISSING means no final report" in description
+    assert "not a verified quality or replay verdict" in description
 
 
 @pytest.mark.parametrize("path", sorted(Path("grafana/dashboards").glob("*.json")))

@@ -798,9 +798,19 @@ _CP_DONOR = _normalized_donor(_CP_TRUST, _CP_REPLAY_READY, _CP_REPLAY_CHECKS)
 _CP_SCOPE_HTML = (
     '<div style="padding:4px 10px;border-left:4px solid #6b7280;line-height:1.2;'
     'font-size:16px;white-space:normal;overflow-wrap:anywhere;max-width:96ch">'
-    "${pipeline:text} | "
-    '<code style="font:inherit;background:none;border:0;padding:0">${run_id}</code>'
-    "<br>Blockers: <em>Review Exact Replay Checks</em>.</div>"
+    "${pipeline:text}<br>"
+    '<code style="font:inherit;background:none;border:0;padding:0;'
+    'user-select:all">${run_id}</code><br>'
+    '<a href="/d/bioetl-control-plane-v1/2-replay-readiness?'
+    "${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}"
+    '&amp;${run_id:queryparam}&amp;viewPanel=9423&amp;${__url_time_range}">'
+    "<em>Review Exact Replay Checks</em></a>"
+    " · "
+    '<a href="/d/bioetl-control-plane-v1/2-replay-readiness?'
+    "${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}"
+    '&amp;${run_id:queryparam}&amp;viewPanel=9408&amp;${__url_time_range}">'
+    "<em>Review Replay Evidence</em></a>"
+    "</div>"
 )
 
 
@@ -2040,6 +2050,14 @@ def apply_control_plane(data: dict[str, Any]) -> None:
             "bioetlDisplayTitle": "Inspect Scope & Evidence",
             "content": _CP_SCOPE_HTML,
         },
+    )
+    action["description"] = (
+        "SELECTED RUN · Pipeline and the full Run ID for the selected run. "
+        "The verdict above is the saved exact-replay assessment, not current "
+        "health, and it does not authorize replay. Review Exact Replay Checks "
+        "lists blockers. Review Replay Evidence lists identity anchors; presence "
+        "is not verification. SELECT RUN means no Run ID is selected. "
+        "SOURCE TIMEOUT, SOURCE QUEUE and SOURCE ERROR are source failures."
     )
     for key in ("datasource", "targets", "transformations", "fieldConfig"):
         action.pop(key, None)
