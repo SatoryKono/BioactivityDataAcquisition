@@ -1,0 +1,212 @@
+{
+  "issue": 14636,
+  "rf": "RF-117",
+  "title": "Full-run and rollback verification for selected Target/Composite contract pairs",
+  "decision": "BLOCKED",
+  "l2d_issue": 14624,
+  "field_gap_handoff_issue": 14666,
+  "coordination_issue": 14629,
+  "cache_completeness_issue": 14633,
+  "evidence_issues": [14618, 14635],
+  "run_rehearsal_issues": [14626, 14627, 14628],
+  "audit_bundle": "l2-14615-14636-20261218T1051Z",
+  "comparison_base": "1b5892a6bbb7ede37789f89ab5b61458e965cbb9",
+  "selected_pair": {
+    "target_physical": "3.7.0",
+    "composite_gold": "1.7.0"
+  },
+  "migration_required": false,
+  "production_admission": false,
+  "reason": "Composite Gold accepted columns for 1.6.0/1.7.0/2.0.0 drop seven classification DETAIL fields and all form/component inputs required by the six L2C probes. Shortened Composite readback cannot restore those features. channel_priority is legal on Target writers and rejected by Composite effective_source isin. Keep 3.7.0/1.7.0 as the unlimited qualification pair; do not treat missing --limit as full-cache proof. L2D assembly #14624 stays BLOCKED until the field gap is closed or an immutable key+version+hash side-channel restores all required features for 6/6 L2C without trusting the shortened label.",
+  "active_config": {
+    "target_table_contract": "3.7.0",
+    "target_classification_mode": "enrich",
+    "composite_yaml_version": "1.3.0",
+    "composite_gold_contract": "1.7.0",
+    "note": "Composite YAML 1.3.0 is the configuration schema version, not Composite Gold 1.7.0."
+  },
+  "known_pairs": [
+    {
+      "target_physical": "3.6.0",
+      "composite_gold": "1.6.0",
+      "qualification_limit": 1000,
+      "purpose": "historical_limited"
+    },
+    {
+      "target_physical": "3.7.0",
+      "composite_gold": "1.7.0",
+      "qualification_limit": null,
+      "purpose": "full_selected_cache"
+    },
+    {
+      "target_physical": "4.0.0",
+      "composite_gold": "2.0.0",
+      "qualification_limit": 1000,
+      "purpose": "historical_limited"
+    }
+  ],
+  "command_matrix": [
+    {
+      "target_physical": "3.6.0",
+      "gold_contract": "1.6.0",
+      "kind": "workflow",
+      "limit": 1000,
+      "purpose": "historical_limited",
+      "full_qualification": false,
+      "cache_completeness_owner": 14633
+    },
+    {
+      "target_physical": "3.6.0",
+      "gold_contract": "1.6.0",
+      "kind": "composite",
+      "limit": 1000,
+      "purpose": "historical_limited",
+      "full_qualification": false,
+      "cache_completeness_owner": 14633
+    },
+    {
+      "target_physical": "3.7.0",
+      "gold_contract": "1.7.0",
+      "kind": "workflow",
+      "limit": null,
+      "purpose": "full_selected_cache",
+      "full_qualification": false,
+      "cache_completeness_owner": 14633
+    },
+    {
+      "target_physical": "3.7.0",
+      "gold_contract": "1.7.0",
+      "kind": "composite",
+      "limit": null,
+      "purpose": "full_selected_cache",
+      "full_qualification": false,
+      "cache_completeness_owner": 14633
+    },
+    {
+      "target_physical": "4.0.0",
+      "gold_contract": "2.0.0",
+      "kind": "workflow",
+      "limit": 1000,
+      "purpose": "historical_limited",
+      "full_qualification": false,
+      "cache_completeness_owner": 14633
+    },
+    {
+      "target_physical": "4.0.0",
+      "gold_contract": "2.0.0",
+      "kind": "composite",
+      "limit": 1000,
+      "purpose": "historical_limited",
+      "full_qualification": false,
+      "cache_completeness_owner": 14633
+    }
+  ],
+  "unknown_pair_policy": {
+    "workflow": "rejected",
+    "composite": "rejected",
+    "message": "qualification command requires physical target 3.6.0, 3.7.0 or 4.0.0"
+  },
+  "missing_accepted_detail_fields": [
+    "classification_evidence_refs",
+    "conflict_codes",
+    "iuphar_source_completeness",
+    "iuphar_type_raw",
+    "local_rule_ids",
+    "local_status",
+    "local_subclasses"
+  ],
+  "missing_form_component_fields": [
+    "component_accessions",
+    "component_descriptions",
+    "component_ids",
+    "component_relationships",
+    "component_types",
+    "primary_component_id",
+    "target_components"
+  ],
+  "read_methods": [
+    {
+      "surface": "target_full_row",
+      "contracts": ["3.6.0", "3.7.0", "4.0.0"],
+      "features": "DETAIL + form/component + bound subclass evidence",
+      "l2c_without_self_check": "supported_by_adapter_tests"
+    },
+    {
+      "surface": "composite_accepted_shortened",
+      "contracts": ["1.6.0", "1.7.0", "2.0.0"],
+      "features": "official arrays and effective_subclasses only; seven DETAIL fields and form/component dropped",
+      "l2c_without_self_check": "fails_for_all_six_probes"
+    },
+    {
+      "surface": "immutable_snapshot_side_channel",
+      "contracts": ["profile+snapshot_id+profile_sha256+key"],
+      "features": "required to restore missing Composite accepted fields",
+      "l2c_without_self_check": "not_proven_under_current_composite_shape"
+    }
+  ],
+  "l2c_probe_ids": [
+    "CHEMBL1250349",
+    "CHEMBL2311237",
+    "CHEMBL4105913",
+    "CHEMBL4630804",
+    "CHEMBL4680035",
+    "CHEMBL5045"
+  ],
+  "channel_priority_ids": [
+    "CHEMBL1250412",
+    "CHEMBL1628470",
+    "CHEMBL3714706",
+    "CHEMBL3721309"
+  ],
+  "channel_priority": {
+    "target_effective_source": "unconstrained",
+    "composite_effective_source_isin": [
+      "iuphar_normalized",
+      "local_rule",
+      "ec_rule",
+      "keyword_rule",
+      "none"
+    ],
+    "semantic": "Target may emit channel_priority; Composite 1.6/1.7/2.0 Pandera isin rejects the same value"
+  },
+  "family_scope_v4": {
+    "accepted_annotation_status": ["complete", "partial"],
+    "rejected_annotation_status": ["available", "conflicting", "not_available", "unknown"],
+    "note": "4.0.0 family projection does not open a new branch on available"
+  },
+  "admission": {
+    "require_acceptance_for_l2c_research_profiles": false,
+    "validate_target_write_admission": "isolates qualification from operational admission",
+    "operational_admission_json": "not_created_by_rf117"
+  },
+  "rollback": {
+    "pair": {
+      "target_physical": "3.7.0",
+      "composite_gold": "1.7.0"
+    },
+    "tool": "python -m scripts.ops target-v37-fresh-root",
+    "commands": [
+      "matrix",
+      "baseline",
+      "baseline --candidate",
+      "begin-cutover",
+      "rollback"
+    ],
+    "covers_pairs": ["3.7.0/1.7.0"],
+    "other_pairs": "require a version-aware switch/rollback owner before rehearsal in #14627/#14628",
+    "isolated_qualification_is_not_production_admission": true,
+    "tables": [
+      "chembl/silver/target",
+      "chembl/gold/target",
+      "composite/silver/target",
+      "composite/gold/target"
+    ]
+  },
+  "handoffs": {
+    "14624": "Keep BLOCKED until 6/6 L2C reproduce without shortened-row self-check and cache completeness is proven",
+    "14666": "Seven DETAIL fields plus form/component consumers for Composite accepted shape",
+    "14626": "Command matrix and refusal criteria from this report",
+    "14627": "Full dual-cycle rehearsal owns operational runs",
+    "14628": "Write-admission and rollback rehearsal owns live cutover practice"
+  }
+}
