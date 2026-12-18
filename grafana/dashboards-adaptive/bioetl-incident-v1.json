@@ -13102,7 +13102,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Instant snapshot at the selected range end. Count of distinct pipeline/entity pairs whose last successful ingestion is over 24h old. Each entity contributes 0 or 1, never its age in seconds. Missing freshness telemetry stays UNKNOWN; an observed fresh entity gives zero. Pipeline applies; Run ID and Run Type do not. Use a range ending now for current age. Open Data Quality for diagnosis.",
+          "description": "TIME RANGE · Instant snapshot at the selected range end. Count of distinct pipeline/entity pairs whose last successful ingestion is over 24h old. Each entity contributes 0 or 1, never its age in seconds. Missing freshness telemetry stays UNKNOWN; an observed fresh entity gives zero. Pipeline applies; Run ID and Run Type do not. Use a range ending now for current age. Open Data Quality for diagnosis. INC-08 14594: anchor processing start, threshold 24h, future/zero/missing distinct.",
           "fieldConfig": {
             "defaults": {
               "color": {
