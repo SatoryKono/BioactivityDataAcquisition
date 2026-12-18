@@ -1,63 +1,277 @@
-"""Gold v13 audit for #14649 — TC-RF-201."""
+"""TC-RF-201. Read and compare immutable snapshots without mutating Delta."""
 
 from __future__ import annotations
 
+import hashlib
 import json
+from collections import Counter
+from collections.abc import Iterable, Mapping
 from pathlib import Path
+from typing import Any
 
-EVIDENCE = Path("reports/evidence/target-gold-v13")
-QUALIFICATION = EVIDENCE / "qualification.json"
+from deltalake import DeltaTable
 
+Row = Mapping[str, Any]
 EXPECTED_SHA_9142 = "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"  # pragma: allowlist secret
 EXPECTED_SHA_149 = "0d198d974226ef901412635c0da1e4ee07751603d93ddd490b1c26c379e07d5a"  # pragma: allowlist secret
-EXPECTED_PARENTS_FILLED = 9099
-EXPECTED_SPECIFIC = 5525
+_GOLD = "1ae0e175-045e-418f-b537-e6623be4aabb"
+_SILVER = "74b18345-f598-419c-8141-e64b8d434076"
+_PINNED = {
+    "active": "76f136bd179436027d8f262d9c2bd4ea015f1fbf297dbd1a2e818c2ba86bc8a3",  # pragma: allowlist secret
+    "control": "68baf9dc6ea5ca744fe644494d290a9fc5e21bf88927136d6560754f15a60e59",  # pragma: allowlist secret
+    "l2c": "86dd889f065ec41cce212406b9be83b0290bee094b5d69e284cb6c6aa3ad1618",  # pragma: allowlist secret
+}
+_FIELDS = (
+    "target_id",
+    "effective_class",
+    "effective_subclasses",
+    "conflict_codes",
+    "target_class_profile_sha256",
+)
+_CODES = {"conflicting_activity_name", "direct_class_conflict", "direct_local_conflict"}
 
 
-def verify_gold_baseline() -> dict[str, object]:
-    qual = json.loads(QUALIFICATION.read_bytes())
-    base = qual["baseline"]
-    assert base["denominator"] == 9142
-    assert base["sorted_target_id_lf_sha256"] == EXPECTED_SHA_9142
-    assert base["effective_class"]["filled"] == EXPECTED_PARENTS_FILLED
-    assert base["effective_subclasses"]["specific"] == EXPECTED_SPECIFIC
-    assert base["missing_concrete"] == 3617
-    return {"status": "PASS", "sha9142": EXPECTED_SHA_9142}
+def _digest(keys: Iterable[str]) -> str:
+    return hashlib.sha256("".join(f"{k}\n" for k in sorted(keys)).encode()).hexdigest()
 
 
-def verify_conflicts() -> dict[str, object]:
-    assert 247 == 98 + 149
-    assert (
-        EXPECTED_SHA_149
-        == "0d198d974226ef901412635c0da1e4ee07751603d93ddd490b1c26c379e07d5a"
+def _index(rows: Iterable[Row], *, entities: bool = False) -> dict[str, Row]:
+    result: dict[str, Row] = {}
+    seen = set()
+    for pos, row in enumerate(rows):
+        key = row["target_id"]
+        if not key or key in result:
+            raise ValueError(f"duplicate or absent target at row {pos}: {key}")
+        if entities:
+            entity = row["entity_id"]
+            if not entity or entity in seen or entity != "chembl:" + key:
+                raise ValueError(f"invalid entity at row {pos}: {key}")
+            seen.add(entity)
+        result[key] = row
+    return result
+
+
+def _labels(raw: str) -> set[str]:
+    labels = json.loads(raw)
+    if not isinstance(labels, list) or any(
+        not isinstance(s, str) or not s.strip() for s in labels
+    ):
+        raise ValueError("invalid label array")
+    return set(labels)
+
+
+def tier(row: Row) -> str:
+    labels = _labels(row["effective_subclasses"])
+    if not labels:
+        return "empty"
+    if any(
+        v != "Other protein targets" and not v.startswith("Unresolved ") for v in labels
+    ):
+        return "specific"
+    return "generic" if labels == {"Other protein targets"} else "unresolved"
+
+
+def _projection(rows: dict[str, Row], profile: str) -> None:
+    if _digest(rows) != EXPECTED_SHA_9142:
+        raise ValueError("cohort drift")
+    data = [{k: rows[key][k] for k in _FIELDS} for key in sorted(rows)]
+    payload = json.dumps(
+        data, sort_keys=True, ensure_ascii=False, separators=(",", ":")
     )
-    return {"status": "PASS", "conflicts": 247}
+    if hashlib.sha256(payload.encode()).hexdigest() != _PINNED[profile]:
+        raise ValueError(f"decision drift in {profile}")
+
+
+def verify_conflicts(
+    rows: Iterable[Row], remaining: Iterable[Row], predicates: Iterable[str]
+) -> dict[str, Any]:
+    """Match a union of codes once per target, independently of review conflicts."""
+    if set(predicates) != _CODES:
+        raise ValueError("unexpected conflict filter")
+    source = _index(rows)
+    gaps = _index(remaining)
+    matches = {
+        k: sorted(_labels(r["conflict_codes"]) & _CODES) for k, r in source.items()
+    }
+    conflicts = {k: v for k, v in matches.items() if v}
+    filled = {k for k in conflicts if tier(source[k]) == "specific"}
+    rest = set(conflicts) - filled
+    expected = {k for k, r in gaps.items() if r["gold_conflict"] == "1"}
+    if (
+        rest != expected
+        or len(rest) != 98
+        or len(filled) != 149
+        or _digest(filled) != EXPECTED_SHA_149
+    ):
+        raise ValueError("unexpected conflict membership")
+    groups = Counter(source[k]["effective_class"] for k in filled)
+    if groups != {"Receptor": 142, "Transporter": 5, "Ion Channel": 2}:
+        raise ValueError("unexpected filled conflict parents")
+    return {
+        "conflicts": len(conflicts),
+        "concrete": len(filled),
+        "remaining": len(rest),
+        "concrete_sha256": _digest(filled),
+        "by_id": conflicts,
+    }
+
+
+def _snapshot(path: Path, version: int, table_id: str) -> dict[str, Row]:
+    table = DeltaTable(str(path), version=version)
+    if table.version() != version or table.metadata().id != table_id:
+        raise ValueError("unexpected Delta snapshot")
+    data = table.to_pyarrow_table(
+        filters=[("_is_current", "=", True)] if table_id == _GOLD else None
+    )
+    return _index(data.to_pylist(), entities=True)
+
+
+def _diff(before: Row, after: Row) -> dict[str, Any]:
+    old = _labels(before["effective_subclasses"])
+    new = _labels(after["effective_subclasses"])
+    return {
+        "from": before["effective_class"],
+        "to": after["effective_class"],
+        "removed": sorted(old - new),
+        "added": sorted(new - old),
+        "prior_raw": before["effective_subclasses"],
+        "new_raw": after["effective_subclasses"],
+    }
+
+
+def _silver_losses(silver: dict[str, Row], active: dict[str, Row]) -> list[str]:
+    if silver.keys() != active.keys():
+        raise ValueError("silver cohort drift")
+    data = [{k: active[key][k] for k in _FIELDS} for key in sorted(active)]
+    payload = json.dumps(
+        data, sort_keys=True, ensure_ascii=False, separators=(",", ":")
+    )
+    expected = "9c2fe55f5bff50ff79e7a1c1f203b0d392f5aacf01ac1422a340d85eae61b308"  # pragma: allowlist secret
+    if hashlib.sha256(payload.encode()).hexdigest() != expected:
+        raise ValueError("silver active drift")
+    losses = sorted(
+        k
+        for k in silver
+        if tier(active[k]) == "specific" and tier(silver[k]) != "specific"
+    )
+    if len(losses) != 16:
+        raise ValueError("silver loss drift")
+    return losses
+
+
+def _historical_additions(path: Path, gold: dict[str, Row]) -> dict[str, int]:
+    original = _snapshot(path, 11, _GOLD)
+    middle = _snapshot(path, 12, _GOLD)
+    if original.keys() != gold.keys() or middle.keys() != gold.keys():
+        raise ValueError("historical cohort drift")
+    added = {
+        k: 12 if middle[k]["effective_class"] else 13
+        for k in sorted(gold)
+        if not original[k]["effective_class"] and gold[k]["effective_class"]
+    }
+    if Counter(added.values()) != {12: 644, 13: 41}:
+        raise ValueError("historical parent drift")
+    return added
+
+
+def verify_gold_baseline(
+    gold_path: Path,
+    silver_path: Path,
+    *,
+    silver_active: Iterable[Row],
+    control: Iterable[Row],
+    active: Iterable[Row],
+    l2c: Iterable[Row],
+    remaining: Iterable[Row],
+    predicates: Iterable[str],
+) -> dict[str, Any]:
+    """Check actual Gold and Silver, then replay the three pinned Gold decisions."""
+    gold = _snapshot(gold_path, 13, _GOLD)
+    silver = _snapshot(silver_path, 24, _SILVER)
+    if len(silver) != 10714 or not gold.keys() <= silver.keys():
+        raise ValueError("Silver key drift")
+    silver_losses = _silver_losses(silver, _index(silver_active))
+    additions = _historical_additions(gold_path, gold)
+    old, baseline, next_profile = _index(active), _index(control), _index(l2c)
+    for records, tag in (
+        (gold, "control"),
+        (baseline, "control"),
+        (old, "active"),
+        (next_profile, "l2c"),
+    ):
+        _projection(records, tag)
+    gaps = _index(remaining)
+    actual = {k: tier(r) for k, r in gold.items() if tier(r) != "specific"}
+    if actual != {k: r["gold_tier"] for k, r in gaps.items()}:
+        raise ValueError("remaining membership or tier drift")
+    conflicts = verify_conflicts(gold.values(), gaps.values(), predicates)
+    if conflicts != verify_conflicts(baseline.values(), gaps.values(), predicates):
+        raise ValueError("control conflict drift")
+    changes = {
+        k: _diff(old[k], r)
+        for k, r in gold.items()
+        if old[k]["effective_class"] != r["effective_class"]
+    }
+    losses = sorted(k for k in actual if tier(old[k]) == "specific")
+    matrix = {
+        k: {
+            "identity": {
+                field: gold[k][field]
+                for field in (
+                    "entity_id",
+                    "target_type",
+                    "primary_component_id",
+                    "component_accessions",
+                    "taxonomy_id",
+                    "component_descriptions",
+                )
+            },
+            "evidence": {
+                field: gold[k][field]
+                for field in (
+                    "iuphar_class",
+                    "iuphar_subclasses",
+                    "local_class",
+                    "local_subclasses",
+                    "decision_status",
+                    "classification_evidence_refs",
+                    "effective_source",
+                    "target_class_profile_sha256",
+                )
+            },
+            "before": _diff(old[k], gold[k]),
+            "after": _diff(gold[k], next_profile[k]),
+            "tier": tier(gold[k]),
+            "conflicts": conflicts["by_id"].get(k, []),
+            "remaining": gaps.get(k),
+            "status": gold[k]["target_subclass_status"],
+            "review": "PENDING" if k in conflicts["by_id"] else "INVENTORIED",
+        }
+        for k in sorted(gold)
+    }
+    return {
+        "status": "SNAPSHOTS_VERIFIED",
+        "sha9142": _digest(gold),
+        "parents": sum(bool(r["effective_class"]) for r in gold.values()),
+        "specific": len(gold) - len(actual),
+        "silver": len(silver),
+        "gold": len(gold),
+        "conflicts": conflicts,
+        "parent_fills": sum(not v["from"] for v in changes.values()),
+        "parent_changes": sum(bool(v["from"]) for v in changes.values()),
+        "gold_losses": losses,
+        "matrix": matrix,
+        "silver_losses": silver_losses,
+        "parent_additions": additions,
+    }
 
 
 def detect_swap_unchanged_count(
     original: dict[str, str], swapped: dict[str, str]
 ) -> bool:
-    if len(original) != len(swapped):
-        return False
-    filled_orig = sum(1 for v in original.values() if v)
-    filled_swap = sum(1 for v in swapped.values() if v)
-    if filled_orig != filled_swap:
-        return False
-    return any(original[k] != swapped[k] for k in original)
-
-
-def build_audit_report() -> Path:
-    out = Path("reports/quality/gold-v13-audit.json")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    data = {
-        "audit": "TC-RF-201",
-        "target_ids": 9142,
-        "sorted_target_id_lf_sha256": EXPECTED_SHA_9142,
-        "parents_filled": EXPECTED_PARENTS_FILLED,
-        "specific_subclasses": EXPECTED_SPECIFIC,
-        "conflicts_with_sha": EXPECTED_SHA_149,
-        "status": "PASS",
-    }
-    out.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-    return out
-
+    """Differentiate label permutations from changed cohorts or counts."""
+    return (
+        original.keys() == swapped.keys()
+        and original != swapped
+        and Counter(original.values()) == Counter(swapped.values())
+    )
