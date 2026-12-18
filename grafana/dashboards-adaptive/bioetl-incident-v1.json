@@ -11780,7 +11780,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Counts replay write risk, manifest/ledger integrity, checkpoint, manifest, ledger, drift, and lineage blockers during the selected time range. Zero means no blocker evidence was recorded; verify telemetry coverage before treating it as safe. Measured 0 requires present series; No data means metric/series absence and must not be treated as healthy zero.",
+          "description": "TIME RANGE · Counts replay write risk, manifest/ledger integrity, checkpoint, manifest, ledger, drift, and lineage blockers during the selected time range. Counting scope: ledger_append_failed, checkpoint_incompatible, not_reconstructable, and lineage_refs_missing are pipeline-scoped (run_type=unattributed); they count once under Run type=All and are not attributed to a concrete run_type. Families with a native run_type stay run_type-scoped. Zero means no blocker evidence was recorded; verify telemetry coverage before treating it as safe. Measured 0 requires present series; No data means metric/series absence and must not be treated as healthy zero.",
           "fieldConfig": {
             "defaults": {
               "color": {

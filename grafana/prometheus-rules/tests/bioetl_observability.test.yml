@@ -1394,6 +1394,164 @@ tests:
           - labels: '{__name__="bioetl_control_plane_ledger_fail_severity_30m",pipeline="chembl"}'
             value: 2
 
+  # #14578: pipeline-scoped Trust families must not fan out across run_type.
+  - name: trust-replay-blocker-pipeline-scoped-no-double-count-two-run-types
+    interval: 1m
+    input_series:
+      - series: 'bioetl_control_plane_manifest_present{pipeline="chembl",run_type="backfill"}'
+        values: "1+0x20"
+      - series: 'bioetl_control_plane_manifest_present{pipeline="chembl",run_type="incremental"}'
+        values: "1+0x20"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl",event_type="run_failed",status="failed"}'
+        values: "0x10 1+0x10"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl",disposition="schema_incompatible"}'
+        values: "0+0x20"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl",replay_capability="resume_only",strict_requirement="true",status="not_reconstructable"}'
+        values: "0+0x20"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl",layer="silver",ref_type="parent_run"}'
+        values: "0+0x20"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="backfill",integrity_type="inconsistent"}'
+        values: "0+0x20"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="incremental",integrity_type="inconsistent"}'
+        values: "0+0x20"
+    promql_expr_test:
+      - expr: count(bioetl_trust_replay_blocker_events_total{pipeline="chembl",family="ledger_append_failed"})
+        eval_time: 15m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl",family="ledger_append_failed"}
+        eval_time: 15m
+        exp_samples:
+          - labels: '{__name__="bioetl_trust_replay_blocker_events_total",counting_scope="pipeline",family="ledger_append_failed",pipeline="chembl",run_type="unattributed"}'
+            value: 1
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl",run_type="backfill",family="ledger_append_failed"}
+        eval_time: 15m
+        exp_samples: []
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl",run_type="incremental",family="ledger_append_failed"}
+        eval_time: 15m
+        exp_samples: []
+      - expr: round((sum(increase(bioetl_trust_replay_blocker_events_total{pipeline="chembl",run_type=~".*",family="ledger_append_failed"}[15m])) + sum(max_over_time(bioetl_trust_replay_blocker_integrity{pipeline="chembl",run_type=~".*"}[15m]) > bool 0)))
+        eval_time: 15m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      # Concrete run_type does not inherit pipeline-scoped ledger events
+      # (empty sum, not a false 1 attributed to backfill).
+      - expr: sum(increase(bioetl_trust_replay_blocker_events_total{pipeline="chembl",run_type="backfill",family="ledger_append_failed"}[15m]))
+        eval_time: 15m
+        exp_samples: []
+      - expr: count(bioetl_trust_replay_blocker_events_total{pipeline="chembl",run_type=~"backfill|incremental",family="ledger_append_failed"})
+        eval_time: 15m
+        exp_samples: []
+
+  - name: trust-replay-blocker-pipeline-scoped-families-and-three-run-types
+    interval: 1m
+    input_series:
+      - series: 'bioetl_control_plane_manifest_present{pipeline="chembl",run_type="backfill"}'
+        values: "1+0x20"
+      - series: 'bioetl_control_plane_manifest_present{pipeline="chembl",run_type="incremental"}'
+        values: "1+0x20"
+      - series: 'bioetl_control_plane_manifest_present{pipeline="chembl",run_type="batch"}'
+        values: "1+0x20"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl",event_type="run_failed",status="failed"}'
+        values: "0x8 1+0x12"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl",disposition="schema_incompatible"}'
+        values: "0x8 1+0x12"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl",replay_capability="resume_only",strict_requirement="true",status="not_reconstructable"}'
+        values: "0x8 1+0x12"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl",layer="silver",ref_type="parent_run"}'
+        values: "0x8 1+0x12"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl",run_type="incremental",status="failed"}'
+        values: "0x8 1+0x12"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl",run_type="backfill",replay_capability="resume_only",drift_type="output_hash",status="detected"}'
+        values: "0x8 1+0x12"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="backfill",integrity_type="inconsistent"}'
+        values: "0+0x20"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="incremental",integrity_type="inconsistent"}'
+        values: "0+0x20"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="batch",integrity_type="inconsistent"}'
+        values: "0+0x20"
+    promql_expr_test:
+      - expr: sum(bioetl_trust_replay_blocker_events_total{pipeline="chembl",family="ledger_append_failed"})
+        eval_time: 15m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: sum(bioetl_trust_replay_blocker_events_total{pipeline="chembl",family="checkpoint_incompatible"})
+        eval_time: 15m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: sum(bioetl_trust_replay_blocker_events_total{pipeline="chembl",family="not_reconstructable"})
+        eval_time: 15m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: sum(bioetl_trust_replay_blocker_events_total{pipeline="chembl",family="lineage_refs_missing"})
+        eval_time: 15m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl",family="checkpoint_incompatible"}
+        eval_time: 15m
+        exp_samples:
+          - labels: '{__name__="bioetl_trust_replay_blocker_events_total",counting_scope="pipeline",family="checkpoint_incompatible",pipeline="chembl",run_type="unattributed"}'
+            value: 1
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl",family="not_reconstructable"}
+        eval_time: 15m
+        exp_samples:
+          - labels: '{__name__="bioetl_trust_replay_blocker_events_total",counting_scope="pipeline",family="not_reconstructable",pipeline="chembl",run_type="unattributed"}'
+            value: 1
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl",family="lineage_refs_missing"}
+        eval_time: 15m
+        exp_samples:
+          - labels: '{__name__="bioetl_trust_replay_blocker_events_total",counting_scope="pipeline",family="lineage_refs_missing",pipeline="chembl",run_type="unattributed"}'
+            value: 1
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl",run_type="incremental",family="manifest_write_failed"}
+        eval_time: 15m
+        exp_samples:
+          - labels: '{__name__="bioetl_trust_replay_blocker_events_total",family="manifest_write_failed",pipeline="chembl",run_type="incremental"}'
+            value: 1
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl",run_type="backfill",family="replay_drift"}
+        eval_time: 15m
+        exp_samples:
+          - labels: '{__name__="bioetl_trust_replay_blocker_events_total",family="replay_drift",pipeline="chembl",run_type="backfill"}'
+            value: 1
+      - expr: round(sum(increase(bioetl_trust_replay_blocker_events_total{pipeline="chembl",run_type=~".*",family=~"ledger_append_failed|checkpoint_incompatible|not_reconstructable|lineage_refs_missing"}[15m])))
+        eval_time: 15m
+        exp_samples:
+          - labels: '{}'
+            value: 4
+
+  - name: trust-replay-blocker-pipeline-scoped-counter-reset-stays-once
+    interval: 1m
+    input_series:
+      - series: 'bioetl_control_plane_manifest_present{pipeline="chembl",run_type="backfill"}'
+        values: "1+0x24"
+      - series: 'bioetl_control_plane_manifest_present{pipeline="chembl",run_type="incremental"}'
+        values: "1+0x24"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl",event_type="run_failed",status="failed"}'
+        values: "5+0x8 0 1+0x15"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="backfill",integrity_type="inconsistent"}'
+        values: "0+0x24"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="incremental",integrity_type="inconsistent"}'
+        values: "0+0x24"
+    promql_expr_test:
+      - expr: count(bioetl_trust_replay_blocker_events_total{pipeline="chembl",family="ledger_append_failed"})
+        eval_time: 20m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: round(sum(increase(bioetl_trust_replay_blocker_events_total{pipeline="chembl",run_type=~".*",family="ledger_append_failed"}[20m])))
+        eval_time: 20m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl",run_type="incremental",family="ledger_append_failed"}
+        eval_time: 20m
+        exp_samples: []
+
   - name: control-plane-current-evidence-unknown-without-present-gauge
     interval: 1m
     input_series:
