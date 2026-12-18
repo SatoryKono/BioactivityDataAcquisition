@@ -817,6 +817,7 @@ _GUIDANCE_QUERY_ERROR = (
 _GUIDANCE_INCIDENT_EXACT = (
     "Requires an exact Run ID; '-' prompts selection and does not request AUTO. "
     "The Provider selector is not an input for this saved-run request."
+    " INC-09 14582: DQ vs overall verdict separated, duration typed."
 )
 _OV_NOVALUE_PANEL_IDS = frozenset({99, 9300, 9480, 9481, 9482, 9483, 9603, 9604})
 _OV_GUIDANCE_PANEL_IDS = frozenset({99, 9300, 9603, 9604})

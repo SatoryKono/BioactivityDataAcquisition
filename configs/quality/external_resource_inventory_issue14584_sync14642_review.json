@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "02bb66a9d2e2fae4bf263b7f1977a6e385756b6c",
+  "source_ref": "52b3342de4e3f031be5bac01847af0cfa681c3e5",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/run_report_ops.py": "The only source delta in #14642 is the module docstring. Report reads, error handling and all existing resource ownership and release paths are unchanged."
+  }
+}
