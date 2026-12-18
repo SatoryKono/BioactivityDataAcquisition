@@ -91,7 +91,7 @@ def _catalog_row(record: SelectorRecord) -> dict[str, object]:
 
 
 def _present_label(value: object) -> str | None:
-    if isinstance(value, str) and value.strip():
+    if isinstance(value, str) and value.strip() not in {"", "—", "-"}:
         return value.strip()
     return None
 
@@ -122,6 +122,17 @@ def _merge_record(row: dict[str, object], record: SelectorRecord) -> dict[str, o
     if not row:
         return catalog
     merged = {**catalog, **row, "report_state": "AVAILABLE"}
+    # The launch manifest owns selector identity. Older report previews may
+    # contain presentation placeholders instead of the original scope.
+    conflicts = []
+    for field in ("workflow_id", "workflow_run_id", "run_type"):
+        known = _present_label(catalog[field])
+        reported = _present_label(row.get(field))
+        if known and reported and known != reported:
+            conflicts.append(field)
+        merged[field] = known or reported or catalog[field]
+    if conflicts:
+        merged["scope_conflicts"] = conflicts
     if record.started_at_source == "run_ledger_started_event" or not row.get(
         "started_at"
     ):
@@ -167,12 +178,16 @@ def _merge_catalog_rows(
             _catalog_manifests(manifest_port, lookup_run_id),
             selected_pipelines=pipelines,
             selected_workflows=(),
-            selected_run_types=run_types,
+            selected_run_types=(),
             selected_run_id=None,
             fail_open_when_empty=False,
         )
         for manifest in manifests:
             key = (manifest.pipeline_name, str(manifest.run_id))
+            if run_types and manifest.run_type.value not in run_types:
+                # Do not let a conflicting report reappear as an orphan.
+                rows.pop(key, None)
+                continue
             report = rows.get(key, {})
             # Final reports already contain immutable start/status evidence.
             # Read ledger history only for missing/incomplete reports, avoiding
@@ -354,6 +369,8 @@ def _present_page(
     """Enrich only the bounded page after filtering and ranking all identities."""
     for item in items:
         item.update(_report_link(item, root))
+        if item.get("scope_conflicts"):
+            item["report_label"] = f"SCOPE CONFLICT · {item['report_label']}"
         apply_recent_presentation(item, root, manifest_port, resolver)
         item.update(_timing_fields(item, observed_at))
         run_identity = str(item["run_id"])

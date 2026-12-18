@@ -285,6 +285,47 @@ def test_report_start_wins_over_manifest_fallback_and_missing_workflow_is_explic
     assert report["started_at_source"] == "report_identity"
 
 
+@pytest.mark.parametrize(
+    "updates, conflicts",
+    [
+        ({}, []),
+        ({"workflow_id": None}, []),
+        ({"run_type": None}, []),
+        ({"workflow_id": "—", "run_type": None}, []),
+        ({"workflow_id": "weekly"}, ["workflow_id"]),
+        ({"run_type": "incremental"}, ["run_type"]),
+    ],
+)
+def test_recent_scope_merges_before_filtering(tmp_path, updates, conflicts):
+    manifest = _manifest(2)
+    run_id = _report(tmp_path, "chembl_assay", 2, started=NOW.isoformat(), mtime=1)
+    path = tmp_path / "pipeline" / "chembl_assay" / run_id / "pipeline-run-report.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    for field, value in updates.items():
+        if value is None:
+            del payload["identity"][field]
+        else:
+            payload["identity"][field] = value
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    manifests = Mock()
+    manifests.list_all.return_value = (manifest,)
+    exact = {"workflow": "daily", "run_type": "backfill", "lookup_run_id": run_id}
+    for filters in (exact, {}):
+        result = _list(tmp_path, manifest_port=manifests, **filters)
+        assert result["count"] == 1
+        (row,) = result["items"]
+        assert row["run_id"] == run_id
+        assert row["workflow_id"] == row["workflow_scope"] == "daily"
+        assert row["run_type"] == "backfill"
+        assert row.get("scope_conflicts", []) == conflicts
+        assert ("SCOPE CONFLICT" in row["report_label"]) == bool(conflicts)
+        assert row["processing_status"] == "success"
+    for mismatch in ({"lookup_run_id": "invalid"}, {"run_type": "incremental"}):
+        miss = _list(tmp_path, manifest_port=manifests, **(exact | mismatch))
+        assert miss["index_state"] == "valid_empty"
+        assert miss["count"] == 0
+
+
 def test_completed_report_does_not_rescan_its_ledger(tmp_path):
     manifest = _manifest(2)
     _report(tmp_path, "chembl_assay", 2, started=NOW.isoformat(), mtime=1)
