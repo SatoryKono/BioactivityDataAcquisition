@@ -149,7 +149,7 @@ _REQUIRED_LINK_VARS_BY_TARGET_UID = _NAV_LINK_CONTRACT[
 _REQUIRED_TOP_LEVEL_LINKS_BY_UID = _NAV_LINK_CONTRACT["required_top_level_links_by_uid"]
 
 _TOP_LEVEL_LINK_TITLE_RE = re.compile(
-    r"^([0-6]\. .+|Run Explorer|Replay Readiness|Run Overview|Pipeline Diagnostics|Provider Health|Data Quality|Silver Reject Explorer|Explore (Logs|Traces)|Observability Checklist \(runbook\))$"
+    r"^([0-6]\. .+|Runs|Replay|Overview|Quality|Incidents|Run Explorer|Replay Readiness|Run Overview|Pipeline Diagnostics|Provider Health|Data Quality|Silver Reject Explorer|Explore (Logs|Traces)|Observability Checklist \(runbook\))$"
 )
 
 _CANONICAL_GITHUB_BLOB_PREFIX = (
@@ -891,7 +891,7 @@ def _assert_cross_dashboard_link_policy(
                 "chembl_assay",
                 "${__data.fields.pipeline:percentencode}",
             }
-        elif link.get("title") == "1. Run Explorer":
+        elif link.get("title") == "Runs":
             reset = _NAV_LINK_CONTRACT["global_explorer_reset"]
             assert target_uid == reset["target_uid"]
             assert _extract_link_var_values(url) == {
@@ -1560,21 +1560,21 @@ def _assert_silver_explorer_html_bus_forensic_boundary(
 
 
 _EXPECTED_CURRENT_NAV_TITLE = {
-    "bioetl-run-explorer-v1": "1. Run Explorer",
-    "bioetl-control-plane-v1": "2. Replay Readiness",
-    "bioetl-overview-v2": "3. Run Overview",
+    "bioetl-run-explorer-v1": "Runs",
+    "bioetl-control-plane-v1": "Replay",
+    "bioetl-overview-v2": "Overview",
     "bioetl-runtime": "Pipeline Diagnostics",
     "bioetl-provider-health-v2": "Provider Health",
-    "bioetl-dq-v2": "4. Data Quality",
-    "bioetl-incident-v1": "5. Incident Workspace",
+    "bioetl-dq-v2": "Quality",
+    "bioetl-incident-v1": "Incidents",
 }
 
 _BASE_VISUAL_NAV_TITLES = (
-    "1. Run Explorer",
-    "2. Replay Readiness",
-    "3. Run Overview",
-    "4. Data Quality",
-    "5. Incident Workspace",
+    "Runs",
+    "Overview",
+    "Replay",
+    "Quality",
+    "Incidents",
 )
 
 _OPTIONAL_VISUAL_NAV_TITLES = (
@@ -1590,7 +1590,7 @@ _SANITIZER_SAFE_NAV_TOKENS = (
     "display:flex",
     "flex-wrap:wrap",
     "overflow:visible",
-    "flex:1 1 9.5rem",
+    "flex:1 1 0",
     "font:600 16px/18px Arial",
     "min-width:0",
     "overflow-wrap:anywhere",
@@ -1664,10 +1664,9 @@ def _assert_visual_bus_base_content(
     description = str(panel.get("description", ""))
     assert "Sanitizer-compatible" in description
     assert "native keyboard focus" in description
-    assert "Run Overview" in description
-    assert "Data Quality" in description
-    assert "Incident Workspace" in description
-    assert "Run Explorer" in description
+    assert "Runs | Overview" in description
+    assert "Replay | Quality | Incidents" in description
+    assert "aria-current" in description
 
 
 def _assert_current_dashboard_disabled_in_visual_bus(

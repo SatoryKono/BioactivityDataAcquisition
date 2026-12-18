@@ -76,8 +76,8 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | ID | Title | Type |
 | --- | --- | --- |
 | 9400 | Review Selected Run Context | stat |
-| 9406 | Review Selected Run Quality | table |
 | 9402 | Inspect Run Identity | stat |
+| 9406 | Review Selected Run Quality | table |
 | 9403 | Inspect Processed Records | table |
 | 9450 | Inspect Saved Run Evidence | row |
 | 9460 | Inspect Selected Run Stages | table |

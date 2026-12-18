@@ -21,11 +21,11 @@
     "round_trip_test": "src/kernel/contracts.test.ts"
   },
   "dashboard_sha256": {
-    "bioetl-control-plane-v1": "499c71184020509f3e60f3eeb460b5be9b212a876ac1a7b903c9258decd9f2a5",
-    "bioetl-dq-v2": "982ef2f9faba6e8580d6461aa321259ab44c1492f5904e918783343920525ee9",
-    "bioetl-incident-v1": "7734d75442df6ffe67a2fa8741604a5c1bac2be0497891d542c6781b02615f72",
-    "bioetl-overview-v2": "fe6a53b5d38d8cd9a05eb4b5c30104e4c8b1c07cee688897d7461e62f8962a1e",
-    "bioetl-run-explorer-v1": "b46a35047c0297d33834318cd2d2a9ef3589ebf0eb4bf813a16625865d43b351"
+    "bioetl-control-plane-v1": "13ff7cea6dcd5b41db46f91df4d65f933e8d4f459dd28fe583e3f0f63322e4b5",
+    "bioetl-dq-v2": "fd1582cdc1a0349f9a85cacae86ffb0b2ca20692c80a303773f2e0e52c34521f",
+    "bioetl-incident-v1": "144306d676fad41cfde9871dc8fea1f0aac7c4e312cae5cc6c81b5aa04f443bc",
+    "bioetl-overview-v2": "a9296f3f3f33961ebf644655b4aaa8e2d2e77cc684c62e1116b355ae7d09b18e",
+    "bioetl-run-explorer-v1": "72632adf5a15c5fa8c087a96f1e43175ca67899cc897f6f6d4b9956c5b760d26"
   },
   "panels": [
     {
@@ -233,23 +233,6 @@
       "basis": "preserved-from-json",
       "component": "JSON fallback",
       "dashboard_uid": "bioetl-dq-v2",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-dq-v2",
-      "panel_id": 1000,
-      "panel_title": "Navigate Dashboards",
-      "route": "data-trust-recovery",
-      "source": {
-        "datasource_type": null,
-        "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
-    },
-    {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
-      "dashboard_uid": "bioetl-dq-v2",
       "disposition": "advanced-evidence",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-dq-v2",
@@ -270,16 +253,31 @@
       "disposition": "advanced-evidence",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-dq-v2",
-      "panel_id": 9406,
-      "panel_title": "Review Selected Run Quality",
+      "panel_id": 9402,
+      "panel_title": "Inspect Run Identity",
       "route": "data-trust-recovery",
       "source": {
-        "datasource_type": "yesoreyeram-infinity-datasource",
-        "datasource_uid": "bioetl-ops-http",
-        "expressions": [
-          "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1"
-        ],
+        "datasource_type": "datasource",
+        "datasource_uid": "-- Dashboard --",
+        "expressions": [],
         "target_count": 1
+      }
+    },
+    {
+      "basis": "preserved-from-json",
+      "component": "JSON fallback",
+      "dashboard_uid": "bioetl-dq-v2",
+      "disposition": "fallback-only",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-dq-v2",
+      "panel_id": 1000,
+      "panel_title": "Navigate Dashboards",
+      "route": "data-trust-recovery",
+      "source": {
+        "datasource_type": null,
+        "datasource_uid": null,
+        "expressions": [],
+        "target_count": 0
       }
     },
     {
@@ -289,13 +287,15 @@
       "disposition": "advanced-evidence",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-dq-v2",
-      "panel_id": 9402,
-      "panel_title": "Inspect Run Identity",
+      "panel_id": 9406,
+      "panel_title": "Review Selected Run Quality",
       "route": "data-trust-recovery",
       "source": {
-        "datasource_type": "datasource",
-        "datasource_uid": "-- Dashboard --",
-        "expressions": [],
+        "datasource_type": "yesoreyeram-infinity-datasource",
+        "datasource_uid": "bioetl-ops-http",
+        "expressions": [
+          "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1"
+        ],
         "target_count": 1
       }
     },
@@ -373,23 +373,6 @@
       "basis": "preserved-from-json",
       "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
-      "panel_id": 9400,
-      "panel_title": "Understand Incident Scope",
-      "route": "pipeline-flow",
-      "source": {
-        "datasource_type": null,
-        "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
-    },
-    {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
-      "dashboard_uid": "bioetl-incident-v1",
       "disposition": "advanced-evidence",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
@@ -403,6 +386,23 @@
           "topk(1, bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"})"
         ],
         "target_count": 1
+      }
+    },
+    {
+      "basis": "preserved-from-json",
+      "component": "JSON fallback",
+      "dashboard_uid": "bioetl-incident-v1",
+      "disposition": "fallback-only",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1",
+      "panel_id": 9400,
+      "panel_title": "Understand Incident Scope",
+      "route": "pipeline-flow",
+      "source": {
+        "datasource_type": null,
+        "datasource_uid": null,
+        "expressions": [],
+        "target_count": 0
       }
     },
     {
@@ -2423,6 +2423,23 @@
     },
     {
       "basis": "preserved-from-json",
+      "component": "JSON fallback",
+      "dashboard_uid": "bioetl-run-explorer-v1",
+      "disposition": "fallback-only",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-run-explorer-v1",
+      "panel_id": 1,
+      "panel_title": "Understand Run Scope",
+      "route": "run-explorer",
+      "source": {
+        "datasource_type": null,
+        "datasource_uid": null,
+        "expressions": [],
+        "target_count": 0
+      }
+    },
+    {
+      "basis": "preserved-from-json",
       "component": "Context Bar",
       "dashboard_uid": "bioetl-run-explorer-v1",
       "disposition": "route-primary",
@@ -2438,23 +2455,6 @@
           "/ops/observability/pipeline-run-reports?pipeline=${pipeline:percentencode}&limit=20&run_id=${run_id:percentencode}&view=recent&workflow=${workflow:percentencode}&run_type=${run_type:csv}&lookup_run_id=${lookup_run_id:percentencode}"
         ],
         "target_count": 1
-      }
-    },
-    {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
-      "dashboard_uid": "bioetl-run-explorer-v1",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-run-explorer-v1",
-      "panel_id": 1,
-      "panel_title": "Understand Run Scope",
-      "route": "run-explorer",
-      "source": {
-        "datasource_type": null,
-        "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
       }
     }
   ],
