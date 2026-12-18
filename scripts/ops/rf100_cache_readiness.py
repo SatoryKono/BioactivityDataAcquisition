@@ -954,7 +954,7 @@ def negative_probe_results() -> list[dict[str, Any]]:
     absent_ledger = enrichment_ledger_row(
         pipeline="uniprot_idmapping",
         input_keys=seed_keys,
-        responses={key: OUTCOME_CONFIRMED_ABSENT for key in seed_keys},
+        responses=dict.fromkeys(seed_keys, OUTCOME_CONFIRMED_ABSENT),
         skip_reasons={},
     )
     confirmed_absent = evaluate_dependency_coverage(

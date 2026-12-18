@@ -122,7 +122,7 @@ def test_enrichment_ledger_preserves_seed_on_confirmed_absent() -> None:
     ledger = rf100.enrichment_ledger_row(
         pipeline="uniprot_idmapping",
         input_keys=keys,
-        responses={key: "confirmed_absent" for key in keys},
+        responses=dict.fromkeys(keys, "confirmed_absent"),
         skip_reasons={},
     )
     assert ledger["preserves_input_keys"]
