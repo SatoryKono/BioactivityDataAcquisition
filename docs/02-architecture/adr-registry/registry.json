@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-13T14:07:34+00:00",
-  "total_adrs": 66,
+  "generated": "2026-12-18T17:28:59+00:00",
+  "total_adrs": 67,
   "adrs": [
     {
       "adr_number": "001",
@@ -1286,11 +1286,32 @@
         "ADR-065"
       ],
       "tags": []
+    },
+    {
+      "adr_number": "067",
+      "title": "Controlled correction of target class and subclass",
+      "file_path": "ADR-067-controlled-target-class-correction.md",
+      "status": "accepted",
+      "source_status": "Accepted",
+      "category": "Data Quality",
+      "owner": "SatoryKono / BioETL Team",
+      "decision_date": "2026-12-18",
+      "last_reviewed": null,
+      "context": "L2D fills gaps in the Gold subclass remainder. It must not rewrite an already\nassigned parent or subclass. Appendix A of the 2026-12-18 audit carries 67\nparent-change proposals; 28 of them diverge ...",
+      "decision": "Adopt the executable authority matrix in\n`bioetl.domain.normalization.target_classification_correction` at rules version\n`tc-rf-203-correction-1.0.0`.\n### Operations and review statuses\n| Kind | Co...",
+      "consequences": "- L2D remains fill-only: zero corrections of existing classes under L2D.\n- L3A corrections are evaluable before any writer is armed.\n- Official IUPHAR annotation stays invariant under local and L3A...",
+      "supersedes": [],
+      "superseded_by": [],
+      "related": [
+        "ADR-065",
+        "ADR-066"
+      ],
+      "tags": []
     }
   ],
   "stats": {
     "by_status": {
-      "accepted": 63,
+      "accepted": 64,
       "superseded": 2,
       "draft": 1
     },
@@ -1306,7 +1327,7 @@
       "Deployment": 1,
       "Data Loading": 2,
       "Reproducibility": 4,
-      "Data Quality": 6,
+      "Data Quality": 7,
       "Domain Model": 1,
       "Configuration": 5,
       "HTTP/Networking": 1,
