@@ -330,12 +330,13 @@ const page = {nativeZoomEvidence:{actualFactor:2},
   await capturePageScreenshot(page,{});
   await capturePageScreenshot(page,{clip:{x:10,y:20,width:100,height:50}});
   page.nativeZoomEvidence={actualFactor:1.25,physicalContentViewport:{width:1366,height:768}};
-  page.evaluate=async()=>({x:0,y:0,width:1093,height:614});
+  page.evaluate=async()=>({x:4,y:216.8,width:1093,height:614});
   await capturePageScreenshot(page,{});
+  await capturePageScreenshot(page,{clip:{x:8,y:20,width:100,height:40}});
   console.log(JSON.stringify(calls));
 })();
 """)
-    viewport, panel, fractional = json.loads(output)
+    viewport, panel, fractional, scrolled_panel = json.loads(output)
     assert viewport["params"]["captureBeyondViewport"] is False
     assert viewport["params"]["clip"] == {
         "x": 0,
@@ -344,7 +345,18 @@ const page = {nativeZoomEvidence:{actualFactor:2},
         "height": 768,
         "scale": 1,
     }
-    assert fractional["params"]["clip"] == viewport["params"]["clip"]
+    assert fractional["params"]["clip"] == {
+        **viewport["params"]["clip"],
+        "x": 5,
+        "y": 271,
+    }
+    assert scrolled_panel["params"]["clip"] == {
+        "x": 15,
+        "y": 296,
+        "width": 125,
+        "height": 50,
+        "scale": 1,
+    }
     assert panel["params"]["clip"] == {
         "x": 20,
         "y": 40,
