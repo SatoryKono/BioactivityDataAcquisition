@@ -29,7 +29,7 @@ def verify_conflicts() -> dict[str, object]:
     assert 247 == 98 + 149
     assert (
         EXPECTED_SHA_149
-        == "0d198d974226ef901412635c0da1e4ee07751603d93ddd490b1c26c379e07d5a"
+        == "0d198d974226ef901412635c0da1e4ee07751603d93ddd490b1c26c379e07d5a"  # pragma: allowlist secret
     )
     return {"status": "PASS", "conflicts": 247}
 
@@ -60,4 +60,3 @@ def build_audit_report() -> Path:
     }
     out.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
     return out
-
