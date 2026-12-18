@@ -1402,9 +1402,7 @@ def test_inc01_incident_conditions_avoid_bool_label_match_traps() -> None:
         )
     )
     no_terminal = str(
-        record_map["bioetl_runtime_alert_condition_no_terminal_run_30m"].get(
-            "expr", ""
-        )
+        record_map["bioetl_runtime_alert_condition_no_terminal_run_30m"].get("expr", "")
     )
     alert_map = {
         rule.get("alert"): rule
