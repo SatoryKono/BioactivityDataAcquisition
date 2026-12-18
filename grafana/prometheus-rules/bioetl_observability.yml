@@ -1340,7 +1340,7 @@ groups:
               label_replace(
                 (
                   (
-                    topk(5,
+                    topk(20,
                       label_replace(
                         label_replace(
                           label_replace(
@@ -1389,7 +1389,7 @@ groups:
               label_replace(
                 (
                   (
-                    topk(5,
+                    topk(20,
                       label_replace(
                         label_replace(
                           label_replace(
@@ -1436,7 +1436,7 @@ groups:
           label_replace(
             (
               (
-                topk(5,
+                topk(20,
                   label_replace(
                     label_replace(
                       label_replace(
