@@ -3727,19 +3727,93 @@ tests:
       - series: scrape_duration_seconds{job="grafana",instance="first"}
         values: 0.5x6
     promql_expr_test:
-      - expr: max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m])) unless on() (max((max by (job) (scrape_timeout_seconds
-          > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
-          + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
-          and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
-          and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) > min((max by (job) (scrape_timeout_seconds
-          > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
-          + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
-          and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
-          and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))))
+      - expr: max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m]))
         eval_time: 5m
         exp_samples:
           - labels: '{job="grafana"}'
             value: 0.5
+  # #14595 control: differing known limits plus one unknown keep absolute p95.
+  - name: svc-limit-14595-p95-mixed-limits-absolute
+    interval: 1m
+    input_series:
+      - series: scrape_duration_seconds{job="job_a",instance="i"}
+        values: 1x6
+      - series: scrape_duration_seconds{job="job_b",instance="i"}
+        values: 2x6
+      - series: scrape_duration_seconds{job="job_c",instance="i"}
+        values: 3x6
+      - series: scrape_timeout_seconds{job="job_a",instance="i"}
+        values: 5x6
+      - series: scrape_timeout_seconds{job="job_b",instance="i"}
+        values: 10x6
+    promql_expr_test:
+      - expr: max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m]))
+        eval_time: 5m
+        exp_samples:
+          - labels: '{job="job_a"}'
+            value: 1
+          - labels: '{job="job_b"}'
+            value: 2
+          - labels: '{job="job_c"}'
+            value: 3
+  - name: svc-limit-14595-p95-mixed-limits-percent
+    interval: 1m
+    input_series:
+      - series: scrape_duration_seconds{job="job_a",instance="i"}
+        values: 1x6
+      - series: scrape_duration_seconds{job="job_b",instance="i"}
+        values: 2x6
+      - series: scrape_duration_seconds{job="job_c",instance="i"}
+        values: 3x6
+      - series: scrape_timeout_seconds{job="job_a",instance="i"}
+        values: 5x6
+      - series: scrape_timeout_seconds{job="job_b",instance="i"}
+        values: 10x6
+    promql_expr_test:
+      - expr: (100 * max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m]))
+          / (max by (job) (scrape_timeout_seconds > 0))) and on() (max(max by (job)
+          (scrape_timeout_seconds > 0)) > min(max by (job) (scrape_timeout_seconds >
+          0)))
+        eval_time: 5m
+        exp_samples:
+          - labels: '{job="job_a"}'
+            value: 20
+          - labels: '{job="job_b"}'
+            value: 20
+  - name: svc-limit-14595-p95-equal-known-limits
+    interval: 1m
+    input_series:
+      - series: scrape_duration_seconds{job="job_a",instance="i"}
+        values: 1x6
+      - series: scrape_duration_seconds{job="job_b",instance="i"}
+        values: 2x6
+      - series: scrape_timeout_seconds{job="job_a",instance="i"}
+        values: 10x6
+      - series: scrape_timeout_seconds{job="job_b",instance="i"}
+        values: 10x6
+    promql_expr_test:
+      - expr: max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m]))
+        eval_time: 5m
+        exp_samples:
+          - labels: '{job="job_a"}'
+            value: 1
+          - labels: '{job="job_b"}'
+            value: 2
+  - name: svc-limit-14595-p95-all-unknown-limits
+    interval: 1m
+    input_series:
+      - series: scrape_duration_seconds{job="job_a",instance="i"}
+        values: 1x6
+      - series: scrape_duration_seconds{job="job_b",instance="i"}
+        values: 2x6
+    promql_expr_test:
+      - expr: max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m]))
+        eval_time: 5m
+        exp_samples:
+          - labels: '{job="job_a"}'
+            value: 1
+          - labels: '{job="job_b"}'
+            value: 2
   - name: service-dashboard-missing-timeout-reference
     interval: 1m
     input_series:
