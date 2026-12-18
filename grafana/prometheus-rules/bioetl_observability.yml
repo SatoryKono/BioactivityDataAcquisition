@@ -1,4 +1,5 @@
 groups:
+  # INC-03 14579: check direct evidence before filling zeros for provider/status
   # Large recording monogroup (~140 rules). Evaluate every 30s (not global 15s)
   # to cut same-timestamp ingest pressure and peak RSS on 32 GiB Desktop hosts.
   - name: bioetl_runtime_dashboard_recording
@@ -1346,7 +1347,7 @@ groups:
               label_replace(
                 (
                   (
-                    topk(5,
+                    topk(20,
                       label_replace(
                         label_replace(
                           label_replace(
@@ -1395,7 +1396,7 @@ groups:
               label_replace(
                 (
                   (
-                    topk(5,
+                    topk(20,
                       label_replace(
                         label_replace(
                           label_replace(
@@ -1442,7 +1443,7 @@ groups:
           label_replace(
             (
               (
-                topk(5,
+                topk(20,
                   label_replace(
                     label_replace(
                       label_replace(
