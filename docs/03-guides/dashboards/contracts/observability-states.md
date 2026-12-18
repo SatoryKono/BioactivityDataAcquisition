@@ -95,9 +95,17 @@ are compatibility identifiers, not competing data or presentation generations.
 The role-specific selector registry remains selector-contracts.yaml. A local
 lookup or diagnostic selector is not implicitly a filter on every panel.
 
-Overview separates the saved assessment from CURRENT fleet alert counts and
-CURRENT processing-anchor age. FIRING and PENDING counts include every active BioETL
-alert, independently of run selectors; zero active alerts is not pipeline OK.
+Overview 9605 counts BioETL FIRING and PENDING alerts independently of run
+selectors. Native uses the selected period end. Adaptive uses Global Now.
+Every 30 seconds, `bioetl_fleet_alerts` counts samples younger than 75 seconds.
+A verified total requires a successful Prometheus self-scrape younger than
+45 seconds, all seven alert groups evaluated within 75 seconds on the same
+instance and no increase in evaluation failures over the last minute.
+INCOMPLETE means the observed count is a lower bound. Without observations and
+coverage, or with a recording at least 45 seconds old, the value is UNKNOWN.
+A request error means the source is unavailable. Check Incident Workspace
+before drawing conclusions. Zero active alerts does not establish pipeline health.
+
 The ingestion-age card follows the visible Pipeline filter, uses the oldest
 observed successful-DQ run-start processing anchor after max-per-pipeline/entity
 source deduplication. This is not run completion or input-record event time;

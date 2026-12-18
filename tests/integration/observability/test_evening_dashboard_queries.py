@@ -493,75 +493,173 @@ def test_ingestion_age_deduplicates_sources_before_taking_oldest_entity(tmp_path
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-@pytest.mark.parametrize("scrape", [1, 0, None])
-@pytest.mark.parametrize("events", [True, False])
-def test_current_alert_counts_do_not_turn_missing_scrape_into_zero(
-    tmp_path, scrape, events
-):
+def _fleet_targets(profile):
     dashboard = json.loads(
-        Path("grafana/dashboards/bioetl-overview-v2.json").read_text()
+        Path("grafana", profile, "bioetl-overview-v2.json").read_bytes()
     )
     panel = next(p for p in dashboard["panels"] if p["id"] == 9605)
-    inputs = (
-        []
-        if scrape is None
-        else [{"series": 'up{job="prometheus"}', "values": str(scrape)}]
+    if profile == "dashboards":
+        assert "selected period end" in panel["description"]
+        return panel["targets"]
+    assert panel["options"]["currentView"]["clockScope"] == "global"
+    return panel["options"]["currentView"]["queries"]
+
+
+def test_fleet_profiles_share_short_queries_and_identify_incomplete_totals():
+    queries = _fleet_targets("dashboards")
+    assert queries == _fleet_targets("dashboards-adaptive")
+    assert len(queries) == 2
+    for query in queries:
+        assert len(query["expr"]) <= 200
+        assert "run_id" not in query["expr"]
+        assert "{{coverage}}" in query["legendFormat"]
+    for profile in ("dashboards", "dashboards-adaptive"):
+        dashboard = json.loads(
+            Path("grafana", profile, "bioetl-overview-v2.json").read_bytes()
+        )
+        panel = next(p for p in dashboard["panels"] if p["id"] == 9605)
+        mappings = panel["fieldConfig"]["defaults"]["mappings"]
+        assert any(
+            m["options"].get("-1", {}).get("text") == "UNKNOWN" for m in mappings
+        )
+        assert "INCOMPLETE" in panel["description"]
+
+
+def _fleet_telemetry(groups, scenario):
+    scrape = {"down": "1 1 1 1 0", "stale_scrape": "1 _ _ _ _"}.get(scenario, "1+0x4")
+    inputs = [{"series": 'up{job="prometheus",instance="local"}', "values": scrape}]
+    if scenario == "no_scrape":
+        inputs.clear()
+    for index, group in enumerate(groups):
+        if scenario == "missing" or (scenario == "partial" and not index):
+            continue
+        instance = "other" if scenario == "split" and not index else "local"
+        labels = (
+            f'{{job="prometheus",instance="{instance}",rule_group="rules.yml;{group}"}}'
+        )
+        stale = scenario == "stale_rules" and not index
+        failed = scenario == "failure" and not index
+        inputs.append(
+            {
+                "series": "prometheus_rule_group_last_evaluation_timestamp_seconds"
+                + labels,
+                "values": "0+0x4" if stale else "0+30x4",
+            }
+        )
+        if scenario != "missing_failures" or index:
+            inputs.append(
+                {
+                    "series": "prometheus_rule_evaluation_failures_total" + labels,
+                    "values": "0 0 0 0 1" if failed else "0+0x4",
+                }
+            )
+    return inputs
+
+
+@pytest.mark.parametrize(
+    "scenario",
+    [
+        "healthy",
+        "down",
+        "no_scrape",
+        "split",
+        "stale_scrape",
+        "missing",
+        "partial",
+        "stale_rules",
+        "failure",
+        "missing_failures",
+    ],
+)
+@pytest.mark.parametrize("events", [True, False])
+def test_current_alert_counts_do_not_turn_missing_scrape_into_zero(
+    tmp_path, scenario, events
+):
+    rules_dir = Path("grafana/prometheus-rules")
+    groups = [
+        group
+        for path in sorted(rules_dir.glob("*.yml"))
+        for group in yaml.safe_load(path.read_bytes())["groups"]
+    ]
+    alert_groups = [g["name"] for g in groups if any("alert" in r for r in g["rules"])]
+    assert len(alert_groups) == 7
+    expr = next(
+        r["expr"]
+        for g in groups
+        for r in g["rules"]
+        if r.get("record") == "bioetl_fleet_alerts"
+    )
+    inputs = _fleet_telemetry(alert_groups, scenario)
+    inputs.append(
+        {
+            "series": 'ALERTS{alertname="UnrelatedAlert",alertstate="firing"}',
+            "values": "1+0x4",
+        }
+    )
+    inputs.append(
+        {
+            "series": 'ALERTS{alertname="BioETLOld",alertstate="pending"}',
+            "values": "1 _ _ _ _",
+        }
     )
     if events:
         inputs.extend(
             {
                 "series": f'ALERTS{{alertname="BioETLTest{i}",alertstate="{state}"}}',
-                "values": "1",
+                "values": "1+0x4",
             }
             for i, state in enumerate(["firing", "firing", "firing", "pending"])
         )
-        inputs.append(
-            {
-                "series": 'ALERTS{alertname="UnrelatedAlert",alertstate="firing"}',
-                "values": "1",
-            }
-        )
-    tests = []
-    for query, active in zip(panel["targets"], [3, 1], strict=True):
-        samples = (
-            [] if scrape != 1 else [{"labels": "{}", "value": active if events else 0}]
-        )
-        tests.append({"expr": query["expr"], "eval_time": "0m", "exp_samples": samples})
-    fixture = yaml.safe_dump(
+    coverage = "verified" if scenario == "healthy" else "INCOMPLETE"
+    samples = [
+        {
+            "labels": f'{{alertstate="{state}",coverage="{coverage}"}}',
+            "value": value if events else 0,
+        }
+        for state, value in (("firing", 3), ("pending", 1))
+        if events or scenario == "healthy"
+    ]
+    result = _evaluate(
+        tmp_path,
         {
             "rule_files": [],
-            "evaluation_interval": "1m",
             "tests": [
-                {"interval": "1m", "input_series": inputs, "promql_expr_test": tests}
+                {
+                    "interval": "30s",
+                    "input_series": inputs,
+                    "promql_expr_test": [
+                        {"expr": expr, "eval_time": "2m", "exp_samples": samples},
+                    ],
+                }
             ],
-        }
+        },
     )
-    executable = os.environ.get("PROMTOOL") or shutil.which("promtool")
-    container = os.environ.get("BIOETL_TEST_PROMTOOL_CONTAINER")
-    if executable:
-        path = tmp_path / "counts.test.yml"
-        path.write_text(fixture, encoding="utf-8")
-        command, stdin = [executable, "test", "rules", str(path)], None
-    elif container:
-        # Explicit opt-in uses an existing container; never starts a service.
-        command, stdin = (
-            [
-                "docker",
-                "exec",
-                "-i",
-                container,
-                "promtool",
-                "test",
-                "rules",
-                "/dev/stdin",
-            ],
-            fixture,
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_fleet_panels_show_unknown_on_missing_or_stale_recording(tmp_path):
+    series = 'bioetl_fleet_alerts{alertstate="firing",coverage="verified"}'
+    cases = []
+    for values in (None, "0 _ _", "0+0x2"):
+        checks = []
+        for target in _fleet_targets("dashboards"):
+            present = values == "0+0x2" and target["refId"] == "A"
+            sample = (
+                {"labels": series, "value": 0}
+                if present
+                else {"labels": '{coverage="unverified"}', "value": -1}
+            )
+            checks.append(
+                {"expr": target["expr"], "eval_time": "1m", "exp_samples": [sample]}
+            )
+        cases.append(
+            {
+                "interval": "30s",
+                "input_series": [{"series": series, "values": values}]
+                if values
+                else [],
+                "promql_expr_test": checks,
+            }
         )
-    else:
-        pytest.skip(
-            "promtool unavailable; set PROMTOOL or opt in to an existing BIOETL_TEST_PROMTOOL_CONTAINER"
-        )
-    result = subprocess.run(
-        command, input=stdin, capture_output=True, text=True, timeout=30
-    )
+    result = _evaluate(tmp_path, {"rule_files": [], "tests": cases})
     assert result.returncode == 0, result.stdout + result.stderr
