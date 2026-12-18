@@ -535,16 +535,16 @@ def test_run_explorer_shows_twenty_rows_and_only_the_browse_surface() -> None:
     browse = panels[3010]
     grid = browse["gridPos"]
     # The approved high panel uses page scrolling, with no table pagination.
-    assert grid["y"] == 2 and grid["h"] == 30
+    assert grid["y"] == 4 and grid["h"] == 30
     assert panel_declared_row_cap(browse) == 20
     assert browse["options"]["footer"]["enablePagination"] is False
     assert browse["options"]["cellHeight"] == "sm"
     assert "last 20" in browse["title"]
     nav = panels[1000]
     content = str((nav.get("options") or {}).get("content") or "")
-    assert content.count("flex:1 1 9.5rem") == 5
+    assert content.count("flex:1 1 0") == 5
     assert "flex-wrap:wrap" in content
-    assert "Data Quality" in content
+    assert ">Quality</a>" in content
 
 
 def test_run_explorer_first_screen_empty_copy_has_no_selector_dollars() -> None:
@@ -594,7 +594,7 @@ def test_incident_alert_evidence_is_collapsed_below_the_fold() -> None:
     assert 2006 not in root_ids
     assert 2007 not in root_ids
     alerts = next(panel for panel in root if panel.get("id") == 2005)
-    assert alerts["gridPos"]["y"] == FIRST_WINDOW_Y
+    assert alerts["gridPos"]["y"] == FIRST_WINDOW_Y + 2
     row = next(panel for panel in root if panel.get("id") == 2020)
     assert row.get("type") == "row"
     assert row.get("collapsed") is True

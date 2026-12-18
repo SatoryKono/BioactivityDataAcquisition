@@ -1383,7 +1383,7 @@ def test_control_plane_remaining_replay_safety_text_is_not_stale() -> None:
 
 def test_review_and_context_panels_use_no_scroll_layout_contract() -> None:
     specs = {
-        "bioetl-control-plane-v1.json": {9400: 3},
+        "bioetl-control-plane-v1.json": {9400: 7},
         "bioetl-overview-v2.json": {
             99: ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][99]["h"]
         },
@@ -1443,17 +1443,17 @@ def test_review_and_context_panels_use_no_scroll_layout_contract() -> None:
 def test_control_plane_dashboard_links_are_scoped() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-control-plane-v1.json"))
     links = get_dashboard_navigation_links(dashboard)
-    # Current dashboard is 2. Replay Readiness; bus links use numbered titles 1/3/4/5.
+    # Current dashboard is Replay; bus links use the short visible labels.
     assert {link["title"] for link in links} == {
-        "1. Run Explorer",
-        "3. Run Overview",
-        "4. Data Quality",
-        "5. Incident Workspace",
+        "Runs",
+        "Overview",
+        "Quality",
+        "Incidents",
     }
     for link in links:
         assert link["includeVars"] is False
         assert "${__url_time_range}" in link["url"]
-        if link["title"] == "1. Run Explorer":
+        if link["title"] == "Runs":
             assert link["url"] == (
                 "/d/bioetl-run-explorer-v1/1-run-explorer"
                 "?var-workflow=.*&var-pipeline=.*&var-run_type=.*"

@@ -121,7 +121,7 @@ def test_rebuild_removes_legacy_fleet_comparison_from_navigation() -> None:
     assert all(panel["id"] != 1001 for panel in overview["panels"])
     assert "bioetl-nav-subtitle" not in nav["options"]["content"]
     assert "Choose a Run ID to inspect its saved assessment." in nav["description"]
-    assert nav["gridPos"]["h"] == 2
+    assert nav["gridPos"]["h"] == 3
 
 
 def test_generator_rebuilds_global_alerts_without_changing_saved_run_queries(

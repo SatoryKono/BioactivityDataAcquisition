@@ -134,7 +134,7 @@ operator_context_shell:
 
     `var-*` parameters; native Grafana variable copying by label or semantic
 
-    meaning is not relied on. The "1. Run Explorer" header link applies
+    meaning is not relied on. The "Runs" header link applies
     global_explorer_reset from navigation-links.yaml, clearing both the selection
     and the exact-ID search. Generic links MUST NOT map primary `run_id` to
 
