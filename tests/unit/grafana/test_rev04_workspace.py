@@ -53,3 +53,14 @@ def test_static_entry_and_data_boundary() -> None:
         assert "innerHTML" not in script
         assert "tests/fixtures" not in script
         assert "BioETL_Grafana_rev04.html" not in script
+
+
+def test_rev04_http_5xx_percent_is_labeled_for_screen_6() -> None:
+    """Pilot screen 6 must show HTTP 5xx as a percent, not a bare share (#14602)."""
+    data = (SITE / "data.mjs").read_text(encoding="utf-8")
+    services = (SITE / "services.mjs").read_text(encoding="utf-8")
+    assert "export function formatHttp5xxPercent" in data
+    assert "return number.toFixed(1) + '%'" in data
+    assert "return 'N/A'" in data
+    assert "formatHttp5xxPercent" in services
+    assert "HTTP 5xx %" in services
