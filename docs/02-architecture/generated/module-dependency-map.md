@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2855`
-- Internal import edges (raw): `9837`
+- Scanned modules: `2839`
+- Internal import edges (raw): `9816`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
