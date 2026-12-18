@@ -267,7 +267,7 @@ def _matrix_row(
 
 
 def _precondition_fill(
-    request: CorrectionRequest, refusal: str, empty: bool
+    _request: CorrectionRequest, refusal: str, empty: bool
 ) -> CorrectionVerdict | None:
     if empty:
         return None
@@ -285,7 +285,7 @@ def _precondition_parent_change(
 
 
 def _precondition_subclass_change(
-    request: CorrectionRequest, refusal: str, empty: bool
+    request: CorrectionRequest, _refusal: str, empty: bool
 ) -> CorrectionVerdict | None:
     if empty:
         return CorrectionVerdict(False, "REFUSE_CORRECTION_WITHOUT_PREVIOUS", "REFUSE")
@@ -309,9 +309,8 @@ def _precondition_parent_unchanged(
 
 
 def _precondition_annotation(
-    request: CorrectionRequest, refusal: str, empty: bool
+    request: CorrectionRequest, refusal: str, _empty: bool
 ) -> CorrectionVerdict | None:
-    del empty
     if (
         request.proposed_class != request.previous_class
         or request.proposed_subclasses != request.previous_subclasses
