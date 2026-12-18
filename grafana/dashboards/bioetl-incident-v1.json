@@ -635,7 +635,7 @@
       "id": 9401,
       "type": "stat",
       "title": "Monitor Scope Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Worst domain in the selected workflow/pipeline/run-type scope; Run ID does not filter this card. Mapping: 0=OK, 1=UNKNOWN, 2=WARN, 3=CRIT. The label identifies one highest-priority workflow and domain (ties may exist). Open the card for workflow evidence and its publication clock; a workflow-wide failure does not prove this pipeline failed.",
+      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT · Worst domain in the selected workflow/pipeline/run-type scope; Run ID does not filter this card. Mapping: 0=OK, 1=UNKNOWN, 2=WARN, 3=CRIT. The label identifies one highest-priority workflow and domain (ties may exist). Open the card for workflow evidence and its publication clock; a workflow-wide failure does not prove this pipeline failed.",
       "gridPos": {
         "h": 3,
         "w": 18,
@@ -829,7 +829,7 @@
       "id": 2010,
       "type": "table",
       "title": "Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Choose run opens the catalog for the signal pipeline. The ranked metrics do not identify a run. For exact run evidence, use Inspect Selected Run. Inspect signals opens global measurements when no pipeline is identified. Browser Back restores the previous Incident filters. Shows the three highest-ranked suspects. Open Browse Global Suspects for the complete list. Severity is retained even when cause and event freshness are Not verified. Diagnostic priority HIGH=2 / ELEVATED=1 is ranking, not Prometheus alert severity. Neither this rank nor FIRING verifies a cause or an event timestamp.",
+      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Choose run opens the catalog for the signal pipeline. The ranked metrics do not identify a run. For exact run evidence, use Inspect Selected Run. Inspect signals opens global measurements when no pipeline is identified. Browser Back restores the previous Incident filters. Shows the three highest-ranked suspects. Open Browse Global Suspects for the complete list. Severity is retained even when cause and event freshness are Not verified. Diagnostic priority HIGH=2 / ELEVATED=1 is ranking, not Prometheus alert severity. Neither this rank nor FIRING verifies a cause or an event timestamp.",
       "gridPos": {
         "h": 9,
         "w": 24,
@@ -1690,7 +1690,7 @@
       "id": 2005,
       "type": "table",
       "title": "Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the earliest active start in the matching state bucket using the dashboard timezone (browser time). Source start time can be Unknown.",
+      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the earliest active start in the matching state bucket using the dashboard timezone (browser time). Source start time can be Unknown.",
       "gridPos": {
         "h": 7,
         "w": 24,
@@ -2330,7 +2330,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Endpoint is scrape availability; expected stage signals measure presence, not freshness. Rule age is evaluation age, not event freshness. Monitoring quality (10m) reports missing telemetry, rule failures or missed evaluations in the last 10 minutes, including recovered events. DEGRADED is a monitoring warning, not proof that the selected pipeline has incomplete stage evidence. Evidence confidence is monitoring quality, not the selected Run ID verdict.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT · Endpoint is scrape availability; expected stage signals measure presence, not freshness. Rule age is evaluation age, not event freshness. Monitoring quality (10m) reports missing telemetry, rule failures or missed evaluations in the last 10 minutes, including recovered events. DEGRADED is a monitoring warning, not proof that the selected pipeline has incomplete stage evidence. Evidence confidence is monitoring quality, not the selected Run ID verdict.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2600,7 +2600,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Required telemetry coverage over 5 minutes, independent of Run ID. CRIT means at least two required groups are missing; it does not count failed runs. Inspect Telemetry Coverage below for manifest, ledger, replay-risk, integrity and publication evidence. An empty Pushgateway after restart requires a genuine new publication or verified backup, never synthetic zero counters. Counts map to 0=OK, 1=WARN, >=2=CRIT; absent evidence remains UNKNOWN.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT · Required telemetry coverage over 5 minutes, independent of Run ID. CRIT means at least two required groups are missing; it does not count failed runs. Inspect Telemetry Coverage below for manifest, ledger, replay-risk, integrity and publication evidence. An empty Pushgateway after restart requires a genuine new publication or verified backup, never synthetic zero counters. Counts map to 0=OK, 1=WARN, >=2=CRIT; absent evidence remains UNKNOWN.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2722,7 +2722,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Worst coverage in selected pipeline/run type scope. PRESENT means series observed, not successful processing. Publication requires an original positive timestamp no later than now; age alone is informational. Run ID and dashboard time range do not change these fixed-window checks.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT · Worst coverage in selected pipeline/run type scope. PRESENT means series observed, not successful processing. Publication requires an original positive timestamp no later than now; age alone is informational. Run ID and dashboard time range do not change these fixed-window checks.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2895,7 +2895,7 @@
           "id": 22010,
           "type": "table",
           "title": "Inspect Global Suspects (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Choose run opens the catalog for the signal pipeline. The ranked metrics do not identify a run. For exact run evidence, use Inspect Selected Run. Inspect signals opens global measurements when no pipeline is identified. Browser Back restores the previous Incident filters.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Choose run opens the catalog for the signal pipeline. The ranked metrics do not identify a run. For exact run evidence, use Inspect Selected Run. Inspect signals opens global measurements when no pipeline is identified. Browser Back restores the previous Incident filters.",
           "gridPos": {
             "x": 0,
             "y": 25,
@@ -3739,7 +3739,7 @@
           "id": 22005,
           "type": "table",
           "title": "Monitor Global Alerts (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the earliest active start in the matching state bucket using the dashboard timezone (browser time). Source start time can be Unknown.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the earliest active start in the matching state bucket using the dashboard timezone (browser time). Source start time can be Unknown.",
           "gridPos": {
             "x": 0,
             "y": 26,
@@ -5157,7 +5157,7 @@
           "id": 22011,
           "type": "table",
           "title": "Inspect Global Signal Measurements · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · Exact runtime rule operands at the same query evaluation time. Lag uses a 15m maximum; backlog uses the latest non-validation sample. Validation backlog is a separate signal, validation_backlog; this table does not represent the BioETLStageBacklogActive alert window. Lag is elapsed run time sampled when backlog is nonzero, not input-record event age. Inspect Stage Snapshot Clocks for application observation and Pushgateway publication; legacy observation and source-event times remain UNKNOWN. Persisted gauges can outlive a finished run or exporter restart. Evaluation time is not observation time. Empty successful result means no matching threshold crossings; query failures are errors.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. GLOBAL / CURRENT · Exact runtime rule operands at the same query evaluation time. Lag uses a 15m maximum; backlog uses the latest non-validation sample. Validation backlog is a separate signal, validation_backlog; this table does not represent the BioETLStageBacklogActive alert window. Lag is elapsed run time sampled when backlog is nonzero, not input-record event age. Inspect Stage Snapshot Clocks for application observation and Pushgateway publication; legacy observation and source-event times remain UNKNOWN. Persisted gauges can outlive a finished run or exporter restart. Evaluation time is not observation time. Empty successful result means no matching threshold crossings; query failures are errors.",
           "gridPos": {
             "x": 0,
             "y": 46,
@@ -5429,7 +5429,7 @@
           "id": 22012,
           "type": "table",
           "title": "Inspect Stage Snapshot Clocks · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · Same threshold-crossing pipeline / run type / stage scope as Signal Measurements. Stage lag is elapsed run time sampled when backlog is nonzero, not the age of the oldest source record; retained lag does not keep increasing. Latest stage projection is the application's latest snapshot clock, only when emitted; it does not date the selected 15m maximum, which may belong to an earlier projection. Gateway publication is the retained job=bioetl push time, not event, scrape or run-start time. Input-record event time is not instrumented. Missing, zero or future clocks remain UNKNOWN; a recent publication never fills a missing observation. Do not associate a newer backfill or an entity-level processing anchor with an old incremental stage snapshot. Dates use dashboard timezone. Legacy snapshots cannot establish their producing run or input-event freshness. Cause verification remains separate.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. GLOBAL / CURRENT · Same threshold-crossing pipeline / run type / stage scope as Signal Measurements. Stage lag is elapsed run time sampled when backlog is nonzero, not the age of the oldest source record; retained lag does not keep increasing. Latest stage projection is the application's latest snapshot clock, only when emitted; it does not date the selected 15m maximum, which may belong to an earlier projection. Gateway publication is the retained job=bioetl push time, not event, scrape or run-start time. Input-record event time is not instrumented. Missing, zero or future clocks remain UNKNOWN; a recent publication never fills a missing observation. Do not associate a newer backfill or an entity-level processing anchor with an old incremental stage snapshot. Dates use dashboard timezone. Legacy snapshots cannot establish their producing run or input-event freshness. Cause verification remains separate.",
           "gridPos": {
             "x": 0,
             "y": 56,
@@ -6253,7 +6253,7 @@
           "id": 9701,
           "type": "table",
           "title": "Review Snapshot Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Same Workflow/Pipeline/Run Type filters as Workflow above the dashboard and Pipeline/Run Type in the Dashboard controls; independent of Selected Run. Published at is the gateway publication clock, not the Prometheus evaluation clock. Retained publications do not expire after 15 minutes. Reason unavailable means no diagnostic cause is exposed by this metric. Publication age is measured at query evaluation. Display threshold: 24h (86400 seconds); STALE means age > threshold, not workflow failure. Within threshold does not prove health. Missing/invalid publication time is Not verified. The heading uses the oldest scoped publication; any known stale row takes precedence over missing coverage. Retention and health status are unchanged. Refresh the dashboard to re-evaluate.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT · Same Workflow/Pipeline/Run Type filters as Workflow above the dashboard and Pipeline/Run Type in the Dashboard controls; independent of Selected Run. Published at is the gateway publication clock, not the Prometheus evaluation clock. Retained publications do not expire after 15 minutes. Reason unavailable means no diagnostic cause is exposed by this metric. Publication age is measured at query evaluation. Display threshold: 24h (86400 seconds); STALE means age > threshold, not workflow failure. Within threshold does not prove health. Missing/invalid publication time is Not verified. The heading uses the oldest scoped publication; any known stale row takes precedence over missing coverage. Retention and health status are unchanged. Refresh the dashboard to re-evaluate.",
           "gridPos": {
             "x": 0,
             "y": 31,
@@ -6848,7 +6848,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Worst domain priority in the selected workflow/pipeline/run-type scope. Mapping: 0=OK, 1=UNKNOWN, 2=WARN, 3=CRIT; null is UNKNOWN. Run ID does not filter this card. A workflow-wide failure does not prove that this pipeline or the selected run failed.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT · Worst domain priority in the selected workflow/pipeline/run-type scope. Mapping: 0=OK, 1=UNKNOWN, 2=WARN, 3=CRIT; null is UNKNOWN. Run ID does not filter this card. A workflow-wide failure does not prove that this pipeline or the selected run failed.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6978,7 +6978,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT snapshot · Blockers for the selected Pipeline and Run Type at evaluation time; not a Selected Run ID result. Shows up to 3 reasons. An empty list is healthy only when Pipeline Health is OK and Metrics Coverage is complete; otherwise it is inconclusive. Open the matching detection or localization panel. TELEMETRY MISSING is not a zero and not VALID EMPTY. F-13 workflow rule: when the row workflow label is empty/missing, handoffs omit var-workflow (do not emit null/empty workflow).",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT snapshot · Blockers for the selected Pipeline and Run Type at evaluation time; not a Selected Run ID result. Shows up to 3 reasons. An empty list is healthy only when Pipeline Health is OK and Metrics Coverage is complete; otherwise it is inconclusive. Open the matching detection or localization panel. TELEMETRY MISSING is not a zero and not VALID EMPTY. F-13 workflow rule: when the row workflow label is empty/missing, handoffs omit var-workflow (do not emit null/empty workflow).",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -8617,7 +8617,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Stage snapshots and fixed 5m throughput; the historical dashboard range does not set this clock. One row per observed pipeline / run type / stage. All returned groups remain available through pagination, sorted by lag; missing measures stay UNKNOWN. Inspect Selected Run separately for exact-run evidence. Missing signals remain UNKNOWN. An active blocker is not established by missing evidence. INCOMPLETE: inspect expected-stage evidence; no observed blocker is not proof of coverage.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT · Stage snapshots and fixed 5m throughput; the historical dashboard range does not set this clock. One row per observed pipeline / run type / stage. All returned groups remain available through pagination, sorted by lag; missing measures stay UNKNOWN. Inspect Selected Run separately for exact-run evidence. Missing signals remain UNKNOWN. An active blocker is not established by missing evidence. INCOMPLETE: inspect expected-stage evidence; no observed blocker is not proof of coverage.",
           "fieldConfig": {
             "defaults": {
               "noValue": "UNKNOWN",
@@ -9128,7 +9128,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · 15m count chip supporting Review Runtime Blockers (9101). This is not a second summary table. Counts active canonical runtime blockers over the last 15 minutes for Pipeline and Run Type. 0=OK only with healthy status and coverage, >=1=CRIT, null=UNKNOWN. Inspect 9101 for owning conditions. TELEMETRY MISSING is not a zero.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT · 15m count chip supporting Review Runtime Blockers (9101). This is not a second summary table. Counts active canonical runtime blockers over the last 15 minutes for Pipeline and Run Type. 0=OK only with healthy status and coverage, >=1=CRIT, null=UNKNOWN. Inspect 9101 for owning conditions. TELEMETRY MISSING is not a zero.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11221,7 +11221,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Replay uses pipeline/run type counters over 15 minutes; Run ID does not filter this card. UNKNOWN means required telemetry or publication evidence is missing, not a confirmed processing failure. Inspect Telemetry Coverage below. Selected-run Trust is assessed separately from persisted evidence. Counts map to 0=OK, 1=WARN, >=2=CRIT; absent evidence remains UNKNOWN. Display priority (INC-05): retain any positive scoped signal even when coverage is partial; emit OK only when every selected scope has complete telemetry coverage; otherwise UNKNOWN. Monitor Telemetry (907) remains the separate coverage verdict.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT · Replay uses pipeline/run type counters over 15 minutes; Run ID does not filter this card. UNKNOWN means required telemetry or publication evidence is missing, not a confirmed processing failure. Inspect Telemetry Coverage below. Selected-run Trust is assessed separately from persisted evidence. Counts map to 0=OK, 1=WARN, >=2=CRIT; absent evidence remains UNKNOWN. Display priority (INC-05): retain any positive scoped signal even when coverage is partial; emit OK only when every selected scope has complete telemetry coverage; otherwise UNKNOWN. Monitor Telemetry (907) remains the separate coverage verdict.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11343,7 +11343,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Last checkpoint age, informational only; age does not change readiness. Missing evidence remains UNKNOWN. Pipeline-scoped, independent of Run ID.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT · Last checkpoint age, informational only; age does not change readiness. Missing evidence remains UNKNOWN. Pipeline-scoped, independent of Run ID.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11458,7 +11458,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Ledger uses pipeline/run type counters over 15 minutes; Run ID does not filter this card. UNKNOWN means required telemetry or publication evidence is missing, not a confirmed processing failure. Inspect Telemetry Coverage below. Selected-run Trust is assessed separately from persisted evidence. Counts map to 0=OK, 1=WARN, >=2=CRIT; absent evidence remains UNKNOWN. Display priority (INC-05): retain any positive scoped signal even when coverage is partial; emit OK only when every selected scope has complete telemetry coverage; otherwise UNKNOWN. Monitor Telemetry (907) remains the separate coverage verdict.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT · Ledger uses pipeline/run type counters over 15 minutes; Run ID does not filter this card. UNKNOWN means required telemetry or publication evidence is missing, not a confirmed processing failure. Inspect Telemetry Coverage below. Selected-run Trust is assessed separately from persisted evidence. Counts map to 0=OK, 1=WARN, >=2=CRIT; absent evidence remains UNKNOWN. Display priority (INC-05): retain any positive scoped signal even when coverage is partial; emit OK only when every selected scope has complete telemetry coverage; otherwise UNKNOWN. Monitor Telemetry (907) remains the separate coverage verdict.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -13325,7 +13325,7 @@
           "id": 2461,
           "type": "table",
           "title": "Inspect Snapshot Missing Stage Signals · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Expected stage coverage for Pipeline / Run Type. Missing lag/backlog signals are listed individually. Undefined expected stages are UNKNOWN. VALID EMPTY requires a recorded complete stage catalog and every expected signal. Query failures are QUERY ERROR.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT · Expected stage coverage for Pipeline / Run Type. Missing lag/backlog signals are listed individually. Undefined expected stages are UNKNOWN. VALID EMPTY requires a recorded complete stage catalog and every expected signal. Query failures are QUERY ERROR.",
           "gridPos": {
             "x": 0,
             "y": 45,

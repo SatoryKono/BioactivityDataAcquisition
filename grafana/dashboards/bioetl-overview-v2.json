@@ -2332,7 +2332,7 @@
           }
         }
       ],
-      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. This measures processing start. Source-data freshness and provider check time are separate signals. Per-entity duplicate sources use max timestamp, matching the alert rules. WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. Freshness among observed entities does not imply full coverage. Entities with missing/invalid/future timestamps are unverified. Open Telemetry Coverage for missing entities. Evaluation time is the query clock.",
+      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. This measures processing start. Source-data freshness and provider check time are separate signals. Per-entity duplicate sources use max timestamp, matching the alert rules. WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. Freshness among observed entities does not imply full coverage. Entities with missing/invalid/future timestamps are unverified. Open Telemetry Coverage for missing entities. Evaluation time is the query clock.",
       "fieldConfig": {
         "defaults": {
           "unit": "suffix: h",
@@ -2505,7 +2505,7 @@
       "id": 2005,
       "type": "table",
       "title": "Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state.",
+      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state.",
       "gridPos": {
         "x": 0,
         "y": 27,

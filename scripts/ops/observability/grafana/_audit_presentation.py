@@ -417,8 +417,7 @@ def mark_native_snapshot_clocks(dashboard: dict) -> None:
         else:
             panel["description"] = (
                 _SNAPSHOT_PREFIX
-                + "Evaluated at the selected period end, including absolute historical periods; not live data. "
-                "Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. "
+                + "Evaluated at the selected period end. "
                 + panel["description"]
             )
         panel["title"] = title + PERIOD_END_TITLE_SUFFIX
