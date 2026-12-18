@@ -964,10 +964,23 @@ def test_processed_balance_preserves_zero_and_missing_counts(
     assert [row["count in"] for row in empty] == ["UNKNOWN · PARTIAL"] * 3
 
 
-def test_processed_balance_preserves_query_error_in_recorded_losses() -> None:
+@pytest.mark.parametrize(
+    "reason, expected",
+    [
+        (None, "SOURCE ERROR"),
+        ("deadline_exceeded", "SOURCE TIMEOUT"),
+        ("capacity_exhausted", "SOURCE QUEUE"),
+    ],
+)
+def test_processed_balance_preserves_query_error_in_recorded_losses(
+    reason, expected
+) -> None:
     from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE
 
-    rows = evaluate_donor({"status": "unavailable"}, _DQ_STAGE_BALANCE)
+    payload = {"status": "unavailable"}
+    if reason:
+        payload["reason"] = reason
+    rows = evaluate_donor(payload, _DQ_STAGE_BALANCE)
     assert len(rows) == 3
     for row in rows:
         for field in (
@@ -978,7 +991,7 @@ def test_processed_balance_preserves_query_error_in_recorded_losses() -> None:
             "deduplicated",
             "skipped",
         ):
-            assert row[field] == "QUERY ERROR"
+            assert row[field] == expected
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
