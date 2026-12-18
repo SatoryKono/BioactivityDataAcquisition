@@ -1,0 +1,8 @@
+step,rows,delta,reason
+bronze,11055,,ChEMBL 37 unique target IDs across 12 batches
+quarantine,341,-341,"DQ: organism_only=335, cross_references_only=5, both=1"
+silver_current,10714,10714,11055-341; delta 74b18345-f598-419c-8141-e64b8d434076 v24
+exclude_unicellular,9388,-1326,organism_class unicellular
+exclude_acellular,9143,-245,organism_class acellular; remaining 9143
+exclude_multicomponent,9142,-1,CHEMBL3390824 has three accessions
+gold_v13,9142,9142,delta 1ae0e175-045e-418f-b537-e6623be4aabb v13; sorted_target_id_lf_sha256=e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf

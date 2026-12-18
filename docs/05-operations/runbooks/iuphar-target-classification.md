@@ -3367,3 +3367,47 @@ Trichophyton (5550), а UniProtKB 2026_04 связывает Q4WLT4 и Q4JEY0 с
 по каждому ID, состав групп, границу 90%, матрицы и разделение проекций
 и записей. Для воспроизведения физической проверки нужны исходные
 Delta и локальные материалы RF-005b.
+
+### RF-100: фиксация выборки и полнота кэша Composite (#14633)
+
+**18 декабря 2026 года.** Перед L2D разделите готовность исходников
+ChEMBL 37 и полноту кэша Composite Target. Манифест ChEMBL передаётся в
+#14618, #14625, #14634, #14636, #14649 и #14650 независимо от Composite.
+Заключение о полноте кэша передаётся в #14627.
+
+Публичные артефакты:
+
+| Файл | Назначение |
+| --- | --- |
+| `reports/evidence/target-gold-v13/rf100-readiness.json` | Раздельные статусы ChEMBL / Composite, негативные пробы |
+| `reports/evidence/target-gold-v13/rf100-bronze-manifest.csv` | 12 партий Bronze 2026-12-16 и SHA-256 |
+| `reports/evidence/target-gold-v13/rf100-layer-diff.csv` | Переходы 11 055 → 10 714 → 9 142 |
+| `reports/evidence/target-gold-v13/rf100-cache-coverage.json` | Покрытие зависимостей и BLOCKED архива 2026-12-06 |
+| `reports/evidence/target-gold-v13/rf100-missing-cache-keys.csv` | 9 714 idmapping и 9 880 из 10 702 component |
+| `reports/evidence/target-gold-v13/rf100-composite-keys.csv` | Сводные множества ключей и дайджесты |
+| `reports/evidence/target-gold-v13/rf100-sample-control.csv` | 6 L2C + 9 EC (3 в Gold, 6 вне знаменателя) |
+
+Диагностика Flow A: ChEMBL = READY, полный Composite = BLOCKED. Архив
+Composite от 2026-12-06 покрывает только 1 000 seed (AUD-012). Число
+внешних совпадений само по себе не является критерием полноты. Для
+каждого применимого ключа нужен конечный исход: `found`,
+`confirmed_absent`, `not_applicable`, `error` или `not_requested`.
+Подтверждённое отсутствие UniProt допускается при сохранении seed.
+Смешение кэшей разных дат запрещено.
+
+Предварительная проверка:
+
+```powershell
+python -m scripts.ops rf100-cache-readiness verify-published
+python -m scripts.ops rf100-cache-readiness prepare-attempts --root reports/local/l2-rf100-<UTC>
+python -m scripts.ops rf100-cache-readiness evaluate-inventory `
+  --inventory reports/local/l2-rf100-<UTC>/inventory.json `
+  --out reports/local/l2-rf100-<UTC>/readiness.json
+```
+
+Четыре каталога попыток: `attempt-chembl-1`, `attempt-chembl-2`,
+`attempt-composite-1`, `attempt-composite-2`. Тест
+`tests/unit/iuphar_target_class/test_rf100_readiness.py` закрепляет
+арифметику слоёв, пины Bronze, контроль выборки и отказ ограниченного
+кэша до записи. Полные списки недостающих ключей остаются в локальном
+комплекте `l2-14615-14636-20261218T1051Z`.
