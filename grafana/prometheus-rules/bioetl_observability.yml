@@ -79,6 +79,9 @@ groups:
       - record: bioetl_runtime_alert_condition_stage_lag_high_15m
         expr: max by (pipeline, run_type, stage) (max_over_time(bioetl_stage_lag_seconds[15m])) >= bool 300
 
+      # Universe may include expected-only membership for selectors. Expected
+      # pairs alone MUST NOT authorize synthetic zeros (DASH-STATE-001 / #14579);
+      # zero-fill operands require direct source evidence.
       - record: bioetl_overview_pipeline_universe
         expr: >-
           (count by (pipeline) (bioetl_pipeline_stage_expected) > bool 0)
@@ -135,12 +138,11 @@ groups:
       - record: bioetl_runtime_alert_condition_dq_critical_anomaly_30m
         expr: sum by (pipeline) (increase(bioetl_dq_anomaly_detected_total{severity="critical"}[30m])) > bool 0
 
+      # Measured zero only when the Silver validation counter exists; expected
+      # pipeline membership alone must stay empty (#14579 / DASH-ZERO-001).
       - record: bioetl_runtime_alert_condition_silver_validation_failures_30m
-        expr: |
-          (
-            sum by (pipeline) (increase(bioetl_silver_validation_failures_total[30m])) > bool 0
-          )
-          or on (pipeline) (bioetl_overview_pipeline_universe * 0)
+        expr: >-
+          sum by (pipeline) (increase(bioetl_silver_validation_failures_total[30m])) > bool 0
 
       - record: bioetl_runtime_alert_condition_manifest_write_failed_15m
         expr: sum by (pipeline, run_type) (increase(bioetl_control_plane_manifest_writes_total{status="failed"}[15m])) > bool 0
@@ -823,7 +825,8 @@ groups:
           )
       - record: bioetl_provider_current_status
         # Last valid observation determines status without an age expiry.
-        # Missing/zero/future timestamps remain UNKNOWN.
+        # Missing/zero/future timestamps remain UNKNOWN (3). UNKNOWN status is
+        # not evidence for alert-condition measured zeros (#14579).
         expr: >-
           ((bioetl_provider_health_status_fresh == bool 0) * 2
             + (bioetl_provider_health_status_fresh == bool 1)
@@ -1252,22 +1255,30 @@ groups:
             )
           )
 
+      # #14579: zero-fill only with direct source evidence. Expected-only
+      # universe or incomplete operands stay empty (UNKNOWN), not healthy 0.
       - record: bioetl_runtime_control_plane_alert_count
         expr: >-
           sum by (pipeline, run_type) (
             (
               sum by (pipeline, run_type) (bioetl_runtime_alert_condition_manifest_write_failed_15m)
-              or (bioetl_runtime_pipeline_run_type_universe * 0)
+              or (
+                (count by (pipeline, run_type) (bioetl_control_plane_manifest_writes_total) > bool 0) * 0
+              )
             )
             +
             (
               sum by (pipeline, run_type) (bioetl_runtime_alert_condition_replay_lag_high_15m)
-              or (bioetl_runtime_pipeline_run_type_universe * 0)
+              or (
+                (count by (pipeline, run_type) (bioetl_replay_lag_seconds) > bool 0) * 0
+              )
             )
             +
             (
               sum by (pipeline, run_type) (bioetl_runtime_alert_condition_replay_drift_detected_30m)
-              or (bioetl_runtime_pipeline_run_type_universe * 0)
+              or (
+                (count by (pipeline, run_type) (bioetl_replay_drift_events_total) > bool 0) * 0
+              )
             )
             +
             (
@@ -1275,7 +1286,9 @@ groups:
               * on (pipeline) group_left()
               (
                 max by (pipeline) (bioetl_runtime_alert_condition_ledger_append_failed_15m)
-                or (bioetl_overview_pipeline_universe * 0)
+                or (
+                  (count by (pipeline) (bioetl_control_plane_ledger_appends_total) > bool 0) * 0
+                )
               )
             )
             +
@@ -1284,7 +1297,9 @@ groups:
               * on (pipeline) group_left()
               (
                 max by (pipeline) (bioetl_runtime_alert_condition_checkpoint_incompatible_30m)
-                or (bioetl_overview_pipeline_universe * 0)
+                or (
+                  (count by (pipeline) (bioetl_checkpoint_compatibility_events_total) > bool 0) * 0
+                )
               )
             )
             +
@@ -1293,42 +1308,57 @@ groups:
               * on (pipeline) group_left()
               (
                 max by (pipeline) (bioetl_runtime_alert_condition_lineage_refs_missing_15m)
-                or (bioetl_overview_pipeline_universe * 0)
+                or (
+                  (count by (pipeline) (bioetl_lineage_refs_missing_total) > bool 0) * 0
+                )
               )
             )
           )
 
+      # #14579: provider status/UNKNOWN is not evidence for condition zeros.
       - record: bioetl_runtime_provider_alert_count
         expr: >-
           (
             (
               sum by (provider) (bioetl_runtime_alert_condition_provider_failure_rate_high_15m)
-              or (bioetl_provider_current_status * 0)
+              or (
+                (count by (provider) (bioetl_provider_health_check_provider_universe_15m) > bool 0) * 0
+              )
             )
             +
             (
               sum by (provider) (bioetl_runtime_alert_condition_provider_retries_exhausted_1h)
-              or (bioetl_provider_current_status * 0)
+              or (
+                (count by (provider) (bioetl_data_source_retry_exhausted_total) > bool 0) * 0
+              )
             )
             +
             (
               sum by (provider) (bioetl_runtime_alert_condition_provider_http_error_rate_high_15m)
-              or (bioetl_provider_current_status * 0)
+              or (
+                (count by (provider) (bioetl_http_request_duration_seconds_count) > bool 0) * 0
+              )
             )
             +
             (
               sum by (provider) (bioetl_runtime_alert_condition_provider_rate_limiter_tokens_depleted_15m)
-              or (bioetl_provider_current_status * 0)
+              or (
+                (count by (provider) (bioetl_rate_limiter_tokens_available) > bool 0) * 0
+              )
             )
             +
             (
               sum by (provider) (bioetl_runtime_alert_condition_provider_adapter_latency_high_30m)
-              or (bioetl_provider_current_status * 0)
+              or (
+                (count by (provider) (bioetl_adapter_request_duration_seconds_bucket) > bool 0) * 0
+              )
             )
             +
             (
               sum by (provider) (bioetl_runtime_alert_condition_provider_rate_limiter_wait_high_30m)
-              or (bioetl_provider_current_status * 0)
+              or (
+                (count by (provider) (bioetl_rate_limiter_wait_seconds_bucket) > bool 0) * 0
+              )
             )
           )
 

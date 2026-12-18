@@ -1448,8 +1448,9 @@ def test_dq_current_status_splits_hard_failures_from_degraded_warnings() -> None
     assert "increase(bioetl_silver_validation_failures_total[30m])" in (
         silver_validation_expr
     )
-    assert "bioetl_overview_pipeline_universe * 0" in silver_validation_expr
-    assert "or on (pipeline)" in silver_validation_expr
+    # #14579: expected-only universe must not synthesize a measured zero.
+    assert "bioetl_overview_pipeline_universe * 0" not in silver_validation_expr
+    assert "or on (pipeline)" not in silver_validation_expr
     assert "max_over_time(bioetl_silver_validation_failures_total[30m])" not in (
         silver_validation_expr
     )
