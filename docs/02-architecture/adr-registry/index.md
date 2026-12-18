@@ -7,20 +7,20 @@ Canonical live ADR index: `docs/02-architecture/decisions/README.md`.
 This page is a generated governance mirror and MUST be regenerated via
 `python3 scripts/generate_adr_registry.py` after ADR additions or metadata changes.
 
-**Total ADRs**: 66
-**Last Updated**: 2026-12-13
+**Total ADRs**: 67
+**Last Updated**: 2026-12-18
 
 ## 📊 Status Summary
 
 | Status | Count | Percentage |
 |--------|-------|------------|
-| `accepted` | 63 | 95.5% |
+| `accepted` | 64 | 95.5% |
 | `draft` | 1 | 1.5% |
 | `superseded` | 2 | 3.0% |
 
 ## 🟢 Accepted ADRs
 
-### 63 decisions
+### 64 decisions
 
 ### ADR-001: Delta Lake vs Parquet
 
@@ -779,6 +779,19 @@ A classified row carries one effective subclass. The new policy changes the
 (EC) classes. Reporting all its EC classes as one enzyme class loses ...
 
 [📄 View Full ADR](../decisions/ADR-066-enzyme-working-subclass-for-multiple-ec-classes.md)
+
+---
+
+### ADR-067: Controlled correction of target class and subclass
+
+**Status**: `accepted` | **Category**: `Data Quality` | **Owner**: `SatoryKono / BioETL Team`
+
+**Relationships**: Related: ADR-065, ADR-066
+
+**Context**: L2D fills gaps in the Gold subclass remainder. It must not rewrite an already
+assigned parent or subclass. Appendix A of the 2026-12-18 audit carries ...
+
+[📄 View Full ADR](../decisions/ADR-067-controlled-target-class-correction.md)
 
 ---
 
