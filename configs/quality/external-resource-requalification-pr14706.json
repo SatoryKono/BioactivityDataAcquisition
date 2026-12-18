@@ -1,81 +1,9 @@
 {
   "schema_version": 1,
-  "catalog_ref": "81f70cb193f0e6cdbd7d3788fca0a793831d7cb3",
-  "source_ref": "c193599d3cf7a2edcfcf61381bb32eeda0b6411e",
+  "catalog_ref": "1d8225501e382ad811085f5e76f52b11437509d8",
+  "source_ref": "1d8225501e382ad811085f5e76f52b11437509d8",
   "source_reviews": {
-    "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_hashes.py": "Deterministic hashes of provided bytes and decisions, no owned I/O.",
-    "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_io.py": "Read the exact manifest and owner CSV through Path.read_bytes. Each call closes its own stream. No global handle.",
-    "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_owner.py": "Normalize the supplied approval fields and bind the prior Gold state in memory. No acquisition.",
-    "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_registry.py": "Delegate manifest and CSV loading to reviewed_subclass_io. No additional file handle or runtime qualification.",
-    "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_types.py": "Immutable approval record types, no owned resources.",
-    "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_validation.py": "Check in-memory fields, lineage and reviewed bindings. No resource acquisition."
+    "src/bioetl/infrastructure/audit/missing_parents_audit.py": "Check supplied RF-003c records and projected components in memory without acquiring files or clients."
   },
-  "new_resources": [
-    {
-      "identity": "iuphar.bioetl.infrastructure.adapters.iuphar.reviewed_subclass_io.file",
-      "type": "file",
-      "creator": [
-        "read_input_rows",
-        "read_manifest"
-      ],
-      "owner": "bioetl.infrastructure.adapters.iuphar.reviewed_subclass_io owns these file acquisitions for the versioned 979 subclass approval registry",
-      "closer": "Path read/write and open calls release their stream before the owning function returns; no handle is retained on the caller.",
-      "shutdown_contract": "Path read/write and open calls release their stream before the owning function returns; no handle is retained on the caller.",
-      "production_entrypoint": "opt-in IUPHAR target classification maintenance and pipeline admission",
-      "call_path": [
-        "bioetl.infrastructure.adapters.iuphar.reviewed_subclass_io -> read_manifest -> manifest_path.read_bytes",
-        "bioetl.infrastructure.adapters.iuphar.reviewed_subclass_io -> read_input_rows -> input_path.read_bytes"
-      ],
-      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
-      "lifetime": "owner/operation",
-      "configuration_predicates": [],
-      "scenarios": {
-        "cancellation": {
-          "applicability": "owning async boundary; these primitives are synchronous",
-          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
-          "observation": "Cancel the owner around the call and observe remaining handles.",
-          "runtime_result": "NOT_RUN_12553"
-        },
-        "error": {
-          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
-          "expected": "Preserve the original failure and release any handle this function already acquired.",
-          "observation": "Inject after allocation and during close; inspect retained handles.",
-          "runtime_result": "NOT_RUN_12553"
-        },
-        "normal": {
-          "applicability": "applicable",
-          "expected": "The owning function acquires this local file, table, lock, or directory iterator and releases it before return.",
-          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
-          "runtime_result": "NOT_RUN_12553"
-        },
-        "retry": {
-          "applicability": "outer caller attempt; the primitive has no internal retry",
-          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
-          "observation": "Compare opened and closed identities per attempt.",
-          "runtime_result": "NOT_RUN_12553"
-        },
-        "timeout": {
-          "applicability": "no intrinsic timeout on the synchronous primitive",
-          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
-          "observation": "Observe the outer deadline and whether the call returned.",
-          "runtime_result": "NOT_RUN_12553"
-        }
-      },
-      "shutdown_by_site": {},
-      "site_selectors": [
-        {
-          "file": "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_io.py",
-          "scope": "read_manifest",
-          "call": "manifest_path.read_bytes",
-          "expression": "manifest_path.read_bytes()"
-        },
-        {
-          "file": "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_io.py",
-          "scope": "read_input_rows",
-          "call": "input_path.read_bytes",
-          "expression": "input_path.read_bytes()"
-        }
-      ]
-    }
-  ]
+  "new_resources": []
 }
