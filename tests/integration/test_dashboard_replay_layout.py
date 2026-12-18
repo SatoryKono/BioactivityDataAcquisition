@@ -173,6 +173,31 @@ def test_recovery_guidance_reuses_the_readiness_frame(profile):
         assert "var-run_id=-" in links["catalogHref"]
         assert "${run_id:queryparam}" in links["checksHref"]
     assert any("viewPanel=9423" in link["url"] for link in guidance["links"])
+    content = guidance["options"]["content"]
+    assert "${pipeline:text}<br>" in content
+    assert "${run_id}" in content
+    assert content.index("${pipeline:text}") < content.index("${run_id}")
+    assert "viewPanel=9423" in content
+    assert "viewPanel=9408" in content
+    assert "${__url_time_range}" in content
+    assert "does not authorize replay" in guidance["description"]
+    assert "not current health" in guidance["description"]
+    assert "does not authorize replay" in verdict["description"]
+    if profile == "dashboards":
+        assert verdict["options"]["text"]["valueSize"] >= 22
+        assert verdict["options"]["text"]["titleSize"] >= 16
+        mappings = verdict["fieldConfig"]["defaults"]["mappings"][0]["options"]
+        for state in (
+            "READY",
+            "BLOCKED",
+            "INSUFFICIENT",
+            "UNSUPPORTED",
+            "SELECT RUN",
+            "SOURCE TIMEOUT",
+            "SOURCE QUEUE",
+            "SOURCE ERROR",
+        ):
+            assert state in mappings
 
     checks = panels[9423]["fieldConfig"]["overrides"]
     mappings = {
