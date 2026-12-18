@@ -16,7 +16,9 @@ pytestmark = pytest.mark.integration
 ROOT = Path(__file__).resolve().parents[2]
 NATIVE = ROOT / "grafana" / "dashboards" / "bioetl-incident-v1.json"
 ADAPTIVE = ROOT / "grafana" / "dashboards-adaptive" / "bioetl-incident-v1.json"
-RULES = ROOT / "grafana" / "prometheus-rules" / "bioetl_control_plane_current_status.yml"
+RULES = (
+    ROOT / "grafana" / "prometheus-rules" / "bioetl_control_plane_current_status.yml"
+)
 PROM_TEST = (
     ROOT / "grafana" / "prometheus-rules" / "tests" / "inc05_partial_telemetry.test.yml"
 )
