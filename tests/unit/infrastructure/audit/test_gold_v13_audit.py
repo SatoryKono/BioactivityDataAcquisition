@@ -1,27 +1,54 @@
-"""Audit for 9142 Gold v13 — #14649."""
+"""Negative controls for identity, swaps, malformed arrays and missing inputs."""
 
+import pytest
 from bioetl.infrastructure.audit.gold_v13_audit import (
     detect_swap_unchanged_count,
+    _diff,
+    _index,
+    _projection,
+    tier,
     verify_conflicts,
-    verify_gold_baseline,
 )
 
 
-def test_gold_baseline_9142_and_parents():
-    res = verify_gold_baseline()
-    assert res["status"] == "PASS"
-    assert (
-        res["sha9142"]
-        == "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"
-    )
+def test_swap_keeps_count_but_detected() -> None:
+    original = {"A": "x", "B": "y", "C": ""}
+    assert detect_swap_unchanged_count(original, {"A": "y", "B": "x", "C": ""})
+    assert not detect_swap_unchanged_count(original, {"D": "y", "B": "x", "C": ""})
+    assert not detect_swap_unchanged_count(original, original)
 
 
-def test_conflicts_247_balance():
-    res = verify_conflicts()
-    assert res["conflicts"] == 247
+@pytest.mark.parametrize(
+    "raw,result",
+    [
+        ("[]", "empty"),
+        ('["Other protein targets"]', "generic"),
+        ('["Unresolved enzyme subclass"]', "unresolved"),
+        ('["Hydrolase"]', "specific"),
+    ],
+)
+def test_tiers(raw: str, result: str) -> None:
+    assert tier({"effective_subclasses": raw}) == result
 
 
-def test_swap_keeps_count_but_detected():
-    original = {"CHEMBL1": "A", "CHEMBL2": "B", "CHEMBL3": ""}
-    swapped = {"CHEMBL1": "B", "CHEMBL2": "A", "CHEMBL3": ""}
-    assert detect_swap_unchanged_count(original, swapped) is True
+@pytest.mark.parametrize("raw", ["null", "[1]", "{}", "[", '[" "]'])
+def test_invalid(raw: str) -> None:
+    with pytest.raises(ValueError):
+        tier({"effective_subclasses": raw})
+
+
+def test_order_and_removal() -> None:
+    a = {"effective_subclasses": '["A","B"]', "effective_class": "Enzyme"}
+    b = {**a, "effective_subclasses": '["B","A"]'}
+    assert _diff(a, b)["removed"] == []
+    assert _diff(a, {**b, "effective_subclasses": '["B"]'})["removed"] == ["A"]
+
+
+def test_no_constant_pass() -> None:
+    row = {"target_id": "A"}
+    with pytest.raises(ValueError, match="duplicate"):
+        _index([row, row])
+    with pytest.raises(ValueError, match="cohort"):
+        _projection({"A": row}, "control")
+    with pytest.raises(ValueError, match="filter"):
+        verify_conflicts([], [], [])
