@@ -121,21 +121,45 @@ is_valid_ops_http_url() {
   return 0
 }
 
-# JSON string literal for bootstrap status (POSIX/busybox; no python/jq).
-# Status MUST NOT echo BIOETL_OPS_HTTP_URL — diagnose via reason + ops_http only.
-# END is required so an empty value still serializes as "".
-json_quote() {
-  _json_quote_value="$1"
-  printf '%s' "${_json_quote_value}" | awk 'BEGIN { ORS = ""; s = "" }
-  { s = s $0 }
-  END {
-    gsub(/\\/, "\\\\", s)
-    gsub(/"/, "\\\"", s)
-    gsub(/\t/, "\\t", s)
-    gsub(/\r/, "\\r", s)
-    gsub(/\n/, "\\n", s)
-    printf "\"%s\"", s
-  }'
+# POSIX awk runs once per snapshot. Read literal arguments rather than -v
+# assignments, which can interpret backslash escapes before serialization.
+write_status_json() {
+  local _status_source_id="$1"
+  LC_ALL=C awk '
+    function quote(value,    out, i, c) {
+      out = "\""
+      for (i = 1; i <= length(value); ++i) {
+        c = substr(value, i, 1)
+        out = out ((c in escape) ? escape[c] : c)
+      }
+      return out "\""
+    }
+    BEGIN {
+      escape["\""] = "\\\""
+      escape["\\"] = "\\\\"
+      for (i = 1; i < 32; ++i)
+        escape[sprintf("%c", i)] = sprintf("\\u%04x", i)
+      print "{"
+      for (i = 1; i < ARGC; i += 2)
+        printf "  \"%s\": %s%s\n", ARGV[i], quote(ARGV[i + 1]), (i + 2 < ARGC ? "," : "")
+      print "}"
+      exit
+    }
+  ' \
+    ops_http "$OPS_HTTP_STATE" \
+    reason "$OPS_HTTP_REASON" \
+    ops_url_valid "$OPS_HTTP_URL_VALID" \
+    require_ops_http "$REQUIRE_OPS_HTTP" \
+    expected_runtime_source_id_valid "$IDENTITY_VALID" \
+    source_id_matched "$SOURCE_ID_MATCHED" \
+    dashboard_profile "$DASHBOARD_PROFILE" \
+    ready_attempts "$OPS_READY_ATTEMPTS" \
+    ready_sleep_sec "$OPS_READY_SLEEP_SEC" \
+    bootstrap_errors "$BOOTSTRAP_ERRORS" \
+    late_recovery_state "$LATE_RECOVERY_STATE" \
+    late_recovery_source_id "${_status_source_id}" \
+    late_recovery_instance "$LATE_RECOVERY_INSTANCE" \
+    late_recovery_deadline "$LATE_RECOVERY_DEADLINE"
 }
 
 write_bootstrap_status() {
@@ -148,25 +172,8 @@ write_bootstrap_status() {
   [ "${IDENTITY_VALID}" -ne 1 ] || _late_status_source="${EXPECTED_RUNTIME_SOURCE_ID}"
   status_tmp="${STATUS_FILE}.tmp.$$"
   # Approved diagnostic fields only — never serialize the raw Ops HTTP URL.
-  if ! {
-    printf '{\n'
-    printf '  "ops_http": %s,\n' "$(json_quote "${OPS_HTTP_STATE}")"
-    printf '  "reason": %s,\n' "$(json_quote "${OPS_HTTP_REASON}")"
-    printf '  "ops_url_valid": %s,\n' "$(json_quote "${OPS_HTTP_URL_VALID}")"
-    printf '  "require_ops_http": %s,\n' "$(json_quote "${REQUIRE_OPS_HTTP}")"
-    printf '  "expected_runtime_source_id_valid": %s,\n' "$(json_quote "${IDENTITY_VALID}")"
-    printf '  "source_id_matched": %s,\n' "$(json_quote "${SOURCE_ID_MATCHED}")"
-    printf '  "dashboard_profile": %s,\n' "$(json_quote "${DASHBOARD_PROFILE}")"
-    printf '  "ready_attempts": %s,\n' "$(json_quote "${OPS_READY_ATTEMPTS}")"
-    printf '  "ready_sleep_sec": %s,\n' "$(json_quote "${OPS_READY_SLEEP_SEC}")"
-    printf '  "bootstrap_errors": %s,\n' "$(json_quote "${BOOTSTRAP_ERRORS}")"
-    printf '  "late_recovery_state": %s,\n' "$(json_quote "${LATE_RECOVERY_STATE}")"
-    printf '  "late_recovery_source_id": %s,\n' "$(json_quote "${_late_status_source}")"
-    printf '  "late_recovery_instance": %s,\n' "$(json_quote "${LATE_RECOVERY_INSTANCE}")"
-    printf '  "late_recovery_deadline": %s\n' "$(json_quote "${LATE_RECOVERY_DEADLINE}")"
-    printf '}\n'
-  } > "${status_tmp}"
-  then
+  if ! write_status_json "${_late_status_source}" > "${status_tmp}"; then
+    rm -f "${status_tmp}" 2>/dev/null || true
     log_warn "cannot write ${STATUS_FILE}"
     return 0
   fi
