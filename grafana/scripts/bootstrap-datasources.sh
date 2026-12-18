@@ -124,6 +124,7 @@ is_valid_ops_http_url() {
 # POSIX awk runs once per snapshot. Read literal arguments rather than -v
 # assignments, which can interpret backslash escapes before serialization.
 write_status_json() {
+  local _status_source_id="$1"
   LC_ALL=C awk '
     function quote(value,    out, i, c) {
       out = "\""
@@ -156,7 +157,7 @@ write_status_json() {
     ready_sleep_sec "$OPS_READY_SLEEP_SEC" \
     bootstrap_errors "$BOOTSTRAP_ERRORS" \
     late_recovery_state "$LATE_RECOVERY_STATE" \
-    late_recovery_source_id "$1" \
+    late_recovery_source_id "${_status_source_id}" \
     late_recovery_instance "$LATE_RECOVERY_INSTANCE" \
     late_recovery_deadline "$LATE_RECOVERY_DEADLINE"
 }
