@@ -121,14 +121,13 @@ entries:
     owner: "@bioetl-observability"
     linked_issue: "#13168"
     lifecycle: permanent_policy
-    reviewed_skip_calls: 2
+    reviewed_skip_calls: 1
     vcr_related: false
-    review_date: "2026-11-17"
+    review_date: "2026-12-18"
     rationale: >
-      Two existing promtool availability guards moved unchanged from the unit suite.
-      The queries execute against controlled local fixtures when promtool is
-      available; no provider calls, live pipelines or network credentials are
-      required. This records an existing conditional guard, not a new skip.
+      All query fixtures share one promtool availability guard. They run with a
+      local executable or an explicitly selected existing container and require
+      no provider credentials or live pipelines.
   - path: tests/integration/observability/test_overview_donor_jsonata.py
     suite: integration
     category: conditional_environment_guard
