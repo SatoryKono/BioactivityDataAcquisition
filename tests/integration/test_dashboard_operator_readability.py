@@ -889,13 +889,15 @@ def test_run_explorer_pipeline_passport_uses_a_fixed_allowed_origin() -> None:
     link = next(prop for prop in pipeline["properties"] if prop["id"] == "links")[
         "value"
     ][0]
-    assert link["url"] == (
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/"
-        "${__data.fields.pipeline_passport_path:raw}"
+    assert link["url"] == "${__data.fields.pipeline_passport_url:raw}"
+    selector = panel["targets"][0]["root_selector"]
+    assert (
+        r"^https:\/\/github\.com\/SatoryKono\/BioactivityDataAcquisition\/blob\/main\/docs\/04-reference\/passports\/pipelines\/"
+        in selector
     )
     assert (
-        '"pipeline_passport_path": $substringAfter(pipeline_passport_url, '
-        in panel["targets"][0]["root_selector"]
+        '"pipeline_passport_url": $validPassport ? pipeline_passport_url : ""'
+        in selector
     )
 
 
