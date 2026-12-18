@@ -3,27 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import NamedTuple
 
-
-class SubclassReview(NamedTuple):
-    accession: str
-    component_id: str
-    taxon: str
-    label: str
-    references: tuple[str, ...]
-    form: str | None = None
-    reaction_levels: tuple[tuple[int, ...], ...] = ()
-    subgroup: str | None = None
-
-    @property
-    def codes(self) -> tuple[str, ...]:
-        """Render verified EC levels, including a missing reaction number."""
-        return tuple(
-            ".".join(map(str, levels)) + (".-" if len(levels) == 3 else "")
-            for levels in self.reaction_levels
-        )
-
+from bioetl.domain.normalization.target_ec_tokens import (
+    SubclassReview as SubclassReview,
+)
 
 # Previously agreed RF-001b proposals. These identities are not provider IDs.
 OTHER_PROTEIN_REVIEWS = {
@@ -165,6 +148,13 @@ ENZYME_REVIEWS = {
     ),
 }
 
+from bioetl.domain.normalization.profiles.chembl_protein_class import (  # noqa: E402
+    RF107_TRANSPORTER_REVIEWS,
+)
+from bioetl.domain.normalization.profiles.chembl_target_component import (  # noqa: E402
+    ION_CHANNEL_REVIEWS as ION_CHANNEL_REVIEWS,
+)
+
 TRANSPORTER_REVIEWS = {
     "CHEMBL3313": SubclassReview(
         "P81721",
@@ -182,6 +172,7 @@ TRANSPORTER_REVIEWS = {
         ("UniProt:Q27963", "PMID:8307150"),
         subgroup="SLC18",
     ),
+    **RF107_TRANSPORTER_REVIEWS,
 }
 
 TRANSPORTER_ROLE_REVIEWS = {
@@ -285,3 +276,30 @@ def valid_reviewed_working_subclass(
         list(review.references),
     )
     return actual == expected
+
+
+NUCLEAR_RECEPTOR_SUBCLASS = "Nuclear receptor"
+NUCLEAR_RECEPTOR_MEMBERSHIP = {
+    "iuphar_class": "Receptor",
+    "iuphar_match_status": "matched",
+    "target_subclass_status": "official",
+    "target_working_subclass": "Nuclear hormone receptors",
+}
+
+
+def confirmed_nuclear_receptor(row: Mapping[str, object]) -> bool:
+    """Use official classification from a matched provider target."""
+    return all(
+        row.get(field) == value for field, value in NUCLEAR_RECEPTOR_MEMBERSHIP.items()
+    )
+
+
+def projects_effective_subclass(row: Mapping[str, object]) -> bool:
+    parent = row.get("effective_class")
+    return (
+        parent in ("Enzyme", "Transporter")
+        or (parent == "Receptor" and confirmed_nuclear_receptor(row))
+        or (
+            parent == "Ion Channel" and str(row.get("target_id")) in ION_CHANNEL_REVIEWS
+        )
+    )
