@@ -66,19 +66,47 @@ def test_overview_paired_tables_have_fixed_rows_and_inspectable_reasons():
     assert summary["options"]["footer"]["enablePagination"] is False
     assert domains["options"]["footer"]["enablePagination"] is False
     assert domains["options"]["enablePagination"] is False
+    assert summary["options"]["cellHeight"] == "sm"
+    assert summary["options"]["showHeader"] is False
+    assert domains["options"]["cellHeight"] == "sm"
     for panel in (summary, domains):
-        assert panel["options"]["cellHeight"] == "sm"
         custom = panel["fieldConfig"]["defaults"]["custom"]
         assert custom["inspect"] is True
         assert custom["wrapText"] is False
         assert custom["cellOptions"]["wrapText"] is False
         for rule in panel["fieldConfig"]["overrides"]:
-            wrap = panel is summary and rule["matcher"]["options"] == "Reason"
+            name = rule["matcher"]["options"]
+            wrap = panel is summary and name in {"Reason", "Run status"}
             for prop in rule["properties"]:
                 if prop["id"] == "custom.wrapText":
                     assert prop["value"] is wrap
                 if prop["id"] == "custom.cellOptions":
                     assert prop["value"]["wrapText"] is wrap
+    hidden = {
+        rule["matcher"]["options"]
+        for rule in summary["fieldConfig"]["overrides"]
+        if any(
+            prop["id"] == "custom.hidden" and prop["value"] is True
+            for prop in rule["properties"]
+        )
+    }
+    assert {
+        "Processing",
+        "Parent workflow",
+        "Trust",
+        "Overall verdict",
+        "Reason",
+    } <= hidden
+    card = next(
+        rule
+        for rule in summary["fieldConfig"]["overrides"]
+        if rule["matcher"]["options"] == "Run status"
+    )
+    card_props = {prop["id"]: prop["value"] for prop in card["properties"]}
+    assert card_props["custom.hidden"] is False
+    assert card_props["custom.inspect"] is True
+    assert card_props["custom.cellOptions"] == {"type": "markdown", "wrapText": True}
+    assert "custom.width" not in card_props
     trust = next(
         o
         for o in summary["fieldConfig"]["overrides"]
@@ -163,9 +191,14 @@ def test_summary_uses_aggregate_verdict_and_explains_missing_archive(uid):
             if t["id"] == "filterFieldsByName"
         )
         if panel is summary and uid == "bioetl-overview-v2":
-            assert {"execution_state", "saved_trust", "run_reason_brief"}.issubset(
-                fields
-            )
+            assert {
+                "execution_state",
+                "saved_trust",
+                "run_reason_brief",
+                "run_parent_workflow",
+                "run_verdict",
+                "run_status_card",
+            }.issubset(fields)
         elif panel is not summary and uid == "bioetl-overview-v2":
             assert "status_display" in fields
             assert "domain_reason_brief" in fields
