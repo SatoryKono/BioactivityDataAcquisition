@@ -219,6 +219,46 @@ async def test_failed_refresh_keeps_the_last_page(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("empty", [False, True])
+async def test_failed_refresh_is_bounded_and_recovers(monkeypatch, empty):
+    page = _page()
+    if empty:
+        page.update(index_state="valid_empty", items=[], count=0)
+    clock = Mock(return_value=100.0)
+    monkeypatch.setattr(snapshot_module, "time", SimpleNamespace(monotonic=clock))
+    monkeypatch.setattr(snapshot_module, "current_utc_time", lambda: _COMPLETED)
+    error = RuntimeError("private detail")
+    scan = Mock(side_effect=[error, page, error, error, page])
+    monkeypatch.setattr(snapshot_module, "list_recent_pipeline_runs", scan)
+    cache = RunExplorerSnapshotCache()
+    source = SimpleNamespace(
+        _run_manifest_port=object(), _run_ledger_port=None, _run_report_store=Mock()
+    )
+    await cache.refresh_once(source)
+    assert cache.materialize() is None
+    await cache.refresh_once(source)
+    assert cache.materialize()["index_state"] == page["index_state"]
+    await cache.refresh_once(source)
+    clock.return_value = 159.0
+    stale = cache.materialize()
+    assert stale["index_state"] == "stale"
+    assert stale["count"] == page["count"]
+    assert stale["snapshot_last_success_at"] == _COMPLETED.isoformat()
+    assert stale["snapshot_max_age_seconds"] == 60
+    assert stale["refresh_error"] == "catalog_refresh_failed"
+    assert "private detail" not in str(stale)
+    await cache.refresh_once(source)
+    clock.return_value = 160.0
+    assert cache.materialize() is None
+    clock.return_value = 3700.0
+    assert cache.materialize() is None
+    await cache.refresh_once(source)
+    fresh = cache.materialize()
+    assert fresh["index_state"] == page["index_state"]
+    assert "refresh_error" not in fresh
+
+
+@pytest.mark.asyncio
 async def test_periodic_scan_waits_out_the_interval(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
