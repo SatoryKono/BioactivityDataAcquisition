@@ -239,9 +239,7 @@ def test_dq_processed_records_use_one_exact_scope_frame(profile: str) -> None:
     assert "view=balance" in targets["A"]["url"]
     assert "selection = 'required' ? []" in targets["A"]["root_selector"]
     assert "UNKNOWN · PARTIAL" in targets["A"]["root_selector"]
-    assert "SOURCE TIMEOUT" in targets["A"]["root_selector"]
-    assert "SOURCE QUEUE" in targets["A"]["root_selector"]
-    assert "SOURCE ERROR" in targets["A"]["root_selector"]
+    assert "QUERY ERROR" in targets["A"]["root_selector"]
     assert all(t["id"] != "joinByField" for t in processed["transformations"])
     assert processed["options"]["footer"]["enablePagination"] is False
 
