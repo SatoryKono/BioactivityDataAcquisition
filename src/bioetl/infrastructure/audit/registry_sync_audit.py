@@ -127,7 +127,7 @@ def _gold_row(row: Row) -> dict[str, Any]:
 def _check_gold(
     records: list[dict[str, str]], index: dict[str, list[Row]]
 ) -> dict[str, Any]:
-    tiers = Counter()
+    tiers: Counter[str] = Counter()
     official = []
     for r in records:
         key = r["target_id"]
@@ -156,6 +156,49 @@ def _check_gold(
     if tiers != {"empty": 198, "generic": 50, "unresolved": 6} or len(official) != 28:
         raise ValueError("Gold distribution drift")
     return {"tiers": dict(tiers), "official_conflicts": sorted(official)}
+
+
+def _apply_gold(
+    report: dict[str, Any],
+    gold: Iterable[Row],
+    appendix_rows: list[dict[str, str]],
+    full_rows: list[dict[str, str]],
+) -> None:
+    index = _index(_gold_row(r) for r in gold)
+    if _hash(index) != _COHORT or any(len(v) != 1 for v in index.values()):
+        raise ValueError("invalid Gold cohort")
+    if appendix_rows:
+        report.update(
+            _check_gold(appendix_rows, index), a_gold=_link(appendix_rows, index)
+        )
+    if full_rows:
+        report["b_gold"] = _link(full_rows, index)
+
+
+def _apply_pair(
+    report: dict[str, Any],
+    appendix_rows: list[dict[str, str]],
+    full_rows: list[dict[str, str]],
+    gold_present: bool,
+) -> None:
+    links = _link(appendix_rows, _index(full_rows))
+    report.update(A_B="REVIEW_REQUIRED", a_b=links)
+    matched = (
+        len(full_rows) == 1857
+        and len(_index(full_rows)) == len(full_rows)
+        and all(x["state"] == "MATCHED" for x in links)
+    )
+    if not matched:
+        return
+    report.update(
+        A_B="MATCHED",
+        residual=sorted(_index(full_rows).keys() - _index(appendix_rows).keys()),
+    )
+    gold_matched = gold_present and all(
+        x["state"] == "MATCHED" for x in report["a_gold"] + report["b_gold"]
+    )
+    if gold_matched:
+        report["status"] = "PENDING_SIGNATURE"
 
 
 def verify_registry(
@@ -196,26 +239,7 @@ def verify_registry(
             sha_b=hashlib.sha256(full or b"").hexdigest(),
         )
     if gold is not None:
-        index = _index(_gold_row(r) for r in gold)
-        if _hash(index) != _COHORT or any(len(v) != 1 for v in index.values()):
-            raise ValueError("invalid Gold cohort")
-        if a:
-            report.update(_check_gold(a, index), a_gold=_link(a, index))
-        if b:
-            report["b_gold"] = _link(b, index)
+        _apply_gold(report, gold, a, b)
     if a and b:
-        links = _link(a, _index(b))
-        report.update(A_B="REVIEW_REQUIRED", a_b=links)
-        if (
-            len(b) == 1857
-            and len(_index(b)) == len(b)
-            and all(x["state"] == "MATCHED" for x in links)
-        ):
-            report.update(
-                A_B="MATCHED", residual=sorted(_index(b).keys() - _index(a).keys())
-            )
-            if gold is not None and all(
-                x["state"] == "MATCHED" for x in report["a_gold"] + report["b_gold"]
-            ):
-                report["status"] = "PENDING_SIGNATURE"
+        _apply_pair(report, a, b, gold is not None)
     return report
