@@ -11,9 +11,9 @@ ______________________________________________________________________
 # Logical panel patterns in Grafana
 
 Identify a panel by **dashboard UID and panel ID**. Both full profiles ship
-five operator dashboards with 150 objects including rows and nested panels.
+five operator dashboards with 149 objects including rows and nested panels.
 Their providers also load Grafana metrics (`isFoa0z7k`, 14 objects) and
-Prometheus 2.0 Stats (`UDdpyzz7z`, 16 objects). None of these 180 objects
+Prometheus 2.0 Stats (`UDdpyzz7z`, 16 objects). None of these 179 objects
 per profile has a Grafana `libraryPanel` reference. Editors maintain the
 shared patterns in dashboard models. Editing one panel in Grafana does
 not propagate the change to other dashboards.

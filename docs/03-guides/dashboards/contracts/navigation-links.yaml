@@ -506,10 +506,16 @@ visual_bus_zone:
     bioetl-run-explorer-v1: 0
     bioetl-control-plane-v1: 3
     bioetl-overview-v2: 5
-    bioetl-dq-v2: 3
+    bioetl-dq-v2: 4
     bioetl-incident-v1: 3
   width: 24
   height: 2
+  # DQ header is 9400 14×4 beside 9402 10×7. The bus sits under the context
+  # card so the lower edges match. Other boards keep the default short band.
+  by_uid:
+    bioetl-dq-v2:
+      width: 14
+      height: 3
 visual_bus_titles_ordered:
 - 1. Run Explorer
 - 2. Replay Readiness
@@ -554,8 +560,11 @@ navigation_surfaces:
         rationale: >
           The first-window panels label the saved-run and fleet scopes directly.
       bioetl-dq-v2:
-        width: 24
-        height: 2
+        width: 14
+        height: 3
+        rationale: >
+          Navigation occupies the band under Review Selected Run Context.
+          The 10×7 Inspect Run Identity panel ends on the same row.
       bioetl-incident-v1:
         width: 24
         height: 2

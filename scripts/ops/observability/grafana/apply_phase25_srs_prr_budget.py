@@ -1489,8 +1489,10 @@ def _configure_dq_identity_action(panel: dict[str, Any]) -> None:
         type="stat",
         title="Inspect Run Identity",
         description=(
-            "SELECTED RUN · Choose an exact run in Run Explorer or open its saved "
-            "identity in Run Overview."
+            "SELECTED RUN · Choose an exact run in Run Explorer, or open Review "
+            "Run Identity on Overview (9300) for the selected Run ID. The action "
+            "keeps workflow, pipeline, run type, Run ID and the time range. "
+            "Unavailable evidence stays unavailable and is not a successful identity."
         ),
         gridPos=grid,
         datasource=dict(DASH_DS),
@@ -1684,15 +1686,21 @@ def apply_dq(data: dict[str, Any]) -> None:
     _add_dq_ledger_outcomes(data)
 
     _configure_dq_identity_action(_by_id(data, 9402))
-    _replace_with_handoff(
-        _by_id(data, 9452),
-        title="Inspect Selected Run Identity",
-        description=("SELECTED RUN · Canonical identity is Overview 9300 (rev7 §2.4)."),
-        content=(
-            "**Canonical identity:** [Open Review Run Identity on Overview]"
-            f"({OV_IDENTITY})"
-        ),
-    )
+    # Canonical identity handoff now lives on 9402. Drop any leftover 9452 copy
+    # so regeneration cannot resurrect the saved-evidence identity panel.
+    row = _by_id(data, 9450)
+    children = row.get("panels")
+    if isinstance(children, list):
+        row["panels"] = [
+            child
+            for child in children
+            if not isinstance(child, dict) or child.get("id") != 9452
+        ]
+    data["panels"] = [
+        panel
+        for panel in data.get("panels", [])
+        if not isinstance(panel, dict) or panel.get("id") != 9452
+    ]
 
 
 def apply_incident(data: dict[str, Any]) -> None:
