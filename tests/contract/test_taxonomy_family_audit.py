@@ -14,6 +14,10 @@ from pathlib import Path
 import ast
 import importlib.util
 
+import pytest
+
+pytestmark = [pytest.mark.contracts, pytest.mark.no_api]
+
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG_PATH = (
     ROOT / "src/bioetl/domain/normalization/target_family_subclass_catalog.py"

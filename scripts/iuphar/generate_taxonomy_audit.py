@@ -1,4 +1,5 @@
 """Generate taxonomy_family_audit.csv and taxonomy_family_exposure.csv for #14686."""
+
 from __future__ import annotations
 
 import csv
@@ -11,14 +12,40 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from iuphar_target_class.taxonomy_audit import build_audit_rows, build_exposure_rows, _graph_maps
+from iuphar_target_class.taxonomy_audit import (
+    build_audit_rows,
+    build_exposure_rows,
+    _graph_maps,
+)
 
 OUT_AUDIT = ROOT / "reports/quality/taxonomy_family_audit.csv"
 OUT_EXPOSURE = ROOT / "reports/quality/taxonomy_family_exposure.csv"
 OUT_SUMMARY = ROOT / "reports/quality/taxonomy_family_audit_summary.json"
 
-AUDIT_FIELDS = ["release","catalog_version","family_id","catalog_label","in_iuphar","in_graph","graph_type","graph_paths_count","graph_paths","status","decision","owner","reason"]
-EXPOSURE_FIELDS = ["release","catalog_version","family_id","path_index","full_path","depth","leaf"]
+AUDIT_FIELDS = [
+    "release",
+    "catalog_version",
+    "family_id",
+    "catalog_label",
+    "in_iuphar",
+    "in_graph",
+    "graph_type",
+    "graph_paths_count",
+    "graph_paths",
+    "status",
+    "decision",
+    "owner",
+    "reason",
+]
+EXPOSURE_FIELDS = [
+    "release",
+    "catalog_version",
+    "family_id",
+    "path_index",
+    "full_path",
+    "depth",
+    "leaf",
+]
 
 
 def _sha256_file(p: Path) -> str:
@@ -49,17 +76,29 @@ def main() -> None:
         "counts": {
             "audit_rows": len(audit_rows),
             "exposure_rows": len(exposure_rows),
-            "audit_aux_only": sum(1 for r in audit_rows if r["status"]=="AUX_ONLY"),
-            "audit_mapped_control": sum(1 for r in audit_rows if r["status"]=="MAPPED_CONTROL"),
-            "audit_mapped_divergence": sum(1 for r in audit_rows if r["status"]=="MAPPED_DIVERGENCE"),
-            "audit_mapped_ok": sum(1 for r in audit_rows if r["status"]=="MAPPED_OK"),
+            "audit_aux_only": sum(1 for r in audit_rows if r["status"] == "AUX_ONLY"),
+            "audit_mapped_control": sum(
+                1 for r in audit_rows if r["status"] == "MAPPED_CONTROL"
+            ),
+            "audit_mapped_divergence": sum(
+                1 for r in audit_rows if r["status"] == "MAPPED_DIVERGENCE"
+            ),
+            "audit_mapped_ok": sum(1 for r in audit_rows if r["status"] == "MAPPED_OK"),
         },
         "hashes": {
             "audit_sha256": _sha256_file(OUT_AUDIT),
             "exposure_sha256": _sha256_file(OUT_EXPOSURE),
-            "gtopdb_sha256": _sha256_file(ROOT / "src/iuphar_target_class/gtopdb_2026_3_1.py"),
-            "catalog_sha256": _sha256_file(ROOT / "src/bioetl/domain/normalization/target_family_subclass_catalog.py"),
-            "iuphar_family_sha256": _sha256_file(ROOT / "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_family.csv"),
+            "gtopdb_sha256": _sha256_file(
+                ROOT / "src/iuphar_target_class/gtopdb_2026_3_1.py"
+            ),
+            "catalog_sha256": _sha256_file(
+                ROOT
+                / "src/bioetl/domain/normalization/target_family_subclass_catalog.py"
+            ),
+            "iuphar_family_sha256": _sha256_file(
+                ROOT
+                / "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_family.csv"
+            ),
         },
         "reproduce": "D:/Programs/Inkscape/bin/python.exe scripts/iuphar/generate_taxonomy_audit.py",
         "alternate": "python -m scripts.iuphar.generate_taxonomy_audit",
@@ -74,7 +113,7 @@ def main() -> None:
         "decisions_52": {
             "control_33_owner": "#14678",
             "extra_19_owner": "#14686",
-            "aux_only_4": sorted(["971","1032","1058","1084"]),
+            "aux_only_4": sorted(["971", "1032", "1058", "1084"]),
         },
         "paths_592": {
             "592_paths": ["690->698->683->592", "688->862->699->683->592"],
@@ -82,7 +121,9 @@ def main() -> None:
             "864_954_953": "864->954->953",
         },
     }
-    OUT_SUMMARY.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    OUT_SUMMARY.write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     print(f"audit rows {len(audit_rows)} -> {OUT_AUDIT}")
     print(f"exposure rows {len(exposure_rows)} -> {OUT_EXPOSURE}")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
