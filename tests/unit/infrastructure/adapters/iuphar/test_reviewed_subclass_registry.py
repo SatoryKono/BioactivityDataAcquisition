@@ -6,6 +6,8 @@ import hashlib
 import json
 from pathlib import Path
 
+import pytest
+
 
 from bioetl.infrastructure.adapters.iuphar.reviewed_subclass_registry import (
     EXPECTED_PACKETS,
@@ -51,3 +53,14 @@ def test_sorted_keys_and_canonical_are_order_independent() -> None:
     ids_a = ["CHEMBL2", "CHEMBL1", "CHEMBL3"]
     ids_b = ["CHEMBL3", "CHEMBL1", "CHEMBL2"]
     assert _sorted_sha(ids_a) == _sorted_sha(ids_b)
+
+
+def test_missing_manifest_raises(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError, match="missing manifest"):
+        load_reviewed_subclass_registry(tmp_path)
+
+
+def test_manifest_sha_mismatch_raises(tmp_path: Path) -> None:
+    (tmp_path / "manifest.json").write_bytes((REGISTRY / "manifest.json").read_bytes())
+    with pytest.raises(ValueError, match="manifest SHA mismatch"):
+        load_reviewed_subclass_registry(tmp_path, expected_manifest_sha256="0" * 64)
