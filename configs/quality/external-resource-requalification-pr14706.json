@@ -1,8 +1,13 @@
 {
   "schema_version": 1,
-  "catalog_ref": "aa93ac6a58726bc9ac8ddcace7d146da3d26dc3d",
-  "source_ref": "aa93ac6a58726bc9ac8ddcace7d146da3d26dc3d",
+  "catalog_ref": "4b4d913cdafe217a9bb07b5aff4bd704c8b27d2b",
+  "source_ref": "4b4d913cdafe217a9bb07b5aff4bd704c8b27d2b",
   "source_reviews": {
-    "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_owner.py": "Normalize owner CSV rows and return a ReviewDecision after binding matching Gold prior state in memory. No file acquisition."
+    "src/bioetl/infrastructure/storage/target_rf113_admission_rehearsal.py": "Add the RF-113 dual write-admission matrix and first-failure verdict. Admission probes call existing loaders; this module does not open files of its own.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root.py": "Re-export RF-113 release-pin and readback helpers from the fresh-root facade. No new file acquisition.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": "Extend baseline inspection with key-set digests. Existing DeltaTable, path.open, and rglob acquisitions stay inside the owning baseline helpers.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": "Keep cutover journal and active-binding reads through Path.read_bytes, which releases the handle before return.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_pins.py": "Hash Delta business keys from an already opened table and parse release pins in memory. No file acquisition.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_types.py": "Add ReleasePins and optional baseline identity fields. No I/O or acquired resources."
   }
 }
