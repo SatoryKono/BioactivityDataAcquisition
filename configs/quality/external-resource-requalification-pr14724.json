@@ -1,8 +1,9 @@
 {
   "schema_version": 1,
-  "catalog_ref": "4546ae094e575443c9cc9e5131c302017a1c5f03",
-  "source_ref": "d4ae795964d250f8bf2861d5eeb52d247412be5d",
+  "catalog_ref": "4183cbc0b5bfceb9e083274eab12482898afdc82",
+  "source_ref": "d80733bd59e88dcccf9e7cc820af4c021d35da94",
   "source_reviews": {
-    "src/bioetl/infrastructure/audit/missing_parents_audit.py": "Review supplied row iterables and project primary components in memory. No acquisition."
-  }
+    "src/bioetl/infrastructure/audit/missing_parents_audit.py": "Check supplied RF-003c records and projected components in memory without acquiring files or clients."
+  },
+  "new_resources": []
 }
