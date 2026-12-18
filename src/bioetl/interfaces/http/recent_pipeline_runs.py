@@ -37,8 +37,10 @@ from bioetl.interfaces.http._recent_run_presentation import (
 )
 from bioetl.interfaces.http.run_report_index import _normalize_list_owner
 from bioetl.interfaces.http.run_report_ops import (
+    ReportArtifactError,
     _validated_artifact_paths,
     list_pipeline_run_report_payloads,
+    load_pipeline_run_report_artifact,
 )
 
 REPORT_MISSING = "REPORT MISSING"
@@ -313,39 +315,54 @@ def _report_rows(payload: dict[str, object]) -> list[dict[str, object]]:
     return [dict(item) for item in items if isinstance(item, dict)]
 
 
-def _report_link(row: dict[str, object], root: Path | None) -> dict[str, object]:
-    """Bind a file link to one row; recheck files only for the bounded page."""
-    missing: dict[str, object] = {
-        "report_url": "",
+def _unavailable_report(label: str, url: str = "") -> dict[str, object]:
+    return {
+        "report_url": url,
         "report_format": None,
-        "report_label": REPORT_MISSING,
-        "report_state": REPORT_MISSING,
+        "report_label": label,
+        "report_state": label,
     }
+
+
+def _report_link(
+    row: dict[str, object], root: Path | None, *, check_artifact: bool = True
+) -> dict[str, object]:
+    """Validate bounded page actions without rereading the summary payload."""
     pipeline, run_id = str(row["pipeline"]), str(row["run_id"])
+    url = ""
     try:
         json_path, markdown_path = _validated_artifact_paths(
             pipeline, run_id, "pipeline_run_report_md", root
         )
+        fmt = (
+            "pipeline_run_report_md"
+            if row.get("json_path") and markdown_path.is_file()
+            else "pipeline_run_report_json"
+        )
+        query = urlencode({"pipeline": pipeline, "run_id": run_id, "format": fmt})
+        url = (
+            "/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/"
+            f"pipeline-run-report-artifact?{query}"
+        )
+        if check_artifact:
+            body = load_pipeline_run_report_artifact(
+                pipeline=pipeline, run_id=run_id, artifact_format=fmt, root=root
+            )
+            available = body is not None
+        else:
+            available = json_path.is_file()
+    except ReportArtifactError as exc:
+        return _unavailable_report(exc.label, url)
+    except OSError:
+        return _unavailable_report("REPORT READ ERROR")
     except ValueError:
-        return missing
-    available = bool(row.get("json_path")) and json_path.is_file()
-    report_format = (
-        "pipeline_run_report_md"
-        if available and markdown_path.is_file()
-        else "pipeline_run_report_json"
-    )
-    query = urlencode({"pipeline": pipeline, "run_id": run_id, "format": report_format})
-    url = (
-        "/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/"
-        f"pipeline-run-report-artifact?{query}"
-    )
+        return _unavailable_report(REPORT_MISSING)
     if not available:
-        # Grafana 12 applies links to an entire column. A missing report links
-        # to its exact lookup and explicit 404, never an empty/current-page URL.
-        return {**missing, "report_url": url}
+        # A missing report still links to its exact lookup and explicit 404.
+        return _unavailable_report(REPORT_MISSING, url)
     return {
         "report_url": url,
-        "report_format": report_format,
+        "report_format": fmt,
         "report_label": "Open report",
         "report_state": "AVAILABLE",
     }
