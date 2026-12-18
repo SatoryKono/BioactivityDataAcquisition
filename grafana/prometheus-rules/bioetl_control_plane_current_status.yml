@@ -292,6 +292,10 @@ groups:
 
       # Source counters for Trust id=130 selected-range diet (#9596).
       # Grafana applies increase[$__range]; rules must not embed Grafana vars.
+      # Pipeline-only sources (#14578): count in pipeline scope before any
+      # run_type join, emit run_type=unattributed + counting_scope=pipeline so
+      # Run type=All (.*) keeps one incident as 1 and a concrete run_type is
+      # not falsely attributed.
       - record: bioetl_trust_replay_blocker_events_total
         labels:
           family: manifest_write_failed
@@ -304,46 +308,61 @@ groups:
       - record: bioetl_trust_replay_blocker_events_total
         labels:
           family: ledger_append_failed
+          counting_scope: pipeline
         expr: >-
-          sum by (pipeline, run_type) (
-            bioetl_control_plane_run_type_universe
-            * on (pipeline) group_left()
+          label_replace(
             (
               sum by (pipeline) (
                 bioetl_control_plane_ledger_appends_total{status="failed"}
               )
-              or (max by (pipeline) (bioetl_control_plane_run_type_universe) * 0)
-            )
+              or (
+                max by (pipeline) (bioetl_control_plane_run_type_universe) * 0
+              )
+            ),
+            "run_type",
+            "unattributed",
+            "",
+            ""
           )
 
       - record: bioetl_trust_replay_blocker_events_total
         labels:
           family: checkpoint_incompatible
+          counting_scope: pipeline
         expr: >-
-          sum by (pipeline, run_type) (
-            bioetl_control_plane_run_type_universe
-            * on (pipeline) group_left()
+          label_replace(
             (
               sum by (pipeline) (
                 bioetl_checkpoint_compatibility_events_total{disposition=~".*_incompatible"}
               )
-              or (max by (pipeline) (bioetl_control_plane_run_type_universe) * 0)
-            )
+              or (
+                max by (pipeline) (bioetl_control_plane_run_type_universe) * 0
+              )
+            ),
+            "run_type",
+            "unattributed",
+            "",
+            ""
           )
 
       - record: bioetl_trust_replay_blocker_events_total
         labels:
           family: not_reconstructable
+          counting_scope: pipeline
         expr: >-
-          sum by (pipeline, run_type) (
-            bioetl_control_plane_run_type_universe
-            * on (pipeline) group_left()
+          label_replace(
             (
               sum by (pipeline) (
                 bioetl_replay_reconstructability_events_total{status="not_reconstructable"}
               )
-              or (max by (pipeline) (bioetl_control_plane_run_type_universe) * 0)
-            )
+              or (
+                max by (pipeline) (bioetl_control_plane_run_type_universe) * 0
+              )
+            ),
+            "run_type",
+            "unattributed",
+            "",
+            ""
           )
 
       - record: bioetl_trust_replay_blocker_events_total
@@ -363,14 +382,19 @@ groups:
       - record: bioetl_trust_replay_blocker_events_total
         labels:
           family: lineage_refs_missing
+          counting_scope: pipeline
         expr: >-
-          sum by (pipeline, run_type) (
-            bioetl_control_plane_run_type_universe
-            * on (pipeline) group_left()
+          label_replace(
             (
               sum by (pipeline) (bioetl_lineage_refs_missing_total)
-              or (max by (pipeline) (bioetl_control_plane_run_type_universe) * 0)
-            )
+              or (
+                max by (pipeline) (bioetl_control_plane_run_type_universe) * 0
+              )
+            ),
+            "run_type",
+            "unattributed",
+            "",
+            ""
           )
 
       - record: bioetl_trust_replay_blocker_integrity
