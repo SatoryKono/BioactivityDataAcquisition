@@ -56,6 +56,7 @@ __all__ = (
 )
 
 _NOT_FOUND_MESSAGE = "Not Found"
+_REPORT_TEXT_TYPE = "text/plain; charset=utf-8"
 
 
 async def dispatch_observability_request(
@@ -128,7 +129,7 @@ async def handle_pipeline_run_report_artifact(
             writer,
             exc.status_code,
             f"{exc}\n",
-            content_type="text/plain; charset=utf-8",
+            content_type=_REPORT_TEXT_TYPE,
         )
         return
     if body is None:
@@ -138,13 +139,13 @@ async def handle_pipeline_run_report_artifact(
             "Report not found\n\n"
             "The report may not have been generated yet or may have been removed.\n"
             "Refresh Run Explorer to check availability.\n",
-            content_type="text/plain; charset=utf-8",
+            content_type=_REPORT_TEXT_TYPE,
         )
         return
     content_type = (
         "application/json; charset=utf-8"
         if artifact_format == "pipeline_run_report_json"
-        else "text/plain; charset=utf-8"
+        else _REPORT_TEXT_TYPE
     )
     await host._send_text_response(writer, 200, body, content_type=content_type)
 
