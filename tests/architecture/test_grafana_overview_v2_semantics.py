@@ -108,3 +108,27 @@ def test_overview_v2_semantics_contract():
         "Review Workflow Status",
     ]:
         assert current_title not in titles
+
+    status = by_id[9603]
+    selector = by_id[9002]["targets"][0]["root_selector"]
+    assert "run_status_card" in selector
+    assert "Overall verdict" in selector
+    assert "Parent workflow" in selector
+    assert "colspan=2" in selector
+    hidden = {
+        override["matcher"]["options"]
+        for override in status["fieldConfig"]["overrides"]
+        if any(
+            prop.get("id") == "custom.hidden" and prop.get("value") is True
+            for prop in override.get("properties", [])
+        )
+    }
+    assert {
+        "Processing",
+        "Parent workflow",
+        "Trust",
+        "Overall verdict",
+        "Reason",
+    } <= hidden
+    assert status["targets"][0]["panelId"] == 9002
+    assert status["datasource"]["uid"] == "-- Dashboard --"

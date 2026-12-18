@@ -437,3 +437,42 @@ def test_overview_separates_saved_run_evidence_from_global_alerts() -> None:
     assert (alerts["x"], alerts["w"], alerts["h"]) == (0, 12, 5)
     assert (anchor["x"], anchor["w"], anchor["h"]) == (12, 12, 5)
     assert global_snapshot["y"] == alerts["y"] + alerts["h"]
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_overview_status_card_keeps_five_fields_and_detail_actions(
+    profile: str,
+) -> None:
+    dashboard = json.loads(
+        Path(f"grafana/{profile}/bioetl-overview-v2.json").read_text(encoding="utf-8")
+    )
+    panels = {panel.get("id"): panel for panel in dashboard["panels"]}
+    status = panels[9603]
+    action = panels[9604]
+    names = next(
+        transform["options"]["include"]["names"]
+        for transform in status["transformations"]
+        if transform["id"] == "filterFieldsByName"
+    )
+    assert names == [
+        "execution_state",
+        "run_parent_workflow",
+        "saved_trust",
+        "run_verdict",
+        "run_reason_brief",
+        "run_status_card",
+    ]
+    assert status["options"]["showHeader"] is False
+    assert status["options"]["cellHeight"] == "sm"
+    assert "two-column grid" in status["description"]
+    assert "does not authorize replay" in status["description"]
+    assert action["fieldConfig"]["defaults"]["noValue"] == (
+        "No result · inspect source panel 9002"
+    )
+    assert "does not authorize replay" in action["description"]
+    assert [link["title"] for link in action["links"]] == [
+        "Open Run Domains",
+        "Open Run Identity",
+    ]
+    assert "viewPanel=9002" in action["links"][0]["url"]
+    assert "viewPanel=9300" in action["links"][1]["url"]

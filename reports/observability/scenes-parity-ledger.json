@@ -24,7 +24,7 @@
     "bioetl-control-plane-v1": "13ff7cea6dcd5b41db46f91df4d65f933e8d4f459dd28fe583e3f0f63322e4b5",
     "bioetl-dq-v2": "fd1582cdc1a0349f9a85cacae86ffb0b2ca20692c80a303773f2e0e52c34521f",
     "bioetl-incident-v1": "144306d676fad41cfde9871dc8fea1f0aac7c4e312cae5cc6c81b5aa04f443bc",
-    "bioetl-overview-v2": "f2a6a6d6709a66c06bc739d3d8373bf088323d844fe47529432efa26ec53fb9c",
+    "bioetl-overview-v2": "a9296f3f3f33961ebf644655b4aaa8e2d2e77cc684c62e1116b355ae7d09b18e",
     "bioetl-run-explorer-v1": "72632adf5a15c5fa8c087a96f1e43175ca67899cc897f6f6d4b9956c5b760d26"
   },
   "panels": [
