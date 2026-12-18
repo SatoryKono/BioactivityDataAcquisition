@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "125be6c5da3e83533415313da7c67d54a131d42c",
+  "source_ref": "aa5851423e9488b1ec3704b500590fda90948b39",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/_health_server_records_table.py": "The merged #14610 labels the existing forensic operation processed-records. asyncio.to_thread still delegates the same operation and the caller keeps ownership of the limiter. No additional resource or shutdown path."
+  }
+}

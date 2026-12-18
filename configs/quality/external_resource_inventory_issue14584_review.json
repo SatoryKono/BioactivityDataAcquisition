@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "d350acf3a630645fbead7d5ba3321653b94288c2",
+  "source_ref": "7f35a6929bdca4a1f70fb7e018f8d0908d7452af",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/_run_explorer_snapshot.py": "Only the in-memory snapshot expiration and error metadata change. Reads remain delegated through the existing asyncio.to_thread calls. No executor, task or file handle is added. The existing filtered page worker pool and shutdown ownership remain unchanged."
+  }
+}
