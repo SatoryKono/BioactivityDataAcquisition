@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "f7ca3802210d1d86f7e5ef5d9173c163a3dead46",
-  "source_ref": "e8511b6bc08ed06c11fd160594b2084d850fa211",
+  "catalog_ref": "4546ae094e575443c9cc9e5131c302017a1c5f03",
+  "source_ref": "d4ae795964d250f8bf2861d5eeb52d247412be5d",
   "source_reviews": {
     "src/bioetl/infrastructure/audit/missing_parents_audit.py": "Review supplied row iterables and project primary components in memory. No acquisition."
   }
