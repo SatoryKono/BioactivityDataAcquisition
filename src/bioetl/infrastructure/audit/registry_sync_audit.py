@@ -69,12 +69,29 @@ def _routes(rows: list[dict[str, str]]) -> dict[str, int]:
     return dict(Counter(r["route"] for r in rows))
 
 
-def _compare(left: Row, right: Row) -> dict[str, object]:
+def _compare(left: Row, right: Row, *, proposals: bool = False) -> dict[str, object]:
+    fields: tuple[str, ...] = _FIELDS
+    if proposals:
+        fields += (
+            "parent",
+            "original_subclass",
+            "proposed_parent",
+            "proposed_subclass",
+            "route",
+        )
+        if (
+            left.get("route") == "activity_annotation"
+            or left.get("activity")
+            or right.get("activity")
+        ):
+            fields += ("activity",)
     missing = [
-        k for k in _FIELDS if left.get(k) in ("", None) or right.get(k) in ("", None)
+        k
+        for k in fields
+        if not str(left.get(k) or "").strip() or not str(right.get(k) or "").strip()
     ]
     mismatched = [
-        k for k in _FIELDS if k not in missing and str(left[k]) != str(right[k])
+        k for k in fields if k not in missing and str(left[k]) != str(right[k])
     ]
     if mismatched:
         state = "MISMATCHED"
@@ -97,11 +114,18 @@ class _Link(TypedDict):
     pairs: list[dict[str, object]]
 
 
-def _link(records: list[dict[str, str]], index: dict[str, list[Row]]) -> list[_Link]:
+def _link(
+    records: list[dict[str, str]],
+    index: dict[str, list[Row]],
+    *,
+    proposals: bool = False,
+) -> list[_Link]:
     links: list[_Link] = []
     for record in records:
         candidates = index.get(record["target_id"], [])
-        pairs = [_compare(record, candidate) for candidate in candidates]
+        pairs = [
+            _compare(record, candidate, proposals=proposals) for candidate in candidates
+        ]
         if not pairs:
             state = "ABSENT"
         elif len(pairs) > 1:
@@ -202,24 +226,29 @@ def _apply_pair(
     full_rows: list[dict[str, str]],
     gold_present: bool,
 ) -> None:
-    links = _link(appendix_rows, _index(full_rows))
+    full = _index(full_rows)
+    links = _link(appendix_rows, full, proposals=True)
     report.update(A_B="REVIEW_REQUIRED", a_b=links)
-    matched = (
-        len(full_rows) == 1857
-        and len(_index(full_rows)) == len(full_rows)
-        and all(x["state"] == "MATCHED" for x in links)
-    )
-    if not matched:
+    addresses = {r["source_ref"] for r in full_rows}
+    if len(full_rows) != 1857 or len(full) != 1857 or len(addresses) != 1857:
         return
-    report.update(
-        A_B="MATCHED",
-        residual=sorted(_index(full_rows).keys() - _index(appendix_rows).keys()),
-    )
+    if len(links) != 254 or any(x["state"] != "MATCHED" for x in links):
+        return
+    used = {str(x["pairs"][0]["right"]) for x in links}
+    if len(used) != len(links):
+        return
     a_gold, b_gold = report.get("a_gold"), report.get("b_gold")
     if not gold_present or not isinstance(a_gold, list) or not isinstance(b_gold, list):
         return
+    if len(a_gold) != len(links) or len(b_gold) != len(full):
+        return
     if all(x["state"] == "MATCHED" for x in a_gold + b_gold):
-        report["status"] = "PENDING_SIGNATURE"
+        report.update(
+            status="PENDING_SIGNATURE",
+            A_B="MATCHED",
+            residual=sorted(full.keys() - _index(appendix_rows).keys()),
+            residual_refs=sorted(addresses - used),
+        )
 
 
 def verify_registry(
