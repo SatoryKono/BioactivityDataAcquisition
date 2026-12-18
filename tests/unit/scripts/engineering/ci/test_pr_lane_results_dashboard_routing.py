@@ -237,9 +237,15 @@ def test_design_coherence_contract_routes_to_its_owning_gate(changed):
     assert not report["covers_full_suite"]
 
 
-def test_scenes_parity_report_routes_only_the_known_ledger() -> None:
+@pytest.mark.parametrize(
+    "path",
+    [
+        "reports/observability/scenes-parity-ledger.json",
+        "reports/observability/scenes-parity-ledger.md",
+    ],
+)
+def test_scenes_parity_report_routes_only_the_known_ledger(path: str) -> None:
     root = Path(__file__).resolve().parents[5]
-    path = "reports/observability/scenes-parity-ledger.json"
     owners = {
         "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
         "tests/architecture/test_dashboard_scenes_contract.py",
