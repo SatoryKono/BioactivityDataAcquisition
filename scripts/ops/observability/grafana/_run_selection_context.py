@@ -4,6 +4,9 @@ from __future__ import annotations
 
 # Share the offset-safe parser with Incident; never compare missing dates.
 _OPERATOR_TIME_UNIT = "time:YYYY-MM-DD HH:mm"
+_READ_AT = "Read at"
+_SAVED_AT = "Saved at"
+_SAVED_AGE = "Saved age"
 
 _TIMESTAMP_SECONDS = (
     "$secs := function($t){( "
@@ -258,9 +261,9 @@ def stamp_run_selection_context(payload: dict) -> None:
                     names,
                     [
                         "Context",
-                        "Read at",
-                        "Saved at",
-                        "Saved age",
+                        _READ_AT,
+                        _SAVED_AT,
+                        _SAVED_AGE,
                     ],
                     strict=True,
                 )
@@ -271,13 +274,13 @@ def stamp_run_selection_context(payload: dict) -> None:
     panel["fieldConfig"]["overrides"].extend(
         [
             {
-                "matcher": {"id": "byName", "options": "Read at"},
+                "matcher": {"id": "byName", "options": _READ_AT},
                 "properties": [
                     {"id": "unit", "value": context_time_unit},
                 ],
             },
             {
-                "matcher": {"id": "byName", "options": "Saved at"},
+                "matcher": {"id": "byName", "options": _SAVED_AT},
                 "properties": [
                     {"id": "unit", "value": context_time_unit},
                     {"id": "noValue", "value": "Not recorded"},
@@ -286,7 +289,7 @@ def stamp_run_selection_context(payload: dict) -> None:
             {
                 "matcher": {
                     "id": "byName",
-                    "options": "Saved age",
+                    "options": _SAVED_AGE,
                 },
                 "properties": [
                     {"id": "unit", "value": "s"},
@@ -316,7 +319,7 @@ def stamp_run_selection_context(payload: dict) -> None:
             override
             for override in panel["fieldConfig"]["overrides"]
             if override.get("matcher", {}).get("options")
-            in {"Context", "Read at", "Saved at", "Saved age"}
+            in {"Context", _READ_AT, _SAVED_AT, _SAVED_AGE}
         ]
         # Keep the four field labels and values visible without a table header.
         panel["type"] = "stat"

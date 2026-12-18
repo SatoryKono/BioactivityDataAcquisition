@@ -232,9 +232,7 @@ def test_dq_duplicate_validation_fact_is_removed_and_grid_is_compacted() -> None
     identity = json.dumps(panels[9402])
     assert "${run_id:queryparam}" in identity
     assert "${__url_time_range}" in identity
-    assert 9452 not in {
-        panel.get("id") for panel in _iter_panels(dashboard["panels"])
-    }
+    assert 9452 not in {panel.get("id") for panel in _iter_panels(dashboard["panels"])}
     identity = json.dumps(_panel(dashboard, 9402))
     assert "viewPanel=9300" in identity
     assert "Open Review Run Identity" in identity
