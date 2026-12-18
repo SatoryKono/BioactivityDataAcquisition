@@ -44,9 +44,9 @@ PROFILES: Final[frozenset[Profile]] = frozenset({"L2D", "L3A"})
 OFFICIAL_PARENT_MISMATCH: Final = "OFFICIAL_PARENT_MISMATCH"
 PARENT_CHANGE_COHORT_SIZE: Final = 67
 OFFICIAL_PARENT_MISMATCH_COUNT: Final = 28
-PARENT_CHANGE_IDS_SHA256: Final = (
-    "a98316035a89501b9cc5c970030d7db7c10315986c958509540a928ea5fb86e9"  # pragma: allowlist secret
-)
+# SHA-256 of the 67 parent-change candidate IDs (TC-RF-202 / #14650).
+_PARENT_IDS_DIGEST = "a98316035a89501b9cc5c970030d7db7c10315986c958509540a928ea5fb86e9"  # pragma: allowlist secret
+PARENT_CHANGE_IDS_SHA256: Final = _PARENT_IDS_DIGEST
 RULES_VERSION: Final = "tc-rf-203-correction-1.0.0"
 
 # profile, operation, required roles, precondition code, refusal code
