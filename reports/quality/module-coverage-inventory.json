@@ -1,7 +1,7 @@
 {
   "additive_coverage_xml_path": "coverage.xml",
-  "additive_coverage_xml_sha256": "c2055b49be9e1f8716207c0b459aa89cdbc974c2a68c3054cd5157d7aa4883df",
-  "additive_measured_module_count": 4,
+  "additive_coverage_xml_sha256": "444da6490b2df2c466e8d7c246d98b8cd1c2dcad6b39d75de2e4421bfa124715",
+  "additive_measured_module_count": 1,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
   "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
@@ -21399,14 +21399,14 @@
       "source_lines": 225
     },
     {
-      "coverage_percent": 71.67,
+      "coverage_percent": 77.03,
       "coverage_status": "partially_covered",
-      "covered_lines": 43,
-      "executable_lines": 60,
+      "covered_lines": 57,
+      "executable_lines": 74,
       "missing_lines": 17,
       "module": "bioetl.infrastructure.audit.missing_parents_audit",
       "path": "src/bioetl/infrastructure/audit/missing_parents_audit.py",
-      "source_lines": 130
+      "source_lines": 156
     },
     {
       "coverage_percent": 100.0,
@@ -49811,14 +49811,14 @@
       "source_lines": 225
     },
     {
-      "coverage_percent": 71.67,
+      "coverage_percent": 77.03,
       "coverage_status": "partially_covered",
-      "covered_lines": 43,
-      "executable_lines": 60,
+      "covered_lines": 57,
+      "executable_lines": 74,
       "missing_lines": 17,
       "module": "bioetl.infrastructure.audit.missing_parents_audit",
       "path": "src/bioetl/infrastructure/audit/missing_parents_audit.py",
-      "source_lines": 130
+      "source_lines": 156
     },
     {
       "coverage_percent": 100.0,
@@ -56833,7 +56833,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "96ca7eb1801901955701bd1ee47faef0850d3c6741ce53ebb77e893f6ace00f9",
+  "source_tree_sha256": "9a2f4d529a41699f8972cee7932b550acb97dce63fe878beee3b3200cbc10370",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {

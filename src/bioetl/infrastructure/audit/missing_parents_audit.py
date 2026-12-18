@@ -5,14 +5,26 @@ from __future__ import annotations
 import json
 from collections import Counter
 from collections.abc import Iterable, Mapping
-from typing import Any
+from typing import TypedDict
 
 from iuphar_target_class.primary_component import (
     primary_component_form,
     project_primary_component,
 )
 
-Row = Mapping[str, Any]
+Row = Mapping[str, str]
+Gold = Mapping[str, object]
+
+
+class _Report(TypedDict):
+    status: str
+    missing: int
+    balance: dict[str, int]
+    conflict_ids: list[str]
+    cases: list[dict[str, object]]
+    new_assignments: int
+
+
 _BALANCE = {
     "NO_ELIGIBLE_SUBCLASS": 32,
     "PRIOR_HYPOTHESIS_HELD": 6,
@@ -20,17 +32,17 @@ _BALANCE = {
 }
 
 
-def _index(rows: Iterable[Row]) -> dict[str, Row]:
-    result: dict[str, Row] = {}
+def _index[Record: Gold](rows: Iterable[Record]) -> dict[str, Record]:
+    result: dict[str, Record] = {}
     for row in rows:
         key = row["target_id"]
-        if not key or key in result:
+        if not isinstance(key, str) or not key or key in result:
             raise ValueError(f"missing or duplicate target_id: {key}")
         result[key] = row
     return result
 
 
-def _identity(review: Row, target: Row) -> dict[str, Any]:
+def _identity(review: Row, target: Gold) -> dict[str, object]:
     if (
         target.get("effective_class") not in ("", None)
         or "effective_class" not in target
@@ -56,7 +68,7 @@ def _identity(review: Row, target: Row) -> dict[str, Any]:
     }
 
 
-def _case(item: Row, review: Row, gold: Row | None) -> dict[str, Any]:
+def _case(item: Row, review: Row, gold: Gold | None) -> dict[str, object]:
     if item["decision"] != review["decision"] or review["gold_class"] != "":
         raise ValueError("review decision or missing parent mismatch")
     flags = json.loads(review["gold_flags"])
@@ -78,7 +90,7 @@ def _case(item: Row, review: Row, gold: Row | None) -> dict[str, Any]:
         )
     ):
         raise ValueError("incomplete case")
-    if gold is not None and set(json.loads(gold["conflict_codes"])) != set(flags):
+    if gold is not None and set(json.loads(str(gold["conflict_codes"]))) != set(flags):
         raise ValueError("Gold conflict drift")
     return {
         **review,
@@ -92,13 +104,9 @@ def _case(item: Row, review: Row, gold: Row | None) -> dict[str, Any]:
     }
 
 
-def verify_missing_parents(
-    remaining: Iterable[Row],
-    reviews: Iterable[Row],
-    *,
-    current_gold: Iterable[Row] | None = None,
-) -> dict[str, Any]:
-    """Check both directions before joining. Supply only current Gold rows."""
+def _review_cohort(
+    remaining: Iterable[Row], reviews: Iterable[Row]
+) -> tuple[dict[str, Row], dict[str, Row]]:
     all_rows = _index(remaining)
     missing = {k: r for k, r in all_rows.items() if r["parent"] == "NULL"}
     review = _index(reviews)
@@ -106,18 +114,36 @@ def verify_missing_parents(
         (r["packet"] == "rf003c") != (k in missing) for k, r in all_rows.items()
     ):
         raise ValueError("RF-003c key mismatch")
+    return missing, review
+
+
+def _gold_cohort(
+    current_gold: Iterable[Gold] | None, missing: Mapping[str, Row]
+) -> dict[str, Gold] | None:
     gold = _index(current_gold) if current_gold is not None else None
     if (
         gold is not None
         and {k for k, r in gold.items() if not r["effective_class"]} != missing.keys()
     ):
         raise ValueError("current missing parent cohort changed")
+    return gold
+
+
+def verify_missing_parents(
+    remaining: Iterable[Row],
+    reviews: Iterable[Row],
+    *,
+    current_gold: Iterable[Gold] | None = None,
+) -> _Report:
+    """Check both directions before joining. Supply only current Gold rows."""
+    missing, review = _review_cohort(remaining, reviews)
+    gold = _gold_cohort(current_gold, missing)
     cases = [
         _case(missing[k], review[k], gold[k] if gold is not None else None)
         for k in sorted(missing)
     ]
-    balance = Counter(row["decision"] for row in cases)
-    conflicts = [row["target_id"] for row in cases if row["activity_conflict"]]
+    balance = Counter(row["decision"] for row in review.values())
+    conflicts = [str(row["target_id"]) for row in cases if row["activity_conflict"]]
     if balance != _BALANCE or len(conflicts) != 5:
         raise ValueError("RF-003c cohort drift")
     return {
