@@ -87,7 +87,7 @@ def test_rule_test_coverage_rejects_vacuous_expected_results(
         f"firing alert fixtures regressed below {check_prometheus_rules.MIN_TESTED_ALERTS}: 0"
         in violations
     )
-    assert "directly tested records regressed below 28: 0" in violations
+    assert "directly tested records regressed below 29: 0" in violations
 
 
 def test_rule_test_coverage_rejects_new_untested_record(
