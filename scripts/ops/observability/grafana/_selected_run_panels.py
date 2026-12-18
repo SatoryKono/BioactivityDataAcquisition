@@ -18,6 +18,12 @@ STATUS_URL = (
 
 _SELECTED_RUN_STAGES_TITLE = "Inspect Selected Run Stages"
 _SAVED_PREFIX = "SELECTED RUN · "
+_CUSTOM_WIDTH = "custom.width"
+_CUSTOM_HIDDEN = "custom.hidden"
+_CUSTOM_INSPECT = "custom.inspect"
+_WRAP_TEXT = "custom.wrapText"
+_CELL_OPTIONS = "custom.cellOptions"
+_RUN_STATUS = "Run status"
 
 DESCRIPTION = (
     "SELECTED RUN · Saved evidence for this Run ID. Missing checks are INCOMPLETE; "
@@ -125,7 +131,7 @@ def _detail_fields(panel: dict, fields: list[str]) -> None:
                 "matcher": {"id": "byName", "options": "Completed"},
                 "properties": [
                     {"id": "unit", "value": "time:YYYY-MM-DD HH:mm"},
-                    {"id": "custom.width", "value": 175},
+                    {"id": _CUSTOM_WIDTH, "value": 175},
                 ],
             }
         )
@@ -292,7 +298,7 @@ _OVERVIEW_STATUS_RENAMES = {
     "saved_trust": "Trust",
     "run_verdict": "Overall verdict",
     "run_reason_brief": "Reason",
-    "run_status_card": "Run status",
+    "run_status_card": _RUN_STATUS,
 }
 _OVERVIEW_HIDDEN_STATUS_COLUMNS = (
     "Processing",
@@ -355,44 +361,49 @@ def _drop_override_property(override: dict[str, object], prop_id: str) -> None:
     ]
 
 
-def stamp_overview_status_card(panel: dict[str, object]) -> None:
-    """Show the 2×2 status card and keep the five source fields inspectable.
-
-    Fixed column widths before Reason clipped the explanation at 200% zoom.
-    The card is the only visible column; mappings on the hidden source columns
-    stay in place for Inspect and for consumers that still read those fields.
-    """
-    transforms = panel.get("transformations")
-    if not isinstance(transforms, list):
-        transforms = []
-        panel["transformations"] = transforms
+def _project_overview_status_fields(transforms: list[object]) -> tuple[bool, bool]:
     projected = False
     organized = False
     for transform in transforms:
         if not isinstance(transform, dict):
             continue
         if transform.get("id") == "filterFieldsByName":
-            options = transform.setdefault("options", {})
-            if isinstance(options, dict):
-                include = options.setdefault("include", {})
-                if isinstance(include, dict):
-                    include["names"] = list(_OVERVIEW_STATUS_FIELDS)
-                    projected = True
+            projected = _project_status_filter(transform) or projected
         elif transform.get("id") == "organize":
-            options = transform.setdefault("options", {})
-            if isinstance(options, dict):
-                options["indexByName"] = {
-                    name: index for index, name in enumerate(_OVERVIEW_STATUS_FIELDS)
-                }
-                rename = options.setdefault("renameByName", {})
-                if isinstance(rename, dict):
-                    stale_keys = [
-                        key for key in rename if key not in _OVERVIEW_STATUS_RENAMES
-                    ]
-                    for stale in stale_keys:
-                        rename.pop(stale, None)
-                    rename.update(_OVERVIEW_STATUS_RENAMES)
-                organized = True
+            organized = _organize_status_fields(transform) or organized
+    return projected, organized
+
+
+def _project_status_filter(transform: dict[str, object]) -> bool:
+    options = transform.setdefault("options", {})
+    if not isinstance(options, dict):
+        return False
+    include = options.setdefault("include", {})
+    if not isinstance(include, dict):
+        return False
+    include["names"] = list(_OVERVIEW_STATUS_FIELDS)
+    return True
+
+
+def _organize_status_fields(transform: dict[str, object]) -> bool:
+    options = transform.setdefault("options", {})
+    if not isinstance(options, dict):
+        return False
+    options["indexByName"] = {
+        name: index for index, name in enumerate(_OVERVIEW_STATUS_FIELDS)
+    }
+    rename = options.setdefault("renameByName", {})
+    if isinstance(rename, dict):
+        stale_keys = [key for key in rename if key not in _OVERVIEW_STATUS_RENAMES]
+        for stale in stale_keys:
+            rename.pop(stale, None)
+        rename.update(_OVERVIEW_STATUS_RENAMES)
+    return True
+
+
+def _append_missing_status_transforms(
+    transforms: list[object], *, projected: bool, organized: bool
+) -> None:
     if not projected:
         transforms.append(
             {
@@ -413,33 +424,52 @@ def stamp_overview_status_card(panel: dict[str, object]) -> None:
                 },
             }
         )
+
+
+def _stamp_status_card_overrides(panel: dict[str, object]) -> None:
+    for name in _OVERVIEW_HIDDEN_STATUS_COLUMNS:
+        for override in _overrides_by_name(panel, name):
+            _set_override_property(override, _CUSTOM_HIDDEN, True)
+            _drop_override_property(override, _CUSTOM_WIDTH)
+    card = _overrides_by_name(panel, _RUN_STATUS)[0]
+    _set_override_property(card, "displayName", _RUN_STATUS)
+    _set_override_property(card, _CUSTOM_HIDDEN, False)
+    _set_override_property(card, _CUSTOM_INSPECT, True)
+    _set_override_property(card, _WRAP_TEXT, True)
+    _set_override_property(card, _CELL_OPTIONS, {"type": "markdown", "wrapText": True})
+    _drop_override_property(card, _CUSTOM_WIDTH)
+    # Source Reason stays inspectable and keeps its operator mappings even
+    # though the visible card is what the operator copies from the cell.
+    for reason in _overrides_by_name(panel, "Reason"):
+        _set_override_property(reason, _CUSTOM_INSPECT, True)
+        _set_override_property(reason, _WRAP_TEXT, True)
+        _set_override_property(
+            reason, _CELL_OPTIONS, {"type": "auto", "wrapText": True}
+        )
+
+
+def stamp_overview_status_card(panel: dict[str, object]) -> None:
+    """Show the 2×2 status card and keep the five source fields inspectable.
+
+    Fixed column widths before Reason clipped the explanation at 200% zoom.
+    The card is the only visible column; mappings on the hidden source columns
+    stay in place for Inspect and for consumers that still read those fields.
+    """
+    transforms = panel.get("transformations")
+    if not isinstance(transforms, list):
+        transforms = []
+        panel["transformations"] = transforms
+    projected, organized = _project_overview_status_fields(transforms)
+    _append_missing_status_transforms(
+        transforms, projected=projected, organized=organized
+    )
     options = panel.setdefault("options", {})
     if isinstance(options, dict):
         # Labels live inside the card. A one-line header would spend the
         # compact first-window height that Reason needs for wrapping.
         options["showHeader"] = False
         options["cellHeight"] = "sm"
-    for name in _OVERVIEW_HIDDEN_STATUS_COLUMNS:
-        for override in _overrides_by_name(panel, name):
-            _set_override_property(override, "custom.hidden", True)
-            _drop_override_property(override, "custom.width")
-    card = _overrides_by_name(panel, "Run status")[0]
-    _set_override_property(card, "displayName", "Run status")
-    _set_override_property(card, "custom.hidden", False)
-    _set_override_property(card, "custom.inspect", True)
-    _set_override_property(card, "custom.wrapText", True)
-    _set_override_property(
-        card, "custom.cellOptions", {"type": "markdown", "wrapText": True}
-    )
-    _drop_override_property(card, "custom.width")
-    # Source Reason stays inspectable and keeps its operator mappings even
-    # though the visible card is what the operator copies from the cell.
-    for reason in _overrides_by_name(panel, "Reason"):
-        _set_override_property(reason, "custom.inspect", True)
-        _set_override_property(reason, "custom.wrapText", True)
-        _set_override_property(
-            reason, "custom.cellOptions", {"type": "auto", "wrapText": True}
-        )
+    _stamp_status_card_overrides(panel)
 
 
 def _stamp_overview_derived_panels(panel: dict[str, object], uid: object) -> None:
@@ -538,9 +568,9 @@ def _stage_panel(
                 {
                     "matcher": {"id": "byName", "options": "reason"},
                     "properties": [
-                        {"id": "custom.wrapText", "value": True},
+                        {"id": _WRAP_TEXT, "value": True},
                         {
-                            "id": "custom.cellOptions",
+                            "id": _CELL_OPTIONS,
                             "value": {"type": "auto", "wrapText": True},
                         },
                     ],

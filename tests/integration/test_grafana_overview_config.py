@@ -440,7 +440,9 @@ def test_overview_separates_saved_run_evidence_from_global_alerts() -> None:
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
-def test_overview_status_card_keeps_five_fields_and_detail_actions(profile: str) -> None:
+def test_overview_status_card_keeps_five_fields_and_detail_actions(
+    profile: str,
+) -> None:
     dashboard = json.loads(
         Path(f"grafana/{profile}/bioetl-overview-v2.json").read_text(encoding="utf-8")
     )

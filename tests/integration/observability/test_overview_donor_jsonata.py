@@ -1107,4 +1107,6 @@ def test_overview_status_card_keeps_selection_and_source_states(
     if state == "SELECT RUN":
         assert "Choose a Run ID" in card
     if state == "QUERY ERROR":
-        assert "SOURCE TIMEOUT" in card or "SOURCE QUEUE" in card or "SOURCE ERROR" in card
+        assert (
+            "SOURCE TIMEOUT" in card or "SOURCE QUEUE" in card or "SOURCE ERROR" in card
+        )
