@@ -1,13 +1,8 @@
 {
   "schema_version": 1,
-  "catalog_ref": "a523dcc555a836f2db9260acfb3357ac914af387",
-  "source_ref": "a523dcc555a836f2db9260acfb3357ac914af387",
+  "catalog_ref": "aa93ac6a58726bc9ac8ddcace7d146da3d26dc3d",
+  "source_ref": "aa93ac6a58726bc9ac8ddcace7d146da3d26dc3d",
   "source_reviews": {
-    "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_hashes.py": "Hash raw bytes, sorted target keys, and the canonical decision registry, including owner history fields. No file acquisition.",
-    "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_io.py": "Read the versioned manifest and owner CSV as local files. Path.read_bytes releases the handle before return; CSV parsing stays in memory after the raw-byte digest check.",
-    "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_owner.py": "Normalize owner CSV rows and bind matching Gold prior state in memory. No file acquisition.",
-    "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_registry.py": "Keep the public RF-101 loader and re-export pins. Return BLOCKED when the owner CSV is absent; otherwise orchestrate in-memory admission without new I/O of its own.",
-    "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_types.py": "Keep frozen registry types, owner-history fields, and pin constants. No I/O or acquired resources.",
-    "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_validation.py": "Validate FILL_MISSING rows, packet counts, source_field, uniqueness, and self-supersedes in memory. No I/O."
+    "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_owner.py": "Normalize owner CSV rows and return a ReviewDecision after binding matching Gold prior state in memory. No file acquisition."
   }
 }
