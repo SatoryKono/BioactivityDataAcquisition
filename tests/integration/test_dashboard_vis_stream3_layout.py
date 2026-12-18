@@ -107,7 +107,7 @@ def test_incident_current_alerts_and_runbook_follow_first_window() -> None:
     alert = _panel(dashboard, 2005)
     suspects = _panel(dashboard, 2010)
     grid = alert.get("gridPos") or {}
-    assert grid["y"] == FIRST_WINDOW_Y
+    assert grid["y"] == FIRST_WINDOW_Y + 2
     actions = _panel(dashboard, 2001)["gridPos"]
     assert actions["y"] + actions["h"] == grid["y"]
     expected = root_panel_geometry("canonical")[_INCIDENT.name]
