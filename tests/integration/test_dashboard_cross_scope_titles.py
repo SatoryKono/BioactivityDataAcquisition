@@ -54,10 +54,13 @@ def test_cross_scope_links_use_required_titles():
             if f"/d/{target_uid}/" not in url:
                 continue
             if id(link) in nav_ids:
-                assert title == {
-                    "bioetl-control-plane-v1": "Replay",
-                    "bioetl-dq-v2": "Quality",
-                }[target_uid]
+                assert (
+                    title
+                    == {
+                        "bioetl-control-plane-v1": "Replay",
+                        "bioetl-dq-v2": "Quality",
+                    }[target_uid]
+                )
                 assert "${run_id:queryparam}" in url
                 continue
             if "viewPanel=" in url:

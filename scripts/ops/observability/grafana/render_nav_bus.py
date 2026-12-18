@@ -579,9 +579,7 @@ def nav_link_tooltip(*, source_uid: str, target: dict[str, str]) -> str:
 
 def _chip_html(item: dict[str, str], *, current_uid: str, source_uid: str) -> str:
     short = item["title"].split(". ", 1)[-1]
-    visible = NAV_VISIBLE_LABELS.get(
-        item["uid"], item["title"].split(". ", 1)[-1]
-    )
+    visible = NAV_VISIBLE_LABELS.get(item["uid"], item["title"].split(". ", 1)[-1])
     accessible = html.escape(f"{item['title']} ({short})", quote=True)
     if item["uid"] == current_uid:
         return (
@@ -2315,9 +2313,7 @@ def _apply_operator_header_geometry(payload: dict[str, Any]) -> None:
             raise SystemExit(
                 f"{uid}: content starts at y={content_y}, expected {previous_y} or {target_y}"
             )
-    by_id = {
-        panel.get("id"): panel for panel in panels if isinstance(panel, dict)
-    }
+    by_id = {panel.get("id"): panel for panel in panels if isinstance(panel, dict)}
     missing = header_ids - set(by_id)
     if missing:
         raise SystemExit(f"{uid}: missing header panels {sorted(missing)}")
@@ -2328,11 +2324,13 @@ def _apply_operator_header_geometry(payload: dict[str, Any]) -> None:
         grid.update({"x": x, "y": y, "w": width, "h": height})
     panels.sort(
         key=lambda panel: (
-            int((panel.get("gridPos") or {}).get("y") or 0),
-            int((panel.get("gridPos") or {}).get("x") or 0),
+            (
+                int((panel.get("gridPos") or {}).get("y") or 0),
+                int((panel.get("gridPos") or {}).get("x") or 0),
+            )
+            if isinstance(panel, dict)
+            else (0, 0)
         )
-        if isinstance(panel, dict)
-        else (0, 0)
     )
 
 
