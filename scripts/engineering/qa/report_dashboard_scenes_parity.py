@@ -330,7 +330,7 @@ def build_payload() -> dict[str, object]:
         routes=routes, dashboard_panel_ids=dashboard_panel_ids
     )
     bound_routes = {route for route, _uid, _panel_id in found_bindings}
-    expected_routes = {slug for slug, _ in _V1_PRIMARY_PANELS}
+    expected_routes = {route for route, _uid, _panel_id in _V1_BINDINGS}
     fallback_links = [
         (route["slug"], uid) for route in routes for uid in route["compatibilityUids"]
     ]
