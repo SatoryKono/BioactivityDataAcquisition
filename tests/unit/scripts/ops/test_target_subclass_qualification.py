@@ -12,9 +12,6 @@ from scripts.ops import target_classification_migration as runner
 pytestmark = pytest.mark.unit
 
 
-pytestmark = pytest.mark.unit
-
-
 @pytest.fixture
 def attempt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(runner, "REPO_ROOT", tmp_path)
@@ -149,6 +146,71 @@ def test_v37_full_cache_qualification_is_not_a_sample(kind: str) -> None:
     assert "--sample" not in args
     assert "--use-cached-bronze" in args
     assert args[args.index("--cached-bronze-date") + 1] == "2026-12-16"
+
+
+@pytest.mark.parametrize(
+    ("physical", "kind", "limited"),
+    [
+        ("3.6.0", "workflow", True),
+        ("3.6.0", "composite", True),
+        ("3.7.0", "workflow", False),
+        ("3.7.0", "composite", False),
+        ("4.0.0", "workflow", True),
+        ("4.0.0", "composite", True),
+    ],
+)
+def test_rf117_qualification_command_matrix(
+    physical: str, kind: str, limited: bool
+) -> None:
+    """Lock AUD-005: four limited commands and two full-cache commands."""
+    args = runner._qualification_command(kind, physical, date(2026, 12, 18))
+    assert ("--limit" in args) is limited
+    if limited:
+        assert args[args.index("--limit") + 1] == "1000"
+    assert "--use-cached-bronze" in args
+    assert args[args.index("--cached-bronze-date") + 1] == "2026-12-18"
+    # Absence of --limit is not a full-qualification certificate.
+    assert "full_qualification" not in " ".join(args)
+
+
+@pytest.mark.parametrize("kind", ["workflow", "composite"])
+@pytest.mark.parametrize("physical", ["3.5.0", "5.0.0", "unknown"])
+def test_rf117_unknown_physical_rejected_in_both_modes(
+    kind: str, physical: str
+) -> None:
+    with pytest.raises(ValueError, match="physical target 3.6.0, 3.7.0 or 4.0.0"):
+        runner._qualification_command(kind, physical, date(2026, 12, 18))
+
+
+@pytest.mark.parametrize("kind", ["workflow", "composite"])
+def test_rf117_unknown_table_contract_rejected(
+    attempt: Path, kind: str
+) -> None:
+    target = attempt / "configs/entities/chembl/target.yaml"
+    target.write_text(
+        "pipeline:\n  target_classification:\n    mode: enrich\n"
+        '    table_contract: "9.9.9"\n',
+        encoding="utf-8",
+    )
+    (attempt / "configs/composites/target.yaml").write_text(
+        'composite:\n  gold_contract_version: "1.7.0"\n', encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="3.6.0, 3.7.0 or 4.0.0"):
+        runner._qualification_table_contract(kind, attempt / "configs")
+
+
+def test_rf117_mismatched_composite_gold_rejected(attempt: Path) -> None:
+    target = attempt / "configs/entities/chembl/target.yaml"
+    target.write_text(
+        "pipeline:\n  target_classification:\n    mode: enrich\n"
+        '    table_contract: "3.7.0"\n',
+        encoding="utf-8",
+    )
+    (attempt / "configs/composites/target.yaml").write_text(
+        'composite:\n  gold_contract_version: "2.0.0"\n', encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="Gold 1.7.0"):
+        runner._qualification_table_contract("composite", attempt / "configs")
 
 
 def test_rf005b_bounded_acceptance_does_not_admit_candidate_writers() -> None:
