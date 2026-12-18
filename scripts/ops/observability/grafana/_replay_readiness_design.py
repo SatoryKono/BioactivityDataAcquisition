@@ -208,18 +208,19 @@ def apply_replay_readiness_design(payload: dict) -> None:
         + " UNKNOWN means no assessed value, never READY. Open replay checks for basis."
         " Occurrence-only versus semantic drift still requires exact-run evidence;"
         " current write-risk telemetry is not proof for this run."
+        " This saved assessment does not authorize replay."
     )
-    # Prefer status_display (F-03 TIMEOUT/QUEUE/ERROR) so QUERY ERROR→SOURCE ERROR
-    # value maps do not collapse distinct source failures. Canonical verdict stays
-    # in the frame for contracts; the card renders the presentation label.
     card["options"] = {
         "orientation": "horizontal",
         "textMode": "value_and_name",
         "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "center",
-        "text": {"valueSize": 22, "titleSize": 12},
+        "text": {"valueSize": 28, "titleSize": 16},
     }
+    # Prefer status_display (F-03 TIMEOUT/QUEUE/ERROR) so QUERY ERROR→SOURCE ERROR
+    # value maps do not collapse distinct source failures. Canonical verdict stays
+    # in the frame for contracts; the card renders the presentation label.
     colors = {
         "READY": "green",
         "BLOCKED": "red",

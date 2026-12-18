@@ -257,10 +257,21 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
         "font-size:16px;line-height:20px;white-space:normal;"
         'overflow-wrap:anywhere;box-sizing:border-box">'
         f'<a href="{escape(RUN_EXPLORER_RESET_URL)}">'
-        "<strong>Reset filters</strong></a>"
-        " &middot; Run ID / Details for evidence and quality<br>"
-        "Last 20 launches · independent of the time range"
+        "<strong>Reset filters</strong></a><br>"
+        "Last 20 launches · independent of the time range<br>"
+        "Run ID / Details for evidence and quality"
         "</div>"
+    )
+    panels[1]["description"] = (
+        "Browse the latest 20 launches across All pipelines by start time. "
+        "Workflow and Run Type filter the list. The dashboard time picker does "
+        "not filter this table. Reset filters clears Workflow, Pipeline, Run Type, "
+        "Run ID and lookup Run ID, and keeps the time range. "
+        "Running means a recorded start without a terminal event, not a live "
+        "health probe. REPORT MISSING means no final report is available. "
+        "Defaults All / All / All and run_id=- select no exact run. "
+        "A selected row is saved evidence, not a verified quality or replay verdict. "
+        "Effective refresh: 60s; timezone: browser."
     )
     panel = panels[3010]
     catalog = yaml.safe_load(

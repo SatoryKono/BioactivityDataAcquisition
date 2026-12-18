@@ -37,6 +37,7 @@ afterEach(() => { globalThis.fetch = originalFetch; });
 
 it('directs a missing selection to the catalog without reading run evidence', () => {
   render(<ReplayVerdict {...props('-')} />);
+  expect(screen.getByText('SELECT RUN')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: nextActions['SELECT RUN'] })).toHaveAttribute('href', catalogHref);
   expect(request).not.toHaveBeenCalled();
 });
@@ -109,6 +110,34 @@ it.each(['READY', 'BLOCKED', 'INSUFFICIENT', 'UNSUPPORTED'] as const)(
     }
   }
 );
+
+it('keeps a long first blocker readable without changing the blocked verdict', async () => {
+  const blocker = 'manifest_checksum_mismatch_for_selected_run_identity_anchor';
+  request.mockResolvedValue({
+    ok: true,
+    json: async () => ({ replay_readiness: [{ verdict: 'BLOCKED', blockers: blocker }] }),
+  });
+  render(<ReplayVerdict {...props(RUN)} />);
+  expect(await screen.findByText('BLOCKED')).toBeInTheDocument();
+  expect(screen.getByText(`First blocker: ${blocker.replaceAll('_', ' ')}`)).toBeInTheDocument();
+  expect(screen.getByText(nextActions.BLOCKED)).toBeInTheDocument();
+});
+
+it('shows a fetch timeout as SOURCE TIMEOUT without a checks link', async () => {
+  request.mockImplementation((_href: string, init?: { signal?: AbortSignal }) => (
+    new Promise((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+    })
+  ));
+  jest.useFakeTimers();
+  render(<ReplayVerdict {...props(RUN)} />);
+  await act(async () => {
+    jest.advanceTimersByTime(30_000);
+  });
+  expect(await screen.findByRole('alert')).toHaveTextContent('SOURCE TIMEOUT');
+  expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  jest.useRealTimers();
+});
 
 it('shows the source label and retry action returned for a failed assessment', async () => {
   request.mockResolvedValue({
