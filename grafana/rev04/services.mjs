@@ -117,7 +117,12 @@ export async function services({ api, model, screen, start, end }) {
         stats([
           ['Instances up', last(health.A)],
           ['HTTP requests/s', last(health.B)],
-          ['HTTP 5xx', last(health.C)],
+          [
+            'HTTP 5xx %',
+            last(health.C) != null && Number.isFinite(last(health.C))
+              ? Number(last(health.C)).toFixed(1) + '%'
+              : last(health.C),
+          ],
         ]),
       ),
       grid(
