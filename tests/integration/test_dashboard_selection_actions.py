@@ -78,6 +78,9 @@ def test_run_explorer_has_explicit_header_reset(profile: str) -> None:
     assert "Running means a recorded start" in description
     assert "REPORT MISSING means no final report" in description
     assert "not a verified quality or replay verdict" in description
+    # The 10×4 header clips a long interpretation sentence. Keep it in the
+    # accessible panel description instead of the guide body.
+    assert "REPORT MISSING" not in html
 
 
 @pytest.mark.parametrize("path", sorted(Path("grafana/dashboards").glob("*.json")))

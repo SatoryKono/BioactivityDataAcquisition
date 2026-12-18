@@ -258,11 +258,9 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
         "font-size:16px;line-height:20px;white-space:normal;"
         'overflow-wrap:anywhere;box-sizing:border-box">'
         f'<a href="{escape(RUN_EXPLORER_RESET_URL)}">'
-        "<strong>Reset filters</strong></a>"
-        " &middot; Run ID / Details for evidence and quality<br>"
+        "<strong>Reset filters</strong></a><br>"
         "Last 20 launches · independent of the time range<br>"
-        "Running is a recorded start without a terminal event. "
-        "REPORT MISSING means no final report is available."
+        "Run ID / Details for evidence and quality"
         "</div>"
     )
     panels[1]["description"] = (

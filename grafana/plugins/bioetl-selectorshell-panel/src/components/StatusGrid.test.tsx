@@ -32,6 +32,25 @@ it('keeps SUCCESS processing, FAILED parent workflow and ERROR overall distinct'
   expect(screen.getByText('Reason')).toBeInTheDocument();
 });
 
+it('matches source field names when Grafana keeps them and displays Verdict', () => {
+  const named = (name: string, displayName: string, value: string): Field => {
+    const item = field(name, value);
+    item.config.displayName = displayName;
+    return item;
+  };
+  render(<StatusGrid {...props([
+    named('execution_state', 'Processing', 'SELECT RUN'),
+    named('run_parent_workflow', 'Parent workflow', 'UNKNOWN'),
+    named('saved_trust', 'Trust', 'SELECT RUN'),
+    named('run_verdict', 'Verdict', 'SELECT RUN'),
+    named('run_reason_brief', 'Reason', 'Choose a Run ID'),
+  ])} />);
+  expect(screen.getByText('Processing')).toBeInTheDocument();
+  expect(screen.getByText('Verdict')).toBeInTheDocument();
+  expect(screen.getByText('Choose a Run ID')).toBeInTheDocument();
+  expect(screen.queryByText('UNKNOWN · Required fields unavailable')).not.toBeInTheDocument();
+});
+
 it('keeps a missing result distinct from a query error', () => {
   const empty = render(<StatusGrid {...props([])} />);
   expect(screen.getByText('No result · inspect source panel 9002')).toBeInTheDocument();

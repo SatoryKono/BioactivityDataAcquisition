@@ -7,10 +7,10 @@
     "bioetl-dq-v2.json": "3b507c13194077937c62816b4b89aadb2062823fb637bba63b93395c5592a5be",
     "bioetl-incident-v1.json": "87d0377937ecd39ae1164d5d0eab8977afda59bd09273130ae828ace190cb118",
     "bioetl-overview-v2.json": "5c1f4a8fbecf73ca31b600c9235f94ddc3fbc8aac75b09ee45d0f5f985ab5ae9",
-    "bioetl-run-explorer-v1.json": "2f032851a874ccedcbb5e67c5800fb19bbf1f22a49767ed6afe9c12de7fac71e",
+    "bioetl-run-explorer-v1.json": "e04a0e18049fb5c33bf9bca0688f41af5b0e1e303117646f5df21909ea9a91f5",
     "service/grafana-metrics.json": "f28fd2cf0664e974770ff981cd66787a199ef5457dbc1543062f2b1f0fffb826",
     "service/prometheus-2-0-stats.json": "e58230fab11aeb51513291f3819f8a97a3e28b50f0cd2c2efb3383b9516d64c7"
   },
   "plugin_version": "1.1.10",
-  "module_sha256": "9445d333a2ef0ab08ff2bd28c9639814b1e0565493da2b63cea1f9c9f345fe83"
+  "module_sha256": "41903bd50493d948abfd7f63046bb6acbe71ce6a4acf338b57c714550779e465"
 }

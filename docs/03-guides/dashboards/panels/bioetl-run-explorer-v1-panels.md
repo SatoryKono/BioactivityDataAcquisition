@@ -8,14 +8,14 @@
 Panel `1000` provides navigation beside the catalog guide in the first header
 band. The scope banner (panel `1`, **Understand Run Scope**) sits in the right
 10 columns and provides **Reset filters** as an in-panel HTML link — not a
-Grafana variables chrome control (R1-19 / #14109). The catalog remains the
-newest twenty launches independently of the time range. Running means a
-recorded start without a terminal event. REPORT MISSING means no final report
-is available. A selected row is saved evidence, not a verified verdict. Reset
-clears Workflow, Pipeline, Run Type, Run ID and lookup while preserving the
-time range. Selectors read Workflow, Pipeline, Run Type and Run ID options
-from the Ops HTTP catalog. The defaults are All for Workflow, Pipeline and
-Run Type, and `-` for Run ID.
+Grafana variables chrome control (R1-19 / #14109). The visible guide keeps
+Reset filters, the latest-20 note, and the Run ID / Details handoff.
+Running and REPORT MISSING stay in the panel description. A selected row is
+saved evidence, not a verified verdict. The catalog remains the newest twenty
+launches independently of the time range. Reset clears Workflow, Pipeline,
+Run Type, Run ID and lookup while preserving the time range. Selectors read
+Workflow, Pipeline, Run Type and Run ID options from the Ops HTTP catalog.
+The defaults are All for Workflow, Pipeline and Run Type, and `-` for Run ID.
 
 The catalog shows the newest twenty launches independently of the dashboard
 period. Filters and exact Run ID lookup apply before the twenty-row limit.
