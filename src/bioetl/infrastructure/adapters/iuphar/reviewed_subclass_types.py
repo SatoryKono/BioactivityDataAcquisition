@@ -7,9 +7,10 @@ from typing import Literal
 
 Operation = Literal["FILL_MISSING"]
 
-EXPECTED_RAW_SHA = "9090ae652c0ee8950650998779eeff53917bcafa35f12f26b73318c44952b76f"
+EXPECTED_RAW_SHA = "9090ae652c0ee8950650998779eeff53917bcafa35f12f26b73318c44952b76f"  # pragma: allowlist secret
 EXPECTED_SORTED_KEYS_SHA = (
-    "8fe3d0204b0f295fcd13435465ad58807658b8b0c1a55d0317bf303d066a801b"
+    "8fe3d0204b0f295fcd13435465ad5880"  # pragma: allowlist secret
+    "7658b8b0c1a55d0317bf303d066a801b"  # pragma: allowlist secret
 )
 EXPECTED_PACKETS = {"RF005C_594": 594, "GPCR_42": 42, "EC_343": 343}
 EXPECTED_TOTAL = 979
