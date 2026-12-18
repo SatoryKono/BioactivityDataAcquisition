@@ -177,39 +177,57 @@ def matrix_rows_for(
 
 def evaluate_correction(request: CorrectionRequest) -> CorrectionVerdict:
     """Evaluate a correction against profile authority and supersession rules."""
-    if request.profile not in PROFILES:
-        return CorrectionVerdict(False, "UNKNOWN_PROFILE", "REFUSE")
-    if request.operation not in OPERATIONS:
-        return CorrectionVerdict(False, "UNKNOWN_OPERATION", "REFUSE")
+    gate = _admission_gate(request)
+    if gate is not None:
+        return gate
     profile: Profile = request.profile  # type: ignore[assignment]
     operation: Operation = request.operation  # type: ignore[assignment]
-    if profile == "L2D" and operation != "FILL_MISSING":
-        return CorrectionVerdict(False, "REFUSE_L2D_NON_FILL", "REFUSE")
-    if request.review_status in REVIEW_STATUSES:
-        return CorrectionVerdict(False, f"REVIEW_{request.review_status}", "REFUSE")
-    structural = _structural_refusal(request)
-    if structural is not None:
-        return structural
     row = _matrix_row(profile, operation)
     if row is None:
         return CorrectionVerdict(False, "UNKNOWN_OPERATION_FOR_PROFILE", "REFUSE")
     _profile, _operation, required_roles, precondition, refusal = row
+    for check in (
+        lambda: _authority_refusal(request, required_roles),
+        lambda: _check_precondition(request, precondition, refusal),
+        lambda: _check_supersession(request),
+        lambda: _atomic_parent_refusal(operation, request),
+    ):
+        verdict = check()
+        if verdict is not None:
+            return verdict
+    return CorrectionVerdict(True, "APPLY", "APPLY")
+
+
+def _admission_gate(request: CorrectionRequest) -> CorrectionVerdict | None:
+    if request.profile not in PROFILES:
+        return CorrectionVerdict(False, "UNKNOWN_PROFILE", "REFUSE")
+    if request.operation not in OPERATIONS:
+        return CorrectionVerdict(False, "UNKNOWN_OPERATION", "REFUSE")
+    if request.profile == "L2D" and request.operation != "FILL_MISSING":
+        return CorrectionVerdict(False, "REFUSE_L2D_NON_FILL", "REFUSE")
+    if request.review_status in REVIEW_STATUSES:
+        return CorrectionVerdict(False, f"REVIEW_{request.review_status}", "REFUSE")
+    return _structural_refusal(request)
+
+
+def _authority_refusal(
+    request: CorrectionRequest, required_roles: frozenset[Role]
+) -> CorrectionVerdict | None:
     if not required_roles.issubset(request.approvals):
         return CorrectionVerdict(False, "MISSING_REQUIRED_APPROVAL", "REFUSE")
-    # Official IUPHAR annotation is immutable under every local or L3A path.
     if request.mutate_official_fields:
         return CorrectionVerdict(False, "REFUSE_OFFICIAL_MUTATION", "REFUSE")
-    precondition_verdict = _check_precondition(request, precondition, refusal)
-    if precondition_verdict is not None:
-        return precondition_verdict
-    supersession = _check_supersession(request)
-    if supersession is not None:
-        return supersession
-    if operation == "CORRECT_PARENT" and not _subclasses_compatible(
-        request.proposed_class, request.proposed_subclasses
-    ):
-        return CorrectionVerdict(False, "INCOMPATIBLE_SUBCLASS_SET", "CONFLICT_HOLD")
-    return CorrectionVerdict(True, "APPLY", "APPLY")
+    return None
+
+
+def _atomic_parent_refusal(
+    operation: Operation, request: CorrectionRequest
+) -> CorrectionVerdict | None:
+    if operation != "CORRECT_PARENT":
+        return None
+    if _subclasses_compatible(request.proposed_class, request.proposed_subclasses):
+        return None
+    return CorrectionVerdict(False, "INCOMPATIBLE_SUBCLASS_SET", "CONFLICT_HOLD")
 
 
 def _structural_refusal(request: CorrectionRequest) -> CorrectionVerdict | None:
@@ -248,45 +266,77 @@ def _matrix_row(
     return None
 
 
+def _precondition_fill(
+    request: CorrectionRequest, refusal: str, empty: bool
+) -> CorrectionVerdict | None:
+    if empty:
+        return None
+    return CorrectionVerdict(False, refusal, "REFUSE")
+
+
+def _precondition_parent_change(
+    request: CorrectionRequest, refusal: str, empty: bool
+) -> CorrectionVerdict | None:
+    if empty or request.previous_class is None:
+        return CorrectionVerdict(False, refusal, "REFUSE")
+    if request.proposed_class in (None, request.previous_class):
+        return CorrectionVerdict(False, "REFUSE_NO_PARENT_CHANGE", "REFUSE")
+    return None
+
+
+def _precondition_subclass_change(
+    request: CorrectionRequest, refusal: str, empty: bool
+) -> CorrectionVerdict | None:
+    if empty:
+        return CorrectionVerdict(False, "REFUSE_CORRECTION_WITHOUT_PREVIOUS", "REFUSE")
+    if request.proposed_class != request.previous_class:
+        return CorrectionVerdict(
+            False, "REFUSE_PARENT_CHANGED_ON_SUBCLASS_OP", "CONFLICT_HOLD"
+        )
+    if request.proposed_subclasses == request.previous_subclasses:
+        return CorrectionVerdict(False, "REFUSE_NO_SUBCLASS_CHANGE", "REFUSE")
+    return None
+
+
+def _precondition_parent_unchanged(
+    request: CorrectionRequest, refusal: str, empty: bool
+) -> CorrectionVerdict | None:
+    if empty:
+        return CorrectionVerdict(False, "REFUSE_CORRECTION_WITHOUT_PREVIOUS", "REFUSE")
+    if request.proposed_class != request.previous_class:
+        return CorrectionVerdict(False, refusal, "CONFLICT_HOLD")
+    return None
+
+
+def _precondition_annotation(
+    request: CorrectionRequest, refusal: str, empty: bool
+) -> CorrectionVerdict | None:
+    del empty
+    if (
+        request.proposed_class != request.previous_class
+        or request.proposed_subclasses != request.previous_subclasses
+    ):
+        return CorrectionVerdict(False, refusal, "REFUSE")
+    return None
+
+
+_PRECONDITION_HANDLERS = {
+    "previous_assignment_empty": _precondition_fill,
+    "exact_previous_and_compatible_subclasses": _precondition_parent_change,
+    "parent_unchanged_exact_previous_subclasses": _precondition_subclass_change,
+    "parent_unchanged": _precondition_parent_unchanged,
+    "annotation_only": _precondition_annotation,
+}
+
+
 def _check_precondition(
     request: CorrectionRequest, precondition: str, refusal: str
 ) -> CorrectionVerdict | None:
     empty = request.previous_class is None and not request.previous_subclasses
-    if precondition == "previous_assignment_empty":
-        if not empty:
-            return CorrectionVerdict(False, refusal, "REFUSE")
-        return None
-    if empty and request.operation in _CORRECTIONS:
-        return CorrectionVerdict(False, "REFUSE_CORRECTION_WITHOUT_PREVIOUS", "REFUSE")
-    if precondition == "exact_previous_and_compatible_subclasses":
-        if request.previous_class is None:
-            return CorrectionVerdict(False, refusal, "REFUSE")
-        if (
-            request.proposed_class is None
-            or request.proposed_class == request.previous_class
-        ):
-            return CorrectionVerdict(False, "REFUSE_NO_PARENT_CHANGE", "REFUSE")
-        return None
-    if precondition == "parent_unchanged_exact_previous_subclasses":
-        if request.proposed_class != request.previous_class:
-            return CorrectionVerdict(
-                False, "REFUSE_PARENT_CHANGED_ON_SUBCLASS_OP", "CONFLICT_HOLD"
-            )
-        if request.proposed_subclasses == request.previous_subclasses:
-            return CorrectionVerdict(False, "REFUSE_NO_SUBCLASS_CHANGE", "REFUSE")
-        return None
-    if precondition == "parent_unchanged":
-        if request.proposed_class != request.previous_class:
-            return CorrectionVerdict(False, refusal, "CONFLICT_HOLD")
-        return None
-    if precondition == "annotation_only":
-        if (
-            request.proposed_class != request.previous_class
-            or request.proposed_subclasses != request.previous_subclasses
-        ):
-            return CorrectionVerdict(False, refusal, "REFUSE")
-        return None
-    return CorrectionVerdict(False, "UNKNOWN_PRECONDITION", "REFUSE")
+    handler = _PRECONDITION_HANDLERS.get(precondition)
+    if handler is None:
+        return CorrectionVerdict(False, "UNKNOWN_PRECONDITION", "REFUSE")
+    return handler(request, refusal, empty)
 
 
 def _check_supersession(request: CorrectionRequest) -> CorrectionVerdict | None:
@@ -295,15 +345,20 @@ def _check_supersession(request: CorrectionRequest) -> CorrectionVerdict | None:
     if _has_supersession_cycle(edges):
         return CorrectionVerdict(False, "SUPERSEDES_CYCLE", "REFUSE")
     if request.supersedes:
-        if request.supersedes not in request.known_decision_ids:
-            return CorrectionVerdict(False, "SUPERSEDES_UNKNOWN_DECISION", "REFUSE")
-        if request.supersedes == request.decision_id:
-            return CorrectionVerdict(False, "SUPERSEDES_SELF", "REFUSE")
-    elif (
+        return _supersedes_target_refusal(request)
+    if (
         request.operation in _CORRECTIONS
         and request.decision_id in request.known_decision_ids
     ):
         return CorrectionVerdict(False, "STALE_REPLAY_WITHOUT_SUPERSESSION", "REFUSE")
+    return None
+
+
+def _supersedes_target_refusal(request: CorrectionRequest) -> CorrectionVerdict | None:
+    if request.supersedes not in request.known_decision_ids:
+        return CorrectionVerdict(False, "SUPERSEDES_UNKNOWN_DECISION", "REFUSE")
+    if request.supersedes == request.decision_id:
+        return CorrectionVerdict(False, "SUPERSEDES_SELF", "REFUSE")
     return None
 
 
@@ -330,12 +385,10 @@ def official_fields_unchanged(
     before: Mapping[str, object], after: Mapping[str, object]
 ) -> bool:
     """Require official IUPHAR annotation fields to stay bit-identical."""
-    for key in (
+    keys = (
         "iuphar_class",
         "iuphar_subclasses",
         "iuphar_target_id",
         "iuphar_match_status",
-    ):
-        if before.get(key) != after.get(key):
-            return False
-    return True
+    )
+    return all(before.get(key) == after.get(key) for key in keys)
