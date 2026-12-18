@@ -22,7 +22,7 @@
   "dashboard_sha256": {
     "bioetl-control-plane-v1": "276d9d80b63cd95ca348f716f67fe71cb6767ace229c660d35ce0d9e8542acf2",
     "bioetl-dq-v2": "618f5e3609bc5208ba6afd13089447f99a98904035fc0c3d3a3648d505e95a13",
-    "bioetl-incident-v1": "44963c6823c13ef58b6aa0a60d970fe9bb234b9664c67fb382eb1364f004e865",
+    "bioetl-incident-v1": "29bf8def76df06f59d115592551095b5ac4c46b7db9844cf3e4186c5344aea0c",
     "bioetl-overview-v2": "39aace47442444ab0018cf46e9cf09836e8b5d82ed596040687116b61f662e62",
     "bioetl-run-explorer-v1": "00a6b4ebdcf0b8fb601b609293f6e5a5ad685695432b20b8044e41bfd7fd79cc"
   },
@@ -1535,7 +1535,7 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "clamp_max(max(bioetl_replay_safety_blockers_15m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_control_plane_telemetry_missing_5m == 0)), 2)"
+          "(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})unless(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0))"
         ],
         "target_count": 1
       }
@@ -1573,7 +1573,7 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "clamp_max(max(bioetl_manifest_ledger_failures_15m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_control_plane_telemetry_missing_5m == 0)), 2)"
+          "(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})unless(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0))"
         ],
         "target_count": 1
       }

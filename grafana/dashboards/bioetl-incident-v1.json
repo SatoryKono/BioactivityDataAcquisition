@@ -11221,7 +11221,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Replay uses pipeline/run type counters over 15 minutes; Run ID does not filter this card. UNKNOWN means required telemetry or publication evidence is missing, not a confirmed processing failure. Inspect Telemetry Coverage below. Selected-run Trust is assessed separately from persisted evidence. Counts map to 0=OK, 1=WARN, >=2=CRIT; absent evidence remains UNKNOWN.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Replay uses pipeline/run type counters over 15 minutes; Run ID does not filter this card. UNKNOWN means required telemetry or publication evidence is missing, not a confirmed processing failure. Inspect Telemetry Coverage below. Selected-run Trust is assessed separately from persisted evidence. Counts map to 0=OK, 1=WARN, >=2=CRIT; absent evidence remains UNKNOWN. Display priority (INC-05): retain any positive scoped signal even when coverage is partial; emit OK only when every selected scope has complete telemetry coverage; otherwise UNKNOWN. Monitor Telemetry (907) remains the separate coverage verdict.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11312,13 +11312,13 @@
             },
             "bioetlCurrentPresentation": {
               "title": "Monitor Replay",
-              "description": "CURRENT · Replay uses pipeline/run type counters over 15 minutes; Run ID does not filter this card. UNKNOWN means required telemetry or publication evidence is missing, not a confirmed processing failure. Inspect Telemetry Coverage below. Selected-run Trust is assessed separately from persisted evidence. Counts map to 0=OK, 1=WARN, >=2=CRIT; absent evidence remains UNKNOWN."
+              "description": "CURRENT · Replay uses pipeline/run type counters over 15 minutes; Run ID does not filter this card. UNKNOWN means required telemetry or publication evidence is missing, not a confirmed processing failure. Inspect Telemetry Coverage below. Selected-run Trust is assessed separately from persisted evidence. Counts map to 0=OK, 1=WARN, >=2=CRIT; absent evidence remains UNKNOWN. Display priority (INC-05): retain any positive scoped signal even when coverage is partial; emit OK only when every selected scope has complete telemetry coverage; otherwise UNKNOWN. Monitor Telemetry (907) remains the separate coverage verdict."
             }
           },
           "pluginVersion": "9.5.0",
           "targets": [
             {
-              "expr": "clamp_max(max(bioetl_replay_safety_blockers_15m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_control_plane_telemetry_missing_5m == 0)), 2)",
+              "expr": "(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})unless(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0))",
               "instant": true,
               "refId": "A",
               "datasource": {
@@ -11458,7 +11458,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Ledger uses pipeline/run type counters over 15 minutes; Run ID does not filter this card. UNKNOWN means required telemetry or publication evidence is missing, not a confirmed processing failure. Inspect Telemetry Coverage below. Selected-run Trust is assessed separately from persisted evidence. Counts map to 0=OK, 1=WARN, >=2=CRIT; absent evidence remains UNKNOWN.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Ledger uses pipeline/run type counters over 15 minutes; Run ID does not filter this card. UNKNOWN means required telemetry or publication evidence is missing, not a confirmed processing failure. Inspect Telemetry Coverage below. Selected-run Trust is assessed separately from persisted evidence. Counts map to 0=OK, 1=WARN, >=2=CRIT; absent evidence remains UNKNOWN. Display priority (INC-05): retain any positive scoped signal even when coverage is partial; emit OK only when every selected scope has complete telemetry coverage; otherwise UNKNOWN. Monitor Telemetry (907) remains the separate coverage verdict.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11549,13 +11549,13 @@
             },
             "bioetlCurrentPresentation": {
               "title": "Monitor Ledger",
-              "description": "CURRENT · Ledger uses pipeline/run type counters over 15 minutes; Run ID does not filter this card. UNKNOWN means required telemetry or publication evidence is missing, not a confirmed processing failure. Inspect Telemetry Coverage below. Selected-run Trust is assessed separately from persisted evidence. Counts map to 0=OK, 1=WARN, >=2=CRIT; absent evidence remains UNKNOWN."
+              "description": "CURRENT · Ledger uses pipeline/run type counters over 15 minutes; Run ID does not filter this card. UNKNOWN means required telemetry or publication evidence is missing, not a confirmed processing failure. Inspect Telemetry Coverage below. Selected-run Trust is assessed separately from persisted evidence. Counts map to 0=OK, 1=WARN, >=2=CRIT; absent evidence remains UNKNOWN. Display priority (INC-05): retain any positive scoped signal even when coverage is partial; emit OK only when every selected scope has complete telemetry coverage; otherwise UNKNOWN. Monitor Telemetry (907) remains the separate coverage verdict."
             }
           },
           "pluginVersion": "9.5.0",
           "targets": [
             {
-              "expr": "clamp_max(max(bioetl_manifest_ledger_failures_15m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_control_plane_telemetry_missing_5m == 0)), 2)",
+              "expr": "(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})unless(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0))",
               "instant": true,
               "refId": "A",
               "datasource": {
