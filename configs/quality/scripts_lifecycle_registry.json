@@ -2587,6 +2587,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2026-09-30"
     },
+    "scripts/ops/rf100_cache_readiness.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Retain the RF-100 cache-readiness implementation behind python -m scripts.ops rf100-cache-readiness so active_script_count_max stays unchanged.",
+      "owner": "@bioetl-platform",
+      "review_by": "2027-02-10"
+    },
     "scripts/ops/run-coderabbit-reviews.sh": {
       "decision": "legacy_manual_utility",
       "next_step": "Retain as a bounded manual CodeRabbit review launcher; keep it supporting unless promoted to a governed CI-only review workflow.",
