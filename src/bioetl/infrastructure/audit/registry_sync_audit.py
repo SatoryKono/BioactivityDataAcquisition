@@ -73,13 +73,12 @@ def _compare(left: Row, right: Row) -> dict[str, Any]:
     mismatched = [
         k for k in _FIELDS if k not in missing and str(left[k]) != str(right[k])
     ]
-    state = (
-        "MISMATCHED"
-        if mismatched
-        else "INSUFFICIENT_EVIDENCE"
-        if missing
-        else "MATCHED"
-    )
+    if mismatched:
+        state = "MISMATCHED"
+    elif missing:
+        state = "INSUFFICIENT_EVIDENCE"
+    else:
+        state = "MATCHED"
     return {
         "left": left.get("source_ref"),
         "right": right.get("source_ref"),
@@ -96,13 +95,12 @@ def _link(
     for record in records:
         candidates = index.get(record["target_id"], [])
         pairs = [_compare(record, candidate) for candidate in candidates]
-        state = (
-            "ABSENT"
-            if not pairs
-            else "AMBIGUOUS"
-            if len(pairs) > 1
-            else pairs[0]["state"]
-        )
+        if not pairs:
+            state = "ABSENT"
+        elif len(pairs) > 1:
+            state = "AMBIGUOUS"
+        else:
+            state = pairs[0]["state"]
         links.append({"source": record, "state": state, "pairs": pairs})
     return links
 
@@ -124,11 +122,29 @@ def _gold_row(row: Row) -> dict[str, Any]:
     }
 
 
+def _gold_tier(labels: list[Any]) -> str:
+    if not labels:
+        return "empty"
+    if set(labels) == {"Other protein targets"}:
+        return "generic"
+    if all(label.startswith("Unresolved ") for label in labels):
+        return "unresolved"
+    raise ValueError("unexpected concrete assignment")
+
+
+def _official_conflict(record: dict[str, str], row: Row) -> bool:
+    return (
+        record["route"] == "parent"
+        and bool(row["iuphar_class"])
+        and row["iuphar_class"] != record["proposed_parent"]
+    )
+
+
 def _check_gold(
     records: list[dict[str, str]], index: dict[str, list[Row]]
 ) -> dict[str, Any]:
     tiers: Counter[str] = Counter()
-    official = []
+    official: list[str] = []
     for r in records:
         key = r["target_id"]
         if key not in index or len(index[key]) != 1:
@@ -139,19 +155,8 @@ def _check_gold(
         labels = json.loads(row["effective_subclasses"])
         if not isinstance(labels, list):
             raise ValueError("invalid Gold subclass array")
-        if not labels:
-            tiers["empty"] += 1
-        elif set(labels) == {"Other protein targets"}:
-            tiers["generic"] += 1
-        elif all(label.startswith("Unresolved ") for label in labels):
-            tiers["unresolved"] += 1
-        else:
-            raise ValueError("unexpected concrete assignment")
-        if (
-            r["route"] == "parent"
-            and row["iuphar_class"]
-            and row["iuphar_class"] != r["proposed_parent"]
-        ):
+        tiers[_gold_tier(labels)] += 1
+        if _official_conflict(r, row):
             official.append(key)
     if tiers != {"empty": 198, "generic": 50, "unresolved": 6} or len(official) != 28:
         raise ValueError("Gold distribution drift")
