@@ -208,6 +208,53 @@ def _panels(uid: str):
     }
 
 
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_incident_banner_separates_selected_scope_from_global_suspects(
+    profile: str,
+) -> None:
+    panels = {
+        panel["id"]: panel
+        for panel in get_dashboard_panels(
+            load_dashboard(Path("grafana") / profile / "bioetl-incident-v1.json")
+        )
+    }
+    banner = panels[9400]["options"]["content"]
+    description = panels[9400]["description"]
+    status = panels[9401]["description"]
+    suspects = panels[2010]["description"]
+    assert "SELECTED SCOPE" in banner
+    assert "word-wrap:break-word" in banner
+    assert "line-height:20px" in banner
+    assert "GLOBAL Ranked Suspects" in banner
+    assert "${workflow:text}" in banner
+    assert "${pipeline:text}" in banner
+    assert "${run_type:text}" in banner
+    assert "Run ID does not filter Scope Status" in banner
+    assert "Pipeline and Run ID changes do not narrow them" in description
+    assert "Suspects are not verified causes." in description
+    assert (
+        "VALID EMPTY is an empty suspect list, not proof of a healthy fleet."
+        in description
+    )
+    assert "SELECTED SCOPE" in status
+    assert "GLOBAL Ranked Suspects" in status
+    assert "0=OK, 1=UNKNOWN, 2=WARN, 3=CRIT" in status
+    assert suspects.startswith("GLOBAL") or "GLOBAL /" in suspects
+    assert (
+        "VALID EMPTY is an empty suspect list, not proof of a healthy fleet."
+        in suspects
+    )
+    if profile == "dashboards":
+        assert "PERIOD END SNAPSHOT" in banner
+        assert "Period End" in panels[9401]["title"]
+        assert "${__to:date:YYYY-MM-DD HH}" in panels[9401]["title"]
+    else:
+        assert "CURRENT:" in banner
+        assert "publication clock" in status
+        assert panels[9401]["options"]["currentView"]["clockScope"] == "selected"
+        assert panels[2010]["options"]["currentView"]["clockScope"] == "global"
+
+
 def test_workflow_dashboard_provenance_banner_makes_scope_split_explicit() -> None:
     for uid in (
         "bioetl-workflow-overview",

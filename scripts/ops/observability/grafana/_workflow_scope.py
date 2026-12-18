@@ -467,17 +467,11 @@ def apply_workflow_scope(payload: dict) -> None:
         if panel.get("type") == "text" and panel.get("id") in {99, 9400}:
             # Keep the scope concise and let it wrap in the banner.
             if payload["uid"] == "bioetl-incident-v1":
-                panel["options"]["content"] = (
-                    '<div style="max-width:96ch;white-space:normal;padding:4px 10px;'
-                    "border-left:4px solid #6b7280;font-size:16px;line-height:1.2;"
-                    'overflow-wrap:anywhere">'
-                    "GLOBAL · CURRENT: Unverified signals. "
-                    "Independent of Run ID.</div>"
+                from scripts.ops.observability.grafana._incident_explanations import (
+                    stamp_incident_scope_banner,
                 )
-                cause_note = "Suspects are not verified causes."
-                description = panel.get("description", "")
-                if cause_note not in description:
-                    panel["description"] = f"{description} {cause_note}".strip()
+
+                stamp_incident_scope_banner(panel)
             else:
                 panel["options"]["content"] = (
                     '<div style="padding:4px 10px;border-left:4px solid #6b7280;'
@@ -497,9 +491,10 @@ def apply_workflow_scope(payload: dict) -> None:
                     "legendFormat": "{{workflow}} · {{input}}",
                 }
             ]
-            panel["description"] = (
-                "CURRENT · Worst domain in the selected workflow/pipeline/run-type scope; Run ID does not filter this card. Mapping: 0=OK, 1=UNKNOWN, 2=WARN, 3=CRIT. The label identifies one highest-priority workflow and domain (ties may exist). Open the card for workflow evidence and its publication clock; a workflow-wide failure does not prove this pipeline failed."
-            )
+            scope_description = "CURRENT · Worst domain in the selected workflow/pipeline/run-type scope; Run ID does not filter this card. Mapping: 0=OK, 1=UNKNOWN, 2=WARN, 3=CRIT. The label identifies one highest-priority workflow and domain (ties may exist). Open the card for workflow evidence and its publication clock; a workflow-wide failure does not prove this pipeline failed."
+            if payload["uid"] == "bioetl-incident-v1":
+                scope_description = "SELECTED SCOPE · CURRENT · Worst domain in the selected workflow/pipeline/run-type scope; Run ID does not filter this card. Mapping: 0=OK, 1=UNKNOWN, 2=WARN, 3=CRIT. The label identifies one highest-priority workflow and domain (ties may exist). Long workflow and input labels wrap. Missing or stale telemetry stays UNKNOWN. Open the card for workflow evidence and its publication clock; a workflow-wide failure does not prove this pipeline failed. GLOBAL Ranked Suspects stay fleet-wide and are not this selected-scope verdict."
+            panel["description"] = scope_description
             panel["options"]["textMode"] = "value_and_name"
             panel["options"]["text"] = {"valueSize": 20, "titleSize": 12}
             defaults = panel["fieldConfig"]["defaults"]

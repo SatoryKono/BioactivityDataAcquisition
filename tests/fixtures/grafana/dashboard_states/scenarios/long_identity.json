@@ -1,0 +1,20 @@
+{
+  "contract": "dashboard_state_scenario_v1",
+  "scenario": "long_identity",
+  "classification": "LONG_IDENTITY",
+  "http_status": 200,
+  "panel_ids": [9002, 9406, 9603, 9422],
+  "reference_frame": null,
+  "rows": [
+    {
+      "run_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "pipeline": "chembl_target_component_subclass_qualification_long_label",
+      "reason": "SOURCE TIMEOUT after the saved assessment; full Reason remains readable and copyable without irreversible truncation."
+    }
+  ],
+  "measured_zero": false,
+  "message": "Long Run ID, pipeline label and Reason stay fully readable and copyable.",
+  "operator_visible_reason": "Long identity values wrap; they are not replaced by an ellipsis-only verdict.",
+  "retry_reissues_request": false,
+  "next_action": "Copy the full Run ID and Reason; do not substitute a shortened identifier."
+}

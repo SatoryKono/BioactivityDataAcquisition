@@ -35,6 +35,7 @@ def _require_dashboard(name: str) -> Path:
 
 from tests.integration._grafana_dashboard_links_support import (
     _CANONICAL_GITHUB_BLOB_PREFIX,
+    _NAV_LINK_CONTRACT,
     _DASHBOARD_TIME_HANDOFF_TOKENS,
     _REQUIRED_LINK_VARS_BY_TARGET_UID,
     _assert_required_time_tokens,
@@ -80,6 +81,69 @@ def test_incident_panels_do_not_duplicate_control_plane_dashboard_link() -> None
         )
 
 
+_HUB_RUNBOOKS = {
+    "Open Observability Checklist": "observability-checklist.md",
+    "Open Checkpoint Debugging Runbook": "checkpoint-debugging.md",
+    "Open Run Manifest Inspection": "run-manifest-inspection.md",
+    "Open Traceability Signal Ownership": "traceability-signal-ownership.md",
+}
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_incident_shared_runbooks_have_one_owner(profile: str) -> None:
+    dashboard = load_dashboard(Path("grafana") / profile / "bioetl-incident-v1.json")
+    contract = _NAV_LINK_CONTRACT["navigation_transition_contract"]
+    triage = contract["pipeline_triage_contract"]["bioetl-incident-v1"]
+    assert triage["runbooks"] == _HUB_RUNBOOKS
+    assert len(triage["ctas"]) == 4
+    for title, filename in triage["runbooks"].items():
+        url = f"{_CANONICAL_GITHUB_BLOB_PREFIX}docs/05-operations/runbooks/{filename}"
+        owners = [
+            (panel["id"], link["title"])
+            for panel in get_dashboard_panels(dashboard)
+            for link in [*panel.get("links", []), *_iter_panel_data_links(panel)]
+            if link.get("url") == url
+        ]
+        assert owners == [(9991, title)]
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_incident_diagnostic_panels_preserve_triage_context(profile: str) -> None:
+    dashboard = load_dashboard(Path("grafana") / profile / "bioetl-incident-v1.json")
+    expected = {
+        1,
+        2,
+        3,
+        21,
+        *range(101, 113),
+        120,
+        122,
+        *range(131, 139),
+        892,
+        894,
+        908,
+        *range(8804, 8808),
+        8810,
+        9102,
+        9491,
+    }
+    sources = {
+        panel["id"]: panel["links"]
+        for panel in get_dashboard_panels(dashboard)
+        if any("viewPanel=9991" in link["url"] for link in panel.get("links", []))
+    }
+    assert sources.keys() == expected
+    for links in sources.values():
+        (link,) = links
+        assert link["title"] == "Open Pipeline Triage Runbooks"
+        assert link["includeVars"] is False
+        assert link["targetBlank"] is False
+        url = link["url"]
+        assert _extract_dashboard_uid(url) == "bioetl-incident-v1"
+        assert _extract_link_vars(url) == {"workflow", "pipeline", "run_type", "run_id"}
+        assert "${__url_time_range}" in url
+
+
 def test_runtime_first_screen_status_panels_expose_actionable_drilldowns() -> None:
     """Runtime current-status panels should link directly to blocker drilldowns."""
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
@@ -96,20 +160,14 @@ def test_runtime_first_screen_status_panels_expose_actionable_drilldowns() -> No
     }
     assert "viewPanel=9101" in current_status_urls["Inspect top blockers"]
     assert "viewPanel=242" in current_status_urls["Inspect active blocker"]
-    assert (
-        "docs/05-operations/runbooks/observability-checklist.md"
-        in current_status_urls["Open Observability Checklist"]
-    )
+    assert "Open Observability Checklist" not in current_status_urls
 
     top_blocker_links = _iter_panel_data_links(panels_by_id[9101])
     top_blocker_urls = {
         str(link.get("title")): str(link.get("url")) for link in top_blocker_links
     }
     assert "viewPanel=242" in top_blocker_urls["Inspect active blocker"]
-    assert (
-        "docs/05-operations/runbooks/observability-checklist.md"
-        in top_blocker_urls["Open Observability Checklist"]
-    )
+    assert "Open Observability Checklist" not in top_blocker_urls
 
     telemetry_links = _iter_panel_data_links(panels_by_id[9102])
     telemetry_urls = {
@@ -129,11 +187,15 @@ def test_runtime_first_screen_status_panels_expose_actionable_drilldowns() -> No
         "Open Checkpoint Debugging Runbook": "docs/05-operations/runbooks/checkpoint-debugging.md",
         "Open Run Manifest Inspection": "docs/05-operations/runbooks/run-manifest-inspection.md",
     }.items():
-        assert detail_urls[link_title].endswith(expected_suffix)
+        if link_title in _HUB_RUNBOOKS:
+            assert link_title not in detail_urls
+            assert expected_suffix.endswith(_HUB_RUNBOOKS[link_title])
+        else:
+            assert detail_urls[link_title].endswith(expected_suffix)
 
 
-def test_incident_alert_condition_panels_expose_direct_runbook_links() -> None:
-    """Runtime condition-summary panels should route operators directly to runbooks."""
+def test_incident_alert_conditions_keep_only_specialized_runbook_links() -> None:
+    """Only specialized runbooks are direct. Shared guides belong to triage."""
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
     expectations = {
         "Monitor Pipeline Alerts": (
@@ -182,6 +244,10 @@ def test_incident_alert_condition_panels_expose_direct_runbook_links() -> None:
         link = next(
             (item for item in data_links if item.get("title") == link_title), None
         )
+        if link_title in _HUB_RUNBOOKS:
+            assert link is None
+            assert expected_suffix.endswith(_HUB_RUNBOOKS[link_title])
+            continue
         assert link is not None, (
             f"Panel '{panel_title}' must expose direct runbook handoff"
         )
@@ -323,65 +389,27 @@ def test_control_plane_runbook_links_target_existing_local_runbooks() -> None:
 def test_control_plane_replay_and_manifest_panels_route_to_expected_runbooks() -> None:
     """Control Plane replay-family and manifest-family panels must use stable runbook routing."""
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
-    expectations = {
-        "Monitor Replay": (
-            "Open Checkpoint Debugging Runbook",
-            "docs/05-operations/runbooks/checkpoint-debugging.md",
-        ),
-        "Monitor Ledger": (
-            "Open Run Manifest Inspection",
-            "docs/05-operations/runbooks/run-manifest-inspection.md",
-        ),
-        "Track Replay Blockers": (
-            "Open Checkpoint Debugging Runbook",
-            "docs/05-operations/runbooks/checkpoint-debugging.md",
-        ),
-        "Track Unreconstructable": (
-            "Open Checkpoint Debugging Runbook",
-            "docs/05-operations/runbooks/checkpoint-debugging.md",
-        ),
-        "Track Replay Drift": (
-            "Open Checkpoint Debugging Runbook",
-            "docs/05-operations/runbooks/checkpoint-debugging.md",
-        ),
-        "Track Peak Replay Lag": (
-            "Open Checkpoint Debugging Runbook",
-            "docs/05-operations/runbooks/checkpoint-debugging.md",
-        ),
-        "Track Replay Drift by Type": (
-            "Open Checkpoint Debugging Runbook",
-            "docs/05-operations/runbooks/checkpoint-debugging.md",
-        ),
-        "Track Replay Lag": (
-            "Open Checkpoint Debugging Runbook",
-            "docs/05-operations/runbooks/checkpoint-debugging.md",
-        ),
-    }
-
-    for panel_title, (expected_title, expected_suffix) in expectations.items():
-        panel = next(
-            (
-                item
-                for item in get_dashboard_panels(dashboard)
-                if panel_title_without_clock(item) == panel_title
-            ),
-            None,
+    hub = _find_panel_by_id(dashboard, 9991)
+    assert hub is not None
+    hub_urls = {link["title"]: link["url"] for link in hub["links"]}
+    panels = {panel_title_without_clock(p): p for p in get_dashboard_panels(dashboard)}
+    for title in (
+        "Monitor Replay",
+        "Monitor Ledger",
+        "Track Replay Blockers",
+        "Track Unreconstructable",
+        "Track Replay Drift",
+        "Track Peak Replay Lag",
+        "Track Replay Drift by Type",
+        "Track Replay Lag",
+    ):
+        runbook = (
+            "Open Run Manifest Inspection"
+            if title == "Monitor Ledger"
+            else "Open Checkpoint Debugging Runbook"
         )
-        assert panel is not None, f"Control Plane missing panel {panel_title!r}"
-        links = _iter_panel_data_links(panel)
-        assert links, f"Control Plane panel {panel_title!r} must expose a runbook CTA"
-        titles = {str(link.get("title", "")) for link in links}
-        assert expected_title in titles, (
-            f"Control Plane panel {panel_title!r} must expose {expected_title!r}. "
-            f"Actual titles: {sorted(titles)}"
-        )
-        urls = {str(link.get("url", "")) for link in links}
-        assert all(url.startswith(_CANONICAL_GITHUB_BLOB_PREFIX) for url in urls), (
-            f"Control Plane panel {panel_title!r} must target canonical GitHub docs"
-        )
-        assert any(expected_suffix in url for url in urls), (
-            f"Control Plane panel {panel_title!r} must target {expected_suffix}"
-        )
+        assert hub_urls[runbook].endswith("/" + _HUB_RUNBOOKS[runbook])
+        assert not _iter_panel_data_links(panels[title])
 
 
 def test_control_plane_panels_do_not_mix_runbook_families_within_one_panel() -> None:
@@ -429,7 +457,7 @@ def test_control_plane_provider_health_handoff_omits_adapter_fallback() -> None:
 
 
 def test_control_plane_first_screen_stat_panels_do_not_duplicate_runbook_ctas() -> None:
-    """First-screen trust KPI panels should expose one clear runbook CTA each."""
+    """Shared first-screen runbooks are available once in the triage hub."""
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
     expected_titles = {
         "Monitor Replay",
@@ -447,9 +475,7 @@ def test_control_plane_first_screen_stat_panels_do_not_duplicate_runbook_ctas() 
         )
         assert panel is not None, f"Control Plane missing panel {panel_title!r}"
         links = _iter_panel_data_links(panel)
-        assert len(links) == 1, (
-            f"Control Plane first-screen panel {panel_title!r} must expose exactly one runbook CTA"
-        )
+        assert not links, f"{panel_title!r} duplicates a triage action"
 
 
 def test_runtime_first_action_cta_links_preserve_scoped_vars_and_time() -> None:
@@ -690,9 +716,10 @@ def test_workflow_range_cards_do_not_ship_panel_level_runbook_links() -> None:
     assert next_panel is not None
     next_links = next_panel.get("links", [])
     assert next_links, "Workflow First Action must keep dashboard handoffs"
-    assert all(str(link.get("url", "")).startswith("/d/") for link in next_links), (
-        "Workflow First Action must stay dashboard-handoff-only"
-    )
+    assert sum(link["url"].startswith("/d/") for link in next_links) == 4
+    assert {
+        link["title"] for link in next_links if not link["url"].startswith("/d/")
+    } == set(_HUB_RUNBOOKS)
 
 
 def test_design_system_documents_role_based_runbook_cta_policy() -> None:
@@ -763,7 +790,8 @@ def test_workflow_overview_first_action_cta_contract() -> None:
     """Retained fleet triage exposes four explicit destinations in its owner."""
     dashboard = load_dashboard(_require_dashboard("bioetl-incident-v1.json"))
     panel = next(p for p in get_dashboard_panels(dashboard) if p.get("id") == 9991)
-    links = panel["links"]
+    assert len(panel["links"]) == 8
+    links = [link for link in panel["links"] if link["url"].startswith("/d/")]
     assert len(links) == 4
     destinations = {9401, 205, 9101, 242}
     assert {

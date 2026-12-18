@@ -2225,6 +2225,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_issue14584_sync14610_review.json",
             "configs/quality/external_resource_inventory_issue14584_sync14642_review.json",
             "configs/quality/external_resource_inventory_issue14585_review.json",
+            "configs/quality/external_resource_inventory_pr14628_rf113_review.json",
         ),
         (
             EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
@@ -4084,6 +4085,10 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     "reports/evidence/13923/": (
         "tests/unit/iuphar_target_class/test_receptor_groups.py",
+    ),
+    "reports/evidence/14628/": (
+        "tests/unit/infrastructure/storage/test_target_rf113_admission_rehearsal.py",
+        "tests/unit/infrastructure/storage/test_target_v37_fresh_root.py",
     ),
     "reports/evidence/target-gold-v13/": (
         IUPHAR_RF005A_SUBCLASS_LOSSES_TEST,
