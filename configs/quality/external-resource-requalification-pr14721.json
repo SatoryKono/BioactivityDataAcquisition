@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "catalog_ref": "3352ff19540bb4def590ce140ab17133dee9c830",
+  "catalog_ref": "acc88364b993435aa8df002055b0d64fe6f9026e",
   "source_ref": "3352ff19540bb4def590ce140ab17133dee9c830",
   "source_reviews": {
-    "src/bioetl/infrastructure/audit/registry_sync_audit.py": "Replace the in-memory constant check with TC-RF-202 comparison of caller-supplied CSV bytes, in-memory Gold rows, and key-set hashes. It opens no files, sockets, executors, or other external resources."
+    "src/bioetl/infrastructure/audit/registry_sync_audit.py": "Parse caller-provided bytes using StringIO and compare materialized rows. No filesystem acquisition."
   }
 }
