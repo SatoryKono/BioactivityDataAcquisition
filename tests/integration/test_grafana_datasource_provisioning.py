@@ -800,9 +800,10 @@ def test_bootstrap_ops_http_write_failure_fail_or_defer(
         assert result.returncode == 1, result.stderr
         assert status["ops_http"] == "failed"
         assert "Ops HTTP required but unavailable" in result.stderr
-        assert not provider_target.exists() or not (
-            provider_target / "bioetl.yaml"
-        ).exists()
+        assert (
+            not provider_target.exists()
+            or not (provider_target / "bioetl.yaml").exists()
+        )
     else:
         assert result.returncode == 0, result.stderr
         assert status["ops_http"] == "deferred"
