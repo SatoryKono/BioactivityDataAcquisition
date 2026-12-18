@@ -27,11 +27,16 @@ def verify_gold_baseline() -> dict[str, object]:
 
 def verify_conflicts() -> dict[str, object]:
     assert 247 == 98 + 149
-    assert EXPECTED_SHA_149 == "0d198d974226ef901412635c0da1e4ee07751603d93ddd490b1c26c379e07d5a"
+    assert (
+        EXPECTED_SHA_149
+        == "0d198d974226ef901412635c0da1e4ee07751603d93ddd490b1c26c379e07d5a"
+    )
     return {"status": "PASS", "conflicts": 247}
 
 
-def detect_swap_unchanged_count(original: dict[str, str], swapped: dict[str, str]) -> bool:
+def detect_swap_unchanged_count(
+    original: dict[str, str], swapped: dict[str, str]
+) -> bool:
     if len(original) != len(swapped):
         return False
     filled_orig = sum(1 for v in original.values() if v)
