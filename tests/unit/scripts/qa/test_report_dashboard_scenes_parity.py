@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -169,43 +170,101 @@ def test_route_primary_bindings_cover_all_seventeen_triples() -> None:
     assert payload["summary"]["unexpected_route_primary_bindings"] == []
 
 
-def test_route_reorder_for_shared_uid_preserves_binding_set() -> None:
+def _use_routes(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, routes: list[dict[str, Any]]
+) -> None:
+    contract = json.loads(_ROUTES_PATH.read_text(encoding="utf-8"))
+    path = tmp_path / "routes.json"
+    path.write_text(json.dumps({**contract, "routes": routes}), encoding="utf-8")
+    monkeypatch.setattr(subject, "ROUTES", path)
+
+
+def test_route_reorder_for_shared_uid_preserves_binding_set(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    baseline = _binding_set(subject.build_payload()["route_primary_bindings"])
+    _use_routes(monkeypatch, tmp_path, list(reversed(_load_routes())))
+    payload = subject.build_payload()
+    rows = [p for p in payload["panels"] if p["disposition"] == "route-primary"]
+    assert (
+        _binding_set(rows)
+        == _binding_set(payload["route_primary_bindings"])
+        == baseline
+    )
+    assert len(rows) == 17
+    assert payload["summary"]["route_primary_route_count"] == 6
+    assert payload["summary"]["parity_status"] == "pass"
+
+
+@pytest.mark.parametrize(
+    ("slug", "uid", "panel_id"),
+    sorted(
+        expected_route_primary_bindings(
+            routes=_load_routes(), dashboard_panel_ids=_dashboard_panel_ids()
+        )
+    ),
+)
+def test_regenerated_ledger_rejects_missing_binding(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, slug: str, uid: str, panel_id: int
+) -> None:
     routes = _load_routes()
-    boards = _dashboard_panel_ids()
-    baseline = expected_route_primary_bindings(
-        routes=routes, dashboard_panel_ids=boards
-    )
+    route = next(item for item in routes if item["slug"] == slug)
+    route["primaryPanelIds"].remove(panel_id)
+    _use_routes(monkeypatch, tmp_path, routes)
+    payload = subject.build_payload()
+    summary = payload["summary"]
+    assert summary["route_primary_binding_count"] == 16
+    assert summary["expected_route_primary_binding_count"] == 17
+    assert _binding_set(summary["missing_route_primary_bindings"]) == {
+        (slug, uid, panel_id)
+    }
+    assert summary["unexpected_route_primary_bindings"] == []
+    assert summary["parity_status"] == "fail"
 
-    # Swap the two overview routes and the two incident routes so a UID→route
-    # dict would overwrite a different survivor than the committed order.
-    reordered = copy.deepcopy(routes)
-    overview = [
-        index
-        for index, route in enumerate(reordered)
-        if "bioetl-overview-v2" in route["compatibilityUids"]
-    ]
-    incident = [
-        index
-        for index, route in enumerate(reordered)
-        if "bioetl-incident-v1" in route["compatibilityUids"]
-    ]
-    assert len(overview) == 2
-    assert len(incident) == 2
-    reordered[overview[0]], reordered[overview[1]] = (
-        reordered[overview[1]],
-        reordered[overview[0]],
-    )
-    reordered[incident[0]], reordered[incident[1]] = (
-        reordered[incident[1]],
-        reordered[incident[0]],
-    )
 
-    shuffled = expected_route_primary_bindings(
-        routes=reordered, dashboard_panel_ids=boards
-    )
-    assert shuffled == baseline
-    assert len(shuffled) == 17
-    assert len({route for route, _uid, _panel in shuffled}) == 6
+def test_cli_rejects_fresh_but_incomplete_ledger(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    routes = _load_routes()
+    home = next(route for route in routes if route["slug"] == "operations-home")
+    home["primaryPanelIds"].remove(9604)
+    _use_routes(monkeypatch, tmp_path, routes)
+    output = "reports/observability/_pytest_scenes-incomplete"
+    args = [f"--json-out={output}.json", f"--md-out={output}.md"]
+    assert subject.main(args) == 0
+    with pytest.raises(SystemExit, match="parity_status='fail'"):
+        subject.main([*args, "--check"])
+
+
+def test_misrouted_primary_binding_fails_despite_unchanged_count(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    routes = _load_routes()
+    by_slug = {route["slug"]: route for route in routes}
+    by_slug["operations-home"]["primaryPanelIds"].remove(9604)
+    by_slug["dependency-health"]["primaryPanelIds"].append(9604)
+    _use_routes(monkeypatch, tmp_path, routes)
+    summary = subject.build_payload()["summary"]
+    assert summary["route_primary_binding_count"] == 17
+    assert summary["parity_status"] == "fail"
+    assert _binding_set(summary["missing_route_primary_bindings"]) == {
+        ("operations-home", "bioetl-overview-v2", 9604)
+    }
+    assert _binding_set(summary["unexpected_route_primary_bindings"]) == {
+        ("dependency-health", "bioetl-overview-v2", 9604)
+    }
+
+
+def test_missing_explorer_route_reports_unmapped_dashboard(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    routes = [r for r in _load_routes() if r["slug"] != "run-explorer"]
+    _use_routes(monkeypatch, tmp_path, routes)
+    summary = subject.build_payload()["summary"]
+    assert summary["parity_status"] == "fail"
+    assert summary["unmapped_dashboard_uids"] == ["bioetl-run-explorer-v1"]
+    assert summary["expected_route_primary_route_count"] == 6
+    assert summary["route_primary_route_count"] == 5
 
 
 def test_removing_one_primary_binding_fails_with_set_difference() -> None:
@@ -255,6 +314,14 @@ def test_removing_one_primary_binding_fails_with_set_difference() -> None:
 
 
 def test_context_allow_list_includes_timezone_aligned_with_contracts() -> None:
+    contracts = _ROUTES_PATH.parents[1] / "kernel/contracts.ts"
+    query_keys = (
+        contracts.read_text(encoding="utf-8")
+        .split("const QUERY_KEYS:", 1)[1]
+        .split("};", 1)[0]
+    )
+    keys = re.findall(r"""^\s*\w+:\s*['"]([^'"]+)['"]""", query_keys, re.MULTILINE)
+    assert tuple(key.removeprefix("var-") for key in keys) == CONTEXT_ALLOW_LIST
     assert "timezone" in CONTEXT_ALLOW_LIST
     assert CONTEXT_ALLOW_LIST.index("timezone") == CONTEXT_ALLOW_LIST.index("to") + 1
     payload = subject.build_payload()
