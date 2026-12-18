@@ -702,14 +702,7 @@
         "graphMode": "none",
         "justifyMode": "center",
         "textMode": "value_and_name",
-        "dataLinks": [
-          {
-            "title": "Open Observability Checklist",
-            "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md",
-            "targetBlank": true,
-            "includeVars": false
-          }
-        ],
+        "dataLinks": [],
         "text": {
           "valueSize": 20,
           "titleSize": 12
@@ -2290,13 +2283,7 @@
             "mode": "html",
             "content": "<div style=\"font-size:16px;line-height:1.2\">OK · WARN · CRIT / FIRING · UNKNOWN · NO OBSERVATIONS · TELEMETRY MISSING · Not verified · Blank / No data — never assume zero. Sources and actions: panel info.</div>"
           },
-          "links": [
-            {
-              "title": "Open Observability Checklist",
-              "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md",
-              "targetBlank": true
-            }
-          ]
+          "links": []
         },
         {
           "gridPos": {
@@ -2315,13 +2302,7 @@
           "description": "<div style=\"font-size:16px;line-height:1.4\">Coverage contract<ul style=\"margin:6px 0 0 22px;padding:0\"><li style=\"font-size:16px\">Replay duplicate/overwrite risk is covered by bounded <code style=\"font-size:16px\">risk_type</code> telemetry.</li><li style=\"font-size:16px\">Manifest-to-ledger referential integrity is covered by complementary <code style=\"font-size:16px\">consistent</code> / <code style=\"font-size:16px\">inconsistent</code> ratio series.</li><li style=\"font-size:16px\">A zero blocker verdict is trustworthy only while the telemetry-coverage card is complete.</li></ul></div>",
           "fieldConfig": {
             "defaults": {
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Observability Checklist",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-                }
-              ]
+              "links": []
             }
           }
         },
@@ -2576,13 +2557,7 @@
           ],
           "title": "Monitor Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
           "type": "stat",
-          "links": [
-            {
-              "title": "Open Observability Checklist",
-              "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md",
-              "targetBlank": true
-            }
-          ],
+          "links": [],
           "transformations": [
             {
               "id": "reduce",
@@ -2667,13 +2642,7 @@
           "id": 907,
           "options": {
             "colorMode": "value",
-            "dataLinks": [
-              {
-                "targetBlank": true,
-                "title": "Open Observability Checklist",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-              }
-            ],
+            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -2860,13 +2829,7 @@
               }
             }
           ],
-          "links": [
-            {
-              "title": "Open Observability Checklist",
-              "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md",
-              "targetBlank": true
-            }
-          ]
+          "links": []
         }
       ],
       "gridPos": {
@@ -6628,23 +6591,8 @@
             "cellHeight": "sm",
             "dataLinks": [
               {
-                "title": "Open Observability Checklist",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md",
-                "targetBlank": true
-              },
-              {
                 "title": "Open Pipeline Failure Runbook",
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/pipeline-failure-critical.md",
-                "targetBlank": true
-              },
-              {
-                "title": "Open Checkpoint Debugging Runbook",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md",
-                "targetBlank": true
-              },
-              {
-                "title": "Open Run Manifest Inspection",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md",
                 "targetBlank": true
               }
             ],
@@ -6931,12 +6879,6 @@
                 "title": "Inspect active blocker",
                 "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&viewPanel=242&${__url_time_range}",
                 "targetBlank": false,
-                "includeVars": false
-              },
-              {
-                "title": "Open Observability Checklist",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md",
-                "targetBlank": true,
                 "includeVars": false
               }
             ],
@@ -7366,11 +7308,6 @@
                 "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&viewPanel=242&${__url_time_range}",
                 "targetBlank": false,
                 "includeVars": false
-              },
-              {
-                "title": "Open Observability Checklist",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md",
-                "targetBlank": true
               }
             ],
             "bioetlCurrentPresentation": {
@@ -8092,10 +8029,6 @@
             "textMode": "value",
             "dataLinks": [
               {
-                "title": "Open Checkpoint Debugging Runbook",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-              },
-              {
                 "title": "Inspect stage expectedness",
                 "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&viewPanel=243&${__url_time_range}",
                 "targetBlank": false,
@@ -8592,6 +8525,26 @@
               "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=242&${__url_time_range}",
               "targetBlank": false,
               "includeVars": false
+            },
+            {
+              "title": "Open Checkpoint Debugging Runbook",
+              "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md",
+              "targetBlank": true
+            },
+            {
+              "title": "Open Observability Checklist",
+              "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md",
+              "targetBlank": true
+            },
+            {
+              "title": "Open Run Manifest Inspection",
+              "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md",
+              "targetBlank": true
+            },
+            {
+              "title": "Open Traceability Signal Ownership",
+              "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/traceability-signal-ownership.md",
+              "targetBlank": true
             }
           ],
           "pluginVersion": "12.2.0",
@@ -9209,12 +9162,7 @@
               "values": false
             },
             "textMode": "value",
-            "dataLinks": [
-              {
-                "title": "Open Observability Checklist",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-              }
-            ],
+            "dataLinks": [],
             "text": {
               "valueSize": 20,
               "titleSize": 14
@@ -9328,12 +9276,7 @@
               "values": false
             },
             "textMode": "value",
-            "dataLinks": [
-              {
-                "title": "Open Observability Checklist",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-              }
-            ],
+            "dataLinks": [],
             "text": {
               "valueSize": 20,
               "titleSize": 14
@@ -9352,13 +9295,7 @@
           ],
           "title": "Monitor Memory Pressure",
           "type": "stat",
-          "links": [
-            {
-              "title": "Open Checkpoint Debugging Runbook",
-              "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md",
-              "targetBlank": true
-            }
-          ]
+          "links": []
         },
         {
           "datasource": {
@@ -10194,13 +10131,7 @@
               "color": {
                 "mode": "thresholds"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Traceability Signal Ownership",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/traceability-signal-ownership.md"
-                }
-              ],
+              "links": [],
               "mappings": [
                 {
                   "type": "special",
@@ -10246,13 +10177,7 @@
           "id": 122,
           "options": {
             "colorMode": "value",
-            "dataLinks": [
-              {
-                "targetBlank": true,
-                "title": "Open Traceability Signal Ownership",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/traceability-signal-ownership.md"
-              }
-            ],
+            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -10295,13 +10220,7 @@
               "color": {
                 "mode": "thresholds"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Traceability Signal Ownership",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/traceability-signal-ownership.md"
-                }
-              ],
+              "links": [],
               "mappings": [
                 {
                   "type": "special",
@@ -10346,13 +10265,7 @@
           "id": 137,
           "options": {
             "colorMode": "value",
-            "dataLinks": [
-              {
-                "targetBlank": true,
-                "title": "Open Traceability Signal Ownership",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/traceability-signal-ownership.md"
-              }
-            ],
+            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -10395,13 +10308,7 @@
               "color": {
                 "mode": "thresholds"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Run Manifest Inspection",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-                }
-              ],
+              "links": [],
               "mappings": [
                 {
                   "type": "special",
@@ -10446,13 +10353,7 @@
           "id": 1,
           "options": {
             "colorMode": "value",
-            "dataLinks": [
-              {
-                "targetBlank": true,
-                "title": "Open Run Manifest Inspection",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-              }
-            ],
+            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -10495,13 +10396,7 @@
               "color": {
                 "mode": "thresholds"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Checkpoint Debugging Runbook",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-                }
-              ],
+              "links": [],
               "mappings": [
                 {
                   "type": "special",
@@ -10547,13 +10442,7 @@
           "id": 3,
           "options": {
             "colorMode": "value",
-            "dataLinks": [
-              {
-                "targetBlank": true,
-                "title": "Open Checkpoint Debugging Runbook",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-              }
-            ],
+            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -10596,13 +10485,7 @@
               "color": {
                 "mode": "thresholds"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Checkpoint Debugging Runbook",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-                }
-              ],
+              "links": [],
               "mappings": [
                 {
                   "type": "special",
@@ -10647,13 +10530,7 @@
           "id": 104,
           "options": {
             "colorMode": "value",
-            "dataLinks": [
-              {
-                "targetBlank": true,
-                "title": "Open Checkpoint Debugging Runbook",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-              }
-            ],
+            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -10696,13 +10573,7 @@
               "color": {
                 "mode": "thresholds"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Traceability Signal Ownership",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/traceability-signal-ownership.md"
-                }
-              ],
+              "links": [],
               "mappings": [
                 {
                   "type": "special",
@@ -10810,13 +10681,7 @@
           "id": 138,
           "options": {
             "showHeader": true,
-            "dataLinks": [
-              {
-                "targetBlank": true,
-                "title": "Open Traceability Signal Ownership",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/traceability-signal-ownership.md"
-              }
-            ],
+            "dataLinks": [],
             "cellHeight": "sm",
             "footer": {
               "show": true,
@@ -10866,13 +10731,7 @@
               "color": {
                 "mode": "thresholds"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Checkpoint Debugging Runbook",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-                }
-              ],
+              "links": [],
               "mappings": [
                 {
                   "type": "special",
@@ -10917,13 +10776,7 @@
           "id": 120,
           "options": {
             "colorMode": "value",
-            "dataLinks": [
-              {
-                "targetBlank": true,
-                "title": "Open Checkpoint Debugging Runbook",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-              }
-            ],
+            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -10966,13 +10819,7 @@
               "color": {
                 "mode": "thresholds"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Run Manifest Inspection",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-                }
-              ],
+              "links": [],
               "mappings": [
                 {
                   "type": "value",
@@ -11034,13 +10881,7 @@
           "id": 132,
           "options": {
             "colorMode": "value",
-            "dataLinks": [
-              {
-                "targetBlank": true,
-                "title": "Open Run Manifest Inspection",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-              }
-            ],
+            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -11083,13 +10924,7 @@
               "color": {
                 "mode": "palette-classic"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Run Manifest Inspection",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-                }
-              ],
+              "links": [],
               "mappings": [],
               "unit": "short",
               "noValue": "TELEMETRY MISSING — series not emitted for this selector (not a zero)",
@@ -11151,13 +10986,7 @@
               "color": {
                 "mode": "palette-classic"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Traceability Signal Ownership",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/traceability-signal-ownership.md"
-                }
-              ],
+              "links": [],
               "mappings": [],
               "unit": "short",
               "noValue": "UNKNOWN",
@@ -11288,13 +11117,7 @@
           "id": 891,
           "options": {
             "colorMode": "value",
-            "dataLinks": [
-              {
-                "targetBlank": true,
-                "title": "Open Checkpoint Debugging Runbook",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-              }
-            ],
+            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -11350,13 +11173,7 @@
                 "mode": "thresholds"
               },
               "decimals": 0,
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Checkpoint Debugging Runbook",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-                }
-              ],
+              "links": [],
               "mappings": [
                 {
                   "type": "special",
@@ -11525,13 +11342,7 @@
           "id": 893,
           "options": {
             "colorMode": "value",
-            "dataLinks": [
-              {
-                "targetBlank": true,
-                "title": "Open Run Manifest Inspection",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-              }
-            ],
+            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -11586,13 +11397,7 @@
               "color": {
                 "mode": "thresholds"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Run Manifest Inspection",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-                }
-              ],
+              "links": [],
               "mappings": [
                 {
                   "type": "special",
@@ -11637,13 +11442,7 @@
           "id": 2,
           "options": {
             "colorMode": "value",
-            "dataLinks": [
-              {
-                "targetBlank": true,
-                "title": "Open Run Manifest Inspection",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-              }
-            ],
+            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -11741,12 +11540,7 @@
               "values": false
             },
             "textMode": "value",
-            "dataLinks": [
-              {
-                "title": "Open Checkpoint Debugging Runbook",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-              }
-            ],
+            "dataLinks": [],
             "text": {
               "valueSize": 20,
               "titleSize": 14
@@ -11786,13 +11580,7 @@
               "color": {
                 "mode": "thresholds"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Run Manifest Inspection",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-                }
-              ],
+              "links": [],
               "mappings": [
                 {
                   "type": "value",
@@ -11854,13 +11642,7 @@
           "id": 133,
           "options": {
             "colorMode": "value",
-            "dataLinks": [
-              {
-                "targetBlank": true,
-                "title": "Open Run Manifest Inspection",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-              }
-            ],
+            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -11903,13 +11685,7 @@
               "color": {
                 "mode": "thresholds"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Checkpoint Debugging Runbook",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-                }
-              ],
+              "links": [],
               "mappings": [
                 {
                   "type": "special",
@@ -11954,13 +11730,7 @@
           "id": 121,
           "options": {
             "colorMode": "value",
-            "dataLinks": [
-              {
-                "targetBlank": true,
-                "title": "Open Checkpoint Debugging Runbook",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-              }
-            ],
+            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -12003,13 +11773,7 @@
               "color": {
                 "mode": "palette-classic"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Checkpoint Debugging Runbook",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-                }
-              ],
+              "links": [],
               "mappings": [],
               "noValue": "UNKNOWN",
               "thresholds": {
@@ -12077,13 +11841,7 @@
               "color": {
                 "mode": "palette-classic"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Checkpoint Debugging Runbook",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-                }
-              ],
+              "links": [],
               "mappings": [],
               "unit": "short",
               "noValue": "UNKNOWN",
@@ -12138,13 +11896,7 @@
               "color": {
                 "mode": "palette-classic"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Checkpoint Debugging Runbook",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-                }
-              ],
+              "links": [],
               "mappings": [],
               "thresholds": {
                 "mode": "absolute",
@@ -12213,13 +11965,7 @@
               "color": {
                 "mode": "palette-classic"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Run Manifest Inspection",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-                }
-              ],
+              "links": [],
               "mappings": [],
               "unit": "short",
               "noValue": "UNKNOWN",
@@ -12278,13 +12024,7 @@
               "color": {
                 "mode": "palette-classic"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Checkpoint Debugging Runbook",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-                }
-              ],
+              "links": [],
               "mappings": [],
               "thresholds": {
                 "mode": "absolute",
@@ -12375,13 +12115,7 @@
               "color": {
                 "mode": "palette-classic"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Checkpoint Debugging Runbook",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-                }
-              ],
+              "links": [],
               "mappings": [],
               "thresholds": {
                 "mode": "absolute",
@@ -12646,12 +12380,7 @@
               "values": false
             },
             "textMode": "value",
-            "dataLinks": [
-              {
-                "title": "Open Run Manifest Inspection",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-              }
-            ],
+            "dataLinks": [],
             "text": {
               "valueSize": 20,
               "titleSize": 14
@@ -12899,13 +12628,7 @@
               "color": {
                 "mode": "palette-classic"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Run Manifest Inspection",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-                }
-              ],
+              "links": [],
               "mappings": [],
               "unit": "short",
               "noValue": "TELEMETRY MISSING — series not emitted for this selector (not a zero)",
@@ -12932,13 +12655,7 @@
           "id": 908,
           "options": {
             "showHeader": true,
-            "dataLinks": [
-              {
-                "targetBlank": true,
-                "title": "Open Run Manifest Inspection",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-              }
-            ],
+            "dataLinks": [],
             "cellHeight": "sm",
             "footer": {
               "show": true,
@@ -13115,13 +12832,7 @@
               "color": {
                 "mode": "thresholds"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Observability Checklist",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-                }
-              ],
+              "links": [],
               "mappings": [
                 {
                   "type": "special",
@@ -13166,13 +12877,7 @@
           "id": 8804,
           "options": {
             "colorMode": "value",
-            "dataLinks": [
-              {
-                "targetBlank": true,
-                "title": "Open Observability Checklist",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-              }
-            ],
+            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -13215,13 +12920,7 @@
               "color": {
                 "mode": "thresholds"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Observability Checklist",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-                }
-              ],
+              "links": [],
               "mappings": [
                 {
                   "type": "value",
@@ -13283,13 +12982,7 @@
           "id": 136,
           "options": {
             "colorMode": "value",
-            "dataLinks": [
-              {
-                "targetBlank": true,
-                "title": "Open Observability Checklist",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-              }
-            ],
+            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -13497,13 +13190,7 @@
               "color": {
                 "mode": "palette-classic"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Observability Checklist",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-                }
-              ],
+              "links": [],
               "mappings": [],
               "unit": "short",
               "noValue": "TELEMETRY MISSING — series not emitted for this selector (not a zero)",
@@ -13643,12 +13330,7 @@
               "mode": "multi",
               "sort": "desc"
             },
-            "dataLinks": [
-              {
-                "title": "Open Observability Checklist",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-              }
-            ]
+            "dataLinks": []
           },
           "targets": [
             {
@@ -13685,13 +13367,7 @@
               "color": {
                 "mode": "thresholds"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Checkpoint Debugging Runbook",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-                }
-              ],
+              "links": [],
               "mappings": [
                 {
                   "type": "special",
@@ -13736,13 +13412,7 @@
           "id": 101,
           "options": {
             "colorMode": "value",
-            "dataLinks": [
-              {
-                "targetBlank": true,
-                "title": "Open Checkpoint Debugging Runbook",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-              }
-            ],
+            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -13835,12 +13505,7 @@
               "mode": "multi",
               "sort": "desc"
             },
-            "dataLinks": [
-              {
-                "title": "Open Observability Checklist",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-              }
-            ]
+            "dataLinks": []
           },
           "targets": [
             {
@@ -13877,13 +13542,7 @@
               "color": {
                 "mode": "thresholds"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Checkpoint Debugging Runbook",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-                }
-              ],
+              "links": [],
               "mappings": [
                 {
                   "type": "special",
@@ -13928,13 +13587,7 @@
           "id": 102,
           "options": {
             "colorMode": "value",
-            "dataLinks": [
-              {
-                "targetBlank": true,
-                "title": "Open Checkpoint Debugging Runbook",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-              }
-            ],
+            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -13977,13 +13630,7 @@
               "color": {
                 "mode": "thresholds"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Checkpoint Debugging Runbook",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-                }
-              ],
+              "links": [],
               "mappings": [
                 {
                   "type": "special",
@@ -14028,13 +13675,7 @@
           "id": 103,
           "options": {
             "colorMode": "value",
-            "dataLinks": [
-              {
-                "targetBlank": true,
-                "title": "Open Checkpoint Debugging Runbook",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-              }
-            ],
+            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -14077,13 +13718,7 @@
               "color": {
                 "mode": "palette-classic"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Observability Checklist",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-                }
-              ],
+              "links": [],
               "mappings": [],
               "thresholds": {
                 "mode": "absolute",
@@ -14168,13 +13803,7 @@
               "color": {
                 "mode": "palette-classic"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Observability Checklist",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-                }
-              ],
+              "links": [],
               "mappings": [],
               "unit": "short",
               "noValue": "UNKNOWN",
@@ -14229,13 +13858,7 @@
               "color": {
                 "mode": "palette-classic"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Observability Checklist",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-                }
-              ],
+              "links": [],
               "mappings": [],
               "unit": "short",
               "noValue": "UNKNOWN",
@@ -14290,13 +13913,7 @@
               "color": {
                 "mode": "palette-classic"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Observability Checklist",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-                }
-              ],
+              "links": [],
               "mappings": [],
               "thresholds": {
                 "mode": "absolute",
@@ -14386,13 +14003,7 @@
               "color": {
                 "mode": "palette-classic"
               },
-              "links": [
-                {
-                  "targetBlank": true,
-                  "title": "Open Observability Checklist",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-                }
-              ],
+              "links": [],
               "mappings": [],
               "thresholds": {
                 "mode": "absolute",
