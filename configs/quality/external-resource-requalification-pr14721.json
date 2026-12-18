@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "bf4b9e0b31597cfe36d432b69d3fdf507b3bca4c",
-  "source_ref": "983e6d8f1e3466a965a3b06b60cafc7ed3abea32",
+  "catalog_ref": "81f70cb193f0e6cdbd7d3788fca0a793831d7cb3",
+  "source_ref": "22b3070c73186d53f7e55463474c38b4d69c942a",
   "source_reviews": {
     "src/bioetl/infrastructure/audit/registry_sync_audit.py": "Compare CSV records, proposals and source addresses against supplied Gold rows in memory. No new external resources."
   },

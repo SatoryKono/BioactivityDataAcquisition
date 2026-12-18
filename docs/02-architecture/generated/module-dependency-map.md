@@ -5,7 +5,7 @@
 
 ## Summary
 
-- Scanned modules: `2842`
+- Scanned modules: `2843`
 - Internal import edges (raw): `9826`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
