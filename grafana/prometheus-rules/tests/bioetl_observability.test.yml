@@ -1161,6 +1161,12 @@ tests:
         values: "1+0x20"
       - series: 'bioetl_pipeline_runs_total{pipeline="chembl_assay",run_type="backfill",status="success"}'
         values: "0+0x10 1+0x10"
+      # Keep preflight/infra green so positive-only failure_signals (INC-04) do not
+      # surface absent health gauges as runtime CRIT in this gold-lifecycle case.
+      - series: 'bioetl_pipeline_health_check_passed{pipeline="chembl_assay",component="data_source"}'
+        values: "1+0x20"
+      - series: 'bioetl_infrastructure_validated{pipeline="chembl_assay"}'
+        values: "1+0x20"
       - series: 'bioetl_stage_backlog_records{pipeline="chembl_assay",run_type="backfill",stage="output"}'
         values: "0+0x20"
       - series: 'bioetl_stage_records_total{pipeline="chembl_assay",run_type="backfill",stage="gold",outcome="excluded_by_contract"}'
@@ -1211,6 +1217,10 @@ tests:
     input_series:
       - series: 'bioetl_pipeline_runs_total{pipeline="chembl_assay",run_type="backfill",status="success"}'
         values: "0+0x10 1+0x10"
+      - series: 'bioetl_pipeline_health_check_passed{pipeline="chembl_assay",component="data_source"}'
+        values: "1+0x20"
+      - series: 'bioetl_infrastructure_validated{pipeline="chembl_assay"}'
+        values: "1+0x20"
       - series: 'bioetl_records_processed_total{pipeline="chembl_assay",stage="bronze",run_type="backfill"}'
         values: "1000+0x20"
       - series: 'bioetl_stage_records_total{pipeline="chembl_assay",run_type="backfill",stage="gold",outcome="excluded_by_contract"}'
@@ -1246,6 +1256,10 @@ tests:
     input_series:
       - series: 'bioetl_pipeline_runs_total{pipeline="chembl_assay",run_type="backfill",status="success"}'
         values: "0+0x10 1+0x10"
+      - series: 'bioetl_pipeline_health_check_passed{pipeline="chembl_assay",component="data_source"}'
+        values: "1+0x20"
+      - series: 'bioetl_infrastructure_validated{pipeline="chembl_assay"}'
+        values: "1+0x20"
       - series: 'up{job="bioetl"}'
         values: "0+0x20"
       - series: 'prometheus_rule_evaluation_failures_total{rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
@@ -1393,6 +1407,164 @@ tests:
         exp_samples:
           - labels: '{__name__="bioetl_control_plane_ledger_fail_severity_30m",pipeline="chembl"}'
             value: 2
+
+  # #14578: pipeline-scoped Trust families must not fan out across run_type.
+  - name: trust-replay-blocker-pipeline-scoped-no-double-count-two-run-types
+    interval: 1m
+    input_series:
+      - series: 'bioetl_control_plane_manifest_present{pipeline="chembl",run_type="backfill"}'
+        values: "1+0x20"
+      - series: 'bioetl_control_plane_manifest_present{pipeline="chembl",run_type="incremental"}'
+        values: "1+0x20"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl",event_type="run_failed",status="failed"}'
+        values: "0x10 1+0x10"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl",disposition="schema_incompatible"}'
+        values: "0+0x20"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl",replay_capability="resume_only",strict_requirement="true",status="not_reconstructable"}'
+        values: "0+0x20"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl",layer="silver",ref_type="parent_run"}'
+        values: "0+0x20"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="backfill",integrity_type="inconsistent"}'
+        values: "0+0x20"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="incremental",integrity_type="inconsistent"}'
+        values: "0+0x20"
+    promql_expr_test:
+      - expr: count(bioetl_trust_replay_blocker_events_total{pipeline="chembl",family="ledger_append_failed"})
+        eval_time: 15m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl",family="ledger_append_failed"}
+        eval_time: 15m
+        exp_samples:
+          - labels: '{__name__="bioetl_trust_replay_blocker_events_total",counting_scope="pipeline",family="ledger_append_failed",pipeline="chembl",run_type="unattributed"}'
+            value: 1
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl",run_type="backfill",family="ledger_append_failed"}
+        eval_time: 15m
+        exp_samples: []
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl",run_type="incremental",family="ledger_append_failed"}
+        eval_time: 15m
+        exp_samples: []
+      - expr: round((sum(increase(bioetl_trust_replay_blocker_events_total{pipeline="chembl",run_type=~".*",family="ledger_append_failed"}[15m])) + sum(max_over_time(bioetl_trust_replay_blocker_integrity{pipeline="chembl",run_type=~".*"}[15m]) > bool 0)))
+        eval_time: 15m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      # Concrete run_type does not inherit pipeline-scoped ledger events
+      # (empty sum, not a false 1 attributed to backfill).
+      - expr: sum(increase(bioetl_trust_replay_blocker_events_total{pipeline="chembl",run_type="backfill",family="ledger_append_failed"}[15m]))
+        eval_time: 15m
+        exp_samples: []
+      - expr: count(bioetl_trust_replay_blocker_events_total{pipeline="chembl",run_type=~"backfill|incremental",family="ledger_append_failed"})
+        eval_time: 15m
+        exp_samples: []
+
+  - name: trust-replay-blocker-pipeline-scoped-families-and-three-run-types
+    interval: 1m
+    input_series:
+      - series: 'bioetl_control_plane_manifest_present{pipeline="chembl",run_type="backfill"}'
+        values: "1+0x20"
+      - series: 'bioetl_control_plane_manifest_present{pipeline="chembl",run_type="incremental"}'
+        values: "1+0x20"
+      - series: 'bioetl_control_plane_manifest_present{pipeline="chembl",run_type="batch"}'
+        values: "1+0x20"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl",event_type="run_failed",status="failed"}'
+        values: "0x8 1+0x12"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl",disposition="schema_incompatible"}'
+        values: "0x8 1+0x12"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl",replay_capability="resume_only",strict_requirement="true",status="not_reconstructable"}'
+        values: "0x8 1+0x12"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl",layer="silver",ref_type="parent_run"}'
+        values: "0x8 1+0x12"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl",run_type="incremental",status="failed"}'
+        values: "0x8 1+0x12"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl",run_type="backfill",replay_capability="resume_only",drift_type="output_hash",status="detected"}'
+        values: "0x8 1+0x12"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="backfill",integrity_type="inconsistent"}'
+        values: "0+0x20"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="incremental",integrity_type="inconsistent"}'
+        values: "0+0x20"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="batch",integrity_type="inconsistent"}'
+        values: "0+0x20"
+    promql_expr_test:
+      - expr: sum(bioetl_trust_replay_blocker_events_total{pipeline="chembl",family="ledger_append_failed"})
+        eval_time: 15m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: sum(bioetl_trust_replay_blocker_events_total{pipeline="chembl",family="checkpoint_incompatible"})
+        eval_time: 15m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: sum(bioetl_trust_replay_blocker_events_total{pipeline="chembl",family="not_reconstructable"})
+        eval_time: 15m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: sum(bioetl_trust_replay_blocker_events_total{pipeline="chembl",family="lineage_refs_missing"})
+        eval_time: 15m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl",family="checkpoint_incompatible"}
+        eval_time: 15m
+        exp_samples:
+          - labels: '{__name__="bioetl_trust_replay_blocker_events_total",counting_scope="pipeline",family="checkpoint_incompatible",pipeline="chembl",run_type="unattributed"}'
+            value: 1
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl",family="not_reconstructable"}
+        eval_time: 15m
+        exp_samples:
+          - labels: '{__name__="bioetl_trust_replay_blocker_events_total",counting_scope="pipeline",family="not_reconstructable",pipeline="chembl",run_type="unattributed"}'
+            value: 1
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl",family="lineage_refs_missing"}
+        eval_time: 15m
+        exp_samples:
+          - labels: '{__name__="bioetl_trust_replay_blocker_events_total",counting_scope="pipeline",family="lineage_refs_missing",pipeline="chembl",run_type="unattributed"}'
+            value: 1
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl",run_type="incremental",family="manifest_write_failed"}
+        eval_time: 15m
+        exp_samples:
+          - labels: '{__name__="bioetl_trust_replay_blocker_events_total",family="manifest_write_failed",pipeline="chembl",run_type="incremental"}'
+            value: 1
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl",run_type="backfill",family="replay_drift"}
+        eval_time: 15m
+        exp_samples:
+          - labels: '{__name__="bioetl_trust_replay_blocker_events_total",family="replay_drift",pipeline="chembl",run_type="backfill"}'
+            value: 1
+      - expr: round(sum(increase(bioetl_trust_replay_blocker_events_total{pipeline="chembl",run_type=~".*",family=~"ledger_append_failed|checkpoint_incompatible|not_reconstructable|lineage_refs_missing"}[15m])))
+        eval_time: 15m
+        exp_samples:
+          - labels: '{}'
+            value: 4
+
+  - name: trust-replay-blocker-pipeline-scoped-counter-reset-stays-once
+    interval: 1m
+    input_series:
+      - series: 'bioetl_control_plane_manifest_present{pipeline="chembl",run_type="backfill"}'
+        values: "1+0x24"
+      - series: 'bioetl_control_plane_manifest_present{pipeline="chembl",run_type="incremental"}'
+        values: "1+0x24"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl",event_type="run_failed",status="failed"}'
+        values: "5+0x8 0 1+0x15"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="backfill",integrity_type="inconsistent"}'
+        values: "0+0x24"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="incremental",integrity_type="inconsistent"}'
+        values: "0+0x24"
+    promql_expr_test:
+      - expr: count(bioetl_trust_replay_blocker_events_total{pipeline="chembl",family="ledger_append_failed"})
+        eval_time: 20m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: round(sum(increase(bioetl_trust_replay_blocker_events_total{pipeline="chembl",run_type=~".*",family="ledger_append_failed"}[20m])))
+        eval_time: 20m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl",run_type="incremental",family="ledger_append_failed"}
+        eval_time: 20m
+        exp_samples: []
 
   - name: control-plane-current-evidence-unknown-without-present-gauge
     interval: 1m
@@ -3076,6 +3248,10 @@ tests:
     input_series:
     - series: bioetl_pipeline_runs_total{pipeline="chembl_assay",run_type="backfill",status="success"}
       values: 0+0x10 1+0x10
+    - series: bioetl_pipeline_health_check_passed{pipeline="chembl_assay",component="data_source"}
+      values: 1+0x20
+    - series: bioetl_infrastructure_validated{pipeline="chembl_assay"}
+      values: 1+0x20
     - series: up{job="bioetl"}
       values: 0+0x20
     - series: prometheus_rule_evaluation_failures_total{rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}
@@ -3593,3 +3769,185 @@ tests:
           or count by (job) (up))))
         eval_time: 5m
         exp_samples: []
+
+  # INC-01 / #14576: bool + and/unless must not treat value-0 series as matches.
+  - name: inc01-bool-compare-repro-expects-0-0-1
+    interval: 1m
+    input_series:
+      # Ingestion: backlog=1 and lag=1s must stay inactive (was false-positive 1).
+      - series: 'bioetl_stage_backlog_records{pipeline="inc01_ingestion",run_type="incremental",stage="ingestion"}'
+        values: "1+0x20"
+      - series: 'bioetl_stage_lag_seconds{pipeline="inc01_ingestion",run_type="incremental",stage="ingestion"}'
+        values: "1+0x20"
+      - series: 'bioetl_pipeline_runs_total{pipeline="inc01_ingestion",run_type="incremental",status="success"}'
+        values: "1+0x20"
+      # Gold: output backlog with gold expected=0 must stay inactive (was false-positive 1).
+      - series: 'bioetl_stage_backlog_records{pipeline="inc01_gold",run_type="incremental",stage="output"}'
+        values: "1+0x20"
+      - series: 'bioetl_pipeline_stage_expected{pipeline="inc01_gold",stage="gold"}'
+        values: "0+0x20"
+      - series: 'bioetl_pipeline_runs_total{pipeline="inc01_gold",run_type="incremental",status="success"}'
+        values: "1+0x20"
+      # No terminal: bronze present, flat terminal counter must fire (was false-negative 0).
+      - series: 'bioetl_records_processed_total{pipeline="inc01_terminal",run_type="incremental",stage="bronze"}'
+        values: "10+0x35"
+      - series: 'bioetl_pipeline_runs_total{pipeline="inc01_terminal",run_type="incremental",status="success"}'
+        values: "1+0x35"
+    promql_expr_test:
+      - expr: bioetl_runtime_alert_condition_ingestion_throughput_degraded_15m{pipeline="inc01_ingestion",run_type="incremental"}
+        eval_time: 15m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_ingestion_throughput_degraded_15m",pipeline="inc01_ingestion",run_type="incremental"}'
+            value: 0
+      - expr: bioetl_runtime_alert_condition_gold_write_missing_15m{pipeline="inc01_gold",run_type="incremental"}
+        eval_time: 15m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_gold_write_missing_15m",pipeline="inc01_gold",run_type="incremental"}'
+            value: 0
+      - expr: bioetl_runtime_alert_condition_no_terminal_run_30m{pipeline="inc01_terminal",run_type="incremental"}
+        eval_time: 30m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_no_terminal_run_30m",pipeline="inc01_terminal",run_type="incremental"}'
+            value: 1
+
+  - name: inc01-ingestion-lag-boundary-299-300-301
+    interval: 1m
+    input_series:
+      - series: 'bioetl_stage_backlog_records{pipeline="inc01_lag299",run_type="incremental",stage="ingestion"}'
+        values: "1+0x20"
+      - series: 'bioetl_stage_lag_seconds{pipeline="inc01_lag299",run_type="incremental",stage="ingestion"}'
+        values: "299+0x20"
+      - series: 'bioetl_stage_backlog_records{pipeline="inc01_lag300",run_type="incremental",stage="ingestion"}'
+        values: "1+0x20"
+      - series: 'bioetl_stage_lag_seconds{pipeline="inc01_lag300",run_type="incremental",stage="ingestion"}'
+        values: "300+0x20"
+      - series: 'bioetl_stage_backlog_records{pipeline="inc01_lag301",run_type="incremental",stage="ingestion"}'
+        values: "1+0x20"
+      - series: 'bioetl_stage_lag_seconds{pipeline="inc01_lag301",run_type="incremental",stage="ingestion"}'
+        values: "301+0x20"
+      # Missing lag series: empty product (no false positive from backlog alone).
+      - series: 'bioetl_stage_backlog_records{pipeline="inc01_lag_missing",run_type="incremental",stage="ingestion"}'
+        values: "1+0x20"
+    promql_expr_test:
+      - expr: bioetl_runtime_alert_condition_ingestion_throughput_degraded_15m{pipeline="inc01_lag299",run_type="incremental"}
+        eval_time: 15m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_ingestion_throughput_degraded_15m",pipeline="inc01_lag299",run_type="incremental"}'
+            value: 0
+      - expr: bioetl_runtime_alert_condition_ingestion_throughput_degraded_15m{pipeline="inc01_lag300",run_type="incremental"}
+        eval_time: 15m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_ingestion_throughput_degraded_15m",pipeline="inc01_lag300",run_type="incremental"}'
+            value: 1
+      - expr: bioetl_runtime_alert_condition_ingestion_throughput_degraded_15m{pipeline="inc01_lag301",run_type="incremental"}
+        eval_time: 15m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_ingestion_throughput_degraded_15m",pipeline="inc01_lag301",run_type="incremental"}'
+            value: 1
+      - expr: bioetl_runtime_alert_condition_ingestion_throughput_degraded_15m{pipeline="inc01_lag_missing",run_type="incremental"}
+        eval_time: 15m
+        exp_samples: []
+
+  - name: inc01-gold-expectation-0-1-missing
+    interval: 1m
+    input_series:
+      - series: 'bioetl_stage_backlog_records{pipeline="inc01_g0",run_type="incremental",stage="output"}'
+        values: "1+0x20"
+      - series: 'bioetl_pipeline_stage_expected{pipeline="inc01_g0",stage="gold"}'
+        values: "0+0x20"
+      - series: 'bioetl_pipeline_runs_total{pipeline="inc01_g0",run_type="incremental",status="success"}'
+        values: "1+0x20"
+      - series: 'bioetl_stage_backlog_records{pipeline="inc01_g1",run_type="incremental",stage="output"}'
+        values: "1+0x20"
+      - series: 'bioetl_pipeline_stage_expected{pipeline="inc01_g1",stage="gold"}'
+        values: "1+0x20"
+      - series: 'bioetl_pipeline_runs_total{pipeline="inc01_g1",run_type="incremental",status="success"}'
+        values: "1+0x20"
+      # Missing gold expectation series with universe fill → 0.
+      - series: 'bioetl_stage_backlog_records{pipeline="inc01_gmiss",run_type="incremental",stage="output"}'
+        values: "1+0x20"
+      - series: 'bioetl_pipeline_runs_total{pipeline="inc01_gmiss",run_type="incremental",status="success"}'
+        values: "1+0x20"
+    promql_expr_test:
+      - expr: bioetl_runtime_alert_condition_gold_write_missing_15m{pipeline="inc01_g0",run_type="incremental"}
+        eval_time: 15m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_gold_write_missing_15m",pipeline="inc01_g0",run_type="incremental"}'
+            value: 0
+      - expr: bioetl_runtime_alert_condition_gold_write_missing_15m{pipeline="inc01_g1",run_type="incremental"}
+        eval_time: 15m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_gold_write_missing_15m",pipeline="inc01_g1",run_type="incremental"}'
+            value: 1
+      - expr: bioetl_runtime_alert_condition_gold_write_missing_15m{pipeline="inc01_gmiss",run_type="incremental"}
+        eval_time: 15m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_gold_write_missing_15m",pipeline="inc01_gmiss",run_type="incremental"}'
+            value: 0
+
+  - name: inc01-terminal-growth-0-1-missing
+    interval: 1m
+    input_series:
+      # Flat terminal counter (increase 0) with bronze → fire.
+      - series: 'bioetl_records_processed_total{pipeline="inc01_t0",run_type="incremental",stage="bronze"}'
+        values: "10+0x35"
+      - series: 'bioetl_pipeline_runs_total{pipeline="inc01_t0",run_type="incremental",status="success"}'
+        values: "1+0x35"
+      # Growing terminal counter → inactive.
+      - series: 'bioetl_records_processed_total{pipeline="inc01_t1",run_type="incremental",stage="bronze"}'
+        values: "10+0x35"
+      - series: 'bioetl_pipeline_runs_total{pipeline="inc01_t1",run_type="incremental",status="success"}'
+        values: "0+1x35"
+      # Missing terminal series with bronze → fire (unless has no match).
+      - series: 'bioetl_records_processed_total{pipeline="inc01_tmiss",run_type="incremental",stage="bronze"}'
+        values: "10+0x35"
+      - series: 'bioetl_workflow_pipeline_expected{pipeline="inc01_tmiss",run_type="incremental",workflow="w"}'
+        values: "1+0x35"
+    promql_expr_test:
+      - expr: bioetl_runtime_alert_condition_no_terminal_run_30m{pipeline="inc01_t0",run_type="incremental"}
+        eval_time: 30m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_no_terminal_run_30m",pipeline="inc01_t0",run_type="incremental"}'
+            value: 1
+      - expr: bioetl_runtime_alert_condition_no_terminal_run_30m{pipeline="inc01_t1",run_type="incremental"}
+        eval_time: 30m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_no_terminal_run_30m",pipeline="inc01_t1",run_type="incremental"}'
+            value: 0
+      - expr: bioetl_runtime_alert_condition_no_terminal_run_30m{pipeline="inc01_tmiss",run_type="incremental"}
+        eval_time: 30m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_no_terminal_run_30m",pipeline="inc01_tmiss",run_type="incremental"}'
+            value: 1
+
+  - name: inc01-blocker-reasons-match-truth-table
+    interval: 1m
+    input_series:
+      - series: 'bioetl_stage_backlog_records{pipeline="inc01_reason",run_type="incremental",stage="ingestion"}'
+        values: "1+0x20"
+      - series: 'bioetl_stage_lag_seconds{pipeline="inc01_reason",run_type="incremental",stage="ingestion"}'
+        values: "1+0x20"
+      - series: 'bioetl_stage_backlog_records{pipeline="inc01_reason",run_type="incremental",stage="output"}'
+        values: "1+0x20"
+      - series: 'bioetl_pipeline_stage_expected{pipeline="inc01_reason",stage="gold"}'
+        values: "0+0x20"
+      - series: 'bioetl_records_processed_total{pipeline="inc01_reason",run_type="incremental",stage="bronze"}'
+        values: "10+0x35"
+      - series: 'bioetl_pipeline_runs_total{pipeline="inc01_reason",run_type="incremental",status="success"}'
+        values: "1+0x35"
+    promql_expr_test:
+      - expr: bioetl_runtime_current_blocker_reason{pipeline="inc01_reason",run_type="incremental",reason="ingestion_throughput_degraded"}
+        eval_time: 30m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_current_blocker_reason",action_dashboard_uid="bioetl-overview-v2",action_scope="var-pipeline=inc01_reason",action_target="runtime",pipeline="inc01_reason",reason="ingestion_throughput_degraded",run_type="incremental",severity="degraded"}'
+            value: 0
+      - expr: bioetl_runtime_current_blocker_reason{pipeline="inc01_reason",run_type="incremental",reason="gold_write_missing"}
+        eval_time: 30m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_current_blocker_reason",action_dashboard_uid="bioetl-dq-v2",action_scope="var-pipeline=inc01_reason&var-stage=$__all",action_target="data_quality",pipeline="inc01_reason",reason="gold_write_missing",run_type="incremental",severity="failing"}'
+            value: 0
+      - expr: bioetl_runtime_current_blocker_reason{pipeline="inc01_reason",run_type="incremental",reason="no_terminal_run"}
+        eval_time: 30m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_current_blocker_reason",action_dashboard_uid="bioetl-overview-v2",action_scope="var-pipeline=inc01_reason",action_target="workflow",pipeline="inc01_reason",reason="no_terminal_run",run_type="incremental",severity="degraded"}'
+            value: 1

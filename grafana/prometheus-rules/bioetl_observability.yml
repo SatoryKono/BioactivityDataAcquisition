@@ -1,4 +1,6 @@
 groups:
+  # INC-03 14579: check direct evidence before filling zeros for provider/status
+  # SVC-GAP 14591: preserve visible gaps, spanNulls=false
   # Large recording monogroup (~140 rules). Evaluate every 30s (not global 15s)
   # to cut same-timestamp ingest pressure and peak RSS on 32 GiB Desktop hosts.
   - name: bioetl_runtime_dashboard_recording
@@ -67,8 +69,10 @@ groups:
       - record: bioetl_runtime_alert_condition_record_flow_invariant_violated_15m
         expr: sum by (pipeline, run_type, invariant) (increase(bioetl_record_flow_invariants_total{status="violated"}[15m])) > bool 0
 
+      # Use arithmetic (not and) so a false lag/backlog bool stays 0 instead of
+      # matching on label presence. Missing lag/backlog series stay empty.
       - record: bioetl_runtime_alert_condition_ingestion_throughput_degraded_15m
-        expr: (max by (pipeline, run_type) (max_over_time(bioetl_stage_backlog_records{stage="ingestion"}[15m])) > bool 0) and on (pipeline, run_type) (max by (pipeline, run_type) (max_over_time(bioetl_stage_lag_seconds{stage="ingestion"}[15m])) >= bool 300)
+        expr: (max by (pipeline, run_type) (max_over_time(bioetl_stage_backlog_records{stage="ingestion"}[15m])) > bool 0) * on (pipeline, run_type) (max by (pipeline, run_type) (max_over_time(bioetl_stage_lag_seconds{stage="ingestion"}[15m])) >= bool 300)
 
       - record: bioetl_runtime_alert_condition_stage_backlog_active_15m
         expr: max by (pipeline, run_type, stage) (bioetl_stage_backlog_records{stage!="validation"}) > bool 0
@@ -102,11 +106,13 @@ groups:
       - record: bioetl_overview_pipeline_run_type_universe
         expr: bioetl_runtime_pipeline_run_type_universe
 
+      # Filter gold expectation without bool so expected=0 does not keep a series
+      # that and would treat as a match (INC-01 / #14576).
       - record: bioetl_runtime_alert_condition_gold_write_missing_15m
         expr: >-
           (
             (max by (pipeline, run_type) (bioetl_stage_backlog_records{stage="output"}) > bool 0)
-            and on (pipeline) (bioetl_pipeline_stage_expected{stage="gold"} == bool 1)
+            and on (pipeline) (bioetl_pipeline_stage_expected{stage="gold"} == 1)
           )
           or on (pipeline, run_type) (bioetl_overview_pipeline_run_type_universe * 0)
 
@@ -117,12 +123,14 @@ groups:
           )
           or on (pipeline, run_type) (bioetl_overview_pipeline_run_type_universe * 0)
 
+      # Filter terminal growth without bool so a flat counter (increase==0) does
+      # not suppress bronze activity via unless label match (INC-01 / #14576).
       - record: bioetl_runtime_alert_condition_no_terminal_run_30m
         expr: >-
           (
             (sum by (pipeline, run_type) (max_over_time(bioetl_records_processed_total{stage="bronze"}[30m])) > bool 0)
             unless on (pipeline, run_type)
-            (sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{status=~"success|completed|failed"}[30m])) > bool 0)
+            (sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{status=~"success|completed|failed"}[30m])) > 0)
           )
           or on (pipeline, run_type) (bioetl_overview_pipeline_run_type_universe * 0)
 
@@ -189,21 +197,23 @@ groups:
       - record: bioetl_l0_input_status
         labels:
           input: runtime
+        # Positive-only `or`: same-label zero flags must not hide a sibling 1
+        # (Prometheus `or` keeps the left series when label sets match).
         expr: >-
           (max by (pipeline, run_type) (
-            bioetl_runtime_alert_condition_pipeline_runs_failed_15m
-            or bioetl_runtime_alert_condition_stage_backlog_active_15m
-            or bioetl_runtime_alert_condition_stage_lag_high_15m
-            or bioetl_runtime_alert_condition_gold_write_missing_15m
+            (bioetl_runtime_alert_condition_pipeline_runs_failed_15m > 0)
+            or (bioetl_runtime_alert_condition_stage_backlog_active_15m > 0)
+            or (bioetl_runtime_alert_condition_stage_lag_high_15m > 0)
+            or (bioetl_runtime_alert_condition_gold_write_missing_15m > 0)
           ) * 2)
           or (
             ((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total[15m])) > bool 0) * 0)
             unless on (pipeline, run_type)
             max by (pipeline, run_type) (
-              bioetl_runtime_alert_condition_pipeline_runs_failed_15m
-              or bioetl_runtime_alert_condition_stage_backlog_active_15m
-              or bioetl_runtime_alert_condition_stage_lag_high_15m
-              or bioetl_runtime_alert_condition_gold_write_missing_15m
+              (bioetl_runtime_alert_condition_pipeline_runs_failed_15m > 0)
+              or (bioetl_runtime_alert_condition_stage_backlog_active_15m > 0)
+              or (bioetl_runtime_alert_condition_stage_lag_high_15m > 0)
+              or (bioetl_runtime_alert_condition_gold_write_missing_15m > 0)
             )
           )
       - record: bioetl_l0_input_status
@@ -551,16 +561,32 @@ groups:
         expr: sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total[15m])) > bool 0
 
       - record: bioetl_runtime_current_failure_signals_15m
+        # Positive-only `or` before max: a zero backlog (or other) flag must not
+        # drop a same-label lag/failure flag of 1 (INC-04 / #14577).
         expr: >-
           (
-            max by (pipeline, run_type) (bioetl_runtime_alert_condition_pipeline_runs_failed_15m or bioetl_runtime_alert_condition_stage_backlog_active_15m or bioetl_runtime_alert_condition_stage_lag_high_15m or bioetl_runtime_alert_condition_gold_write_missing_15m)
+            max by (pipeline, run_type) (
+              (bioetl_runtime_alert_condition_pipeline_runs_failed_15m > 0)
+              or (bioetl_runtime_alert_condition_stage_backlog_active_15m > 0)
+              or (bioetl_runtime_alert_condition_stage_lag_high_15m > 0)
+              or (bioetl_runtime_alert_condition_gold_write_missing_15m > 0)
+            )
             or
             (bioetl_runtime_pipeline_run_type_universe
-            * on (pipeline) group_left() max by (pipeline) (bioetl_runtime_alert_condition_pipeline_preflight_failed_15m or bioetl_runtime_alert_condition_pipeline_infrastructure_failed_15m))
+            * on (pipeline) group_left() max by (pipeline) (
+              (bioetl_runtime_alert_condition_pipeline_preflight_failed_15m > 0)
+              or (bioetl_runtime_alert_condition_pipeline_infrastructure_failed_15m > 0)
+            ))
           ) > 0
 
       - record: bioetl_runtime_current_degraded_signals_15m
-        expr: max by (pipeline, run_type) (bioetl_runtime_alert_condition_no_terminal_run_30m or bioetl_runtime_alert_condition_ingestion_throughput_degraded_15m or bioetl_runtime_alert_condition_record_flow_invariant_violated_15m or bioetl_runtime_alert_condition_validation_backlog_active_15m) > 0
+        expr: >-
+          max by (pipeline, run_type) (
+            (bioetl_runtime_alert_condition_no_terminal_run_30m > 0)
+            or (bioetl_runtime_alert_condition_ingestion_throughput_degraded_15m > 0)
+            or (bioetl_runtime_alert_condition_record_flow_invariant_violated_15m > 0)
+            or (bioetl_runtime_alert_condition_validation_backlog_active_15m > 0)
+          ) > 0
 
       - record: bioetl_runtime_current_status
         expr: (bioetl_runtime_current_failure_signals_15m * 2) or (bioetl_runtime_current_degraded_signals_15m unless on (pipeline, run_type) bioetl_runtime_current_failure_signals_15m) or (((bioetl_runtime_current_activity_15m * 0) unless on (pipeline, run_type) bioetl_runtime_current_failure_signals_15m) unless on (pipeline, run_type) bioetl_runtime_current_degraded_signals_15m)
@@ -1340,7 +1366,7 @@ groups:
               label_replace(
                 (
                   (
-                    topk(5,
+                    topk(20,
                       label_replace(
                         label_replace(
                           label_replace(
@@ -1389,7 +1415,7 @@ groups:
               label_replace(
                 (
                   (
-                    topk(5,
+                    topk(20,
                       label_replace(
                         label_replace(
                           label_replace(
@@ -1436,7 +1462,7 @@ groups:
           label_replace(
             (
               (
-                topk(5,
+                topk(20,
                   label_replace(
                     label_replace(
                       label_replace(

@@ -179,6 +179,16 @@ class RunExplorerSnapshotCache:
         self._stored: dict[str, object] | None = None
         self._scoped: _ScopedPages | None = None
         self._read_lock = asyncio.Lock()
+        self._deadline: float | None = None
+
+    def _refresh_failed(self) -> None:
+        self._scoped = None
+        if self._stored and self._stored.get("index_state") in {"ok", "valid_empty"}:
+            self._stored.update(
+                index_state="stale",
+                index_state_message="Refresh failed. Showing the last successful scan.",
+                refresh_error="catalog_refresh_failed",
+            )
 
     async def read_scoped(
         self,
@@ -209,7 +219,9 @@ class RunExplorerSnapshotCache:
     def materialize(self, *, now: datetime | None = None) -> dict[str, object] | None:
         """Copy the stored page and measure ages at ``now``."""
         stored = self._stored
-        if stored is None:
+        if stored is None or (
+            self._deadline is not None and time.monotonic() >= self._deadline
+        ):
             return None
         payload = dict(stored)
         items = payload.get("items")
@@ -228,7 +240,7 @@ class RunExplorerSnapshotCache:
         """Replace the snapshot from one catalog scan, keeping the last good page."""
         manifest_port = source._run_manifest_port
         if manifest_port is None:
-            self._scoped = None
+            self._refresh_failed()
             return
         ranked_rows: list[_Row] = []
         try:
@@ -256,9 +268,15 @@ class RunExplorerSnapshotCache:
                 else None
             )
         except _REFRESH_ERRORS:
-            self._scoped = None
+            self._refresh_failed()
             return
+        self._deadline = time.monotonic() + _SCOPED_MAX_AGE_SECONDS
         self._stored = _without_timing(payload)
+        if payload.get("index_state") in {"ok", "valid_empty"}:
+            self._stored.update(
+                snapshot_last_success_at=current_utc_time().isoformat(),
+                snapshot_max_age_seconds=_SCOPED_MAX_AGE_SECONDS,
+            )
         self._scoped = scoped
 
 

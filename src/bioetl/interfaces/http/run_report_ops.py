@@ -1,4 +1,7 @@
-"""Load persisted run reports for HTTP ops endpoints."""
+"""Load persisted run reports for HTTP ops endpoints.
+
+EX-C 14585: distinguish missing report (404) from read/format errors (400/500).
+"""
 
 from __future__ import annotations
 
@@ -33,6 +36,15 @@ _INDEX_STATE_STATUS: Mapping[str, str] = {
     "layout_unhealthy": "LAYOUT_UNHEALTHY",
     "identity_unhealthy": "IDENTITY_UNHEALTHY",
 }
+
+
+class ReportArtifactError(ValueError):
+    """Expose only a fixed public description to the exact-report action."""
+
+    def __init__(self, message: str, *, status_code: int = 400) -> None:
+        super().__init__(message)
+        self.label = message.upper()
+        self.status_code = status_code
 
 
 class InvalidRunReportError(ValueError):
@@ -83,7 +95,12 @@ def load_pipeline_run_report_payload(
         return None
     base = _effective_root(root)
     path = base / "pipeline" / safe_pipeline / safe_run_id / "pipeline-run-report.json"
-    return _load_versioned_payload(path, expected_schema="pipeline_run_report_v1")
+    # Summary consumers retain their optional-payload contract.
+    try:
+        payload, _ = _load_versioned_payload(path)
+    except (ReportArtifactError, OSError):
+        return None
+    return payload
 
 
 def load_workflow_run_report_payload(
@@ -146,18 +163,26 @@ def load_pipeline_run_report_artifact(
     *, pipeline: str, run_id: str, artifact_format: str, root: Path | None = None
 ) -> str | None:
     """Read only the named run's JSON/Markdown report, never a caller path."""
-    json_path, path = _validated_artifact_paths(pipeline, run_id, artifact_format, root)
-    payload = _load_versioned_payload(
-        json_path, expected_schema="pipeline_run_report_v1"
-    )
-    if payload is None or not path.is_file():
+    try:
+        json_path, path = _validated_artifact_paths(
+            pipeline, run_id, artifact_format, root
+        )
+        payload, body = _load_versioned_payload(json_path)
+        identity = payload.get("identity")
+        if not isinstance(identity, dict) or (
+            identity.get("run_id") != run_id
+            or identity.get("pipeline_name") != pipeline
+        ):
+            raise ReportArtifactError("Report identity mismatch")
+        if artifact_format == "pipeline_run_report_json":
+            return body
+        return path.read_text(encoding="utf-8")
+    except FileNotFoundError:
         return None
-    identity = payload.get("identity")
-    if not isinstance(identity, dict) or (
-        identity.get("run_id") != run_id or identity.get("pipeline_name") != pipeline
-    ):
-        raise ValueError("report identity does not match the selected run")
-    return path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        raise ReportArtifactError("Invalid report encoding") from exc
+    except OSError as exc:
+        raise ReportArtifactError("Report read error", status_code=500) from exc
 
 
 def _validated_artifact_paths(
@@ -347,23 +372,22 @@ def list_workflow_run_report_payloads(
     )
 
 
-def _load_versioned_payload(
-    path: Path,
-    *,
-    expected_schema: str,
-) -> JsonDict | None:
-    """Load one completed artifact and reject malformed/wrong-version payloads."""
-    if not path.is_file():
-        return None
+def _load_versioned_payload(path: Path) -> tuple[JsonDict, str]:
+    """Return the parsed report and the exact text whose identity can be checked."""
     try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except (ValueError, UnicodeDecodeError, OSError):
-        # Partial writes / corrupt artifacts / oversized JSON ints must not
-        # 500 the ops surface (ValueError covers JSONDecodeError).
-        return None
-    accepted = {expected_schema}
-    if expected_schema == "pipeline_run_report_v1":
-        accepted.add("pipeline_run_report_v2")
-    if not isinstance(payload, dict) or payload.get("schema_version") not in accepted:
-        return None
-    return payload
+        body = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        raise ReportArtifactError("Invalid report encoding") from exc
+    try:
+        payload = json.loads(body)
+    except (ValueError, RecursionError) as exc:
+        # Includes JSONDecodeError and integers exceeding the parser limit.
+        raise ReportArtifactError("Invalid report JSON") from exc
+    if not isinstance(payload, dict):
+        raise ReportArtifactError("Invalid report structure")
+    if payload.get("schema_version") not in (
+        "pipeline_run_report_v1",
+        "pipeline_run_report_v2",
+    ):
+        raise ReportArtifactError("Unsupported report schema")
+    return payload, body

@@ -114,6 +114,7 @@ def test_shadow_compare_routes_dashboard_docs_and_json() -> None:
         "grafana/prometheus-rules/bioetl_observability.yml",
         "grafana/prometheus-rules/bioetl_workflow_scope.yml",
         "grafana/prometheus-rules/tests/bioetl_observability.test.yml",
+        "grafana/prometheus-rules/tests/inc04_stage_lag_or_preserve.test.yml",
         "grafana/prometheus-rules/tests/workflow_selector_isolation.test.yml",
     ],
 )
@@ -233,3 +234,16 @@ def test_design_coherence_contract_routes_to_its_owning_gate(changed):
     report = build_shadow_compare([changed], repo_root=repo_root)
     assert owner in report["selected"], changed
     assert not report["covers_full_suite"]
+
+
+def test_scenes_parity_report_routes_only_the_known_ledger() -> None:
+    root = Path(__file__).resolve().parents[5]
+    path = "reports/observability/scenes-parity-ledger.json"
+    owners = {
+        "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
+        "tests/architecture/test_dashboard_scenes_contract.py",
+    }
+    assert set(affected_pytest_targets([path], repo_root=root)) == owners
+    assert set(build_shadow_compare([path], repo_root=root)["selected"]) == owners
+    with pytest.raises(ValueError, match="unmapped paths"):
+        build_shadow_compare([path, path + ".unknown"], repo_root=root)
