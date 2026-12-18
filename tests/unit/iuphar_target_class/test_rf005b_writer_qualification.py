@@ -28,15 +28,9 @@ EXT = ROOT / "configs" / "reference" / "iuphar" / "v37-offline-005"
 BASE = ROOT / "configs" / "reference" / "iuphar" / "v37-offline"
 SOURCES = ROOT / "configs" / "reference" / "iuphar" / "2026.3.1" / "sources"
 
-CANDIDATE_PROFILE = (
-    "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477"
-)
-CANDIDATE_SNAPSHOT = (
-    "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5"
-)
-BASELINE_KEYS = (
-    "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"
-)
+CANDIDATE_PROFILE = "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477"
+CANDIDATE_SNAPSHOT = "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5"
+BASELINE_KEYS = "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"
 
 
 def _load(path: Path) -> dict[str, object]:
@@ -137,13 +131,9 @@ def test_candidate_profile_rebuild_rejects_operational_admission(
     )
     assert bundle.snapshot_sha256 == CANDIDATE_SNAPSHOT
     profile_path = sink / "profile-offline.json"
-    profile_path.write_bytes(
-        (EXT / "profile-offline.template.json").read_bytes()
-    )
+    profile_path.write_bytes((EXT / "profile-offline.template.json").read_bytes())
     assert sha256(profile_path.read_bytes()).hexdigest() == CANDIDATE_PROFILE
-    profile = load_profile(
-        profile_path, CANDIDATE_PROFILE, require_acceptance=False
-    )
+    profile = load_profile(profile_path, CANDIDATE_PROFILE, require_acceptance=False)
     assert profile.profile_sha256 == CANDIDATE_PROFILE
     assert profile.acceptance_sha256 is None
     assert profile.snapshot.snapshot_manifest_sha256 == CANDIDATE_SNAPSHOT
