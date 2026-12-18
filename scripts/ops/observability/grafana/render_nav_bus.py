@@ -415,7 +415,8 @@ _DQ_FIRST_WINDOW_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
 _RECOVERY_ACTION_HTML = (
     '<div style="padding:4px 10px;border-left:4px solid #6b7280;line-height:1.2;'
     'font-size:16px;white-space:normal;overflow-wrap:anywhere;max-width:96ch">'
-    '${pipeline:text} | <code style="font:inherit;background:none;border:0;padding:0">${run_id}</code><br>'
+    "Pipeline<br>${pipeline:text}<br>"
+    'Run ID<br><code style="font:inherit;background:none;border:0;padding:0">${run_id}</code><br>'
     "Review the exact replay assessment for this Run ID.</div>"
 )
 _RUN_EXPLORER_UID = "bioetl-run-explorer-v1"
