@@ -183,9 +183,7 @@ def test_rf117_unknown_physical_rejected_in_both_modes(
 
 
 @pytest.mark.parametrize("kind", ["workflow", "composite"])
-def test_rf117_unknown_table_contract_rejected(
-    attempt: Path, kind: str
-) -> None:
+def test_rf117_unknown_table_contract_rejected(attempt: Path, kind: str) -> None:
     target = attempt / "configs/entities/chembl/target.yaml"
     target.write_text(
         "pipeline:\n  target_classification:\n    mode: enrich\n"

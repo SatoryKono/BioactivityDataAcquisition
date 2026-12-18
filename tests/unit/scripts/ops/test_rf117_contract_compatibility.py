@@ -173,9 +173,7 @@ def test_rf117_composite_gold_missing_seven_detail_and_form_fields(
     gold: str, schema: object
 ) -> None:
     columns = _columns(schema)
-    missing_detail = sorted(
-        set(TARGET_CLASSIFICATION_DETAIL_FIELDS) - set(columns)
-    )
+    missing_detail = sorted(set(TARGET_CLASSIFICATION_DETAIL_FIELDS) - set(columns))
     assert missing_detail == sorted(_MISSING_DETAIL)
     assert sorted(set(_FORM_COMPONENT) - set(columns)) == sorted(_FORM_COMPONENT)
     assert gold in {"1.6.0", "1.7.0", "2.0.0"}
