@@ -1,0 +1,16 @@
+target_id,cohort,in_gold_denominator,extends_gold_denominator,notes
+CHEMBL1250349,l2c_historical,1,0,historical L2C assignment retained in RF-100 control
+CHEMBL2311237,l2c_historical,1,0,historical L2C assignment retained in RF-100 control
+CHEMBL4105913,l2c_historical,1,0,historical L2C assignment retained in RF-100 control
+CHEMBL4630804,l2c_historical,1,0,historical L2C assignment retained in RF-100 control
+CHEMBL4680035,l2c_historical,1,0,historical L2C assignment retained in RF-100 control
+CHEMBL5045,l2c_historical,1,0,historical L2C assignment retained in RF-100 control
+CHEMBL3879864,ec_silver_in_gold,1,0,EC Silver rejection inside Gold (#14618)
+CHEMBL4523281,ec_silver_in_gold,1,0,EC Silver rejection inside Gold (#14618)
+CHEMBL6066961,ec_silver_in_gold,1,0,EC Silver rejection inside Gold (#14618)
+CHEMBL1641338,ec_silver_out_of_gold,0,0,EC Silver rejection outside Gold; not in denominator
+CHEMBL2065,ec_silver_out_of_gold,0,0,EC Silver rejection outside Gold; not in denominator
+CHEMBL3885665,ec_silver_out_of_gold,0,0,EC Silver rejection outside Gold; not in denominator
+CHEMBL4008,ec_silver_out_of_gold,0,0,EC Silver rejection outside Gold; not in denominator
+CHEMBL4295568,ec_silver_out_of_gold,0,0,EC Silver rejection outside Gold; not in denominator
+CHEMBL5012,ec_silver_out_of_gold,0,0,EC Silver rejection outside Gold; not in denominator

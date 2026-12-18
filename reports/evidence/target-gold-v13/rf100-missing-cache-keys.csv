@@ -1,0 +1,6 @@
+dependency,key_kind,expected_keys,stored_or_requested,missing_keys,outcome,blocker
+uniprot_idmapping,target_id,10714,1000,9714,not_requested,full Silver idmapping keys absent from 1000-seed archive
+chembl_target_component,primary_component_id,10702,1000,9880,not_requested,9880 of 10702 primary keys missing; unique components=10704 (+2 from CHEMBL3390824)
+chembl_target_component,unique_component_id,10704,,,not_requested,diff primary 10702 vs unique 10704 both ways before empty response substitution
+chembl_protein_class,protein_classification_id,,,,not_requested,cannot enumerate without component predecessors
+uniprot_protein,uniprot_accession,,,,not_requested,cannot enumerate without idmapping found predecessors
