@@ -114,7 +114,9 @@ def test_dq_identity_action_opens_overview_identity() -> None:
     panels = {panel["id"]: panel for panel in get_dashboard_panels(dashboard)}
     assert 9452 not in panels
     urls = [str(link.get("url", "")) for link in panels[9402].get("links") or []]
-    assert any("/d/bioetl-overview-v2/" in url and "viewPanel=9300" in url for url in urls)
+    assert any(
+        "/d/bioetl-overview-v2/" in url and "viewPanel=9300" in url for url in urls
+    )
     assert any("${run_id:queryparam}" in url for url in urls)
     assert any("${__url_time_range}" in url for url in urls)
 
