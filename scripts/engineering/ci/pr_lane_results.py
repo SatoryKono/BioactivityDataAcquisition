@@ -2813,6 +2813,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         DASHBOARD_SCENES_PARITY_REPORT_TEST,
         DASHBOARD_SCENES_CONTRACT_TEST,
     ),
+    "reports/observability/scenes-parity-ledger.md": (
+        DASHBOARD_SCENES_PARITY_REPORT_TEST,
+        DASHBOARD_SCENES_CONTRACT_TEST,
+    ),
     ".github/workflows/dashboard-adaptive-profile.yml": (
         *DASHBOARD_LAYOUT_CONTRACT_TESTS,
         ADAPTIVE_DASHBOARD_PROFILE_TEST,
