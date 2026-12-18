@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "bf4b9e0b31597cfe36d432b69d3fdf507b3bca4c",
-  "source_ref": "4af04a616d712d1c25cac70ae08c70ab0659d224",
+  "catalog_ref": "81f70cb193f0e6cdbd7d3788fca0a793831d7cb3",
+  "source_ref": "de1650bb5dd36a20805ac96c6f87f3a1a2994cd3",
   "source_reviews": {
     "src/bioetl/infrastructure/audit/missing_parents_audit.py": "Check supplied RF-003c records and projected components in memory without acquiring files or clients."
   },
