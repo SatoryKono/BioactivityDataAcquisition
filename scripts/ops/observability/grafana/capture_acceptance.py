@@ -738,12 +738,18 @@ def _focus_evidence_present(dashboard: dict) -> bool:
         return all(
             isinstance(control, dict)
             and control.get("status") == "PASS"
-            and all(entry.get("focused") is True for entry in control.get("entries", []))
+            and all(
+                entry.get("focused") is True for entry in control.get("entries", [])
+            )
             for control in controls
         )
     focus = dashboard.get("focusChecks")
-    return isinstance(focus, list) and bool(focus) and all(
-        isinstance(item, dict) and item.get("focused") is True for item in focus
+    return (
+        isinstance(focus, list)
+        and bool(focus)
+        and all(
+            isinstance(item, dict) and item.get("focused") is True for item in focus
+        )
     )
 
 
@@ -785,7 +791,9 @@ def operator_header_matrix_coverage(
             errors.append(f"operator-header missing uids {capture_id}: {missing_uids}")
         for dashboard in dashboards:
             if not isinstance(dashboard, dict):
-                errors.append(f"operator-header dashboard row is not an object: {capture_id}")
+                errors.append(
+                    f"operator-header dashboard row is not an object: {capture_id}"
+                )
                 continue
             uid = dashboard.get("uid")
             combinations += 1

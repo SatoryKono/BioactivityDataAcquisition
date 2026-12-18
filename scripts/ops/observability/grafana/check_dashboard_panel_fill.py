@@ -585,7 +585,10 @@ def capture_clipping_errors(dashboard: dict[str, Any]) -> list[str]:
         ):
             errors.append(f"{uid}#{panel_id}: vertical clip in first window")
     geometry = dashboard.get("layoutGeometry")
-    if not isinstance(geometry, dict) or geometry.get("horizontalOverflow") is not False:
+    if (
+        not isinstance(geometry, dict)
+        or geometry.get("horizontalOverflow") is not False
+    ):
         errors.append(f"{uid}: page overflow missing or present")
     return errors
 

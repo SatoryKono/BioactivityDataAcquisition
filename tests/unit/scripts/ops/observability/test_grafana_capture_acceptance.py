@@ -358,7 +358,9 @@ def test_table_scroll_tiles_cover_actual_offsets(observed, expected):
     assert (not _table_page_reasons(dashboard)) is expected
 
 
-def _operator_header_dashboard(uid: str, theme: str, width: int, height: int, zoom: int):
+def _operator_header_dashboard(
+    uid: str, theme: str, width: int, height: int, zoom: int
+):
     scale = zoom / 100
     return {
         "uid": uid,
@@ -407,7 +409,9 @@ def _operator_header_dashboard(uid: str, theme: str, width: int, height: int, zo
 
 def _operator_header_manifests():
     manifests = []
-    for profile, width, height, theme, zoom in sorted(operator_header_required_groups()):
+    for profile, width, height, theme, zoom in sorted(
+        operator_header_required_groups()
+    ):
         manifests.append(
             {
                 "capture_id": f"{profile}-{width}-{theme}-{zoom}",

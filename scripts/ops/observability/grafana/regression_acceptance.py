@@ -772,14 +772,17 @@ def evaluate_operator_header_acceptance(payload: dict[str, Any]) -> dict[str, An
             errors.append(f"missing {key}")
     candidate = str(payload.get("candidate_ref") or "")
     baseline = str(payload.get("baseline_ref") or "")
-    if candidate and (len(candidate) != 40 or any(c not in "0123456789abcdef" for c in candidate)):
+    if candidate and (
+        len(candidate) != 40 or any(c not in "0123456789abcdef" for c in candidate)
+    ):
         errors.append("candidate_ref must be a full git SHA")
-    if baseline and (len(baseline) != 40 or any(c not in "0123456789abcdef" for c in baseline)):
+    if baseline and (
+        len(baseline) != 40 or any(c not in "0123456789abcdef" for c in baseline)
+    ):
         errors.append("baseline_ref must be a full git SHA")
     plugins = payload.get("plugin_versions")
     if plugins is not None and (
-        not isinstance(plugins, dict)
-        or not plugins.get("bioetl-selectorshell-panel")
+        not isinstance(plugins, dict) or not plugins.get("bioetl-selectorshell-panel")
     ):
         errors.append("plugin_versions must include bioetl-selectorshell-panel")
     combinations = payload.get("combinations")
@@ -804,7 +807,9 @@ def evaluate_operator_header_acceptance(payload: dict[str, Any]) -> dict[str, An
         uid = row.get("uid")
         observed.add((*group, uid))
         if uid not in SHIPPED_DASHBOARD_UIDS:
-            errors.append(f"combination {index} uid is outside the five-board portfolio")
+            errors.append(
+                f"combination {index} uid is outside the five-board portfolio"
+            )
         for field in (
             "css_viewport",
             "panel_bounds",
@@ -831,8 +836,14 @@ def evaluate_operator_header_acceptance(payload: dict[str, Any]) -> dict[str, An
         errors.append(f"unexpected combinations: {len(extra)}")
     if payload.get("live_grafana") == "BLOCKED" and not payload.get("blocked_reason"):
         errors.append("blocked live checks require blocked_reason")
-    status = "PASS" if not errors and payload.get("live_grafana") != "BLOCKED" else (
-        "CANNOT_VERIFY" if payload.get("live_grafana") == "BLOCKED" or missing else "FAIL"
+    status = (
+        "PASS"
+        if not errors and payload.get("live_grafana") != "BLOCKED"
+        else (
+            "CANNOT_VERIFY"
+            if payload.get("live_grafana") == "BLOCKED" or missing
+            else "FAIL"
+        )
     )
     if errors and status == "PASS":
         status = "FAIL"

@@ -768,13 +768,17 @@ def _scope_label_errors(dashboard_path: Path, panels: list[JsonObject]) -> list[
     if scope is None or "Scope Status" not in str(scope.get("title") or ""):
         errors.append(f"{dashboard_path}: panel 9401 must keep the Scope Status label")
     if suspects is None or "Ranked Suspects" not in str(suspects.get("title") or ""):
-        errors.append(f"{dashboard_path}: panel 2010 must keep the Ranked Suspects label")
+        errors.append(
+            f"{dashboard_path}: panel 2010 must keep the Ranked Suspects label"
+        )
     if (
         scope is not None
         and suspects is not None
         and str(scope.get("title")) == str(suspects.get("title"))
     ):
-        errors.append(f"{dashboard_path}: scope status and global suspects share a title")
+        errors.append(
+            f"{dashboard_path}: scope status and global suspects share a title"
+        )
     return errors
 
 

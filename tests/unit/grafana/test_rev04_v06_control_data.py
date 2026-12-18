@@ -305,6 +305,7 @@ def test_protocol_bundle_is_deterministic_and_checked_in() -> None:
     coverage = first["operator_header_scenarios"]
     assert coverage["issue"] == "#14704"
     assert set(coverage["required_states"]) <= set(REQUIRED_SCENARIOS)
-    assert coverage["distinctions"]["catalog_stale"] != coverage["distinctions"][
-        "catalog_available"
-    ]
+    assert (
+        coverage["distinctions"]["catalog_stale"]
+        != coverage["distinctions"]["catalog_available"]
+    )

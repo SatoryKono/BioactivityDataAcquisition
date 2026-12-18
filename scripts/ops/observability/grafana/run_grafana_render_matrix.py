@@ -314,9 +314,13 @@ def _css_viewports_from_manifest(manifest_path: Path) -> dict[str, object]:
     for item in dashboards:
         if not isinstance(item, dict) or not isinstance(item.get("uid"), str):
             continue
-        layout = item.get("layoutFit") if isinstance(item.get("layoutFit"), dict) else {}
+        layout = (
+            item.get("layoutFit") if isinstance(item.get("layoutFit"), dict) else {}
+        )
         browser = (
-            item.get("browserState") if isinstance(item.get("browserState"), dict) else {}
+            item.get("browserState")
+            if isinstance(item.get("browserState"), dict)
+            else {}
         )
         recorded[str(item["uid"])] = {
             "cssViewport": layout.get("cssViewport") or browser.get("layoutViewport"),

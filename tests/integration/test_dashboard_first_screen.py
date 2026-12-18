@@ -53,9 +53,9 @@ def test_critical_panels_on_first_screen():
 def test_primary_evidence_panels_stay_on_the_first_screen() -> None:
     """#14704: answer panels remain discoverable on the first window."""
     gates = yaml.safe_load(
-        Path(
-            "docs/03-guides/dashboards/contracts/requirement-gates.yaml"
-        ).read_text(encoding="utf-8")
+        Path("docs/03-guides/dashboards/contracts/requirement-gates.yaml").read_text(
+            encoding="utf-8"
+        )
     )
     questions = gates["operator_question"]
     for profile in ("dashboards", "dashboards-adaptive"):
