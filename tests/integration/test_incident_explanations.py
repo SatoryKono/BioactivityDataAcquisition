@@ -29,9 +29,10 @@ def test_missing_sample_mapping_and_bounded_comparisons_survive_both_profiles(pr
     panels = {p["id"]: p for p in walk(dashboard["panels"])}
     scope = panels[9400]
     content = scope["options"]["content"]
-    assert "GLOBAL ·" in content
+    assert "SELECTED SCOPE ·" in content
+    assert "GLOBAL Ranked Suspects" in content
     assert "Unverified signals." in content
-    assert "Independent of Run ID" in content
+    assert "Run ID does not filter Scope Status" in content
     assert scope["gridPos"]["y"] < panels[2010]["gridPos"]["y"]
     if profile == "dashboards-adaptive":
         assert "CURRENT:" in content

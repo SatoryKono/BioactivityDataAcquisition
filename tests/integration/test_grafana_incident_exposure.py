@@ -81,6 +81,34 @@ def test_incident_exposure_operands_match_acceptance_vectors(directory: str) -> 
     assert transition[0]["exp_samples"] == [{"labels": "{}", "value": 0}]
     assert transition[1]["exp_samples"] == []
 
+    status = panels[9401]
+    status_queries = (
+        status.get("targets") or status["options"]["currentView"]["queries"]
+    )
+    status_expr = status_queries[0]["expr"]
+    assert 'workflow=~"$workflow"' in status_expr
+    assert 'pipeline=~"$pipeline"' in status_expr
+    assert 'run_type=~"$run_type"' in status_expr
+    assert "$run_id" not in status_expr
+    assert "$provider" not in status_expr
+
+    suspects = panels[2010]
+    suspect_queries = (
+        suspects.get("targets") or suspects["options"]["currentView"]["queries"]
+    )
+    suspect_expr = suspect_queries[0]["expr"]
+    for selector in ("$workflow", "$pipeline", "$run_type", "$run_id", "$provider"):
+        assert selector not in suspect_expr
+    assert "GLOBAL" in suspects["description"]
+    assert "Pipeline and Run ID" in panels[9400]["description"]
+
+    provider_alerts = panels[6]
+    provider_queries = (
+        provider_alerts.get("targets")
+        or provider_alerts["options"]["currentView"]["queries"]
+    )
+    assert 'provider=~"$provider"' in provider_queries[0]["expr"]
+
     live_panel = panels[220]
     assert "bioetl_runtime_error_rate_30m" in live_panel["targets"][0]["expr"]
     defaults = live_panel["fieldConfig"]["defaults"]
