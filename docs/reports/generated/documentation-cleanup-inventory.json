@@ -120130,6 +120130,90 @@
       "diagram_kind": null,
       "duplicate_group": null,
       "duplicate_resolution": null,
+      "extension": ".csv",
+      "freshness": "review-required",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 0,
+      "lifecycle": "working_report",
+      "outbound_links": 0,
+      "owner": "BioETL Team",
+      "path": "reports/quality/taxonomy_family_audit.csv",
+      "recommended_action": "archive-after-migration",
+      "root_doc_kind": null,
+      "section": "reports",
+      "status": "Working",
+      "surface_family": "working",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".json",
+      "freshness": "review-required",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 0,
+      "lifecycle": "working_report",
+      "outbound_links": 0,
+      "owner": "BioETL Team",
+      "path": "reports/quality/taxonomy_family_audit_summary.json",
+      "recommended_action": "archive-after-migration",
+      "root_doc_kind": null,
+      "section": "reports",
+      "status": "Working",
+      "surface_family": "working",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".csv",
+      "freshness": "review-required",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 0,
+      "lifecycle": "working_report",
+      "outbound_links": 0,
+      "owner": "BioETL Team",
+      "path": "reports/quality/taxonomy_family_exposure.csv",
+      "recommended_action": "archive-after-migration",
+      "root_doc_kind": null,
+      "section": "reports",
+      "status": "Working",
+      "surface_family": "working",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
       "extension": ".json",
       "freshness": "retention-sensitive",
       "generated_route": null,
@@ -123040,10 +123124,10 @@
       "published_skill_reference_redirect": 26,
       "reports_workspace_entrypoint": 1,
       "supporting_context": 2,
-      "working_report": 485
+      "working_report": 488
     },
     "by_recommended_action": {
-      "archive-after-migration": 539,
+      "archive-after-migration": 542,
       "generate-automatically": 1078,
       "keep": 2746
     },
@@ -123070,7 +123154,7 @@
       "filters": 4,
       "mkdocs.yml": 1,
       "plans": 4,
-      "reports": 890,
+      "reports": 893,
       "security": 2
     },
     "by_status": {
@@ -123078,17 +123162,17 @@
       "Archived": 1554,
       "Canonical": 82,
       "Generated": 1078,
-      "Working": 842
+      "Working": 845
     },
     "by_surface_family": {
       "active": 807,
       "archive": 1554,
       "canonical": 82,
       "generated": 1078,
-      "working": 842
+      "working": 845
     },
     "by_tracking_state": {
-      "tracked": 4363
+      "tracked": 4366
     },
     "docs_reports_local_count": 95,
     "duplicate_group_count": 80,
@@ -123101,8 +123185,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4363,
+    "total_doc_like": 4366,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4363
+    "total_doc_like_tracked": 4366
   }
 }
