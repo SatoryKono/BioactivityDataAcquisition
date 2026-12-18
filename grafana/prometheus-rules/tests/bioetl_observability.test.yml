@@ -1161,6 +1161,12 @@ tests:
         values: "1+0x20"
       - series: 'bioetl_pipeline_runs_total{pipeline="chembl_assay",run_type="backfill",status="success"}'
         values: "0+0x10 1+0x10"
+      # Keep preflight/infra green so positive-only failure_signals (INC-04) do not
+      # surface absent health gauges as runtime CRIT in this gold-lifecycle case.
+      - series: 'bioetl_pipeline_health_check_passed{pipeline="chembl_assay",component="data_source"}'
+        values: "1+0x20"
+      - series: 'bioetl_infrastructure_validated{pipeline="chembl_assay"}'
+        values: "1+0x20"
       - series: 'bioetl_stage_backlog_records{pipeline="chembl_assay",run_type="backfill",stage="output"}'
         values: "0+0x20"
       - series: 'bioetl_stage_records_total{pipeline="chembl_assay",run_type="backfill",stage="gold",outcome="excluded_by_contract"}'
@@ -1211,6 +1217,10 @@ tests:
     input_series:
       - series: 'bioetl_pipeline_runs_total{pipeline="chembl_assay",run_type="backfill",status="success"}'
         values: "0+0x10 1+0x10"
+      - series: 'bioetl_pipeline_health_check_passed{pipeline="chembl_assay",component="data_source"}'
+        values: "1+0x20"
+      - series: 'bioetl_infrastructure_validated{pipeline="chembl_assay"}'
+        values: "1+0x20"
       - series: 'bioetl_records_processed_total{pipeline="chembl_assay",stage="bronze",run_type="backfill"}'
         values: "1000+0x20"
       - series: 'bioetl_stage_records_total{pipeline="chembl_assay",run_type="backfill",stage="gold",outcome="excluded_by_contract"}'
@@ -1246,6 +1256,10 @@ tests:
     input_series:
       - series: 'bioetl_pipeline_runs_total{pipeline="chembl_assay",run_type="backfill",status="success"}'
         values: "0+0x10 1+0x10"
+      - series: 'bioetl_pipeline_health_check_passed{pipeline="chembl_assay",component="data_source"}'
+        values: "1+0x20"
+      - series: 'bioetl_infrastructure_validated{pipeline="chembl_assay"}'
+        values: "1+0x20"
       - series: 'up{job="bioetl"}'
         values: "0+0x20"
       - series: 'prometheus_rule_evaluation_failures_total{rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
@@ -3234,6 +3248,10 @@ tests:
     input_series:
     - series: bioetl_pipeline_runs_total{pipeline="chembl_assay",run_type="backfill",status="success"}
       values: 0+0x10 1+0x10
+    - series: bioetl_pipeline_health_check_passed{pipeline="chembl_assay",component="data_source"}
+      values: 1+0x20
+    - series: bioetl_infrastructure_validated{pipeline="chembl_assay"}
+      values: 1+0x20
     - series: up{job="bioetl"}
       values: 0+0x20
     - series: prometheus_rule_evaluation_failures_total{rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}

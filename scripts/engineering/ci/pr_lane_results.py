@@ -1815,6 +1815,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "grafana/prometheus-rules/bioetl_control_plane_current_status.yml",
             "grafana/prometheus-rules/bioetl_workflow_scope.yml",
             "grafana/prometheus-rules/tests/bioetl_observability.test.yml",
+            "grafana/prometheus-rules/tests/inc04_stage_lag_or_preserve.test.yml",
             "grafana/prometheus-rules/tests/workflow_selector_isolation.test.yml",
         ),
         (

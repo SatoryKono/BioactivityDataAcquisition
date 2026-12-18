@@ -114,6 +114,7 @@ def test_shadow_compare_routes_dashboard_docs_and_json() -> None:
         "grafana/prometheus-rules/bioetl_observability.yml",
         "grafana/prometheus-rules/bioetl_workflow_scope.yml",
         "grafana/prometheus-rules/tests/bioetl_observability.test.yml",
+        "grafana/prometheus-rules/tests/inc04_stage_lag_or_preserve.test.yml",
         "grafana/prometheus-rules/tests/workflow_selector_isolation.test.yml",
     ],
 )
