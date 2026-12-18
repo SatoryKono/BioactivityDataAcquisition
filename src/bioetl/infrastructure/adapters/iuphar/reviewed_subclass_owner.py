@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
-from dataclasses import replace
+from collections.abc import Mapping, Sequence
 
 from iuphar_target_class.primary_component import primary_component_form
 
@@ -99,13 +98,45 @@ def bind_gold(decision: ReviewDecision, row: Mapping[str, object]) -> ReviewDeci
         raise ValueError("Gold identity mismatch")
     prior = json.loads(str(row["effective_subclasses"]))
     form = primary_component_form(row)
-    if not _gold_prior_accepted(form, prior):
+    if not isinstance(form, str) or not _gold_prior_accepted(form, prior):
         raise ValueError("Gold form or prior state mismatch")
-    return replace(
-        decision,
+    if not isinstance(prior, list):
+        raise ValueError("Gold form or prior state mismatch")
+    return _bound_decision(decision, prior, form)
+
+
+def _bound_decision(
+    decision: ReviewDecision, prior: Sequence[object], form: str
+) -> ReviewDecision:
+    return ReviewDecision(
+        decision_id=decision.decision_id,
+        target_id=decision.target_id,
+        version=decision.version,
         previous_class=decision.parent,
-        previous_subclasses=tuple(prior),
+        previous_subclasses=tuple(str(label) for label in prior),
+        operation=decision.operation,
+        proposed_label=decision.proposed_label,
+        canonical_label=decision.canonical_label,
+        parent=decision.parent,
+        target_type=decision.target_type,
+        taxon=decision.taxon,
+        component_id=decision.component_id,
+        accession=decision.accession,
         form=form,
+        source_snapshot_id=decision.source_snapshot_id,
+        supersedes=decision.supersedes,
+        evidence_refs=decision.evidence_refs,
+        evidence_sha256=decision.evidence_sha256,
+        packet=decision.packet,
+        source_field=decision.source_field,
+        author=decision.author,
+        decided_at=decision.decided_at,
+        historical_label=decision.historical_label,
+        historical_review=decision.historical_review,
+        in_l2c=decision.in_l2c,
+        review_conflict=decision.review_conflict,
+        ec_candidate=decision.ec_candidate,
+        production_admitted=decision.production_admitted,
     )
 
 

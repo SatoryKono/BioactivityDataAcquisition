@@ -10,6 +10,7 @@ import pytest
 
 
 from bioetl.infrastructure.adapters.iuphar.reviewed_subclass_registry import (
+    bind_gold,
     normalize_owner_row,
     canonical_sha256,
     sorted_keys_sha256,
@@ -18,6 +19,7 @@ from bioetl.infrastructure.adapters.iuphar.reviewed_subclass_registry import (
     EXPECTED_SORTED_KEYS_SHA,
     load_reviewed_subclass_registry,
 )
+from bioetl.infrastructure.adapters.iuphar.reviewed_subclass_types import ReviewDecision
 
 REGISTRY = (
     Path(__file__).resolve().parents[5]
@@ -141,3 +143,26 @@ def test_untrusted_source_rejected_before_csv(tmp_path: Path, payload: bytes) ->
     path.write_bytes(payload)
     with pytest.raises(ValueError, match="input raw SHA"):
         load_reviewed_subclass_registry(REGISTRY, source=path)
+
+
+def test_bind_gold_returns_review_decision() -> None:
+    decision = normalize_owner_row(_input())
+    bound = bind_gold(
+        decision,
+        {
+            "target_id": decision.target_id,
+            "entity_id": "chembl:" + decision.target_id,
+            "target_type": decision.target_type,
+            "taxonomy_id": int(decision.taxon),
+            "primary_component_id": int(decision.component_id),
+            "effective_class": decision.parent,
+            "component_accessions": json.dumps([decision.accession]),
+            "effective_subclasses": json.dumps(["Other protein targets"]),
+            "target_components": [{"component_description": "GPCR family"}],
+        },
+    )
+    assert isinstance(bound, ReviewDecision)
+    assert bound.previous_class == decision.parent
+    assert bound.previous_subclasses == ("Other protein targets",)
+    assert bound.form == "GPCR family"
+    assert bound.production_admitted is False
