@@ -29,6 +29,49 @@ def test_operator_header_acceptance_fails_closed_on_missing_evidence():
     assert blocked["expected_combinations"] == 320
 
 
+def test_complete_operator_matrix_requires_live_verification_and_unique_passes():
+    from scripts.ops.observability.grafana.capture_acceptance import (
+        SHIPPED_DASHBOARD_UIDS,
+        operator_header_required_groups,
+    )
+
+    rows = [
+        {
+            "uid": uid,
+            "dashboard_profile": profile,
+            "width": width,
+            "height": height,
+            "theme": theme,
+            "browser_zoom": zoom,
+            "css_viewport": [round(width * 100 / zoom), round(height * 100 / zoom)],
+            "panel_bounds": [[0, 0, 320, 160]],
+            "screenshot_sha256": "a" * 64,
+            "overflow": False,
+            "focus": True,
+            "status": "PASS",
+        }
+        for profile, width, height, theme, zoom in operator_header_required_groups()
+        for uid in SHIPPED_DASHBOARD_UIDS
+    ]
+    payload = {
+        "candidate_ref": "b" * 40,
+        "baseline_ref": "a" * 40,
+        "grafana_version": "13.2.3",
+        "plugin_versions": {"bioetl-selectorshell-panel": "fixture"},
+        "combinations": rows,
+    }
+    evaluate = subject.evaluate_operator_header_acceptance
+    assert evaluate(payload)["status"] == "CANNOT_VERIFY"
+    assert evaluate({**payload, "live_grafana": "FAIL"})["status"] == "FAIL"
+    payload["live_grafana"] = "PASS"
+    assert evaluate(payload)["status"] == "PASS"
+    for changed in ({"focus": False}, {"screenshot_sha256": "invalid"}):
+        invalid = [{**rows[0], **changed}, *rows[1:]]
+        assert evaluate({**payload, "combinations": invalid})["status"] == "FAIL"
+    rows.append(rows[0])
+    assert evaluate(payload)["status"] == "FAIL"
+
+
 def put(root, name, payload):
     raw = json.dumps(payload).encode()
     (root / name).write_bytes(raw)

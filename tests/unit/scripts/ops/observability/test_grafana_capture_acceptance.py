@@ -367,15 +367,15 @@ def _operator_header_dashboard(
         "actualTheme": theme,
         "browserState": {
             "layoutViewport": {
-                "width": int(width / scale),
-                "height": int(height / scale),
+                "width": round(width / scale),
+                "height": round(height / scale),
             },
             "devicePixelRatio": scale,
         },
         "layoutFit": {
             "cssViewport": {
-                "width": int(width / scale),
-                "height": int(height / scale),
+                "width": round(width / scale),
+                "height": round(height / scale),
             },
             "devicePixelRatio": scale,
         },
@@ -399,8 +399,8 @@ def _operator_header_dashboard(
             "browserVersion": "Chrome/148.0.7778.96",
             "actual": {
                 "devicePixelRatio": scale,
-                "innerWidth": int(width / scale),
-                "innerHeight": int(height / scale),
+                "innerWidth": round(width / scale),
+                "innerHeight": round(height / scale),
                 "cssZoom": "1",
             },
         },
@@ -437,6 +437,9 @@ def test_operator_header_matrix_requires_320_combinations_and_fail_closed_gaps()
     assert result["status"] == "PASS"
     assert result["expected_combinations"] == 320
     assert result["observed_combinations"] == 320
+    mixed = copy.deepcopy(manifests)
+    mixed[0]["source"]["commit_sha"] = "b" * 40
+    assert operator_header_matrix_coverage(mixed)["status"] == "NOT_PROVEN"
     missing = operator_header_matrix_coverage(manifests[:-1])
     assert missing["status"] == "NOT_PROVEN"
     broken = copy.deepcopy(manifests)
@@ -445,3 +448,36 @@ def test_operator_header_matrix_requires_320_combinations_and_fail_closed_gaps()
     no_focus = copy.deepcopy(manifests)
     no_focus[0]["dashboards"][0].pop("keyboardFocus")
     assert operator_header_matrix_coverage(no_focus)["status"] == "NOT_PROVEN"
+
+
+def test_operator_header_checks_browser_pixels_theme_and_navigation_focus():
+    manifests = _operator_header_manifests()
+    cell = next(
+        m
+        for m in manifests
+        if m["requested"]["browser_zoom"] == 150
+        and m["requested"]["viewport"]["width"] == 2560
+    )
+    board = cell["dashboards"][0]
+    assert board["layoutFit"]["cssViewport"] == {"width": 1707, "height": 960}
+    board.pop("keyboardFocus")
+    board["navigationValidation"] = {
+        "status": "ok",
+        "focusTargetFound": True,
+        "focusInsideNavigation": True,
+        "focusIndicatorVisible": True,
+    }
+    assert operator_header_matrix_coverage(manifests)["status"] == "PASS"
+    for field, key, invalid in (
+        (board["navigationValidation"], "focusIndicatorVisible", False),
+        (board["nativeBrowserZoom"]["actual"], "innerWidth", 1706),
+        (board["layoutFit"]["cssViewport"], "width", 1706),
+        (board, "actualTheme", "different"),
+    ):
+        original = field[key]
+        field[key] = invalid
+        assert operator_header_matrix_coverage(manifests)["status"] == "NOT_PROVEN"
+        field[key] = original
+    board.pop("navigationValidation")
+    board["seriesControls"] = [{"status": "PASS", "entries": []}]
+    assert operator_header_matrix_coverage(manifests)["status"] == "NOT_PROVEN"
