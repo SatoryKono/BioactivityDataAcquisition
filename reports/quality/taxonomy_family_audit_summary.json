@@ -1,0 +1,58 @@
+{
+  "release": "2026.3.1",
+  "catalog_version": "gtopdb:2026.3.1:48825b4fb54b0051d4eb01fd045fc448f14e44cc2ada4fd3ffe620d932a249f7",
+  "stats": {
+    "official": 870,
+    "iuphar_total": 856,
+    "iuphar_numeric": 849,
+    "iuphar_composite": 7,
+    "catalog": 626,
+    "official_iuphar_intersection": 842,
+    "catalog_iuphar_intersection": 626,
+    "total_paths": 969,
+    "multipath_nodes": 96
+  },
+  "counts": {
+    "audit_rows": 626,
+    "exposure_rows": 969,
+    "audit_aux_only": 4,
+    "audit_mapped_control": 33,
+    "audit_mapped_divergence": 19,
+    "audit_mapped_ok": 570
+  },
+  "hashes": {
+    "audit_sha256": "5d2cd449b1cd7f7f840ff72e6dac157185a4d01352d1dc1916564e2c0a7f5635",
+    "exposure_sha256": "82c9c094f21c4fa8f3c946dfb3e8f125fb182e1e61997e4cfabd10f58599b4cd",
+    "gtopdb_sha256": "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+    "catalog_sha256": "d4c2a0e8a7f0a0b5acd1871a03d5c1e8464a94badd7a2e6216dcef790f21f2c6",
+    "iuphar_family_sha256": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3"
+  },
+  "reproduce": "D:/Programs/Inkscape/bin/python.exe scripts/iuphar/generate_taxonomy_audit.py",
+  "alternate": "python -m scripts.iuphar.generate_taxonomy_audit",
+  "notes": [
+    "870 official nodes, 856 iuphar keys (849 numeric+7 composite), intersection 842 verified",
+    "626 catalog keys, 622 mapped (696 paths), 4 AUX_ONLY (971,1032,1058,1084) not in graph",
+    "969 total (node,path) pairs, 96 multipath nodes (93 with 2 paths, 3 with 3), distribution {1:774,2:93,3:3}",
+    "11 diamond nodes each with 2 parents enumerated",
+    "19 extra divergences have addressable verdicts (1 grouping 145 HOLD, 10 transferase 139-144,148-150,863 BLOCK, 8 outside 592/750/797/874/1037/1050/1053/1082)",
+    "33 control SLC->ABC families owned by #14678 marked HOLD (owner #14678)"
+  ],
+  "decisions_52": {
+    "control_33_owner": "#14678",
+    "extra_19_owner": "#14686",
+    "aux_only_4": [
+      "1032",
+      "1058",
+      "1084",
+      "971"
+    ]
+  },
+  "paths_592": {
+    "592_paths": [
+      "690->698->683->592",
+      "688->862->699->683->592"
+    ],
+    "688_862_953": "688->862->953",
+    "864_954_953": "864->954->953"
+  }
+}
