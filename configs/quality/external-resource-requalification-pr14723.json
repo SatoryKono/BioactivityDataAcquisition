@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "4546ae094e575443c9cc9e5131c302017a1c5f03",
+  "source_ref": "0f719e29324a60f514114889c1dfa7bef2f18cc0",
+  "source_reviews": {
+    "src/bioetl/infrastructure/audit/ec_carryover_audit.py": "Replay supplied EC records and compare materialized Gold data. No resource acquisition."
+  }
+}
