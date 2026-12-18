@@ -3,6 +3,7 @@
 import pytest
 from bioetl.infrastructure.audit.registry_sync_audit import (
     _compare,
+    _gold_id,
     _index,
     _link,
     _source,
@@ -43,3 +44,11 @@ def test_same_id_is_not_identity() -> None:
 def test_invalid_a(raw: bytes) -> None:
     with pytest.raises(ValueError):
         verify_registry(raw)
+
+
+def test_nullable_gold_identity() -> None:
+    assert _gold_id(18667.0) == _gold_id("18667") == _gold_id(18667) == "18667"
+    assert _gold_id(None) is None
+    for invalid in (18667.5, True, "18667.0", -1, float("nan")):
+        with pytest.raises(ValueError, match="invalid Gold identifier"):
+            _gold_id(invalid)

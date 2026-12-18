@@ -8,9 +8,9 @@ import io
 import json
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping
-from typing import Any
+from typing import TypedDict
 
-Row = Mapping[str, Any]
+Row = Mapping[str, object]
 EXPECTED_SHA_254 = "6a4df5ffd2b51a0d0bb6c9438038ff41063f369443fc76dce3f9037a070d1390"  # pragma: allowlist secret
 EXPECTED_SHA_67 = "a98316035a89501b9cc5c970030d7db7c10315986c958509540a928ea5fb86e9"  # pragma: allowlist secret
 _ROUTES = "1d9afc43466d02ad54f0922aba2bf1f1ae00676786770779b3e6af2cec399a5d"  # pragma: allowlist secret
@@ -47,7 +47,10 @@ def _source(payload: bytes, sheet: str) -> list[dict[str, str]]:
 def _index(rows: Iterable[Row]) -> dict[str, list[Row]]:
     index: dict[str, list[Row]] = defaultdict(list)
     for row in rows:
-        index[row["target_id"]].append(row)
+        key = row["target_id"]
+        if not isinstance(key, str) or not key:
+            raise ValueError("missing target_id")
+        index[key].append(row)
     return dict(index)
 
 
@@ -66,7 +69,7 @@ def _routes(rows: list[dict[str, str]]) -> dict[str, int]:
     return dict(Counter(r["route"] for r in rows))
 
 
-def _compare(left: Row, right: Row) -> dict[str, Any]:
+def _compare(left: Row, right: Row) -> dict[str, object]:
     missing = [
         k for k in _FIELDS if left.get(k) in ("", None) or right.get(k) in ("", None)
     ]
@@ -88,10 +91,14 @@ def _compare(left: Row, right: Row) -> dict[str, Any]:
     }
 
 
-def _link(
-    records: list[dict[str, str]], index: dict[str, list[Row]]
-) -> list[dict[str, Any]]:
-    links = []
+class _Link(TypedDict):
+    source: dict[str, str]
+    state: str
+    pairs: list[dict[str, object]]
+
+
+def _link(records: list[dict[str, str]], index: dict[str, list[Row]]) -> list[_Link]:
+    links: list[_Link] = []
     for record in records:
         candidates = index.get(record["target_id"], [])
         pairs = [_compare(record, candidate) for candidate in candidates]
@@ -100,20 +107,29 @@ def _link(
         elif len(pairs) > 1:
             state = "AMBIGUOUS"
         else:
-            state = pairs[0]["state"]
+            state = str(pairs[0]["state"])
         links.append({"source": record, "state": state, "pairs": pairs})
     return links
 
 
-def _gold_row(row: Row) -> dict[str, Any]:
-    accessions = json.loads(row["component_accessions"])
-    form = json.loads(row["target_components"])
+def _gold_id(value: object) -> str | None:
+    """Allow a nullable integer stored as a Delta float without truncating it."""
+    if value is None or value == "":
+        return None
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    if isinstance(value, (str, int)) and str(value).isdecimal() and int(value) > 0:
+        return str(int(value))
+    raise ValueError("invalid Gold identifier")
+
+
+def _gold_row(row: Row) -> dict[str, object]:
+    accessions = json.loads(str(row["component_accessions"]))
+    form = json.loads(str(row["target_components"]))
     return {
         **row,
-        "component_id": str(int(row["primary_component_id"]))
-        if row["primary_component_id"]
-        else None,
-        "taxonomy_id": str(int(row["taxonomy_id"])) if row["taxonomy_id"] else None,
+        "component_id": _gold_id(row["primary_component_id"]),
+        "taxonomy_id": _gold_id(row["taxonomy_id"]),
         "accession": accessions[0]
         if isinstance(accessions, list) and len(accessions) == 1
         else None,
@@ -122,7 +138,7 @@ def _gold_row(row: Row) -> dict[str, Any]:
     }
 
 
-def _gold_tier(labels: list[Any]) -> str:
+def _gold_tier(labels: list[str]) -> str:
     if not labels:
         return "empty"
     if set(labels) == {"Other protein targets"}:
@@ -142,7 +158,7 @@ def _official_conflict(record: dict[str, str], row: Row) -> bool:
 
 def _check_gold(
     records: list[dict[str, str]], index: dict[str, list[Row]]
-) -> dict[str, Any]:
+) -> dict[str, object]:
     tiers: Counter[str] = Counter()
     official: list[str] = []
     for r in records:
@@ -152,7 +168,7 @@ def _check_gold(
         row = index[key][0]
         if row["effective_class"] != r["parent"]:
             raise ValueError("parent mismatch")
-        labels = json.loads(row["effective_subclasses"])
+        labels = json.loads(str(row["effective_subclasses"]))
         if not isinstance(labels, list):
             raise ValueError("invalid Gold subclass array")
         tiers[_gold_tier(labels)] += 1
@@ -164,7 +180,7 @@ def _check_gold(
 
 
 def _apply_gold(
-    report: dict[str, Any],
+    report: dict[str, object],
     gold: Iterable[Row],
     appendix_rows: list[dict[str, str]],
     full_rows: list[dict[str, str]],
@@ -181,7 +197,7 @@ def _apply_gold(
 
 
 def _apply_pair(
-    report: dict[str, Any],
+    report: dict[str, object],
     appendix_rows: list[dict[str, str]],
     full_rows: list[dict[str, str]],
     gold_present: bool,
@@ -199,10 +215,10 @@ def _apply_pair(
         A_B="MATCHED",
         residual=sorted(_index(full_rows).keys() - _index(appendix_rows).keys()),
     )
-    gold_matched = gold_present and all(
-        x["state"] == "MATCHED" for x in report["a_gold"] + report["b_gold"]
-    )
-    if gold_matched:
+    a_gold, b_gold = report.get("a_gold"), report.get("b_gold")
+    if not gold_present or not isinstance(a_gold, list) or not isinstance(b_gold, list):
+        return
+    if all(x["state"] == "MATCHED" for x in a_gold + b_gold):
         report["status"] = "PENDING_SIGNATURE"
 
 
@@ -212,9 +228,9 @@ def verify_registry(
     *,
     gold: Iterable[Row] | None = None,
     controls: Mapping[str, Iterable[str]] | None = None,
-) -> dict[str, Any]:
+) -> dict[str, object]:
     """Inspect CSV exports. Never infer the full table or sign an identity review."""
-    report: dict[str, Any] = {
+    report: dict[str, object] = {
         "status": "BLOCKED",
         "A": "BLOCKED",
         "B": "BLOCKED",
