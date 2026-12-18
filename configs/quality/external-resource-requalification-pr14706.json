@@ -1,13 +1,81 @@
 {
   "schema_version": 1,
-  "catalog_ref": "4b4d913cdafe217a9bb07b5aff4bd704c8b27d2b",
-  "source_ref": "4b4d913cdafe217a9bb07b5aff4bd704c8b27d2b",
+  "catalog_ref": "bf4b9e0b31597cfe36d432b69d3fdf507b3bca4c",
+  "source_ref": "e7ce21acfc8b93031db0c0f0c77b9dfe48756374",
   "source_reviews": {
-    "src/bioetl/infrastructure/storage/target_rf113_admission_rehearsal.py": "Add the RF-113 dual write-admission matrix and first-failure verdict. Admission probes call existing loaders; this module does not open files of its own.",
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root.py": "Re-export RF-113 release-pin and readback helpers from the fresh-root facade. No new file acquisition.",
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": "Extend baseline inspection with key-set digests. Existing DeltaTable, path.open, and rglob acquisitions stay inside the owning baseline helpers.",
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": "Keep cutover journal and active-binding reads through Path.read_bytes, which releases the handle before return.",
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root_pins.py": "Hash Delta business keys from an already opened table and parse release pins in memory. No file acquisition.",
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root_types.py": "Add ReleasePins and optional baseline identity fields. No I/O or acquired resources."
-  }
+    "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_hashes.py": "Deterministic hashes of provided bytes and decisions, no owned I/O.",
+    "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_io.py": "Read the exact manifest and owner CSV through Path.read_bytes. Each call closes its own stream. No global handle.",
+    "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_owner.py": "Normalize the supplied approval fields and bind the prior Gold state in memory. No acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_registry.py": "Delegate manifest and CSV loading to reviewed_subclass_io. No additional file handle or runtime qualification.",
+    "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_types.py": "Immutable approval record types, no owned resources.",
+    "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_validation.py": "Check in-memory fields, lineage and reviewed bindings. No resource acquisition."
+  },
+  "new_resources": [
+    {
+      "identity": "iuphar.bioetl.infrastructure.adapters.iuphar.reviewed_subclass_io.file",
+      "type": "file",
+      "creator": [
+        "read_input_rows",
+        "read_manifest"
+      ],
+      "owner": "bioetl.infrastructure.adapters.iuphar.reviewed_subclass_io owns these file acquisitions for the versioned 979 subclass approval registry",
+      "closer": "Path read/write and open calls release their stream before the owning function returns; no handle is retained on the caller.",
+      "shutdown_contract": "Path read/write and open calls release their stream before the owning function returns; no handle is retained on the caller.",
+      "production_entrypoint": "opt-in IUPHAR target classification maintenance and pipeline admission",
+      "call_path": [
+        "bioetl.infrastructure.adapters.iuphar.reviewed_subclass_io -> read_manifest -> manifest_path.read_bytes",
+        "bioetl.infrastructure.adapters.iuphar.reviewed_subclass_io -> read_input_rows -> input_path.read_bytes"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "lifetime": "owner/operation",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "Preserve the original failure and release any handle this function already acquired.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The owning function acquires this local file, table, lock, or directory iterator and releases it before return.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "shutdown_by_site": {},
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_io.py",
+          "scope": "read_manifest",
+          "call": "manifest_path.read_bytes",
+          "expression": "manifest_path.read_bytes()"
+        },
+        {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_io.py",
+          "scope": "read_input_rows",
+          "call": "input_path.read_bytes",
+          "expression": "input_path.read_bytes()"
+        }
+      ]
+    }
+  ]
 }
