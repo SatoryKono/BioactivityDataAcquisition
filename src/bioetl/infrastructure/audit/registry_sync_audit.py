@@ -220,6 +220,15 @@ def _apply_gold(
         report["b_gold"] = _link(full_rows, index)
 
 
+def _matched_links(links: object, expected: int) -> bool:
+    """Require one confirmed link per source row before calculating the residual."""
+    return (
+        isinstance(links, list)
+        and len(links) == expected
+        and all(link["state"] == "MATCHED" for link in links)
+    )
+
+
 def _apply_pair(
     report: dict[str, object],
     appendix_rows: list[dict[str, str]],
@@ -232,17 +241,14 @@ def _apply_pair(
     addresses = {r["source_ref"] for r in full_rows}
     if len(full_rows) != 1857 or len(full) != 1857 or len(addresses) != 1857:
         return
-    if len(links) != 254 or any(x["state"] != "MATCHED" for x in links):
+    if not _matched_links(links, 254):
         return
     used = {str(x["pairs"][0]["right"]) for x in links}
     if len(used) != len(links):
         return
-    a_gold, b_gold = report.get("a_gold"), report.get("b_gold")
-    if not gold_present or not isinstance(a_gold, list) or not isinstance(b_gold, list):
+    if not gold_present or not _matched_links(report.get("a_gold"), len(links)):
         return
-    if len(a_gold) != len(links) or len(b_gold) != len(full):
-        return
-    if all(x["state"] == "MATCHED" for x in a_gold + b_gold):
+    if _matched_links(report.get("b_gold"), len(full)):
         report.update(
             status="PENDING_SIGNATURE",
             A_B="MATCHED",
