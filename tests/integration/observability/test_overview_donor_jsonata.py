@@ -748,6 +748,27 @@ def test_recent_projection_requires_complete_identity_for_actions(profile: str) 
         }
 
 
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_recent_refresh_warning_for_empty_and_nonempty_pages(profile):
+    at = "2026-09-26T12:00:00+00:00"
+    page = {"index_state": "stale", "snapshot_last_success_at": at, "items": []}
+    selector = _recent_selector(profile)
+    empty = evaluate_donor(page, selector)
+    assert "STALE" in empty[0]["pipeline_label"]
+    assert at in empty[0]["status"]
+    row = {
+        "pipeline": "chembl_assay",
+        "run_id": "6d772e1f-13f7-59d3-8f08-0acb8cb609fd",
+        "report_label": "Open report",
+    }
+    rows = evaluate_donor({**page, "items": [row]}, selector)
+    result = rows[0] if isinstance(rows, list) else rows
+    assert result["pipeline_label"] == "STALE · chembl_assay"
+    assert result["pipeline"] == row["pipeline"]
+    assert at in result["report_label"]
+    assert "REFRESH FAILED" in result["report_label"]
+
+
 def test_exact_donor_landing_prompts_for_a_run() -> None:
     from bioetl.interfaces.http._selected_run_unavailable import unavailable_status
 
@@ -943,10 +964,23 @@ def test_processed_balance_preserves_zero_and_missing_counts(
     assert [row["count in"] for row in empty] == ["UNKNOWN · PARTIAL"] * 3
 
 
-def test_processed_balance_preserves_query_error_in_recorded_losses() -> None:
+@pytest.mark.parametrize(
+    "reason, expected",
+    [
+        (None, "SOURCE ERROR"),
+        ("deadline_exceeded", "SOURCE TIMEOUT"),
+        ("capacity_exhausted", "SOURCE QUEUE"),
+    ],
+)
+def test_processed_balance_preserves_query_error_in_recorded_losses(
+    reason, expected
+) -> None:
     from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE
 
-    rows = evaluate_donor({"status": "unavailable"}, _DQ_STAGE_BALANCE)
+    payload = {"status": "unavailable"}
+    if reason:
+        payload["reason"] = reason
+    rows = evaluate_donor(payload, _DQ_STAGE_BALANCE)
     assert len(rows) == 3
     for row in rows:
         for field in (
@@ -957,7 +991,7 @@ def test_processed_balance_preserves_query_error_in_recorded_losses() -> None:
             "deduplicated",
             "skipped",
         ):
-            assert row[field] == "SOURCE ERROR"
+            assert row[field] == expected
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])

@@ -64,7 +64,7 @@ _COLUMNS = {
     "run_label": (_RUN_ID_LABEL, 96, 50),
     "started_at": ("Started", None, 134),
     "duration_display": ("Duration", 70, 50),
-    "status": ("Overview", 80, 80),
+    "status": ("Overview", 98, 95),
     "saved_evidence_status": ("Saved Evidence", None, 80),
     "data_quality_status": (_DATA_QUALITY, None, 80),
     "replay_readiness_status": (_REPLAY_READINESS, 88, 80),
