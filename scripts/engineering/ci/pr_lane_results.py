@@ -283,6 +283,7 @@ EXPLICIT_SCRIPT_FALLBACK_PATHS = frozenset(
         "scripts/ai/mcp/support/public_fetch_transport.py",
         "scripts/ai/mcp/support/public_fetch_runtime.py",
         "scripts/engineering/repo/process_supervisor.py",
+        "scripts/iuphar/generate_taxonomy_audit.py",
     }
 )
 
@@ -316,6 +317,7 @@ IUPHAR_IDENTIFIER_ROLES_RF002_TEST = (
     "tests/unit/iuphar_target_class/test_identifier_roles_rf002.py"
 )
 IUPHAR_POLICY_TEST = "tests/unit/iuphar_target_class/test_policy.py"
+TAXONOMY_FAMILY_AUDIT_TEST = "tests/contract/test_taxonomy_family_audit.py"
 IUPHAR_PIPELINE_TEST = "tests/unit/iuphar_target_class/test_pipeline.py"
 IUPHAR_INTEGRATION_ACCEPTANCE_TEST = (
     "tests/unit/iuphar_target_class/test_integration_acceptance.py"
@@ -1746,6 +1748,16 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             IUPHAR_HIERARCHY_TEST,
             IUPHAR_POLICY_TEST,
         ),
+    ),
+    **dict.fromkeys(
+        (
+            "src/iuphar_target_class/taxonomy_audit.py",
+            "scripts/iuphar/generate_taxonomy_audit.py",
+            "reports/quality/taxonomy_family_audit.csv",
+            "reports/quality/taxonomy_family_audit_summary.json",
+            "reports/quality/taxonomy_family_exposure.csv",
+        ),
+        (TAXONOMY_FAMILY_AUDIT_TEST,),
     ),
     "data/iuphar_target_class/delivery/example-input.csv": (
         "tests/unit/iuphar_target_class/test_delivery.py",
