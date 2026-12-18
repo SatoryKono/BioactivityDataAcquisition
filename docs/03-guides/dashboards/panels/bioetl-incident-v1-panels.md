@@ -2,6 +2,7 @@
 
 **Dashboard file:** `grafana/dashboards/bioetl-incident-v1.json`
 **UID:** `bioetl-incident-v1`
+> **INC-06 fix 2026-12-18:** Priority codes 0=OK, 1=UNKNOWN, 2=WARN, 3=CRIT; timezone browser; data source `bioetl_workflow_scope_priority_by_input`; universe `bioetl_workflow_universe` / `bioetl_workflow_scope_universe`.
 
 ## Overview
 
