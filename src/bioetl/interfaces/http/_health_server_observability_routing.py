@@ -36,6 +36,7 @@ from bioetl.interfaces.http.recent_pipeline_runs import (
 )
 from bioetl.interfaces.http.run_report_ops import (
     InvalidRunReportError,
+    ReportArtifactError,
     list_pipeline_run_report_payloads,
     list_workflow_run_report_payloads,
     load_pipeline_run_report_artifact,
@@ -55,6 +56,7 @@ __all__ = (
 )
 
 _NOT_FOUND_MESSAGE = "Not Found"
+_REPORT_TEXT_TYPE = "text/plain; charset=utf-8"
 
 
 async def dispatch_observability_request(
@@ -122,6 +124,14 @@ async def handle_pipeline_run_report_artifact(
             ),
         )
         return
+    except ReportArtifactError as exc:
+        await host._send_text_response(
+            writer,
+            exc.status_code,
+            f"{exc}\n",
+            content_type=_REPORT_TEXT_TYPE,
+        )
+        return
     if body is None:
         await host._send_text_response(
             writer,
@@ -129,13 +139,13 @@ async def handle_pipeline_run_report_artifact(
             "Report not found\n\n"
             "The report may not have been generated yet or may have been removed.\n"
             "Refresh Run Explorer to check availability.\n",
-            content_type="text/plain; charset=utf-8",
+            content_type=_REPORT_TEXT_TYPE,
         )
         return
     content_type = (
         "application/json; charset=utf-8"
         if artifact_format == "pipeline_run_report_json"
-        else "text/plain; charset=utf-8"
+        else _REPORT_TEXT_TYPE
     )
     await host._send_text_response(writer, 200, body, content_type=content_type)
 
@@ -164,6 +174,7 @@ async def handle_pipeline_run_report(
                         _report_link(
                             {"pipeline": pipeline, "run_id": run_id, "json_path": True},
                             None,
+                            check_artifact=False,
                         )
                     )
             return summary
