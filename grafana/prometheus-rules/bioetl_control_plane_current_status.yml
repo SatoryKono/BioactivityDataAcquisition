@@ -311,10 +311,11 @@ groups:
 
       # Source counters for Trust id=130 selected-range diet (#9596).
       # Grafana applies increase[$__range]; rules must not embed Grafana vars.
-      # Pipeline-only sources (#14578): count in pipeline scope before any
-      # run_type join, emit run_type=unattributed + counting_scope=pipeline so
-      # Run type=All (.*) keeps one incident as 1 and a concrete run_type is
-      # not falsely attributed.
+      # #14579: expected-only universe must not synthesize zeros; fill only when
+      # the source family is present. #14578: pipeline-only sources count once
+      # (run_type=unattributed, counting_scope=pipeline) before any run_type join
+      # so Run type=All keeps one incident as 1 and a concrete run_type is not
+      # falsely attributed.
       - record: bioetl_trust_replay_blocker_events_total
         labels:
           family: manifest_write_failed
@@ -322,7 +323,9 @@ groups:
           sum by (pipeline, run_type) (
             bioetl_control_plane_manifest_writes_total{status="failed"}
           )
-          or (bioetl_control_plane_run_type_universe * 0)
+          or (
+            (count by (pipeline, run_type) (bioetl_control_plane_manifest_writes_total) > bool 0) * 0
+          )
 
       - record: bioetl_trust_replay_blocker_events_total
         labels:
@@ -335,7 +338,7 @@ groups:
                 bioetl_control_plane_ledger_appends_total{status="failed"}
               )
               or (
-                max by (pipeline) (bioetl_control_plane_run_type_universe) * 0
+                (count by (pipeline) (bioetl_control_plane_ledger_appends_total) > bool 0) * 0
               )
             ),
             "run_type",
@@ -355,7 +358,7 @@ groups:
                 bioetl_checkpoint_compatibility_events_total{disposition=~".*_incompatible"}
               )
               or (
-                max by (pipeline) (bioetl_control_plane_run_type_universe) * 0
+                (count by (pipeline) (bioetl_checkpoint_compatibility_events_total) > bool 0) * 0
               )
             ),
             "run_type",
@@ -375,7 +378,7 @@ groups:
                 bioetl_replay_reconstructability_events_total{status="not_reconstructable"}
               )
               or (
-                max by (pipeline) (bioetl_control_plane_run_type_universe) * 0
+                (count by (pipeline) (bioetl_replay_reconstructability_events_total) > bool 0) * 0
               )
             ),
             "run_type",
@@ -389,14 +392,18 @@ groups:
           family: replay_drift
         expr: >-
           sum by (pipeline, run_type) (bioetl_replay_drift_events_total)
-          or (bioetl_control_plane_run_type_universe * 0)
+          or (
+            (count by (pipeline, run_type) (bioetl_replay_drift_events_total) > bool 0) * 0
+          )
 
       - record: bioetl_trust_replay_blocker_events_total
         labels:
           family: duplicate_overwrite_risk
         expr: >-
           sum by (pipeline, run_type) (bioetl_replay_duplicate_overwrite_risk_total)
-          or (bioetl_control_plane_run_type_universe * 0)
+          or (
+            (count by (pipeline, run_type) (bioetl_replay_duplicate_overwrite_risk_total) > bool 0) * 0
+          )
 
       - record: bioetl_trust_replay_blocker_events_total
         labels:
@@ -407,7 +414,7 @@ groups:
             (
               sum by (pipeline) (bioetl_lineage_refs_missing_total)
               or (
-                max by (pipeline) (bioetl_control_plane_run_type_universe) * 0
+                (count by (pipeline) (bioetl_lineage_refs_missing_total) > bool 0) * 0
               )
             ),
             "run_type",
@@ -421,7 +428,9 @@ groups:
           max by (pipeline, run_type) (
             bioetl_manifest_ledger_integrity_ratio{integrity_type="inconsistent"}
           )
-          or (bioetl_control_plane_run_type_universe * 0)
+          or (
+            (count by (pipeline, run_type) (bioetl_manifest_ledger_integrity_ratio) > bool 0) * 0
+          )
 
       # Fixed 30m fail-rate severity for Trust id=132 / id=133 (#9595).
       # 0=OK, 1=any failure, 2=fail rate >10%. Empty when the 30m increase is empty.
