@@ -56,13 +56,14 @@ _COLORS = {
     "IDENTITY_UNHEALTHY": "red",
 }
 _RUN_ID_LABEL = "Run ID"
+_STARTED_LABEL = "Started (browser time)"
 _COLUMNS = {
     "workflow_id": ("Workflow", None, 80),
     "pipeline_label": ("Pipeline", None, 151),
     "provider": ("Provider", 60, 50),
     # Full UUID stays in the hidden identity field and Inspect; keep the preview bounded.
     "run_label": (_RUN_ID_LABEL, 96, 50),
-    "started_at": ("Started", None, 134),
+    "started_at": (_STARTED_LABEL, None, 134),
     "duration_display": ("Duration", 70, 50),
     "status": ("Overview", 98, 95),
     "saved_evidence_status": ("Saved Evidence", None, 80),
@@ -497,13 +498,8 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
             properties.append(
                 {"id": "color", "value": {"mode": "fixed", "fixedColor": "#93C5FD"}}
             )
-        if name == "Started":
-            properties.extend(
-                [
-                    {"id": "unit", "value": "time:YYYY-MM-DD HH:mm [UTC]Z"},
-                    {"id": "displayName", "value": "Started (browser time)"},
-                ]
-            )
+        if name == _STARTED_LABEL:
+            properties.append({"id": "unit", "value": "time:YYYY-MM-DD HH:mm [UTC]Z"})
         if name == "Workflow":
             properties.append(
                 {
@@ -554,9 +550,8 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
         )
     _compact_recent_run_columns(panel, overrides)
     panel["fieldConfig"]["overrides"] = overrides
-    panel["options"]["sortBy"] = [
-        {"displayName": "Started (browser time)", "desc": True}
-    ]
+    # TableNG and SelectorShell both sort the field produced by organize.
+    panel["options"]["sortBy"] = [{"displayName": _STARTED_LABEL, "desc": True}]
     for item in panel.get("links") or []:
         if item.get("title") == "Open Run Explorer":
             item["url"] = RUN_EXPLORER_RESET_URL
