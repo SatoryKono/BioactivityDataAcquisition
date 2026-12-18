@@ -467,32 +467,55 @@ def _new_dependency_pipeline(pipeline_name: str) -> dict[str, Any]:
     }
 
 
+def _yaml_scalar(stripped: str) -> str:
+    """Return the value side of a YAML ``key: value`` line without comments."""
+    return stripped.split(":", 1)[1].split("#", 1)[0].strip()
+
+
 def _apply_dependency_field(current: dict[str, Any], stripped: str) -> None:
     """Apply one dependency field line to the current pipeline record."""
-    if stripped.startswith("required:"):
-        current["required"] = (
-            stripped.split(":", 1)[1].split("#", 1)[0].strip().lower() == "true"
-        )
-        return
-    if stripped.startswith("key_source:"):
-        current["key_source"] = stripped.split(":", 1)[1].split("#", 1)[0].strip()
-        return
-    if stripped.startswith("key_filter:"):
-        current["key_filter"] = (
-            stripped.split(":", 1)[1].split("#", 1)[0].strip().strip('"')
-        )
-        return
-    if stripped.startswith("filter_field:"):
-        current["filter_field"] = stripped.split(":", 1)[1].split("#", 1)[0].strip()
-        return
-    if stripped.startswith("- ") and "join_keys" in (current.get("_section") or ""):
+    handlers = {
+        "required:": lambda value: current.__setitem__(
+            "required", value.strip().lower() == "true"
+        ),
+        "key_source:": lambda value: current.__setitem__("key_source", value),
+        "key_filter:": lambda value: current.__setitem__(
+            "key_filter", value.strip('"')
+        ),
+        "filter_field:": lambda value: current.__setitem__("filter_field", value),
+        "join_keys:": lambda _value: current.__setitem__("_section", "join_keys"),
+    }
+    for prefix, handler in handlers.items():
+        if stripped.startswith(prefix):
+            handler(_yaml_scalar(stripped))
+            return
+    if stripped.startswith("- ") and current.get("_section") == "join_keys":
         current["join_keys"].append(stripped[2:].split("#", 1)[0].strip())
-        return
-    if stripped.startswith("join_keys:"):
-        current["_section"] = "join_keys"
         return
     if stripped and not stripped.startswith("-") and ":" in stripped:
         current.pop("_section", None)
+
+
+def _consume_dependency_line(
+    line: str,
+    *,
+    current: dict[str, Any] | None,
+    pipelines: list[dict[str, Any]],
+) -> tuple[dict[str, Any] | None, bool]:
+    """Consume one dependencies-block line.
+
+    Returns ``(current, stop)`` where ``stop`` ends the dependencies section.
+    """
+    if line.startswith("  enrichers:") or line.startswith("  merge:"):
+        return current, True
+    stripped = line.strip()
+    if stripped.startswith("- pipeline:"):
+        if current is not None:
+            pipelines.append(current)
+        return _new_dependency_pipeline(_yaml_scalar(stripped)), False
+    if current is not None:
+        _apply_dependency_field(current, stripped)
+    return current, False
 
 
 def dependency_schema_from_config(config_text: str) -> list[dict[str, Any]]:
@@ -509,17 +532,11 @@ def dependency_schema_from_config(config_text: str) -> list[dict[str, Any]]:
             continue
         if not in_dependencies:
             continue
-        if line.startswith("  enrichers:") or line.startswith("  merge:"):
+        current, stop = _consume_dependency_line(
+            line, current=current, pipelines=pipelines
+        )
+        if stop:
             break
-        stripped = line.strip()
-        if stripped.startswith("- pipeline:"):
-            if current is not None:
-                pipelines.append(current)
-            current = _new_dependency_pipeline(stripped.split(":", 1)[1].strip())
-            continue
-        if current is None:
-            continue
-        _apply_dependency_field(current, stripped)
     if current is not None:
         current.pop("_section", None)
         pipelines.append(current)
@@ -557,6 +574,54 @@ def _missing_dependency_detail(pipeline: str) -> dict[str, Any]:
     }
 
 
+def _dependency_terminal_blockers(
+    pipeline: str,
+    *,
+    outcome: str,
+    expected: int,
+    stored: int,
+    allow_confirmed_absent: bool,
+    unexplained: int,
+) -> tuple[list[str], bool]:
+    """Return (blockers, terminal) for one dependency outcome."""
+    blockers: list[str] = []
+    terminal = outcome in {
+        OUTCOME_FOUND,
+        OUTCOME_CONFIRMED_ABSENT,
+        OUTCOME_NOT_APPLICABLE,
+    }
+    checks = (
+        (
+            outcome == OUTCOME_NOT_REQUESTED and expected > 0,
+            f"{pipeline}: applicable keys were not requested",
+            True,
+        ),
+        (outcome == OUTCOME_ERROR, f"{pipeline}: dependency ended in error", True),
+        (
+            expected > 0 and stored < expected and outcome != OUTCOME_CONFIRMED_ABSENT,
+            f"{pipeline}: stored {stored} < expected {expected}",
+            True,
+        ),
+        (
+            outcome == OUTCOME_CONFIRMED_ABSENT and not allow_confirmed_absent,
+            f"{pipeline}: confirmed absence not allowed",
+            False,
+        ),
+        (
+            unexplained > 0,
+            f"{pipeline}: {unexplained} unexplained gaps before Composite",
+            True,
+        ),
+    )
+    for active, message, clears_terminal in checks:
+        if not active:
+            continue
+        blockers.append(message)
+        if clears_terminal:
+            terminal = False
+    return blockers, terminal
+
+
 def _evaluate_one_dependency(
     pipeline: str,
     row: Mapping[str, Any],
@@ -564,42 +629,31 @@ def _evaluate_one_dependency(
     allow_confirmed_absent: bool,
 ) -> tuple[list[str], dict[str, Any]]:
     """Evaluate one dependency coverage row; return (blockers, detail)."""
-    blockers: list[str] = []
     outcome = str(row.get("outcome") or OUTCOME_NOT_REQUESTED)
-    if outcome not in OUTCOMES:
-        blockers.append(f"{pipeline}: invalid outcome {outcome}")
     expected = int(row.get("expected_keys") or 0)
     requested = int(row.get("requested_keys") or 0)
     stored = int(row.get("stored_responses") or 0)
     match_count = int(row.get("match_count") or 0)
-    missing = max(expected - stored, 0)
-    terminal = outcome in {
-        OUTCOME_FOUND,
-        OUTCOME_CONFIRMED_ABSENT,
-        OUTCOME_NOT_APPLICABLE,
-    }
-    if outcome == OUTCOME_NOT_REQUESTED and expected > 0:
-        blockers.append(f"{pipeline}: applicable keys were not requested")
-        terminal = False
-    if outcome == OUTCOME_ERROR:
-        blockers.append(f"{pipeline}: dependency ended in error")
-        terminal = False
-    if expected > 0 and stored < expected and outcome != OUTCOME_CONFIRMED_ABSENT:
-        blockers.append(f"{pipeline}: stored {stored} < expected {expected}")
-        terminal = False
-    if outcome == OUTCOME_CONFIRMED_ABSENT and not allow_confirmed_absent:
-        blockers.append(f"{pipeline}: confirmed absence not allowed")
     unexplained = int(row.get("unexplained_gap_count") or 0)
-    if unexplained > 0:
-        blockers.append(f"{pipeline}: {unexplained} unexplained gaps before Composite")
-        terminal = False
+    blockers: list[str] = []
+    if outcome not in OUTCOMES:
+        blockers.append(f"{pipeline}: invalid outcome {outcome}")
+    row_blockers, terminal = _dependency_terminal_blockers(
+        pipeline,
+        outcome=outcome,
+        expected=expected,
+        stored=stored,
+        allow_confirmed_absent=allow_confirmed_absent,
+        unexplained=unexplained,
+    )
+    blockers.extend(row_blockers)
     detail = {
         "pipeline": pipeline,
         "outcome": outcome,
         "expected_keys": expected,
         "requested_keys": requested,
         "stored_responses": stored,
-        "missing_keys": missing,
+        "missing_keys": max(expected - stored, 0),
         "match_count": match_count,
         "match_ratio": (match_count / expected) if expected else None,
         "terminal": terminal,
