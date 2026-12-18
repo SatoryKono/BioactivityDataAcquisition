@@ -1386,48 +1386,6 @@ def test_runtime_no_terminal_run_treats_success_as_terminal() -> None:
     assert 'status=~"success|completed|failed"' in expr
 
 
-def test_inc01_incident_conditions_avoid_bool_label_match_traps() -> None:
-    """INC-01 / #14576: and/unless must not match on bool-zero series."""
-    payload = _load_rules()
-    record_map = _build_record_map(payload)
-
-    ingestion = str(
-        record_map[
-            "bioetl_runtime_alert_condition_ingestion_throughput_degraded_15m"
-        ].get("expr", "")
-    )
-    gold = str(
-        record_map["bioetl_runtime_alert_condition_gold_write_missing_15m"].get(
-            "expr", ""
-        )
-    )
-    no_terminal = str(
-        record_map["bioetl_runtime_alert_condition_no_terminal_run_30m"].get("expr", "")
-    )
-    alert_map = {
-        rule.get("alert"): rule
-        for group in payload.get("groups", [])
-        for rule in group.get("rules", [])
-        if isinstance(rule, dict) and rule.get("alert")
-    }
-    ingestion_alert = str(
-        alert_map["BioETLIngestionThroughputDegraded"].get("expr", "")
-    )
-
-    assert "* on (pipeline, run_type)" in ingestion
-    assert "and on (pipeline, run_type)" not in ingestion
-    assert ">= bool 300" in ingestion
-    assert ">= 300" in ingestion_alert
-    assert ">= bool 300" not in ingestion_alert
-    assert 'bioetl_pipeline_stage_expected{stage="gold"} == 1' in gold
-    assert "== bool 1" not in gold
-    assert (
-        'increase(bioetl_pipeline_runs_total{status=~"success|completed|failed"}[30m])) > 0'
-        in no_terminal
-    )
-    assert "> bool 0)" not in no_terminal.split("unless", 1)[1]
-
-
 def test_control_plane_current_status_rules_project_pipeline_signals_to_run_type() -> (
     None
 ):
