@@ -1,6 +1,6 @@
 # BioETL Мониторинг: Prometheus + Grafana
 
-**Версия документа** 2.4.0 от 2026-12-17
+**Версия документа** 2.4.1 от 2026-12-18
 **Статус:** Opt-in local adjunct (ADR-010) — not part of the default release bundle
 **Совместимость:** BioETL v6.x (current main), Prometheus 3.x
 [Compose](../docker-compose.monitoring.yml) поставляет [Grafana 13.2.3](tooling/router-v7-bridge/managed-image.json). Сверьте digest `services.grafana.image` с полем `image` манифеста. Версия сборки не задаёт диапазон совместимости.
@@ -247,14 +247,8 @@ ______________________________________________________________________
 > `python -m scripts.ops audit-live-grafana` remains the reviewed live
 > datasource/frame audit. It now starts from the curated semantically sensitive
 > checks and then expands coverage from shipped dashboard JSON so every
-> executable Prometheus, HTTP, Loki, and Tempo handoff target gets an evidence
-> row or an explicit blocked/expected-empty classification.
-> It polls Loki `/ready` within a governed total `15s` readiness/query budget.
-> Loki lookback is bounded to at most one hour: Runtime panels `#250` and `#251`
-> use `query_range`, while instant aggregation panel `#257` uses `/query`.
-> Sparse logs are not treated as a datasource outage, but all three panels are
-> required semantic evidence and backend unavailability therefore blocks the
-> gate. Missing DQ freshness samples are reported as
+> executable Prometheus or Ops HTTP target gets an evidence row or an explicit
+> blocked/expected-empty classification. Missing DQ freshness samples are reported as
 > `telemetry_missing`: the corresponding panels render `UNKNOWN`, never a false
 > healthy zero.
 > `python -m scripts.ops check-grafana-audit-preflight` is the fast readiness
@@ -460,8 +454,12 @@ grafana/
 │   ├── datasources-core/
 │   │   ├── prometheus.yml             # Datasource: Prometheus → Grafana
 │   │   └── bioetl-ops-http.yml        # Datasource: BioETL Ops HTTP (Infinity)
-│   ├── datasources-tracing/           # removed 2026-07-23 (no Loki/Tempo ship)
-│   └── dashboards/
+│   ├── dashboards/                    # Native
+│   ├── dashboards-adaptive/           # Adaptive
+│   └── dashboards-prometheus-only/    # Статические уведомления
+├── dashboards-adaptive/               # Модели Adaptive
+├── dashboards-prometheus-only/        # Модели для режима без Ops HTTP
+└── dashboards/
 │       └── bioetl.yaml                # Dashboard provisioning config
 └── dashboards/
     ├── bioetl-control-plane-v1.json   # 1. Trust / Control Plane
@@ -659,7 +657,7 @@ datasources:
 `30s` matches the `job=bioetl` scrape interval and keeps Grafana-derived rate
 windows conservative; histogram panels use at least `2m`. Pushgateway is a
 write endpoint for batch metric publication, not a PromQL datasource. Grafana
-queries the Prometheus datasource only.
+queries Prometheus for metrics and uses BioETL Ops HTTP for run identity.
 
 ### Datasource configuration standard for shipped dashboards
 
@@ -687,31 +685,36 @@ queries the Prometheus datasource only.
 Валидация этого контракта выполняется существующим Grafana integration suite,
 включая `tests/integration/test_grafana_config.py`.
 
-Дашборды провизионируются автоматически при старте Grafana:
+При запуске `bootstrap-datasources.sh` собирает снимок моделей в томе
+`grafana-data`. В `/etc/grafana/provisioning/dashboards` попадает один
+`bioetl.yaml`. Каждый его провайдер указывает на отдельный JSON в снимке.
+Изменение файла на хосте само по себе не обновляет работающую панель.
 
-```yaml
-# grafana/provisioning/dashboards/bioetl.yaml
-providers:
-  - name: 'BioETL'
-    orgId: 1
-    folder: 'BioETL'
-    folderUid: 'bioetl'
-    type: file
-    disableDeletion: false
-    updateIntervalSeconds: 30       # Проверяет изменения каждые 30 сек
-    allowUiUpdates: false           # Production source of truth is Git JSON
-    options:
-      path: /var/lib/grafana/dashboards   # Mount point из docker-compose
-```
+| Профиль | Каталог провайдеров на хосте | Каталог снимка в Grafana |
+| --- | --- | --- |
+| Native | `./grafana/provisioning/dashboards` | `/var/lib/grafana/dashboards` |
+| Adaptive | `./grafana/provisioning/dashboards-adaptive` | `/var/lib/grafana/dashboards-adaptive` |
+| Prometheus-only | `./grafana/provisioning/dashboards-prometheus-only` | `/var/lib/grafana/dashboards-prometheus-only` |
 
-Bootstrap materializes exactly one provider file in
-`/etc/grafana/provisioning/dashboards`. With validated Ops HTTP identity and a
-ready Infinity plugin it selects the full directory above. In default soft
-fallback it selects `/var/lib/grafana/dashboards-prometheus-only`, where the
-same five stable UIDs contain static `Ops HTTP not provisioned` notices and no
-query targets. The selected mode is recorded as `dashboard_profile=full` or
-`dashboard_profile=prometheus_only` in
-`/var/lib/grafana/bioetl-bootstrap-status.json`.
+По умолчанию полный профиль использует Native. Для Adaptive задайте
+`BIOETL_GRAFANA_DASHBOARD_PROFILE_DIR=./grafana/provisioning/dashboards-adaptive`
+при создании контейнера. Оба полных профиля включают операторские и служебные
+панели. Выбор каталога не отменяет проверку готовности Ops HTTP.
+
+Bootstrap подключает Prometheus с UID `prometheus`. Для BioETL Ops HTTP
+(UID `bioetl-ops-http`) нужны плагин Infinity, разрешённый `BIOETL_OPS_HTTP_URL`
+(по умолчанию `http://bioetl:8000`) и совпадение идентификатора в ответе
+`/ops/control-plane/ready` с ожидаемым `BIOETL_RUNTIME_SOURCE_ID`.
+Тогда статус содержит `dashboard_profile=full`, а источник Ops HTTP доступен
+для выбора запуска. Pushgateway служит для публикации метрик в Prometheus.
+
+Если Ops HTTP недоступен, при `BIOETL_GRAFANA_REQUIRE_OPS_HTTP=0` bootstrap
+выбирает `dashboard_profile=prometheus_only`. Пять операторских UID показывают
+статическое уведомление `Ops HTTP not provisioned` без запросов к источникам.
+При `BIOETL_GRAFANA_REQUIRE_OPS_HTTP=1` невозможность подготовить полный профиль
+останавливает запуск Grafana. Проверьте фактический статус в
+`/var/lib/grafana/bioetl-bootstrap-status.json` и пути в выбранном файле
+провайдеров, чтобы отличить Native от Adaptive.
 
 ______________________________________________________________________
 
@@ -721,29 +724,20 @@ ______________________________________________________________________
 
 ```bash
 # Запуск базового стека метрик
-make monitoring-up
-
-# Или напрямую:
-docker compose -f docker-compose.monitoring.yml up -d
-
-# Запуск расширенного профиля с трассировкой и лог-корреляцией
-make monitoring-tracing-up
-
-# Или напрямую:
-BIOETL_ENABLE_TRACING_DATASOURCES=true \
-  docker compose -f docker-compose.monitoring.yml --profile tracing up -d
+make docker-start-monitoring
 
 # Проверка статуса контейнеров
 docker compose -f docker-compose.monitoring.yml ps
 
-# Live smoke для Grafana datasource provisioning в двух режимах
-python3 scripts/ops/observability/grafana/live_tracing_mode_smoke.py --mode both
+# Проверка режима и выбранного файла провайдеров
+docker exec bioetl-grafana cat /var/lib/grafana/bioetl-bootstrap-status.json
+docker exec bioetl-grafana cat /etc/grafana/provisioning/dashboards/bioetl.yaml
 
 # Просмотр логов
-make monitoring-logs
+docker compose -f docker-compose.monitoring.yml logs grafana
 
 # Остановка
-make monitoring-down
+make docker-stop-monitoring
 ```
 
 ### 3.2 Запуск пайплайна с метриками
@@ -809,7 +803,7 @@ curl -sS 'http://localhost:9090/api/v1/targets' | python -c "import sys,json; ts
 | `GRAFANA_IMAGE_RENDERER_DISABLE_NETWORK_WAIT`  | `true`                | Do not wait for Grafana Live / Infinity sockets to go idle before capture |
 | `GRAFANA_IMAGE_RENDERER_GIVE_UP_ON_ALL_QUERIES`| `12s`                 | Capture after first paint if queries keep running (table d-solo) |
 | `GF_RENDERING_RENDERING_TIMEOUT`               | `60s`                 | Grafana client timeout toward renderer (was 20s; aborted table d-solo) |
-| `BIOETL_ENABLE_TRACING_DATASOURCES`            | `auto`                | Авто-подключать Loki/Tempo datasource в Grafana provisioning по live reachability (`true`/`false` override доступны) |
+| `BIOETL_GRAFANA_REQUIRE_OPS_HTTP` | `0` | При `1` полный профиль обязателен |
 | `BIOETL_OBSERVABILITY__TRACING_ENABLED`        | `false`               | Включить OpenTelemetry spans и log-trace correlation    |
 | `BIOETL_OBSERVABILITY__DQ_MONITOR_ENABLED`     | `true`                | Включить DQ anomaly monitor для всех pipeline runs       |
 
@@ -819,7 +813,7 @@ ______________________________________________________________________
 
 ### 4.1 Docker Compose (`docker-compose.monitoring.yml`)
 
-Базовый стек состоит из трёх сервисов, объединённых в bridge-сеть `monitoring`:
+В сети `monitoring` описаны Prometheus, Grafana, Pushgateway и renderer.
 
 **Prometheus:**
 
@@ -835,9 +829,14 @@ ______________________________________________________________________
 
 **Grafana:**
 
-- Image: `mirror.gcr.io/grafana/grafana:12.2.5` (digest pinned in `docker-compose.monitoring.yml`)
-- Container: `bioetl-grafana`
-- Порт: `3000:3000`
+- Управляемый образ Grafana 13.2.3 — `satorykono/bioetl-grafana-router7-canvas@sha256:23447d1dec5d1f9fda446c0b8adc290ddbd225953f3be2ef57aba05c9a1e2108`.
+  Версию и digest задаёт `tooling/router-v7-bridge/managed-image.json`.
+  Для работающего экземпляра проверьте `GET /api/health` (поле `version`)
+  и `docker inspect bioetl-grafana --format '{{.Config.Image}} {{.Image}}'`.
+  Сопоставьте ссылку на образ и его локальный ID с результатом
+  `docker image inspect` для закреплённого образа. Версия сама по себе
+  не подтверждает digest или содержимое дашбордов.
+- Контейнер `bioetl-grafana` публикует `127.0.0.1:3000:3000`.
 - Главная страница инстанса открывает `1. Run Explorer` по UID
   `bioetl-run-explorer-v1` (`GF_USERS_HOME_PAGE=/d/bioetl-run-explorer-v1`,
   GD-39 / #14108). Это Git-governed org-effective home: классический
@@ -847,15 +846,24 @@ ______________________________________________________________________
   alerts, не точкой входа. В профиле `prometheus_only` Home ведёт к тому же
   UID со static notice о недоступности полного дашборда. Явные Home Dashboard
   prefs пользователя или организации имеют приоритет над страницей инстанса.
-- Volumes:
-  - `grafana-data` → `/var/lib/grafana` (persistent данные Grafana)
-  - `./grafana/provisioning/datasources-core` → bootstrap-источник обязательных datasource
-  - `./grafana/provisioning/datasources-tracing` → bootstrap-источник tracing datasource
-  - `./grafana/provisioning/dashboards` → bootstrap source `/etc/bioetl-grafana/dashboard-providers/full` (read-only)
-  - `./grafana/provisioning/dashboards-prometheus-only` → bootstrap source `/etc/bioetl-grafana/dashboard-providers/prometheus-only` (read-only)
-  - `./grafana/dashboards` → `/var/lib/grafana/dashboards` (read-only, JSON-дашборды)
-  - `./grafana/dashboards-prometheus-only` → `/var/lib/grafana/dashboards-prometheus-only` (read-only, same-UID static notices)
-- Restart: `unless-stopped`
+- Политика перезапуска `unless-stopped`.
+
+Тома Grafana в Compose приведены для настроек по умолчанию. Переменная
+`BIOETL_GRAFANA_DASHBOARD_PROFILE_DIR` заменяет только источник для `full`.
+
+| Источник | Путь в контейнере | Доступ |
+| --- | --- | --- |
+| `grafana-data` | `/var/lib/grafana` | rw |
+| `./grafana/provisioning/datasources-core` | `/etc/bioetl-grafana/datasources-core` | ro |
+| `./grafana/scripts/bootstrap-datasources.sh` | `/usr/local/bin/bioetl-bootstrap-grafana.sh` | ro |
+| `./grafana/provisioning/dashboards` | `/etc/bioetl-grafana/dashboard-providers/full` | ro |
+| `./grafana/provisioning/dashboards-prometheus-only` | `/etc/bioetl-grafana/dashboard-providers/prometheus-only` | ro |
+| `./grafana/dashboards` | `/etc/bioetl-grafana/dashboard-models/dashboards` | ro |
+| `./grafana/dashboards-prometheus-only` | `/etc/bioetl-grafana/dashboard-models/dashboards-prometheus-only` | ro |
+| `./grafana/dashboards-adaptive` | `/etc/bioetl-grafana/dashboard-models/dashboards-adaptive` | ro |
+| `./grafana/plugins/bioetl-selectorshell-panel/dist-adaptive` | `/var/lib/grafana/plugins/bioetl-selectorshell-panel` | ro |
+| `./grafana/plugins/bioetl-compactchrome-app` | `/var/lib/grafana/plugins/bioetl-compactchrome-app` | ro |
+| `./grafana/provisioning/plugins/bioetl-compactchrome.yaml` | `/etc/grafana/provisioning/plugins/bioetl-compactchrome.yaml` | ro |
 
 **Metrics emission topology (AUD-OBS-20260727 / #6731):**
 
@@ -1803,16 +1811,11 @@ docker compose -f docker-compose.monitoring.yml restart prometheus
 # Нажать "Test" — должен показать "Data source is working"
 ```
 
-**Причина 3a: включён Tempo/Loki datasource без tracing-профиля.**
+**Причина 3a. Вместо полных дашбордов видны уведомления.**
 
-```bash
-# Базовый стек не должен требовать Tempo/Loki.
-make monitoring-down
-make monitoring-up
-
-# Если нужен tracing-стек, поднимайте его так:
-make monitoring-tracing-up
-```
+Проверьте `ops_http` и `dashboard_profile` в файле статуса bootstrap.
+Для полного профиля сверьте готовность источника, идентификатор процесса
+и загрузку Infinity. Подключение Loki или Tempo для этого не требуется.
 
 **Причина 3b: Grafana Render API отдаёт HTTP 500.**
 
@@ -1943,8 +1946,8 @@ docker compose -f docker-compose.monitoring.yml restart prometheus
 # Проверить provisioning логи
 docker logs bioetl-grafana 2>&1 | grep -i "provision\|dashboard\|error"
 
-# Проверить, что JSON-файлы смонтированы
-docker exec bioetl-grafana ls /var/lib/grafana/dashboards/
+# Проверить пути к JSON в активном снимке
+docker exec bioetl-grafana cat /etc/grafana/provisioning/dashboards/bioetl.yaml
 
 # Проверить валидность JSON
 for f in grafana/dashboards/*.json; do
