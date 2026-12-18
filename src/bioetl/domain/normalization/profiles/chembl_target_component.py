@@ -75,6 +75,7 @@ CHEMBL_TARGET_COMPONENT_PROFILE.assert_covers_schema(
 
 _RF001A = "569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8"  # pragma: allowlist secret
 _RF003B = "bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768"  # pragma: allowlist secret
+_VOLTAGE_GATED = "Voltage-gated ion channels"
 
 
 def _ledger(packet: str, digest: str, target_id: str) -> str:
@@ -86,7 +87,7 @@ ION_CHANNEL_REVIEWS = {
         "O35505",
         "8011",
         "10141",
-        "Voltage-gated ion channels",
+        _VOLTAGE_GATED,
         (
             "UniProt:O35505",
             "PMID:10101289",
@@ -98,7 +99,7 @@ ION_CHANNEL_REVIEWS = {
         "P15381",
         "1159",
         "9986",
-        "Voltage-gated ion channels",
+        _VOLTAGE_GATED,
         (
             "UniProt:P15381",
             "PMID:2169433",
@@ -110,7 +111,7 @@ ION_CHANNEL_REVIEWS = {
         "Q9TSZ3",
         "8250",
         "9615",
-        "Voltage-gated ion channels",
+        _VOLTAGE_GATED,
         (
             "UniProt:Q9TSZ3",
             "PMID:11417212",
@@ -122,7 +123,7 @@ ION_CHANNEL_REVIEWS = {
         "P07293",
         "5025",
         "9986",
-        "Voltage-gated ion channels",
+        _VOLTAGE_GATED,
         (
             "UniProt:P07293",
             _ledger("rf003b", _RF003B, "CHEMBL4169"),
