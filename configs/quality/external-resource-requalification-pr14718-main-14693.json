@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "bacc50ebc54b394f4359266ecb489fa0a906a57d",
+  "source_ref": "71d13c04db8b7e4df279a0d948630e39adffa346",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_rf113_admission_rehearsal.py": "Main #14693 adds the RF-113 admission rehearsal module. The merged source has no new external-resource acquisition; runtime remains NOT_RUN_12553.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root.py": "Main #14693 updates fresh-root orchestration. Existing acquisition sites stay the same expressions and only move with the file; runtime remains NOT_RUN_12553.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": "Main #14693 updates baseline reads. DeltaTable, rglob and path.open sites keep the same expressions and move to the merged line numbers; runtime remains NOT_RUN_12553.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": "Main #14693 updates cutover reads. path.read_bytes sites keep the same expressions and move to the merged line numbers; runtime remains NOT_RUN_12553.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_pins.py": "Main #14693 adds fresh-root pin helpers. The merged source has no new external-resource acquisition; runtime remains NOT_RUN_12553.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_types.py": "Main #14693 updates fresh-root types. The merged source has no new external-resource acquisition; runtime remains NOT_RUN_12553."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "additional_sites": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
