@@ -684,14 +684,7 @@
             "graphMode": "none",
             "justifyMode": "center",
             "textMode": "value_and_name",
-            "dataLinks": [
-              {
-                "title": "Open Observability Checklist",
-                "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md",
-                "targetBlank": true,
-                "includeVars": false
-              }
-            ],
+            "dataLinks": [],
             "text": {
               "valueSize": 20,
               "titleSize": 12
@@ -2678,13 +2671,7 @@
               "transformations": [],
               "options": {
                 "colorMode": "value",
-                "dataLinks": [
-                  {
-                    "targetBlank": true,
-                    "title": "Open Observability Checklist",
-                    "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-                  }
-                ],
+                "dataLinks": [],
                 "graphMode": "none",
                 "justifyMode": "auto",
                 "orientation": "auto",
@@ -6972,12 +6959,6 @@
                     "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&viewPanel=242&${__url_time_range}",
                     "targetBlank": false,
                     "includeVars": false
-                  },
-                  {
-                    "title": "Open Observability Checklist",
-                    "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md",
-                    "targetBlank": true,
-                    "includeVars": false
                   }
                 ],
                 "graphMode": "none",
@@ -7434,11 +7415,6 @@
                     "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&viewPanel=242&${__url_time_range}",
                     "targetBlank": false,
                     "includeVars": false
-                  },
-                  {
-                    "title": "Open Observability Checklist",
-                    "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md",
-                    "targetBlank": true
                   }
                 ]
               }
@@ -9280,12 +9256,7 @@
                   "values": false
                 },
                 "textMode": "value",
-                "dataLinks": [
-                  {
-                    "title": "Open Observability Checklist",
-                    "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-                  }
-                ],
+                "dataLinks": [],
                 "text": {
                   "valueSize": 20,
                   "titleSize": 14
@@ -11246,13 +11217,7 @@
               "transformations": [],
               "options": {
                 "colorMode": "value",
-                "dataLinks": [
-                  {
-                    "targetBlank": true,
-                    "title": "Open Checkpoint Debugging Runbook",
-                    "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-                  }
-                ],
+                "dataLinks": [],
                 "graphMode": "none",
                 "justifyMode": "auto",
                 "orientation": "auto",
@@ -11488,13 +11453,7 @@
               "transformations": [],
               "options": {
                 "colorMode": "value",
-                "dataLinks": [
-                  {
-                    "targetBlank": true,
-                    "title": "Open Run Manifest Inspection",
-                    "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-                  }
-                ],
+                "dataLinks": [],
                 "graphMode": "none",
                 "justifyMode": "auto",
                 "orientation": "auto",
