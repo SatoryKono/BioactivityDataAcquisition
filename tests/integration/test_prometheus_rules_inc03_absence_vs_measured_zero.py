@@ -12,55 +12,21 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
-import yaml
 
-RULES_PATH = Path("grafana/prometheus-rules/bioetl_observability.yml")
-CONTROL_PLANE_CURRENT_STATUS_RULES_PATH = Path(
-    "grafana/prometheus-rules/bioetl_control_plane_current_status.yml"
+from tests.integration._prometheus_rules_helpers import (
+    build_record_map,
+    load_control_plane_current_status_rules,
+    load_observability_rules,
+    recording_rules_named,
 )
+
 pytestmark = pytest.mark.integration
-
-
-def _load_rules() -> dict:
-    payload = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))
-    assert isinstance(payload, dict)
-    return payload
-
-
-def _load_control_plane_current_status_rules() -> dict:
-    payload = yaml.safe_load(
-        CONTROL_PLANE_CURRENT_STATUS_RULES_PATH.read_text(encoding="utf-8")
-    )
-    assert isinstance(payload, dict)
-    return payload
-
-
-def _build_record_map(payload: dict) -> dict[str, dict]:
-    record_map: dict[str, dict] = {}
-    for group in payload.get("groups", []):
-        for rule in group.get("rules", []):
-            record_name = rule.get("record")
-            if isinstance(record_name, str):
-                record_map[record_name] = rule
-    return record_map
-
-
-def _recording_rules_named(payload: dict, record_name: str) -> list[dict]:
-    rules: list[dict] = []
-    for group in payload.get("groups", []):
-        for rule in group.get("rules", []):
-            if rule.get("record") == record_name:
-                rules.append(rule)
-    return rules
 
 
 def test_incident_alert_counts_require_source_evidence_before_zero_fill() -> None:
     """#14579: expected pairs / UNKNOWN provider status must not synthesize zeros."""
-    payload = _load_rules()
-    record_map = _build_record_map(payload)
+    record_map = build_record_map(load_observability_rules())
     control_expr = str(
         record_map["bioetl_runtime_control_plane_alert_count"].get("expr", "")
     )
@@ -86,8 +52,8 @@ def test_incident_alert_counts_require_source_evidence_before_zero_fill() -> Non
 
 def test_trust_replay_blocker_pipeline_scoped_families_avoid_run_type_fanout() -> None:
     """#14578/#14579: pipeline-only Trust sources count once; no group_left fan-out."""
-    payload = _load_control_plane_current_status_rules()
-    rules = _recording_rules_named(payload, "bioetl_trust_replay_blocker_events_total")
+    payload = load_control_plane_current_status_rules()
+    rules = recording_rules_named(payload, "bioetl_trust_replay_blocker_events_total")
     pipeline_scoped = {
         "ledger_append_failed",
         "checkpoint_incompatible",
@@ -122,9 +88,9 @@ def test_trust_replay_blocker_pipeline_scoped_families_avoid_run_type_fanout() -
 
 def test_trust_replay_blocker_integrity_requires_ratio_evidence() -> None:
     """#14579: integrity zero requires ratio samples, not expected-only universe."""
-    payload = _load_control_plane_current_status_rules()
+    payload = load_control_plane_current_status_rules()
     expr = str(
-        _build_record_map(payload)["bioetl_trust_replay_blocker_integrity"].get(
+        build_record_map(payload)["bioetl_trust_replay_blocker_integrity"].get(
             "expr", ""
         )
     )

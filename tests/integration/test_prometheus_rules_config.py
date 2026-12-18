@@ -21,12 +21,15 @@ from scripts.engineering.qa import check_prometheus_rules
 import yaml
 
 from tests.integration._prometheus_exposure_labels import add_exposure_scrape_label
-
-RULES_PATH = Path("grafana/prometheus-rules/bioetl_observability.yml")
-DASHBOARDS_DIR = Path("grafana/dashboards")
-CONTROL_PLANE_CURRENT_STATUS_RULES_PATH = Path(
-    "grafana/prometheus-rules/bioetl_control_plane_current_status.yml"
+from tests.integration._prometheus_rules_helpers import (
+    build_record_map as _build_record_map_base,
+    load_control_plane_current_status_rules as _load_control_plane_current_status_rules,
+    load_observability_rules as _load_rules,
+    load_yaml_mapping,
+    recording_rules_named as _recording_rules_named,
 )
+
+DASHBOARDS_DIR = Path("grafana/dashboards")
 PUBLICATION_FRESHNESS_RULES_PATH = Path(
     "grafana/prometheus-rules/bioetl_publication_freshness.yml"
 )
@@ -60,46 +63,22 @@ _PUSHED_SNAPSHOT_COUNTERS = frozenset(
 )
 
 
-def _load_rules() -> dict:
-    payload = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))
-    assert isinstance(payload, dict)
-    return payload
-
-
-def _load_control_plane_current_status_rules() -> dict:
-    payload = yaml.safe_load(
-        CONTROL_PLANE_CURRENT_STATUS_RULES_PATH.read_text(encoding="utf-8")
-    )
-    assert isinstance(payload, dict)
-    return payload
-
-
 def _extra_recording_rule_groups() -> list:
     extra = list(_load_control_plane_current_status_rules().get("groups", []))
-    extra.extend(
-        yaml.safe_load(
-            PUBLICATION_FRESHNESS_RULES_PATH.read_text(encoding="utf-8")
-        ).get("groups", [])
-    )
+    extra.extend(load_yaml_mapping(PUBLICATION_FRESHNESS_RULES_PATH).get("groups", []))
     return extra
 
 
 def _load_slo_alert_contract() -> dict:
-    payload = yaml.safe_load(SLO_ALERT_CONTRACT_PATH.read_text(encoding="utf-8"))
-    assert isinstance(payload, dict)
-    return payload
+    return load_yaml_mapping(SLO_ALERT_CONTRACT_PATH)
 
 
 def _load_prometheus_config() -> dict:
-    payload = yaml.safe_load(PROMETHEUS_CONFIG_PATH.read_text(encoding="utf-8"))
-    assert isinstance(payload, dict)
-    return payload
+    return load_yaml_mapping(PROMETHEUS_CONFIG_PATH)
 
 
 def _load_monitoring_compose() -> dict:
-    payload = yaml.safe_load(MONITORING_COMPOSE_PATH.read_text(encoding="utf-8"))
-    assert isinstance(payload, dict)
-    return payload
+    return load_yaml_mapping(MONITORING_COMPOSE_PATH)
 
 
 def _build_rule_map(payload: dict) -> dict[str, dict]:
@@ -113,22 +92,10 @@ def _build_rule_map(payload: dict) -> dict[str, dict]:
 
 
 def _build_record_map(payload: dict) -> dict[str, dict]:
-    record_map: dict[str, dict] = {}
-    for group in payload.get("groups", []) + _extra_recording_rule_groups():
-        for rule in group.get("rules", []):
-            record_name = rule.get("record")
-            if isinstance(record_name, str):
-                record_map[record_name] = rule
-    return record_map
-
-
-def _recording_rules_named(payload: dict, record_name: str) -> list[dict]:
-    rules: list[dict] = []
-    for group in payload.get("groups", []):
-        for rule in group.get("rules", []):
-            if rule.get("record") == record_name:
-                rules.append(rule)
-    return rules
+    return _build_record_map_base(
+        payload,
+        extra_groups=_extra_recording_rule_groups(),
+    )
 
 
 def _iter_dashboard_promql() -> list[tuple[str, str, str]]:
