@@ -126,9 +126,141 @@ cta_links:
   - dashboard: bioetl-incident-v1.json
     id: 21
     label: Open Pipeline Triage Runbooks
-    target:
+    target: &incident_triage
       uid: bioetl-incident-v1
       panel: 9991
+  - dashboard: bioetl-incident-v1.json
+    id: 1
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 2
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 3
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 101
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 102
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 103
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 104
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 105
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 106
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 107
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 108
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 109
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 110
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 111
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 112
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 120
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 122
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 131
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 132
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 133
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 134
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 135
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 136
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 137
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 138
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 892
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 894
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 908
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 8804
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 8805
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 8806
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 8807
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
+  - dashboard: bioetl-incident-v1.json
+    id: 9102
+    label: Open Pipeline Triage Runbooks
+    target: *incident_triage
   - dashboard: bioetl-incident-v1.json
     id: 130
     label: Open Replay Readiness
@@ -252,9 +384,7 @@ cta_links:
   - dashboard: bioetl-incident-v1.json
     id: 9491
     label: Open Pipeline Triage Runbooks
-    target:
-      uid: bioetl-incident-v1
-      panel: 9991
+    target: *incident_triage
   - dashboard: bioetl-incident-v1.json
     id: 9996
     label: Open Selected-Run Trust
@@ -270,9 +400,7 @@ cta_links:
   - dashboard: bioetl-incident-v1.json
     id: 8810
     label: Open Pipeline Triage Runbooks
-    target:
-      uid: bioetl-incident-v1
-      panel: 9991
+    target: *incident_triage
   - dashboard: bioetl-incident-v1.json
     id: 9105
     label: Review Worst Stage Lag
