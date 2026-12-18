@@ -16,6 +16,7 @@
 > **Dashboards: 5 JSON** — primary `bioetl-control-plane-v1`, `bioetl-overview-v2`,
 > `bioetl-dq-v2`, plus `bioetl-incident-v1` and `bioetl-run-explorer-v1`
 > (Dashboard System 2.0 / #6800).
+> **Shipped dashboards:** 7 Native (5 operator + 2 service) + 7 Adaptive + 5 Prometheus-only = 19 JSON; Native/Adaptive refresh 1m, Prometheus-only fail-closed; Run ID default `-` single-select, Workflow/Pipeline/Run Type single-select All (`.*`/`$__all`); `3. Run Overview` — refresh 1m, status 9603 (Review Selected Run Status, table), state SELECT RUN, type Canvas 9481 (Review Provider Check).
 > Retired: `bioetl-runtime`, `bioetl-provider-health-v2`; workflow/alerts merged
 > into the Overview bands. Deletion commits:
 > [runtime](https://github.com/SatoryKono/BioactivityDataAcquisition/commit/5b90ae56d9dafcf8de464c3039e1abdde993ed27),
