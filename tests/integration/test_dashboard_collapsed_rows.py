@@ -10,14 +10,16 @@
 # PD5 test mock/fixture surface — product NewTypes/Ports stay strict (#6997+#6998+#6999+#7000).
 """Integration tests for Grafana dashboard row visibility policy."""
 
+from pathlib import Path
+
 import pytest
 
 from tests.integration._grafana_test_support import (
     get_dashboard_files,
     get_dashboard_panels,
     load_dashboard,
-    resolve_dashboard_target,
     materialize_expanded,
+    resolve_dashboard_target,
 )
 
 pytestmark = pytest.mark.integration
@@ -202,3 +204,24 @@ def test_row_groups_materialize_expanded_for_test_stage() -> None:
             f"{dashboard_path.name}: materialize_expanded must not mutate the "
             "shipped (production) dashboard, which stays collapsed"
         )
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_dq_saved_evidence_drops_identity_and_keeps_expanded_geometry(
+    profile: str,
+) -> None:
+    """DQ 9452 stays removed and the expanded saved-evidence group has no gap."""
+    dashboard = load_dashboard(Path("grafana") / profile / "bioetl-dq-v2.json")
+    panels = {panel["id"]: panel for panel in get_dashboard_panels(dashboard)}
+    assert 9452 not in panels
+    assert panels[9400]["gridPos"] == {"x": 0, "y": 0, "w": 14, "h": 4}
+    assert panels[9402]["gridPos"] == {"x": 14, "y": 0, "w": 10, "h": 7}
+    row = next(panel for panel in dashboard["panels"] if panel.get("id") == 9450)
+    children = sorted(row["panels"], key=lambda panel: panel["gridPos"]["y"])
+    assert [child["id"] for child in children] == [9460, 9451, 9473]
+    cursor = row["gridPos"]["y"] + 1
+    for child in children:
+        assert child["gridPos"]["x"] == 0
+        assert child["gridPos"]["w"] == 24
+        assert child["gridPos"]["y"] == cursor
+        cursor += child["gridPos"]["h"]
