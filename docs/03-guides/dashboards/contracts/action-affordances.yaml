@@ -125,8 +125,10 @@ cta_links:
       panel: 9101
   - dashboard: bioetl-incident-v1.json
     id: 21
-    label: Open Checkpoint Debugging Runbook
-    url: https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md
+    label: Open Pipeline Triage Runbooks
+    target:
+      uid: bioetl-incident-v1
+      panel: 9991
   - dashboard: bioetl-incident-v1.json
     id: 130
     label: Open Replay Readiness
@@ -249,8 +251,10 @@ cta_links:
       uid: bioetl-run-explorer-v1
   - dashboard: bioetl-incident-v1.json
     id: 9491
-    label: Open Observability Checklist
-    url: https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md
+    label: Open Pipeline Triage Runbooks
+    target:
+      uid: bioetl-incident-v1
+      panel: 9991
   - dashboard: bioetl-incident-v1.json
     id: 9996
     label: Open Selected-Run Trust
@@ -265,8 +269,10 @@ cta_links:
       panel: 9418
   - dashboard: bioetl-incident-v1.json
     id: 8810
-    label: Open Observability Checklist
-    url: https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md
+    label: Open Pipeline Triage Runbooks
+    target:
+      uid: bioetl-incident-v1
+      panel: 9991
   - dashboard: bioetl-incident-v1.json
     id: 9105
     label: Review Worst Stage Lag

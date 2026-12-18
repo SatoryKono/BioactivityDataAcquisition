@@ -10,6 +10,25 @@ from scripts.ops.observability.grafana import regression_acceptance as subject
 pytestmark = pytest.mark.unit
 
 
+def test_operator_header_acceptance_fails_closed_on_missing_evidence():
+    result = subject.evaluate_operator_header_acceptance({})
+    assert result["status"] in {"CANNOT_VERIFY", "FAIL"}
+    assert result["errors"]
+    blocked = subject.evaluate_operator_header_acceptance(
+        {
+            "candidate_ref": "b" * 40,
+            "baseline_ref": "a" * 40,
+            "grafana_version": "13.2.3",
+            "plugin_versions": {"bioetl-selectorshell-panel": "local"},
+            "combinations": [],
+            "live_grafana": "BLOCKED",
+            "blocked_reason": "Grafana is not deployed in this environment",
+        }
+    )
+    assert blocked["status"] == "CANNOT_VERIFY"
+    assert blocked["expected_combinations"] == 320
+
+
 def put(root, name, payload):
     raw = json.dumps(payload).encode()
     (root / name).write_bytes(raw)

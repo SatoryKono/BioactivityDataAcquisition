@@ -2041,6 +2041,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2026-09-30"
     },
+    "scripts/iuphar/generate_taxonomy_audit.py": {
+      "decision": "legacy_manual_utility",
+      "next_step": "Retain the #14686 taxonomy audit generator as a bounded manual reproduce script behind the committed reports; keep it supporting so active_script_count_max stays unchanged.",
+      "owner": "@bioetl-platform",
+      "review_by": "2027-02-10"
+    },
     "scripts/memory/prompts/print_seed.sh": {
       "decision": "legacy_manual_utility",
       "next_step": "Retain only as a bounded manual prompt-printing helper for memory seeding; replace with canonical memory workflow documentation before promoting it to an active command surface. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17.",
@@ -2586,6 +2592,12 @@
       "next_step": "Retain as a bounded manual metric-to-panel audit utility while audit evidence references the direct script; promote it to an active governed command only after CI ownership and deterministic dashboard-contract coverage are established.",
       "owner": "@bioetl-platform",
       "review_by": "2026-09-30"
+    },
+    "scripts/ops/rf100_cache_readiness.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Retain the RF-100 cache-readiness implementation behind python -m scripts.ops rf100-cache-readiness so active_script_count_max stays unchanged.",
+      "owner": "@bioetl-platform",
+      "review_by": "2027-02-10"
     },
     "scripts/ops/run-coderabbit-reviews.sh": {
       "decision": "legacy_manual_utility",

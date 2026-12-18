@@ -1621,7 +1621,8 @@ def test_workflow_dashboard_collapses_step_diagnostics_below_first_screen() -> N
     assert all(row["collapsed"] for row in rows)
     ids = {p["id"]: p for p in get_dashboard_panels(dashboard)}
     assert {9996, 9997, 9991, 9701}.issubset(ids)
-    assert len(ids[9991]["links"]) == 4
+    assert len(ids[9991]["links"]) == 8
+    assert sum(link["url"].startswith("/d/") for link in ids[9991]["links"]) == 4
     assert any(9997 in {p["id"] for p in get_dashboard_panels(row)} for row in rows)
 
 

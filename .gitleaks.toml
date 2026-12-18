@@ -427,6 +427,23 @@ regexes = [
     '''^(?:\n)?[ \t]*"tests/unit/infrastructure/config/test_workflow_config_api\.py": "699361215123e7a4b949019cd62c1171c1c380e18f9a8f269a57eb174f37c696",?[ \t\r\n]*$''',
 ]
 
+# #14628: key_set_sha256 is a public table-key digest, not a credential.
+# Bind the exception to the four reviewed evidence paths and the four reviewed digests.
+# No whole-file, commit, fingerprint or arbitrary-hex exemption is added.
+[[rules.allowlists]]
+description = "Reviewed #14628 key_set_sha256 digests in RF-113 admission evidence (not a credential)"
+condition = "AND"
+regexTarget = "line"
+paths = [
+    '''^reports/evidence/14628/candidate-baseline\.json$''',
+    '''^reports/evidence/14628/recovery-interrupt-switching_config\.json$''',
+    '''^reports/evidence/14628/recovery-pointer-interrupts\.json$''',
+    '''^reports/evidence/14628/recovery-switch-tables-rollback\.json$''',
+]
+regexes = [
+    '''^(?:\n)?[ \t]*"key_set_sha256"[ \t]*:[ \t]*"(?:7069f0247c7b95963c88845991cf60ab58061280c6faca0920a542fef5815661|e4c2f994f116de2f0a46066b994ab4354fc7270fd2e85c3739699fe0a8568cf9|4fd257c097acf0c56141884322c248d5cee43a03e03d2495a91649fc8bc24d20|f17e66bd8c3f0cf6effc1cb23f007221028ab9fdd6923d40f4cc83b64966f390)",?[ \t]*\r?$''',
+]
+
 # PR #13209: both historical findings assign this synthetic redaction canary.
 # Bind this exact source line and path; scan all other content in the file.
 [[rules.allowlists]]
