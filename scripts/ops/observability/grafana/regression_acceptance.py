@@ -821,8 +821,6 @@ def _operator_header_acceptance_status(
     missing: list[tuple],
     live_grafana: object,
 ) -> str:
-    if errors and live_grafana != "BLOCKED" and not missing:
-        return "FAIL"
     if not errors and live_grafana != "BLOCKED":
         return "PASS"
     if live_grafana == "BLOCKED" or missing:
