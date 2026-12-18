@@ -563,6 +563,11 @@ def _require_posix_sh() -> str:
     return shell
 
 
+# Synthetic Ops HTTP URL token for BOOT-URL leakage checks (never a real host).
+_BOOT_URL_DIAG_MARKER = "BOOT-URL-DIAG-MARKER-9f3c"
+_BOOT_URL_ESCAPE_MARKER = 'BOOT-URL-DIAG-MARKER-9f3c\\"\\n'
+
+
 def _run_bootstrap_profile(
     tmp_path: Path,
     *,
@@ -572,6 +577,7 @@ def _run_bootstrap_profile(
     fail_write: bool = False,
     missing_plugin: bool = False,
     missing_dashboard_model: str | None = None,
+    ops_http_url: str = "http://bioetl:8000",
 ) -> tuple[subprocess.CompletedProcess[str], Path, Path, Path]:
     shell = _require_posix_sh()
 
@@ -634,7 +640,7 @@ def _run_bootstrap_profile(
             "BIOETL_GRAFANA_RUN_SCRIPT": str(tmp_path / "bin" / "start-grafana"),
             "BIOETL_INFINITY_PLUGIN_VERSION": "3.8.0",
             "BIOETL_EXPECTED_RUNTIME_SOURCE_ID": runtime_source_id,
-            "BIOETL_OPS_HTTP_URL": "http://bioetl:8000",
+            "BIOETL_OPS_HTTP_URL": ops_http_url,
             "BIOETL_GRAFANA_REQUIRE_OPS_HTTP": "1" if require_ops else "0",
             "BIOETL_GRAFANA_OPS_READY_ATTEMPTS": "1",
             "BIOETL_GRAFANA_OPS_READY_SLEEP_SEC": "0",
@@ -720,7 +726,12 @@ def test_bootstrap_ops_gate_controls_startup_and_files(
         require_ops=require_ops,
         fail_write=scenario == "write",
         missing_plugin=scenario == "plugin",
+        ops_http_url=f"http://{_BOOT_URL_DIAG_MARKER}.invalid",
     )
+    diagnostics = (
+        result.stdout + result.stderr + status_file.read_text(encoding="utf-8")
+    )
+    assert _BOOT_URL_DIAG_MARKER not in diagnostics
     success = scenario == "success"
     blocked = require_ops and not success
     status = json.loads(status_file.read_text(encoding="utf-8"))
@@ -838,6 +849,138 @@ def test_bootstrap_strict_timeout_never_launches_late_recovery(tmp_path: Path) -
     assert status["ops_http"] == "failed"
     assert status["late_recovery_state"] == "disabled"
     assert not list((tmp_path / "bioetl-late-cutover").glob("*.lease"))
+
+
+@pytest.mark.parametrize(
+    (
+        "require_ops",
+        "ops_http_url",
+        "runtime_source_id",
+        "expected_reason",
+        "expected_ops_http",
+    ),
+    [
+        # Rejected input with JSON metacharacters (escape coverage).
+        (
+            False,
+            f"http://{_BOOT_URL_ESCAPE_MARKER}.invalid:65535",
+            "unmanaged",
+            "invalid_ops_http_url",
+            "deferred",
+        ),
+        (
+            True,
+            f"http://user:{_BOOT_URL_ESCAPE_MARKER}@host.invalid",
+            "a" * 64,
+            "invalid_ops_http_url",
+            "failed",
+        ),
+        # Accepted URL shape: soft unmanaged skips late recovery; strict times out.
+        (
+            False,
+            f"http://{_BOOT_URL_DIAG_MARKER.lower()}.invalid:65535",
+            "unmanaged",
+            "invalid_or_unmanaged_identity",
+            "deferred",
+        ),
+        (
+            True,
+            f"http://{_BOOT_URL_DIAG_MARKER.lower()}.invalid:65535",
+            "a" * 64,
+            "identity_timeout_or_unreachable",
+            "failed",
+        ),
+    ],
+)
+def test_bootstrap_status_omits_ops_http_url_and_stays_valid_json(
+    tmp_path: Path,
+    require_ops: bool,
+    ops_http_url: str,
+    runtime_source_id: str,
+    expected_reason: str,
+    expected_ops_http: str,
+) -> None:
+    """BOOT-URL: diagnostics keep reason/mode; raw URL and marker never leak."""
+    result, _, _, status_file = _run_bootstrap_profile(
+        tmp_path,
+        runtime_source_id=runtime_source_id,
+        ready=False,
+        require_ops=require_ops,
+        ops_http_url=ops_http_url,
+    )
+
+    combined = f"{result.stdout}\n{result.stderr}"
+    assert _BOOT_URL_DIAG_MARKER not in combined
+    assert _BOOT_URL_DIAG_MARKER.lower() not in combined
+    assert _BOOT_URL_ESCAPE_MARKER not in combined
+    assert "Ops HTTP URL=" not in combined
+
+    raw_status = status_file.read_text(encoding="utf-8")
+    assert _BOOT_URL_DIAG_MARKER not in raw_status
+    assert _BOOT_URL_DIAG_MARKER.lower() not in raw_status
+    assert _BOOT_URL_ESCAPE_MARKER not in raw_status
+    assert '"ops_url"' not in raw_status
+    status = json.loads(raw_status)
+    assert "ops_url" not in status
+    assert status["reason"] == expected_reason
+    assert status["ops_http"] == expected_ops_http
+    assert status["require_ops_http"] == ("1" if require_ops else "0")
+    if require_ops:
+        assert result.returncode == 1
+    else:
+        assert result.returncode == 0, combined
+    # Schema-only report: approved keys, no raw configuration echo.
+    approved = {
+        "ops_http",
+        "reason",
+        "ops_url_valid",
+        "require_ops_http",
+        "expected_runtime_source_id_valid",
+        "source_id_matched",
+        "dashboard_profile",
+        "ready_attempts",
+        "ready_sleep_sec",
+        "bootstrap_errors",
+        "late_recovery_state",
+        "late_recovery_source_id",
+        "late_recovery_instance",
+        "late_recovery_deadline",
+    }
+    assert set(status) == approved
+
+
+@pytest.mark.parametrize("require_ops", ["0", "1"])
+def test_bootstrap_status_round_trips_approved_strings(
+    tmp_path: Path, require_ops: str
+) -> None:
+    """Exercise the serializer itself, including control bytes and empty fields."""
+    source = Path("grafana/scripts/bootstrap-datasources.sh").read_text(
+        encoding="utf-8"
+    )
+    definitions = source.split("# --- Always provision Prometheus first", 1)[0]
+    value = 'quote" slash\\path ' + "".join(chr(i) for i in range(1, 32)) + "\n"
+    result = subprocess.run(
+        [_require_posix_sh(), "-s"],
+        input=definitions + "\nwrite_bootstrap_status\n",
+        cwd=tmp_path,
+        env={
+            **os.environ,
+            "BIOETL_OPS_HTTP_URL": f"http://{_BOOT_URL_DIAG_MARKER}.invalid",
+            "BIOETL_GRAFANA_BOOTSTRAP_STATUS_FILE": "status.json",
+            "BIOETL_GRAFANA_REQUIRE_OPS_HTTP": require_ops,
+            "BIOETL_GRAFANA_OPS_READY_SLEEP_SEC": value,
+        },
+        capture_output=True,
+        text=True,
+        timeout=15,
+        check=True,
+    )
+    raw_status = (tmp_path / "status.json").read_bytes().decode("utf-8")
+    assert _BOOT_URL_DIAG_MARKER not in result.stdout + result.stderr + raw_status
+    status = json.loads(raw_status)
+    assert status["ready_sleep_sec"] == value
+    assert status["require_ops_http"] == require_ops
+    assert status["late_recovery_source_id"] == ""
 
 
 def _run_late_recovery_case(tmp_path: Path, scenario: str) -> dict:
