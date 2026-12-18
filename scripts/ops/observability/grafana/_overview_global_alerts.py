@@ -211,7 +211,7 @@ def embed_global_alerts(overview: dict[str, Any], incident: dict[str, Any]) -> N
 
 
 def build_fleet_alert_card():
-    """Count active alerts, allowing empty zero only with an observed healthy Prometheus scrape; zero never certifies pipeline health."""
+    """Keep observed lower bounds distinct from verified fleet totals."""
     targets = []
     for ref, state in (("A", "firing"), ("B", "pending")):
         targets.append(
@@ -219,8 +219,13 @@ def build_fleet_alert_card():
                 "refId": ref,
                 "instant": True,
                 "format": "time_series",
-                "legendFormat": state.upper(),
-                "expr": f'((count(ALERTS{{alertname=~"BioETL.*",alertstate="{state}"}}) or (max(up{{job="prometheus"}} == 1) * 0)) and on() (max(up{{job="prometheus"}}) == 1))',
+                "legendFormat": state.upper() + " · {{coverage}}",
+                # Ignore stale recordings even inside Prometheus's lookback window.
+                "expr": (
+                    f'(bioetl_fleet_alerts{{alertstate="{state}"}} and '
+                    "(time() - timestamp(bioetl_fleet_alerts) < 45)) "
+                    'or on() label_replace(vector(-1), "coverage", "unverified", "", "")'
+                ),
                 "datasource": {"type": "prometheus", "uid": "prometheus"},
             }
         )
@@ -232,7 +237,12 @@ def build_fleet_alert_card():
         "datasource": {"type": "prometheus", "uid": "prometheus"},
         "targets": targets,
         "transformations": [],
-        "description": "GLOBAL / CURRENT · Counts of BioETL FIRING and PENDING alerts, independent of Selected Run and all selectors. FIRING has satisfied the rule's for duration; PENDING has not. A saved SUCCESS/OK never clears these counts. A valid zero means no active alerts, not verified pipeline health. Missing Prometheus scrape or request failure is UNKNOWN/source unavailable. Zero fallback is valid only for this active-alert count, guarded by up{job=prometheus}=1. Refreshes every 30s.",
+        "description": (
+            "GLOBAL / CURRENT · BioETL FIRING and PENDING counts ignore all run selectors. "
+            "A verified zero requires a fresh Prometheus scrape and successful recent "
+            "evaluations of all alert groups. INCOMPLETE counts are observed lower bounds. "
+            "Missing evidence is UNKNOWN. Open Incident Workspace for triage."
+        ),
         "fieldConfig": {
             "defaults": {
                 "unit": "short",
@@ -240,12 +250,16 @@ def build_fleet_alert_card():
                 "noValue": "UNKNOWN",
                 "mappings": [
                     {
+                        "type": "value",
+                        "options": {"-1": {"text": "UNKNOWN", "color": "text"}},
+                    },
+                    {
                         "type": "special",
                         "options": {
                             "match": "null",
                             "result": {"text": "UNKNOWN", "color": "gray"},
                         },
-                    }
+                    },
                 ],
                 "color": {"mode": "thresholds"},
                 "thresholds": {

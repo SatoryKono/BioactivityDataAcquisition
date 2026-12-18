@@ -2140,8 +2140,8 @@
           "refId": "A",
           "instant": true,
           "format": "time_series",
-          "legendFormat": "FIRING",
-          "expr": "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"firing\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))",
+          "legendFormat": "FIRING · {{coverage}}",
+          "expr": "(bioetl_fleet_alerts{alertstate=\"firing\"} and (time() - timestamp(bioetl_fleet_alerts) < 45)) or on() label_replace(vector(-1), \"coverage\", \"unverified\", \"\", \"\")",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -2151,8 +2151,8 @@
           "refId": "B",
           "instant": true,
           "format": "time_series",
-          "legendFormat": "PENDING",
-          "expr": "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"pending\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))",
+          "legendFormat": "PENDING · {{coverage}}",
+          "expr": "(bioetl_fleet_alerts{alertstate=\"pending\"} and (time() - timestamp(bioetl_fleet_alerts) < 45)) or on() label_replace(vector(-1), \"coverage\", \"unverified\", \"\", \"\")",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -2160,13 +2160,22 @@
         }
       ],
       "transformations": [],
-      "description": "TIME RANGE SNAPSHOT · Global FIRING and PENDING counts at the selected period end. Independent of Run ID and other selectors. A verified zero means no active alerts at that time. Missing Prometheus telemetry is UNKNOWN. The managed adaptive profile evaluates its fleet card at Global Now.",
+      "description": "TIME RANGE SNAPSHOT · Global FIRING and PENDING counts at the selected period end. Independent of Run ID and other selectors. A verified zero requires a fresh scrape and successful recent evaluations of all alert groups. INCOMPLETE counts are lower bounds. Missing evidence is UNKNOWN. Open Incident Workspace for triage. Adaptive uses Global Now.",
       "fieldConfig": {
         "defaults": {
           "unit": "short",
           "decimals": 0,
           "noValue": "UNKNOWN",
           "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "UNKNOWN",
+                  "color": "text"
+                }
+              }
+            },
             {
               "type": "special",
               "options": {
@@ -2198,8 +2207,8 @@
         "overrides": [
           {
             "matcher": {
-              "id": "byName",
-              "options": "FIRING"
+              "id": "byRegexp",
+              "options": "^FIRING · "
             },
             "properties": [
               {
@@ -2246,7 +2255,7 @@
         },
         "bioetlCurrentPresentation": {
           "title": "Review Fleet Alerts · Global Now",
-          "description": "GLOBAL / CURRENT · Counts of BioETL FIRING and PENDING alerts, independent of Selected Run and all selectors. FIRING has satisfied the rule's for duration; PENDING has not. A saved SUCCESS/OK never clears these counts. A valid zero means no active alerts, not verified pipeline health. Missing Prometheus scrape or request failure is UNKNOWN/source unavailable. Zero fallback is valid only for this active-alert count, guarded by up{job=prometheus}=1. Refreshes every 30s."
+          "description": "GLOBAL / CURRENT · BioETL FIRING and PENDING counts ignore all run selectors. A verified zero requires a fresh Prometheus scrape and successful recent evaluations of all alert groups. INCOMPLETE counts are observed lower bounds. Missing evidence is UNKNOWN. Open Incident Workspace for triage."
         }
       },
       "links": [

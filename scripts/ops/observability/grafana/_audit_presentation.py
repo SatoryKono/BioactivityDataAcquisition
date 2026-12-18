@@ -408,10 +408,10 @@ def mark_native_snapshot_clocks(dashboard: dict) -> None:
         if dashboard.get("uid") == "bioetl-overview-v2" and panel["id"] == 9605:
             panel["description"] = (
                 _SNAPSHOT_PREFIX
-                + "Global FIRING and PENDING counts at the selected period end. "
-                "Independent of Run ID and other selectors. A verified zero means "
-                "no active alerts at that time. Missing Prometheus telemetry is "
-                "UNKNOWN. The managed adaptive profile evaluates its fleet card at Global Now."
+                + "Global FIRING and PENDING counts at the selected period end. Independent of "
+                "Run ID and other selectors. A verified zero requires a fresh scrape and successful "
+                "recent evaluations of all alert groups. INCOMPLETE counts are lower bounds. "
+                "Missing evidence is UNKNOWN. Open Incident Workspace for triage. Adaptive uses Global Now."
             )
             title = "Review Fleet Alerts"
         else:
@@ -848,7 +848,7 @@ def _stamp_dq_query_diagnostics(panel: dict, panel_id: object) -> None:
 def _stamp_firing_color_override(panel: dict) -> None:
     panel["fieldConfig"]["overrides"] = [
         {
-            "matcher": {"id": "byName", "options": "FIRING"},
+            "matcher": {"id": "byRegexp", "options": "^FIRING · "},
             "properties": [
                 {"id": "color", "value": {"mode": "thresholds"}},
                 {

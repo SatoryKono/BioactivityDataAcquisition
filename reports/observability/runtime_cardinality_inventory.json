@@ -265,6 +265,7 @@
     "bioetl_filter_combinations_loaded_total",
     "bioetl_filter_ids_duplicates_total",
     "bioetl_filter_ids_loaded_total",
+    "bioetl_fleet_alerts",
     "bioetl_gold_lifecycle_state_total",
     "bioetl_gold_validation_failures_total",
     "bioetl_gold_write_attempts_total",
@@ -659,6 +660,7 @@
     "bioetl_filter_combinations_loaded_total",
     "bioetl_filter_ids_duplicates_total",
     "bioetl_filter_ids_loaded_total",
+    "bioetl_fleet_alerts",
     "bioetl_gold_lifecycle_state_total",
     "bioetl_gold_terminal_records_15m",
     "bioetl_gold_validation_failures_total",
@@ -1694,6 +1696,12 @@
       "docs/03-guides/metrics-monitoring.md",
       "docs/04-reference/observability/metrics-catalog.md",
       "grafana/README.md"
+    ],
+    "bioetl_fleet_alerts": [
+      "docs/03-guides/dashboards/contracts/observability-states.md",
+      "docs/03-guides/dashboards/metrics-readiness-matrix.md",
+      "docs/03-guides/dashboards/panel-contract-inventory.json",
+      "grafana/dashboards/bioetl-overview-v2.json"
     ],
     "bioetl_gold_lifecycle_state_total": [
       "docs/04-reference/observability/metrics-catalog.md"
@@ -3287,6 +3295,7 @@
     "bioetl_filter_combinations_loaded_total",
     "bioetl_filter_ids_duplicates_total",
     "bioetl_filter_ids_loaded_total",
+    "bioetl_fleet_alerts",
     "bioetl_gold_lifecycle_state_total",
     "bioetl_gold_terminal_records_15m",
     "bioetl_gold_validation_failures_total",
