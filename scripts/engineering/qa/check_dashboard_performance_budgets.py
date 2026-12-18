@@ -13,6 +13,7 @@ import yaml
 
 DEFAULT_BUDGETS = Path("docs/03-guides/dashboards/contracts/performance-budgets.yaml")
 DEFAULT_DASHBOARDS = Path("grafana/dashboards")
+DEFAULT_ADAPTIVE_DASHBOARDS = Path("grafana/dashboards-adaptive")
 
 
 def _iter_root_first_screen(
@@ -384,6 +385,45 @@ def evaluate(
     return violations, warnings, report
 
 
+def compare_request_counts(
+    native_dir: Path,
+    adaptive_dir: Path,
+    *,
+    y_max: int,
+) -> tuple[list[str], list[dict[str, Any]]]:
+    """Compare first-load PromQL/HTTP counts; never raise a published budget."""
+    rows: list[dict[str, Any]] = []
+    violations: list[str] = []
+    native = {
+        path.stem: _measure_dashboard(path, y_max=y_max)
+        for path in sorted(native_dir.glob("bioetl-*.json"))
+    }
+    adaptive = {
+        path.stem: _measure_dashboard(path, y_max=y_max)
+        for path in sorted(adaptive_dir.glob("bioetl-*.json"))
+    }
+    for uid in sorted(set(native) | set(adaptive)):
+        left, right = native.get(uid), adaptive.get(uid)
+        if left is None or right is None:
+            violations.append(f"{uid}: missing Native or Adaptive measurement")
+            continue
+        row = {
+            "uid": uid,
+            "native_promql": left["first_load_promql"],
+            "adaptive_promql": right["first_load_promql"],
+            "native_http": left["first_paint_ops_http"],
+            "adaptive_http": right["first_paint_ops_http"],
+            "native_refresh": left["refresh"],
+            "adaptive_refresh": right["refresh"],
+        }
+        rows.append(row)
+        if left["refresh_seconds"] != right["refresh_seconds"]:
+            violations.append(
+                f"{uid}: refresh {left['refresh']!r} != Adaptive {right['refresh']!r}"
+            )
+    return violations, rows
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -408,9 +448,31 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Fail even when budget mode is warn",
     )
+    parser.add_argument(
+        "--adaptive-dashboards",
+        type=Path,
+        default=DEFAULT_ADAPTIVE_DASHBOARDS,
+        help="Adaptive dashboards directory used for request-count comparison",
+    )
+    parser.add_argument(
+        "--compare-profiles",
+        action="store_true",
+        help="Compare Native/Adaptive request counts and refresh without relaxing budgets",
+    )
     args = parser.parse_args(argv)
 
     violations, warnings, report = evaluate(args.budgets, args.dashboards)
+    if args.compare_profiles:
+        budgets = yaml.safe_load(Path(args.budgets).read_text(encoding="utf-8"))
+        y_max = int((budgets or {}).get("first_screen_y_max", 28))
+        profile_violations, comparisons = compare_request_counts(
+            Path(args.dashboards),
+            Path(args.adaptive_dashboards),
+            y_max=y_max,
+        )
+        report["profile_comparisons"] = comparisons
+        violations.extend(profile_violations)
+        report["violations"] = violations
     mode = str(report.get("mode") or "warn")
 
     if args.json:

@@ -743,7 +743,11 @@ but its former smaller floors are superseded.
 
 Operator-facing HTML in text panels MUST distinguish five inline roles so
 dashboard names, panel titles, and status tokens do not share one bold style.
-Color MUST NOT be the only carrier of the role. Navigation uses 16 px text and 4 px gaps.
+Color MUST NOT be the only carrier of the role. Navigation uses 16 px text and 4 px gaps. Operator-header acceptance records
+the actual CSS viewport at 100/125/150/200% zoom; context, saved age and
+catalog freshness stay neutral and are never painted as OK/WARN/CRIT.
+Keyboard focus remains visible on navigation and Retry. Full Reason and Run ID
+text stays selectable.
 Data Quality and Incident Workspace wrap together. The catalog group
 reserves at least 44% of the line to keep Retry clear of the floating
 Grafana toolbar even when the status is short.

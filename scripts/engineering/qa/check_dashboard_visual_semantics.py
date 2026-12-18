@@ -9,6 +9,14 @@ from pathlib import Path
 from typing import Any, cast
 
 DASHBOARDS_DIR = Path("grafana/dashboards")
+ADAPTIVE_DASHBOARDS_DIR = Path("grafana/dashboards-adaptive")
+NEUTRAL_CONTEXT_PANELS = {
+    ("bioetl-dq-v2.json", 9400),
+    ("bioetl-overview-v2.json", 9603),
+    ("bioetl-overview-v2.json", 9604),
+    ("bioetl-control-plane-v1.json", 9422),
+}
+VERDICT_COLORS = frozenset({"green", "orange", "red", "yellow", "dark-orange"})
 
 # Grafana payloads are recursively heterogeneous JSON.  Keep the dynamic type
 # at this file-format boundary while exposing precise panel collections to the
@@ -710,16 +718,80 @@ def _trust_marker_panel_errors(
     return errors
 
 
+def _threshold_colors(panel: JsonObject) -> list[str]:
+    defaults = panel.get("fieldConfig", {}).get("defaults", {})
+    thresholds = defaults.get("thresholds") if isinstance(defaults, dict) else None
+    steps = thresholds.get("steps") if isinstance(thresholds, dict) else None
+    if not isinstance(steps, list):
+        return []
+    return [
+        str(step.get("color"))
+        for step in steps
+        if isinstance(step, dict) and step.get("color")
+    ]
+
+
+def _neutral_context_errors(dashboard_path: Path, panel: JsonObject) -> list[str]:
+    """Context, identity and saved-age cards stay neutral; they are not verdicts."""
+    panel_id = panel.get("id")
+    if not isinstance(panel_id, int):
+        return []
+    if (dashboard_path.name, panel_id) not in NEUTRAL_CONTEXT_PANELS:
+        return []
+    colors = _threshold_colors(panel)
+    painted = [color for color in colors if color in VERDICT_COLORS]
+    if painted:
+        return [
+            f"{dashboard_path}: panel id={panel_id} treats context/age as a verdict "
+            f"via colors {painted}"
+        ]
+    if colors and set(colors) - {"text", "gray", "transparent"}:
+        return [
+            f"{dashboard_path}: panel id={panel_id} context/age colors must stay "
+            f"neutral, got {colors}"
+        ]
+    return []
+
+
+def _scope_label_errors(dashboard_path: Path, panels: list[JsonObject]) -> list[str]:
+    """Incident scope status and global suspects must keep distinct titles."""
+    if dashboard_path.name != DASHBOARD_INCIDENT_V1:
+        return []
+    by_id = {
+        panel.get("id"): panel
+        for panel in iter_panels(panels)
+        if isinstance(panel.get("id"), int)
+    }
+    errors: list[str] = []
+    scope = by_id.get(9401)
+    suspects = by_id.get(2010)
+    if scope is None or "Scope Status" not in str(scope.get("title") or ""):
+        errors.append(f"{dashboard_path}: panel 9401 must keep the Scope Status label")
+    if suspects is None or "Ranked Suspects" not in str(suspects.get("title") or ""):
+        errors.append(f"{dashboard_path}: panel 2010 must keep the Ranked Suspects label")
+    if (
+        scope is not None
+        and suspects is not None
+        and str(scope.get("title")) == str(suspects.get("title"))
+    ):
+        errors.append(f"{dashboard_path}: scope status and global suspects share a title")
+    return errors
+
+
 def _dashboard_errors(dashboard_path: Path) -> list[str]:
     payload = cast(JsonObject, json.loads(dashboard_path.read_text(encoding="utf-8")))
     panels = cast(list[JsonObject], payload.get("panels", []))
     errors = [
         error
         for panel in iter_panels(panels)
-        for error in _panel_errors(dashboard_path, panel)
+        for error in (
+            _panel_errors(dashboard_path, panel)
+            + _neutral_context_errors(dashboard_path, panel)
+        )
     ]
     errors.extend(_collapsed_row_errors(dashboard_path, panels))
     errors.extend(_trust_marker_panel_errors(dashboard_path, panels))
+    errors.extend(_scope_label_errors(dashboard_path, panels))
     return errors
 
 
@@ -741,6 +813,17 @@ def main(argv: list[str] | None = None) -> int:
         for dashboard_path in sorted(DASHBOARDS_DIR.glob("*.json"))
         for error in _dashboard_errors(dashboard_path)
     ]
+    for dashboard_path in sorted(ADAPTIVE_DASHBOARDS_DIR.glob("bioetl-*.json")):
+        payload = cast(
+            JsonObject, json.loads(dashboard_path.read_text(encoding="utf-8"))
+        )
+        panels = cast(list[JsonObject], payload.get("panels", []))
+        errors.extend(
+            error
+            for panel in iter_panels(panels)
+            for error in _neutral_context_errors(dashboard_path, panel)
+        )
+        errors.extend(_scope_label_errors(dashboard_path, panels))
     return _report_errors(errors)
 
 

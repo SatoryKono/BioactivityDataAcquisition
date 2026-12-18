@@ -34,6 +34,7 @@ requirements:
   tests:
   - tests/integration/test_dashboard_visual_semantics.py::test_state_colors_use_named_theme_tokens
   - tests/integration/test_dashboard_visual_semantics.py::test_threshold_ladders_have_no_unreachable_step
+  - tests/integration/test_dashboard_visual_semantics.py::test_context_and_age_are_not_verdict_colors
 - id: DASH-CTA-001
   gate: pytest
   tests:
@@ -174,6 +175,8 @@ requirements:
   - tests/unit/scripts/ops/observability/test_grafana_capture_acceptance.py::test_reported_first_panel_list_cannot_hide_missing_model_coverage
   - tests/unit/scripts/ops/observability/test_grafana_capture_acceptance.py::test_matrix_requires_every_viewport_theme_zoom_profile_and_matching_context
   - tests/unit/scripts/ops/observability/test_grafana_capture_acceptance.py::test_matrix_rejects_missing_900x768_theme_uid_or_horizontal_overflow
+  - tests/unit/scripts/ops/observability/test_grafana_capture_acceptance.py::test_operator_header_matrix_requires_320_combinations_and_fail_closed_gaps
+  - tests/unit/scripts/ops/observability/test_grafana_render_contract.py::test_operator_header_matrix_covers_320_base_combinations
   - tests/integration/test_dashboard_first_window_noscroll.py::test_first_window_has_no_internal_scroll
   - tests/integration/test_dashboard_operator_readability.py::test_first_window_panels_do_not_declare_internal_scroll
   - tests/integration/test_dashboard_first_window_containment.py::test_first_window_overflow_allowlist_stays_empty
@@ -255,6 +258,7 @@ requirements:
   - tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py::test_primary_uids_reports_missing_portfolio_uid
   - tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py::test_primary_uids_reports_extra_uid_not_in_portfolio
   - tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py::test_primary_uids_reports_duplicate_uid
+  - tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py::test_profile_request_count_comparison_does_not_relax_budgets
 - id: DASH-PERF-002
   gate: pytest
   tests:

@@ -116,3 +116,24 @@ def test_primary_uids_reports_duplicate_uid() -> None:
         "duplicate uid(s)" in item and "bioetl-overview-v2" in item
         for item in violations
     ), violations
+
+
+def test_profile_request_count_comparison_does_not_relax_budgets() -> None:
+    from scripts.engineering.qa.check_dashboard_performance_budgets import (
+        compare_request_counts,
+    )
+
+    violations, rows = compare_request_counts(
+        Path("grafana/dashboards"),
+        Path("grafana/dashboards-adaptive"),
+        y_max=28,
+    )
+    assert rows
+    assert not violations
+    budgets = yaml.safe_load(
+        Path("docs/03-guides/dashboards/contracts/performance-budgets.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert budgets["budgets"]["refresh_seconds"] == 60
+    assert budgets["budgets"]["worst_first_load_promql"] == 6

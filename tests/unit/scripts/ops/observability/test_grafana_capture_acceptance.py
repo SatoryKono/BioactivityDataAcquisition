@@ -8,6 +8,8 @@ from scripts.ops.observability.grafana.capture_acceptance import (
     assess_dashboard,
     matrix_coverage,
     native_zoom_matches,
+    operator_header_matrix_coverage,
+    operator_header_required_groups,
 )
 
 pytestmark = pytest.mark.unit
@@ -32,6 +34,26 @@ def test_native_zoom_requires_browser_api_proof_not_only_emulated_dimensions():
         }
     }
     assert native_zoom_matches(dashboard, requested)
+    mid = {
+        "browser_zoom": 125,
+        "viewport": {"width": 1280, "height": 800},
+    }
+    mid_dashboard = {
+        "nativeBrowserZoom": {
+            "actualFactor": 1.25,
+            "physicalContentViewport": mid["viewport"],
+            "method": "chrome.tabs.setZoom/getZoom; native content viewport",
+            "browserVersion": "Chrome/131.0.6778.33",
+            "actual": {
+                "devicePixelRatio": 1.25,
+                "innerWidth": 1024,
+                "innerHeight": 640,
+                "cssZoom": "1",
+            },
+        }
+    }
+    assert native_zoom_matches(mid_dashboard, mid)
+    assert not native_zoom_matches(mid_dashboard, {**mid, "browser_zoom": 150})
     for changed in (
         {"actualFactor": 1},
         {"method": "layout-viewport-and-device-scale-factor"},
@@ -334,3 +356,88 @@ def test_table_scroll_tiles_cover_actual_offsets(observed, expected):
         ]
     }
     assert (not _table_page_reasons(dashboard)) is expected
+
+
+def _operator_header_dashboard(uid: str, theme: str, width: int, height: int, zoom: int):
+    scale = zoom / 100
+    return {
+        "uid": uid,
+        "actualTheme": theme,
+        "browserState": {
+            "layoutViewport": {
+                "width": int(width / scale),
+                "height": int(height / scale),
+            },
+            "devicePixelRatio": scale,
+        },
+        "layoutFit": {
+            "cssViewport": {
+                "width": int(width / scale),
+                "height": int(height / scale),
+            },
+            "devicePixelRatio": scale,
+        },
+        "layoutGeometry": {"horizontalOverflow": False},
+        "panelContainment": {
+            "status": "ok",
+            "panels": [
+                {
+                    "id": 1,
+                    "status": "ok",
+                    "bbox": {"x": 0, "y": 0, "width": 100, "height": 40},
+                }
+            ],
+        },
+        "keyboardFocus": {"status": "PASS"},
+        "screenshotEvidence": {"file": f"{uid}.png", "sha256": "a" * 64},
+        "nativeBrowserZoom": {
+            "actualFactor": scale,
+            "physicalContentViewport": {"width": width, "height": height},
+            "method": "chrome.tabs.setZoom/getZoom; native content viewport",
+            "browserVersion": "Chrome/148.0.7778.96",
+            "actual": {
+                "devicePixelRatio": scale,
+                "innerWidth": int(width / scale),
+                "innerHeight": int(height / scale),
+                "cssZoom": "1",
+            },
+        },
+    }
+
+
+def _operator_header_manifests():
+    manifests = []
+    for profile, width, height, theme, zoom in sorted(operator_header_required_groups()):
+        manifests.append(
+            {
+                "capture_id": f"{profile}-{width}-{theme}-{zoom}",
+                "source": {"commit_sha": "a" * 40, "dashboard_profile": profile},
+                "requested": {
+                    "viewport": {"width": width, "height": height},
+                    "theme": theme,
+                    "browser_zoom": zoom,
+                    "capture_surface": "viewport",
+                },
+                "dashboards": [
+                    _operator_header_dashboard(uid, theme, width, height, zoom)
+                    for uid in _SHIPPED_UIDS
+                ],
+            }
+        )
+    return manifests
+
+
+def test_operator_header_matrix_requires_320_combinations_and_fail_closed_gaps():
+    manifests = _operator_header_manifests()
+    result = operator_header_matrix_coverage(manifests)
+    assert result["status"] == "PASS"
+    assert result["expected_combinations"] == 320
+    assert result["observed_combinations"] == 320
+    missing = operator_header_matrix_coverage(manifests[:-1])
+    assert missing["status"] == "NOT_PROVEN"
+    broken = copy.deepcopy(manifests)
+    broken[0]["dashboards"][0].pop("screenshotEvidence")
+    assert operator_header_matrix_coverage(broken)["status"] == "NOT_PROVEN"
+    no_focus = copy.deepcopy(manifests)
+    no_focus[0]["dashboards"][0].pop("keyboardFocus")
+    assert operator_header_matrix_coverage(no_focus)["status"] == "NOT_PROVEN"
