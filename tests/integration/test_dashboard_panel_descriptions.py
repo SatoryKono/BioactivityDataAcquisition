@@ -12,6 +12,8 @@
 
 import pytest
 
+from scripts.engineering.qa.report_dashboard_inventory import provisioned_service_paths
+from scripts.engineering.qa.validate_dashboard_content_contract import DASHBOARD_DIR
 from tests.integration._grafana_test_support import (
     get_dashboard_files,
     get_dashboard_panels,
@@ -47,3 +49,20 @@ def test_panels_have_descriptions():
             assert description, (
                 f"{dashboard_path.name}:{title} must have non-empty description"
             )
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_all_provisioned_service_panels_have_descriptions(profile: str) -> None:
+    """Check service content, including collapsed rows, without operator exemptions."""
+    counts = {}
+    for path in provisioned_service_paths(DASHBOARD_DIR.with_name(profile)):
+        dashboard = load_dashboard(path)
+        panels = get_dashboard_panels(dashboard)
+        counts[dashboard["uid"]] = len(panels)
+        for panel in panels:
+            description = panel.get("description")
+            assert isinstance(description, str) and description.strip(), (
+                f"{profile}/{path.name}:{panel['id']} needs a description"
+            )
+            assert description.strip() != panel["title"].strip()
+    assert counts == {"isFoa0z7k": 14, "UDdpyzz7z": 16}

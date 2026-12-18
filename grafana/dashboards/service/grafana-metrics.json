@@ -1223,6 +1223,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
+          "description": "Dashboard inventory at the selected range end. Each reporting Grafana target gives a dashboard count. Replicas can share a database, so compare counts separately. Missing targets leave coverage unknown. Check the Grafana scrape and query errors before investigating a drop.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1301,6 +1302,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
+          "description": "Total user count per reporting Grafana target at the selected range end. Replicas may share the same user directory. If a target is missing or the query fails, check scrape health before comparing with the user directory.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1379,6 +1381,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
+          "description": "Saved playlists per reporting Grafana target at the selected range end. Replicas can report the same playlists. Only a returned zero confirms an empty count for that target. Check missing scrapes or query errors before reviewing playlist changes.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1459,6 +1462,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
+          "description": "Identify one Grafana build at the selected range end. topk(1) selects one info series by value. The version is a label and the unitless 1 marks presence. Ties can hide other builds. Check both info metrics per instance for mixed versions, missing data or query errors.",
           "fontSize": "100%",
           "gridPos": {
             "h": 5,
