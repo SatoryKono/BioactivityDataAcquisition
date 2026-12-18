@@ -50,7 +50,9 @@ PARENT_CHANGE_IDS_SHA256: Final = (
 RULES_VERSION: Final = "tc-rf-203-correction-1.0.0"
 
 # profile, operation, required roles, precondition code, refusal code
-AUTHORITY_MATRIX: Final[tuple[tuple[Profile, Operation, frozenset[Role], str, str], ...]] = (
+AUTHORITY_MATRIX: Final[
+    tuple[tuple[Profile, Operation, frozenset[Role], str, str], ...]
+] = (
     (
         "L2D",
         "FILL_MISSING",
@@ -153,14 +155,18 @@ class CorrectionVerdict:
     effect: Literal["APPLY", "REFUSE", "CONFLICT_HOLD"]
 
 
-def normalize_subclasses(values: Sequence[str] | frozenset[str] | None) -> frozenset[str]:
+def normalize_subclasses(
+    values: Sequence[str] | frozenset[str] | None,
+) -> frozenset[str]:
     """Return a stable frozenset of non-empty stripped subclass labels."""
     if not values:
         return frozenset()
     return frozenset(sorted({item.strip() for item in values if item and item.strip()}))
 
 
-def matrix_rows_for(profile: Profile) -> tuple[tuple[Operation, frozenset[Role], str, str], ...]:
+def matrix_rows_for(
+    profile: Profile,
+) -> tuple[tuple[Operation, frozenset[Role], str, str], ...]:
     """Return the authority rows that apply to one profile."""
     return tuple(
         (operation, roles, precondition, refusal)
@@ -255,12 +261,17 @@ def _check_precondition(
     if precondition == "exact_previous_and_compatible_subclasses":
         if request.previous_class is None:
             return CorrectionVerdict(False, refusal, "REFUSE")
-        if request.proposed_class is None or request.proposed_class == request.previous_class:
+        if (
+            request.proposed_class is None
+            or request.proposed_class == request.previous_class
+        ):
             return CorrectionVerdict(False, "REFUSE_NO_PARENT_CHANGE", "REFUSE")
         return None
     if precondition == "parent_unchanged_exact_previous_subclasses":
         if request.proposed_class != request.previous_class:
-            return CorrectionVerdict(False, "REFUSE_PARENT_CHANGED_ON_SUBCLASS_OP", "CONFLICT_HOLD")
+            return CorrectionVerdict(
+                False, "REFUSE_PARENT_CHANGED_ON_SUBCLASS_OP", "CONFLICT_HOLD"
+            )
         if request.proposed_subclasses == request.previous_subclasses:
             return CorrectionVerdict(False, "REFUSE_NO_SUBCLASS_CHANGE", "REFUSE")
         return None
@@ -288,7 +299,10 @@ def _check_supersession(request: CorrectionRequest) -> CorrectionVerdict | None:
             return CorrectionVerdict(False, "SUPERSEDES_UNKNOWN_DECISION", "REFUSE")
         if request.supersedes == request.decision_id:
             return CorrectionVerdict(False, "SUPERSEDES_SELF", "REFUSE")
-    elif request.operation in _CORRECTIONS and request.decision_id in request.known_decision_ids:
+    elif (
+        request.operation in _CORRECTIONS
+        and request.decision_id in request.known_decision_ids
+    ):
         return CorrectionVerdict(False, "STALE_REPLAY_WITHOUT_SUPERSESSION", "REFUSE")
     return None
 
@@ -316,7 +330,12 @@ def official_fields_unchanged(
     before: Mapping[str, object], after: Mapping[str, object]
 ) -> bool:
     """Require official IUPHAR annotation fields to stay bit-identical."""
-    for key in ("iuphar_class", "iuphar_subclasses", "iuphar_target_id", "iuphar_match_status"):
+    for key in (
+        "iuphar_class",
+        "iuphar_subclasses",
+        "iuphar_target_id",
+        "iuphar_match_status",
+    ):
         if before.get(key) != after.get(key):
             return False
     return True
