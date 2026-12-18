@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-17T21:55:46.820616+00:00",
+  "generated_at": "2026-12-18T00:52:30.528090+00:00",
   "summary": {
     "total_scripts": 809,
     "status_counts": {
@@ -15325,7 +15325,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 383,
+      "reference_count": 384,
       "references": [
         {
           "path": ".github/workflows/contract-governance-fast-check.yml",
