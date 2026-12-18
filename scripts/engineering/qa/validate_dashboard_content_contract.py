@@ -475,7 +475,7 @@ def service_observation(panel: dict[str, Any]) -> dict[str, object]:
         if prop["id"] == "unit"
     ]
     return {
-        "purpose": panel.get("description") or panel["title"],
+        "purpose": panel.get("description"),
         "datasource": panel.get("datasource"),
         "default_unit": field_config.get("defaults", {}).get("unit", "none"),
         "override_units": override_units,
@@ -510,6 +510,15 @@ def _service_profile_errors(
         )
     for profile, panels in (("native", native), ("adaptive", adaptive)):
         for (uid, panel_id), panel in sorted(panels.items()):
+            description = panel.get("description")
+            if (
+                not isinstance(description, str)
+                or not description.strip()
+                or description.strip() == panel["title"].strip()
+            ):
+                errors.append(
+                    f"{profile} service description required: {uid}:{panel_id}"
+                )
             record = contracts.get((uid, panel_id), {})
             if record.get("title") != panel.get("title") or record.get(
                 "service_observation"
