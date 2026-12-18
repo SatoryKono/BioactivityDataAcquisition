@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
   "catalog_ref": "f7ca3802210d1d86f7e5ef5d9173c163a3dead46",
-  "source_ref": "cbdbc061d9da392bedae042f1723fc78214c23ea",
+  "source_ref": "5fd502da26766995c4dc547e8c12ffe795cc64b5",
   "source_reviews": {
-    "src/bioetl/infrastructure/audit/gold_v13_audit.py": "Adds the Gold v13 audit helper. verify_gold_baseline reads the committed qualification JSON through Path.read_bytes, which closes the file before JSON decoding. build_audit_report writes reports/quality/gold-v13-audit.json through Path.write_text, which closes the file before return. Parent directory creation is not a separate acquired handle. No runtime qualification."
+    "src/bioetl/infrastructure/audit/gold_v13_audit.py": "Adds the Gold v13 snapshot audit. _snapshot opens a pinned DeltaTable for the requested version and table id, then reads rows through to_pyarrow_table. The native table handle is not stored beyond the call. No filesystem write and no runtime qualification."
   },
   "new_resources": [
     {
-      "identity": "bioetl.infrastructure.audit.gold_v13_audit.qualification-read",
-      "type": "filesystem-read",
+      "identity": "bioetl.infrastructure.audit.gold_v13_audit.delta-snapshot",
+      "type": "delta",
       "creator": [
-        "verify_gold_baseline"
+        "_snapshot"
       ],
-      "owner": "bioetl.infrastructure.audit.gold_v13_audit.verify_gold_baseline",
-      "closer": "Path.read_bytes opens, reads and closes its file internally before returning bytes; JSON parsing happens after closure.",
-      "shutdown_contract": "Path.read_bytes opens, reads and closes its file internally before returning bytes; JSON parsing happens after closure.",
+      "owner": "bioetl.infrastructure.audit.gold_v13_audit._snapshot",
+      "closer": "DeltaTable finishes the native table open before the snapshot rows are returned; no table handle is stored on a process-global owner.",
+      "shutdown_contract": "DeltaTable finishes the native table open before the snapshot rows are returned; no table handle is stored on a process-global owner.",
       "production_entrypoint": "Gold v13 audit TC-RF-201",
       "call_path": [
-        "bioetl.infrastructure.audit.gold_v13_audit.verify_gold_baseline -> QUALIFICATION.read_bytes"
+        "bioetl.infrastructure.audit.gold_v13_audit._snapshot -> DeltaTable"
       ],
       "lifetime": "owner/operation",
       "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
@@ -26,65 +26,9 @@
       "site_selectors": [
         {
           "file": "src/bioetl/infrastructure/audit/gold_v13_audit.py",
-          "scope": "verify_gold_baseline",
-          "call": "QUALIFICATION.read_bytes"
-        }
-      ],
-      "scenarios": {
-        "normal": {
-          "applicability": "applicable",
-          "expected": "Apply the source-owned cleanup contract before return.",
-          "observation": "Observe acquisition and release; for staging confirm only the intentional published destination remains.",
-          "runtime_result": "NOT_RUN_12553"
-        },
-        "error": {
-          "applicability": "applicable after successful acquisition",
-          "expected": "Release the acquired object and propagate the error.",
-          "observation": "Inject a failure after acquisition and inspect residual handles or staging paths.",
-          "runtime_result": "NOT_RUN_12553"
-        },
-        "cancellation": {
-          "applicability": "synchronous primitive; only a caller boundary can cancel",
-          "expected": "Do not assume cancelling an outer await terminates synchronous work.",
-          "observation": "Observe scope completion and release after outer cancellation.",
-          "runtime_result": "NOT_RUN_12553"
-        },
-        "timeout": {
-          "applicability": "no intrinsic timeout",
-          "expected": "Only caller deadline applies; timeout is not a cleanup receipt.",
-          "observation": "Observe owner completion and any handle/staging residue after an imposed deadline.",
-          "runtime_result": "NOT_RUN_12553"
-        },
-        "retry": {
-          "applicability": "caller-level only",
-          "expected": "No internal retries or retained handle across calls.",
-          "observation": "Compare acquisitions and cleanups across caller attempts.",
-          "runtime_result": "NOT_RUN_12553"
-        }
-      }
-    },
-    {
-      "identity": "bioetl.infrastructure.audit.gold_v13_audit.report-write",
-      "type": "file",
-      "creator": [
-        "build_audit_report"
-      ],
-      "owner": "bioetl.infrastructure.audit.gold_v13_audit.build_audit_report",
-      "closer": "pathlib.Path.write_text internal file context exit",
-      "shutdown_contract": "Synchronous pathlib operation owns its temporary file stream; inspect opening/closing and errors inside this library boundary, not a persistent store connection.",
-      "production_entrypoint": "Gold v13 audit TC-RF-201",
-      "call_path": [
-        "bioetl.infrastructure.audit.gold_v13_audit.build_audit_report -> out.write_text"
-      ],
-      "lifetime": "owner/operation",
-      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
-      "configuration_predicates": [],
-      "cleanup_selectors": [],
-      "site_selectors": [
-        {
-          "file": "src/bioetl/infrastructure/audit/gold_v13_audit.py",
-          "scope": "build_audit_report",
-          "call": "out.write_text"
+          "scope": "_snapshot",
+          "call": "DeltaTable",
+          "expression": "DeltaTable(str(path), version=version)"
         }
       ],
       "scenarios": {
