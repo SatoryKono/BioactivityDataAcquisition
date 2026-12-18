@@ -7,7 +7,7 @@ import hashlib
 import json
 from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 ROOT = Path(__file__).resolve().parents[3]
 DASHBOARDS = ROOT / "grafana" / "dashboards"
@@ -41,6 +41,24 @@ CONTEXT_ALLOW_LIST: tuple[str, ...] = (
 )
 
 PrimaryBinding = tuple[str, str, int]
+
+# ADR-053, five-dashboard cutover (#14598). Keep the accepted v1 bindings
+# independent of both generated rows and the routes under test. Otherwise
+# deleting an entry in routes.json also shrinks the expected set.
+_V1_PRIMARY_PANELS = {
+    ("operations-home", "bioetl-overview-v2"): (9604, 9002, 9300),
+    ("dependency-health", "bioetl-overview-v2"): (9480, 9481),
+    ("pipeline-flow", "bioetl-incident-v1"): (9101, 9102, 9105, 9991),
+    ("incident-console", "bioetl-incident-v1"): (2001, 2005, 2006, 2010),
+    ("data-trust-recovery", "bioetl-control-plane-v1"): (9422, 9423),
+    ("data-trust-recovery", "bioetl-dq-v2"): (9403,),
+    ("run-explorer", "bioetl-run-explorer-v1"): (3010,),
+}
+_V1_BINDINGS = {
+    (slug, uid, panel_id)
+    for (slug, uid), panel_ids in _V1_PRIMARY_PANELS.items()
+    for panel_id in panel_ids
+}
 
 
 def _sha256(path: Path) -> str:
@@ -250,7 +268,7 @@ def _dashboard_scene_rows(
     *,
     dashboard: Mapping[str, Any],
     routes_for_uid: Sequence[Mapping[str, Any]],
-) -> tuple[list[dict[str, object]], list[str], set[PrimaryBinding]]:
+) -> tuple[list[dict[str, object]], list[str]]:
     uid = str(dashboard["uid"])
     owners = _primary_panel_owners(routes_for_uid)
     primary_ids = set(owners)
@@ -258,7 +276,6 @@ def _dashboard_scene_rows(
     default_route = dict(routes_for_uid[0])
     rows: list[dict[str, object]] = []
     violations: list[str] = []
-    found_bindings: set[PrimaryBinding] = set()
     for panel in _walk_panels(dashboard.get("panels")):
         if panel.get("type") == "row":
             continue
@@ -271,11 +288,9 @@ def _dashboard_scene_rows(
             primary_ids=primary_ids,
         )
         rows.append(row)
-        if row["disposition"] == "route-primary":
-            found_bindings.add((str(route["slug"]), uid, panel_id))
         if violation is not None:
             violations.append(violation)
-    return rows, violations, found_bindings
+    return rows, violations
 
 
 def build_payload() -> dict[str, object]:
@@ -287,31 +302,38 @@ def build_payload() -> dict[str, object]:
     run_id_prometheus_violations: list[str] = []
     dashboard_hashes: dict[str, str] = {}
     dashboard_panel_ids: dict[str, set[int]] = {}
-    found_bindings: set[PrimaryBinding] = set()
 
     for path in sorted(DASHBOARDS.glob("*.json")):
         dashboard = json.loads(path.read_text(encoding="utf-8"))
         uid = str(dashboard["uid"])
-        routes_for_uid = uid_to_routes[uid]
         dashboard_hashes[uid] = _sha256(path)
         dashboard_panel_ids[uid] = _panel_ids(dashboard)
-        dashboard_rows, violations, bindings = _dashboard_scene_rows(
-            dashboard=dashboard, routes_for_uid=routes_for_uid
+        if uid not in uid_to_routes:
+            continue  # Report the unmapped UID and missing bindings below.
+        dashboard_rows, violations = _dashboard_scene_rows(
+            dashboard=dashboard, routes_for_uid=uid_to_routes[uid]
         )
         rows.extend(dashboard_rows)
         run_id_prometheus_violations.extend(violations)
-        found_bindings |= bindings
 
-    expected_bindings = expected_route_primary_bindings(
+    found_bindings = {
+        (str(row["route"]), str(row["dashboard_uid"]), cast(int, row["panel_id"]))
+        for row in rows
+        if row["disposition"] == "route-primary"
+    }
+    declared_bindings = expected_route_primary_bindings(
         routes=routes, dashboard_panel_ids=dashboard_panel_ids
     )
-    missing_bindings = sorted(expected_bindings - found_bindings)
-    unexpected_bindings = sorted(found_bindings - expected_bindings)
+    missing_bindings = _V1_BINDINGS - found_bindings
+    unexpected_bindings = found_bindings - _V1_BINDINGS
     missing_panels = missing_route_primary_panel_ids(
         routes=routes, dashboard_panel_ids=dashboard_panel_ids
     )
     bound_routes = {route for route, _uid, _panel_id in found_bindings}
-    expected_routes = {str(route["slug"]) for route in routes}
+    expected_routes = {route for route, _uid, _panel_id in _V1_BINDINGS}
+    fallback_links = [
+        (route["slug"], uid) for route in routes for uid in route["compatibilityUids"]
+    ]
 
     mapped_uids = sorted(uid_to_routes)
     shipped_uids = sorted(dashboard_hashes)
@@ -320,7 +342,9 @@ def build_payload() -> dict[str, object]:
         and not unexpected_bindings
         and not missing_panels
         and bound_routes == expected_routes
-        and found_bindings == expected_bindings
+        and declared_bindings == found_bindings
+        and len(routes) == len(expected_routes)
+        and sorted(fallback_links) == sorted(_V1_PRIMARY_PANELS)
     )
     return {
         "schema_version": "bioetl-scenes-parity-v1",
@@ -334,12 +358,10 @@ def build_payload() -> dict[str, object]:
             "panel_disposition_count": len(rows),
             "route_primary_binding_count": len(found_bindings),
             "route_primary_route_count": len(bound_routes),
-            "expected_route_primary_binding_count": len(expected_bindings),
+            "expected_route_primary_binding_count": len(_V1_BINDINGS),
             "expected_route_primary_route_count": len(expected_routes),
-            "missing_route_primary_bindings": _binding_records(set(missing_bindings)),
-            "unexpected_route_primary_bindings": _binding_records(
-                set(unexpected_bindings)
-            ),
+            "missing_route_primary_bindings": _binding_records(missing_bindings),
+            "unexpected_route_primary_bindings": _binding_records(unexpected_bindings),
             "missing_route_primary_panel_ids": missing_panels,
             "unmapped_dashboard_uids": sorted(set(shipped_uids) - set(mapped_uids)),
             "missing_dashboard_uids": sorted(set(mapped_uids) - set(shipped_uids)),
