@@ -9,12 +9,12 @@ from collections.abc import Mapping
 from typing import TypeGuard
 
 from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.profiles.chembl_target_component import (
+    ion_channel_decision as ion_channel_decision,
+)
 from bioetl.domain.normalization.reference_ids import (
     normalize_target_taxon_id,
     target_scope_taxon_id,
-)
-from bioetl.domain.normalization.target_rf107_subclass_reviews import (
-    ion_channel_decision as ion_channel_decision,
 )
 from bioetl.domain.normalization.target_subclass_candidate import matches_candidate
 from bioetl.domain.normalization.target_subclass_reviews import ION_CHANNEL_REVIEWS

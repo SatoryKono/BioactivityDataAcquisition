@@ -165,11 +165,11 @@ ENZYME_REVIEWS = {
     ),
 }
 
-from bioetl.domain.normalization.target_rf107_subclass_reviews import (  # noqa: E402
-    ION_CHANNEL_REVIEWS as ION_CHANNEL_REVIEWS,
-)
-from bioetl.domain.normalization.target_rf107_subclass_reviews import (  # noqa: E402
+from bioetl.domain.normalization.profiles.chembl_protein_class import (  # noqa: E402
     RF107_TRANSPORTER_REVIEWS,
+)
+from bioetl.domain.normalization.profiles.chembl_target_component import (  # noqa: E402
+    ION_CHANNEL_REVIEWS as ION_CHANNEL_REVIEWS,
 )
 
 TRANSPORTER_REVIEWS = {
