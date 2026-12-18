@@ -2533,14 +2533,14 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "clamp_max(max(bioetl_replay_safety_blockers_15m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_control_plane_telemetry_missing_5m == 0)), 2)",
+      "formula": "(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})unless(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0))",
       "kind": "promql",
       "panel_id": 891,
       "panel_title": "Monitor Replay \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "clamp_max(max(bioetl_replay_safety_blockers_15m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_control_plane_telemetry_missing_5m == 0)), 2)",
+      "query": "(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})unless(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0))",
       "query_tokens": [
-        "bioetl_control_plane_telemetry_missing_5m",
-        "bioetl_replay_safety_blockers_15m"
+        "bioetl_cpr",
+        "bioetl_cpt"
       ],
       "ref_id": "A",
       "runbook_urls": [],
@@ -2594,14 +2594,14 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "clamp_max(max(bioetl_manifest_ledger_failures_15m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_control_plane_telemetry_missing_5m == 0)), 2)",
+      "formula": "(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})unless(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0))",
       "kind": "promql",
       "panel_id": 893,
       "panel_title": "Monitor Ledger \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "clamp_max(max(bioetl_manifest_ledger_failures_15m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_control_plane_telemetry_missing_5m == 0)), 2)",
+      "query": "(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})unless(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0))",
       "query_tokens": [
-        "bioetl_control_plane_telemetry_missing_5m",
-        "bioetl_manifest_ledger_failures_15m"
+        "bioetl_cpl",
+        "bioetl_cpt"
       ],
       "ref_id": "A",
       "runbook_urls": [],
