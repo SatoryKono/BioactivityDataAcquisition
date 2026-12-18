@@ -1,4 +1,7 @@
-"""Load persisted run reports for HTTP ops endpoints."""
+"""Load persisted run reports for HTTP ops endpoints.
+
+EX-C 14585: distinguish missing report (404) from read/format errors (400/500).
+"""
 
 from __future__ import annotations
 

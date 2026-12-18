@@ -130,8 +130,9 @@ async def _run_operation_directly(
     *,
     limiter: asyncio.Semaphore,
     operation_factory: Callable[[], Awaitable[object]],
+    endpoint: str = "unspecified",
 ) -> object:
-    del limiter
+    del limiter, endpoint
     return await operation_factory()
 
 

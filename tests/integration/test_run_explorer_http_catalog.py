@@ -472,7 +472,8 @@ def test_run_explorer_flex_columns_omit_custom_width() -> None:
     assert "Started" not in widths
     assert min_widths["Started"] == 134
     assert min_widths["Pipeline"] == 151
-    assert widths["Overview"] == min_widths["Overview"] == 80
+    assert widths["Overview"] == 98
+    assert min_widths["Overview"] == 95
     visible_width = _visible_table_width(widths, min_widths, hidden)
     # Native Grafana 13.2.3 reserves 116 px for side controls and gutters.
     budget = (1366 // 2) * panel["gridPos"]["w"] // 24 - 116
