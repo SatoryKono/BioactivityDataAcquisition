@@ -11304,7 +11304,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "CURRENT · Replay uses pipeline/run type counters over 15 minutes; Run ID does not filter this card. UNKNOWN means required telemetry or publication evidence is missing, not a confirmed processing failure. Inspect Telemetry Coverage below. Selected-run Trust is assessed separately from persisted evidence. Counts map to 0=OK, 1=WARN, >=2=CRIT; absent evidence remains UNKNOWN. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
+          "description": "CURRENT · Replay uses pipeline/run type counters over 15 minutes; Run ID does not filter this card. UNKNOWN means required telemetry or publication evidence is missing, not a confirmed processing failure. Inspect Telemetry Coverage below. Selected-run Trust is assessed separately from persisted evidence. Counts map to 0=OK, 1=WARN, >=2=CRIT; absent evidence remains UNKNOWN. Display priority (INC-05): retain any positive scoped signal even when coverage is partial; emit OK only when every selected scope has complete telemetry coverage; otherwise UNKNOWN. Monitor Telemetry (907) remains the separate coverage verdict. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11376,7 +11376,7 @@
               "clockScope": "selected",
               "queries": [
                 {
-                  "expr": "clamp_max(max(bioetl_replay_safety_blockers_15m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_control_plane_telemetry_missing_5m == 0)), 2)",
+                  "expr": "(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})unless(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0))",
                   "instant": true,
                   "refId": "A",
                   "datasource": {
@@ -11552,7 +11552,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "CURRENT · Ledger uses pipeline/run type counters over 15 minutes; Run ID does not filter this card. UNKNOWN means required telemetry or publication evidence is missing, not a confirmed processing failure. Inspect Telemetry Coverage below. Selected-run Trust is assessed separately from persisted evidence. Counts map to 0=OK, 1=WARN, >=2=CRIT; absent evidence remains UNKNOWN. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
+          "description": "CURRENT · Ledger uses pipeline/run type counters over 15 minutes; Run ID does not filter this card. UNKNOWN means required telemetry or publication evidence is missing, not a confirmed processing failure. Inspect Telemetry Coverage below. Selected-run Trust is assessed separately from persisted evidence. Counts map to 0=OK, 1=WARN, >=2=CRIT; absent evidence remains UNKNOWN. Display priority (INC-05): retain any positive scoped signal even when coverage is partial; emit OK only when every selected scope has complete telemetry coverage; otherwise UNKNOWN. Monitor Telemetry (907) remains the separate coverage verdict. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11624,7 +11624,7 @@
               "clockScope": "selected",
               "queries": [
                 {
-                  "expr": "clamp_max(max(bioetl_manifest_ledger_failures_15m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_control_plane_telemetry_missing_5m == 0)), 2)",
+                  "expr": "(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})unless(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0))",
                   "instant": true,
                   "refId": "A",
                   "datasource": {
@@ -11780,7 +11780,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Counts replay write risk, manifest/ledger integrity, checkpoint, manifest, ledger, drift, and lineage blockers during the selected time range. Counting scope: ledger_append_failed, checkpoint_incompatible, not_reconstructable, and lineage_refs_missing are pipeline-scoped (run_type=unattributed); they count once under Run type=All and are not attributed to a concrete run_type. Families with a native run_type stay run_type-scoped. Zero means no blocker evidence was recorded; verify telemetry coverage before treating it as safe. Measured 0 requires present series; No data means metric/series absence and must not be treated as healthy zero.",
+          "description": "TIME RANGE · Counts replay write risk, manifest/ledger integrity, checkpoint, manifest, ledger, drift, and lineage blockers during the selected time range. Counting scope: ledger_append_failed, checkpoint_incompatible, not_reconstructable, and lineage_refs_missing are pipeline-scoped (run_type=unattributed); they count once under Run type=All and are not attributed to a concrete run_type. Families with a native run_type stay run_type-scoped. A numeric 0 requires present source series for the counted families; expected-only pairs stay UNKNOWN · no samples. Measured 0 requires present series; No data means metric/series absence and must not be treated as healthy zero.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -12581,7 +12581,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows Data Quality handoff conditions for the selected Pipeline. Zero means no condition is firing only when DQ telemetry is present; UNKNOWN is inconclusive. Open Data Quality for rule, threshold, and Silver reject evidence. Measured 0 requires present series; No data means metric/series absence and must not be treated as healthy zero. Counts observed condition series; uninstantiated event families do not erase other observed conditions. Missing all observations remains no data.",
+          "description": "TIME RANGE · Shows Data Quality handoff conditions for the selected Pipeline. A numeric 0 requires direct DQ condition samples (including Silver validation counters). Planned workflow/pipeline membership alone stays UNKNOWN · no samples, not a healthy zero. Open Data Quality for rule, threshold, and Silver reject evidence.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -12685,7 +12685,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows Trust handoff conditions for manifest, checkpoint, replay, and lineage evidence for Pipeline and Run Type. Zero is conclusive only when telemetry is present; UNKNOWN is inconclusive. Open Trust to decide replay or resume safety",
+          "description": "TIME RANGE · Shows Trust handoff conditions for manifest, checkpoint, replay, and lineage evidence for Pipeline and Run Type. A numeric 0 requires direct source evidence for every counted operand; expected-only pairs and partial telemetry stay UNKNOWN · no samples. Open Trust to decide replay or resume safety.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -12783,7 +12783,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows provider conditions for the provider inferred from the selected Pipeline. Zero is valid only when that provider scope and telemetry exist; UNKNOWN means a missing or unknown provider hint. Open Provider Evidence for diagnosis",
+          "description": "TIME RANGE · Shows provider conditions for the provider inferred from the selected Pipeline. Provider status UNKNOWN (3) is not evidence for a measured alert zero; each condition needs its own source samples. Incomplete operands stay UNKNOWN · no samples. Open Provider Evidence for diagnosis.",
           "fieldConfig": {
             "defaults": {
               "color": {

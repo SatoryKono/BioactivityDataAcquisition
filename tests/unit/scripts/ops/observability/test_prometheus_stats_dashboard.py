@@ -100,3 +100,30 @@ def test_timeout_fallback_requires_a_successful_config_revision():
         repair_dashboard(source, verified_timeouts={"prometheus": 10}, reload_time=0)
     with pytest.raises(ValueError, match="positive verified timeout"):
         repair_dashboard(source, verified_timeouts={"prometheus": -1}, reload_time=123)
+
+
+def test_history_keeps_absolute_p95_without_unless_on_gate():
+    """#14595: absolute p95 must not be dropped when known limits differ."""
+    graph = repair_dashboard(
+        _dashboard(), verified_timeouts={"prometheus": 10}, reload_time=123
+    )["spec"]["panels"][1]
+    absolute, common, percent, slow = graph["targets"]
+    assert absolute["expr"] == (
+        "max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m]))"
+    )
+    assert "unless on()" not in absolute["expr"]
+    assert "and on()" in percent["expr"]
+    assert "100 *" in percent["expr"]
+    assert common["legendFormat"] == "Common timeout"
+    assert slow["legendFormat"] == "Slow at 80%"
+    assert graph["fieldConfig"]["defaults"]["unit"] == "suffix: s"
+    assert graph["fieldConfig"]["defaults"]["custom"]["axisLabel"] == "Time (s)"
+    percent_override = graph["fieldConfig"]["overrides"][0]
+    assert percent_override["matcher"]["options"] == "/(% of timeout|Slow at 80%)/"
+    assert {"id": "unit", "value": "percent"} in percent_override["properties"]
+    assert {
+        "id": "custom.axisLabel",
+        "value": "Timeout used (%)",
+    } in percent_override["properties"]
+    assert "always kept" in graph["description"]
+    assert "absolute seconds only" in graph["description"]

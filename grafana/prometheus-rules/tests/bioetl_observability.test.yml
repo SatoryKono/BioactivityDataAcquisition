@@ -1408,6 +1408,230 @@ tests:
           - labels: '{__name__="bioetl_control_plane_ledger_fail_severity_30m",pipeline="chembl"}'
             value: 2
 
+  # #14579 INC-03: absence vs measured zero for panels 4/5/6/130.
+  - name: inc03-empty-has-no-synthetic-zeros
+    interval: 1m
+    input_series: []
+    promql_expr_test:
+      - expr: bioetl_runtime_alert_condition_silver_validation_failures_30m
+        eval_time: 30m
+        exp_samples: []
+      - expr: bioetl_runtime_control_plane_alert_count
+        eval_time: 30m
+        exp_samples: []
+      - expr: bioetl_runtime_provider_alert_count
+        eval_time: 30m
+        exp_samples: []
+      - expr: bioetl_trust_replay_blocker_events_total
+        eval_time: 30m
+        exp_samples: []
+      - expr: bioetl_trust_replay_blocker_integrity
+        eval_time: 30m
+        exp_samples: []
+
+  - name: inc03-plan-only-expected-pair-is-not-measured-zero
+    interval: 1m
+    input_series:
+      - series: 'bioetl_workflow_pipeline_expected{pipeline="chembl_assay",run_type="backfill",workflow="nightly",provider="chembl"}'
+        values: "1+0x40"
+    promql_expr_test:
+      - expr: bioetl_runtime_pipeline_run_type_universe{pipeline="chembl_assay",run_type="backfill"}
+        eval_time: 30m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_pipeline_run_type_universe",pipeline="chembl_assay",run_type="backfill"}'
+            value: 1
+      - expr: bioetl_runtime_alert_condition_silver_validation_failures_30m{pipeline="chembl_assay"}
+        eval_time: 30m
+        exp_samples: []
+      - expr: bioetl_runtime_control_plane_alert_count{pipeline="chembl_assay",run_type="backfill"}
+        eval_time: 30m
+        exp_samples: []
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl_assay"}
+        eval_time: 30m
+        exp_samples: []
+      - expr: bioetl_trust_replay_blocker_integrity{pipeline="chembl_assay",run_type="backfill"}
+        eval_time: 30m
+        exp_samples: []
+      # Two planned evaluation points stay empty (not synthetic 0).
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl_assay"}
+        eval_time: 15m
+        exp_samples: []
+
+  - name: inc03-provider-status-unknown-is-not-alert-zero
+    interval: 1m
+    input_series:
+      - series: 'bioetl_provider_observed_universe{provider="chembl"}'
+        values: "1+0x40"
+    promql_expr_test:
+      - expr: bioetl_provider_current_status{provider="chembl"}
+        eval_time: 30m
+        exp_samples:
+          - labels: '{__name__="bioetl_provider_current_status",provider="chembl"}'
+            value: 3
+      - expr: bioetl_runtime_provider_alert_count{provider="chembl"}
+        eval_time: 30m
+        exp_samples: []
+
+  - name: inc03-partial-control-plane-evidence-stays-incomplete
+    interval: 1m
+    input_series:
+      - series: 'bioetl_workflow_pipeline_expected{pipeline="chembl_assay",run_type="backfill",workflow="nightly",provider="chembl"}'
+        values: "1+0x40"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="success"}'
+        values: "0+0x40"
+    promql_expr_test:
+      - expr: bioetl_runtime_alert_condition_manifest_write_failed_15m{pipeline="chembl_assay",run_type="backfill"}
+        eval_time: 30m
+        exp_samples: []
+      - expr: >
+          (
+            sum by (pipeline, run_type) (bioetl_runtime_alert_condition_manifest_write_failed_15m)
+            or (
+              (count by (pipeline, run_type) (bioetl_control_plane_manifest_writes_total) > bool 0) * 0
+            )
+          )
+        eval_time: 30m
+        exp_samples:
+          - labels: '{pipeline="chembl_assay",run_type="backfill"}'
+            value: 0
+      # Aggregate stays empty while replay/ledger/checkpoint/lineage evidence is missing.
+      - expr: bioetl_runtime_control_plane_alert_count{pipeline="chembl_assay",run_type="backfill"}
+        eval_time: 30m
+        exp_samples: []
+
+  - name: inc03-measured-zero-control-plane-and-trust
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="chembl_assay",run_type="backfill",status="success"}'
+        values: "0+0x40"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="success"}'
+        values: "0+0x40"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_finished",status="success"}'
+        values: "0+0x40"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="compatible"}'
+        values: "0+0x40"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay",layer="silver",ref_type="parent_run"}'
+        values: "0+0x40"
+      - series: 'bioetl_replay_lag_seconds{pipeline="chembl_assay",run_type="backfill",replay_capability="resume_only",status="ok"}'
+        values: "0+0x40"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill",replay_capability="resume_only",drift_type="output_hash",status="none"}'
+        values: "0+0x40"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "0+0x40"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "1+0x40"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "0+0x40"
+      - series: 'bioetl_silver_validation_failures_total{pipeline="chembl_assay",table="activity"}'
+        values: "0+0x40"
+    promql_expr_test:
+      - expr: bioetl_runtime_alert_condition_silver_validation_failures_30m{pipeline="chembl_assay"}
+        eval_time: 30m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_silver_validation_failures_30m",pipeline="chembl_assay"}'
+            value: 0
+      - expr: bioetl_runtime_control_plane_alert_count{pipeline="chembl_assay",run_type="backfill"}
+        eval_time: 30m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_control_plane_alert_count",pipeline="chembl_assay",run_type="backfill"}'
+            value: 0
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl_assay",run_type="backfill",family="manifest_write_failed"}
+        eval_time: 30m
+        exp_samples:
+          - labels: '{__name__="bioetl_trust_replay_blocker_events_total",family="manifest_write_failed",pipeline="chembl_assay",run_type="backfill"}'
+            value: 0
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl_assay",family="ledger_append_failed"}
+        eval_time: 30m
+        exp_samples:
+          - labels: '{__name__="bioetl_trust_replay_blocker_events_total",counting_scope="pipeline",family="ledger_append_failed",pipeline="chembl_assay",run_type="unattributed"}'
+            value: 0
+      - expr: bioetl_trust_replay_blocker_integrity{pipeline="chembl_assay",run_type="backfill"}
+        eval_time: 30m
+        exp_samples:
+          - labels: '{__name__="bioetl_trust_replay_blocker_integrity",pipeline="chembl_assay",run_type="backfill"}'
+            value: 0
+      - expr: round((sum(increase(bioetl_trust_replay_blocker_events_total{pipeline="chembl_assay",run_type=~".*"}[30m])) + sum(max_over_time(bioetl_trust_replay_blocker_integrity{pipeline="chembl_assay",run_type=~".*"}[30m]) > bool 0)))
+        eval_time: 30m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+
+  - name: inc03-positive-growth-and-provider-alerts
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="chembl_assay",run_type="backfill",status="success"}'
+        values: "0+0x40"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "0x10 1+1x30"
+      # Jump inside the 15m alert window ending at eval_time=30m.
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "0x25 1+0x15"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="compatible"}'
+        values: "0+0x40"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay",layer="silver",ref_type="parent_run"}'
+        values: "0+0x40"
+      - series: 'bioetl_replay_lag_seconds{pipeline="chembl_assay",run_type="backfill",replay_capability="resume_only",status="ok"}'
+        values: "0+0x40"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill",replay_capability="resume_only",drift_type="output_hash",status="none"}'
+        values: "0+0x40"
+      - series: 'bioetl_silver_validation_failures_total{pipeline="chembl_assay",table="activity"}'
+        values: "0x5 3+0x35"
+      - series: 'bioetl_health_check_success_total{provider="chembl"}'
+        values: "0+10x40"
+      - series: 'bioetl_health_check_failures_total{provider="chembl"}'
+        values: "0+8x40"
+      - series: 'bioetl_data_source_retry_exhausted_total{provider="chembl",operation="fetch"}'
+        values: "0+0x40"
+      - series: 'bioetl_http_request_duration_seconds_count{provider="chembl",method="GET",status="200"}'
+        values: "0+5x40"
+      - series: 'bioetl_http_request_errors_total{provider="chembl",method="GET"}'
+        values: "0+0x40"
+      - series: 'bioetl_rate_limiter_tokens_available{provider="chembl"}'
+        values: "5+0x40"
+      - series: 'bioetl_adapter_request_duration_seconds_bucket{provider="chembl",le="1"}'
+        values: "0+2x40"
+      - series: 'bioetl_adapter_request_duration_seconds_bucket{provider="chembl",le="5"}'
+        values: "0+2x40"
+      - series: 'bioetl_adapter_request_duration_seconds_bucket{provider="chembl",le="+Inf"}'
+        values: "0+2x40"
+      - series: 'bioetl_rate_limiter_wait_seconds_bucket{provider="chembl",le="0.5"}'
+        values: "0+2x40"
+      - series: 'bioetl_rate_limiter_wait_seconds_bucket{provider="chembl",le="1"}'
+        values: "0+2x40"
+      - series: 'bioetl_rate_limiter_wait_seconds_bucket{provider="chembl",le="+Inf"}'
+        values: "0+2x40"
+    promql_expr_test:
+      - expr: bioetl_runtime_alert_condition_silver_validation_failures_30m{pipeline="chembl_assay"}
+        eval_time: 30m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_silver_validation_failures_30m",pipeline="chembl_assay"}'
+            value: 1
+      - expr: bioetl_runtime_control_plane_alert_count{pipeline="chembl_assay",run_type="backfill"}
+        eval_time: 30m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_control_plane_alert_count",pipeline="chembl_assay",run_type="backfill"}'
+            value: 2
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl_assay",run_type="backfill",family="manifest_write_failed"}
+        eval_time: 30m
+        exp_samples:
+          - labels: '{__name__="bioetl_trust_replay_blocker_events_total",family="manifest_write_failed",pipeline="chembl_assay",run_type="backfill"}'
+            value: 20
+      - expr: count(bioetl_trust_replay_blocker_events_total{pipeline="chembl_assay",family="ledger_append_failed"})
+        eval_time: 30m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: bioetl_trust_replay_blocker_events_total{pipeline="chembl_assay",family="ledger_append_failed"}
+        eval_time: 30m
+        exp_samples:
+          - labels: '{__name__="bioetl_trust_replay_blocker_events_total",counting_scope="pipeline",family="ledger_append_failed",pipeline="chembl_assay",run_type="unattributed"}'
+            value: 1
+      - expr: bioetl_runtime_provider_alert_count{provider="chembl"}
+        eval_time: 30m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_provider_alert_count",provider="chembl"}'
+            value: 1
+
   # #14578: pipeline-scoped Trust families must not fan out across run_type.
   - name: trust-replay-blocker-pipeline-scoped-no-double-count-two-run-types
     interval: 1m
@@ -3727,19 +3951,93 @@ tests:
       - series: scrape_duration_seconds{job="grafana",instance="first"}
         values: 0.5x6
     promql_expr_test:
-      - expr: max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m])) unless on() (max((max by (job) (scrape_timeout_seconds
-          > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
-          + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
-          and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
-          and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) > min((max by (job) (scrape_timeout_seconds
-          > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
-          + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
-          and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
-          and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))))
+      - expr: max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m]))
         eval_time: 5m
         exp_samples:
           - labels: '{job="grafana"}'
             value: 0.5
+  # #14595 control: differing known limits plus one unknown keep absolute p95.
+  - name: svc-limit-14595-p95-mixed-limits-absolute
+    interval: 1m
+    input_series:
+      - series: scrape_duration_seconds{job="job_a",instance="i"}
+        values: 1x6
+      - series: scrape_duration_seconds{job="job_b",instance="i"}
+        values: 2x6
+      - series: scrape_duration_seconds{job="job_c",instance="i"}
+        values: 3x6
+      - series: scrape_timeout_seconds{job="job_a",instance="i"}
+        values: 5x6
+      - series: scrape_timeout_seconds{job="job_b",instance="i"}
+        values: 10x6
+    promql_expr_test:
+      - expr: max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m]))
+        eval_time: 5m
+        exp_samples:
+          - labels: '{job="job_a"}'
+            value: 1
+          - labels: '{job="job_b"}'
+            value: 2
+          - labels: '{job="job_c"}'
+            value: 3
+  - name: svc-limit-14595-p95-mixed-limits-percent
+    interval: 1m
+    input_series:
+      - series: scrape_duration_seconds{job="job_a",instance="i"}
+        values: 1x6
+      - series: scrape_duration_seconds{job="job_b",instance="i"}
+        values: 2x6
+      - series: scrape_duration_seconds{job="job_c",instance="i"}
+        values: 3x6
+      - series: scrape_timeout_seconds{job="job_a",instance="i"}
+        values: 5x6
+      - series: scrape_timeout_seconds{job="job_b",instance="i"}
+        values: 10x6
+    promql_expr_test:
+      - expr: (100 * max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m]))
+          / (max by (job) (scrape_timeout_seconds > 0))) and on() (max(max by (job)
+          (scrape_timeout_seconds > 0)) > min(max by (job) (scrape_timeout_seconds >
+          0)))
+        eval_time: 5m
+        exp_samples:
+          - labels: '{job="job_a"}'
+            value: 20
+          - labels: '{job="job_b"}'
+            value: 20
+  - name: svc-limit-14595-p95-equal-known-limits
+    interval: 1m
+    input_series:
+      - series: scrape_duration_seconds{job="job_a",instance="i"}
+        values: 1x6
+      - series: scrape_duration_seconds{job="job_b",instance="i"}
+        values: 2x6
+      - series: scrape_timeout_seconds{job="job_a",instance="i"}
+        values: 10x6
+      - series: scrape_timeout_seconds{job="job_b",instance="i"}
+        values: 10x6
+    promql_expr_test:
+      - expr: max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m]))
+        eval_time: 5m
+        exp_samples:
+          - labels: '{job="job_a"}'
+            value: 1
+          - labels: '{job="job_b"}'
+            value: 2
+  - name: svc-limit-14595-p95-all-unknown-limits
+    interval: 1m
+    input_series:
+      - series: scrape_duration_seconds{job="job_a",instance="i"}
+        values: 1x6
+      - series: scrape_duration_seconds{job="job_b",instance="i"}
+        values: 2x6
+    promql_expr_test:
+      - expr: max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m]))
+        eval_time: 5m
+        exp_samples:
+          - labels: '{job="job_a"}'
+            value: 1
+          - labels: '{job="job_b"}'
+            value: 2
   - name: service-dashboard-missing-timeout-reference
     interval: 1m
     input_series:
@@ -3951,3 +4249,30 @@ tests:
         exp_samples:
           - labels: '{__name__="bioetl_runtime_current_blocker_reason",action_dashboard_uid="bioetl-overview-v2",action_scope="var-pipeline=inc01_reason",action_target="workflow",pipeline="inc01_reason",reason="no_terminal_run",run_type="incremental",severity="degraded"}'
             value: 1
+
+  - name: inc05-panel-aliases-clamp-and-gap
+    interval: 1m
+    input_series:
+      - series: bioetl_replay_safety_blockers_15m{pipeline="chembl",run_type="incremental"}
+        values: "3"
+      - series: bioetl_manifest_ledger_failures_15m{pipeline="chembl",run_type="incremental"}
+        values: "1"
+      - series: bioetl_control_plane_telemetry_missing_5m{pipeline="chembl",run_type="incremental"}
+        values: "2"
+    promql_expr_test:
+      - expr: bioetl_cpr{pipeline="chembl",run_type="incremental"}
+        eval_time: 1m
+        exp_samples:
+          - labels: '{__name__="bioetl_cpr",pipeline="chembl",run_type="incremental"}'
+            value: 2
+      - expr: bioetl_cpl{pipeline="chembl",run_type="incremental"}
+        eval_time: 1m
+        exp_samples:
+          - labels: '{__name__="bioetl_cpl",pipeline="chembl",run_type="incremental"}'
+            value: 1
+      - expr: bioetl_cpt{pipeline="chembl",run_type="incremental"}
+        eval_time: 1m
+        exp_samples:
+          - labels: '{__name__="bioetl_cpt",pipeline="chembl",run_type="incremental"}'
+            value: 2
+

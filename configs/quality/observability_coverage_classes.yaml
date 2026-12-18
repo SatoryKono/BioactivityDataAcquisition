@@ -32,6 +32,9 @@ metric_coverage_classes:
   bioetl_control_plane_run_type_universe: required_current
   bioetl_control_plane_telemetry_missing_5m: required_current
   bioetl_control_plane_terminal_events_total: event_optional
+  bioetl_cpl: required_current
+  bioetl_cpr: required_current
+  bioetl_cpt: required_current
   bioetl_data_freshness_seconds: required_current
   bioetl_data_source_retry_exhausted_total: event_optional
   bioetl_dq_anomaly_detected_total: event_optional
