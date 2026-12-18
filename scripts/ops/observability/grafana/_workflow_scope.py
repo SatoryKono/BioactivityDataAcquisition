@@ -471,8 +471,13 @@ def apply_workflow_scope(payload: dict) -> None:
                     '<div style="max-width:96ch;white-space:normal;padding:4px 10px;'
                     "border-left:4px solid #6b7280;font-size:16px;line-height:1.2;"
                     'overflow-wrap:anywhere">'
-                    "GLOBAL · CURRENT: Unverified signals. "
-                    "Independent of Run ID.</div>"
+                    "<strong>SELECTED SCOPE</strong><br>"
+                    "Workflow / Pipeline / Run type<br>"
+                    "Independent of Run ID.<br><br>"
+                    "<strong>GLOBAL · CURRENT:</strong><br>"
+                    "Unverified fleet signals.<br>"
+                    "Suspects are not verified causes.<br>"
+                    "No suspects does not prove fleet health.</div>"
                 )
                 cause_note = "Suspects are not verified causes."
                 description = panel.get("description", "")
