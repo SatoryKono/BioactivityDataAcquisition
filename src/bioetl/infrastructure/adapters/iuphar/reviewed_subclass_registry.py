@@ -12,7 +12,9 @@ from typing import Literal
 Operation = Literal["FILL_MISSING"]
 
 EXPECTED_RAW_SHA = "9090ae652c0ee8950650998779eeff53917bcafa35f12f26b73318c44952b76f"
-EXPECTED_SORTED_KEYS_SHA = "8fe3d0204b0f295fcd13435465ad58807658b8b0c1a55d0317bf303d066a801b"
+EXPECTED_SORTED_KEYS_SHA = (
+    "8fe3d0204b0f295fcd13435465ad58807658b8b0c1a55d0317bf303d066a801b"
+)
 EXPECTED_PACKETS = {"RF005C_594": 594, "GPCR_42": 42, "EC_343": 343}
 EXPECTED_TOTAL = 979
 EXPECTED_L2C_OVERLAP = 6
@@ -133,11 +135,33 @@ def _validate_decision(row: dict[str, str]) -> ReviewDecision:
         raise ValueError(f"identity fields empty for {row['target_id']}")
     if not row["accession"].strip():
         raise ValueError(f"accession empty for {row['target_id']}")
-    if row["parent"] not in {"Other Protein Target", "Enzyme", "Receptor", "Transporter", "Ion Channel"}:
+    if row["parent"] not in {
+        "Other Protein Target",
+        "Enzyme",
+        "Receptor",
+        "Transporter",
+        "Ion Channel",
+    }:
         raise ValueError(f"unknown parent {row['parent']} for {row['target_id']}")
-    prev_sub = tuple(s.strip() for s in row.get("previous_subclasses", "").split("|") if s.strip()) if row.get("previous_subclasses") else tuple()
-    refs = tuple(s.strip() for s in row.get("evidence_refs", "").split("|") if s.strip()) if row.get("evidence_refs") else tuple()
-    rhash = tuple(s.strip() for s in row.get("evidence_sha256", "").split("|") if s.strip()) if row.get("evidence_sha256") else tuple()
+    prev_sub = (
+        tuple(
+            s.strip()
+            for s in row.get("previous_subclasses", "").split("|")
+            if s.strip()
+        )
+        if row.get("previous_subclasses")
+        else ()
+    )
+    refs = (
+        tuple(s.strip() for s in row.get("evidence_refs", "").split("|") if s.strip())
+        if row.get("evidence_refs")
+        else ()
+    )
+    rhash = (
+        tuple(s.strip() for s in row.get("evidence_sha256", "").split("|") if s.strip())
+        if row.get("evidence_sha256")
+        else ()
+    )
     return ReviewDecision(
         decision_id=row["decision_id"],
         target_id=row["target_id"],
@@ -186,10 +210,14 @@ def load_reviewed_subclass_registry(
     )
     input_path = directory / "input.csv"
     if not input_path.exists():
-        return ReviewedSubclassRegistry(manifest=manifest, decisions=(), status="BLOCKED")
+        return ReviewedSubclassRegistry(
+            manifest=manifest, decisions=(), status="BLOCKED"
+        )
     raw_sha = _raw_bytes_sha256(input_path)
     if raw_sha != manifest.input_sha256:
-        raise ValueError(f"input raw SHA mismatch: {raw_sha} != {manifest.input_sha256}")
+        raise ValueError(
+            f"input raw SHA mismatch: {raw_sha} != {manifest.input_sha256}"
+        )
     with input_path.open("r", encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
         rows = list(reader)
@@ -215,16 +243,24 @@ def load_reviewed_subclass_registry(
     if dict(cnt) != manifest.packets:
         raise ValueError(f"packet counts {dict(cnt)} != manifest {manifest.packets}")
     for d in decisions:
-        expected_field = "proposed_only" if d.packet in ("RF005C_594", "GPCR_42") else "ec_class"
+        expected_field = (
+            "proposed_only" if d.packet in ("RF005C_594", "GPCR_42") else "ec_class"
+        )
         if d.packet == "EC_343":
             if d.source_field not in ("ec_class", "ec_candidate"):
                 raise ValueError(f"source_field mismatch for {d.target_id}")
         elif d.source_field != expected_field:
-            raise ValueError(f"source_field {d.source_field} != {expected_field} for {d.target_id}")
+            raise ValueError(
+                f"source_field {d.source_field} != {expected_field} for {d.target_id}"
+            )
     supersedes_map = {d.target_id: d.supersedes for d in decisions if d.supersedes}
     for tid, sup in supersedes_map.items():
         if sup == tid:
             raise ValueError(f"self supersedes for {tid}")
     if _canonical_sha256(decisions) != manifest.canonical_sha256:
         raise ValueError("canonical registry SHA mismatch")
-    return ReviewedSubclassRegistry(manifest=manifest, decisions=tuple(sorted(decisions, key=lambda x: x.target_id)), status="ADMITTED")
+    return ReviewedSubclassRegistry(
+        manifest=manifest,
+        decisions=tuple(sorted(decisions, key=lambda x: x.target_id)),
+        status="ADMITTED",
+    )

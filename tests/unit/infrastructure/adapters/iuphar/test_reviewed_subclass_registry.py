@@ -6,7 +6,6 @@ import hashlib
 import json
 from pathlib import Path
 
-import pytest
 
 from bioetl.infrastructure.adapters.iuphar.reviewed_subclass_registry import (
     EXPECTED_PACKETS,
@@ -48,6 +47,7 @@ def test_sorted_keys_and_canonical_are_order_independent() -> None:
     def _sorted_sha(ids: list[str]) -> str:
         payload = "".join(f"{k}\n" for k in sorted(ids)).encode()
         return hashlib.sha256(payload).hexdigest()
+
     ids_a = ["CHEMBL2", "CHEMBL1", "CHEMBL3"]
     ids_b = ["CHEMBL3", "CHEMBL1", "CHEMBL2"]
     assert _sorted_sha(ids_a) == _sorted_sha(ids_b)
