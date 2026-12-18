@@ -1,25 +1,221 @@
-"""Registry sync audit TC-RF-202 for #14650."""
+"""TC-RF-202. Verify the appendix extract separately from the full source."""
 
 from __future__ import annotations
 
-EXPECTED_254 = 254
-EXPECTED_1857 = 1857
+import csv
+import hashlib
+import io
+import json
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Mapping
+from typing import Any
+
+Row = Mapping[str, Any]
 EXPECTED_SHA_254 = "6a4df5ffd2b51a0d0bb6c9438038ff41063f369443fc76dce3f9037a070d1390"  # pragma: allowlist secret
 EXPECTED_SHA_67 = "a98316035a89501b9cc5c970030d7db7c10315986c958509540a928ea5fb86e9"  # pragma: allowlist secret
+_ROUTES = "1d9afc43466d02ad54f0922aba2bf1f1ae00676786770779b3e6af2cec399a5d"  # pragma: allowlist secret
+_COHORT = "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"  # pragma: allowlist secret
+_FIELDS = (
+    "entity_id",
+    "target_type",
+    "organism",
+    "taxonomy_id",
+    "component_id",
+    "accession",
+    "form",
+)
 
 
-def verify_registry() -> dict[str, object]:
-    assert EXPECTED_254 == 67 + 158 + 11 + 18
-    assert (
-        EXPECTED_SHA_254
-        == (
-            "6a4df5ffd2b51a0d0bb6c9438038ff41063f369443fc76dce3f9037a070d1390"  # pragma: allowlist secret
-        )
+def _hash(keys: Iterable[str]) -> str:
+    return hashlib.sha256("".join(x + "\n" for x in sorted(keys)).encode()).hexdigest()
+
+
+def _source(payload: bytes, sheet: str) -> list[dict[str, str]]:
+    reader = csv.DictReader(io.StringIO(payload.decode("utf-8-sig"), newline=""))
+    cols = reader.fieldnames
+    if not cols or len(set(cols)) != len(cols) or "target_id" not in cols:
+        raise ValueError("invalid source header")
+    digest = hashlib.sha256(payload).hexdigest()
+    records = []
+    for pos, row in enumerate(reader, 2):
+        if None in row or None in row.values() or not row["target_id"].strip():
+            raise ValueError(f"malformed record {pos}")
+        records.append({**row, "source_ref": f"{digest}:{sheet}:{pos}"})
+    return records
+
+
+def _index(rows: Iterable[Row]) -> dict[str, list[Row]]:
+    index: dict[str, list[Row]] = defaultdict(list)
+    for row in rows:
+        index[row["target_id"]].append(row)
+    return dict(index)
+
+
+def _routes(rows: list[dict[str, str]]) -> dict[str, int]:
+    if len(rows) != 254 or _hash(r["target_id"] for r in rows) != EXPECTED_SHA_254:
+        raise ValueError("appendix key mismatch")
+    parents = [r["target_id"] for r in rows if r["parent"] != r["proposed_parent"]]
+    if len(parents) != 67 or _hash(parents) != EXPECTED_SHA_67:
+        raise ValueError("parent changes mismatch")
+    signature = _hash(
+        "\t".join(r[f] for f in ("target_id", "route", "parent", "proposed_parent"))
+        for r in rows
     )
-    assert (
-        EXPECTED_SHA_67
-        == (
-            "a98316035a89501b9cc5c970030d7db7c10315986c958509540a928ea5fb86e9"  # pragma: allowlist secret
-        )
+    if signature != _ROUTES:
+        raise ValueError("route or proposed parent mismatch")
+    return dict(Counter(r["route"] for r in rows))
+
+
+def _compare(left: Row, right: Row) -> dict[str, Any]:
+    missing = [
+        k for k in _FIELDS if left.get(k) in ("", None) or right.get(k) in ("", None)
+    ]
+    mismatched = [
+        k for k in _FIELDS if k not in missing and str(left[k]) != str(right[k])
+    ]
+    state = (
+        "MISMATCHED"
+        if mismatched
+        else "INSUFFICIENT_EVIDENCE"
+        if missing
+        else "MATCHED"
     )
-    return {"status": "PASS", "254": EXPECTED_254, "1857": EXPECTED_1857}
+    return {
+        "left": left.get("source_ref"),
+        "right": right.get("source_ref"),
+        "state": state,
+        "missing": missing,
+        "mismatched": mismatched,
+    }
+
+
+def _link(
+    records: list[dict[str, str]], index: dict[str, list[Row]]
+) -> list[dict[str, Any]]:
+    links = []
+    for record in records:
+        candidates = index.get(record["target_id"], [])
+        pairs = [_compare(record, candidate) for candidate in candidates]
+        state = (
+            "ABSENT"
+            if not pairs
+            else "AMBIGUOUS"
+            if len(pairs) > 1
+            else pairs[0]["state"]
+        )
+        links.append({"source": record, "state": state, "pairs": pairs})
+    return links
+
+
+def _gold_row(row: Row) -> dict[str, Any]:
+    accessions = json.loads(row["component_accessions"])
+    form = json.loads(row["target_components"])
+    return {
+        **row,
+        "component_id": str(int(row["primary_component_id"]))
+        if row["primary_component_id"]
+        else None,
+        "taxonomy_id": str(int(row["taxonomy_id"])) if row["taxonomy_id"] else None,
+        "accession": accessions[0]
+        if isinstance(accessions, list) and len(accessions) == 1
+        else None,
+        "form": form.get("component_description") if isinstance(form, dict) else None,
+        "source_ref": f"gold-v13:{row['entity_id']}",
+    }
+
+
+def _check_gold(
+    records: list[dict[str, str]], index: dict[str, list[Row]]
+) -> dict[str, Any]:
+    tiers = Counter()
+    official = []
+    for r in records:
+        key = r["target_id"]
+        if key not in index or len(index[key]) != 1:
+            raise ValueError("Gold identity ambiguity")
+        row = index[key][0]
+        if row["effective_class"] != r["parent"]:
+            raise ValueError("parent mismatch")
+        labels = json.loads(row["effective_subclasses"])
+        if not isinstance(labels, list):
+            raise ValueError("invalid Gold subclass array")
+        if not labels:
+            tiers["empty"] += 1
+        elif set(labels) == {"Other protein targets"}:
+            tiers["generic"] += 1
+        elif all(label.startswith("Unresolved ") for label in labels):
+            tiers["unresolved"] += 1
+        else:
+            raise ValueError("unexpected concrete assignment")
+        if (
+            r["route"] == "parent"
+            and row["iuphar_class"]
+            and row["iuphar_class"] != r["proposed_parent"]
+        ):
+            official.append(key)
+    if tiers != {"empty": 198, "generic": 50, "unresolved": 6} or len(official) != 28:
+        raise ValueError("Gold distribution drift")
+    return {"tiers": dict(tiers), "official_conflicts": sorted(official)}
+
+
+def verify_registry(
+    appendix: bytes | None = None,
+    full: bytes | None = None,
+    *,
+    gold: Iterable[Row] | None = None,
+    controls: Mapping[str, Iterable[str]] | None = None,
+) -> dict[str, Any]:
+    """Inspect CSV exports. Never infer the full table or sign an identity review."""
+    report: dict[str, Any] = {
+        "status": "BLOCKED",
+        "A": "BLOCKED",
+        "B": "BLOCKED",
+        "A_B": "BLOCKED",
+        "residual": None,
+        "handoff_allowed": False,
+    }
+    a = _source(appendix, "A") if appendix else []
+    b = _source(full, "B") if full else []
+    if a:
+        report.update(
+            A="KEYS_VERIFIED",
+            routes=_routes(a),
+            rows_a=len(a),
+            sha_a=hashlib.sha256(appendix or b"").hexdigest(),
+        )
+        if controls is not None:
+            keys = set(_index(a))
+            report["intersections"] = {
+                name: sorted(keys & set(ids)) for name, ids in controls.items()
+            }
+    if b:
+        report.update(
+            B="IMPORTED" if len(b) == 1857 else "ROW_COUNT_MISMATCH",
+            rows_b=len(b),
+            unique_b=len(_index(b)),
+            sha_b=hashlib.sha256(full or b"").hexdigest(),
+        )
+    if gold is not None:
+        index = _index(_gold_row(r) for r in gold)
+        if _hash(index) != _COHORT or any(len(v) != 1 for v in index.values()):
+            raise ValueError("invalid Gold cohort")
+        if a:
+            report.update(_check_gold(a, index), a_gold=_link(a, index))
+        if b:
+            report["b_gold"] = _link(b, index)
+    if a and b:
+        links = _link(a, _index(b))
+        report.update(A_B="REVIEW_REQUIRED", a_b=links)
+        if (
+            len(b) == 1857
+            and len(_index(b)) == len(b)
+            and all(x["state"] == "MATCHED" for x in links)
+        ):
+            report.update(
+                A_B="MATCHED", residual=sorted(_index(b).keys() - _index(a).keys())
+            )
+            if gold is not None and all(
+                x["state"] == "MATCHED" for x in report["a_gold"] + report["b_gold"]
+            ):
+                report["status"] = "PENDING_SIGNATURE"
+    return report
