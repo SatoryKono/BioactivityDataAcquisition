@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "98bfd0d495053b613b8ae909b41baab558d67417",
+  "source_ref": "98bfd0d495053b613b8ae909b41baab558d67417",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_classification_correction.py": "Add a pure L2D/L3A correction facade. No I/O, acquired resources, or mutation of official IUPHAR fields.",
+    "src/bioetl/domain/normalization/target_classification_correction_contract.py": "Add frozen correction request/verdict types and the authority matrix constants. No I/O or acquired resources.",
+    "src/bioetl/domain/normalization/target_classification_correction_policy.py": "Add in-memory admission, precondition and supersession checks. No I/O or acquired resources."
+  }
+}
