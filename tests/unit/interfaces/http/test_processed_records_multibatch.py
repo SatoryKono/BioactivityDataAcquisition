@@ -65,13 +65,55 @@ def rows():
         ("01 bronze_records", 2025),
         ("02 silver_valid_records", 2020),
         ("07 gold_written_records", 1991),
-        ("06 silver_deduplicated_records", 5),
     ],
 )
 def test_distinct_batch_publications_are_not_last_batch_totals(
     rows, parameter, expected
 ):
     assert int(rows[parameter]["value"].replace(" ", "")) == expected
+
+
+def test_silver_deduplicated_is_estimate_not_measured(rows):
+    # DQ-DEDUP #14587: 2025−2020=5 is estimate, not measured.
+    assert rows["06 silver_deduplicated_records"]["value"].strip() == "UNKNOWN"
+    assert rows["06 silver_deduplicated_records"]["percentage"].strip() == "UNKNOWN"
+
+
+def test_silver_deduplicated_zero_stays_zero():
+    from datetime import UTC, datetime
+
+    run_id = deterministic_run_uuid_from_callsite("zero_dedup")
+    entries = (
+        RunLedgerEntry(
+            entry_id="finished",
+            manifest_id="manifest",
+            run_id=run_id,
+            event_type="run_finished",
+            occurred_at=datetime(2026, 9, 15, 12, tzinfo=UTC),
+            status="success",
+            metrics_snapshot={
+                "records_bronze": 1000,
+                "records_silver": 1000,
+                "records_gold": 1000,
+            },
+        ),
+        RunLedgerEntry(
+            entry_id="silver-artifact",
+            manifest_id="manifest",
+            run_id=run_id,
+            event_type="artifact_published",
+            occurred_at=datetime(2026, 9, 15, 12, tzinfo=UTC),
+            stage="silver",
+            status="published",
+            details={"stage": "silver", "record_count": 1000},
+        ),
+    )
+    payload = build_processed_records_table_payload_from_ledger(
+        ledger_entries=entries, pipeline="chembl_assay", run_type="backfill"
+    )
+    rows_local = {r["parameter"]: r for r in payload["rows"]}
+    assert rows_local["06 silver_deduplicated_records"]["value"].strip() == "0"
+    assert payload["silver_deduplicated_estimate"] == 0
 
 
 @pytest.mark.unit
