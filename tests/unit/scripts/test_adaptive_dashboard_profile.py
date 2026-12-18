@@ -618,3 +618,14 @@ def test_all_native_period_clocks_and_adaptive_current_queries_match_scope() -> 
             assert "current" in adaptive[9605]["links"][0]["title"]
             assert 9603 not in current_views
             assert "SELECTED RUN" in native[9603]["description"]
+        if uid == "bioetl-incident-v1":
+            assert "SELECTED SCOPE" in native[9400]["options"]["content"]
+            assert "GLOBAL Ranked Suspects" in native[9400]["options"]["content"]
+            assert "PERIOD END SNAPSHOT" in native[9400]["options"]["content"]
+            assert "CURRENT:" in adaptive[9400]["options"]["content"]
+            assert native[9401]["title"].endswith(snapshot_clock)
+            assert "publication clock" in adaptive[9401]["description"]
+            assert current_views[9401]["clockScope"] == "selected"
+            assert current_views[2010]["clockScope"] == "global"
+            assert current_views[9401]["queries"] == native[9401]["targets"]
+            assert current_views[2010]["queries"] == native[2010]["targets"]

@@ -471,8 +471,13 @@ navigation_transition_contract:
     bioetl-incident-v1:
       panel_id: 9991
       panel_title: Start Pipeline Triage
-      min_cta: 4
-      max_cta: 4
+      min_cta: 8
+      max_cta: 8
+      runbooks:
+        Open Observability Checklist: observability-checklist.md
+        Open Checkpoint Debugging Runbook: checkpoint-debugging.md
+        Open Run Manifest Inspection: run-manifest-inspection.md
+        Open Traceability Signal Ownership: traceability-signal-ownership.md
       ctas:
       - title: Review current status
         expected_target_uid: bioetl-incident-v1

@@ -2097,6 +2097,68 @@ V31 YAML, закреплённым по SHA-256. V36 и 1.6.0 имеют соб�
 назначения. Для повторного использования таких путей требуется физический
 откат. Переход на V37 выполняется в свежем корне. [Историческая репетиция](https://github.com/SatoryKono/BioactivityDataAcquisition/issues/14012).
 
+### RF-113 dual write admission and rollback protocol (#14628)
+
+Instruction version `1.1.0` of the fresh-root cutover plus the active
+`operational-admission.json`. Laboratory GO for both write pipelines does **not**
+authorize production cutover. Keep production roots and the live admission
+unchanged until the owner issues a separate cutover decision.
+
+Before any laboratory write rehearsal:
+
+1. Load the pinned profile with `require_acceptance=True`.
+2. Call `validate_target_write_admission` independently for `chembl_target` and
+   for `composite_target` (`composite=("composite/target","composite/target")`,
+   `composite_contract="1.7.0"`). Success of one pipeline never admits the other.
+3. Capture candidate `release_pins` (profile, acceptance, snapshot, rules,
+   matching policy, classification schema, normalization, gold-family registry,
+   contracts `3.7.0` / `1.7.0`) via `baseline --candidate`.
+4. Apply the #14024 first-failure rule inside the four-table check: a Composite
+   Silver without a confirmed Gold pair is `NO-GO`; preserve the original root
+   and retry from a new isolated root.
+
+Print the dual-admission matrix (positives and foreign-destination negatives):
+
+```bash
+python -m scripts.ops target-v37-fresh-root admission-matrix \
+  --config-root /absolute/checkout/configs \
+  --admission /absolute/checkout/configs/reference/iuphar/operational-admission.json \
+  --profile /absolute/checkout/configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json \
+  --profile-sha256 769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716 \
+  --output /absolute/checkout/reports/local/rf113/admission-matrix.json
+```
+
+Run two disjoint recovery rehearsals under new occurrence roots (never resume a
+`rolled_back` journal):
+
+1. `begin-cutover` → `stop-writers` → `switch-config` →
+   `interrupt --after switching_config` → `rollback`, then re-capture the legacy
+   baseline and require four-table readback equality (`path_sha256`,
+   `key_set_sha256`, Delta id/version/schema, marker, `config_sha256`).
+2. New occurrence: `begin-cutover` → `stop-writers` → `switch-config` →
+   `switch-tables` → `rollback`, then the same four-table readback.
+
+Pointer interrupts (RF-113 audit control): reproduce four crashes in
+`switching_tables` and `rolling_back`, immediately before and immediately after
+publishing `active-deployment.json`. Record the journal phase and
+`read_active_binding` roots. Ordinary writes stay blocked until the journal and
+active roots agree (`require_cutover_writes_aligned`). After restart, retry the
+interrupted operation idempotently, finish `switch-tables` → `active` and
+`rollback` → `rolled_back`, then re-read the four restored tables against the
+legacy baseline hashes and key sets. Production cutover stays `NOT_ENABLED`.
+
+Evidence pack for the 2026-12-18 laboratory rehearsal:
+[qualification](../../../reports/evidence/14628/qualification.md) ·
+[admission matrix](../../../reports/evidence/14628/admission-matrix.json) ·
+[interrupt recovery](../../../reports/evidence/14628/recovery-interrupt-switching_config.json) ·
+[switch-tables recovery](../../../reports/evidence/14628/recovery-switch-tables-rollback.json) ·
+[pointer interrupts](../../../reports/evidence/14628/recovery-pointer-interrupts.json) ·
+[owner decision draft](../../../reports/evidence/14628/owner-decision-draft.json).
+
+Laboratory result on that pack: both admissions `GO`, both recoveries
+`readback_equal=true`, production cutover `NOT_ENABLED` / overall readiness
+`NO-GO` until #14624, #14627, #14636 and the owner cutover decision land.
+
 Статус операционного cutover по протоколу #14011 — **`NOT_RUN`**. Для
 отдельного запуска #14025 применяйте следующий порядок.
 
