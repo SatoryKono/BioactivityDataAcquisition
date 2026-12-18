@@ -143,7 +143,7 @@ def _configure_table(panel: dict[str, Any], timeout: str) -> None:
 
 
 def _configure_history(panel: dict[str, Any], timeout: str) -> None:
-    """Show one common limit or normalized per-job series for different limits."""
+    """Keep absolute p95 in seconds; add % series only when known limits differ."""
     differing = f"(max({timeout}) > min({timeout}))"
     all_jobs = f"({timeout} or {_POOL} or count by (job) (up))"
     common = (
@@ -151,8 +151,11 @@ def _configure_history(panel: dict[str, Any], timeout: str) -> None:
         f"(count({timeout}) == count({all_jobs}))"
     )
     first = panel["targets"][0]
+    # Absolute p95 must stay for every job key, including unknown limits.
+    # `unless on() {differing}` dropped the whole left side whenever any
+    # known timeouts differed, so jobs without a denominator vanished.
     series = (
-        ("A", f"{_P95} unless on() {differing}", "{{job}} p95"),
+        ("A", _P95, "{{job}} p95"),
         ("B", common, "Common timeout"),
         (
             "C",
@@ -167,18 +170,24 @@ def _configure_history(panel: dict[str, Any], timeout: str) -> None:
     ]
     panel["title"] = "Scrape p95 and timeout · 5m"
     panel["description"] = (
-        "Maximum per-target p95 by job. Equal, known timeouts appear as one "
-        "reference in seconds. When known limits differ, the graph shows each "
-        "job's percentage of its own timeout, with an 80% reference. Unknown "
-        "limits do not produce a reference. Verified config values expire on reload."
+        "Maximum five-minute per-target p95 by job in seconds is always kept. "
+        "Equal, known timeouts appear as one reference in seconds. When known "
+        "limits differ, jobs with a known timeout also appear as a percentage "
+        "of that timeout on the right axis, with an 80% reference. Jobs without "
+        "a known limit stay as absolute seconds only. Verified config values "
+        "expire on reload."
     )
-    panel["fieldConfig"]["defaults"]["unit"] = "suffix: s"
+    defaults = panel["fieldConfig"].setdefault("defaults", {})
+    defaults["unit"] = "suffix: s"
+    custom = defaults.setdefault("custom", {})
+    custom["axisLabel"] = "Time (s)"
     panel["fieldConfig"]["overrides"] = [
         {
             "matcher": {"id": "byRegexp", "options": "/(% of timeout|Slow at 80%)/"},
             "properties": [
                 {"id": "unit", "value": "percent"},
                 {"id": "custom.axisPlacement", "value": "right"},
+                {"id": "custom.axisLabel", "value": "Timeout used (%)"},
             ],
         },
         {
