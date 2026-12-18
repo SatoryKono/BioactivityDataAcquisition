@@ -4,6 +4,9 @@ from __future__ import annotations
 
 # Share the offset-safe parser with Incident; never compare missing dates.
 _OPERATOR_TIME_UNIT = "time:YYYY-MM-DD HH:mm"
+_READ_AT = "Read at"
+_SAVED_AT = "Saved at"
+_SAVED_AGE = "Saved age"
 
 _TIMESTAMP_SECONDS = (
     "$secs := function($t){( "
@@ -71,19 +74,18 @@ def stamp_run_selection_context(payload: dict) -> None:
     panel = next(p for p in payload["panels"] if p.get("id") == panel_id)
     grid = dict(panel["gridPos"])
     if payload["uid"] == "bioetl-dq-v2":
-        grid["h"] = 2
+        # Final DQ header geometry is stamped later; keep this pass from
+        # parking identity below the fold or shrinking the context card.
+        grid.update(x=0, y=0, w=14, h=4)
         by_id = {p["id"]: p for p in payload["panels"]}
-        status_y = grid["y"] + grid["h"]
-        status_height = 6
-        by_id[9406]["gridPos"].update(y=status_y, h=status_height)
-        by_id[9403]["gridPos"].update(x=0, y=status_y + status_height, w=24, h=7)
-        # Leave the browser fold margin after processed records.
-        identity = by_id[9402]
-        identity["gridPos"].update(x=0, y=18, w=24, h=3)
+        by_id[9402]["gridPos"].update(x=14, y=0, w=10, h=7)
+        if 1000 in by_id:
+            by_id[1000]["gridPos"].update(x=0, y=4, w=14, h=3)
+        by_id[9406]["gridPos"].update(x=0, y=7, w=24, h=9)
+        by_id[9403]["gridPos"].update(x=0, y=16, w=24, h=6)
         disclosure = by_id[9450]
-        target_y = identity["gridPos"]["y"] + identity["gridPos"]["h"]
-        disclosure_delta = target_y - disclosure["gridPos"]["y"]
-        disclosure["gridPos"]["y"] = target_y
+        disclosure_delta = 22 - disclosure["gridPos"]["y"]
+        disclosure["gridPos"]["y"] = 22
         _shift_children(disclosure, disclosure_delta)
     else:
         grid["h"] = 5
@@ -259,9 +261,9 @@ def stamp_run_selection_context(payload: dict) -> None:
                     names,
                     [
                         "Context",
-                        "Read at",
-                        "Saved at",
-                        "Saved age",
+                        _READ_AT,
+                        _SAVED_AT,
+                        _SAVED_AGE,
                     ],
                     strict=True,
                 )
@@ -272,13 +274,13 @@ def stamp_run_selection_context(payload: dict) -> None:
     panel["fieldConfig"]["overrides"].extend(
         [
             {
-                "matcher": {"id": "byName", "options": "Read at"},
+                "matcher": {"id": "byName", "options": _READ_AT},
                 "properties": [
                     {"id": "unit", "value": context_time_unit},
                 ],
             },
             {
-                "matcher": {"id": "byName", "options": "Saved at"},
+                "matcher": {"id": "byName", "options": _SAVED_AT},
                 "properties": [
                     {"id": "unit", "value": context_time_unit},
                     {"id": "noValue", "value": "Not recorded"},
@@ -287,7 +289,7 @@ def stamp_run_selection_context(payload: dict) -> None:
             {
                 "matcher": {
                     "id": "byName",
-                    "options": "Saved age",
+                    "options": _SAVED_AGE,
                 },
                 "properties": [
                     {"id": "unit", "value": "s"},
@@ -308,6 +310,17 @@ def stamp_run_selection_context(payload: dict) -> None:
             "The saved run's start clock is shown in Review Run Identity."
         )
     if panel_id == 9400:
+        panel["description"] += (
+            " EXPLICIT is the selection context, not a success verdict. "
+            "Saved age is elapsed evidence age, not source freshness."
+        )
+        # Drop overrides for columns this card no longer displays.
+        panel["fieldConfig"]["overrides"] = [
+            override
+            for override in panel["fieldConfig"]["overrides"]
+            if override.get("matcher", {}).get("options")
+            in {"Context", _READ_AT, _SAVED_AT, _SAVED_AGE}
+        ]
         # Keep the four field labels and values visible without a table header.
         panel["type"] = "stat"
         panel["fieldConfig"]["defaults"]["color"] = {"mode": "thresholds"}

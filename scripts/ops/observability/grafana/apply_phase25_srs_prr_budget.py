@@ -270,18 +270,62 @@ _DOMAIN_REASON_PREVIEW = (
     "$reason = 'run_preflight_provider_observation' ? "
     "'Provider preflight check' : $reason)}"
 )
+# Visible Overview card. Source columns stay on the donor row; 9603 hides them
+# and shows this escaped HTML table so Reason can use the full panel width.
+_OV_STATUS_CARD_HELPERS = (
+    "$esc := function($v){("
+    "$s := $string($exists($v) and $v != null and $v != '' ? $v : 'UNKNOWN'); "
+    "$replace($replace($replace($replace($s, '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;')"
+    ")}; "
+    "$reasonLabel := function($reason){("
+    "$reason = 'Archive missing' or $reason = 'archive_evidence_not_recorded' ? 'No verified archive' : "
+    "$reason = 'execution_success' ? 'Processing completed' : "
+    "$reason = 'standalone_pipeline' ? 'Standalone pipeline' : "
+    "$reason = 'run_dq_threshold_evaluation' ? 'Data quality checks' : "
+    "$reason = 'run_preflight_provider_observation' ? 'Provider preflight check' : "
+    "$reason = 'run_gold_schema_validation' ? 'Gold schema validation' : "
+    "$reason = 'run_observation_missing' ? 'Result not recorded' : "
+    "$reason = 'no_gold_candidates' ? 'No Gold candidates' : "
+    "$reason = 'Saved run evidence; CURRENT and chart coverage are separate' ? 'Saved run evidence' : "
+    "$reason = 'workflow_parent_not_finalized' or $reason = 'Workflow: workflow_parent_not_finalized' ? "
+    "'Parent workflow completion has not been recorded' : "
+    "$reason = 'Provider: run_preflight_provider_observation' ? 'Provider: saved preflight observation' : "
+    "$reason)}; "
+    "$parentCell := function($parent){("
+    "$text := $string($exists($parent) and $parent != null and $parent != '' ? $parent : 'UNKNOWN'); "
+    "$href := $contains($text, '](') and $substring($text, 0, 1) = '[' ? "
+    "$substringBefore($substringAfter($text, ']('), ')') : ''; "
+    "$label := $href != '' ? $substringBefore($substringAfter($text, '['), '](') : $text; "
+    "$href != '' and $substring($href, 0, 1) = '/' ? "
+    "'<a href=' & '\"' & $esc($href) & '\"' & '>' & $esc($label) & '</a>' : $esc($text)"
+    ")}; "
+    "$statusCard := function($row, $brief){"
+    "'<table width=100%><tbody><tr><td><strong>Processing</strong><br>' & "
+    "$esc($row.execution_state) & "
+    "'</td><td><strong>Parent workflow</strong><br>' & $parentCell($row.run_parent_workflow) & "
+    "'</td></tr><tr><td><strong>Trust</strong><br>' & $esc($row.saved_trust) & "
+    "'</td><td><strong>Overall verdict</strong><br>' & $esc($row.run_verdict) & "
+    "'</td></tr><tr><td colspan=2><strong>Reason</strong><br>' & "
+    "$esc($reasonLabel($brief)) & "
+    "'</td></tr></tbody></table>'}; "
+)
 _OV_DOMAINS = (
     "($preview := "
     + _RUN_REASON_PREVIEW
     + "; $domainPreview := "
     + _DOMAIN_REASON_PREVIEW
-    + "; $map("
+    + "; "
+    + _OV_STATUS_CARD_HELPERS
+    + "$map("
     + _OV_DOMAINS
-    + ", function($row){$merge([$row, {"
-    "'domain_reason_brief': $domainPreview($row.reason_display), "
-    "'run_reason_brief': $row.run_verdict = 'SELECT RUN' ? 'Choose a Run ID' : "
+    + ", function($row){( "
+    "$brief := $row.run_verdict = 'SELECT RUN' ? 'Choose a Run ID' : "
     "($row.run_parent_reason ? $row.run_parent_reason : "
-    "$preview($row.run_reason))}])}))"
+    "$preview($row.run_reason)); "
+    "$merge([$row, {"
+    "'domain_reason_brief': $domainPreview($row.reason_display), "
+    "'run_reason_brief': $brief, "
+    "'run_status_card': $statusCard($row, $brief)}]) )}))"
 )
 _REASON_PREVIEW_NOTE_LEGACY = (
     " Reason is a shortened preview; Inspect Data retains complete Reason details."
@@ -574,6 +618,7 @@ _OV_DONOR = _normalized_donor(
     extra_fields=(
         "run_parent_workflow",
         "run_parent_reason",
+        "run_status_card",
         "provider_check_scope",
         "limits",
     ),
@@ -1219,6 +1264,7 @@ _OVERVIEW_SUMMARY_FIELDS = (
     "run_parent_workflow",
     "saved_trust",
     "run_reason_brief",
+    "run_status_card",
 )
 
 
@@ -1237,6 +1283,7 @@ def _finalize_overview_summary_organize(options: dict[str, Any]) -> None:
         "saved_trust": 2,
         "run_verdict": 3,
         "run_reason_brief": 4,
+        "run_status_card": 5,
     }
     rename = options["renameByName"]
     keep = set(_OVERVIEW_SUMMARY_FIELDS)
@@ -1296,9 +1343,16 @@ def _configure_overview_summary(summary: dict[str, Any]) -> None:
         "UNKNOWN indicates missing evidence; SELECT RUN needs an exact Run ID. "
         "SOURCE TIMEOUT, SOURCE QUEUE and SOURCE ERROR describe unavailable sources. "
         "Inspect Review Run Domains (panel 9002) for all reasons and query status. "
-        "This saved verdict does not authorize replay."
+        "This saved verdict does not authorize replay. "
+        "The status card keeps Processing, Parent workflow, Trust and Overall verdict "
+        "in a two-column grid and shows the full Reason underneath."
     )
     _stamp_reason_full_text_note(summary)
+    from scripts.ops.observability.grafana._selected_run_panels import (
+        stamp_overview_status_card,
+    )
+
+    stamp_overview_status_card(summary)
 
 
 def apply_overview(data: dict[str, Any]) -> None:
@@ -1489,8 +1543,10 @@ def _configure_dq_identity_action(panel: dict[str, Any]) -> None:
         type="stat",
         title="Inspect Run Identity",
         description=(
-            "SELECTED RUN · Choose an exact run in Run Explorer or open its saved "
-            "identity in Run Overview."
+            "SELECTED RUN · Choose an exact run in Run Explorer, or open Review "
+            "Run Identity on Overview (9300) for the selected Run ID. The action "
+            "keeps workflow, pipeline, run type, Run ID and the time range. "
+            "Unavailable evidence stays unavailable and is not a successful identity."
         ),
         gridPos=grid,
         datasource=dict(DASH_DS),
@@ -1684,15 +1740,21 @@ def apply_dq(data: dict[str, Any]) -> None:
     _add_dq_ledger_outcomes(data)
 
     _configure_dq_identity_action(_by_id(data, 9402))
-    _replace_with_handoff(
-        _by_id(data, 9452),
-        title="Inspect Selected Run Identity",
-        description=("SELECTED RUN · Canonical identity is Overview 9300 (rev7 §2.4)."),
-        content=(
-            "**Canonical identity:** [Open Review Run Identity on Overview]"
-            f"({OV_IDENTITY})"
-        ),
-    )
+    # Canonical identity handoff now lives on 9402. Drop any leftover 9452 copy
+    # so regeneration cannot resurrect the saved-evidence identity panel.
+    row = _by_id(data, 9450)
+    children = row.get("panels")
+    if isinstance(children, list):
+        row["panels"] = [
+            child
+            for child in children
+            if not isinstance(child, dict) or child.get("id") != 9452
+        ]
+    data["panels"] = [
+        panel
+        for panel in data.get("panels", [])
+        if not isinstance(panel, dict) or panel.get("id") != 9452
+    ]
 
 
 def apply_incident(data: dict[str, Any]) -> None:

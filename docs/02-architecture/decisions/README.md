@@ -86,6 +86,7 @@ This directory contains Architecture Decision Records documenting significant ar
 | [ADR-064](ADR-064-engineering-toolkit-extraction.md) | Engineering Toolkit Extraction | Added | Architecture | 2026-11-30 |
 | [ADR-065](ADR-065-target-effective-subclass-projection.md) | Target effective subclass projection 1.2 | Accepted | Data Contracts | 2026-12-10 |
 | [ADR-066](ADR-066-enzyme-working-subclass-for-multiple-ec-classes.md) | Enzyme working subclass for multiple EC classes | Accepted | Data Contracts | 2026-12-13 |
+| [ADR-067](ADR-067-controlled-target-class-correction.md) | Controlled correction of target class and subclass | Accepted | Data Quality | 2026-12-18 |
 
 ## ADRs by Category
 
@@ -142,6 +143,7 @@ This directory contains Architecture Decision Records documenting significant ar
 - [ADR-036](ADR-036-gold-contract-versioning-policy.md): Gold Contract Versioning Policy — Semver for Gold contracts with breaking window policy
 - [ADR-045](ADR-045-dq-contract-system.md): Data Quality Contract System
 - [ADR-050](ADR-050-silver-structural-gold-semantic-filter-boundary.md): Silver structural and Gold semantic filter boundary
+- [ADR-067](ADR-067-controlled-target-class-correction.md): Controlled correction of target class and subclass assignments (L2D fill-only; L3A signed corrections)
 
 ### Domain Model
 

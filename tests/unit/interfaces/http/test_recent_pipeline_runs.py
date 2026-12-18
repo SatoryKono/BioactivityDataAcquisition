@@ -818,3 +818,21 @@ async def test_scoped_pages_fail_closed_and_keep_exact_lookup_live(
     manifests.list_all.side_effect = OSError("catalog unavailable")
     await cache.refresh_once(host)
     assert await cache.read_scoped(**scope) is None
+
+
+def test_recent_page_breaks_equal_start_ties_before_limit(tmp_path):
+    # Six launches share a timestamp, including the cut between pages.
+    expected = []
+    for i in range(1, 25):
+        pipeline = "chembl_assay" if i % 2 else "chembl_target"
+        started = NOW + timedelta(minutes=(i - 1) // 6)
+        run_id = _report(
+            tmp_path, pipeline, i, started=started.isoformat(), mtime=100 - i
+        )
+        expected.append((started, pipeline, run_id))
+    ordered = [row[2] for row in sorted(expected, reverse=True)]
+    for _ in range(2):
+        page = _list(tmp_path, limit=20)["items"]
+        assert [row["run_id"] for row in page] == ordered[:20]
+    outside = _list(tmp_path, limit=20, lookup_run_id=ordered[-1])["items"]
+    assert [row["run_id"] for row in outside] == [ordered[-1]]

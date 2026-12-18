@@ -22,7 +22,7 @@ from scripts.ops.observability.grafana.dashboard_context_links import (
 
 _RUN_ID = "Run ID"
 _DATA_QUALITY = "Data Quality"
-
+_WRAP_RUN_FIELDS = {"Pipeline", "Started (browser time)"}
 _WRAP_TEXT = "custom.wrapText"
 _CELL_OPTIONS = "custom.cellOptions"
 _CUSTOM_WIDTH = "custom.width"
@@ -154,31 +154,23 @@ def _stamp_run_explorer_wrap(panel: dict[str, Any]) -> None:
         # Legacy TableRT applies cellOptions.wrapText to the whole row.
         # TableNG supports a separate, field-specific custom.wrapText.
         _set_wrap(properties, enabled=False)
-        if override.get("matcher", {}).get("options") in {"Pipeline", "Started"}:
+        if override.get("matcher", {}).get("options") in _WRAP_RUN_FIELDS:
             for prop in properties:
                 if prop.get("id") == _WRAP_TEXT:
                     prop["value"] = True
 
 
 def _stamp_overview_widths(panel: dict[str, Any]) -> None:
-    """Match Overview verdict column widths before displayName remapping."""
-    widths = {
-        "Processing": 86,
-        "Overall verdict": 63,
-        "Parent workflow": 107,
-        "Trust": 55,
-    }
-    for override in panel["fieldConfig"].get("overrides", []):
-        name = override.get("matcher", {}).get("options")
-        if name == "Reason":
-            _set_wrap(override["properties"], enabled=True)
-        if name not in widths:
-            continue
-        width = widths[name]
-        props = override["properties"]
-        props[:] = [p for p in props if p.get("id") != _CUSTOM_WIDTH]
-        if width is not None:
-            props.append({"id": _CUSTOM_WIDTH, "value": width})
+    """Keep the responsive status card after later presentation passes.
+
+    The previous five-column widths (86+107+55+63) left Reason about 57px at
+    200% zoom. Those pins are not restored.
+    """
+    from scripts.ops.observability.grafana._selected_run_panels import (
+        stamp_overview_status_card,
+    )
+
+    stamp_overview_status_card(panel)
 
 
 def _ensure_cached_bronze_reason_mapping(prop: dict[str, Any]) -> None:
@@ -745,13 +737,17 @@ def apply_portfolio_evidence_contract(payload: dict) -> None:
             panels[1].get("description", "").replace("latest 10", "latest 20")
         )
     if uid == "bioetl-dq-v2":
-        panels[9400]["gridPos"].update(x=0, y=0, w=14, h=3)
-        panels[9402]["gridPos"].update(x=14, y=0, w=10, h=3)
-        panels[1000]["gridPos"].update(x=0, y=3, w=24, h=2)
-        panels[9406]["gridPos"].update(x=0, y=5, w=24, h=5)
-        panels[9403]["gridPos"].update(x=0, y=10, w=24, h=6)
+        panels[9400]["gridPos"].update(x=0, y=0, w=14, h=4)
+        panels[9402]["gridPos"].update(x=14, y=0, w=10, h=7)
+        # Nav sits under the context card so the 10×7 action panel has a
+        # matching lower edge. Shared two-row nav labels stay with #14699.
+        panels[1000]["gridPos"].update(x=0, y=4, w=14, h=3)
+        # The 7-row header leaves 9 first-window rows. 9406 fills that band so
+        # 9403 can start on the fold instead of straddling FIRST_WINDOW_Y.
+        panels[9406]["gridPos"].update(x=0, y=7, w=24, h=9)
+        panels[9403]["gridPos"].update(x=0, y=16, w=24, h=6)
         row = panels[9450]
-        _shift_panel(row, 16 - row["gridPos"]["y"])
+        _shift_panel(row, 22 - row["gridPos"]["y"])
         exact_run_guidance = "Choose a Run ID to inspect its saved evidence"
         payload["description"] = (
             payload.get("description", "")

@@ -53,7 +53,6 @@ panels also change presentation while retaining the same HTTP requests.
 | `bioetl-dq-v2` | 9400 | Review Selected Run Context | identity_table | selected_run | ops_http | `panel 9406` |
 | `bioetl-dq-v2` | 9406 | Review Selected Run Quality | evidence_table | selected_run | ops_http | `/ops/observability/selected-run-status` |
 | `bioetl-dq-v2` | 9402 | Inspect Run Identity | guidance | selected_run | ops_http | `panel 9406` |
-| `bioetl-dq-v2` | 9403 | Inspect Processed Records | forensic_table | selected_run | ops_http | `/ops/observability/processed-records` |
 
 **Incident Workspace** evaluates the worst domain for the chosen workflow,
 pipeline and run type. The ranked suspects span the fleet. Neither query
@@ -63,6 +62,15 @@ uses Run ID. Treat a ranked signal as a lead for investigation.
 | --- | ---: | --- | --- | --- | --- | --- |
 | `bioetl-incident-v1` | 9401 | Monitor Scope Status · Period End → Monitor Scope Status | indicator | time_range | prometheus | `bioetl_workflow_scope_priority_by_input` |
 | `bioetl-incident-v1` | 2010 | Inspect Ranked Suspects · Period End → Inspect Ranked Suspects | forensic_table | time_range | prometheus | `bioetl_incident_ranked_evidence` |
+
+## Data Quality below the first window
+
+Inspect Processed Records starts on the fold after the seven-row header.
+The request still uses `view=balance` for the selected Run ID.
+
+| Dashboard UID | ID | Panel (Native → Adaptive) | Role | Scope | Source | Binding |
+| --- | ---: | --- | --- | --- | --- | --- |
+| `bioetl-dq-v2` | 9403 | Inspect Processed Records | forensic_table | selected_run | ops_http | `/ops/observability/processed-records` |
 
 ## Run Overview below the first window
 
