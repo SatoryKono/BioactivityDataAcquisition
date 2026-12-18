@@ -662,6 +662,35 @@ def test_operator_header_matrix_covers_320_base_combinations() -> None:
     assert parsed.dashboard_profile == "both"
 
 
+@pytest.mark.parametrize("matrix", ["rf005", "operator-header-v3"])
+def test_matrix_selects_native_tab_zoom_only_for_operator_header(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, matrix: str
+) -> None:
+    monkeypatch.delenv("GRAFANA_NATIVE_BROWSER_ZOOM", raising=False)
+    args = render_matrix._parse_args(
+        ["--matrix", matrix, "--range-from", "1", "--range-to", "2"]
+    )
+    observed = []
+
+    def record_render(argv: list[str]) -> int:
+        config = rerender._parse_args(argv)
+        assert config.fallback == "playwright"
+        observed.append(
+            rerender._playwright_env(config).get("GRAFANA_NATIVE_BROWSER_ZOOM")
+        )
+        return 0
+
+    monkeypatch.setattr(rerender, "main", record_render)
+    render_matrix._render_one_profile(
+        args,
+        render_matrix._selected_profiles(args)[0],
+        output_dir=tmp_path,
+        profile_root=tmp_path,
+        dashboard_profile="native",
+    )
+    assert observed == ["1" if matrix == "operator-header-v3" else None]
+
+
 def test_render_contract_rejects_missing_typography_evidence() -> None:
     manifest = _manifest(classification="data")
     dashboard = manifest["dashboards"][0]
