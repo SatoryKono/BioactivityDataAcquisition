@@ -4025,3 +4025,30 @@ tests:
         exp_samples:
           - labels: '{__name__="bioetl_runtime_current_blocker_reason",action_dashboard_uid="bioetl-overview-v2",action_scope="var-pipeline=inc01_reason",action_target="workflow",pipeline="inc01_reason",reason="no_terminal_run",run_type="incremental",severity="degraded"}'
             value: 1
+
+  - name: inc05-panel-aliases-clamp-and-gap
+    interval: 1m
+    input_series:
+      - series: bioetl_replay_safety_blockers_15m{pipeline="chembl",run_type="incremental"}
+        values: "3"
+      - series: bioetl_manifest_ledger_failures_15m{pipeline="chembl",run_type="incremental"}
+        values: "1"
+      - series: bioetl_control_plane_telemetry_missing_5m{pipeline="chembl",run_type="incremental"}
+        values: "2"
+    promql_expr_test:
+      - expr: bioetl_cpr{pipeline="chembl",run_type="incremental"}
+        eval_time: 1m
+        exp_samples:
+          - labels: '{__name__="bioetl_cpr",pipeline="chembl",run_type="incremental"}'
+            value: 2
+      - expr: bioetl_cpl{pipeline="chembl",run_type="incremental"}
+        eval_time: 1m
+        exp_samples:
+          - labels: '{__name__="bioetl_cpl",pipeline="chembl",run_type="incremental"}'
+            value: 1
+      - expr: bioetl_cpt{pipeline="chembl",run_type="incremental"}
+        eval_time: 1m
+        exp_samples:
+          - labels: '{__name__="bioetl_cpt",pipeline="chembl",run_type="incremental"}'
+            value: 2
+
