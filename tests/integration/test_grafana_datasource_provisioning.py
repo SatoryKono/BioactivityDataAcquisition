@@ -726,7 +726,12 @@ def test_bootstrap_ops_gate_controls_startup_and_files(
         require_ops=require_ops,
         fail_write=scenario == "write",
         missing_plugin=scenario == "plugin",
+        ops_http_url=f"http://{_BOOT_URL_DIAG_MARKER}.invalid",
     )
+    diagnostics = (
+        result.stdout + result.stderr + status_file.read_text(encoding="utf-8")
+    )
+    assert _BOOT_URL_DIAG_MARKER not in diagnostics
     success = scenario == "success"
     blocked = require_ops and not success
     status = json.loads(status_file.read_text(encoding="utf-8"))
@@ -942,6 +947,40 @@ def test_bootstrap_status_omits_ops_http_url_and_stays_valid_json(
         "late_recovery_deadline",
     }
     assert set(status) == approved
+
+
+@pytest.mark.parametrize("require_ops", ["0", "1"])
+def test_bootstrap_status_round_trips_approved_strings(
+    tmp_path: Path, require_ops: str
+) -> None:
+    """Exercise the serializer itself, including control bytes and empty fields."""
+    source = Path("grafana/scripts/bootstrap-datasources.sh").read_text(
+        encoding="utf-8"
+    )
+    definitions = source.split("# --- Always provision Prometheus first", 1)[0]
+    value = 'quote" slash\\path ' + "".join(chr(i) for i in range(1, 32)) + "\n"
+    result = subprocess.run(
+        [_require_posix_sh(), "-s"],
+        input=definitions + "\nwrite_bootstrap_status\n",
+        cwd=tmp_path,
+        env={
+            **os.environ,
+            "BIOETL_OPS_HTTP_URL": f"http://{_BOOT_URL_DIAG_MARKER}.invalid",
+            "BIOETL_GRAFANA_BOOTSTRAP_STATUS_FILE": "status.json",
+            "BIOETL_GRAFANA_REQUIRE_OPS_HTTP": require_ops,
+            "BIOETL_GRAFANA_OPS_READY_SLEEP_SEC": value,
+        },
+        capture_output=True,
+        text=True,
+        timeout=15,
+        check=True,
+    )
+    raw_status = (tmp_path / "status.json").read_bytes().decode("utf-8")
+    assert _BOOT_URL_DIAG_MARKER not in result.stdout + result.stderr + raw_status
+    status = json.loads(raw_status)
+    assert status["ready_sleep_sec"] == value
+    assert status["require_ops_http"] == require_ops
+    assert status["late_recovery_source_id"] == ""
 
 
 def _run_late_recovery_case(tmp_path: Path, scenario: str) -> dict:
