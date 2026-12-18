@@ -161,24 +161,16 @@ def _stamp_run_explorer_wrap(panel: dict[str, Any]) -> None:
 
 
 def _stamp_overview_widths(panel: dict[str, Any]) -> None:
-    """Match Overview verdict column widths before displayName remapping."""
-    widths = {
-        "Processing": 86,
-        "Overall verdict": 63,
-        "Parent workflow": 107,
-        "Trust": 55,
-    }
-    for override in panel["fieldConfig"].get("overrides", []):
-        name = override.get("matcher", {}).get("options")
-        if name == "Reason":
-            _set_wrap(override["properties"], enabled=True)
-        if name not in widths:
-            continue
-        width = widths[name]
-        props = override["properties"]
-        props[:] = [p for p in props if p.get("id") != _CUSTOM_WIDTH]
-        if width is not None:
-            props.append({"id": _CUSTOM_WIDTH, "value": width})
+    """Keep the responsive status card after later presentation passes.
+
+    The previous five-column widths (86+107+55+63) left Reason about 57px at
+    200% zoom. Those pins are not restored.
+    """
+    from scripts.ops.observability.grafana._selected_run_panels import (
+        stamp_overview_status_card,
+    )
+
+    stamp_overview_status_card(panel)
 
 
 def _ensure_cached_bronze_reason_mapping(prop: dict[str, Any]) -> None:
