@@ -563,6 +563,11 @@ def _require_posix_sh() -> str:
     return shell
 
 
+# Synthetic Ops HTTP URL token for BOOT-URL leakage checks (never a real host).
+_BOOT_URL_DIAG_MARKER = "BOOT-URL-DIAG-MARKER-9f3c"
+_BOOT_URL_ESCAPE_MARKER = 'BOOT-URL-DIAG-MARKER-9f3c\\"\\n'
+
+
 def _run_bootstrap_profile(
     tmp_path: Path,
     *,
@@ -570,6 +575,7 @@ def _run_bootstrap_profile(
     ready: bool,
     require_ops: bool = False,
     missing_dashboard_model: str | None = None,
+    ops_http_url: str = "http://bioetl:8000",
 ) -> tuple[subprocess.CompletedProcess[str], Path, Path, Path]:
     shell = _require_posix_sh()
 
@@ -631,7 +637,7 @@ def _run_bootstrap_profile(
             "BIOETL_GRAFANA_BOOTSTRAP_STATUS_FILE": str(status_file),
             "BIOETL_GRAFANA_RUN_SCRIPT": shutil.which("true") or "/bin/true",
             "BIOETL_EXPECTED_RUNTIME_SOURCE_ID": runtime_source_id,
-            "BIOETL_OPS_HTTP_URL": "http://bioetl:8000",
+            "BIOETL_OPS_HTTP_URL": ops_http_url,
             "BIOETL_GRAFANA_REQUIRE_OPS_HTTP": "1" if require_ops else "0",
             "BIOETL_GRAFANA_OPS_READY_ATTEMPTS": "1",
             "BIOETL_GRAFANA_OPS_READY_SLEEP_SEC": "0",
@@ -764,6 +770,104 @@ def test_bootstrap_strict_timeout_never_launches_late_recovery(tmp_path: Path) -
     assert status["ops_http"] == "failed"
     assert status["late_recovery_state"] == "disabled"
     assert not list((tmp_path / "bioetl-late-cutover").glob("*.lease"))
+
+
+@pytest.mark.parametrize(
+    (
+        "require_ops",
+        "ops_http_url",
+        "runtime_source_id",
+        "expected_reason",
+        "expected_ops_http",
+    ),
+    [
+        # Rejected input with JSON metacharacters (escape coverage).
+        (
+            False,
+            f"http://{_BOOT_URL_ESCAPE_MARKER}.invalid:65535",
+            "unmanaged",
+            "invalid_ops_http_url",
+            "deferred",
+        ),
+        (
+            True,
+            f"http://user:{_BOOT_URL_ESCAPE_MARKER}@host.invalid",
+            "a" * 64,
+            "invalid_ops_http_url",
+            "failed",
+        ),
+        # Accepted URL shape: soft unmanaged skips late recovery; strict times out.
+        (
+            False,
+            f"http://{_BOOT_URL_DIAG_MARKER.lower()}.invalid:65535",
+            "unmanaged",
+            "invalid_or_unmanaged_identity",
+            "deferred",
+        ),
+        (
+            True,
+            f"http://{_BOOT_URL_DIAG_MARKER.lower()}.invalid:65535",
+            "a" * 64,
+            "identity_timeout_or_unreachable",
+            "failed",
+        ),
+    ],
+)
+def test_bootstrap_status_omits_ops_http_url_and_stays_valid_json(
+    tmp_path: Path,
+    require_ops: bool,
+    ops_http_url: str,
+    runtime_source_id: str,
+    expected_reason: str,
+    expected_ops_http: str,
+) -> None:
+    """BOOT-URL: diagnostics keep reason/mode; raw URL and marker never leak."""
+    result, _, _, status_file = _run_bootstrap_profile(
+        tmp_path,
+        runtime_source_id=runtime_source_id,
+        ready=False,
+        require_ops=require_ops,
+        ops_http_url=ops_http_url,
+    )
+
+    combined = f"{result.stdout}\n{result.stderr}"
+    assert _BOOT_URL_DIAG_MARKER not in combined
+    assert _BOOT_URL_DIAG_MARKER.lower() not in combined
+    assert _BOOT_URL_ESCAPE_MARKER not in combined
+    assert "Ops HTTP URL=" not in combined
+
+    raw_status = status_file.read_text(encoding="utf-8")
+    assert _BOOT_URL_DIAG_MARKER not in raw_status
+    assert _BOOT_URL_DIAG_MARKER.lower() not in raw_status
+    assert _BOOT_URL_ESCAPE_MARKER not in raw_status
+    assert '"ops_url"' not in raw_status
+    status = json.loads(raw_status)
+    assert "ops_url" not in status
+    assert status["reason"] == expected_reason
+    assert status["ops_http"] == expected_ops_http
+    assert status["require_ops_http"] == ("1" if require_ops else "0")
+    if require_ops:
+        assert result.returncode == 1
+    else:
+        assert result.returncode == 0, combined
+    # Schema-only report: approved keys, no raw configuration echo.
+    approved = {
+        "ops_http",
+        "reason",
+        "ops_url_valid",
+        "require_ops_http",
+        "expected_runtime_source_id_valid",
+        "source_id_matched",
+        "dashboard_profile",
+        "ready_attempts",
+        "ready_sleep_sec",
+        "bootstrap_errors",
+        "late_recovery_state",
+        "late_recovery_source_id",
+        "late_recovery_instance",
+        "late_recovery_deadline",
+    }
+    assert set(status) == approved
 
 
 def _run_late_recovery_case(tmp_path: Path, scenario: str) -> dict:
