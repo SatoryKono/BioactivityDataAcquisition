@@ -101,6 +101,10 @@ def test_committed_scenes_parity_ledger_matches_live_dashboards() -> None:
     assert summary["run_id_prometheus_violations"] == []  # type: ignore[index]
     assert summary["hidden_datasources"] == []  # type: ignore[index]
     assert summary["write_actions"] == []  # type: ignore[index]
+    assert summary["route_primary_binding_count"] == 17  # type: ignore[index]
+    assert summary["route_primary_route_count"] == 6  # type: ignore[index]
+    assert summary["missing_route_primary_bindings"] == []  # type: ignore[index]
+    assert "timezone" in _json(PARITY)["context_contract"]["allow_list"]  # type: ignore[index]
 
 
 @pytest.mark.generated_artifact
