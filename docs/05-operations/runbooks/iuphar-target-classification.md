@@ -3428,3 +3428,86 @@ python -m scripts.ops rf100-cache-readiness evaluate-inventory `
 арифметику слоёв, пины Bronze, баланс 10702/10704, контроль выборки и
 отказ ограниченного кэша до записи. Полные списки недостающих ключей
 остаются в локальном комплекте `l2-14615-14636-20261218T1051Z`.
+
+### RF-117. Матрица контрактов, полный режим и откат (#14636)
+
+**Решение BLOCKED для L2D (#14624).** Пара `3.7.0` / `1.7.0` остаётся
+штатной парой без `--limit` для `qualify-target-subclasses`. Миграция
+номеров контракта не требуется. Изолированная квалификация не выдаёт
+производственный допуск. Сборка L2D остаётся BLOCKED, пока сокращённая
+строка Composite не восстановит семь DETAIL-полей и входы формы/компонента
+для шести L2C без самопроверки метки.
+
+Машинный отчёт:
+[rf117-contract-compatibility.json](../../../reports/evidence/target-gold-v13/rf117-contract-compatibility.json).
+
+Различайте поверхности:
+
+| Поверхность | Версия | Смысл |
+| --- | --- | --- |
+| Физический контракт Target | `3.6.0` / `3.7.0` / `4.0.0` | таблица Silver/Gold ChEMBL |
+| Composite Gold | `1.6.0` / `1.7.0` / `2.0.0` | физическая пара Composite |
+| YAML Composite | `1.3.0` | версия конфигурации, не Gold |
+| Профиль IUPHAR / квитанция RF-008 | digest + receipt | допуск записи |
+
+#### Командная матрица
+
+Штатный генератор `_qualification_command` строит шесть сочетаний.
+Неизвестная физическая версия отклоняется в `workflow` и `composite`.
+
+| Пара | Режим | `--limit` | Назначение |
+| --- | --- | ---: | --- |
+| `3.6.0` / `1.6.0` | workflow | 1000 | ограниченный исторический прогон |
+| `3.6.0` / `1.6.0` | composite | 1000 | ограниченный исторический прогон |
+| `3.7.0` / `1.7.0` | workflow | нет | полный выбранный кэш |
+| `3.7.0` / `1.7.0` | composite | нет | полный выбранный кэш |
+| `4.0.0` / `2.0.0` | workflow | 1000 | ограниченный исторический прогон |
+| `4.0.0` / `2.0.0` | composite | 1000 | ограниченный исторический прогон |
+
+Отсутствие `--limit` не доказывает полноту входного кэша. Полноту
+подтверждает #14633. Команды `3.6.0` и `4.0.0` не используют для полной
+квалификации. Полные запуски и репетиции выпуска — #14627 и #14628.
+
+#### Поля и чтение доказательств
+
+На Target `3.7.0` доступны DETAIL-поля, включая `conflict_codes` и
+`local_subclasses`, а также форма/компонент. На Composite Gold
+`1.6.0` / `1.7.0` / `2.0.0` при проекции в accepted отбрасываются:
+
+- семь DETAIL: `iuphar_type_raw`, `iuphar_source_completeness`,
+  `local_status`, `local_subclasses`, `local_rule_ids`, `conflict_codes`,
+  `classification_evidence_refs`
+- форма/компонент: `primary_component_id`, `component_*`, `target_components`
+
+Шесть L2C (`CHEMBL1250349`, `CHEMBL2311237`, `CHEMBL4105913`,
+`CHEMBL4630804`, `CHEMBL4680035`, `CHEMBL5045`) не воспроизводятся из
+сокращённых колонок Composite. Перечень потребителей и миграции полей —
+#14666.
+
+Для `CHEMBL1250412`, `CHEMBL1628470`, `CHEMBL3714706`, `CHEMBL3721309`
+Target допускает `effective_source=channel_priority`, а Composite Pandera
+`isin` это значение отвергает. Семантика канала должна совпадать в обеих
+схемах до снятия BLOCKED.
+
+Предикат семейства v4 принимает `iuphar_annotation_status` только
+`complete` и `partial`; статус `available` новую ветвь не открывает.
+
+#### Откат
+
+Для пары `3.7.0` / `1.7.0`:
+
+```bash
+python -m scripts.ops target-v37-fresh-root matrix
+python -m scripts.ops target-v37-fresh-root baseline --release-id RELEASE_ID \
+  --config-root /absolute/legacy/configs --data-root /absolute/legacy/data \
+  --output /absolute/checkout/reports/local/v37-baseline/legacy.json
+```
+
+Откат возвращает конфигурацию и все четыре таблицы (Silver/Gold ×
+chembl/composite) к предыдущему корню. Для `3.6.0` / `1.6.0` и
+`4.0.0` / `2.0.0` сначала подтвердите поддержку версий отдельным
+средством переключения; `target-v37-fresh-root` их не валидирует.
+`operational-admission.json` в RF-117 не создаётся.
+
+Тесты: `tests/unit/scripts/ops/test_rf117_contract_matrix.py`,
+`tests/unit/scripts/ops/test_target_subclass_qualification.py`.
