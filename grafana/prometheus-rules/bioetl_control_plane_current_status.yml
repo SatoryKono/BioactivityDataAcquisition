@@ -1,3 +1,4 @@
+# INC-05 14580: aggregate events and coverage separately, preserve positive signal on partial telemetry
 # Control-plane current-status recording rules.
 #
 # Ingest safety (Prometheus WARN):
