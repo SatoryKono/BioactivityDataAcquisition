@@ -1341,10 +1341,10 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "prometheus_tsdb_head_gc_duration_seconds{job=\"prometheus\",quantile=\"0.99\"}",
+          "expr": "(sum(rate(prometheus_tsdb_head_gc_duration_seconds_sum{job=\"prometheus\"}[5m])) / sum(rate(prometheus_tsdb_head_gc_duration_seconds_count{job=\"prometheus\"}[5m])) and on() (sum(rate(prometheus_tsdb_head_gc_duration_seconds_count{job=\"prometheus\"}[5m])) > 0)) or vector(NaN)",
           "format": "time_series",
           "intervalFactor": 2,
-          "legendFormat": "duration-p99",
+          "legendFormat": "duration-avg",
           "refId": "A",
           "step": 20
         },
@@ -1468,7 +1468,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.99, sum(rate(prometheus_tsdb_compaction_duration_bucket{job=\"prometheus\"}[5m])) by (le))",
+          "expr": "histogram_quantile(0.99, sum(rate(prometheus_tsdb_compaction_duration_seconds_bucket{job=\"prometheus\"}[5m])) by (le))",
           "format": "time_series",
           "hide": false,
           "interval": "",
