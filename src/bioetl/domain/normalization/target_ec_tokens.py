@@ -5,7 +5,26 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Mapping
-from typing import cast
+from typing import NamedTuple, cast
+
+
+class SubclassReview(NamedTuple):
+    accession: str
+    component_id: str
+    taxon: str
+    label: str
+    references: tuple[str, ...]
+    form: str | None = None
+    reaction_levels: tuple[tuple[int, ...], ...] = ()
+    subgroup: str | None = None
+
+    @property
+    def codes(self) -> tuple[str, ...]:
+        """Render verified EC levels, including a missing reaction number."""
+        return tuple(
+            ".".join(map(str, levels)) + (".-" if len(levels) == 3 else "")
+            for levels in self.reaction_levels
+        )
 
 
 def raw_tokens(value: object) -> set[str]:

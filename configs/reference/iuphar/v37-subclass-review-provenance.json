@@ -17,6 +17,74 @@
   },
   "reviews": [
     {
+      "target_id": "CHEMBL1781859",
+      "review_kind": "transporter_family",
+      "accession": "P46720",
+      "component_id": "4903",
+      "taxon": "10116",
+      "subclass": "SLC",
+      "subgroup": null,
+      "form": "Solute carrier organic anion transporter family member 1A1",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL1781859.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass SLC. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:P46720",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/P46720/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "PMID:9918568",
+          "status": "UNVERIFIED",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/9918568/",
+          "reason": "Bibliographic identity taken from rf001a/rf003b review sources; PMID landing page not re-hashed here."
+        },
+        {
+          "reference": "rf001a-review.csv@sha256:569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8#CHEMBL1781859",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf001a-review.csv"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL1781861",
+      "review_kind": "transporter_family",
+      "accession": "Q9QZX8",
+      "component_id": "4905",
+      "taxon": "10116",
+      "subclass": "SLC",
+      "subgroup": null,
+      "form": "Solute carrier organic anion transporter family member 1B2",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL1781861.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass SLC. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:Q9QZX8",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/Q9QZX8/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "PMID:11677211",
+          "status": "UNVERIFIED",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/11677211/",
+          "reason": "Bibliographic identity taken from rf001a/rf003b review sources; PMID landing page not re-hashed here."
+        },
+        {
+          "reference": "rf001a-review.csv@sha256:569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8#CHEMBL1781861",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf001a-review.csv"
+        }
+      ]
+    },
+    {
       "target_id": "CHEMBL1835",
       "review_kind": "enzyme",
       "accession": "P24557",
@@ -127,6 +195,136 @@
       ]
     },
     {
+      "target_id": "CHEMBL2073692",
+      "review_kind": "transporter_family",
+      "accession": "O88397",
+      "component_id": "5913",
+      "taxon": "10116",
+      "subclass": "SLC",
+      "subgroup": null,
+      "form": "Solute carrier organic anion transporter family member 1A5",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2073692.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass SLC. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:O88397",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/O88397/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "PMID:11093941",
+          "status": "UNVERIFIED",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/11093941/",
+          "reason": "Bibliographic identity taken from rf001a/rf003b review sources; PMID landing page not re-hashed here."
+        },
+        {
+          "reference": "rf001a-review.csv@sha256:569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8#CHEMBL2073692",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf001a-review.csv"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL2073696",
+      "review_kind": "transporter_family",
+      "accession": "Q9QXZ6",
+      "component_id": "5917",
+      "taxon": "10090",
+      "subclass": "SLC",
+      "subgroup": null,
+      "form": "Solute carrier organic anion transporter family member 1A1",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2073696.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass SLC. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:Q9QXZ6",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/Q9QXZ6/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "PMID:10600646",
+          "status": "UNVERIFIED",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/10600646/",
+          "reason": "Bibliographic identity taken from rf001a/rf003b review sources; PMID landing page not re-hashed here."
+        },
+        {
+          "reference": "rf001a-review.csv@sha256:569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8#CHEMBL2073696",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf001a-review.csv"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL2073707",
+      "review_kind": "transporter_family",
+      "accession": "P70502",
+      "component_id": "5928",
+      "taxon": "10116",
+      "subclass": "SLC",
+      "subgroup": null,
+      "form": "Solute carrier organic anion transporter family member 1A3",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2073707.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass SLC. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:P70502",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/P70502/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "rf003b-review.csv@sha256:bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768#CHEMBL2073707",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf003b-review.csv"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL2073715",
+      "review_kind": "transporter_family",
+      "accession": "Q9WTN6",
+      "component_id": "5936",
+      "taxon": "10090",
+      "subclass": "SLC",
+      "subgroup": null,
+      "form": "Solute carrier family 22 member 21",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2073715.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass SLC. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:Q9WTN6",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/Q9WTN6/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "PMID:11010964",
+          "status": "UNVERIFIED",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/11010964/",
+          "reason": "Bibliographic identity taken from rf001a/rf003b review sources; PMID landing page not re-hashed here."
+        },
+        {
+          "reference": "rf001a-review.csv@sha256:569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8#CHEMBL2073715",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf001a-review.csv"
+        }
+      ]
+    },
+    {
       "target_id": "CHEMBL2117",
       "review_kind": "enzyme",
       "accession": "O43741",
@@ -225,6 +423,40 @@
           "url": "https://pubmed.ncbi.nlm.nih.gov/26724485/",
           "doi": "10.1194/jlr.m064923",
           "publication_year": 2016
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL2366456",
+      "review_kind": "ion_channel_family",
+      "accession": "O35505",
+      "component_id": "8011",
+      "taxon": "10141",
+      "subclass": "Voltage-gated ion channels",
+      "subgroup": null,
+      "form": "Voltage-dependent L-type calcium channel subunit alpha-1C",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2366456.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass Voltage-gated ion channels. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:O35505",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/O35505/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "PMID:10101289",
+          "status": "UNVERIFIED",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/10101289/",
+          "reason": "Bibliographic identity taken from rf001a/rf003b review sources; PMID landing page not re-hashed here."
+        },
+        {
+          "reference": "rf001a-review.csv@sha256:569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8#CHEMBL2366456",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf001a-review.csv"
         }
       ]
     },
@@ -340,6 +572,170 @@
       ]
     },
     {
+      "target_id": "CHEMBL2683",
+      "review_kind": "transporter_family",
+      "accession": "Q9I8D0",
+      "component_id": "1019",
+      "taxon": "9031",
+      "subclass": "V-type ATPases",
+      "subgroup": null,
+      "form": "V-type proton ATPase 116 kDa subunit a 1",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2683.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass V-type ATPases. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:Q9I8D0",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/Q9I8D0/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "rf003b-review.csv@sha256:bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768#CHEMBL2683",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf003b-review.csv"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL2830",
+      "review_kind": "ion_channel_family",
+      "accession": "P15381",
+      "component_id": "1159",
+      "taxon": "9986",
+      "subclass": "Voltage-gated ion channels",
+      "subgroup": null,
+      "form": "Voltage-dependent L-type calcium channel subunit alpha-1C",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2830.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass Voltage-gated ion channels. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:P15381",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/P15381/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "PMID:2169433",
+          "status": "UNVERIFIED",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/2169433/",
+          "reason": "Bibliographic identity taken from rf001a/rf003b review sources; PMID landing page not re-hashed here."
+        },
+        {
+          "reference": "rf001a-review.csv@sha256:569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8#CHEMBL2830",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf001a-review.csv"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL2865",
+      "review_kind": "transporter_family",
+      "accession": "P23791",
+      "component_id": "1195",
+      "taxon": "9986",
+      "subclass": "SLC",
+      "subgroup": null,
+      "form": "Sodium/hydrogen exchanger 1",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2865.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass SLC. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:P23791",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/P23791/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "PMID:8244988",
+          "status": "UNVERIFIED",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/8244988/",
+          "reason": "Bibliographic identity taken from rf001a/rf003b review sources; PMID landing page not re-hashed here."
+        },
+        {
+          "reference": "rf001a-review.csv@sha256:569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8#CHEMBL2865",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf001a-review.csv"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL2986",
+      "review_kind": "transporter_family",
+      "accession": "P27922",
+      "component_id": "1317",
+      "taxon": "9913",
+      "subclass": "SLC",
+      "subgroup": null,
+      "form": "Sodium-dependent dopamine transporter",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2986.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass SLC. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:P27922",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/P27922/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "PMID:1722321",
+          "status": "UNVERIFIED",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/1722321/",
+          "reason": "Bibliographic identity taken from rf001a/rf003b review sources; PMID landing page not re-hashed here."
+        },
+        {
+          "reference": "rf001a-review.csv@sha256:569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8#CHEMBL2986",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf001a-review.csv"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL3085616",
+      "review_kind": "ion_channel_family",
+      "accession": "Q9TSZ3",
+      "component_id": "8250",
+      "taxon": "9615",
+      "subclass": "Voltage-gated ion channels",
+      "subgroup": null,
+      "form": "Voltage-gated inwardly rectifying potassium channel KCNH2",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL3085616.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass Voltage-gated ion channels. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:Q9TSZ3",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/Q9TSZ3/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "PMID:11417212",
+          "status": "UNVERIFIED",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/11417212/",
+          "reason": "Bibliographic identity taken from rf001a/rf003b review sources; PMID landing page not re-hashed here."
+        },
+        {
+          "reference": "rf001a-review.csv@sha256:569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8#CHEMBL3085616",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf001a-review.csv"
+        }
+      ]
+    },
+    {
       "target_id": "CHEMBL3143",
       "review_kind": "enzyme",
       "accession": "P00451",
@@ -421,6 +817,130 @@
       ]
     },
     {
+      "target_id": "CHEMBL3494",
+      "review_kind": "transporter_family",
+      "accession": "P48766",
+      "component_id": "1815",
+      "taxon": "10141",
+      "subclass": "SLC",
+      "subgroup": null,
+      "form": "Sodium/calcium exchanger 1",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL3494.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass SLC. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:P48766",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/P48766/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "PMID:7986817",
+          "status": "UNVERIFIED",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/7986817/",
+          "reason": "Bibliographic identity taken from rf001a/rf003b review sources; PMID landing page not re-hashed here."
+        },
+        {
+          "reference": "rf001a-review.csv@sha256:569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8#CHEMBL3494",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf001a-review.csv"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL3509590",
+      "review_kind": "transporter_family",
+      "accession": "Q95KY9",
+      "component_id": "9825",
+      "taxon": "9913",
+      "subclass": "SLC",
+      "subgroup": null,
+      "form": "Solute carrier organic anion transporter family member",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL3509590.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass SLC. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:Q95KY9",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/Q95KY9/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "rf003b-review.csv@sha256:bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768#CHEMBL3509590",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf003b-review.csv"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL3509595",
+      "review_kind": "transporter_family",
+      "accession": "P36836",
+      "component_id": "9830",
+      "taxon": "9986",
+      "subclass": "SLC",
+      "subgroup": null,
+      "form": "Solute carrier family 15 member 1",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL3509595.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass SLC. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:P36836",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/P36836/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "rf003b-review.csv@sha256:bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768#CHEMBL3509595",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf003b-review.csv"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL3770",
+      "review_kind": "transporter_family",
+      "accession": "P50482",
+      "component_id": "2087",
+      "taxon": "9986",
+      "subclass": "SLC",
+      "subgroup": null,
+      "form": "Sodium/hydrogen exchanger 2",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL3770.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass SLC. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:P50482",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/P50482/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "PMID:7685025",
+          "status": "UNVERIFIED",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/7685025/",
+          "reason": "Bibliographic identity taken from rf001a/rf003b review sources; PMID landing page not re-hashed here."
+        },
+        {
+          "reference": "rf001a-review.csv@sha256:569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8#CHEMBL3770",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf001a-review.csv"
+        }
+      ]
+    },
+    {
       "target_id": "CHEMBL3847",
       "review_kind": "enzyme",
       "accession": "Q9Y478",
@@ -471,6 +991,34 @@
       ]
     },
     {
+      "target_id": "CHEMBL4169",
+      "review_kind": "ion_channel_family",
+      "accession": "P07293",
+      "component_id": "5025",
+      "taxon": "9986",
+      "subclass": "Voltage-gated ion channels",
+      "subgroup": null,
+      "form": "Voltage-dependent L-type calcium channel subunit alpha-1S",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL4169.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass Voltage-gated ion channels. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:P07293",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/P07293/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "rf003b-review.csv@sha256:bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768#CHEMBL4169",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf003b-review.csv"
+        }
+      ]
+    },
+    {
       "target_id": "CHEMBL4271",
       "review_kind": "transporter_family",
       "accession": "Q27963",
@@ -499,6 +1047,40 @@
           "url": "https://pubmed.ncbi.nlm.nih.gov/8307150/",
           "doi": "10.1016/0014-5793(94)80108-8",
           "publication_year": 1994
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL4523388",
+      "review_kind": "transporter_family",
+      "accession": "Q8CIW6",
+      "component_id": "18892",
+      "taxon": "10090",
+      "subclass": "SLC",
+      "subgroup": null,
+      "form": "Solute carrier family 26 member 6",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL4523388.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass SLC. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:Q8CIW6",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/Q8CIW6/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "PMID:11459928",
+          "status": "UNVERIFIED",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/11459928/",
+          "reason": "Bibliographic identity taken from rf001a/rf003b review sources; PMID landing page not re-hashed here."
+        },
+        {
+          "reference": "rf001a-review.csv@sha256:569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8#CHEMBL4523388",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf001a-review.csv"
         }
       ]
     },
@@ -653,6 +1235,208 @@
           "url": "https://pubmed.ncbi.nlm.nih.gov/8631878/",
           "doi": "10.1074/jbc.271.18.10704",
           "publication_year": 1996
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL5291533",
+      "review_kind": "transporter_family",
+      "accession": "Q90632",
+      "component_id": "20341",
+      "taxon": "9031",
+      "subclass": "SLC",
+      "subgroup": null,
+      "form": "Monocarboxylate transporter 3",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL5291533.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass SLC. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:Q90632",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/Q90632/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "rf003b-review.csv@sha256:bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768#CHEMBL5291533",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf003b-review.csv"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL5453",
+      "review_kind": "transporter_family",
+      "accession": "Q9MYX0",
+      "component_id": "3746",
+      "taxon": "9544",
+      "subclass": "SLC",
+      "subgroup": null,
+      "form": "Sodium-dependent serotonin transporter",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL5453.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass SLC. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:Q9MYX0",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/Q9MYX0/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "PMID:11223167",
+          "status": "UNVERIFIED",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/11223167/",
+          "reason": "Bibliographic identity taken from rf001a/rf003b review sources; PMID landing page not re-hashed here."
+        },
+        {
+          "reference": "rf001a-review.csv@sha256:569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8#CHEMBL5453",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf001a-review.csv"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL5465310",
+      "review_kind": "transporter_family",
+      "accession": "Q3T9M1",
+      "component_id": "22845",
+      "taxon": "10090",
+      "subclass": "SLC",
+      "subgroup": null,
+      "form": "Sphingosine-1-phosphate transporter MFSD2B",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL5465310.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass SLC. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:Q3T9M1",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/Q3T9M1/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "rf003b-review.csv@sha256:bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768#CHEMBL5465310",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf003b-review.csv"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL5465311",
+      "review_kind": "transporter_family",
+      "accession": "Q3T9X0",
+      "component_id": "22846",
+      "taxon": "10090",
+      "subclass": "SLC",
+      "subgroup": null,
+      "form": "Solute carrier family 2, facilitated glucose transporter member 9",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL5465311.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass SLC. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:Q3T9X0",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/Q3T9X0/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "rf003b-review.csv@sha256:bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768#CHEMBL5465311",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf003b-review.csv"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL6067237",
+      "review_kind": "transporter_family",
+      "accession": "Q14728",
+      "component_id": "24094",
+      "taxon": "9606",
+      "subclass": "SLC",
+      "subgroup": null,
+      "form": "Major facilitator superfamily domain-containing protein 10",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL6067237.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass SLC. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:Q14728",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/Q14728/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "rf003b-review.csv@sha256:bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768#CHEMBL6067237",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf003b-review.csv"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL6184",
+      "review_kind": "transporter_family",
+      "accession": "Q63380",
+      "component_id": "4763",
+      "taxon": "10116",
+      "subclass": "SLC",
+      "subgroup": null,
+      "form": "Transporter",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL6184.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass SLC. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:Q63380",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/Q63380/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "rf003b-review.csv@sha256:bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768#CHEMBL6184",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf003b-review.csv"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL6197",
+      "review_kind": "transporter_family",
+      "accession": "Q7JHP9",
+      "component_id": "4776",
+      "taxon": "9544",
+      "subclass": "SLC",
+      "subgroup": null,
+      "form": "Transporter",
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL6197.json",
+      "observed_support": "RF-107 accepts the exact component identity from the frozen rf001a/rf003b ledgers for local subclass SLC. Subgroup remains optional.",
+      "acceptance_limitation": "UniSave content hashes and live PMID checks are deferred; activation still requires exact accession, component_id and taxon agreement.",
+      "sources": [
+        {
+          "reference": "UniProt:Q7JHP9",
+          "status": "UNVERIFIED",
+          "url": "https://www.uniprot.org/uniprotkb/Q7JHP9/entry",
+          "reason": "RF-107 records the UniProt accession from the frozen ledger without a new UniSave byte hash in this change."
+        },
+        {
+          "reference": "rf003b-review.csv@sha256:bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768#CHEMBL6197",
+          "status": "VERIFIED",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/reports/evidence/target-gold-v13/rf003b-review.csv"
         }
       ]
     }

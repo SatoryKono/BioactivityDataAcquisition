@@ -311,3 +311,39 @@ def test_evidence_digest_binds_the_ec_decisions(tmp_path: Path) -> None:
     (tmp_path / "enzymes.csv").write_bytes((_DATA / "enzymes.csv").read_bytes() + b"\n")
     with pytest.raises(ValueError, match="Unexpected evidence digest"):
         SubclassReview(tmp_path)
+
+
+def test_rf107_domain_reviews_keep_subgroup_optional_and_reject_name_only() -> None:
+    """RF-107 (#14622): domain reviews stay exact-component and subgroup-optional."""
+    from bioetl.domain.normalization.target_effective_subclass import (
+        project_effective_subclass,
+    )
+    from bioetl.domain.normalization.target_subclass_reviews import (
+        ION_CHANNEL_REVIEWS,
+        TRANSPORTER_REVIEWS,
+    )
+
+    assert TRANSPORTER_REVIEWS["CHEMBL6184"].form == "Transporter"
+    assert TRANSPORTER_REVIEWS["CHEMBL6184"].subgroup is None
+    assert ION_CHANNEL_REVIEWS["CHEMBL4169"].subgroup is None
+    row = {
+        "target_id": "CHEMBL6184",
+        "effective_class": "Transporter",
+        "component_accessions": '["Q63380"]',
+        "primary_component_id": 4763,
+        "target_subclass_evidence": json.dumps(
+            {
+                "target_id": "CHEMBL6184",
+                "taxon": "9606",
+                "component_id": "4763",
+                "accession": "Q63380",
+                "entity": "SINGLE PROTEIN",
+                "status": "unassigned",
+                "sources": [],
+                "reason": "source_unavailable",
+            }
+        ),
+    }
+    assert project_effective_subclass(row)["effective_subclasses"] == (
+        '["Unresolved transporter subclass"]'
+    )

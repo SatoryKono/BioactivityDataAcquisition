@@ -15346,7 +15346,7 @@
       "missing_lines": 0,
       "module": "bioetl.domain.normalization.profiles.chembl_protein_class",
       "path": "src/bioetl/domain/normalization/profiles/chembl_protein_class.py",
-      "source_lines": 49
+      "source_lines": 245
     },
     {
       "coverage_percent": 100.0,
@@ -15426,7 +15426,7 @@
       "missing_lines": 0,
       "module": "bioetl.domain.normalization.profiles.chembl_target_component",
       "path": "src/bioetl/domain/normalization/profiles/chembl_target_component.py",
-      "source_lines": 71
+      "source_lines": 131
     },
     {
       "coverage_percent": 100.0,
@@ -15616,7 +15616,7 @@
       "missing_lines": 1,
       "module": "bioetl.domain.normalization.target_ec_tokens",
       "path": "src/bioetl/domain/normalization/target_ec_tokens.py",
-      "source_lines": 81
+      "source_lines": 100
     },
     {
       "coverage_percent": 96.3,
@@ -15636,7 +15636,7 @@
       "missing_lines": 6,
       "module": "bioetl.domain.normalization.target_effective_subclass",
       "path": "src/bioetl/domain/normalization/target_effective_subclass.py",
-      "source_lines": 303
+      "source_lines": 305
     },
     {
       "coverage_percent": 100.0,
@@ -15686,7 +15686,7 @@
       "missing_lines": 9,
       "module": "bioetl.domain.normalization.target_subclass_decision",
       "path": "src/bioetl/domain/normalization/target_subclass_decision.py",
-      "source_lines": 289
+      "source_lines": 304
     },
     {
       "coverage_percent": 100.0,
@@ -43738,7 +43738,7 @@
       "missing_lines": 0,
       "module": "bioetl.domain.normalization.profiles.chembl_protein_class",
       "path": "src/bioetl/domain/normalization/profiles/chembl_protein_class.py",
-      "source_lines": 49
+      "source_lines": 245
     },
     {
       "coverage_percent": 100.0,
@@ -43818,7 +43818,7 @@
       "missing_lines": 0,
       "module": "bioetl.domain.normalization.profiles.chembl_target_component",
       "path": "src/bioetl/domain/normalization/profiles/chembl_target_component.py",
-      "source_lines": 71
+      "source_lines": 131
     },
     {
       "coverage_percent": 100.0,
@@ -44008,7 +44008,7 @@
       "missing_lines": 1,
       "module": "bioetl.domain.normalization.target_ec_tokens",
       "path": "src/bioetl/domain/normalization/target_ec_tokens.py",
-      "source_lines": 81
+      "source_lines": 100
     },
     {
       "coverage_percent": 96.3,
@@ -44028,7 +44028,7 @@
       "missing_lines": 6,
       "module": "bioetl.domain.normalization.target_effective_subclass",
       "path": "src/bioetl/domain/normalization/target_effective_subclass.py",
-      "source_lines": 303
+      "source_lines": 305
     },
     {
       "coverage_percent": 100.0,
@@ -44078,7 +44078,7 @@
       "missing_lines": 9,
       "module": "bioetl.domain.normalization.target_subclass_decision",
       "path": "src/bioetl/domain/normalization/target_subclass_decision.py",
-      "source_lines": 289
+      "source_lines": 304
     },
     {
       "coverage_percent": 100.0,
@@ -56793,7 +56793,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "65070b4f04bedc4c066b6fc3e1b4e5b46062ed582ca088cc473827181029a2a8",
+  "source_tree_sha256": "b2050a0ab6cce83fd33f3cff0009a966481bf2f231417c404c7293324b95a344",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
