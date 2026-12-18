@@ -2,7 +2,7 @@
   "version": "1.0.0",
   "input_sha256": "9090ae652c0ee8950650998779eeff53917bcafa35f12f26b73318c44952b76f",
   "sorted_keys_sha256": "8fe3d0204b0f295fcd13435465ad58807658b8b0c1a55d0317bf303d066a801b",
-  "canonical_sha256": "PENDING_IMPORT_BLOCKED",
+  "canonical_sha256": "9b526d9dd9225f9774bad499aab798d7c31d20f1763308f84733f6eb827e432d",
   "total": 979,
   "packets": {
     "RF005C_594": 594,
@@ -17,8 +17,8 @@
     "Transporter": 21,
     "Ion Channel": 4
   },
-  "status": "BLOCKED",
-  "reason": "source CSV outside Git not present; request verified copy",
+  "status": "EXTERNAL_INPUT_REQUIRED",
+  "reason": "Owner source required at import. Scientific review and operational admission remain separate.",
   "source_snapshot_id": "e5216daa671b479349aac0f892b87ee135eced1d",
   "base_commit": "1b5892a6bbb7ede37789f89ab5b61458e965cbb9",
   "verify_run": "verify-979-20261218T080723Z"

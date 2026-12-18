@@ -63,6 +63,18 @@ def _parse_csv_rows(raw: bytes) -> list[dict[str, str]]:
 def _require_csv_columns(fieldnames: Sequence[str] | None) -> None:
     if fieldnames is None:
         raise ValueError("empty input csv")
-    for column in ("target_id", "packet", "source_field"):
+    if len(fieldnames) != len(set(fieldnames)):
+        raise ValueError("duplicate CSV column")
+    for column in (
+        "target_id",
+        "approval_batch",
+        "proposed_only",
+        "ec_class",
+        "approved_subclass",
+        "uniprot_accession",
+        "user_approval",
+        "taxon",
+        "component_id",
+    ):
         if column not in fieldnames:
             raise ValueError(f"missing column {column}")

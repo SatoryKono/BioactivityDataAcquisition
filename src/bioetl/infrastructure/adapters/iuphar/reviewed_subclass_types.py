@@ -41,7 +41,7 @@ REQUIRED_FIELDS = (
     "source_field",
 )
 PROPOSED_ONLY_PACKETS = frozenset({"RF005C_594", "GPCR_42"})
-EC_SOURCE_FIELDS = frozenset({"ec_class", "ec_candidate"})
+EC_SOURCE_FIELDS = frozenset({"ec_class"})
 
 
 @dataclass(frozen=True)
@@ -68,6 +68,12 @@ class ReviewDecision:
     source_field: str
     author: str | None
     decided_at: str | None
+    historical_label: str | None
+    historical_review: str
+    in_l2c: bool
+    review_conflict: bool
+    ec_candidate: str | None
+    production_admitted: Literal[False] = False
 
 
 @dataclass(frozen=True)

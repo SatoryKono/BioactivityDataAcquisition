@@ -42,6 +42,12 @@ def _decision_record(decision: ReviewDecision) -> dict[str, object]:
         "source_field": decision.source_field,
         "author": decision.author,
         "decided_at": decision.decided_at,
+        "historical_label": decision.historical_label,
+        "historical_review": decision.historical_review,
+        "review_conflict": decision.review_conflict,
+        "ec_candidate": decision.ec_candidate,
+        "in_l2c": decision.in_l2c,
+        "production_admitted": decision.production_admitted,
     }
 
 

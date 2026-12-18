@@ -75,6 +75,11 @@ def validate_decision(row: dict[str, str]) -> ReviewDecision:
         source_field=row["source_field"],
         author=optional_text(row.get("author")),
         decided_at=optional_text(row.get("decided_at")),
+        historical_label=optional_text(row.get("prior_user_subclass")),
+        historical_review=row["review_decision"],
+        in_l2c=row["in_l2c"] == "1",
+        review_conflict=row["review_conflict"] == "1",
+        ec_candidate=optional_text(row.get("ec_candidate")),
     )
 
 
@@ -137,5 +142,7 @@ def validate_supersedes(decisions: Sequence[ReviewDecision]) -> None:
 
 
 def _reject_self_supersedes(decision: ReviewDecision) -> None:
-    if decision.supersedes == decision.target_id:
-        raise ValueError(f"self supersedes for {decision.target_id}")
+    if decision.supersedes is not None:
+        raise ValueError(
+            f"unbound supersedes in initial registry for {decision.target_id}"
+        )
