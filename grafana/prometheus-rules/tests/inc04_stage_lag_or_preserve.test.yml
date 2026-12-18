@@ -1,0 +1,332 @@
+# INC-04 / #14577 — positive-only `or` must preserve a 15m stage_lag flag when
+# the same-label current backlog flag is 0 (Prometheus `or` otherwise keeps the
+# left zero and drops the lag signal before `max`).
+rule_files:
+  - ../bioetl_observability.yml
+  - ../bioetl_workflow_scope.yml
+evaluation_interval: 1m
+tests:
+  # PromQL idiom: operand order must not matter once zeros are filtered.
+  - name: inc04-positive-or-idiom-order-independent
+    interval: 1m
+    input_series:
+      - series: 'backlog_flag{pipeline="p",run_type="r",stage="output"}'
+        values: '0'
+      - series: 'lag_flag{pipeline="p",run_type="r",stage="output"}'
+        values: '1'
+    promql_expr_test:
+      - expr: max by (pipeline, run_type) (backlog_flag or lag_flag)
+        eval_time: 0m
+        exp_samples:
+          - labels: '{pipeline="p",run_type="r"}'
+            value: 0
+      - expr: max by (pipeline, run_type) ((backlog_flag > 0) or (lag_flag > 0))
+        eval_time: 0m
+        exp_samples:
+          - labels: '{pipeline="p",run_type="r"}'
+            value: 1
+      - expr: max by (pipeline, run_type) ((lag_flag > 0) or (backlog_flag > 0))
+        eval_time: 0m
+        exp_samples:
+          - labels: '{pipeline="p",run_type="r"}'
+            value: 1
+      - expr: max(vector(0) or vector(1))
+        eval_time: 0m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+
+  - name: inc04-truth-backlog0-lag0
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="inc04_a",run_type="incremental",status="success"}'
+        values: '0+1x20'
+      - series: 'bioetl_pipeline_health_check_passed{pipeline="inc04_a",component="data_source"}'
+        values: '1+0x20'
+      - series: 'bioetl_infrastructure_validated{pipeline="inc04_a"}'
+        values: '1+0x20'
+      - series: 'bioetl_stage_backlog_records{pipeline="inc04_a",run_type="incremental",stage="output"}'
+        values: '0+0x20'
+      - series: 'bioetl_stage_lag_seconds{pipeline="inc04_a",run_type="incremental",stage="output"}'
+        values: '0+0x20'
+    promql_expr_test:
+      - expr: bioetl_runtime_alert_condition_stage_backlog_active_15m{pipeline="inc04_a",run_type="incremental",stage="output"}
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_stage_backlog_active_15m",pipeline="inc04_a",run_type="incremental",stage="output"}'
+            value: 0
+      - expr: bioetl_runtime_alert_condition_stage_lag_high_15m{pipeline="inc04_a",run_type="incremental",stage="output"}
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_stage_lag_high_15m",pipeline="inc04_a",run_type="incremental",stage="output"}'
+            value: 0
+      - expr: bioetl_runtime_current_failure_signals_15m{pipeline="inc04_a",run_type="incremental"}
+        eval_time: 19m
+        exp_samples: []
+
+  - name: inc04-truth-backlog1-lag0
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="inc04_b",run_type="incremental",status="success"}'
+        values: '0+1x20'
+      - series: 'bioetl_pipeline_health_check_passed{pipeline="inc04_b",component="data_source"}'
+        values: '1+0x20'
+      - series: 'bioetl_infrastructure_validated{pipeline="inc04_b"}'
+        values: '1+0x20'
+      - series: 'bioetl_stage_backlog_records{pipeline="inc04_b",run_type="incremental",stage="output"}'
+        values: '1+0x20'
+      - series: 'bioetl_stage_lag_seconds{pipeline="inc04_b",run_type="incremental",stage="output"}'
+        values: '0+0x20'
+      - series: 'bioetl_pipeline_stage_expected{pipeline="inc04_b",stage="gold"}'
+        values: '0+0x20'
+    promql_expr_test:
+      - expr: bioetl_runtime_alert_condition_stage_backlog_active_15m{pipeline="inc04_b",run_type="incremental",stage="output"}
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_stage_backlog_active_15m",pipeline="inc04_b",run_type="incremental",stage="output"}'
+            value: 1
+      - expr: bioetl_runtime_alert_condition_stage_lag_high_15m{pipeline="inc04_b",run_type="incremental",stage="output"}
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_stage_lag_high_15m",pipeline="inc04_b",run_type="incremental",stage="output"}'
+            value: 0
+      - expr: bioetl_runtime_current_failure_signals_15m{pipeline="inc04_b",run_type="incremental"}
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_current_failure_signals_15m",pipeline="inc04_b",run_type="incremental"}'
+            value: 1
+
+  - name: inc04-truth-backlog0-lag1
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="inc04_c",run_type="incremental",status="success"}'
+        values: '0+1x20'
+      - series: 'bioetl_pipeline_health_check_passed{pipeline="inc04_c",component="data_source"}'
+        values: '1+0x20'
+      - series: 'bioetl_infrastructure_validated{pipeline="inc04_c"}'
+        values: '1+0x20'
+      - series: 'bioetl_stage_backlog_records{pipeline="inc04_c",run_type="incremental",stage="output"}'
+        values: '0+0x20'
+      - series: 'bioetl_stage_lag_seconds{pipeline="inc04_c",run_type="incremental",stage="output"}'
+        values: '500+0x20'
+    promql_expr_test:
+      - expr: bioetl_runtime_alert_condition_stage_backlog_active_15m{pipeline="inc04_c",run_type="incremental",stage="output"}
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_stage_backlog_active_15m",pipeline="inc04_c",run_type="incremental",stage="output"}'
+            value: 0
+      - expr: bioetl_runtime_alert_condition_stage_lag_high_15m{pipeline="inc04_c",run_type="incremental",stage="output"}
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_stage_lag_high_15m",pipeline="inc04_c",run_type="incremental",stage="output"}'
+            value: 1
+      - expr: bioetl_runtime_current_failure_signals_15m{pipeline="inc04_c",run_type="incremental"}
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_current_failure_signals_15m",pipeline="inc04_c",run_type="incremental"}'
+            value: 1
+      - expr: bioetl_runtime_current_status{pipeline="inc04_c",run_type="incremental"}
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_current_status",pipeline="inc04_c",run_type="incremental"}'
+            value: 2
+      - expr: bioetl_l0_input_status{pipeline="inc04_c",run_type="incremental",input="runtime"}
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_l0_input_status",input="runtime",pipeline="inc04_c",run_type="incremental"}'
+            value: 2
+
+  - name: inc04-truth-backlog1-lag1
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="inc04_d",run_type="incremental",status="success"}'
+        values: '0+1x20'
+      - series: 'bioetl_pipeline_health_check_passed{pipeline="inc04_d",component="data_source"}'
+        values: '1+0x20'
+      - series: 'bioetl_infrastructure_validated{pipeline="inc04_d"}'
+        values: '1+0x20'
+      - series: 'bioetl_stage_backlog_records{pipeline="inc04_d",run_type="incremental",stage="output"}'
+        values: '1+0x20'
+      - series: 'bioetl_stage_lag_seconds{pipeline="inc04_d",run_type="incremental",stage="output"}'
+        values: '500+0x20'
+      - series: 'bioetl_pipeline_stage_expected{pipeline="inc04_d",stage="gold"}'
+        values: '0+0x20'
+    promql_expr_test:
+      - expr: bioetl_runtime_current_failure_signals_15m{pipeline="inc04_d",run_type="incremental"}
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_current_failure_signals_15m",pipeline="inc04_d",run_type="incremental"}'
+            value: 1
+
+  - name: inc04-truth-backlog-missing-lag1
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="inc04_e",run_type="incremental",status="success"}'
+        values: '0+1x20'
+      - series: 'bioetl_pipeline_health_check_passed{pipeline="inc04_e",component="data_source"}'
+        values: '1+0x20'
+      - series: 'bioetl_infrastructure_validated{pipeline="inc04_e"}'
+        values: '1+0x20'
+      - series: 'bioetl_stage_lag_seconds{pipeline="inc04_e",run_type="incremental",stage="output"}'
+        values: '500+0x20'
+    promql_expr_test:
+      - expr: bioetl_runtime_alert_condition_stage_backlog_active_15m{pipeline="inc04_e",run_type="incremental",stage="output"}
+        eval_time: 19m
+        exp_samples: []
+      - expr: bioetl_runtime_current_failure_signals_15m{pipeline="inc04_e",run_type="incremental"}
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_current_failure_signals_15m",pipeline="inc04_e",run_type="incremental"}'
+            value: 1
+
+  - name: inc04-truth-backlog1-lag-missing
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="inc04_f",run_type="incremental",status="success"}'
+        values: '0+1x20'
+      - series: 'bioetl_pipeline_health_check_passed{pipeline="inc04_f",component="data_source"}'
+        values: '1+0x20'
+      - series: 'bioetl_infrastructure_validated{pipeline="inc04_f"}'
+        values: '1+0x20'
+      - series: 'bioetl_stage_backlog_records{pipeline="inc04_f",run_type="incremental",stage="output"}'
+        values: '1+0x20'
+      - series: 'bioetl_pipeline_stage_expected{pipeline="inc04_f",stage="gold"}'
+        values: '0+0x20'
+    promql_expr_test:
+      - expr: bioetl_runtime_alert_condition_stage_lag_high_15m{pipeline="inc04_f",run_type="incremental",stage="output"}
+        eval_time: 19m
+        exp_samples: []
+      - expr: bioetl_runtime_current_failure_signals_15m{pipeline="inc04_f",run_type="incremental"}
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_current_failure_signals_15m",pipeline="inc04_f",run_type="incremental"}'
+            value: 1
+
+  - name: inc04-truth-backlog-missing-lag-missing
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="inc04_g",run_type="incremental",status="success"}'
+        values: '0+1x20'
+      - series: 'bioetl_pipeline_health_check_passed{pipeline="inc04_g",component="data_source"}'
+        values: '1+0x20'
+      - series: 'bioetl_infrastructure_validated{pipeline="inc04_g"}'
+        values: '1+0x20'
+    promql_expr_test:
+      - expr: bioetl_runtime_current_failure_signals_15m{pipeline="inc04_g",run_type="incremental"}
+        eval_time: 19m
+        exp_samples: []
+
+  - name: inc04-truth-backlog-missing-lag0
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="inc04_h",run_type="incremental",status="success"}'
+        values: '0+1x20'
+      - series: 'bioetl_pipeline_health_check_passed{pipeline="inc04_h",component="data_source"}'
+        values: '1+0x20'
+      - series: 'bioetl_infrastructure_validated{pipeline="inc04_h"}'
+        values: '1+0x20'
+      - series: 'bioetl_stage_lag_seconds{pipeline="inc04_h",run_type="incremental",stage="output"}'
+        values: '0+0x20'
+    promql_expr_test:
+      - expr: bioetl_runtime_current_failure_signals_15m{pipeline="inc04_h",run_type="incremental"}
+        eval_time: 19m
+        exp_samples: []
+
+  - name: inc04-truth-backlog0-lag-missing
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="inc04_i",run_type="incremental",status="success"}'
+        values: '0+1x20'
+      - series: 'bioetl_pipeline_health_check_passed{pipeline="inc04_i",component="data_source"}'
+        values: '1+0x20'
+      - series: 'bioetl_infrastructure_validated{pipeline="inc04_i"}'
+        values: '1+0x20'
+      - series: 'bioetl_stage_backlog_records{pipeline="inc04_i",run_type="incremental",stage="output"}'
+        values: '0+0x20'
+    promql_expr_test:
+      - expr: bioetl_runtime_current_failure_signals_15m{pipeline="inc04_i",run_type="incremental"}
+        eval_time: 19m
+        exp_samples: []
+
+  # Issue reproduction: T-5 backlog=1 lag=500s; at T both gauges are 0.
+  # Lag flag remains 1 via max_over_time; backlog flag is 0 (current gauge).
+  - name: inc04-repro-cleared-backlog-keeps-lag-priority-3
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="chembl_assay",run_type="incremental",status="success"}'
+        values: '0+1x20'
+      - series: 'bioetl_pipeline_health_check_passed{pipeline="chembl_assay",component="data_source"}'
+        values: '1+0x20'
+      - series: 'bioetl_infrastructure_validated{pipeline="chembl_assay"}'
+        values: '1+0x20'
+      - series: 'bioetl_records_processed_total{pipeline="chembl_assay",run_type="incremental",stage="bronze"}'
+        values: '0+10x20'
+      - series: 'bioetl_records_processed_total{pipeline="chembl_assay",run_type="incremental",stage="silver"}'
+        values: '0+10x20'
+      - series: 'bioetl_records_processed_total{pipeline="chembl_assay",run_type="incremental",stage="gold"}'
+        values: '0+10x20'
+      - series: 'bioetl_pipeline_stage_expected{pipeline="chembl_assay",stage="bronze"}'
+        values: '1+0x20'
+      - series: 'bioetl_pipeline_stage_expected{pipeline="chembl_assay",stage="silver"}'
+        values: '1+0x20'
+      - series: 'bioetl_pipeline_stage_expected{pipeline="chembl_assay",stage="gold"}'
+        values: '1+0x20'
+      - series: 'bioetl_stage_backlog_records{pipeline="chembl_assay",run_type="incremental",stage="output"}'
+        values: '1+0x14 0+0x5'
+      - series: 'bioetl_stage_lag_seconds{pipeline="chembl_assay",run_type="incremental",stage="output"}'
+        values: '500+0x14 0+0x5'
+      - series: 'bioetl_stage_backlog_records{pipeline="chembl_assay",run_type="incremental",stage="ingestion"}'
+        values: '0+0x20'
+      - series: 'bioetl_stage_backlog_records{pipeline="chembl_assay",run_type="incremental",stage="validation"}'
+        values: '0+0x20'
+      - series: 'bioetl_stage_lag_seconds{pipeline="chembl_assay",run_type="incremental",stage="ingestion"}'
+        values: '0+0x20'
+      - series: 'bioetl_stage_lag_seconds{pipeline="chembl_assay",run_type="incremental",stage="validation"}'
+        values: '0+0x20'
+      - series: 'bioetl_workflow_pipeline_expected{workflow="chembl_baseline",pipeline="chembl_assay",run_type="incremental",provider="chembl"}'
+        values: '1+0x20'
+      - series: 'bioetl_workflow_current_status{workflow="chembl_baseline",job="bioetl_workflow_chembl_baseline",pipeline_context="chembl_assay",run_type_context="incremental",provider_context="chembl"}'
+        values: '0+0x20'
+      - series: 'push_time_seconds{job="bioetl_workflow_chembl_baseline",pipeline="",run_type=""}'
+        values: '1+60x20'
+    promql_expr_test:
+      - expr: bioetl_runtime_alert_condition_stage_backlog_active_15m{pipeline="chembl_assay",run_type="incremental",stage="output"}
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_stage_backlog_active_15m",pipeline="chembl_assay",run_type="incremental",stage="output"}'
+            value: 0
+      - expr: bioetl_runtime_alert_condition_stage_lag_high_15m{pipeline="chembl_assay",run_type="incremental",stage="output"}
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_stage_lag_high_15m",pipeline="chembl_assay",run_type="incremental",stage="output"}'
+            value: 1
+      - expr: bioetl_runtime_current_failure_signals_15m{pipeline="chembl_assay",run_type="incremental"}
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_current_failure_signals_15m",pipeline="chembl_assay",run_type="incremental"}'
+            value: 1
+      - expr: bioetl_runtime_current_status{pipeline="chembl_assay",run_type="incremental"}
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_current_status",pipeline="chembl_assay",run_type="incremental"}'
+            value: 2
+      - expr: bioetl_runtime_current_blocker_reason{pipeline="chembl_assay",run_type="incremental",reason="stage_lag",stage="output"}
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_current_blocker_reason",action_dashboard_uid="bioetl-overview-v2",action_scope="var-pipeline=chembl_assay",action_target="runtime",pipeline="chembl_assay",reason="stage_lag",run_type="incremental",severity="failing",stage="output"}'
+            value: 1
+      - expr: bioetl_l0_input_status{pipeline="chembl_assay",run_type="incremental",input="runtime"}
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_l0_input_status",input="runtime",pipeline="chembl_assay",run_type="incremental"}'
+            value: 2
+      - expr: bioetl_workflow_scope_priority_by_input{workflow="chembl_baseline",pipeline="chembl_assay",run_type="incremental",input="runtime"}
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_workflow_scope_priority_by_input",input="runtime",pipeline="chembl_assay",run_type="incremental",workflow="chembl_baseline"}'
+            value: 3
+      - expr: topk(1, bioetl_workflow_scope_priority_by_input{workflow="chembl_baseline",pipeline="chembl_assay",run_type="incremental"})
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_workflow_scope_priority_by_input",input="runtime",pipeline="chembl_assay",run_type="incremental",workflow="chembl_baseline"}'
+            value: 3

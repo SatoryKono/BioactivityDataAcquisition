@@ -294,7 +294,9 @@ groups:
       # Grafana applies increase[$__range]; rules must not embed Grafana vars.
       # #14579: expected-only universe must not synthesize zeros; fill only when
       # the source family is present. #14578: pipeline-only sources count once
-      # (run_type=unattributed, counting_scope=pipeline) before any run_type join.
+      # (run_type=unattributed, counting_scope=pipeline) before any run_type join
+      # so Run type=All keeps one incident as 1 and a concrete run_type is not
+      # falsely attributed.
       - record: bioetl_trust_replay_blocker_events_total
         labels:
           family: manifest_write_failed
