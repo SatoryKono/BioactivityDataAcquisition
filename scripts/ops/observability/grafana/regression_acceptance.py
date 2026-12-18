@@ -748,3 +748,130 @@ def write_report(
     with output_path.open("x", encoding="utf-8") as handle:
         handle.write(json.dumps(payload, indent=2, sort_keys=True) + "\n")
     return bool(payload["release_passed"])
+
+
+_OPERATOR_HEADER_REQUIRED = (
+    "candidate_ref",
+    "grafana_version",
+    "plugin_versions",
+    "baseline_ref",
+    "combinations",
+)
+
+
+def _full_git_sha(value: str) -> bool:
+    return len(value) == 40 and all(char in "0123456789abcdef" for char in value)
+
+
+def _operator_header_identity_errors(payload: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    for key in _OPERATOR_HEADER_REQUIRED:
+        if not payload.get(key):
+            errors.append(f"missing {key}")
+    candidate = str(payload.get("candidate_ref") or "")
+    baseline = str(payload.get("baseline_ref") or "")
+    if candidate and not _full_git_sha(candidate):
+        errors.append("candidate_ref must be a full git SHA")
+    if baseline and not _full_git_sha(baseline):
+        errors.append("baseline_ref must be a full git SHA")
+    plugins = payload.get("plugin_versions")
+    if plugins is not None and (
+        not isinstance(plugins, dict) or not plugins.get("bioetl-selectorshell-panel")
+    ):
+        errors.append("plugin_versions must include bioetl-selectorshell-panel")
+    return errors
+
+
+def _operator_header_row_errors(
+    index: int,
+    row: object,
+    shipped_uids: frozenset[str],
+) -> tuple[tuple | None, list[str]]:
+    if not isinstance(row, dict):
+        return None, [f"combination {index} is not an object"]
+    group = (
+        row.get("dashboard_profile"),
+        row.get("width"),
+        row.get("height"),
+        row.get("theme"),
+        row.get("browser_zoom"),
+    )
+    uid = row.get("uid")
+    errors: list[str] = []
+    if uid not in shipped_uids:
+        errors.append(f"combination {index} uid is outside the five-board portfolio")
+    for field in (
+        "css_viewport",
+        "panel_bounds",
+        "screenshot_sha256",
+        "overflow",
+        "focus",
+    ):
+        if field not in row or row.get(field) in (None, "", [], {}):
+            errors.append(f"combination {index} missing {field}")
+    if row.get("overflow") not in (False, "none"):
+        errors.append(f"combination {index} overflow is not a measured pass")
+    if row.get("status") != "PASS":
+        errors.append(f"combination {index} is not PASS")
+    return (*group, uid), errors
+
+
+def _operator_header_acceptance_status(
+    errors: list[str],
+    missing: list[tuple],
+    live_grafana: object,
+) -> str:
+    if not errors and live_grafana != "BLOCKED":
+        return "PASS"
+    if live_grafana == "BLOCKED" or missing:
+        return "CANNOT_VERIFY"
+    return "FAIL"
+
+
+def evaluate_operator_header_acceptance(payload: dict[str, Any]) -> dict[str, Any]:
+    """Fail closed unless #14704 evidence names commit, versions, profile and viewport."""
+    from scripts.ops.observability.grafana.capture_acceptance import (
+        SHIPPED_DASHBOARD_UIDS,
+        operator_header_required_groups,
+    )
+
+    errors = _operator_header_identity_errors(payload)
+    combinations = payload.get("combinations")
+    if not isinstance(combinations, list):
+        return {
+            "status": "CANNOT_VERIFY",
+            "errors": errors + ["combinations must be a list"],
+            "observed_combinations": 0,
+        }
+    observed: set[tuple] = set()
+    for index, row in enumerate(combinations):
+        key, row_errors = _operator_header_row_errors(
+            index, row, SHIPPED_DASHBOARD_UIDS
+        )
+        if key is not None:
+            observed.add(key)
+        errors.extend(row_errors)
+    expected = {
+        (*group, uid)
+        for group in operator_header_required_groups()
+        for uid in SHIPPED_DASHBOARD_UIDS
+    }
+    missing = sorted(expected - observed)
+    extra = sorted(observed - expected)
+    if missing:
+        errors.append(f"missing combinations: {len(missing)}")
+    if extra:
+        errors.append(f"unexpected combinations: {len(extra)}")
+    if payload.get("live_grafana") == "BLOCKED" and not payload.get("blocked_reason"):
+        errors.append("blocked live checks require blocked_reason")
+    status = _operator_header_acceptance_status(
+        errors, missing, payload.get("live_grafana")
+    )
+    return {
+        "status": status,
+        "errors": errors,
+        "missing_combinations": missing,
+        "observed_combinations": len(observed),
+        "expected_combinations": len(expected),
+        "live_grafana": payload.get("live_grafana", "NOT_RECORDED"),
+    }

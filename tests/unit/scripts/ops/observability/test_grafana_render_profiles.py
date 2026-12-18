@@ -98,6 +98,20 @@ def test_preflight_rejects_profile_substitution(monkeypatch):
     )
 
 
+def test_prometheus_only_and_service_profiles_stay_outside_operator_matrix():
+    from scripts.ops.observability.grafana.capture_acceptance import (
+        SHIPPED_DASHBOARD_UIDS,
+    )
+
+    assert "bioetl-prometheus-2-0-stats" not in SHIPPED_DASHBOARD_UIDS
+    native = subject._dashboard_dir("native")
+    adaptive = subject._dashboard_dir("adaptive")
+    assert native.name == "dashboards"
+    assert adaptive.name == "dashboards-adaptive"
+    assert "prometheus-only" not in str(native)
+    assert "service" not in str(native)
+
+
 def test_unknown_profile_cannot_select_an_arbitrary_source_path():
     with pytest.raises(ValueError, match="Unknown dashboard profile"):
         subject._dashboard_dir("../../foreign")

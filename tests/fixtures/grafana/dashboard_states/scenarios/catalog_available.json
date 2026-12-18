@@ -1,0 +1,17 @@
+{
+  "contract": "dashboard_state_scenario_v1",
+  "scenario": "catalog_available",
+  "classification": "CATALOG_AVAILABLE",
+  "http_status": 200,
+  "panel_ids": [9002, 9406],
+  "reference_frame": null,
+  "rows": [],
+  "measured_zero": false,
+  "catalog_age_seconds": 10,
+  "catalog_state": "fresh",
+  "message": "Catalog snapshot age is inside the fresh window (strictly below 30s).",
+  "operator_visible_reason": "[AVAILABLE catalog]",
+  "retry_reissues_request": true,
+  "retry_label": "Retry",
+  "next_action": "Keep catalog freshness independent of saved-report age; Retry reloads the catalog."
+}

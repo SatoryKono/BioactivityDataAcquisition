@@ -270,3 +270,14 @@ def test_answer_panel_has_a_visible_next_step(profile: str) -> None:
     assert not problems, "answer panels without a visible next step:\n" + "\n".join(
         problems
     )
+
+
+@pytest.mark.parametrize("profile", LAYOUT_PROFILES)
+def test_operator_header_keeps_shared_navigation_panel(profile: str) -> None:
+    """#14704: every shipped board keeps the shared navigation panel."""
+    missing = [
+        name
+        for name, dashboard in _fleet_dashboards(profile)
+        if 1000 not in _panels_by_id(dashboard)
+    ]
+    assert not missing, f"{profile} boards without navigation panel 1000: {missing}"
