@@ -13,6 +13,8 @@ import yaml
 
 DEFAULT_BUDGETS = Path("docs/03-guides/dashboards/contracts/performance-budgets.yaml")
 DEFAULT_DASHBOARDS = Path("grafana/dashboards")
+DEFAULT_ADAPTIVE_DASHBOARDS = Path("grafana/dashboards-adaptive")
+DASHBOARD_JSON_GLOB = "bioetl-*.json"
 
 
 def _iter_root_first_screen(
@@ -348,7 +350,7 @@ def evaluate(
     exceptions = set(budgets.get("expr_length_exceptions") or [])
 
     measurements: list[dict[str, Any]] = []
-    for path in sorted(safe_dashboards.glob("bioetl-*.json")):
+    for path in sorted(safe_dashboards.glob(DASHBOARD_JSON_GLOB)):
         measurements.append(_measure_dashboard(path, y_max=y_max))
 
     by_uid = {m["uid"]: m for m in measurements}
@@ -384,7 +386,50 @@ def evaluate(
     return violations, warnings, report
 
 
-def main(argv: list[str] | None = None) -> int:
+def compare_request_counts(
+    native_dir: Path,
+    adaptive_dir: Path,
+    *,
+    y_max: int,
+) -> tuple[list[str], list[dict[str, Any]]]:
+    """Compare first-load PromQL/HTTP counts; never raise a published budget."""
+    from scripts.engineering.common.repo_paths import REPO_ROOT, resolve_cli_path
+
+    rows: list[dict[str, Any]] = []
+    violations: list[str] = []
+    safe_native = resolve_cli_path(native_dir, root=REPO_ROOT)
+    safe_adaptive = resolve_cli_path(adaptive_dir, root=REPO_ROOT)
+    native = {
+        path.stem: _measure_dashboard(path, y_max=y_max)
+        for path in sorted(safe_native.glob(DASHBOARD_JSON_GLOB))
+    }
+    adaptive = {
+        path.stem: _measure_dashboard(path, y_max=y_max)
+        for path in sorted(safe_adaptive.glob(DASHBOARD_JSON_GLOB))
+    }
+    for uid in sorted(set(native) | set(adaptive)):
+        left, right = native.get(uid), adaptive.get(uid)
+        if left is None or right is None:
+            violations.append(f"{uid}: missing Native or Adaptive measurement")
+            continue
+        row = {
+            "uid": uid,
+            "native_promql": left["first_load_promql"],
+            "adaptive_promql": right["first_load_promql"],
+            "native_http": left["first_paint_ops_http"],
+            "adaptive_http": right["first_paint_ops_http"],
+            "native_refresh": left["refresh"],
+            "adaptive_refresh": right["refresh"],
+        }
+        rows.append(row)
+        if left["refresh_seconds"] != right["refresh_seconds"]:
+            violations.append(
+                f"{uid}: refresh {left['refresh']!r} != Adaptive {right['refresh']!r}"
+            )
+    return violations, rows
+
+
+def _parse_budget_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--budgets",
@@ -408,28 +453,90 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Fail even when budget mode is warn",
     )
-    args = parser.parse_args(argv)
+    parser.add_argument(
+        "--adaptive-dashboards",
+        type=Path,
+        default=DEFAULT_ADAPTIVE_DASHBOARDS,
+        help="Adaptive dashboards directory used for request-count comparison",
+    )
+    parser.add_argument(
+        "--compare-profiles",
+        action="store_true",
+        help="Compare Native/Adaptive request counts and refresh without relaxing budgets",
+    )
+    return parser.parse_args(argv)
 
-    violations, warnings, report = evaluate(args.budgets, args.dashboards)
-    mode = str(report.get("mode") or "warn")
 
-    if args.json:
+def _append_profile_comparison(
+    report: dict[str, Any],
+    violations: list[str],
+    *,
+    budgets_path: Path,
+    dashboards: Path,
+    adaptive_dashboards: Path,
+) -> None:
+    budgets = yaml.safe_load(
+        budgets_path.read_text(  # NOSONAR - confined by resolve_cli_path
+            encoding="utf-8"
+        )
+    )
+    y_max = int((budgets or {}).get("first_screen_y_max", 28))
+    profile_violations, comparisons = compare_request_counts(
+        dashboards,
+        adaptive_dashboards,
+        y_max=y_max,
+    )
+    report["profile_comparisons"] = comparisons
+    violations.extend(profile_violations)
+    report["violations"] = violations
+
+
+def _print_budget_report(
+    report: dict[str, Any],
+    warnings: list[str],
+    violations: list[str],
+    *,
+    as_json: bool,
+) -> None:
+    if as_json:
         json.dump(report, sys.stdout, indent=2, ensure_ascii=False)
         sys.stdout.write("\n")
-    else:
-        for m in report["measurements"]:
-            print(
-                f"{m['uid']}: promql={m['first_load_promql']} http={m['first_paint_ops_http']} "
-                f"range={m['first_screen_range_refs']} max_expr={m['max_first_screen_expr_chars']} "
-                f"refresh={m['refresh']} dual={m['dual_status_pairs']} nav={m['nav_targets']}"
-            )
-        for warning in warnings:
-            print(f"WARN: {warning}")
-        for violation in violations:
-            print(f"FAIL: {violation}")
-        if not violations:
-            print("OK: all performance budgets within limits")
+        return
+    for measurement in report["measurements"]:
+        print(
+            f"{measurement['uid']}: promql={measurement['first_load_promql']} "
+            f"http={measurement['first_paint_ops_http']} "
+            f"range={measurement['first_screen_range_refs']} "
+            f"max_expr={measurement['max_first_screen_expr_chars']} "
+            f"refresh={measurement['refresh']} dual={measurement['dual_status_pairs']} "
+            f"nav={measurement['nav_targets']}"
+        )
+    for warning in warnings:
+        print(f"WARN: {warning}")
+    for violation in violations:
+        print(f"FAIL: {violation}")
+    if not violations:
+        print("OK: all performance budgets within limits")
 
+
+def main(argv: list[str] | None = None) -> int:
+    from scripts.engineering.common.repo_paths import REPO_ROOT, resolve_cli_path
+
+    args = _parse_budget_args(argv)
+    budgets_path = resolve_cli_path(args.budgets, root=REPO_ROOT)
+    dashboards = resolve_cli_path(args.dashboards, root=REPO_ROOT)
+    adaptive_dashboards = resolve_cli_path(args.adaptive_dashboards, root=REPO_ROOT)
+    violations, warnings, report = evaluate(budgets_path, dashboards)
+    if args.compare_profiles:
+        _append_profile_comparison(
+            report,
+            violations,
+            budgets_path=budgets_path,
+            dashboards=dashboards,
+            adaptive_dashboards=adaptive_dashboards,
+        )
+    _print_budget_report(report, warnings, violations, as_json=bool(args.json))
+    mode = str(report.get("mode") or "warn")
     if violations and (mode == "error" or args.strict):
         return 1
     return 0

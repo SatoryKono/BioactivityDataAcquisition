@@ -104,8 +104,9 @@ _SCOPE_COPY = {
         "Fleet and time-range charts are on Incident Workspace."
     ),
     "bioetl-incident-v1": (
-        "GLOBAL · Signals are not verified causes. Telemetry gaps remain UNKNOWN. "
-        "Selected-scope status is separate; event age and impact need event evidence."
+        "SELECTED SCOPE · CURRENT: selected workflow, pipeline and run type. "
+        "Run ID does not filter Scope Status. GLOBAL Ranked Suspects stay fleet-wide. "
+        "Unverified signals."
     ),
 }
 

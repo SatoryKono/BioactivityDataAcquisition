@@ -1,0 +1,151 @@
+{
+  "active_binding_after": {
+    "artifact": "bioetl_target_v37_fresh_root_cutover_v1",
+    "config_root": "<isolated-workspace>/legacy/configs",
+    "data_root": "<isolated-workspace>/legacy/data",
+    "instruction_version": "1.1.0",
+    "release_id": "rf113-14628-lab",
+    "schema_version": 2
+  },
+  "artifact": "bioetl_rf113_recovery_rehearsal_v1",
+  "interrupted_after": "switching_config",
+  "legacy_baseline": {
+    "artifact": "bioetl_target_v37_fresh_root_cutover_v1",
+    "composite_gold_contract": null,
+    "config_root": "<isolated-workspace>/legacy/configs",
+    "config_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "data_root": "<isolated-workspace>/legacy/data",
+    "instruction_version": "1.1.0",
+    "legacy_marker": "1.0.0",
+    "release_id": "rf113-14628-lab",
+    "required_marker": "1.1.0",
+    "schema_version": 2,
+    "standalone_contract": null,
+    "tables": [
+      {
+        "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+        "delta_table_id": "323004de-64f2-4bee-af75-096b31ae069f",
+        "delta_version": 0,
+        "exists": true,
+        "key_set_sha256": "4fd257c097acf0c56141884322c248d5cee43a03e03d2495a91649fc8bc24d20",
+        "layer": "silver",
+        "marker": null,
+        "owner": "chembl",
+        "path": "<isolated-workspace>/legacy/data/output/silver/chembl/target",
+        "path_sha256": "b58d95ebcda3e64320cda74f575fc21a2f47769a2d8acadd8953d8ec5c7a4896",
+        "row_count": 1
+      },
+      {
+        "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+        "delta_table_id": "6510cfe5-62c4-414e-9a10-309a2c12a8e4",
+        "delta_version": 0,
+        "exists": true,
+        "key_set_sha256": "4fd257c097acf0c56141884322c248d5cee43a03e03d2495a91649fc8bc24d20",
+        "layer": "gold",
+        "marker": null,
+        "owner": "chembl",
+        "path": "<isolated-workspace>/legacy/data/output/gold/chembl/target",
+        "path_sha256": "9bb1ff90fcaa625a41f36e7a0c14e25ff1c0f328d12e243cc3d8ee6eec778070",
+        "row_count": 1
+      },
+      {
+        "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+        "delta_table_id": "b434008b-5ab6-4bbb-9dca-c7dc4451b5ad",
+        "delta_version": 0,
+        "exists": true,
+        "key_set_sha256": "f17e66bd8c3f0cf6effc1cb23f007221028ab9fdd6923d40f4cc83b64966f390",
+        "layer": "silver",
+        "marker": null,
+        "owner": "composite",
+        "path": "<isolated-workspace>/legacy/data/output/silver/composite/target",
+        "path_sha256": "37739dc5d6e012e718c4f04136f463d5b46f5dab8596b8ec5c314eb21103c494",
+        "row_count": 1
+      },
+      {
+        "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+        "delta_table_id": "e0d12486-5971-43d5-ac92-27fa8c60598a",
+        "delta_version": 0,
+        "exists": true,
+        "key_set_sha256": "f17e66bd8c3f0cf6effc1cb23f007221028ab9fdd6923d40f4cc83b64966f390",
+        "layer": "gold",
+        "marker": null,
+        "owner": "composite",
+        "path": "<isolated-workspace>/legacy/data/output/gold/composite/target",
+        "path_sha256": "696579169aec524cc2f04c871323328ed483b0d5f278d4dd31807d4bdafec5e5",
+        "row_count": 1
+      }
+    ]
+  },
+  "phase_after_rollback": "rolled_back",
+  "phase_before_rollback": "switching_config",
+  "readback_after_rollback": {
+    "artifact": "bioetl_target_v37_fresh_root_cutover_v1",
+    "composite_gold_contract": null,
+    "config_root": "<isolated-workspace>/legacy/configs",
+    "config_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "data_root": "<isolated-workspace>/legacy/data",
+    "instruction_version": "1.1.0",
+    "legacy_marker": "1.0.0",
+    "release_id": "rf113-14628-lab",
+    "required_marker": "1.1.0",
+    "schema_version": 2,
+    "standalone_contract": null,
+    "tables": [
+      {
+        "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+        "delta_table_id": "323004de-64f2-4bee-af75-096b31ae069f",
+        "delta_version": 0,
+        "exists": true,
+        "key_set_sha256": "4fd257c097acf0c56141884322c248d5cee43a03e03d2495a91649fc8bc24d20",
+        "layer": "silver",
+        "marker": null,
+        "owner": "chembl",
+        "path": "<isolated-workspace>/legacy/data/output/silver/chembl/target",
+        "path_sha256": "b58d95ebcda3e64320cda74f575fc21a2f47769a2d8acadd8953d8ec5c7a4896",
+        "row_count": 1
+      },
+      {
+        "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+        "delta_table_id": "6510cfe5-62c4-414e-9a10-309a2c12a8e4",
+        "delta_version": 0,
+        "exists": true,
+        "key_set_sha256": "4fd257c097acf0c56141884322c248d5cee43a03e03d2495a91649fc8bc24d20",
+        "layer": "gold",
+        "marker": null,
+        "owner": "chembl",
+        "path": "<isolated-workspace>/legacy/data/output/gold/chembl/target",
+        "path_sha256": "9bb1ff90fcaa625a41f36e7a0c14e25ff1c0f328d12e243cc3d8ee6eec778070",
+        "row_count": 1
+      },
+      {
+        "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+        "delta_table_id": "b434008b-5ab6-4bbb-9dca-c7dc4451b5ad",
+        "delta_version": 0,
+        "exists": true,
+        "key_set_sha256": "f17e66bd8c3f0cf6effc1cb23f007221028ab9fdd6923d40f4cc83b64966f390",
+        "layer": "silver",
+        "marker": null,
+        "owner": "composite",
+        "path": "<isolated-workspace>/legacy/data/output/silver/composite/target",
+        "path_sha256": "37739dc5d6e012e718c4f04136f463d5b46f5dab8596b8ec5c314eb21103c494",
+        "row_count": 1
+      },
+      {
+        "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+        "delta_table_id": "e0d12486-5971-43d5-ac92-27fa8c60598a",
+        "delta_version": 0,
+        "exists": true,
+        "key_set_sha256": "f17e66bd8c3f0cf6effc1cb23f007221028ab9fdd6923d40f4cc83b64966f390",
+        "layer": "gold",
+        "marker": null,
+        "owner": "composite",
+        "path": "<isolated-workspace>/legacy/data/output/gold/composite/target",
+        "path_sha256": "696579169aec524cc2f04c871323328ed483b0d5f278d4dd31807d4bdafec5e5",
+        "row_count": 1
+      }
+    ]
+  },
+  "readback_equal": true,
+  "scenario": "interrupt_after_switching_config",
+  "schema_version": 1
+}

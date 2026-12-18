@@ -545,7 +545,7 @@ def native_zoom_matches(dashboard: dict, requested: dict) -> bool:
     """Require native browser API proof in addition to matching layout geometry."""
     proof = dashboard.get("nativeBrowserZoom", {})
     percent = requested.get("browser_zoom", 100)
-    if percent not in (100, 200):
+    if percent not in (100, 125, 150, 200):
         return False
     scale = percent / 100
     viewport = requested.get("viewport", {})
@@ -691,6 +691,182 @@ def _required_matrix_profiles() -> set[tuple]:
     return required
 
 
+OPERATOR_HEADER_VIEWPORTS = ((1280, 800), (1440, 900), (1920, 1080), (2560, 1440))
+OPERATOR_HEADER_ZOOMS = (100, 125, 150, 200)
+OPERATOR_HEADER_THEMES = ("dark", "light")
+OPERATOR_HEADER_DASHBOARD_PROFILES = ("native", "adaptive")
+
+
+def operator_header_required_groups() -> set[tuple]:
+    """Native/Adaptive × width × theme × zoom groups for the 320-cell matrix."""
+    return {
+        (profile, width, height, theme, zoom)
+        for profile in OPERATOR_HEADER_DASHBOARD_PROFILES
+        for width, height in OPERATOR_HEADER_VIEWPORTS
+        for theme in OPERATOR_HEADER_THEMES
+        for zoom in OPERATOR_HEADER_ZOOMS
+    }
+
+
+def _css_viewport(dashboard: dict) -> dict | None:
+    layout = dashboard.get("layoutFit")
+    if isinstance(layout, dict) and isinstance(layout.get("cssViewport"), dict):
+        return layout["cssViewport"]
+    browser = dashboard.get("browserState")
+    if isinstance(browser, dict) and isinstance(browser.get("layoutViewport"), dict):
+        return browser["layoutViewport"]
+    return None
+
+
+def _panel_bounds_present(dashboard: dict) -> bool:
+    panels = dashboard.get("panelContainment", {}).get("panels")
+    if not isinstance(panels, list) or not panels:
+        return False
+    return all(
+        isinstance(panel, dict)
+        and isinstance(panel.get("bbox"), dict)
+        and all(key in panel["bbox"] for key in ("x", "y", "width", "height"))
+        for panel in panels
+    )
+
+
+def _focus_evidence_present(dashboard: dict) -> bool:
+    if dashboard.get("keyboardFocus", {}).get("status") in {"PASS", "ok"}:
+        return True
+    controls = dashboard.get("seriesControls")
+    if isinstance(controls, list) and controls:
+        return all(
+            isinstance(control, dict)
+            and control.get("status") == "PASS"
+            and all(
+                entry.get("focused") is True for entry in control.get("entries", [])
+            )
+            for control in controls
+        )
+    focus = dashboard.get("focusChecks")
+    return (
+        isinstance(focus, list)
+        and bool(focus)
+        and all(
+            isinstance(item, dict) and item.get("focused") is True for item in focus
+        )
+    )
+
+
+def _operator_header_group(manifest: dict) -> tuple:
+    requested = manifest.get("requested", {})
+    viewport = requested.get("viewport", {})
+    source = manifest.get("source", {})
+    return (
+        source.get("dashboard_profile"),
+        viewport.get("width"),
+        viewport.get("height"),
+        requested.get("theme"),
+        requested.get("browser_zoom"),
+    )
+
+
+def _operator_header_dashboard_errors(
+    dashboard: dict,
+    requested: dict,
+    capture_id: object,
+    *,
+    require_native_zoom: bool,
+) -> list[str]:
+    uid = dashboard.get("uid")
+    errors: list[str] = []
+    if require_native_zoom and not native_zoom_matches(dashboard, requested):
+        errors.append(f"native browser zoom not proved: {capture_id}/{uid}")
+    if _css_viewport(dashboard) is None:
+        errors.append(f"css viewport missing: {capture_id}/{uid}")
+    if not _panel_bounds_present(dashboard):
+        errors.append(f"panel bounds missing: {capture_id}/{uid}")
+    geometry = dashboard.get("layoutGeometry")
+    if not isinstance(geometry, dict) or "horizontalOverflow" not in geometry:
+        errors.append(f"overflow measurement missing: {capture_id}/{uid}")
+    elif geometry.get("horizontalOverflow") is not False:
+        errors.append(f"page horizontal overflow: {capture_id}/{uid}")
+    if not _focus_evidence_present(dashboard):
+        errors.append(f"keyboard focus evidence missing: {capture_id}/{uid}")
+    if not dashboard.get("screenshotEvidence"):
+        errors.append(f"screenshot evidence missing: {capture_id}/{uid}")
+    return errors
+
+
+def _operator_header_manifest_errors(
+    manifest: dict,
+    expected_uids: frozenset[str],
+    *,
+    require_native_zoom: bool,
+) -> tuple[int, list[str]]:
+    requested = manifest.get("requested", {})
+    dashboards = manifest.get("dashboards", [])
+    capture_id = manifest.get("capture_id")
+    present = {
+        dashboard.get("uid")
+        for dashboard in dashboards
+        if isinstance(dashboard, dict) and isinstance(dashboard.get("uid"), str)
+    }
+    errors: list[str] = []
+    missing_uids = sorted(expected_uids - present)
+    if missing_uids:
+        errors.append(f"operator-header missing uids {capture_id}: {missing_uids}")
+    combinations = 0
+    for dashboard in dashboards:
+        if not isinstance(dashboard, dict):
+            errors.append(
+                f"operator-header dashboard row is not an object: {capture_id}"
+            )
+            continue
+        combinations += 1
+        errors.extend(
+            _operator_header_dashboard_errors(
+                dashboard,
+                requested,
+                capture_id,
+                require_native_zoom=require_native_zoom,
+            )
+        )
+    return combinations, errors
+
+
+def operator_header_matrix_coverage(
+    manifests: list[dict],
+    *,
+    require_native_zoom: bool = True,
+    required_uids: frozenset[str] | None = None,
+) -> dict:
+    """Fail closed unless every #14704 group has viewport, bounds, overflow and focus."""
+    expected_uids = (
+        SHIPPED_DASHBOARD_UIDS if required_uids is None else frozenset(required_uids)
+    )
+    observed: set[tuple] = set()
+    errors: list[str] = []
+    combinations = 0
+    for manifest in manifests:
+        observed.add(_operator_header_group(manifest))
+        counted, manifest_errors = _operator_header_manifest_errors(
+            manifest,
+            expected_uids,
+            require_native_zoom=require_native_zoom,
+        )
+        combinations += counted
+        errors.extend(manifest_errors)
+    missing = sorted(operator_header_required_groups() - observed)
+    expected_combinations = len(operator_header_required_groups()) * len(expected_uids)
+    if combinations != expected_combinations and not missing:
+        errors.append(
+            f"operator-header combination count {combinations} != {expected_combinations}"
+        )
+    return {
+        "status": "PASS" if not missing and not errors else "NOT_PROVEN",
+        "missing_groups": missing,
+        "errors": errors,
+        "observed_combinations": combinations,
+        "expected_combinations": expected_combinations,
+    }
+
+
 def matrix_coverage(
     manifests: list[dict],
     *,
@@ -744,6 +920,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--cue-review", type=Path)
     parser.add_argument("--require-native-browser-zoom", action="store_true")
+    parser.add_argument(
+        "--operator-header-matrix",
+        action="store_true",
+        help="Require the #14704 320-combination Native/Adaptive matrix.",
+    )
     args = parser.parse_args(argv)
     # S8707: rebuild CLI/LLM paths under a trusted root before any filesystem sink.
     repo_root = confined_io_path(args.repo_root, allow_external_absolute=True)
@@ -806,8 +987,12 @@ def main(argv: list[str] | None = None) -> int:
         "scenarios": review.get("scenarios") if review else None,
         "manifests": references,
         "provenance": provenance,
-        "matrix": matrix_coverage(
-            manifests, require_native_zoom=args.require_native_browser_zoom
+        "matrix": (
+            operator_header_matrix_coverage(manifests)
+            if args.operator_header_matrix
+            else matrix_coverage(
+                manifests, require_native_zoom=args.require_native_browser_zoom
+            )
         ),
     }
     outputs = {

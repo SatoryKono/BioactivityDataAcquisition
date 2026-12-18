@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "a6f9c517befa1bd5f370575a1d9943f081d55b37",
+  "source_ref": "bda72328302cf57b146d2b0402591d9f01734d45",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_classification_correction.py": "Main TC-RF-203 adds a pure L2D/L3A correction facade after the RF-113 inventory pin. No I/O, acquired resources, or mutation of official IUPHAR fields.",
+    "src/bioetl/domain/normalization/target_classification_correction_contract.py": "Main TC-RF-203 adds frozen correction request and verdict types plus the authority matrix constants. No I/O or acquired resources.",
+    "src/bioetl/domain/normalization/target_classification_correction_policy.py": "Main TC-RF-203 adds in-memory admission, precondition and supersession checks. No I/O or acquired resources."
+  },
+  "line_updates": {},
+  "new_resources": []
+}

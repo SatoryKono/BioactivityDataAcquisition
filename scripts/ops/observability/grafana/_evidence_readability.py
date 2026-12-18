@@ -591,12 +591,11 @@ def _incident(p: dict[int, dict]) -> None:
         "GLOBAL / CURRENT · Empty successful result: no ranked suspects. Missing telemetry remains "
         "UNKNOWN; request failures remain QUERY ERROR. Open domain diagnostics from Action."
     )
-    p[9400]["options"]["content"] = (
-        '<div style="max-width:96ch;white-space:normal;padding:4px 10px;border-left:4px solid #6b7280;'
-        'font-size:16px;line-height:1.2;overflow-wrap:anywhere">'
-        "PERIOD END SNAPSHOT: ${workflow:text} / ${pipeline:text} / ${run_type:text}; "
-        "GLOBAL tables cover all pipelines. Run ID does not filter this card.</div>"
+    from scripts.ops.observability.grafana._incident_explanations import (
+        stamp_incident_scope_banner,
     )
+
+    stamp_incident_scope_banner(p[9400])
     p[2001]["options"]["content"] = (
         '<div style="font-size:16px;line-height:1.2">Open Action for evidence; PENDING has not fired. Use alert history.</div>'
     )
