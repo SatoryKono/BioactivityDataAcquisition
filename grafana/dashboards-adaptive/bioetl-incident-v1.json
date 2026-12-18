@@ -580,7 +580,7 @@
       "id": 9401,
       "type": "bioetl-selectorshell-panel",
       "title": "Monitor Scope Status",
-      "description": "CURRENT · Worst domain in the selected workflow/pipeline/run-type scope; Run ID does not filter this card. Mapping: 0=OK, 1=UNKNOWN, 2=WARN, 3=CRIT. The label identifies one highest-priority workflow and domain (ties may exist). Open the card for workflow evidence and its publication clock; a workflow-wide failure does not prove this pipeline failed. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
+      "description": "SELECTED SCOPE · CURRENT · Worst domain in the selected workflow/pipeline/run-type scope; Run ID does not filter this card. Mapping: 0=OK, 1=UNKNOWN, 2=WARN, 3=CRIT. The label identifies one highest-priority workflow and domain (ties may exist). Long workflow and input labels wrap. Missing or stale telemetry stays UNKNOWN. Open the card for workflow evidence and its publication clock; a workflow-wide failure does not prove this pipeline failed. GLOBAL Ranked Suspects stay fleet-wide and are not this selected-scope verdict. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
       "gridPos": {
         "h": 4,
         "w": 14,
@@ -684,7 +684,6 @@
             "graphMode": "none",
             "justifyMode": "center",
             "textMode": "value_and_name",
-            "dataLinks": [],
             "text": {
               "valueSize": 20,
               "titleSize": 12
@@ -706,7 +705,7 @@
       "id": 9400,
       "type": "text",
       "title": "",
-      "description": "Explains the incident-triage question and the evidence scopes used on this read-only dashboard. CURRENT ranks suspects from current fleet telemetry in GLOBAL scope; Pipeline and Run ID do not filter suspects. SELECTED RUN uses HTTP-backed evidence for one exact run; run_id never filters Prometheus. No suspects means none were found in the current scope and does not prove the fleet is healthy Run coverage: IN RANGE / OUT OF RANGE / UNKNOWN. Set range to run when OUT OF RANGE. Effective refresh: 60s · timezone: browser. Effective filters: provider=${provider}. VALID EMPTY is an empty suspect list, not a healthy fleet. Suspects are not verified causes.",
+      "description": "SELECTED SCOPE versus GLOBAL Ranked Suspects. CURRENT Scope Status uses the selected workflow, pipeline and run type; Run ID does not filter this Prometheus card. GLOBAL Ranked Suspects stay fleet-wide: Pipeline and Run ID changes do not narrow them. The derived Provider selector does not filter Scope Status or Ranked Suspects. Inspect Provider Alerts keeps its existing provider filter. SELECTED RUN uses HTTP-backed evidence for one exact run; run_id never filters Prometheus. Suspects are not verified causes. VALID EMPTY is an empty suspect list, not proof of a healthy fleet. Telemetry gaps remain UNKNOWN. Run coverage: IN RANGE / OUT OF RANGE / UNKNOWN. Set range to run when OUT OF RANGE. Effective refresh: 60s · timezone: browser.",
       "gridPos": {
         "h": 7,
         "w": 10,
@@ -716,7 +715,7 @@
       "options": {
         "mode": "html",
         "bioetlDisplayTitle": "Understand Incident Scope",
-        "content": "<div style=\"max-width:96ch;white-space:normal;padding:4px 10px;border-left:4px solid #6b7280;font-size:16px;line-height:1.2;overflow-wrap:anywhere\">GLOBAL · CURRENT: Unverified signals. Independent of Run ID.</div>"
+        "content": "<div style=\"max-width:96ch;white-space:normal;padding:4px 10px;border-left:4px solid #6b7280;font-size:16px;line-height:20px;word-wrap:break-word;overflow-wrap:anywhere\">SELECTED SCOPE · CURRENT: ${workflow:text} / ${pipeline:text} / ${run_type:text}. Run ID does not filter Scope Status. GLOBAL Ranked Suspects stay fleet-wide. Unverified signals.</div>"
       },
       "links": [
         {
@@ -798,7 +797,7 @@
       "id": 2010,
       "type": "bioetl-selectorshell-panel",
       "title": "Inspect Ranked Suspects",
-      "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Choose run opens the catalog for the signal pipeline. The ranked metrics do not identify a run. For exact run evidence, use Inspect Selected Run. Inspect signals opens global measurements when no pipeline is identified. Browser Back restores the previous Incident filters. Shows the three highest-ranked suspects. Open Browse Global Suspects for the complete list. Severity is retained even when cause and event freshness are Not verified. Diagnostic priority HIGH=2 / ELEVATED=1 is ranking, not Prometheus alert severity. Neither this rank nor FIRING verifies a cause or an event timestamp. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
+      "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. Unverified suspects are not verified causes. VALID EMPTY is an empty suspect list, not proof of a healthy fleet. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Choose run opens the catalog for the signal pipeline. The ranked metrics do not identify a run. For exact run evidence, use Inspect Selected Run. Inspect signals opens global measurements when no pipeline is identified. Browser Back restores the previous Incident filters. Shows the three highest-ranked suspects. Open Browse Global Suspects for the complete list. Severity is retained even when cause and event freshness are Not verified. Diagnostic priority HIGH=2 / ELEVATED=1 is ranking, not Prometheus alert severity. Neither this rank nor FIRING verifies a cause or an event timestamp. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
       "gridPos": {
         "h": 9,
         "w": 24,
@@ -2290,7 +2289,14 @@
             "mode": "html",
             "content": "<div style=\"font-size:16px;line-height:1.2\">OK · WARN · CRIT / FIRING · UNKNOWN · NO OBSERVATIONS · TELEMETRY MISSING · Not verified · Blank / No data — never assume zero. Sources and actions: panel info.</div>"
           },
-          "links": []
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "gridPos": {
@@ -2671,7 +2677,6 @@
               "transformations": [],
               "options": {
                 "colorMode": "value",
-                "dataLinks": [],
                 "graphMode": "none",
                 "justifyMode": "auto",
                 "orientation": "auto",
@@ -2852,7 +2857,14 @@
           "title": "Inspect Telemetry Coverage",
           "type": "bioetl-selectorshell-panel",
           "transformations": [],
-          "links": []
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         }
       ],
       "gridPos": {
@@ -2881,7 +2893,7 @@
           "id": 22010,
           "type": "bioetl-selectorshell-panel",
           "title": "Inspect Global Suspects (Full)",
-          "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Choose run opens the catalog for the signal pipeline. The ranked metrics do not identify a run. For exact run evidence, use Inspect Selected Run. Inspect signals opens global measurements when no pipeline is identified. Browser Back restores the previous Incident filters. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
+          "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. Unverified suspects are not verified causes. VALID EMPTY is an empty suspect list, not proof of a healthy fleet. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Choose run opens the catalog for the signal pipeline. The ranked metrics do not identify a run. For exact run evidence, use Inspect Selected Run. Inspect signals opens global measurements when no pipeline is identified. Browser Back restores the previous Incident filters. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
           "gridPos": {
             "x": 0,
             "y": 27,
@@ -9256,7 +9268,6 @@
                   "values": false
                 },
                 "textMode": "value",
-                "dataLinks": [],
                 "text": {
                   "valueSize": 20,
                   "titleSize": 14
@@ -9359,7 +9370,6 @@
               "values": false
             },
             "textMode": "value",
-            "dataLinks": [],
             "text": {
               "valueSize": 20,
               "titleSize": 14
@@ -9378,7 +9388,14 @@
           ],
           "title": "Monitor Memory Pressure",
           "type": "stat",
-          "links": []
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -10260,7 +10277,6 @@
           "id": 122,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -10348,7 +10364,6 @@
           "id": 137,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -10436,7 +10451,6 @@
           "id": 1,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -10525,7 +10539,6 @@
           "id": 3,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -10613,7 +10626,6 @@
           "id": 104,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -10764,7 +10776,6 @@
           "id": 138,
           "options": {
             "showHeader": true,
-            "dataLinks": [],
             "cellHeight": "sm",
             "footer": {
               "show": true,
@@ -10859,7 +10870,6 @@
           "id": 120,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -10964,7 +10974,6 @@
           "id": 132,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -11217,7 +11226,6 @@
               "transformations": [],
               "options": {
                 "colorMode": "value",
-                "dataLinks": [],
                 "graphMode": "none",
                 "justifyMode": "auto",
                 "orientation": "auto",
@@ -11453,7 +11461,6 @@
               "transformations": [],
               "options": {
                 "colorMode": "value",
-                "dataLinks": [],
                 "graphMode": "none",
                 "justifyMode": "auto",
                 "orientation": "auto",
@@ -11542,7 +11549,6 @@
           "id": 2,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -11640,7 +11646,6 @@
               "values": false
             },
             "textMode": "value",
-            "dataLinks": [],
             "text": {
               "valueSize": 20,
               "titleSize": 14
@@ -11742,7 +11747,6 @@
           "id": 133,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -11830,7 +11834,6 @@
           "id": 121,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -12480,7 +12483,6 @@
               "values": false
             },
             "textMode": "value",
-            "dataLinks": [],
             "text": {
               "valueSize": 20,
               "titleSize": 14
@@ -12755,7 +12757,6 @@
           "id": 908,
           "options": {
             "showHeader": true,
-            "dataLinks": [],
             "cellHeight": "sm",
             "footer": {
               "show": true,
@@ -12977,7 +12978,6 @@
           "id": 8804,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -13082,7 +13082,6 @@
           "id": 136,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -13434,8 +13433,7 @@
             "tooltip": {
               "mode": "multi",
               "sort": "desc"
-            },
-            "dataLinks": []
+            }
           },
           "targets": [
             {
@@ -13517,7 +13515,6 @@
           "id": 101,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -13609,8 +13606,7 @@
             "tooltip": {
               "mode": "multi",
               "sort": "desc"
-            },
-            "dataLinks": []
+            }
           },
           "targets": [
             {
@@ -13692,7 +13688,6 @@
           "id": 102,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -13780,7 +13775,6 @@
           "id": 103,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
