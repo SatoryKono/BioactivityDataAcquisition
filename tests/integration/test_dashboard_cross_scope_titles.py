@@ -54,7 +54,10 @@ def test_cross_scope_links_use_required_titles():
             if f"/d/{target_uid}/" not in url:
                 continue
             if id(link) in nav_ids:
-                assert title == DASHBOARD_TITLES[target_uid]
+                assert title == {
+                    "bioetl-control-plane-v1": "Replay",
+                    "bioetl-dq-v2": "Quality",
+                }[target_uid]
                 assert "${run_id:queryparam}" in url
                 continue
             if "viewPanel=" in url:
@@ -127,14 +130,15 @@ def test_incident_links_share_one_title_per_exact_url(profile: str) -> None:
     for link in links:
         titles.setdefault(link["url"], set()).add(link["title"])
 
-    destinations = {
+    numbered_destinations = {
         DASHBOARD_TITLES[uid]
         for uid in ("bioetl-control-plane-v1", "bioetl-overview-v2", "bioetl-dq-v2")
     }
-    for panel_id in (1000, 2542):
-        assert destinations <= set(anchors[panel_id].values())
+    short_destinations = {"Replay", "Overview", "Quality"}
+    assert short_destinations <= set(anchors[1000].values())
+    assert numbered_destinations <= set(anchors[2542].values())
     assert any(
-        "var-run_id=-" in url and title == DASHBOARD_TITLES["bioetl-run-explorer-v1"]
+        "var-run_id=-" in url and title == "Runs"
         for url, title in anchors[1000].items()
     )
     assert any(

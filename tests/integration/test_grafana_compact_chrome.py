@@ -116,9 +116,11 @@ assert.equal(models.length, 10);
       const viewport = renderer.layoutViewportForZoom({width:1366, height:768}, zoom);
       const page = await browser.newPage({viewport, deviceScaleFactor:zoom/100, colorScheme});
       // Panel 1000 content box with the standard Grafana chrome and menu.
-      const width = zoom === 100 ? 930 : 567;
+      // Shared v3 navigation is 14 columns wide and two rows plus Retry, so
+      // the content box follows the h=3 panel after the same chrome allowance.
+      const width = Math.round((zoom === 100 ? 930 : 567) * 14 / 24);
       await page.setContent('<style>html{color-scheme:light dark}body{margin:0}</style>' +
-        '<div data-panelid="1000" style="height:50px;width:' + width + 'px;overflow:hidden"></div>' +
+        '<div data-panelid="1000" style="height:92px;width:' + width + 'px;overflow:hidden"></div>' +
         '<div style="position:absolute;top:0;left:' + (width-100) +
         'px;width:100px;height:25px;background:gray">Toolbar</div>');
       await page.evaluate("globalThis.__bioetlProbeEllipsis=(" + renderer.probeEllipsis + ")");
@@ -130,7 +132,7 @@ assert.equal(models.length, 10);
           for (const el of panel.querySelectorAll("[style]")) {
             el.style.removeProperty("white-space");
             el.style.removeProperty("overflow");
-            if (el.style.flex === "1 1 9.5rem") el.style.removeProperty("flex");
+            if (el.style.flex === "1 1 0") el.style.removeProperty("flex");
           }
         }, html);
         const retry = page.locator(".bioetl-run-catalog-retry");

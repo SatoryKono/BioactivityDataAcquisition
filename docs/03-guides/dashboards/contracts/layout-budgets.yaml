@@ -7,47 +7,47 @@ profiles:
     provider: grafana/provisioning/dashboards/bioetl.yaml
     root_panel_geometry:
       bioetl-incident-v1.json:
-        2010: {x: 0, y: 5, w: 24, h: 9}
-        2005: {x: 0, y: 16, w: 24, h: 7}
+        2010: {x: 0, y: 7, w: 24, h: 9}
+        2005: {x: 0, y: 18, w: 24, h: 7}
   adaptive:
     directory: grafana/dashboards-adaptive
     provider: grafana/provisioning/dashboards-adaptive/bioetl.yaml
     root_panel_geometry:
       bioetl-incident-v1.json:
-        2010: {x: 0, y: 5, w: 24, h: 9}
-        2005: {x: 0, y: 16, w: 24, h: 7}
+        2010: {x: 0, y: 7, w: 24, h: 9}
+        2005: {x: 0, y: 18, w: 24, h: 7}
 root_panel_geometry:
   bioetl-incident-v1.json:
-    9400: {x: 0, y: 0, w: 6, h: 3}
-    1000: {x: 0, y: 3, w: 24, h: 2}
-    9401: {x: 6, y: 0, w: 18, h: 3}
-    2001: {x: 0, y: 14, w: 24, h: 2}
+    9400: {x: 14, y: 0, w: 10, h: 7}
+    1000: {x: 0, y: 4, w: 14, h: 3}
+    9401: {x: 0, y: 0, w: 14, h: 4}
+    2001: {x: 0, y: 16, w: 24, h: 2}
   bioetl-run-explorer-v1.json:
-    1000: {x: 0, y: 0, w: 24, h: 2}
-    1: {x: 0, y: 32, w: 24, h: 3}
-    3010: {x: 0, y: 2, w: 24, h: 30}
+    1000: {x: 0, y: 0, w: 14, h: 4}
+    1: {x: 14, y: 0, w: 10, h: 4}
+    3010: {x: 0, y: 4, w: 24, h: 30}
   bioetl-control-plane-v1.json:
-    9422: {x: 0, y: 0, w: 11, h: 3}
-    9400: {x: 11, y: 0, w: 13, h: 3}
-    1000: {x: 0, y: 3, w: 24, h: 2}
-    9423: {x: 0, y: 5, w: 24, h: 11}
+    9422: {x: 0, y: 0, w: 14, h: 4}
+    9400: {x: 14, y: 0, w: 10, h: 7}
+    1000: {x: 0, y: 4, w: 14, h: 3}
+    9423: {x: 0, y: 7, w: 24, h: 9}
     9408: {x: 0, y: 16, w: 24, h: 6}
   bioetl-overview-v2.json:
     99: {x: 0, y: 7, w: 10, h: 9}
     9002: {x: 10, y: 7, w: 14, h: 9}
     9300: {x: 0, y: 16, w: 24, h: 6}
-    9603: {x: 0, y: 0, w: 16, h: 5}
-    1000: {x: 0, y: 5, w: 24, h: 2}
-    9604: {x: 16, y: 0, w: 8, h: 5}
+    9603: {x: 0, y: 0, w: 14, h: 4}
+    1000: {x: 0, y: 4, w: 14, h: 3}
+    9604: {x: 14, y: 0, w: 10, h: 7}
     9605: {x: 0, y: 22, w: 12, h: 5}
     9606: {x: 12, y: 22, w: 12, h: 5}
     2005: {x: 0, y: 27, w: 24, h: 7}
   bioetl-dq-v2.json:
-    9400: {x: 0, y: 0, w: 14, h: 3}
-    9402: {x: 14, y: 0, w: 10, h: 3}
-    1000: {x: 0, y: 3, w: 24, h: 2}
-    9406: {x: 0, y: 5, w: 24, h: 5}
-    9403: {x: 0, y: 10, w: 24, h: 6}
+    9400: {x: 0, y: 0, w: 14, h: 4}
+    9402: {x: 14, y: 0, w: 10, h: 7}
+    1000: {x: 0, y: 4, w: 14, h: 3}
+    9406: {x: 0, y: 7, w: 24, h: 5}
+    9403: {x: 0, y: 12, w: 24, h: 6}
 root_gap_exceptions: []
 note: Distinct fold constants for the five shipped dashboards. Do not unify first_window_y with first_load_y_max.
   first_load_y_max MUST stay equal to performance-budgets.yaml:first_screen_y_max.
@@ -215,6 +215,13 @@ allowlists:
       Reconfirmed by the operator on 2026-11-17 after an automated pagination change.
       This changes page containment only; internal overflow and horizontal-scroll gates still apply.
     retire_when: the operator replaces the full twenty-row catalog with a first-screen summary
+  - dashboard: bioetl-dq-v2.json
+    id: 9403
+    owner: '@bioetl-observability'
+    rationale: Shared v3 header ends at y=7. Review Selected Run Quality keeps table min height 5,
+      so Inspect Processed Records starts at y=12 with height 6 and ends at y=18. Table min height
+      cannot shrink enough to finish at FIRST_WINDOW_Y=16. The quality answer stays fully above the fold.
+    retire_when: the processed-records table can end at or before FIRST_WINDOW_Y without dropping below table min height
   first_window_overflow: []
   synthetic_zero: []
   horizontal_scroll: []

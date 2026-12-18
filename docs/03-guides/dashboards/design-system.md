@@ -527,19 +527,29 @@ Implementation guardrails:
 Источник фиксированного словаря для `links[].title`: `docs/03-guides/dashboards/navigation-contract.md`.
 
 Правила:
-- Названия top-level ссылок MUST совпадать с каноническими строками из navigation contract: `Run Explorer`, `Replay Readiness`, `Run Overview`, `Data Quality`, `Incident Workspace` (visible bus; **no** `Silver Reject Explorer` / `Explore Logs` / `Explore Traces`).
+- Названия видимых top-level ссылок шины MUST совпадать с короткими строками navigation contract: `Runs`, `Overview`, `Replay`, `Quality`, `Incidents` (visible bus; **no** `Silver Reject Explorer` / `Explore Logs` / `Explore Traces`). Полные имена dashboard остаются в `aria-label` и `title`.
 - Формулировки вида `Back to Overview`, `5. Control Plane`, `6. Workflow Overview`, `Explore Logs (Loki, tracing profile)`, `Explore Traces (Tempo, tracing profile)`, `Next Recommended Drilldown`, and reintroduced adjunct titles, считаются legacy-лексикой и не допускаются в shipped top navigation.
 
 Navigation panel 1000 uses five destinations on all five operator dashboards.
-In Native and Adaptive, reserve all 24 columns and two grid rows for the bus.
-Start at y=0 above the Explorer catalog or directly after the primary answer
-on the four detail dashboards (y=3 or y=4). Keep the first-window (y<16)
-and first-load (y<28) budgets separate. Use the numbered destination order
-for keyboard traversal and skip the current dashboard.
-The current dashboard is a non-interactive label. The catalog state, its UTC
+Visible labels are two rows, width 14: `Runs | Overview`, then
+`Replay | Quality | Incidents`. Numeric prefixes stay on dashboard titles and
+URL slugs, not on the visible chips. Explorer navigation is `14×4` at the top
+left; the other dashboards place a `14×4` primary panel, a `14×3` navigation
+panel, and a `10×7` right area. Keep the first-window (y<16) and first-load
+(y<28) budgets separate. Replay keeps `Review Exact Replay Checks` ending at
+y=16: the checks table yields two rows so pagination containment stays inside
+the fold, and later Replay bands keep their previous y. Data Quality applies
+the +2 content shift; `Inspect Processed Records` then ends at y=18 and is
+straddle-allowlisted because table min height cannot absorb those two rows.
+Keyboard order follows the visible rows and skips the
+current dashboard.
+The current dashboard is a non-interactive label with `aria-current="page"`.
+Catalog status and Retry are separate actions. The catalog state, its UTC
 timestamp when stale and the keyboard-focusable Retry link must remain fully
-visible after wrapping in either theme, including at 200% zoom. Retry retains
-the current selection and time range. Run Explorer also exposes row actions.
+visible in either theme, including at 200% zoom. The navigation container keeps
+100px of right padding so the floating panel toolbar does not cover the last
+chip. Retry retains the current selection and time range. Run Explorer also
+exposes row actions.
 
 ### 7.1) Link title style-guide: Back / Open / Investigate
 
@@ -605,10 +615,10 @@ drilldown-параметра `viewPanel`) несёт ровно одну под�
 
 Документированные исключения:
 
-- навигационная шина (`panel id=1000`) и полоса cross-domain handoff
-  (`panel id=2542` в Incident Workspace) сохраняют нумерованные названия
-  портфеля (`1. Run Explorer` … `5. Incident Workspace`) — явное исключение
-  из правила подписей;
+- навигационная шина (`panel id=1000`) использует короткие видимые подписи
+  `Runs`, `Overview`, `Replay`, `Quality`, `Incidents`; полоса cross-domain
+  handoff (`panel id=2542` в Incident Workspace) сохраняет нумерованные
+  названия портфеля — явное исключение из правила подписей;
 - ссылка на собственную доску — это действие строки, а не навигация
   (`Select this run`, `Reset filters`);
 - ссылка с `viewPanel=` адресует одну панель, а не корень дашборда, и сохраняет

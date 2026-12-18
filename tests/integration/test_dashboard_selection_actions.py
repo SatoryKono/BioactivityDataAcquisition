@@ -32,7 +32,7 @@ def test_navigation_changes_scope_only_on_global_return_to_catalog(path: Path) -
         assert "${__url_time_range}" in url
         assert url in content
         assert link["includeVars"] is False
-        if link["title"] != "1. Run Explorer":
+        if link["title"] != "Runs":
             for selector in ("workflow", "pipeline", "run_type", "run_id"):
                 assert f"${{{selector}:queryparam}}" in url
             assert "Preserves selected scope and time range." in link["tooltip"]
@@ -48,8 +48,9 @@ def test_run_explorer_has_explicit_header_reset(profile: str) -> None:
     assert header["type"] == "text"
     assert header["options"]["mode"] == "html"
     assert header["options"]["bioetlDisplayTitle"] == "Understand Run Scope"
-    # Scope banner sits below the twenty-run catalog (scroll past 3010).
-    assert header["gridPos"]["y"] >= catalog["gridPos"]["y"] + catalog["gridPos"]["h"]
+    # Scope banner sits in the right header cell beside navigation.
+    assert header["gridPos"] == {"x": 14, "y": 0, "w": 10, "h": 4}
+    assert catalog["gridPos"]["y"] == header["gridPos"]["y"] + header["gridPos"]["h"]
     html = unescape(header["options"]["content"])
     assert "Reset filters" in html
     assert "<a href=" in html and "</a>" in html

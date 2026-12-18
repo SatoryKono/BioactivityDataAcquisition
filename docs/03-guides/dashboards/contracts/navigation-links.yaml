@@ -80,33 +80,33 @@ selection_serialization:
       retain: [workflow, pipeline, run_type, run_id]
 required_top_level_links_by_uid:
   bioetl-run-explorer-v1:
-  - 2. Replay Readiness
-  - 3. Run Overview
-  - 4. Data Quality
-  - 5. Incident Workspace
+  - Replay
+  - Overview
+  - Quality
+  - Incidents
   bioetl-control-plane-v1:
-  - 1. Run Explorer
-  - 3. Run Overview
-  - 4. Data Quality
-  - 5. Incident Workspace
+  - Runs
+  - Overview
+  - Quality
+  - Incidents
   bioetl-overview-v2:
-  - 1. Run Explorer
-  - 2. Replay Readiness
-  - 4. Data Quality
-  - 5. Incident Workspace
+  - Runs
+  - Replay
+  - Quality
+  - Incidents
   bioetl-dq-v2:
-  - 1. Run Explorer
-  - 2. Replay Readiness
-  - 3. Run Overview
-  - 5. Incident Workspace
+  - Runs
+  - Replay
+  - Overview
+  - Incidents
   bioetl-incident-v1:
-  - 1. Run Explorer
-  - 2. Replay Readiness
-  - 3. Run Overview
-  - 4. Data Quality
+  - Runs
+  - Replay
+  - Overview
+  - Quality
 top_level_link_priority_by_uid:
   bioetl-overview-v2:
-  - title: 2. Replay Readiness
+  - title: Replay
     target_uid: bioetl-control-plane-v1
     priority: secondary
     semantics: scoped_control_plane_handoff
@@ -114,7 +114,7 @@ top_level_link_priority_by_uid:
 # every cross-dashboard link that addresses a dashboard root (no viewPanel
 # drilldown) carries exactly one label fleet-wide, derived from the target
 # dashboard name. The numbered portfolio titles stay reserved for the
-# navigation surfaces listed below.
+# navigation surfaces listed below. Panel 1000 uses the short visible labels.
 canonical_dashboard_link_labels:
   bioetl-run-explorer-v1: Open Run Explorer
   bioetl-control-plane-v1: Open Replay Readiness
@@ -128,7 +128,7 @@ canonical_dashboard_link_label_rules:
   one_label_per_addressee: true
   navigation_surface_exceptions:
   - panel_id: 1000
-    reason: The shared navigation bus keeps the numbered portfolio titles.
+    reason: The shared navigation bus uses the short visible labels Runs, Overview, Replay, Quality and Incidents.
   - panel_id: 2542
     uid: bioetl-incident-v1
     reason: The cross-domain handoff strip keeps the numbered portfolio titles.
@@ -262,7 +262,7 @@ preserved_identity_handoff:
   excluded_source_uids: []
   excluded_target_uids: []
   semantics: Scoped links carry Workflow, Pipeline, Run Type, Run ID and the
-    selected time context. The header link titled "1. Run Explorer" always
+    selected time context. The header link titled "Runs" always
     applies global_explorer_reset, even when a run is selected. Contextual
     links to Run Explorer keep their declared scope. Row selection uses the
     concrete row identity.
@@ -504,18 +504,24 @@ navigation_transition_contract:
 visual_bus_zone:
   y_by_uid:
     bioetl-run-explorer-v1: 0
+    bioetl-control-plane-v1: 4
+    bioetl-overview-v2: 4
+    bioetl-dq-v2: 4
+    bioetl-incident-v1: 4
+  width: 14
+  height_by_uid:
+    bioetl-run-explorer-v1: 4
     bioetl-control-plane-v1: 3
-    bioetl-overview-v2: 5
+    bioetl-overview-v2: 3
     bioetl-dq-v2: 3
     bioetl-incident-v1: 3
-  width: 24
-  height: 2
+  height: 3
 visual_bus_titles_ordered:
-- 1. Run Explorer
-- 2. Replay Readiness
-- 3. Run Overview
-- 4. Data Quality
-- 5. Incident Workspace
+- Runs
+- Replay
+- Overview
+- Quality
+- Incidents
 visual_bus_uids_ordered:
 - bioetl-run-explorer-v1
 - bioetl-control-plane-v1
@@ -523,7 +529,7 @@ visual_bus_uids_ordered:
 - bioetl-dq-v2
 - bioetl-incident-v1
 global_explorer_reset:
-  # Panel 1000, visible anchor and panel link titled "1. Run Explorer".
+  # Panel 1000, visible anchor and panel link titled "Runs".
   # Send literal reset values on every inbound header click.
   target_uid: bioetl-run-explorer-v1
   workflow: .*
@@ -537,28 +543,28 @@ navigation_surfaces:
     panel_id: 1000
     # Default short band for link-only buses without embedded subtitle chrome.
     # Per-UID overrides below are authoritative for gates (RF-001 / DASH-NAV-001).
-    height: 2
-    width: 24
+    height: 3
+    width: 14
     by_uid:
       bioetl-run-explorer-v1:
-        width: 24
-        height: 2
+        width: 14
+        height: 4
         rationale: >
-          Show recent launches after a single navigation band at large zoom.
+          Explorer keeps navigation in the left header beside the scope panel.
       bioetl-control-plane-v1:
-        width: 24
-        height: 2
+        width: 14
+        height: 3
       bioetl-overview-v2:
-        width: 24
-        height: 2
+        width: 14
+        height: 3
         rationale: >
           The first-window panels label the saved-run and fleet scopes directly.
       bioetl-dq-v2:
-        width: 24
-        height: 2
+        width: 14
+        height: 3
       bioetl-incident-v1:
-        width: 24
-        height: 2
+        width: 14
+        height: 3
     uids:
     - bioetl-run-explorer-v1
     - bioetl-control-plane-v1

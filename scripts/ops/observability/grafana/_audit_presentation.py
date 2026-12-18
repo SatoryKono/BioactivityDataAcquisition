@@ -627,7 +627,7 @@ def align_native_incident_fold(dashboard: dict) -> None:
         },
     )
     detail_start = panels[2020]["gridPos"]["y"]
-    _move_detail_rows(root, detail_start, 23)
+    _move_detail_rows(root, detail_start, 25)
     # Pair provider counts like their DQ/control-plane neighbours. This keeps
     # the fleet section denser than the visible scope status (DASH-DENSITY-002).
     fleet = panels[8812]["panels"]
@@ -636,14 +636,14 @@ def align_native_incident_fold(dashboard: dict) -> None:
     _move_detail_rows(fleet, positions[908]["y"], provider_y + 4)
     positions[6].update(x=0, w=12)
     positions[259].update(x=12, y=provider_y, w=12)
-    panels[9400]["gridPos"].update(x=0, y=0, w=6, h=3)
-    panels[2010]["gridPos"].update(x=0, y=5, w=24, h=9)
-    panels[2005]["gridPos"].update(x=0, y=16, w=24, h=7)
-    panels[1000]["gridPos"].update(x=0, y=3, w=24, h=2)
-    panels[9401]["gridPos"].update(x=6, y=0, w=18, h=3)
+    panels[9400]["gridPos"].update(x=14, y=0, w=10, h=7)
+    panels[2010]["gridPos"].update(x=0, y=7, w=24, h=9)
+    panels[2005]["gridPos"].update(x=0, y=18, w=24, h=7)
+    panels[1000]["gridPos"].update(x=0, y=4, w=14, h=3)
+    panels[9401]["gridPos"].update(x=0, y=0, w=14, h=4)
     # Severity status card: background fill matches visual-semantics allowlist.
     panels[9401]["options"]["colorMode"] = "background"
-    panels[2001]["gridPos"].update(x=0, y=14, w=24, h=2)
+    panels[2001]["gridPos"].update(x=0, y=16, w=24, h=2)
     apply_alert_history(dashboard, {panel["id"]: panel for panel in _walk_panels(root)})
     align_incident_link_titles(root)
     _clarify_incident_chart_axes(dashboard)
@@ -745,13 +745,13 @@ def apply_portfolio_evidence_contract(payload: dict) -> None:
             panels[1].get("description", "").replace("latest 10", "latest 20")
         )
     if uid == "bioetl-dq-v2":
-        panels[9400]["gridPos"].update(x=0, y=0, w=14, h=3)
-        panels[9402]["gridPos"].update(x=14, y=0, w=10, h=3)
-        panels[1000]["gridPos"].update(x=0, y=3, w=24, h=2)
-        panels[9406]["gridPos"].update(x=0, y=5, w=24, h=5)
-        panels[9403]["gridPos"].update(x=0, y=10, w=24, h=6)
+        panels[9400]["gridPos"].update(x=0, y=0, w=14, h=4)
+        panels[9402]["gridPos"].update(x=14, y=0, w=10, h=7)
+        panels[1000]["gridPos"].update(x=0, y=4, w=14, h=3)
+        panels[9406]["gridPos"].update(x=0, y=7, w=24, h=5)
+        panels[9403]["gridPos"].update(x=0, y=12, w=24, h=6)
         row = panels[9450]
-        _shift_panel(row, 16 - row["gridPos"]["y"])
+        _shift_panel(row, 18 - row["gridPos"]["y"])
         exact_run_guidance = "Choose a Run ID to inspect its saved evidence"
         payload["description"] = (
             payload.get("description", "")

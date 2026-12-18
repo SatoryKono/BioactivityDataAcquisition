@@ -577,39 +577,14 @@
   "style": "dark",
   "panels": [
     {
-      "id": 9400,
-      "type": "text",
-      "title": "",
-      "description": "Explains the incident-triage question and the evidence scopes used on this read-only dashboard. CURRENT ranks suspects from current fleet telemetry in GLOBAL scope; Pipeline and Run ID do not filter suspects. SELECTED RUN uses HTTP-backed evidence for one exact run; run_id never filters Prometheus. No suspects means none were found in the current scope and does not prove the fleet is healthy Run coverage: IN RANGE / OUT OF RANGE / UNKNOWN. Set range to run when OUT OF RANGE. Effective refresh: 60s · timezone: browser. Effective filters: provider=${provider}. VALID EMPTY is an empty suspect list, not a healthy fleet. Suspects are not verified causes.",
-      "gridPos": {
-        "h": 3,
-        "w": 6,
-        "x": 0,
-        "y": 0
-      },
-      "options": {
-        "mode": "html",
-        "bioetlDisplayTitle": "Understand Incident Scope",
-        "content": "<div style=\"max-width:96ch;white-space:normal;padding:4px 10px;border-left:4px solid #6b7280;font-size:16px;line-height:1.2;overflow-wrap:anywhere\">GLOBAL · CURRENT: Unverified signals. Independent of Run ID.</div>"
-      },
-      "links": [
-        {
-          "title": "Inspect ranked suspects",
-          "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=2010&${__url_time_range}",
-          "includeVars": false,
-          "targetBlank": false
-        }
-      ]
-    },
-    {
       "id": 9401,
       "type": "bioetl-selectorshell-panel",
       "title": "Monitor Scope Status",
       "description": "CURRENT · Worst domain in the selected workflow/pipeline/run-type scope; Run ID does not filter this card. Mapping: 0=OK, 1=UNKNOWN, 2=WARN, 3=CRIT. The label identifies one highest-priority workflow and domain (ties may exist). Open the card for workflow evidence and its publication clock; a workflow-wide failure does not prove this pipeline failed. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
       "gridPos": {
-        "h": 3,
-        "w": 18,
-        "x": 6,
+        "h": 4,
+        "w": 14,
+        "x": 0,
         "y": 0
       },
       "datasource": {
@@ -735,24 +710,49 @@
       "transformations": []
     },
     {
+      "id": 9400,
+      "type": "text",
+      "title": "",
+      "description": "Explains the incident-triage question and the evidence scopes used on this read-only dashboard. CURRENT ranks suspects from current fleet telemetry in GLOBAL scope; Pipeline and Run ID do not filter suspects. SELECTED RUN uses HTTP-backed evidence for one exact run; run_id never filters Prometheus. No suspects means none were found in the current scope and does not prove the fleet is healthy Run coverage: IN RANGE / OUT OF RANGE / UNKNOWN. Set range to run when OUT OF RANGE. Effective refresh: 60s · timezone: browser. Effective filters: provider=${provider}. VALID EMPTY is an empty suspect list, not a healthy fleet. Suspects are not verified causes.",
       "gridPos": {
-        "h": 2,
-        "w": 24,
+        "h": 7,
+        "w": 10,
+        "x": 14,
+        "y": 0
+      },
+      "options": {
+        "mode": "html",
+        "bioetlDisplayTitle": "Understand Incident Scope",
+        "content": "<div style=\"max-width:96ch;white-space:normal;padding:4px 10px;border-left:4px solid #6b7280;font-size:16px;line-height:1.2;overflow-wrap:anywhere\">GLOBAL · CURRENT: Unverified signals. Independent of Run ID.</div>"
+      },
+      "links": [
+        {
+          "title": "Inspect ranked suspects",
+          "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=2010&${__url_time_range}",
+          "includeVars": false,
+          "targetBlank": false
+        }
+      ]
+    },
+    {
+      "gridPos": {
+        "h": 3,
+        "w": 14,
         "x": 0,
-        "y": 3
+        "y": 4
       },
       "id": 1000,
       "options": {
         "mode": "html",
         "bioetlDisplayTitle": "Navigate Dashboards",
-        "content": "<div class=\"bioetl-nav\" role=\"navigation\" aria-label=\"BioETL dashboards\" style=\"display:flex;flex-wrap:wrap;gap:4px;align-items:stretch;padding:0 2px;overflow:visible;white-space:normal;font-size:16px;letter-spacing:-0.5px\"><div style=\"display:flex\"><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"1. Run Explorer (Run Explorer). Scope reset: Workflow, Pipeline and Run Type return to All. Clears the selected Run ID and search. Preserves the time range.\" href=\"/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=.*&amp;var-pipeline=.*&amp;var-run_type=.*&amp;var-run_id=-&amp;var-lookup_run_id=&amp;${__url_time_range}\">1. Run Explorer</a></div><div style=\"display:flex\"><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"2. Replay Readiness (Replay Readiness). Preserves selected scope and time range.\" href=\"/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">2. Replay Readiness</a></div><div style=\"display:flex\"><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"3. Run Overview (Run Overview). Preserves selected scope and time range.\" href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">3. Run Overview</a></div><div style=\"display:flex;gap:4px\"><div style=\"display:flex\"><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"4. Data Quality (Data Quality). Preserves selected scope and time range.\" href=\"/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">4. Data Quality</a></div><div style=\"display:flex\"><span class=\"bioetl-nav-current\" aria-current=\"page\" data-current=\"page\" title=\"5. Incident Workspace (Incident Workspace)\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#ffffff;background:#1d4ed8;border:2px solid #7dd3fc;cursor:default;text-decoration:underline;pointer-events:none;display:block\">5. Incident Workspace</span></div></div><div class=\"bioetl-run-catalog\" style=\"display:flex;align-items:center;gap:4px;min-width:44%;max-width:100%\"><span class=\"bioetl-run-catalog-status\" role=\"status\" title=\"${selector_catalog_availability:raw}\" aria-label=\"${selector_catalog_availability:raw}\" style=\"display:inline-block;min-width:94px;padding:0;box-sizing:border-box;align-self:center;text-align:center;white-space:normal;font:600 16px/19px Arial,Liberation Sans,sans-serif;border:1px solid currentColor;border-radius:3px\">${selector_catalog_availability:text}</span><a class=\"bioetl-run-catalog-retry\" aria-label=\"Retry catalog\" title=\"Retry catalog while preserving the selected run and time range\" href=\"/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${provider:queryparam}&amp;${alert_history:queryparam}&amp;${read_latency_quantile:queryparam}&amp;${__url_time_range}\" target=\"_top\" style=\"align-self:center;font:600 16px/19px Arial,Liberation Sans,sans-serif;text-decoration:underline\">Retry</a></div></div>"
+        "content": "<div class=\"bioetl-nav\" role=\"navigation\" aria-label=\"BioETL dashboards\" style=\"display:flex;flex-direction:column;flex-wrap:wrap;gap:4px;align-items:stretch;padding:0 100px 0 2px;overflow:visible;white-space:normal;font-size:16px;letter-spacing:-0.5px\"><div class=\"bioetl-nav-row\" style=\"display:flex;gap:4px;width:100%;min-width:0;align-items:stretch\"><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 0;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"1. Run Explorer (Run Explorer). Scope reset: Workflow, Pipeline and Run Type return to All. Clears the selected Run ID and search. Preserves the time range.\" aria-label=\"1. Run Explorer (Run Explorer)\" href=\"/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=.*&amp;var-pipeline=.*&amp;var-run_type=.*&amp;var-run_id=-&amp;var-lookup_run_id=&amp;${__url_time_range}\">Runs</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 0;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"3. Run Overview (Run Overview). Preserves selected scope and time range.\" aria-label=\"3. Run Overview (Run Overview)\" href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">Overview</a></div><div class=\"bioetl-nav-row\" style=\"display:flex;gap:4px;width:100%;min-width:0;align-items:stretch\"><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 0;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"2. Replay Readiness (Replay Readiness). Preserves selected scope and time range.\" aria-label=\"2. Replay Readiness (Replay Readiness)\" href=\"/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">Replay</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 0;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"4. Data Quality (Data Quality). Preserves selected scope and time range.\" aria-label=\"4. Data Quality (Data Quality)\" href=\"/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">Quality</a><span class=\"bioetl-nav-current\" aria-current=\"page\" data-current=\"page\" title=\"5. Incident Workspace (Incident Workspace)\" aria-label=\"5. Incident Workspace (Incident Workspace)\" style=\"box-sizing:border-box;flex:1 1 0;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#ffffff;background:#1d4ed8;border:2px solid #7dd3fc;cursor:default;text-decoration:underline;pointer-events:none;display:block\">Incidents</span></div><div class=\"bioetl-run-catalog\" style=\"display:flex;align-items:center;gap:4px;min-width:44%;max-width:100%\"><span class=\"bioetl-run-catalog-status\" role=\"status\" title=\"${selector_catalog_availability:raw}\" aria-label=\"${selector_catalog_availability:raw}\" style=\"display:inline-block;min-width:94px;padding:0;box-sizing:border-box;align-self:center;text-align:center;white-space:normal;font:600 16px/19px Arial,Liberation Sans,sans-serif;border:1px solid currentColor;border-radius:3px\">${selector_catalog_availability:text}</span><a class=\"bioetl-run-catalog-retry\" aria-label=\"Retry catalog\" title=\"Retry catalog while preserving the selected run and time range\" href=\"/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${provider:queryparam}&amp;${alert_history:queryparam}&amp;${read_latency_quantile:queryparam}&amp;${__url_time_range}\" target=\"_top\" style=\"align-self:center;font:600 16px/19px Arial,Liberation Sans,sans-serif;text-decoration:underline\">Retry</a></div></div>"
       },
       "title": "",
-      "description": "Sanitizer-compatible navigation bus with native keyboard focus. Shared five-dashboard bus, numbered 1-5 (flex-wrap chips): 1. Run Explorer / 2. Replay Readiness / 3. Run Overview / 4. Data Quality / 5. Incident Workspace. Slugs are the Grafana title slugs. Current workspace is a non-interactive <span class=\"bioetl-nav-current\"> (aria-current=page, underlined) so active state is not color-only and is not a link. Handoffs open same-tab, preserve current time range, and document scope reset or context mapping on cross-scope transitions. Chips wrap at narrow and 200% CSS budgets without horizontal clipping. Chip colors are theme-safe for dark and light.",
+      "description": "Sanitizer-compatible navigation bus with native keyboard focus. Shared five-dashboard bus in two rows: Runs | Overview; Replay | Quality | Incidents. Visible labels omit numeric prefixes; accessible names keep the full dashboard titles. Slugs are the Grafana title slugs. Current workspace is a non-interactive <span class=\"bioetl-nav-current\"> (aria-current=page, underlined) so active state is not color-only and is not a link. Catalog status and Retry stay separate actions. Handoffs open same-tab, preserve current time range, and document scope reset or context mapping on cross-scope transitions. Chip colors are theme-safe for dark and light.",
       "type": "text",
       "links": [
         {
-          "title": "1. Run Explorer",
+          "title": "Runs",
           "url": "/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=.*&var-pipeline=.*&var-run_type=.*&var-run_id=-&var-lookup_run_id=&${__url_time_range}",
           "tooltip": "1. Run Explorer (Run Explorer). Scope reset: Workflow, Pipeline and Run Type return to All. Clears the selected Run ID and search. Preserves the time range.",
           "type": "link",
@@ -764,7 +764,7 @@
           "tags": []
         },
         {
-          "title": "2. Replay Readiness",
+          "title": "Replay",
           "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
           "tooltip": "2. Replay Readiness (Replay Readiness). Preserves selected scope and time range.",
           "type": "link",
@@ -776,7 +776,7 @@
           "tags": []
         },
         {
-          "title": "3. Run Overview",
+          "title": "Overview",
           "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
           "tooltip": "3. Run Overview (Run Overview). Preserves selected scope and time range.",
           "type": "link",
@@ -788,7 +788,7 @@
           "tags": []
         },
         {
-          "title": "4. Data Quality",
+          "title": "Quality",
           "url": "/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
           "tooltip": "4. Data Quality (Data Quality). Preserves selected scope and time range.",
           "type": "link",
@@ -810,7 +810,7 @@
         "h": 9,
         "w": 24,
         "x": 0,
-        "y": 5
+        "y": 7
       },
       "datasource": {
         "type": "prometheus",
@@ -1662,7 +1662,7 @@
         "h": 2,
         "w": 24,
         "x": 0,
-        "y": 14
+        "y": 16
       },
       "options": {
         "mode": "html",
@@ -1687,7 +1687,7 @@
         "h": 7,
         "w": 24,
         "x": 0,
-        "y": 16
+        "y": 18
       },
       "datasource": {
         "type": "prometheus",
@@ -2288,7 +2288,7 @@
           "title": "Review Observability States",
           "gridPos": {
             "x": 0,
-            "y": 24,
+            "y": 26,
             "w": 12,
             "h": 2
           },
@@ -2308,7 +2308,7 @@
         {
           "gridPos": {
             "x": 12,
-            "y": 24,
+            "y": 26,
             "w": 8,
             "h": 2
           },
@@ -2521,7 +2521,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 26,
+            "y": 28,
             "w": 8,
             "h": 8
           },
@@ -2672,7 +2672,7 @@
           },
           "gridPos": {
             "x": 8,
-            "y": 26,
+            "y": 28,
             "w": 7,
             "h": 3
           },
@@ -2785,7 +2785,7 @@
           },
           "gridPos": {
             "x": 15,
-            "y": 26,
+            "y": 28,
             "w": 9,
             "h": 8
           },
@@ -2894,7 +2894,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 23,
+        "y": 25,
         "w": 24,
         "h": 1
       },
@@ -2909,7 +2909,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 24,
+        "y": 26,
         "w": 24,
         "h": 1
       },
@@ -2921,7 +2921,7 @@
           "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Choose run opens the catalog for the signal pipeline. The ranked metrics do not identify a run. For exact run evidence, use Inspect Selected Run. Inspect signals opens global measurements when no pipeline is identified. Browser Back restores the previous Incident filters. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
           "gridPos": {
             "x": 0,
-            "y": 25,
+            "y": 27,
             "w": 24,
             "h": 12
           },
@@ -3760,7 +3760,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 25,
+        "y": 27,
         "w": 24,
         "h": 1
       },
@@ -3772,7 +3772,7 @@
           "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the earliest active start in the matching state bucket using the dashboard timezone (browser time). Source start time can be Unknown. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
           "gridPos": {
             "x": 0,
-            "y": 26,
+            "y": 28,
             "w": 24,
             "h": 6
           },
@@ -4357,7 +4357,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 26
+        "y": 28
       },
       "collapsed": true,
       "panels": [
@@ -4370,7 +4370,7 @@
             "h": 14,
             "w": 24,
             "x": 0,
-            "y": 27
+            "y": 29
           },
           "datasource": {
             "type": "prometheus",
@@ -4506,7 +4506,7 @@
             "h": 4,
             "w": 24,
             "x": 0,
-            "y": 41
+            "y": 43
           },
           "options": {
             "mode": "html",
@@ -4524,7 +4524,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 27
+        "y": 29
       },
       "collapsed": true,
       "description": "Selected pipeline may differ from row pipeline (blast radius)",
@@ -4538,7 +4538,7 @@
             "h": 7,
             "w": 24,
             "x": 0,
-            "y": 28
+            "y": 30
           },
           "datasource": {
             "type": "prometheus",
@@ -4771,7 +4771,7 @@
             "h": 4,
             "w": 24,
             "x": 0,
-            "y": 35
+            "y": 37
           },
           "datasource": {
             "type": "prometheus",
@@ -4976,7 +4976,7 @@
             "h": 7,
             "w": 24,
             "x": 0,
-            "y": 39
+            "y": 41
           },
           "datasource": {
             "type": "prometheus",
@@ -5206,7 +5206,7 @@
           "description": "GLOBAL / CURRENT · Exact runtime rule operands at the same query evaluation time. Lag uses a 15m maximum; backlog uses the latest non-validation sample. Validation backlog is a separate signal, validation_backlog; this table does not represent the BioETLStageBacklogActive alert window. Lag is elapsed run time sampled when backlog is nonzero, not input-record event age. Inspect Stage Snapshot Clocks for application observation and Pushgateway publication; legacy observation and source-event times remain UNKNOWN. Persisted gauges can outlive a finished run or exporter restart. Evaluation time is not observation time. A verified response with no observation rows shows UNKNOWN — no current observations. Query failures are errors. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
           "gridPos": {
             "x": 0,
-            "y": 46,
+            "y": 48,
             "w": 24,
             "h": 10
           },
@@ -5483,7 +5483,7 @@
           "description": "GLOBAL / CURRENT · Same threshold-crossing pipeline / run type / stage scope as Signal Measurements. Stage lag is elapsed run time sampled when backlog is nonzero, not the age of the oldest source record; retained lag does not keep increasing. Latest stage projection is the application's latest snapshot clock, only when emitted; it does not date the selected 15m maximum, which may belong to an earlier projection. Gateway publication is the retained job=bioetl push time, not event, scrape or run-start time. Input-record event time is not instrumented. Missing, zero or future clocks remain UNKNOWN; a recent publication never fills a missing observation. Do not associate a newer backfill or an entity-level processing anchor with an old incremental stage snapshot. Dates use dashboard timezone. Legacy snapshots cannot establish their producing run or input-event freshness. Cause verification remains separate. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
           "gridPos": {
             "x": 0,
-            "y": 56,
+            "y": 58,
             "w": 24,
             "h": 10
           },
@@ -5665,7 +5665,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 28
+        "y": 30
       },
       "description": "SELECTED RUN · Compact pipeline_run_report_v1 projection. Expand after selecting an exact Run ID. Missing run is SELECT RUN / VALID EMPTY, not OK.",
       "panels": [
@@ -5675,7 +5675,7 @@
           "title": "Review Selected Run Verdict",
           "gridPos": {
             "x": 0,
-            "y": 29,
+            "y": 31,
             "w": 24,
             "h": 5
           },
@@ -5988,7 +5988,7 @@
           "description": "SELECTED RUN · Canonical identity is Overview 9300 (rev7 §2.4).",
           "gridPos": {
             "x": 0,
-            "y": 34,
+            "y": 36,
             "w": 12,
             "h": 3
           },
@@ -6008,7 +6008,7 @@
       "description": "Expand for saved domain trust reasons for the selected Run ID.",
       "gridPos": {
         "x": 0,
-        "y": 29,
+        "y": 31,
         "w": 24,
         "h": 1
       },
@@ -6019,7 +6019,7 @@
           "title": "Inspect Selected Run Domains · Data Quality",
           "gridPos": {
             "x": 0,
-            "y": 30,
+            "y": 32,
             "w": 24,
             "h": 8
           },
@@ -6281,7 +6281,7 @@
           "description": "SELECTED RUN · Canonical stage table is DQ panel 9460 (rev7 §2.4).",
           "gridPos": {
             "x": 0,
-            "y": 38,
+            "y": 40,
             "w": 12,
             "h": 3
           },
@@ -6300,7 +6300,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 30,
+        "y": 32,
         "w": 24,
         "h": 1
       },
@@ -6312,7 +6312,7 @@
           "description": "CURRENT · Same Workflow/Pipeline/Run Type filters as Workflow above the dashboard and Pipeline/Run Type in the Dashboard controls; independent of Selected Run. Published at is the gateway publication clock, not the Prometheus evaluation clock. Retained publications do not expire after 15 minutes. Reason unavailable means no diagnostic cause is exposed by this metric. Publication age is measured at query evaluation. Display threshold: 24h (86400 seconds); STALE means age > threshold, not workflow failure. Within threshold does not prove health. Missing/invalid publication time is Not verified. The heading uses the oldest scoped publication; any known stale row takes precedence over missing coverage. Retention and health status are unchanged. Refresh the dashboard to re-evaluate. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
           "gridPos": {
             "x": 0,
-            "y": 31,
+            "y": 33,
             "w": 24,
             "h": 9
           },
@@ -6602,7 +6602,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 31,
+        "y": 33,
         "w": 24,
         "h": 1
       },
@@ -6680,7 +6680,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 32,
+            "y": 34,
             "w": 24,
             "h": 9
           },
@@ -6889,7 +6889,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 32,
+        "y": 34,
         "w": 24,
         "h": 1
       },
@@ -6903,7 +6903,7 @@
             "h": 3,
             "w": 8,
             "x": 0,
-            "y": 33
+            "y": 35
           },
           "datasource": {
             "type": "prometheus",
@@ -7413,7 +7413,7 @@
             "h": 7,
             "w": 16,
             "x": 8,
-            "y": 33
+            "y": 35
           },
           "id": 9101,
           "options": {
@@ -7496,7 +7496,7 @@
           "description": "SELECTED RUN · Completed at minus started at, as in Run Explorer. This is the entire run, not individual stage timing. No selection stays SELECT RUN; missing timestamps stay UNKNOWN. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
           "gridPos": {
             "x": 0,
-            "y": 40,
+            "y": 42,
             "w": 24,
             "h": 3
           },
@@ -7625,7 +7625,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 43,
+            "y": 45,
             "w": 12,
             "h": 6
           },
@@ -7729,7 +7729,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 43,
+            "y": 45,
             "w": 12,
             "h": 6
           },
@@ -7836,7 +7836,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 49,
+            "y": 51,
             "w": 24,
             "h": 3
           },
@@ -7936,7 +7936,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 52,
+            "y": 54,
             "w": 10,
             "h": 4
           },
@@ -8051,7 +8051,7 @@
           },
           "gridPos": {
             "x": 10,
-            "y": 52,
+            "y": 54,
             "w": 14,
             "h": 4
           },
@@ -8144,7 +8144,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 56,
+            "y": 58,
             "w": 10,
             "h": 4
           },
@@ -8259,7 +8259,7 @@
           },
           "gridPos": {
             "x": 10,
-            "y": 56,
+            "y": 58,
             "w": 14,
             "h": 4
           },
@@ -8393,7 +8393,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 60,
+            "y": 62,
             "w": 24,
             "h": 6
           },
@@ -8462,7 +8462,7 @@
           "title": "Review Cross-Domain Handoffs",
           "gridPos": {
             "x": 0,
-            "y": 66,
+            "y": 68,
             "w": 24,
             "h": 3
           },
@@ -8580,7 +8580,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 69,
+            "y": 71,
             "w": 24,
             "h": 10
           },
@@ -8633,7 +8633,7 @@
             "h": 2,
             "w": 24,
             "x": 0,
-            "y": 79
+            "y": 81
           },
           "options": {
             "mode": "html",
@@ -8678,7 +8678,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 33,
+        "y": 35,
         "w": 24,
         "h": 1
       },
@@ -8865,7 +8865,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 34,
+            "y": 36,
             "w": 24,
             "h": 7
           },
@@ -9039,7 +9039,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 41,
+            "y": 43,
             "w": 24,
             "h": 10
           },
@@ -9089,7 +9089,7 @@
           "title": "Review Runtime Escalation",
           "gridPos": {
             "x": 0,
-            "y": 51,
+            "y": 53,
             "w": 24,
             "h": 3
           },
@@ -9156,7 +9156,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 54,
+            "y": 56,
             "w": 12,
             "h": 4
           },
@@ -9268,7 +9268,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 54,
+            "y": 56,
             "w": 12,
             "h": 4
           },
@@ -9393,7 +9393,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 58,
+            "y": 60,
             "w": 10,
             "h": 4
           },
@@ -9571,7 +9571,7 @@
           },
           "gridPos": {
             "x": 10,
-            "y": 58,
+            "y": 60,
             "w": 14,
             "h": 6
           },
@@ -9650,7 +9650,7 @@
           "description": "TIME RANGE · Shows selected-range stage lag in seconds for Pipeline, Run Type, and Stage. No data means no emitted lag samples or unavailable telemetry, never zero lag. Use Worst Stage Lag and current blockers for severity",
           "gridPos": {
             "x": 0,
-            "y": 64,
+            "y": 66,
             "w": 24,
             "h": 10
           },
@@ -10061,7 +10061,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 74,
+            "y": 76,
             "w": 24,
             "h": 9
           },
@@ -10205,7 +10205,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 83,
+            "y": 85,
             "w": 24,
             "h": 3
           },
@@ -10260,7 +10260,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 34,
+        "y": 36,
         "w": 24,
         "h": 1
       },
@@ -10322,7 +10322,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 35,
+            "y": 37,
             "w": 13,
             "h": 3
           },
@@ -10422,7 +10422,7 @@
           },
           "gridPos": {
             "x": 13,
-            "y": 35,
+            "y": 37,
             "w": 11,
             "h": 3
           },
@@ -10522,7 +10522,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 38,
+            "y": 40,
             "w": 12,
             "h": 3
           },
@@ -10623,7 +10623,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 38,
+            "y": 40,
             "w": 12,
             "h": 3
           },
@@ -10723,7 +10723,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 41,
+            "y": 43,
             "w": 24,
             "h": 3
           },
@@ -10886,7 +10886,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 44,
+            "y": 46,
             "w": 24,
             "h": 6
           },
@@ -10993,7 +10993,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 50,
+            "y": 52,
             "w": 12,
             "h": 3
           },
@@ -11110,7 +11110,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 50,
+            "y": 52,
             "w": 12,
             "h": 3
           },
@@ -11188,7 +11188,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 53,
+            "y": 55,
             "w": 24,
             "h": 9
           },
@@ -11252,7 +11252,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 62,
+            "y": 64,
             "w": 24,
             "h": 6
           },
@@ -11293,7 +11293,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 35,
+        "y": 37,
         "w": 24,
         "h": 1
       },
@@ -11366,7 +11366,7 @@
             "h": 4,
             "w": 12,
             "x": 0,
-            "y": 36
+            "y": 38
           },
           "id": 891,
           "options": {
@@ -11477,7 +11477,7 @@
             "h": 4,
             "w": 12,
             "x": 12,
-            "y": 36
+            "y": 38
           },
           "id": 892,
           "options": {
@@ -11614,7 +11614,7 @@
             "h": 4,
             "w": 24,
             "x": 0,
-            "y": 40
+            "y": 42
           },
           "id": 893,
           "options": {
@@ -11730,7 +11730,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 44,
+            "y": 46,
             "w": 12,
             "h": 3
           },
@@ -11823,7 +11823,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 44,
+            "y": 46,
             "w": 12,
             "h": 3
           },
@@ -11947,7 +11947,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 47,
+            "y": 49,
             "w": 12,
             "h": 3
           },
@@ -12047,7 +12047,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 47,
+            "y": 49,
             "w": 12,
             "h": 3
           },
@@ -12134,7 +12134,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 50,
+            "y": 52,
             "w": 24,
             "h": 6
           },
@@ -12195,7 +12195,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 56,
+            "y": 58,
             "w": 24,
             "h": 6
           },
@@ -12270,7 +12270,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 62,
+            "y": 64,
             "w": 24,
             "h": 6
           },
@@ -12331,7 +12331,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 68,
+            "y": 70,
             "w": 24,
             "h": 12
           },
@@ -12413,7 +12413,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 80,
+            "y": 82,
             "w": 24,
             "h": 7
           },
@@ -12510,7 +12510,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 87,
+            "y": 89,
             "w": 24,
             "h": 7
           },
@@ -12570,7 +12570,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 36,
+        "y": 38,
         "w": 24,
         "h": 1
       },
@@ -12624,7 +12624,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 37,
+            "y": 39,
             "w": 12,
             "h": 4
           },
@@ -12728,7 +12728,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 37,
+            "y": 39,
             "w": 12,
             "h": 4
           },
@@ -12826,7 +12826,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 41,
+            "y": 43,
             "w": 12,
             "h": 4
           },
@@ -12931,7 +12931,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 41,
+            "y": 43,
             "w": 12,
             "h": 4
           },
@@ -13025,7 +13025,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 45,
+            "y": 47,
             "w": 24,
             "h": 4
           },
@@ -13091,7 +13091,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 37,
+        "y": 39,
         "w": 24,
         "h": 1
       },
@@ -13146,7 +13146,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 38,
+            "y": 40,
             "w": 12,
             "h": 4
           },
@@ -13259,7 +13259,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 38,
+            "y": 40,
             "w": 12,
             "h": 3
           },
@@ -13376,7 +13376,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 42,
+            "y": 44,
             "w": 24,
             "h": 3
           },
@@ -13428,7 +13428,7 @@
           "description": "CURRENT · Expected stage coverage for Pipeline / Run Type. Missing lag/backlog signals are listed individually. Undefined expected stages are UNKNOWN. VALID EMPTY requires a recorded complete stage catalog and every expected signal. Query failures are QUERY ERROR. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
           "gridPos": {
             "x": 0,
-            "y": 45,
+            "y": 47,
             "w": 24,
             "h": 14
           },
@@ -13580,7 +13580,7 @@
           "title": "Review Global Process Signals",
           "gridPos": {
             "x": 0,
-            "y": 59,
+            "y": 61,
             "w": 24,
             "h": 3
           },
@@ -13651,7 +13651,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 62,
+            "y": 64,
             "w": 24,
             "h": 6
           },
@@ -13732,7 +13732,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 68,
+            "y": 70,
             "w": 14,
             "h": 6
           },
@@ -13834,7 +13834,7 @@
           },
           "gridPos": {
             "x": 14,
-            "y": 68,
+            "y": 70,
             "w": 10,
             "h": 3
           },
@@ -13924,7 +13924,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 74,
+            "y": 76,
             "w": 24,
             "h": 6
           },
@@ -14026,7 +14026,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 80,
+            "y": 82,
             "w": 12,
             "h": 3
           },
@@ -14126,7 +14126,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 80,
+            "y": 82,
             "w": 12,
             "h": 3
           },
@@ -14210,7 +14210,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 83,
+            "y": 85,
             "w": 24,
             "h": 10
           },
@@ -14256,7 +14256,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 38,
+        "y": 40,
         "w": 24,
         "h": 1
       },
@@ -14291,7 +14291,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 39,
+            "y": 41,
             "w": 24,
             "h": 7
           },
@@ -14352,7 +14352,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 46,
+            "y": 48,
             "w": 24,
             "h": 7
           },
@@ -14430,7 +14430,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 53,
+            "y": 55,
             "w": 24,
             "h": 7
           },
@@ -14526,7 +14526,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 60,
+            "y": 62,
             "w": 24,
             "h": 7
           },

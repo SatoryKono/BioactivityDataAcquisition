@@ -130,7 +130,7 @@ def test_dashboards_do_not_ship_empty_options_data_links_arrays() -> None:
 def test_top_level_handoff_fails_closed_when_required_link_is_removed() -> None:
     """The real policy path must reject a removed required dashboard link."""
     link: dict[str, object] = {
-        "title": "2. Replay Readiness",
+        "title": "Replay",
         "url": (
             "/d/bioetl-control-plane-v1?var-workflow=$workflow&var-pipeline=$pipeline"
             "&var-run_type=$run_type&var-run_id=$run_id&from=$__from&to=$__to"
@@ -149,7 +149,7 @@ def test_top_level_handoff_fails_closed_when_required_link_is_removed() -> None:
 
 def test_matching_navigation_title_does_not_hide_a_different_destination() -> None:
     link = {
-        "title": "2. Replay Readiness",
+        "title": "Replay",
         "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
         "includeVars": False,
     }
@@ -683,7 +683,7 @@ def test_runtime_and_dq_dashboards_expose_control_plane_handoff() -> None:
             expected_title=(
                 "Open Replay Readiness"
                 if dashboard_name == "bioetl-incident-v1.json"
-                else "2. Replay Readiness"
+                else "Replay"
             ),
             url_prefix="/d/bioetl-control-plane-v1/2-replay-readiness",
         )
@@ -760,7 +760,7 @@ def test_global_return_to_run_explorer_resets_selectors_and_keeps_time(profile, 
         "var-lookup_run_id": [""],
         "${__url_time_range}": [""],
     }
-    link = next(link for link in panel["links"] if link["title"] == "1. Run Explorer")
+    link = next(link for link in panel["links"] if link["title"] == "Runs")
     assert link["url"] == return_url
     assert "Scope reset" in link["tooltip"]
     assert link["includeVars"] is False

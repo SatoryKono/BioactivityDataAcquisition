@@ -463,9 +463,11 @@ def test_current_consumer_uses_raw_donor_queries_and_preserves_its_own_transform
     assert scope["y"] == 0
     status = after[9401]["gridPos"]
     nav = after[1000]["gridPos"]
-    assert status["y"] == scope["y"] and status["h"] == scope["h"]
-    assert status["x"] == scope["w"] and status["x"] + status["w"] == 24
-    assert nav["y"] == scope["y"] + scope["h"]
+    assert status["y"] == scope["y"] == 0
+    assert status["h"] == 4 and scope["h"] == 7
+    assert status["x"] == 0 and status["w"] == 14
+    assert scope["x"] == 14 and scope["w"] == 10
+    assert nav["y"] == status["y"] + status["h"]
     assert ranked["gridPos"]["y"] == nav["y"] + nav["h"]
     action = after[2001]["gridPos"]
     assert action["y"] == ranked["gridPos"]["y"] + ranked["gridPos"]["h"]
