@@ -44,6 +44,7 @@
     "bioetl_l0_status",
     "bioetl_lineage_fragments_emitted_total",
     "bioetl_lineage_refs_missing_total",
+    "bioetl_manifest_ledger_failures_15m",
     "bioetl_manifest_ledger_integrity_ratio",
     "bioetl_memory_pressure_state",
     "bioetl_overview_pipeline_run_type_universe",
@@ -232,6 +233,9 @@
     "bioetl_control_plane_status",
     "bioetl_control_plane_telemetry_missing_5m",
     "bioetl_control_plane_terminal_events_total",
+    "bioetl_cpl",
+    "bioetl_cpr",
+    "bioetl_cpt",
     "bioetl_current_status",
     "bioetl_data_freshness_seconds",
     "bioetl_data_source_retries_total",
@@ -287,7 +291,6 @@
     "bioetl_infrastructure_validated",
     "bioetl_l0_input_status",
     "bioetl_l0_input_status_selected",
-    "bioetl_l0_next_action_route",
     "bioetl_l0_status",
     "bioetl_l1_control_plane_current_status",
     "bioetl_l1_dq_status",
@@ -619,6 +622,9 @@
     "bioetl_control_plane_status",
     "bioetl_control_plane_telemetry_missing_5m",
     "bioetl_control_plane_terminal_events_total",
+    "bioetl_cpl",
+    "bioetl_cpr",
+    "bioetl_cpt",
     "bioetl_current_status",
     "bioetl_data_freshness_seconds",
     "bioetl_data_source_retries_total",
@@ -1511,6 +1517,21 @@
       "docs/04-reference/observability/metrics-catalog.md",
       "grafana/dashboards/bioetl-incident-v1.json"
     ],
+    "bioetl_cpl": [
+      "docs/03-guides/dashboards/contracts/observability-states.md",
+      "docs/03-guides/dashboards/panel-contract-inventory.json",
+      "grafana/dashboards/bioetl-incident-v1.json"
+    ],
+    "bioetl_cpr": [
+      "docs/03-guides/dashboards/contracts/observability-states.md",
+      "docs/03-guides/dashboards/panel-contract-inventory.json",
+      "grafana/dashboards/bioetl-incident-v1.json"
+    ],
+    "bioetl_cpt": [
+      "docs/03-guides/dashboards/contracts/observability-states.md",
+      "docs/03-guides/dashboards/panel-contract-inventory.json",
+      "grafana/dashboards/bioetl-incident-v1.json"
+    ],
     "bioetl_current_status": [
       "docs/04-reference/observability/metrics-catalog.md"
     ],
@@ -1519,6 +1540,7 @@
       "docs/02-architecture/observability-layers.md",
       "docs/03-guides/dashboards/archive/audit-protocols/dux4-field-override-inventory.json",
       "docs/03-guides/dashboards/dashboard-v2-updates.md",
+      "docs/03-guides/dashboards/metrics-readiness-matrix.md",
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "docs/03-guides/metrics-monitoring.md",
       "docs/04-reference/contracts/observability.md",
@@ -1575,7 +1597,6 @@
       "docs/04-reference/observability/metrics-catalog.md"
     ],
     "bioetl_dq_current_reason": [
-      "docs/03-guides/dashboards/metrics-readiness-matrix.md",
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "docs/04-reference/observability/metrics-catalog.md",
       "grafana/README.md",
@@ -1583,7 +1604,6 @@
     ],
     "bioetl_dq_current_status": [
       "docs/03-guides/dashboards/design-system.md",
-      "docs/03-guides/dashboards/metrics-readiness-matrix.md",
       "docs/04-reference/observability/alerting-guide.md",
       "docs/04-reference/observability/metrics-catalog.md",
       "grafana/README.md"
@@ -1764,6 +1784,7 @@
       "grafana/dashboards/bioetl-incident-v1.json"
     ],
     "bioetl_incident_global_alerts": [
+      "docs/03-guides/dashboards/metrics-readiness-matrix.md",
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "docs/03-guides/dashboards/panels/bioetl-overview-v2-panels.md",
       "grafana/dashboards/bioetl-overview-v2.json"
@@ -1772,6 +1793,7 @@
       "docs/03-guides/dashboards/panels/bioetl-incident-v1-panels.md"
     ],
     "bioetl_incident_ranked_evidence": [
+      "docs/03-guides/dashboards/metrics-readiness-matrix.md",
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "grafana/dashboards/bioetl-incident-v1.json"
     ],
@@ -1792,15 +1814,10 @@
     ],
     "bioetl_l0_input_status_selected": [
       "docs/03-guides/dashboards/dashboard-v2-usage.md",
-      "docs/03-guides/dashboards/metrics-readiness-matrix.md",
       "docs/04-reference/observability/alerting-guide.md",
       "grafana/README.md"
     ],
-    "bioetl_l0_next_action_route": [
-      "docs/03-guides/dashboards/metrics-readiness-matrix.md"
-    ],
     "bioetl_l0_status": [
-      "docs/03-guides/dashboards/metrics-readiness-matrix.md",
       "docs/03-guides/dashboards/panels/bioetl-incident-v1-panels.md",
       "docs/04-reference/observability/alerting-guide.md",
       "docs/04-reference/observability/metrics-catalog.md",
@@ -1853,8 +1870,7 @@
       "grafana/dashboards/bioetl-incident-v1.json"
     ],
     "bioetl_manifest_ledger_failures_15m": [
-      "docs/03-guides/dashboards/panel-contract-inventory.json",
-      "grafana/dashboards/bioetl-incident-v1.json"
+      "docs/03-guides/dashboards/contracts/observability-states.md"
     ],
     "bioetl_manifest_ledger_integrity_ratio": [
       "docs/03-guides/dashboards/panel-contract-inventory.json",
@@ -1947,7 +1963,6 @@
     "bioetl_pipeline_runs_total": [
       "docs/03-guides/dashboards/contracts/selector-contracts.yaml",
       "docs/03-guides/dashboards/dashboard-v2-usage.md",
-      "docs/03-guides/dashboards/metrics-readiness-matrix.md",
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "docs/03-guides/metrics-monitoring.md",
       "docs/04-reference/contracts/observability.md",
@@ -2028,7 +2043,6 @@
     ],
     "bioetl_provider_current_cause": [
       "docs/03-guides/dashboards/dashboard-v2-updates.md",
-      "docs/03-guides/dashboards/metrics-readiness-matrix.md",
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "docs/03-guides/dashboards/panels/bioetl-provider-health-v2-panels.md",
       "grafana/README.md",
@@ -2038,7 +2052,6 @@
       "docs/03-guides/dashboards/README.md",
       "docs/03-guides/dashboards/dashboard-v2-usage.md",
       "docs/03-guides/dashboards/design-system.md",
-      "docs/03-guides/dashboards/metrics-readiness-matrix.md",
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "docs/03-guides/dashboards/panels/bioetl-provider-health-v2-panels.md",
       "docs/03-guides/dashboards/variables-guide.md",
@@ -2160,8 +2173,7 @@
       "grafana/dashboards/bioetl-incident-v1.json"
     ],
     "bioetl_replay_safety_blockers_15m": [
-      "docs/03-guides/dashboards/panel-contract-inventory.json",
-      "grafana/dashboards/bioetl-incident-v1.json"
+      "docs/03-guides/dashboards/contracts/observability-states.md"
     ],
     "bioetl_rt_stage_ratio": [
       "docs/03-guides/dashboards/panel-contract-inventory.json",
@@ -2244,12 +2256,12 @@
       "grafana/dashboards/bioetl-incident-v1.json"
     ],
     "bioetl_runtime_current_blocker_reason": [
-      "docs/03-guides/dashboards/metrics-readiness-matrix.md",
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "docs/04-reference/observability/alerting-guide.md",
       "grafana/dashboards/bioetl-incident-v1.json"
     ],
     "bioetl_runtime_current_blocker_reason_scoped": [
+      "docs/03-guides/dashboards/library-panels-inventory.md",
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "grafana/README.md",
       "grafana/dashboards/bioetl-incident-v1.json"
@@ -2260,7 +2272,6 @@
     ],
     "bioetl_runtime_current_status_trusted": [
       "docs/03-guides/dashboards/design-system.md",
-      "docs/03-guides/dashboards/metrics-readiness-matrix.md",
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "grafana/README.md",
       "grafana/dashboards/bioetl-incident-v1.json"
@@ -2554,6 +2565,7 @@
       "grafana/dashboards/bioetl-incident-v1.json"
     ],
     "bioetl_workflow_universe": [
+      "docs/03-guides/dashboards/panels/bioetl-incident-v1-panels.md",
       "grafana/README.md",
       "grafana/dashboards/bioetl-incident-v1.json"
     ]
@@ -3238,6 +3250,9 @@
     "bioetl_control_plane_status",
     "bioetl_control_plane_telemetry_missing_5m",
     "bioetl_control_plane_terminal_events_total",
+    "bioetl_cpl",
+    "bioetl_cpr",
+    "bioetl_cpt",
     "bioetl_current_status",
     "bioetl_data_freshness_seconds",
     "bioetl_data_source_retries_total",
@@ -3666,6 +3681,9 @@
     "bioetl_lineage_refs_missing_total": [
       "grafana/prometheus-rules/bioetl_control_plane_current_status.yml",
       "grafana/prometheus-rules/bioetl_observability.yml"
+    ],
+    "bioetl_manifest_ledger_failures_15m": [
+      "grafana/prometheus-rules/bioetl_control_plane_current_status.yml"
     ],
     "bioetl_manifest_ledger_integrity_ratio": [
       "grafana/prometheus-rules/bioetl_control_plane_current_status.yml"
