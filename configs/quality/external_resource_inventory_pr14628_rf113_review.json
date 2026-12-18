@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "a8e9fb3cdf48913b90758a6424085a182b1bcfac",
+  "source_ref": "b5bbdc09ea72826d5287592aa0a594d447a14d09",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": "RF-113 adds release-pin capture and key-set digests while keeping the existing Delta, rglob and path.open lifetimes in this module. Profile JSON is parsed from the bytes already read inside _file_sha256; no new acquisition site is introduced.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_pins.py": "Pure helpers for release-pin documents, key-set digests and four-table readback. No file, directory, Delta, network or process acquisition.",
+    "src/bioetl/infrastructure/storage/target_rf113_admission_rehearsal.py": "Dual write-admission matrix and first-failure verdict. Admission I/O stays in existing config/adapter owners; readiness uses Path.is_dir on _delta_log without directory enumeration acquisitions.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root.py": "Re-export readback and release-pin helpers. No new resource acquisition.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": "Require release pins before cutover. Existing journal read_bytes lifetimes unchanged.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_types.py": "Add ReleasePins and key_set_sha256 typed fields. No acquisition."
+  },
+  "line_updates": {
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": {
+      "65": 77,
+      "112": 125,
+      "125": 139,
+      "133": 150,
+      "337": 369
+    }
+  },
+  "new_resources": []
+}
