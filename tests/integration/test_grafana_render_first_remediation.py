@@ -1442,7 +1442,9 @@ def test_incident_scope_and_rank_do_not_confuse_inactive_signals_with_unknown() 
             "config": {"id": "equal", "options": {"value": "telemetry_gap"}},
         },
     ]
-    assert "GLOBAL" in _panel(incident, 9400)["options"]["content"]
+    scope_banner = _panel(incident, 9400)["options"]["content"]
+    assert "SELECTED SCOPE" in scope_banner
+    assert "GLOBAL Ranked Suspects" in scope_banner
     assert "UNVERIFIED" in panel["description"]
     assert "same GLOBAL scope" in panel["description"]
     rules = yaml.safe_load(OBSERVABILITY_RULES.read_text(encoding="utf-8"))
@@ -1473,7 +1475,8 @@ def test_runtime_first_action_separates_endpoint_from_completeness() -> None:
     assert "bioetl_rt_stage_ratio" in stage_expr
     assert "bioetl_runtime_trust_gap_active_10m" in stage_expr
     header = _panel(fleet, 9400)["options"]["content"]
-    assert "Independent of Run ID" in header
+    assert "Run ID does not filter Scope Status" in header
+    assert "GLOBAL Ranked Suspects stay fleet-wide" in header
     for panel_id in (2542, 2543):
         panel = _panel(fleet, panel_id)
         assert panel["gridPos"]["h"] >= 3

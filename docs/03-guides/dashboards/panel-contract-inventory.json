@@ -254,9 +254,7 @@
         "bioetl_control_plane_manifest_writes_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -289,9 +287,7 @@
         "bioetl_control_plane_ledger_appends_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -324,9 +320,7 @@
         "bioetl_checkpoint_compatibility_events_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -527,9 +521,7 @@
         "bioetl_memory_pressure_state"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -562,9 +554,7 @@
         "bioetl_checkpoint_load_events_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -597,9 +587,7 @@
         "bioetl_checkpoint_save_events_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -632,9 +620,7 @@
         "bioetl_checkpoint_operator_operations_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -667,9 +653,7 @@
         "bioetl_replay_reconstructability_events_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -703,9 +687,7 @@
         "bioetl_checkpoint_save_duration_seconds_created"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "green",
@@ -739,9 +721,7 @@
         "bioetl_checkpoint_save_duration_seconds_created"
       ],
       "ref_id": "B",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "green",
@@ -775,9 +755,7 @@
         "bioetl_checkpoint_save_duration_seconds_created"
       ],
       "ref_id": "C",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "green",
@@ -811,9 +789,7 @@
         "bioetl_checkpoint_operator_duration_seconds_created"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "green",
@@ -847,9 +823,7 @@
         "bioetl_checkpoint_operator_duration_seconds_created"
       ],
       "ref_id": "B",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "green",
@@ -883,9 +857,7 @@
         "bioetl_checkpoint_operator_duration_seconds_created"
       ],
       "ref_id": "C",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "green",
@@ -918,9 +890,7 @@
         "bioetl_audit_write_events_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [],
       "unit": "short"
     },
@@ -940,9 +910,7 @@
         "bioetl_audit_query_events_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [],
       "unit": "short"
     },
@@ -963,9 +931,7 @@
         "bioetl_audit_write_duration_seconds_created"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "green",
@@ -999,9 +965,7 @@
         "bioetl_audit_write_duration_seconds_created"
       ],
       "ref_id": "B",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "green",
@@ -1035,9 +999,7 @@
         "bioetl_audit_write_duration_seconds_created"
       ],
       "ref_id": "C",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "green",
@@ -1071,9 +1033,7 @@
         "bioetl_audit_query_duration_seconds_created"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "green",
@@ -1107,9 +1067,7 @@
         "bioetl_audit_query_duration_seconds_created"
       ],
       "ref_id": "B",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "green",
@@ -1143,9 +1101,7 @@
         "bioetl_audit_query_duration_seconds_created"
       ],
       "ref_id": "C",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "green",
@@ -1179,9 +1135,7 @@
         "bioetl_control_plane_read_duration_seconds_created"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "green",
@@ -1206,9 +1160,7 @@
         "bioetl_lineage_fragments_emitted_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/traceability-signal-ownership.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [],
       "unit": "short"
     },
@@ -1228,9 +1180,7 @@
         "bioetl_replay_drift_events_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -1263,9 +1213,7 @@
         "bioetl_replay_lag_seconds"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -1298,9 +1246,7 @@
         "bioetl_lineage_refs_missing_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/traceability-signal-ownership.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -1367,9 +1313,7 @@
         "bioetl_control_plane_manifest_writes_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [],
       "unit": "short"
     },
@@ -1389,9 +1333,7 @@
         "bioetl_control_plane_manifest_fail_severity_30m"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -1424,9 +1366,7 @@
         "bioetl_control_plane_ledger_fail_severity_30m"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -1459,9 +1399,7 @@
         "bioetl_replay_drift_events_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "green",
@@ -1490,9 +1428,7 @@
         "bioetl_replay_lag_seconds"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "green",
@@ -1525,9 +1461,7 @@
         "bioetl_control_plane_reads_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -1560,9 +1494,7 @@
         "bioetl_lineage_fragments_emitted_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/traceability-signal-ownership.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -1595,9 +1527,7 @@
         "bioetl_lineage_refs_missing_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/traceability-signal-ownership.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -2576,9 +2506,7 @@
         "bioetl_checkpoint_age_seconds"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "blue",
@@ -2670,9 +2598,7 @@
         "bioetl_control_plane_terminal_events_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [],
       "unit": "short"
     },
@@ -2934,7 +2860,7 @@
       "dashboard_uid": "bioetl-incident-v1",
       "datasource_type": "prometheus",
       "documents_backend_down": false,
-      "documents_valid_empty": false,
+      "documents_valid_empty": true,
       "empty_state": "coverage_gap",
       "formula": "label_replace(label_replace(label_replace(label_replace(label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(bioetl_incident_ranked_evidence,\"object\",\"$1\",\"object\",\"(.*) / $\"),\"route_pipeline\",\".*\",\"pipeline\",\"unknown\"),\"owner\",\"BioETL Team\",\"reason\",\"infrastructure_failed\"),\"next_step\",\"Open pipeline-failure-critical.md\",\"reason\",\"infrastructure_failed\"),\"owner\",\"See runbook\",\"owner\",\"^$\"),\"next_step\",\"See runbook\",\"next_step\",\"^$\"),\"freshness\",\"Not verified: no event timestamp\",\"\",\"\"),\"route_context\",\"|\",\"route_pipeline\",\"run_type\"),\"action\",\"bioetl-incident-v1/5-incident-workspace?viewPanel=22011\",\"\",\"\"),\"action\",\"bioetl-run-explorer-v1/1-run-explorer?var-pipeline=$1&var-workflow=$$__all&var-run_type=$$__all\",\"route_pipeline\",\"([A-Za-z0-9_][A-Za-z0-9_.-]*)\"),\"action\",\"bioetl-run-explorer-v1/1-run-explorer?var-pipeline=$1&var-workflow=$$__all&var-run_type=$2\",\"route_context\",\"([A-Za-z0-9_][A-Za-z0-9_.-]*)[|]([A-Za-z0-9_][A-Za-z0-9_.-]*)\"),\"incident_scope\",\"GLOBAL\",\"\",\"\")",
       "kind": "promql",
@@ -3047,9 +2973,7 @@
         "bioetl_control_plane_reads_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -3082,9 +3006,7 @@
         "bioetl_checkpoint_compatibility_events_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [],
       "unit": "short"
     },
@@ -3104,9 +3026,7 @@
         "bioetl_control_plane_reads_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [],
       "unit": "short"
     },
@@ -3126,9 +3046,7 @@
         "bioetl_control_plane_ledger_appends_total"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [],
       "unit": "short"
     },
@@ -3185,9 +3103,7 @@
         "up"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -3221,9 +3137,7 @@
         "bioetl_runtime_trust_gap_active_10m"
       ],
       "ref_id": "B",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -3256,9 +3170,7 @@
         "bioetl_runtime_required_rule_age_seconds"
       ],
       "ref_id": "C",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -3358,9 +3270,7 @@
         "bioetl_control_plane_run_type_universe"
       ],
       "ref_id": "A",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -3394,9 +3304,7 @@
         "bioetl_control_plane_run_type_universe"
       ],
       "ref_id": "B",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -3430,9 +3338,7 @@
         "bioetl_replay_duplicate_overwrite_risk_total"
       ],
       "ref_id": "C",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -3466,9 +3372,7 @@
         "bioetl_manifest_ledger_integrity_ratio"
       ],
       "ref_id": "D",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",
@@ -3501,9 +3405,7 @@
         "bioetl_control_plane_run_type_universe"
       ],
       "ref_id": "E",
-      "runbook_urls": [
-        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
-      ],
+      "runbook_urls": [],
       "thresholds": [
         {
           "color": "text",

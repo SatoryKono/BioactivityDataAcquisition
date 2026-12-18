@@ -1,0 +1,395 @@
+{
+  "artifact": "bioetl_rf113_pointer_interrupt_rehearsal_v1",
+  "cases": [
+    {
+      "active_binding_after": {
+        "artifact": "bioetl_target_v37_fresh_root_cutover_v1",
+        "config_root": "<isolated-workspace>/switching_tables-False/legacy/configs",
+        "data_root": "<isolated-workspace>/switching_tables-False/legacy/data",
+        "instruction_version": "1.1.0",
+        "release_id": "rf113-14628-switching_tables-before",
+        "schema_version": 2
+      },
+      "active_binding_at_interrupt": {
+        "artifact": "bioetl_target_v37_fresh_root_cutover_v1",
+        "config_root": "<isolated-workspace>/switching_tables-False/legacy/configs",
+        "data_root": "<isolated-workspace>/switching_tables-False/legacy/data",
+        "instruction_version": "1.1.0",
+        "release_id": "rf113-14628-switching_tables-before",
+        "schema_version": 2
+      },
+      "journal_phase_at_interrupt": "switching_tables",
+      "legacy_baseline": {
+        "artifact": "bioetl_target_v37_fresh_root_cutover_v1",
+        "composite_gold_contract": null,
+        "config_root": "<isolated-workspace>/switching_tables-False/legacy/configs",
+        "config_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "data_root": "<isolated-workspace>/switching_tables-False/legacy/data",
+        "instruction_version": "1.1.0",
+        "legacy_marker": "1.0.0",
+        "release_id": "rf113-14628-switching_tables-before",
+        "required_marker": "1.1.0",
+        "schema_version": 2,
+        "standalone_contract": null,
+        "tables": [
+          {
+            "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+            "delta_table_id": "68d436e8-2324-4359-99d4-717e74479ca9",
+            "delta_version": 0,
+            "exists": true,
+            "key_set_sha256": "4fd257c097acf0c56141884322c248d5cee43a03e03d2495a91649fc8bc24d20",
+            "layer": "silver",
+            "marker": null,
+            "owner": "chembl",
+            "path": "<isolated-workspace>/switching_tables-False/legacy/data/output/silver/chembl/target",
+            "path_sha256": "8499ecfb24bea6059492a250d210974c1fc7af65f994d4315e0759522bc3747f",
+            "row_count": 1
+          },
+          {
+            "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+            "delta_table_id": "823813a8-0c36-4371-acf7-6f10082a310d",
+            "delta_version": 0,
+            "exists": true,
+            "key_set_sha256": "4fd257c097acf0c56141884322c248d5cee43a03e03d2495a91649fc8bc24d20",
+            "layer": "gold",
+            "marker": null,
+            "owner": "chembl",
+            "path": "<isolated-workspace>/switching_tables-False/legacy/data/output/gold/chembl/target",
+            "path_sha256": "80f0aea923e449f1b3772667fb7696982a79aebc1c4b02f0b6b64cf23caa720c",
+            "row_count": 1
+          },
+          {
+            "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+            "delta_table_id": "c8bd7db6-873e-4e31-b575-b4a767350c9b",
+            "delta_version": 0,
+            "exists": true,
+            "key_set_sha256": "f17e66bd8c3f0cf6effc1cb23f007221028ab9fdd6923d40f4cc83b64966f390",
+            "layer": "silver",
+            "marker": null,
+            "owner": "composite",
+            "path": "<isolated-workspace>/switching_tables-False/legacy/data/output/silver/composite/target",
+            "path_sha256": "39b9c255edb8ae796a43ee980f85f50b6d52e94d29a1cba0eba555f44bd63779",
+            "row_count": 1
+          },
+          {
+            "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+            "delta_table_id": "0d7277eb-7984-4d3a-876e-153518a6ab6a",
+            "delta_version": 0,
+            "exists": true,
+            "key_set_sha256": "f17e66bd8c3f0cf6effc1cb23f007221028ab9fdd6923d40f4cc83b64966f390",
+            "layer": "gold",
+            "marker": null,
+            "owner": "composite",
+            "path": "<isolated-workspace>/switching_tables-False/legacy/data/output/gold/composite/target",
+            "path_sha256": "ee924e9a1215a4426dbe241bad8bcd53a8105f262e6f2e13bfc0b842680723f7",
+            "row_count": 1
+          }
+        ]
+      },
+      "published_pointer": false,
+      "readback_equal": true,
+      "restored_phase": "rolled_back",
+      "scenario": "switching_tables_before_publish",
+      "writes_aligned_after": {
+        "aligned": true,
+        "config_root": "<isolated-workspace>/switching_tables-False/legacy/configs",
+        "data_root": "<isolated-workspace>/switching_tables-False/legacy/data",
+        "phase": "rolled_back"
+      },
+      "writes_blocked_until_aligned": true
+    },
+    {
+      "active_binding_after": {
+        "artifact": "bioetl_target_v37_fresh_root_cutover_v1",
+        "config_root": "<isolated-workspace>/switching_tables-True/legacy/configs",
+        "data_root": "<isolated-workspace>/switching_tables-True/legacy/data",
+        "instruction_version": "1.1.0",
+        "release_id": "rf113-14628-switching_tables-after",
+        "schema_version": 2
+      },
+      "active_binding_at_interrupt": {
+        "artifact": "bioetl_target_v37_fresh_root_cutover_v1",
+        "config_root": "<isolated-workspace>/switching_tables-True/candidate/configs",
+        "data_root": "<isolated-workspace>/switching_tables-True/candidate/data",
+        "instruction_version": "1.1.0",
+        "release_id": "rf113-14628-switching_tables-after",
+        "schema_version": 2
+      },
+      "journal_phase_at_interrupt": "switching_tables",
+      "legacy_baseline": {
+        "artifact": "bioetl_target_v37_fresh_root_cutover_v1",
+        "composite_gold_contract": null,
+        "config_root": "<isolated-workspace>/switching_tables-True/legacy/configs",
+        "config_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "data_root": "<isolated-workspace>/switching_tables-True/legacy/data",
+        "instruction_version": "1.1.0",
+        "legacy_marker": "1.0.0",
+        "release_id": "rf113-14628-switching_tables-after",
+        "required_marker": "1.1.0",
+        "schema_version": 2,
+        "standalone_contract": null,
+        "tables": [
+          {
+            "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+            "delta_table_id": "5686a857-1c71-4175-a126-4bdcd161aef5",
+            "delta_version": 0,
+            "exists": true,
+            "key_set_sha256": "4fd257c097acf0c56141884322c248d5cee43a03e03d2495a91649fc8bc24d20",
+            "layer": "silver",
+            "marker": null,
+            "owner": "chembl",
+            "path": "<isolated-workspace>/switching_tables-True/legacy/data/output/silver/chembl/target",
+            "path_sha256": "4f8f84f846c6baa4675c990ade5f6f042402a89fac5997f0648890d586c6a503",
+            "row_count": 1
+          },
+          {
+            "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+            "delta_table_id": "963e7bf8-5a00-4482-a690-580129a43971",
+            "delta_version": 0,
+            "exists": true,
+            "key_set_sha256": "4fd257c097acf0c56141884322c248d5cee43a03e03d2495a91649fc8bc24d20",
+            "layer": "gold",
+            "marker": null,
+            "owner": "chembl",
+            "path": "<isolated-workspace>/switching_tables-True/legacy/data/output/gold/chembl/target",
+            "path_sha256": "b15250f8526199012fa116799567f3763c307c070e8ee246c161ada0f1d8b54a",
+            "row_count": 1
+          },
+          {
+            "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+            "delta_table_id": "803e6385-33e3-4c25-9a50-d7f6e6a87026",
+            "delta_version": 0,
+            "exists": true,
+            "key_set_sha256": "f17e66bd8c3f0cf6effc1cb23f007221028ab9fdd6923d40f4cc83b64966f390",
+            "layer": "silver",
+            "marker": null,
+            "owner": "composite",
+            "path": "<isolated-workspace>/switching_tables-True/legacy/data/output/silver/composite/target",
+            "path_sha256": "64b489a629af7ea461e4089ec93db5daf4e655924da2c4b8d1cad05dab7f5434",
+            "row_count": 1
+          },
+          {
+            "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+            "delta_table_id": "d626ced8-9415-4d8a-aa02-c9dd15da7101",
+            "delta_version": 0,
+            "exists": true,
+            "key_set_sha256": "f17e66bd8c3f0cf6effc1cb23f007221028ab9fdd6923d40f4cc83b64966f390",
+            "layer": "gold",
+            "marker": null,
+            "owner": "composite",
+            "path": "<isolated-workspace>/switching_tables-True/legacy/data/output/gold/composite/target",
+            "path_sha256": "cea0af3ce5335dfa7a1504df0ceeb0852b331826b99d78d3f4bb243fda6b025f",
+            "row_count": 1
+          }
+        ]
+      },
+      "published_pointer": true,
+      "readback_equal": true,
+      "restored_phase": "rolled_back",
+      "scenario": "switching_tables_after_publish",
+      "writes_aligned_after": {
+        "aligned": true,
+        "config_root": "<isolated-workspace>/switching_tables-True/legacy/configs",
+        "data_root": "<isolated-workspace>/switching_tables-True/legacy/data",
+        "phase": "rolled_back"
+      },
+      "writes_blocked_until_aligned": true
+    },
+    {
+      "active_binding_after": {
+        "artifact": "bioetl_target_v37_fresh_root_cutover_v1",
+        "config_root": "<isolated-workspace>/rolling_back-False/legacy/configs",
+        "data_root": "<isolated-workspace>/rolling_back-False/legacy/data",
+        "instruction_version": "1.1.0",
+        "release_id": "rf113-14628-rolling_back-before",
+        "schema_version": 2
+      },
+      "active_binding_at_interrupt": {
+        "artifact": "bioetl_target_v37_fresh_root_cutover_v1",
+        "config_root": "<isolated-workspace>/rolling_back-False/candidate/configs",
+        "data_root": "<isolated-workspace>/rolling_back-False/candidate/data",
+        "instruction_version": "1.1.0",
+        "release_id": "rf113-14628-rolling_back-before",
+        "schema_version": 2
+      },
+      "journal_phase_at_interrupt": "rolling_back",
+      "legacy_baseline": {
+        "artifact": "bioetl_target_v37_fresh_root_cutover_v1",
+        "composite_gold_contract": null,
+        "config_root": "<isolated-workspace>/rolling_back-False/legacy/configs",
+        "config_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "data_root": "<isolated-workspace>/rolling_back-False/legacy/data",
+        "instruction_version": "1.1.0",
+        "legacy_marker": "1.0.0",
+        "release_id": "rf113-14628-rolling_back-before",
+        "required_marker": "1.1.0",
+        "schema_version": 2,
+        "standalone_contract": null,
+        "tables": [
+          {
+            "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+            "delta_table_id": "91d8e07a-687c-4020-8771-1bab7bd1bc49",
+            "delta_version": 0,
+            "exists": true,
+            "key_set_sha256": "4fd257c097acf0c56141884322c248d5cee43a03e03d2495a91649fc8bc24d20",
+            "layer": "silver",
+            "marker": null,
+            "owner": "chembl",
+            "path": "<isolated-workspace>/rolling_back-False/legacy/data/output/silver/chembl/target",
+            "path_sha256": "8afe4fe41da3b96671a386eca0bcb4b2a1601ce71b30a3d6d0c9cd0708a4b07a",
+            "row_count": 1
+          },
+          {
+            "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+            "delta_table_id": "0f4bb4de-525f-46c7-8412-6f042f5454e9",
+            "delta_version": 0,
+            "exists": true,
+            "key_set_sha256": "4fd257c097acf0c56141884322c248d5cee43a03e03d2495a91649fc8bc24d20",
+            "layer": "gold",
+            "marker": null,
+            "owner": "chembl",
+            "path": "<isolated-workspace>/rolling_back-False/legacy/data/output/gold/chembl/target",
+            "path_sha256": "db7b578793273ead2e54a6e44213b79d3057905149a7546aa2c272d1014ca6c7",
+            "row_count": 1
+          },
+          {
+            "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+            "delta_table_id": "05e2c390-580f-4abc-ae1e-25b0b4daccba",
+            "delta_version": 0,
+            "exists": true,
+            "key_set_sha256": "f17e66bd8c3f0cf6effc1cb23f007221028ab9fdd6923d40f4cc83b64966f390",
+            "layer": "silver",
+            "marker": null,
+            "owner": "composite",
+            "path": "<isolated-workspace>/rolling_back-False/legacy/data/output/silver/composite/target",
+            "path_sha256": "0a3e680002bb95e1541684c0a8e354dbd6a80826c0a3ad7dc4eb696991ef710b",
+            "row_count": 1
+          },
+          {
+            "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+            "delta_table_id": "c621e338-ebf1-4fb3-96f6-7c18f86b5ece",
+            "delta_version": 0,
+            "exists": true,
+            "key_set_sha256": "f17e66bd8c3f0cf6effc1cb23f007221028ab9fdd6923d40f4cc83b64966f390",
+            "layer": "gold",
+            "marker": null,
+            "owner": "composite",
+            "path": "<isolated-workspace>/rolling_back-False/legacy/data/output/gold/composite/target",
+            "path_sha256": "6f2090f3291551edf72ffef18d3aa662729302fdc830b93b266de5acabfdcbfa",
+            "row_count": 1
+          }
+        ]
+      },
+      "published_pointer": false,
+      "readback_equal": true,
+      "restored_phase": "rolled_back",
+      "scenario": "rolling_back_before_publish",
+      "writes_aligned_after": {
+        "aligned": true,
+        "config_root": "<isolated-workspace>/rolling_back-False/legacy/configs",
+        "data_root": "<isolated-workspace>/rolling_back-False/legacy/data",
+        "phase": "rolled_back"
+      },
+      "writes_blocked_until_aligned": true
+    },
+    {
+      "active_binding_after": {
+        "artifact": "bioetl_target_v37_fresh_root_cutover_v1",
+        "config_root": "<isolated-workspace>/rolling_back-True/legacy/configs",
+        "data_root": "<isolated-workspace>/rolling_back-True/legacy/data",
+        "instruction_version": "1.1.0",
+        "release_id": "rf113-14628-rolling_back-after",
+        "schema_version": 2
+      },
+      "active_binding_at_interrupt": {
+        "artifact": "bioetl_target_v37_fresh_root_cutover_v1",
+        "config_root": "<isolated-workspace>/rolling_back-True/legacy/configs",
+        "data_root": "<isolated-workspace>/rolling_back-True/legacy/data",
+        "instruction_version": "1.1.0",
+        "release_id": "rf113-14628-rolling_back-after",
+        "schema_version": 2
+      },
+      "journal_phase_at_interrupt": "rolling_back",
+      "legacy_baseline": {
+        "artifact": "bioetl_target_v37_fresh_root_cutover_v1",
+        "composite_gold_contract": null,
+        "config_root": "<isolated-workspace>/rolling_back-True/legacy/configs",
+        "config_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "data_root": "<isolated-workspace>/rolling_back-True/legacy/data",
+        "instruction_version": "1.1.0",
+        "legacy_marker": "1.0.0",
+        "release_id": "rf113-14628-rolling_back-after",
+        "required_marker": "1.1.0",
+        "schema_version": 2,
+        "standalone_contract": null,
+        "tables": [
+          {
+            "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+            "delta_table_id": "013065af-6615-42f4-8599-fad0bf1458e0",
+            "delta_version": 0,
+            "exists": true,
+            "key_set_sha256": "4fd257c097acf0c56141884322c248d5cee43a03e03d2495a91649fc8bc24d20",
+            "layer": "silver",
+            "marker": null,
+            "owner": "chembl",
+            "path": "<isolated-workspace>/rolling_back-True/legacy/data/output/silver/chembl/target",
+            "path_sha256": "17bbd8494cdecd0a98b6cb596c18928280d19c4bafae402a3a81df5a5b47b18f",
+            "row_count": 1
+          },
+          {
+            "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+            "delta_table_id": "1c9f8f31-e458-43e7-b5b9-2f90b0b961f0",
+            "delta_version": 0,
+            "exists": true,
+            "key_set_sha256": "4fd257c097acf0c56141884322c248d5cee43a03e03d2495a91649fc8bc24d20",
+            "layer": "gold",
+            "marker": null,
+            "owner": "chembl",
+            "path": "<isolated-workspace>/rolling_back-True/legacy/data/output/gold/chembl/target",
+            "path_sha256": "cf0a340cebbaccf0402af17c371ed3695aa8a732435989291f4360a74a490151",
+            "row_count": 1
+          },
+          {
+            "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+            "delta_table_id": "4af9e774-b0e3-4dc0-a0d0-cdd5a62a7e6e",
+            "delta_version": 0,
+            "exists": true,
+            "key_set_sha256": "f17e66bd8c3f0cf6effc1cb23f007221028ab9fdd6923d40f4cc83b64966f390",
+            "layer": "silver",
+            "marker": null,
+            "owner": "composite",
+            "path": "<isolated-workspace>/rolling_back-True/legacy/data/output/silver/composite/target",
+            "path_sha256": "0bb7b4c0c0d76522d634942666e94dec78d9eff4621828e923357da2752c0fa5",
+            "row_count": 1
+          },
+          {
+            "delta_schema_sha256": "cbc8c97c88285be8bae075ba924a02441810afb997e15365e6cf0f4480cea93e",
+            "delta_table_id": "3cfd58e4-fb92-4df2-8a29-e2952225ff26",
+            "delta_version": 0,
+            "exists": true,
+            "key_set_sha256": "f17e66bd8c3f0cf6effc1cb23f007221028ab9fdd6923d40f4cc83b64966f390",
+            "layer": "gold",
+            "marker": null,
+            "owner": "composite",
+            "path": "<isolated-workspace>/rolling_back-True/legacy/data/output/gold/composite/target",
+            "path_sha256": "d1ce81d196e8e25c444fcacc0319d7b3c09a8f4d5e19e368328534197def6f64",
+            "row_count": 1
+          }
+        ]
+      },
+      "published_pointer": true,
+      "readback_equal": true,
+      "restored_phase": "rolled_back",
+      "scenario": "rolling_back_after_publish",
+      "writes_aligned_after": {
+        "aligned": true,
+        "config_root": "<isolated-workspace>/rolling_back-True/legacy/configs",
+        "data_root": "<isolated-workspace>/rolling_back-True/legacy/data",
+        "phase": "rolled_back"
+      },
+      "writes_blocked_until_aligned": true
+    }
+  ],
+  "production_cutover": "NOT_ENABLED",
+  "schema_version": 1
+}
