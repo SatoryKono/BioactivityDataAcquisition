@@ -51,10 +51,11 @@ def _alert_provider_rows() -> str:
     )
 
 
+# Grafana strips overflow-wrap and unitless line heights from text panels.
 _INCIDENT_SCOPE_BANNER = (
     '<div style="max-width:96ch;white-space:normal;padding:4px 10px;'
-    "border-left:4px solid #6b7280;font-size:16px;line-height:1.2;"
-    'overflow-wrap:anywhere">'
+    "border-left:4px solid #6b7280;font-size:16px;line-height:19px;"
+    'word-wrap:break-word;overflow-wrap:anywhere">'
     "SELECTED SCOPE · CURRENT: ${workflow:text} / ${pipeline:text} / ${run_type:text}. "
     "Run ID does not filter Scope Status. GLOBAL Ranked Suspects stay fleet-wide. "
     "Unverified signals.</div>"
@@ -67,7 +68,7 @@ _INCIDENT_SCOPE_DESCRIPTION = (
     "The derived Provider selector does not filter Scope Status or Ranked Suspects. "
     "Inspect Provider Alerts keeps its existing provider filter. "
     "SELECTED RUN uses HTTP-backed evidence for one exact run; run_id never filters Prometheus. "
-    "Unverified suspects are not verified causes. Suspects are not verified causes. "
+    "Suspects are not verified causes. "
     "VALID EMPTY is an empty suspect list, not proof of a healthy fleet. "
     "Telemetry gaps remain UNKNOWN. "
     "Run coverage: IN RANGE / OUT OF RANGE / UNKNOWN. Set range to run when OUT OF RANGE. "

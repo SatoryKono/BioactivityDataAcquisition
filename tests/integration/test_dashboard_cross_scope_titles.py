@@ -223,6 +223,8 @@ def test_incident_banner_separates_selected_scope_from_global_suspects(
     status = panels[9401]["description"]
     suspects = panels[2010]["description"]
     assert "SELECTED SCOPE" in banner
+    assert "word-wrap:break-word" in banner
+    assert "line-height:19px" in banner
     assert "GLOBAL Ranked Suspects" in banner
     assert "${workflow:text}" in banner
     assert "${pipeline:text}" in banner
