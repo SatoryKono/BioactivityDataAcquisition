@@ -1,0 +1,17 @@
+{
+  "contract": "dashboard_state_scenario_v1",
+  "scenario": "catalog_unavailable",
+  "classification": "CATALOG_UNAVAILABLE",
+  "http_status": 200,
+  "panel_ids": [9002, 9406],
+  "reference_frame": null,
+  "rows": [],
+  "measured_zero": false,
+  "catalog_age_seconds": 120,
+  "catalog_state": "unavailable",
+  "message": "Catalog snapshot age reaches the exclusive unavailable bound (120s).",
+  "operator_visible_reason": "[UNAVAILABLE catalog]",
+  "retry_reissues_request": true,
+  "retry_label": "Retry",
+  "next_action": "Treat the catalog as unavailable; Retry reloads the catalog without inventing a run."
+}
