@@ -722,52 +722,6 @@ groups:
         labels:
           measure: Throughput
         expr: label_replace(sum by (pipeline, run_type, stage) (rate(bioetl_records_processed_total{stage="bronze"}[5m])), "stage", "ingestion", "", "") or label_replace(sum by (pipeline, run_type, stage) (rate(bioetl_records_processed_total{stage="silver"}[5m])), "stage", "validation", "", "") or label_replace(sum by (pipeline, run_type, stage) (rate(bioetl_records_processed_total{stage="gold"}[5m])), "stage", "output", "", "")
-      # Overview 9605. Count distinct alert groups on one scraped Prometheus.
-      # A partial scrape can prove the presence of an alert, never its absence.
-      - record: bioetl_fleet_alerts
-        expr: >-
-          label_replace(
-            (
-              count by (alertstate) (
-                ALERTS{alertname=~"BioETL.*",alertstate=~"firing|pending"}
-                and (time() - timestamp(ALERTS) < 75)
-              )
-              or label_replace(vector(0), "alertstate", "firing", "", "")
-              or label_replace(vector(0), "alertstate", "pending", "", "")
-            )
-            and on() (
-              (
-                count by (job, instance) (
-                  group by (job, instance, alert_group) (
-                    label_replace(
-                      (
-                        (time() - prometheus_rule_group_last_evaluation_timestamp_seconds{
-                          job="prometheus",
-                          rule_group=~".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)"
-                        } >= 0) < 75
-                      )
-                      and on (job, instance, rule_group)
-                        (increase(prometheus_rule_evaluation_failures_total{job="prometheus"}[1m]) == 0)
-                      and on (job, instance, rule_group)
-                        (time() - timestamp(prometheus_rule_evaluation_failures_total{job="prometheus"}) < 45),
-                      "alert_group", "$1", "rule_group", ".*;([^;]+)"
-                    )
-                  )
-                ) == 7
-              )
-              and on(job, instance) (up{job="prometheus"} == 1)
-              and on(job, instance) (time() - timestamp(up{job="prometheus"}) < 45)
-            ),
-            "coverage", "verified", "", ""
-          )
-          or on(alertstate)
-          label_replace(
-            count by (alertstate) (
-              ALERTS{alertname=~"BioETL.*",alertstate=~"firing|pending"}
-              and (time() - timestamp(ALERTS) < 75)
-            ),
-            "coverage", "INCOMPLETE", "", ""
-          )
       - record: bioetl_incident_alert_priority
         expr: (count by (alertname, alertstate, severity, pipeline, provider, instance, job) (ALERTS{severity="critical",alertstate="firing"}) * 0 + 60) or (count by (alertname, alertstate, severity, pipeline, provider, instance, job) (ALERTS{severity="critical",alertstate="pending"}) * 0 + 50) or (count by (alertname, alertstate, severity, pipeline, provider, instance, job) (ALERTS{severity="warning",alertstate="firing"}) * 0 + 40) or (count by (alertname, alertstate, severity, pipeline, provider, instance, job) (ALERTS{severity="warning",alertstate="pending"}) * 0 + 30) or (count by (alertname, alertstate, severity, pipeline, provider, instance, job) (ALERTS{severity!~"critical|warning",alertstate="firing"}) * 0 + 20) or (count by (alertname, alertstate, severity, pipeline, provider, instance, job) (ALERTS{severity!~"critical|warning",alertstate="pending"}) * 0 + 10)
       - record: bioetl_incident_global_alerts
@@ -1594,6 +1548,52 @@ groups:
             "confidence", "UNVERIFIED", "", ""), "object", " / ", "pipeline", "provider"),
             "route_pipeline", "$1", "pipeline", "(.+)"),
             "action_scope", "var-provider=$$__all&viewPanel=9104", "provider", "unknown")
+      # Overview 9605. Count distinct alert groups on one scraped Prometheus.
+      # A partial scrape can prove the presence of an alert, never its absence.
+      - record: bioetl_fleet_alerts
+        expr: >-
+          label_replace(
+            (
+              count by (alertstate) (
+                ALERTS{alertname=~"BioETL.*",alertstate=~"firing|pending"}
+                and (time() - timestamp(ALERTS) < 75)
+              )
+              or label_replace(vector(0), "alertstate", "firing", "", "")
+              or label_replace(vector(0), "alertstate", "pending", "", "")
+            )
+            and on() (
+              (
+                count by (job, instance) (
+                  group by (job, instance, alert_group) (
+                    label_replace(
+                      (
+                        (time() - prometheus_rule_group_last_evaluation_timestamp_seconds{
+                          job="prometheus",
+                          rule_group=~".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)"
+                        } >= 0) < 75
+                      )
+                      and on (job, instance, rule_group)
+                        (increase(prometheus_rule_evaluation_failures_total{job="prometheus"}[1m]) == 0)
+                      and on (job, instance, rule_group)
+                        (time() - timestamp(prometheus_rule_evaluation_failures_total{job="prometheus"}) < 45),
+                      "alert_group", "$1", "rule_group", ".*;([^;]+)"
+                    )
+                  )
+                ) == 7
+              )
+              and on(job, instance) (up{job="prometheus"} == 1)
+              and on(job, instance) (time() - timestamp(up{job="prometheus"}) < 45)
+            ),
+            "coverage", "verified", "", ""
+          )
+          or on(alertstate)
+          label_replace(
+            count by (alertstate) (
+              ALERTS{alertname=~"BioETL.*",alertstate=~"firing|pending"}
+              and (time() - timestamp(ALERTS) < 75)
+            ),
+            "coverage", "INCOMPLETE", "", ""
+          )
 
   - name: bioetl_monitoring_stack_observability
     interval: 30s
