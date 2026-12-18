@@ -66,6 +66,28 @@ const source = readFileSync(process.argv[1], 'utf8');
       '});',
     ].join(String.fromCharCode(10))});
 
+    const models = readFileSync("grafana/dashboards/bioetl-run-explorer-v1.json", "utf8");
+    const nav = JSON.parse(models).panels.find(panel => panel.id === 1000).options.content;
+    const redraw = () => page.evaluate(html => {
+      const box = document.createElement("div");
+      box.innerHTML = html;
+      for (const el of box.querySelectorAll("*")) {
+        for (const attr of ["role", "aria-label", "aria-current"]) el.removeAttribute(attr);
+      }
+      document.getElementById("pageContent").replaceChildren(box);
+    }, nav);
+    for (let draw = 0; draw < 2; draw++) {
+      await redraw();
+      const bus = page.getByRole("navigation", { name: "BioETL dashboards" });
+      const current = bus.locator('[aria-current="page"]');
+      assert.equal(await current.getAttribute("aria-label"), "1. Run Explorer");
+      assert.equal(await current.getAttribute("href"), null);
+      assert.deepEqual(await bus.locator("a.bioetl-nav-link").evaluateAll(
+        links => links.map(link => link.getAttribute("aria-label"))
+      ), ["3. Run Overview", "2. Replay Readiness", "4. Data Quality", "5. Incident Workspace"]);
+      assert.equal(await bus.getByRole("status").count(), 1);
+      assert.equal(await bus.getByRole("link", {name:"Retry catalog"}).count(), 1);
+    }
     const menu = page.getByTestId(menuId);
     const answer = page.locator('#pageContent');
     const menuBox = await menu.boundingBox();
@@ -80,6 +102,8 @@ const source = readFileSync(process.argv[1], 'utf8');
 
     await page.evaluate(() => window.navigate({pathname: '/d/bioetl-overview-v2-copy'}));
     assert.equal(await page.locator('html.bioetl-compact-dashboard').count(), 0);
+    await redraw();
+    assert.equal(await page.locator('.bioetl-nav [aria-current]').count(), 0);
   } finally {
     await browser.close();
   }
@@ -112,13 +136,19 @@ assert.equal(models.length, 10);
   const browser = await chromium.launch({headless:true,
     executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH || undefined});
   try {
-    for (const colorScheme of ["light", "dark"]) for (const zoom of [100, 200]) {
-      const viewport = renderer.layoutViewportForZoom({width:1366, height:768}, zoom);
+    for (const colorScheme of ["light", "dark"]) for (const dashboardWidth of [1280, 1366, 1440, 1920, 2560]) for (const zoom of [100, 125, 150, 200]) {
+      const viewport = renderer.layoutViewportForZoom({width:dashboardWidth, height:768}, zoom);
       const page = await browser.newPage({viewport, deviceScaleFactor:zoom/100, colorScheme});
       // Panel 1000 content box with the standard Grafana chrome and menu.
-      const width = zoom === 100 ? 930 : 567;
+      // Shared v3 navigation is 14 columns wide and two rows plus Retry, so
+      // the content box follows the h=3 panel after the same chrome allowance.
+      // 1366 keeps the historical 930/567 probe; other widths scale that ratio.
+      const fullContent = zoom === 100
+        ? Math.round(viewport.width * 930 / 1366)
+        : Math.round(viewport.width * 567 / 683);
+      const width = Math.round(fullContent * 14 / 24);
       await page.setContent('<style>html{color-scheme:light dark}body{margin:0}</style>' +
-        '<div data-panelid="1000" style="height:50px;width:' + width + 'px;overflow:hidden"></div>' +
+        '<div data-panelid="1000" style="height:92px;width:' + width + 'px;overflow:hidden"></div>' +
         '<div style="position:absolute;top:0;left:' + (width-100) +
         'px;width:100px;height:25px;background:gray">Toolbar</div>');
       await page.evaluate("globalThis.__bioetlProbeEllipsis=(" + renderer.probeEllipsis + ")");
@@ -130,7 +160,7 @@ assert.equal(models.length, 10);
           for (const el of panel.querySelectorAll("[style]")) {
             el.style.removeProperty("white-space");
             el.style.removeProperty("overflow");
-            if (el.style.flex === "1 1 9.5rem") el.style.removeProperty("flex");
+            if (el.style.flex === "1 1 0") el.style.removeProperty("flex");
           }
         }, html);
         const retry = page.locator(".bioetl-run-catalog-retry");
@@ -185,7 +215,7 @@ assert.equal(models.length, 10);
         [node, "-e", program],
         capture_output=True,
         env=env,
-        timeout=60,
+        timeout=180,
         check=False,
         text=True,
     )

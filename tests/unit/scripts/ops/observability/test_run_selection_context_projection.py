@@ -150,8 +150,8 @@ def test_dq_context_generation_keeps_nested_disclosure_position_stable():
         "Saved age",
     ]
     first = deepcopy(payload)
-    assert disclosure["gridPos"]["y"] == 21
-    assert disclosure["panels"][0]["gridPos"]["y"] == 22
+    assert disclosure["gridPos"]["y"] == 22
+    assert disclosure["panels"][0]["gridPos"]["y"] == 23
     stamp_run_selection_context(payload)
     assert payload == first
 

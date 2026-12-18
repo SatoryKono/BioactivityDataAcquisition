@@ -60,6 +60,9 @@ invariants:
     rule: The first window has no unfilled cell band; an empty cell reads as a missing panel.
     first_window_y: 16
     grid_columns: 24
+    header:
+      explorer: {navigation: {x: 0, y: 0, w: 14, h: 4}, right: {x: 14, y: 0, w: 10, h: 4}}
+      detail: {primary: {w: 14, h: 4}, navigation: {w: 14, h: 3}, right: {w: 10, h: 7}}
   row_ia_budget:
     id: DASH-DC-007
     rule: A collapsed row stays inside the information-architecture budget of child panels and

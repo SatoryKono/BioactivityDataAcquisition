@@ -91,7 +91,8 @@ HTML copy roles (`DASH-COPY-008`): `<b>` numbered dashboard name, `<em>` panel t
 | id | y | band | type | title | datasource | role |
 | ---: | ---: | --- | --- | --- | --- | --- |
 | 1000 | 0 | first-window | text | (empty in JSON) |  | chrome |
-| 3010 | 2 | first-window | table | Inspect Recent Runs (last 20) · independent of time range | BioETL Ops HTTP | data |
+| 1 | 0 | first-window | text | (empty in JSON) |  | chrome |
+| 3010 | 4 | first-window | table | Inspect Recent Runs (last 20) · independent of time range | BioETL Ops HTTP | data |
 
 ### 1. Trust `bioetl-control-plane-v1`
 - Question: Can the selected run be exactly replayed from saved inputs?
@@ -105,8 +106,8 @@ HTML copy roles (`DASH-COPY-008`): `<b>` numbered dashboard name, `<em>` panel t
 | ---: | ---: | --- | --- | --- | --- | --- |
 | 9422 | 0 | first-window | stat | Review Exact Replay Readiness | -- Dashboard -- | data |
 | 9400 | 0 | first-window | text | (empty in JSON) |  | chrome |
-| 1000 | 3 | first-window | text | (empty in JSON) |  | chrome |
-| 9423 | 5 | first-window | table | Review Exact Replay Checks | -- Dashboard -- | data |
+| 1000 | 4 | first-window | text | (empty in JSON) |  | chrome |
+| 9423 | 7 | first-window | table | Review Exact Replay Checks | -- Dashboard -- | data |
 | 9408 | 16 | first-load | table | Review Replay Evidence | BioETL Ops HTTP | data |
 | 9418 | 22 | first-load | table | Review Selected-Run Trust | BioETL Ops HTTP | data |
 | 9430 | 27 | first-load | row | Inspect Manifest / Lineage / Retention |  | chrome |
@@ -125,7 +126,7 @@ Below-fold: walk the shipped JSON, not this fragment.
 | ---: | ---: | --- | --- | --- | --- | --- |
 | 9603 | 0 | first-window | table | Review Selected Run Status | -- Dashboard -- | data |
 | 9604 | 0 | first-window | stat | Inspect Run Details | -- Dashboard -- | data |
-| 1000 | 5 | first-window | text | (empty in JSON) |  | chrome |
+| 1000 | 4 | first-window | text | (empty in JSON) |  | chrome |
 | 99 | 7 | first-window | table | Review Run Context | -- Dashboard -- | data |
 | 9002 | 7 | first-window | table | Review Run Domains | BioETL Ops HTTP | data |
 | 9300 | 16 | first-load | table | Review Run Identity | -- Dashboard -- | data |
@@ -139,18 +140,17 @@ Below-fold: walk the shipped JSON, not this fragment.
 - Next action token: Open Run Explorer
 - Basis tokens: SELECTED RUN; QUERY ERROR
 - Data: Saved HTTP evidence. NOW / RUN / RANGE are not equal severity chips.
-- Snapshot panels: 10. Refresh `60s`, timezone `browser`.
+- Snapshot panels: 9. Refresh `60s`, timezone `browser`.
 
 | id | y | band | type | title | datasource | role |
 | ---: | ---: | --- | --- | --- | --- | --- |
 | 9400 | 0 | first-window | stat | Review Selected Run Context | -- Dashboard -- | data |
 | 9402 | 0 | first-window | stat | Inspect Run Identity | -- Dashboard -- | data |
-| 1000 | 3 | first-window | text | (empty in JSON) |  | chrome |
-| 9406 | 5 | first-window | table | Review Selected Run Quality | BioETL Ops HTTP | data |
-| 9403 | 10 | first-window | table | Inspect Processed Records | BioETL Ops HTTP | data |
-| 9450 | 16 | first-load | row | Inspect Saved Run Evidence |  | chrome |
-| 9460 | 17 | first-load | table | Inspect Selected Run Stages | -- Dashboard -- | data |
-| 9451 | 25 | first-load | table | Inspect Selected Run Domains | -- Dashboard -- | data |
+| 1000 | 4 | first-window | text | (empty in JSON) |  | chrome |
+| 9406 | 7 | first-window | table | Review Selected Run Quality | BioETL Ops HTTP | data |
+| 9403 | 16 | first-load | table | Inspect Processed Records | BioETL Ops HTTP | data |
+| 9450 | 22 | first-load | row | Inspect Saved Run Evidence |  | chrome |
+| 9460 | 23 | first-load | table | Inspect Selected Run Stages | -- Dashboard -- | data |
 
 Below-fold: walk the shipped JSON, not this fragment.
 
@@ -164,24 +164,17 @@ Below-fold: walk the shipped JSON, not this fragment.
 
 | id | y | band | type | title | datasource | role |
 | ---: | ---: | --- | --- | --- | --- | --- |
-| 9400 | 0 | first-window | text | (empty in JSON) |  | chrome |
 | 9401 | 0 | first-window | stat | Monitor Scope Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
-| 1000 | 3 | first-window | text | (empty in JSON) |  | chrome |
-| 2010 | 5 | first-window | table | Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
-| 2001 | 14 | first-window | text | (empty in JSON) |  | chrome |
-| 2005 | 16 | first-load | table | Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
-| 8809 | 23 | first-load | row | Observability Signals |  | chrome |
-| 8810 | 24 | first-load | text | Review Observability States |  | chrome |
-| 32010 | 24 | first-load | row | Browse Global Suspects |  | chrome |
-| 894 | 24 | first-load | text | Review Coverage Limits |  | chrome |
-| 22010 | 25 | first-load | table | Inspect Global Suspects (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | -- Dashboard -- | data |
-| 32005 | 25 | first-load | row | Browse Global Alerts |  | chrome |
-| 2020 | 26 | first-load | row | Review Alert Evidence |  | chrome |
-| 9102 | 26 | first-load | stat | Monitor Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
-| 22005 | 26 | first-load | table | Monitor Global Alerts (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | -- Dashboard -- | data |
-| 907 | 26 | first-load | stat | Monitor Telemetry · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
-| 9491 | 26 | first-load | stat | Inspect Telemetry Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
-| 2006 | 27 | first-load | state-timeline | Track ${alert_history_caption} | prometheus | data |
-| 2099 | 27 | first-load | row | Domain Suspect Details · GLOBAL / CURRENT |  | chrome |
+| 9400 | 0 | first-window | text | (empty in JSON) |  | chrome |
+| 1000 | 4 | first-window | text | (empty in JSON) |  | chrome |
+| 2010 | 7 | first-window | table | Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 2001 | 16 | first-load | text | (empty in JSON) |  | chrome |
+| 2005 | 18 | first-load | table | Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 8809 | 25 | first-load | row | Observability Signals |  | chrome |
+| 8810 | 26 | first-load | text | Review Observability States |  | chrome |
+| 32010 | 26 | first-load | row | Browse Global Suspects |  | chrome |
+| 894 | 26 | first-load | text | Review Coverage Limits |  | chrome |
+| 22010 | 27 | first-load | table | Inspect Global Suspects (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | -- Dashboard -- | data |
+| 32005 | 27 | first-load | row | Browse Global Alerts |  | chrome |
 
 Below-fold: walk the shipped JSON, not this fragment.
