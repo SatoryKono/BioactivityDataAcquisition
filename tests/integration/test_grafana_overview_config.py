@@ -428,7 +428,7 @@ def test_overview_separates_saved_run_evidence_from_global_alerts() -> None:
     domains = panels[9002]["gridPos"]
     identity = panels[9300]["gridPos"]
     global_snapshot = panels[2005]["gridPos"]
-    assert summary["h"] == verdict["h"] == 5
+    assert summary["h"] == 4 and verdict["h"] == 7
     assert nav["y"] == summary["y"] + summary["h"]
     assert context["y"] == domains["y"] == nav["y"] + nav["h"]
     assert identity["y"] == context["y"] + context["h"]

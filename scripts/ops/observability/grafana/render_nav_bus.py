@@ -274,6 +274,61 @@ def _validate_action_route_uids() -> None:
 
 NAV_DISPLAY_TITLE = "Navigate Dashboards"
 NAV_HEIGHT = 2
+# Visible v3 labels stay separate from numbered dashboard titles and URL slugs.
+NAV_VISIBLE_LABELS: dict[str, str] = {
+    "bioetl-run-explorer-v1": "Runs",
+    "bioetl-control-plane-v1": "Replay",
+    "bioetl-overview-v2": "Overview",
+    "bioetl-dq-v2": "Quality",
+    "bioetl-incident-v1": "Incidents",
+}
+# Presentation order is two rows, independent of the numbered portfolio order.
+NAV_PRESENTATION_ROWS: tuple[tuple[str, ...], ...] = (
+    ("bioetl-run-explorer-v1", "bioetl-overview-v2"),
+    ("bioetl-control-plane-v1", "bioetl-dq-v2", "bioetl-incident-v1"),
+)
+# Header geometry (x, y, w, h). Right-hand panels stay reserved for later issues.
+_OPERATOR_HEADER_GEOMETRY: dict[str, dict[int, tuple[int, int, int, int]]] = {
+    "bioetl-run-explorer-v1": {
+        1000: (0, 0, 14, 4),
+        1: (14, 0, 10, 4),
+        3010: (0, 4, 24, 30),
+    },
+    "bioetl-control-plane-v1": {
+        9422: (0, 0, 14, 4),
+        1000: (0, 4, 14, 3),
+        9400: (14, 0, 10, 7),
+    },
+    "bioetl-overview-v2": {
+        9603: (0, 0, 14, 4),
+        1000: (0, 4, 14, 3),
+        9604: (14, 0, 10, 7),
+    },
+    "bioetl-dq-v2": {
+        9400: (0, 0, 14, 4),
+        1000: (0, 4, 14, 3),
+        9402: (14, 0, 10, 7),
+    },
+    "bioetl-incident-v1": {
+        9401: (0, 0, 14, 4),
+        1000: (0, 4, 14, 3),
+        9400: (14, 0, 10, 7),
+    },
+}
+_OPERATOR_CONTENT_Y: dict[str, int] = {
+    "bioetl-run-explorer-v1": 4,
+    "bioetl-control-plane-v1": 7,
+    "bioetl-overview-v2": 7,
+    "bioetl-dq-v2": 7,
+    "bioetl-incident-v1": 7,
+}
+_OPERATOR_PREVIOUS_CONTENT_Y: dict[str, int] = {
+    "bioetl-run-explorer-v1": 2,
+    "bioetl-control-plane-v1": 5,
+    "bioetl-overview-v2": 7,
+    "bioetl-dq-v2": 5,
+    "bioetl-incident-v1": 5,
+}
 # Shared link-only band reserves two wrapped rows with native 16px links.
 # Verify narrow/200% reflow in the browser after Grafana sanitization.
 # Interim bounds for compacting the inherited navigation templates. Final
@@ -390,9 +445,9 @@ _OVERVIEW_FIRST_WINDOW_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
 }
 # Keep saved-run context and domain assessment above the first-window fold.
 _OVERVIEW_ANSWER_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
-    9603: (0, 0, 16, 5),
-    9604: (16, 0, 8, 5),
-    1000: (0, 5, 24, 2),
+    9603: (0, 0, 14, 4),
+    9604: (14, 0, 10, 7),
+    1000: (0, 4, 14, 3),
     99: (0, 7, 10, 9),
     9002: (10, 7, 14, 9),
     9300: (0, 16, 24, 6),
@@ -421,7 +476,7 @@ _RECOVERY_ACTION_HTML = (
 )
 _RUN_EXPLORER_UID = "bioetl-run-explorer-v1"
 CHIP_BASE = (
-    "box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;"
+    "box-sizing:border-box;flex:1 1 0;min-width:0;max-width:100%;"
     "text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;"
     "font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal"
 )
@@ -437,9 +492,17 @@ CURRENT_STYLE = (
     "cursor:default;text-decoration:underline;pointer-events:none;display:block"
 )
 # At 200% zoom two 22px rows and a 4px gap fit the 50px content area.
+# The floating toolbar covers only the first row, so that row keeps the 100px
+# reserve. The catalog row uses the full panel width so a stale timestamp and
+# Retry stay visible at the 1280px / 200% probe.
 CONTAINER_STYLE = (
-    "display:flex;flex-wrap:wrap;gap:4px;align-items:stretch;"
-    "padding:0 2px;overflow:visible;white-space:normal;font-size:16px;letter-spacing:-0.5px"
+    "display:flex;flex-direction:column;flex-wrap:wrap;gap:4px;align-items:stretch;"
+    "padding:0 0 0 2px;overflow:visible;white-space:normal;font-size:16px;letter-spacing:-0.5px"
+)
+NAV_ROW_STYLE = "display:flex;gap:4px;width:100%;min-width:0;align-items:stretch"
+NAV_TOOLBAR_ROW_STYLE = (
+    "display:flex;gap:4px;width:100%;min-width:0;align-items:stretch;"
+    "box-sizing:border-box;padding-right:100px"
 )
 _PROVIDER_SELECTOR = "$provider"
 _PROVIDER_VARIABLE_UIDS = {"bioetl-provider-health-v2", "bioetl-incident-v1"}
@@ -449,15 +512,15 @@ _PRESERVE_SCOPE_TOOLTIP = "Preserves selected scope and time range."
 
 NAV_DESCRIPTION = (
     "Sanitizer-compatible navigation bus with native keyboard focus. "
-    "Shared five-dashboard bus, numbered 1-5 (flex-wrap chips): "
-    "1. Run Explorer / 2. Replay Readiness / 3. Run Overview / "
-    "4. Data Quality / 5. Incident Workspace. "
+    "Shared five-dashboard bus in two rows: Runs | Overview; "
+    "Replay | Quality | Incidents. Visible labels omit numeric prefixes; "
+    "accessible names keep the full dashboard titles. "
     "Slugs are the Grafana title slugs. "
     'Current workspace is a non-interactive <span class="bioetl-nav-current"> '
     "(aria-current=page, underlined) so active state is not color-only and is "
-    "not a link. Handoffs open same-tab, preserve current time range, and "
+    "not a link. Catalog status and Retry stay separate actions. "
+    "Handoffs open same-tab, preserve current time range, and "
     "document scope reset or context mapping on cross-scope transitions. "
-    "Chips wrap at narrow and 200% CSS budgets without horizontal clipping. "
     "Chip colors are theme-safe for dark and light."
 )
 
@@ -517,41 +580,39 @@ def nav_link_tooltip(*, source_uid: str, target: dict[str, str]) -> str:
 
 def _chip_html(item: dict[str, str], *, current_uid: str, source_uid: str) -> str:
     short = item["title"].split(". ", 1)[-1]
+    visible = NAV_VISIBLE_LABELS.get(item["uid"], item["title"].split(". ", 1)[-1])
+    accessible = html.escape(f"{item['title']} ({short})", quote=True)
     if item["uid"] == current_uid:
-        title_attr = html.escape(f"{item['title']} ({short})", quote=True)
         return (
             f'<span class="bioetl-nav-current" aria-current="page" '
-            f'data-current="page" title="{title_attr}" style="{CURRENT_STYLE}">'
-            f"{item['title']}</span>"
+            f'data-current="page" title="{accessible}" aria-label="{accessible}" '
+            f'style="{CURRENT_STYLE}">{visible}</span>'
         )
     tooltip = nav_link_tooltip(source_uid=source_uid, target=item)
     title_attr = html.escape(tooltip, quote=True)
     href = _html_href(_url_for(item, source_uid=source_uid))
     return (
         f'<a class="bioetl-nav-link" style="{LINK_STYLE}" title="{title_attr}" '
-        f'href="{href}">{item["title"]}</a>'
+        f'aria-label="{accessible}" href="{href}">{visible}</a>'
     )
 
 
 def render_html(*, current_uid: str) -> str:
-    """Render primary destinations as reflowing flex rows."""
+    """Render the two-row destination bus and a separate catalog action row."""
     parts: list[str] = [
         f'<div class="bioetl-nav" role="navigation" '
         f'aria-label="BioETL dashboards" '
         f'style="{CONTAINER_STYLE}">',
     ]
-    # Use intrinsic widths even when Grafana strips the chip's flex rule.
-    chips = [
-        '<div style="display:flex">'
-        + _chip_html(item, current_uid=current_uid, source_uid=current_uid)
-        + "</div>"
-        for item in BUS
-        if item["uid"] not in _NAV_HIDDEN_UIDS
-    ]
-    # At 200% the floating toolbar would cover the fourth destination.
-    # Wrap the last two together, preserving the same reading and tab order.
-    parts.extend(chips[:-2])
-    parts.append(f'<div style="display:flex;gap:4px">{"".join(chips[-2:])}</div>')
+    by_uid = {item["uid"]: item for item in BUS}
+    for index, row in enumerate(NAV_PRESENTATION_ROWS):
+        chips = "".join(
+            _chip_html(by_uid[uid], current_uid=current_uid, source_uid=current_uid)
+            for uid in row
+            if uid not in _NAV_HIDDEN_UIDS
+        )
+        row_style = NAV_TOOLBAR_ROW_STYLE if index == 0 else NAV_ROW_STYLE
+        parts.append(f'<div class="bioetl-nav-row" style="{row_style}">{chips}</div>')
     extras = None
     if current_uid == _RUN_EXPLORER_UID:
         extras = {"lookup_run_id": "$lookup_run_id"}
@@ -573,7 +634,7 @@ def render_links(*, current_uid: str) -> list[dict[str, Any]]:
             continue
         links.append(
             {
-                "title": item["title"],
+                "title": NAV_VISIBLE_LABELS[item["uid"]],
                 "url": _url_for(item, source_uid=current_uid),
                 "tooltip": nav_link_tooltip(source_uid=current_uid, target=item),
                 "type": "link",
@@ -2226,6 +2287,81 @@ def _expand_nav_height(
             grid["y"] += delta
 
 
+def _root_panel_sort_key(panel: object) -> tuple[int, int]:
+    if not isinstance(panel, dict):
+        return (0, 0)
+    grid = panel.get("gridPos")
+    if not isinstance(grid, dict):
+        return (0, 0)
+    return (int(grid.get("y") or 0), int(grid.get("x") or 0))
+
+
+def _operator_content_panels(
+    panels: list[object], header_ids: set[object]
+) -> list[dict[str, Any]]:
+    return [
+        panel
+        for panel in panels
+        if isinstance(panel, dict) and panel.get("id") not in header_ids
+    ]
+
+
+def _shift_operator_content(
+    uid: str,
+    content: list[dict[str, Any]],
+    *,
+    previous_y: int,
+    target_y: int,
+) -> None:
+    if not content:
+        return
+    content_y = min(int(panel["gridPos"]["y"]) for panel in content)
+    if content_y == target_y:
+        return
+    if content_y != previous_y or previous_y == target_y:
+        raise SystemExit(
+            f"{uid}: content starts at y={content_y}, expected {previous_y} or {target_y}"
+        )
+    delta = target_y - previous_y
+    for panel in content:
+        _shift_panel_tree(panel, delta=delta)
+
+
+def _stamp_operator_header(
+    uid: str,
+    panels: list[object],
+    spec: dict[int, tuple[int, int, int, int]],
+) -> None:
+    by_id = {panel.get("id"): panel for panel in panels if isinstance(panel, dict)}
+    missing = set(spec) - set(by_id)
+    if missing:
+        raise SystemExit(f"{uid}: missing header panels {sorted(missing)}")
+    for panel_id, (x, y, width, height) in spec.items():
+        grid = by_id[panel_id].setdefault("gridPos", {})
+        if not isinstance(grid, dict):
+            raise SystemExit(f"{uid}: panel id={panel_id} missing gridPos")
+        grid.update({"x": x, "y": y, "w": width, "h": height})
+
+
+def _apply_operator_header_geometry(payload: dict[str, Any]) -> None:
+    """Stamp the shared v3 header and shift later panels once."""
+    uid = str(payload.get("uid") or "")
+    spec = _OPERATOR_HEADER_GEOMETRY.get(uid)
+    if spec is None:
+        return
+    panels = payload.get("panels")
+    if not isinstance(panels, list):
+        raise SystemExit(f"{uid}: dashboard panels must be a list")
+    _shift_operator_content(
+        uid,
+        _operator_content_panels(panels, set(spec)),
+        previous_y=_OPERATOR_PREVIOUS_CONTENT_Y[uid],
+        target_y=_OPERATOR_CONTENT_Y[uid],
+    )
+    _stamp_operator_header(uid, panels, spec)
+    panels.sort(key=_root_panel_sort_key)
+
+
 def _stamp_nav_panel(nav: dict[str, Any], panels: list[object]) -> None:
     # The link-only navigation has no visible heading on any dashboard.
     # Keep its inventory name as metadata; links retain visible names and tooltips.
@@ -2241,6 +2377,9 @@ def _stamp_nav_panel(nav: dict[str, Any], panels: list[object]) -> None:
 
 
 def _attach_nav_bus(nav: dict[str, Any], *, current_uid: str) -> None:
+    # Compact replay skips the earlier nav stamp, so the shared description
+    # must be written on every attach.
+    nav["description"] = NAV_DESCRIPTION
     nav["options"] = {
         "mode": "html",
         "bioetlDisplayTitle": NAV_DISPLAY_TITLE,
@@ -3333,6 +3472,7 @@ def apply_to_dashboard(
 
         apply_global_suspect_handoffs(payload)
     mark_native_snapshot_clocks(payload)
+    _apply_operator_header_geometry(payload)
     serialized = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
     current = safe_path.read_text(encoding="utf-8")
     if check:
