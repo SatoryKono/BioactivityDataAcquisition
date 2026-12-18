@@ -1,8 +1,68 @@
 {
   "schema_version": 1,
-  "catalog_ref": "5bde618bde83ea4a256acfe5a503177dd463d71f",
-  "source_ref": "5bde618bde83ea4a256acfe5a503177dd463d71f",
+  "catalog_ref": "aa99167bcbf776fd63a076732980af0b96e4a6f9",
+  "source_ref": "aa99167bcbf776fd63a076732980af0b96e4a6f9",
   "source_reviews": {
     "src/bioetl/infrastructure/audit/gold_v13_audit.py": "Gold v13 snapshot audit after the complexity split. _snapshot still opens one pinned DeltaTable for the requested version and table id, then reads rows through to_pyarrow_table. The native table handle is not stored beyond the call. No filesystem write and no runtime qualification."
-  }
+  },
+  "new_resources": [
+    {
+      "identity": "bioetl.infrastructure.audit.gold_v13_audit.delta-snapshot",
+      "type": "delta",
+      "creator": [
+        "_snapshot"
+      ],
+      "owner": "bioetl.infrastructure.audit.gold_v13_audit._snapshot",
+      "closer": "DeltaTable finishes the native table open before the snapshot rows are returned; no table handle is stored on a process-global owner.",
+      "shutdown_contract": "DeltaTable finishes the native table open before the snapshot rows are returned; no table handle is stored on a process-global owner.",
+      "production_entrypoint": "Gold v13 audit TC-RF-201",
+      "call_path": [
+        "bioetl.infrastructure.audit.gold_v13_audit._snapshot -> DeltaTable"
+      ],
+      "lifetime": "owner/operation",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "cleanup_selectors": [],
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/audit/gold_v13_audit.py",
+          "scope": "_snapshot",
+          "call": "DeltaTable",
+          "expression": "DeltaTable(str(path), version=version)"
+        }
+      ],
+      "scenarios": {
+        "normal": {
+          "applicability": "applicable",
+          "expected": "Apply the source-owned cleanup contract before return.",
+          "observation": "Observe acquisition and release; for staging confirm only the intentional published destination remains.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition",
+          "expected": "Release the acquired object and propagate the error.",
+          "observation": "Inject a failure after acquisition and inspect residual handles or staging paths.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "synchronous primitive; only a caller boundary can cancel",
+          "expected": "Do not assume cancelling an outer await terminates synchronous work.",
+          "observation": "Observe scope completion and release after outer cancellation.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout",
+          "expected": "Only caller deadline applies; timeout is not a cleanup receipt.",
+          "observation": "Observe owner completion and any handle/staging residue after an imposed deadline.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "caller-level only",
+          "expected": "No internal retries or retained handle across calls.",
+          "observation": "Compare acquisitions and cleanups across caller attempts.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      }
+    }
+  ]
 }
