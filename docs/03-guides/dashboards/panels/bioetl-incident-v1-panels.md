@@ -38,7 +38,9 @@ collapsed.
   Inspect Selected Run opens saved evidence for one run.
   Start Pipeline Triage (9991) keeps four scoped dashboard actions and the
   shared Observability Checklist, Checkpoint Debugging, Run Manifest Inspection
-  and Traceability Signal Ownership guides.
+  and Traceability Signal Ownership guides. Use **Open Pipeline Triage Runbooks**
+  from a diagnostic panel to reach this menu with the selected workflow,
+  pipeline, run type, Run ID and time range.
 - **Clocks:** Adaptive shows CURRENT and keeps the publication clock on the
   Scope Status handoff. Native samples the period end and prints the exact
   timestamp in the panel title.

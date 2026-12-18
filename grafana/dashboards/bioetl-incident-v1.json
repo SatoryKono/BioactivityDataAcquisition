@@ -2310,7 +2310,15 @@
             "defaults": {
               "links": []
             }
-          }
+          },
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -2563,7 +2571,14 @@
           ],
           "title": "Monitor Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
           "type": "stat",
-          "links": [],
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ],
           "transformations": [
             {
               "id": "reduce",
@@ -10223,7 +10238,15 @@
             }
           ],
           "title": "Track Missing Lineage",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -10310,7 +10333,15 @@
             }
           ],
           "title": "Track Lineage Failures",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -10397,7 +10428,15 @@
             }
           ],
           "title": "Track Manifest Failures",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -10485,7 +10524,15 @@
             }
           ],
           "title": "Track Incompatibilities",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -10572,7 +10619,15 @@
             }
           ],
           "title": "Track Unreconstructable",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -10729,6 +10784,14 @@
                 }
               }
             }
+          ],
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
           ]
         },
         {
@@ -10816,7 +10879,15 @@
             }
           ],
           "title": "Track Replay Drift",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -10920,7 +10991,15 @@
             }
           ],
           "title": "Monitor Manifest (30m)",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -10982,7 +11061,15 @@
           "title": "Track Observed Manifest Write Increments",
           "type": "timeseries",
           "maxDataPoints": 400,
-          "interval": "1m"
+          "interval": "1m",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -11037,7 +11124,15 @@
           "title": "Compare Lineage Persistence Outcomes",
           "type": "timeseries",
           "maxDataPoints": 400,
-          "interval": "1m"
+          "interval": "1m",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         }
       ]
     },
@@ -11276,7 +11371,15 @@
           ],
           "title": "Track Checkpoint · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
           "type": "stat",
-          "transparent": false
+          "transparent": false,
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -11478,7 +11581,15 @@
             }
           ],
           "title": "Track Ledger Failures",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -11676,7 +11787,15 @@
             }
           ],
           "title": "Monitor Ledger (30m)",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -11831,7 +11950,15 @@
           "title": "Track Replay Drift by Type",
           "type": "timeseries",
           "maxDataPoints": 400,
-          "interval": "1m"
+          "interval": "1m",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -11886,7 +12013,15 @@
           "title": "Compare Checkpoint Outcomes",
           "type": "timeseries",
           "maxDataPoints": 400,
-          "interval": "1m"
+          "interval": "1m",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -11955,7 +12090,15 @@
           "title": "Track Replay Lag",
           "type": "timeseries",
           "maxDataPoints": 400,
-          "interval": "1m"
+          "interval": "1m",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -12014,7 +12157,15 @@
           "title": "Compare Ledger Appends by Type & Status",
           "type": "timeseries",
           "maxDataPoints": 400,
-          "interval": "1m"
+          "interval": "1m",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -12105,7 +12256,15 @@
           "title": "Track Checkpoint Save Latency",
           "type": "timeseries",
           "maxDataPoints": 400,
-          "interval": "1m"
+          "interval": "1m",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -12196,7 +12355,15 @@
           "title": "Track Global Checkpoint Admin Latency",
           "type": "timeseries",
           "maxDataPoints": 400,
-          "interval": "1m"
+          "interval": "1m",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         }
       ]
     },
@@ -12698,6 +12865,14 @@
                 }
               }
             }
+          ],
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
           ]
         }
       ]
@@ -12907,7 +13082,15 @@
             }
           ],
           "title": "Track Global Read Failures",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -13011,7 +13194,15 @@
             }
           ],
           "title": "Monitor Global Read Failures (30m)",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "id": 2461,
@@ -13266,7 +13457,15 @@
           "title": "Compare Global Reads by Store",
           "type": "timeseries",
           "maxDataPoints": 400,
-          "interval": "1m"
+          "interval": "1m",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -13439,7 +13638,15 @@
             }
           ],
           "title": "Track Load Failures",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -13612,7 +13819,15 @@
             }
           ],
           "title": "Track Save Failures",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -13699,7 +13914,15 @@
             }
           ],
           "title": "Track Global Admin Failures",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -13769,7 +13992,15 @@
           "title": "Track Global Read Latency",
           "type": "timeseries",
           "maxDataPoints": 400,
-          "interval": "1m"
+          "interval": "1m",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         }
       ]
     },
@@ -13839,7 +14070,15 @@
           "title": "Compare Global Audit Write Outcomes",
           "type": "timeseries",
           "maxDataPoints": 400,
-          "interval": "1m"
+          "interval": "1m",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -13894,7 +14133,15 @@
           "title": "Compare Global Audit Query Outcomes",
           "type": "timeseries",
           "maxDataPoints": 400,
-          "interval": "1m"
+          "interval": "1m",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -13984,7 +14231,15 @@
           "title": "Track Global Audit Write Latency",
           "type": "timeseries",
           "maxDataPoints": 400,
-          "interval": "1m"
+          "interval": "1m",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -14074,7 +14329,15 @@
           "title": "Track Global Audit Query Latency",
           "type": "timeseries",
           "maxDataPoints": 400,
-          "interval": "1m"
+          "interval": "1m",
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         }
       ]
     }
