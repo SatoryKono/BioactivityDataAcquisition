@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
 from functools import partial
 from hashlib import file_digest, sha256
 from pathlib import Path
+from typing import cast
 
 from deltalake import DeltaTable
 
@@ -32,6 +34,7 @@ from bioetl.infrastructure.storage.target_v37_fresh_root_types import (
     DestinationPair,
     FreshRootBaseline,
     LayerName,
+    ReleasePins,
     TableBaseline,
     TableOwner,
 )
@@ -86,6 +89,23 @@ def _read_marker(table: DeltaTable) -> str | None:
     return next(iter(values))
 
 
+def _key_set_digest(table: DeltaTable) -> str | None:
+    """Hash the sorted business key set used for RF-113 readback compare."""
+    names = frozenset(field.name for field in table.schema().fields)
+    if "target_id" not in names:
+        return None
+    keys = {
+        None if value is None else str(value)
+        for value in table.to_pyarrow_table(columns=["target_id"])
+        .column("target_id")
+        .to_pylist()
+    }
+    if None in keys:
+        raise ValueError("target_id key set must not contain nulls")
+    payload = "\n".join(sorted(cast(set[str], keys))).encode()
+    return sha256(payload).hexdigest()
+
+
 def inspect_table(
     path: Path,
     *,
@@ -106,6 +126,7 @@ def inspect_table(
         "row_count": None,
         "marker": None,
         "path_sha256": _path_digest(resolved),
+        "key_set_sha256": None,
     }
     if not resolved.exists():
         return baseline
@@ -116,6 +137,7 @@ def inspect_table(
         baseline["delta_schema_sha256"] = sha256(
             table.schema().to_json().encode()
         ).hexdigest()
+        baseline["key_set_sha256"] = _key_set_digest(table)
     baseline["row_count"] = table.to_pyarrow_dataset().count_rows()
     baseline["marker"] = _read_marker(table)
     return baseline
@@ -141,7 +163,24 @@ def _config_digest(root: Path) -> str:
     return digest.hexdigest()
 
 
-def _candidate_profile(config_root: Path) -> str:
+def _referenced_sha256(document: Mapping[str, object], field: str) -> str:
+    reference = document.get(field)
+    if not isinstance(reference, Mapping):
+        raise ValueError(f"candidate IUPHAR profile missing {field}")
+    digest = reference.get("sha256")
+    if not isinstance(digest, str) or not digest.strip():
+        raise ValueError(f"candidate IUPHAR profile missing {field}.sha256")
+    return digest
+
+
+def _text_field(document: Mapping[str, object], field: str) -> str:
+    value = document.get(field)
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"candidate IUPHAR profile missing {field}")
+    return value
+
+
+def _candidate_profile(config_root: Path) -> tuple[str, ReleasePins]:
     classification = load_pipeline_config_uncached(
         "chembl_target", configs_root=config_root
     ).target_classification
@@ -173,7 +212,29 @@ def _candidate_profile(config_root: Path) -> str:
     digest = _file_sha256(profile).hex()
     if digest != classification.snapshot_manifest_sha256:
         raise ValueError("candidate IUPHAR profile digest does not match configuration")
-    return digest
+    try:
+        document: object = json.loads(profile.read_bytes())
+    except (OSError, ValueError) as exc:
+        raise ValueError("cannot read candidate IUPHAR profile") from exc
+    if not isinstance(document, dict):
+        raise ValueError("candidate IUPHAR profile must be a JSON object")
+    pins: ReleasePins = {
+        "profile_sha256": digest,
+        "acceptance_sha256": _referenced_sha256(document, "acceptance"),
+        "snapshot_manifest_sha256": _referenced_sha256(document, "snapshot"),
+        "rules_version": _text_field(document, "rules_version"),
+        "matching_policy_version": _text_field(document, "matching_policy_version"),
+        "classification_schema_version": _text_field(
+            document, "classification_schema_version"
+        ),
+        "normalization_version": _text_field(document, "normalization_version"),
+        "gold_family_approvals_sha256": _referenced_sha256(
+            document, "gold_family_approvals"
+        ),
+        "table_contract": STANDALONE_CONTRACT,
+        "composite_contract": COMPOSITE_GOLD_CONTRACT,
+    }
+    return digest, pins
 
 
 def _inspect_destinations(
@@ -213,7 +274,10 @@ def capture_baseline(
     config_root = config_root.resolve()
     data_root = data_root.resolve()
     config_sha256 = _config_digest(config_root)
-    profile_sha256 = _candidate_profile(config_root) if candidate else None
+    profile_sha256: str | None = None
+    release_pins: ReleasePins | None = None
+    if candidate:
+        profile_sha256, release_pins = _candidate_profile(config_root)
     baseline: FreshRootBaseline = {
         "artifact": ARTIFACT,
         "schema_version": SCHEMA_VERSION,
@@ -230,13 +294,40 @@ def capture_baseline(
     }
     if profile_sha256 is not None:
         baseline["profile_sha256"] = profile_sha256
+    if release_pins is not None:
+        baseline["release_pins"] = release_pins
     return baseline
+
+
+def require_release_pins(baseline: FreshRootBaseline) -> ReleasePins:
+    """Fail closed unless the candidate baseline carries RF-113 release pins."""
+    pins = baseline.get("release_pins")
+    if pins is None:
+        raise ValueError("candidate baseline is missing RF-113 release pins")
+    required = (
+        "profile_sha256",
+        "acceptance_sha256",
+        "snapshot_manifest_sha256",
+        "rules_version",
+        "matching_policy_version",
+        "classification_schema_version",
+        "normalization_version",
+        "gold_family_approvals_sha256",
+        "table_contract",
+        "composite_contract",
+    )
+    for field in required:
+        value = pins.get(field)  # type: ignore[literal-required]
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"candidate release pin missing: {field}")
+    return pins
 
 
 def require_candidate_ready(baseline: FreshRootBaseline) -> None:
     """Fail closed unless all four destinations carry marker 1.1.0 and Delta ≥ 0."""
     if len(baseline["tables"]) != 4:
         raise ValueError("candidate baseline must cover four destinations")
+    require_release_pins(baseline)
     for table in baseline["tables"]:
         if not table["exists"]:
             raise ValueError(f"candidate table missing: {table['path']}")
@@ -246,6 +337,8 @@ def require_candidate_ready(baseline: FreshRootBaseline) -> None:
             or table["delta_version"] < 0
         ):
             raise ValueError(f"candidate Delta identity missing: {table['path']}")
+        if table.get("key_set_sha256") is None:
+            raise ValueError(f"candidate key set missing: {table['path']}")
         if table["marker"] != REQUIRED_MARKER:
             raise ValueError(
                 "candidate requires "
@@ -305,6 +398,35 @@ def require_rollback_matches_baseline(
         raise ValueError(
             "legacy configuration or tables differ from the rollback baseline"
         )
+
+
+def readback_matches_baseline(
+    expected: FreshRootBaseline, current: FreshRootBaseline
+) -> None:
+    """Require full four-table identity equality after interrupt or rollback."""
+    if len(expected["tables"]) != 4 or len(current["tables"]) != 4:
+        raise ValueError("readback must cover all four Target destinations")
+    for before, after in zip(expected["tables"], current["tables"], strict=True):
+        for field in (
+            "owner",
+            "layer",
+            "delta_version",
+            "delta_table_id",
+            "delta_schema_sha256",
+            "row_count",
+            "marker",
+            "path_sha256",
+            "key_set_sha256",
+        ):
+            if before.get(field) != after.get(field):  # type: ignore[literal-required]
+                raise ValueError(
+                    "four-table readback differs from the recovery baseline: "
+                    f"{before['owner']}/{before['layer']}.{field}"
+                )
+    if expected.get("config_sha256") != current.get("config_sha256"):
+        raise ValueError("configuration digest differs from the recovery baseline")
+    if expected.get("release_pins") != current.get("release_pins"):
+        raise ValueError("release pins differ from the recovery baseline")
 
 
 def require_historical_rollback_matches_baseline(

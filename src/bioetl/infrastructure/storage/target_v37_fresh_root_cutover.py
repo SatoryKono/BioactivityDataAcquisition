@@ -16,6 +16,7 @@ from bioetl.infrastructure.storage.target_v37_fresh_root_baseline import (
     require_disjoint_destinations,
     require_historical_rollback_matches_baseline,
     require_legacy_rollback_ready,
+    require_release_pins,
     require_rollback_matches_baseline,
 )
 from bioetl.infrastructure.storage.target_v37_fresh_root_types import (
@@ -112,6 +113,7 @@ def begin_cutover(
     )
     require_legacy_rollback_ready(legacy)
     require_candidate_ready(candidate)
+    require_release_pins(candidate)
     require_disjoint_destinations(legacy, candidate)
     require_candidate_matches_qualified_baseline(qualified_candidate, candidate)
     occurrence_root.mkdir(parents=True, exist_ok=True)
