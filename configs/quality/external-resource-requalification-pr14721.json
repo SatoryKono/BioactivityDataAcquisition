@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "04ab8f3b305937a4024396a9015c43112047b62a",
+  "source_ref": "fcf19da465b0dd70b15bcff9f176b175b686dc18",
+  "source_reviews": {
+    "src/bioetl/infrastructure/audit/registry_sync_audit.py": "Add an in-memory TC-RF-202 registry count and SHA-256 constant check. It opens no files, sockets, executors, or other external resources."
+  }
+}
