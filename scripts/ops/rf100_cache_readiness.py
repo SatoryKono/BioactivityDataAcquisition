@@ -10,13 +10,18 @@ import argparse
 import csv
 import hashlib
 import json
-import os
 import tempfile
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+from scripts.engineering.common.repo_paths import (
+    REPO_ROOT,
+    argparse_repo_path,
+    confined_io_path,
+    write_text_confined,
+)
+
 EVIDENCE_DIR = REPO_ROOT / "reports" / "evidence" / "target-gold-v13"
 COMPOSITE_CONFIG = REPO_ROOT / "configs" / "composites" / "target.yaml"
 
@@ -143,28 +148,15 @@ def file_digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
-def atomic_write_bytes(path: Path, payload: bytes) -> None:
-    """Write bytes via temp file then os.replace."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(
-        prefix=f".{path.name}.",
-        suffix=".tmp",
-        dir=path.parent,
-    )
-    tmp_path = Path(tmp_name)
-    try:
-        with os.fdopen(fd, "wb") as handle:
-            handle.write(payload)
-        os.replace(tmp_path, path)
-    finally:
-        if tmp_path.exists():
-            tmp_path.unlink(missing_ok=True)
-
-
 def atomic_write_text(path: Path, text: str) -> None:
-    """Write UTF-8 text atomically with a trailing newline."""
+    """Write UTF-8 text atomically under REPO_ROOT (pytest may use abs tmp)."""
     payload = text if text.endswith("\n") else f"{text}\n"
-    atomic_write_bytes(path, payload.encode("utf-8"))
+    write_text_confined(
+        path,
+        payload,
+        root=REPO_ROOT,
+        allow_external_absolute=True,
+    )
 
 
 def atomic_write_json(path: Path, payload: Mapping[str, Any]) -> None:
@@ -343,6 +335,32 @@ def validate_id_uniqueness(ids: Sequence[str], *, label: str) -> list[str]:
     return reasons
 
 
+def _validate_bronze_row(
+    index: int,
+    row: Mapping[str, str],
+    *,
+    expected_hashes: Mapping[str, str] | None,
+) -> tuple[str | None, list[str]]:
+    """Validate one Bronze manifest row; return (path, reasons)."""
+    reasons: list[str] = []
+    path = str(row.get("relative_path") or row.get("path") or "").strip()
+    date = str(row.get("date") or "").strip()
+    digest = str(row.get("sha256") or row.get("sha256_zst") or "").strip()
+    if not path:
+        return None, [f"bronze row {index}: missing path"]
+    if date and date != BRONZE_DAY:
+        reasons.append(f"bronze {path}: date {date} != {BRONZE_DAY}")
+    if not digest or len(digest) != 64:
+        reasons.append(f"bronze {path}: invalid sha256")
+    elif expected_hashes is not None:
+        expected = expected_hashes.get(path)
+        if expected is None:
+            reasons.append(f"bronze {path}: unexpected path")
+        elif digest != expected:
+            reasons.append(f"bronze {path}: sha256 drift")
+    return path, reasons
+
+
 def validate_bronze_manifest(
     rows: Sequence[Mapping[str, str]],
     *,
@@ -354,23 +372,12 @@ def validate_bronze_manifest(
         reasons.append(f"bronze batch count {len(rows)} != {BRONZE_BATCH_COUNT}")
     paths: list[str] = []
     for index, row in enumerate(rows):
-        path = str(row.get("relative_path") or row.get("path") or "").strip()
-        date = str(row.get("date") or "").strip()
-        digest = str(row.get("sha256") or row.get("sha256_zst") or "").strip()
-        if not path:
-            reasons.append(f"bronze row {index}: missing path")
-            continue
-        paths.append(path)
-        if date and date != BRONZE_DAY:
-            reasons.append(f"bronze {path}: date {date} != {BRONZE_DAY}")
-        if not digest or len(digest) != 64:
-            reasons.append(f"bronze {path}: invalid sha256")
-        elif expected_hashes is not None:
-            expected = expected_hashes.get(path)
-            if expected is None:
-                reasons.append(f"bronze {path}: unexpected path")
-            elif digest != expected:
-                reasons.append(f"bronze {path}: sha256 drift")
+        path, row_reasons = _validate_bronze_row(
+            index, row, expected_hashes=expected_hashes
+        )
+        reasons.extend(row_reasons)
+        if path is not None:
+            paths.append(path)
     reasons.extend(validate_id_uniqueness(paths, label="bronze paths"))
     return reasons
 
@@ -448,6 +455,46 @@ def validate_control_sample(rows: Sequence[Mapping[str, str]]) -> list[str]:
     return reasons
 
 
+def _new_dependency_pipeline(pipeline_name: str) -> dict[str, Any]:
+    """Create an empty dependency pipeline record for YAML parsing."""
+    return {
+        "pipeline": pipeline_name,
+        "required": False,
+        "join_keys": [],
+        "key_source": None,
+        "key_filter": None,
+        "filter_field": None,
+    }
+
+
+def _apply_dependency_field(current: dict[str, Any], stripped: str) -> None:
+    """Apply one dependency field line to the current pipeline record."""
+    if stripped.startswith("required:"):
+        current["required"] = (
+            stripped.split(":", 1)[1].split("#", 1)[0].strip().lower() == "true"
+        )
+        return
+    if stripped.startswith("key_source:"):
+        current["key_source"] = stripped.split(":", 1)[1].split("#", 1)[0].strip()
+        return
+    if stripped.startswith("key_filter:"):
+        current["key_filter"] = (
+            stripped.split(":", 1)[1].split("#", 1)[0].strip().strip('"')
+        )
+        return
+    if stripped.startswith("filter_field:"):
+        current["filter_field"] = stripped.split(":", 1)[1].split("#", 1)[0].strip()
+        return
+    if stripped.startswith("- ") and "join_keys" in (current.get("_section") or ""):
+        current["join_keys"].append(stripped[2:].split("#", 1)[0].strip())
+        return
+    if stripped.startswith("join_keys:"):
+        current["_section"] = "join_keys"
+        return
+    if stripped and not stripped.startswith("-") and ":" in stripped:
+        current.pop("_section", None)
+
+
 def dependency_schema_from_config(config_text: str) -> list[dict[str, Any]]:
     """Parse dependency order and join semantics from composites/target.yaml text."""
     # Lightweight parse avoids a hard PyYAML import for unit fixtures that only
@@ -468,37 +515,11 @@ def dependency_schema_from_config(config_text: str) -> list[dict[str, Any]]:
         if stripped.startswith("- pipeline:"):
             if current is not None:
                 pipelines.append(current)
-            current = {
-                "pipeline": stripped.split(":", 1)[1].strip(),
-                "required": False,
-                "join_keys": [],
-                "key_source": None,
-                "key_filter": None,
-                "filter_field": None,
-            }
+            current = _new_dependency_pipeline(stripped.split(":", 1)[1].strip())
             continue
         if current is None:
             continue
-        if stripped.startswith("required:"):
-            current["required"] = (
-                stripped.split(":", 1)[1].split("#", 1)[0].strip().lower() == "true"
-            )
-        elif stripped.startswith("key_source:"):
-            current["key_source"] = stripped.split(":", 1)[1].split("#", 1)[0].strip()
-        elif stripped.startswith("key_filter:"):
-            current["key_filter"] = (
-                stripped.split(":", 1)[1].split("#", 1)[0].strip().strip('"')
-            )
-        elif stripped.startswith("filter_field:"):
-            current["filter_field"] = stripped.split(":", 1)[1].split("#", 1)[0].strip()
-        elif stripped.startswith("- ") and "join_keys" in (
-            current.get("_section") or ""
-        ):
-            current["join_keys"].append(stripped[2:].split("#", 1)[0].strip())
-        elif stripped.startswith("join_keys:"):
-            current["_section"] = "join_keys"
-        elif stripped and not stripped.startswith("-") and ":" in stripped:
-            current.pop("_section", None)
+        _apply_dependency_field(current, stripped)
     if current is not None:
         current.pop("_section", None)
         pipelines.append(current)
@@ -508,6 +529,88 @@ def dependency_schema_from_config(config_text: str) -> list[dict[str, Any]]:
 def load_dependency_schema(path: Path = COMPOSITE_CONFIG) -> list[dict[str, Any]]:
     """Load Composite Target dependency schema from the tracked config."""
     return dependency_schema_from_config(path.read_text(encoding="utf-8"))
+
+
+def _seed_row_blockers(seed_rows: int) -> list[str]:
+    """Return blockers caused by an incomplete Composite seed set."""
+    blockers: list[str] = []
+    if seed_rows == COMPOSITE_ARCHIVE_SEED_ROWS:
+        blockers.append(
+            "composite cache limited to 1000 seed rows (AUD-012); full Silver "
+            f"{SILVER_ROWS} required"
+        )
+    if seed_rows not in {0, SILVER_ROWS} and seed_rows != COMPOSITE_ARCHIVE_SEED_ROWS:
+        blockers.append(f"unexpected composite seed row count: {seed_rows}")
+    return blockers
+
+
+def _missing_dependency_detail(pipeline: str) -> dict[str, Any]:
+    """Coverage detail for a dependency absent from the inventory."""
+    return {
+        "pipeline": pipeline,
+        "outcome": OUTCOME_NOT_REQUESTED,
+        "expected_keys": None,
+        "requested_keys": None,
+        "stored_responses": None,
+        "match_count": None,
+        "blocker": "missing coverage row",
+    }
+
+
+def _evaluate_one_dependency(
+    pipeline: str,
+    row: Mapping[str, Any],
+    *,
+    allow_confirmed_absent: bool,
+) -> tuple[list[str], dict[str, Any]]:
+    """Evaluate one dependency coverage row; return (blockers, detail)."""
+    blockers: list[str] = []
+    outcome = str(row.get("outcome") or OUTCOME_NOT_REQUESTED)
+    if outcome not in OUTCOMES:
+        blockers.append(f"{pipeline}: invalid outcome {outcome}")
+    expected = int(row.get("expected_keys") or 0)
+    requested = int(row.get("requested_keys") or 0)
+    stored = int(row.get("stored_responses") or 0)
+    match_count = int(row.get("match_count") or 0)
+    missing = max(expected - stored, 0)
+    terminal = outcome in {
+        OUTCOME_FOUND,
+        OUTCOME_CONFIRMED_ABSENT,
+        OUTCOME_NOT_APPLICABLE,
+    }
+    if outcome == OUTCOME_NOT_REQUESTED and expected > 0:
+        blockers.append(f"{pipeline}: applicable keys were not requested")
+        terminal = False
+    if outcome == OUTCOME_ERROR:
+        blockers.append(f"{pipeline}: dependency ended in error")
+        terminal = False
+    if expected > 0 and stored < expected and outcome != OUTCOME_CONFIRMED_ABSENT:
+        blockers.append(f"{pipeline}: stored {stored} < expected {expected}")
+        terminal = False
+    if outcome == OUTCOME_CONFIRMED_ABSENT and not allow_confirmed_absent:
+        blockers.append(f"{pipeline}: confirmed absence not allowed")
+    unexplained = int(row.get("unexplained_gap_count") or 0)
+    if unexplained > 0:
+        blockers.append(f"{pipeline}: {unexplained} unexplained gaps before Composite")
+        terminal = False
+    detail = {
+        "pipeline": pipeline,
+        "outcome": outcome,
+        "expected_keys": expected,
+        "requested_keys": requested,
+        "stored_responses": stored,
+        "missing_keys": missing,
+        "match_count": match_count,
+        "match_ratio": (match_count / expected) if expected else None,
+        "terminal": terminal,
+        "snapshot_version": row.get("snapshot_version"),
+        "request_sha256": row.get("request_sha256"),
+        "response_sha256": row.get("response_sha256"),
+        "skip_reason": row.get("skip_reason"),
+        "unexplained_gap_count": unexplained,
+        "blocker": None if terminal else "incomplete or non-terminal",
+    }
+    return blockers, detail
 
 
 def evaluate_dependency_coverage(
@@ -522,82 +625,20 @@ def evaluate_dependency_coverage(
     External match counts are reported separately and never gate readiness.
     """
     by_pipeline = {str(row["pipeline"]): dict(row) for row in rows}
-    blockers: list[str] = []
+    blockers = _seed_row_blockers(seed_rows)
     details: list[dict[str, Any]] = []
-    if seed_rows == COMPOSITE_ARCHIVE_SEED_ROWS:
-        blockers.append(
-            "composite cache limited to 1000 seed rows (AUD-012); full Silver "
-            f"{SILVER_ROWS} required"
-        )
-    if seed_rows not in {0, SILVER_ROWS} and seed_rows != COMPOSITE_ARCHIVE_SEED_ROWS:
-        blockers.append(f"unexpected composite seed row count: {seed_rows}")
 
     for pipeline in DEPENDENCY_CHAIN:
         row = by_pipeline.get(pipeline)
         if row is None:
             blockers.append(f"{pipeline}: coverage row missing")
-            details.append(
-                {
-                    "pipeline": pipeline,
-                    "outcome": OUTCOME_NOT_REQUESTED,
-                    "expected_keys": None,
-                    "requested_keys": None,
-                    "stored_responses": None,
-                    "match_count": None,
-                    "blocker": "missing coverage row",
-                }
-            )
+            details.append(_missing_dependency_detail(pipeline))
             continue
-        outcome = str(row.get("outcome") or OUTCOME_NOT_REQUESTED)
-        if outcome not in OUTCOMES:
-            blockers.append(f"{pipeline}: invalid outcome {outcome}")
-        expected = int(row.get("expected_keys") or 0)
-        requested = int(row.get("requested_keys") or 0)
-        stored = int(row.get("stored_responses") or 0)
-        match_count = int(row.get("match_count") or 0)
-        missing = max(expected - stored, 0)
-        terminal = outcome in {
-            OUTCOME_FOUND,
-            OUTCOME_CONFIRMED_ABSENT,
-            OUTCOME_NOT_APPLICABLE,
-        }
-        if outcome == OUTCOME_NOT_REQUESTED and expected > 0:
-            blockers.append(f"{pipeline}: applicable keys were not requested")
-            terminal = False
-        if outcome == OUTCOME_ERROR:
-            blockers.append(f"{pipeline}: dependency ended in error")
-            terminal = False
-        if expected > 0 and stored < expected and outcome != OUTCOME_CONFIRMED_ABSENT:
-            blockers.append(f"{pipeline}: stored {stored} < expected {expected}")
-            terminal = False
-        if outcome == OUTCOME_CONFIRMED_ABSENT and not allow_confirmed_absent:
-            blockers.append(f"{pipeline}: confirmed absence not allowed")
-        skip_reason = row.get("skip_reason")
-        unexplained = int(row.get("unexplained_gap_count") or 0)
-        if unexplained > 0:
-            blockers.append(
-                f"{pipeline}: {unexplained} unexplained gaps before Composite"
-            )
-            terminal = False
-        details.append(
-            {
-                "pipeline": pipeline,
-                "outcome": outcome,
-                "expected_keys": expected,
-                "requested_keys": requested,
-                "stored_responses": stored,
-                "missing_keys": missing,
-                "match_count": match_count,
-                "match_ratio": (match_count / expected) if expected else None,
-                "terminal": terminal,
-                "snapshot_version": row.get("snapshot_version"),
-                "request_sha256": row.get("request_sha256"),
-                "response_sha256": row.get("response_sha256"),
-                "skip_reason": skip_reason,
-                "unexplained_gap_count": unexplained,
-                "blocker": None if terminal else "incomplete or non-terminal",
-            }
+        row_blockers, detail = _evaluate_one_dependency(
+            pipeline, row, allow_confirmed_absent=allow_confirmed_absent
         )
+        blockers.extend(row_blockers)
+        details.append(detail)
 
     status = STATUS_READY if not blockers else STATUS_BLOCKED
     return {
@@ -1530,50 +1571,28 @@ def evaluate_inventory_payload(payload: Mapping[str, Any]) -> dict[str, Any]:
     )
 
 
-def verify_published_package(*, evidence_dir: Path = EVIDENCE_DIR) -> dict[str, Any]:
-    """Verify committed RF-100 artifacts without requiring local Delta/cache."""
-    readiness_path = evidence_dir / "rf100-readiness.json"
-    coverage_path = evidence_dir / "rf100-cache-coverage.json"
-    bronze_path = evidence_dir / "rf100-bronze-manifest.csv"
-    layer_path = evidence_dir / "rf100-layer-diff.csv"
-    control_path = evidence_dir / "rf100-sample-control.csv"
-    missing_path = evidence_dir / "rf100-missing-cache-keys.csv"
-    keys_path = evidence_dir / "rf100-composite-keys.csv"
-    for path in (
-        readiness_path,
-        coverage_path,
-        bronze_path,
-        layer_path,
-        control_path,
-        missing_path,
-        keys_path,
-    ):
+def _published_evidence_paths(evidence_dir: Path) -> dict[str, Path]:
+    """Resolve and require the committed RF-100 evidence files."""
+    paths = {
+        "readiness": evidence_dir / "rf100-readiness.json",
+        "coverage": evidence_dir / "rf100-cache-coverage.json",
+        "bronze": evidence_dir / "rf100-bronze-manifest.csv",
+        "layer": evidence_dir / "rf100-layer-diff.csv",
+        "control": evidence_dir / "rf100-sample-control.csv",
+        "missing": evidence_dir / "rf100-missing-cache-keys.csv",
+        "keys": evidence_dir / "rf100-composite-keys.csv",
+    }
+    for path in paths.values():
         if not path.is_file():
             raise FileNotFoundError(path)
+    return paths
 
-    readiness = json.loads(readiness_path.read_text(encoding="utf-8"))
-    coverage = json.loads(coverage_path.read_text(encoding="utf-8"))
-    with bronze_path.open(encoding="utf-8", newline="") as handle:
-        bronze_rows = list(csv.DictReader(handle))
-    with control_path.open(encoding="utf-8", newline="") as handle:
-        control_rows = list(csv.DictReader(handle))
-    with missing_path.open(encoding="utf-8", newline="") as handle:
-        missing_rows = list(csv.DictReader(handle))
 
-    bronze_hashes = load_rf005b_bronze_hashes()
-    bronze_reasons = validate_bronze_manifest(
-        bronze_rows,
-        expected_hashes=bronze_hashes,
-    )
-    control_reasons = validate_control_sample(control_rows)
-    assert_layer_arithmetic()
-    schema = load_dependency_schema()
-    schema_names = [item["pipeline"] for item in schema]
-    if schema_names != list(DEPENDENCY_CHAIN):
-        raise RuntimeError(
-            f"dependency chain drifted: {schema_names} != {list(DEPENDENCY_CHAIN)}"
-        )
-
+def _assert_published_status_pins(
+    readiness: Mapping[str, Any],
+    coverage: Mapping[str, Any],
+) -> None:
+    """Assert dual-readiness and handoff pins on the published package."""
     if readiness["statuses"]["chembl"] != STATUS_READY:
         raise RuntimeError("published ChEMBL status must be READY")
     if readiness["statuses"].get("target") != STATUS_READY:
@@ -1593,11 +1612,10 @@ def verify_published_package(*, evidence_dir: Path = EVIDENCE_DIR) -> dict[str, 
         raise RuntimeError("unique component pin drifted")
     if coverage["status"] != STATUS_BLOCKED:
         raise RuntimeError("published cache coverage must be BLOCKED")
-    if bronze_reasons or control_reasons:
-        raise RuntimeError(
-            f"published package invalid: {bronze_reasons + control_reasons}"
-        )
 
+
+def _assert_published_missing_pins(missing_rows: Sequence[Mapping[str, str]]) -> None:
+    """Assert archive missing-key counts in the published CSV."""
     missing_by_kind = {
         (row["dependency"], row["key_kind"]): row for row in missing_rows
     }
@@ -1624,7 +1642,9 @@ def verify_published_package(*, evidence_dir: Path = EVIDENCE_DIR) -> dict[str, 
     ):
         raise RuntimeError("unique component expected count drifted")
 
-    probes = readiness["negative_probes"]
+
+def _assert_published_probes(probes: Sequence[Mapping[str, Any]]) -> None:
+    """Assert positive/negative probe outcomes in the readiness protocol."""
     if not probes:
         raise RuntimeError("negative probes missing from readiness protocol")
     for probe in probes:
@@ -1634,6 +1654,38 @@ def verify_published_package(*, evidence_dir: Path = EVIDENCE_DIR) -> dict[str, 
         elif not probe.get("rejected"):
             raise RuntimeError(f"probe {probe['name']} must reject")
 
+
+def verify_published_package(*, evidence_dir: Path = EVIDENCE_DIR) -> dict[str, Any]:
+    """Verify committed RF-100 artifacts without requiring local Delta/cache."""
+    paths = _published_evidence_paths(evidence_dir)
+    readiness = json.loads(paths["readiness"].read_text(encoding="utf-8"))
+    coverage = json.loads(paths["coverage"].read_text(encoding="utf-8"))
+    with paths["bronze"].open(encoding="utf-8", newline="") as handle:
+        bronze_rows = list(csv.DictReader(handle))
+    with paths["control"].open(encoding="utf-8", newline="") as handle:
+        control_rows = list(csv.DictReader(handle))
+    with paths["missing"].open(encoding="utf-8", newline="") as handle:
+        missing_rows = list(csv.DictReader(handle))
+
+    bronze_reasons = validate_bronze_manifest(
+        bronze_rows,
+        expected_hashes=load_rf005b_bronze_hashes(),
+    )
+    control_reasons = validate_control_sample(control_rows)
+    assert_layer_arithmetic()
+    schema_names = [item["pipeline"] for item in load_dependency_schema()]
+    if schema_names != list(DEPENDENCY_CHAIN):
+        raise RuntimeError(
+            f"dependency chain drifted: {schema_names} != {list(DEPENDENCY_CHAIN)}"
+        )
+    _assert_published_status_pins(readiness, coverage)
+    if bronze_reasons or control_reasons:
+        raise RuntimeError(
+            f"published package invalid: {bronze_reasons + control_reasons}"
+        )
+    _assert_published_missing_pins(missing_rows)
+    _assert_published_probes(readiness["negative_probes"])
+
     return {
         "status": "PASS",
         "chembl": readiness["statuses"]["chembl"],
@@ -1641,13 +1693,13 @@ def verify_published_package(*, evidence_dir: Path = EVIDENCE_DIR) -> dict[str, 
         "digests": {
             path.name: file_digest(path)
             for path in (
-                readiness_path,
-                coverage_path,
-                bronze_path,
-                layer_path,
-                control_path,
-                missing_path,
-                keys_path,
+                paths["readiness"],
+                paths["coverage"],
+                paths["bronze"],
+                paths["layer"],
+                paths["control"],
+                paths["missing"],
+                paths["keys"],
             )
         },
         "preflight": preflight_command_text(),
@@ -1667,7 +1719,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     verify.add_argument(
         "--evidence-dir",
-        type=Path,
+        type=argparse_repo_path,
         default=EVIDENCE_DIR,
         help="Evidence directory (default: reports/evidence/target-gold-v13)",
     )
@@ -1678,7 +1730,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     publish.add_argument(
         "--evidence-dir",
-        type=Path,
+        type=argparse_repo_path,
         default=EVIDENCE_DIR,
         help="Evidence directory (default: reports/evidence/target-gold-v13)",
     )
@@ -1687,14 +1739,14 @@ def _build_parser() -> argparse.ArgumentParser:
         "prepare-attempts",
         help="Create four isolated attempt directories under reports/local",
     )
-    prepare.add_argument("--root", type=Path, required=True)
+    prepare.add_argument("--root", type=argparse_repo_path, required=True)
 
     evaluate = sub.add_parser(
         "evaluate-inventory",
         help="Evaluate a local inventory JSON and write a readiness protocol",
     )
-    evaluate.add_argument("--inventory", type=Path, required=True)
-    evaluate.add_argument("--out", type=Path, required=True)
+    evaluate.add_argument("--inventory", type=argparse_repo_path, required=True)
+    evaluate.add_argument("--out", type=argparse_repo_path, required=True)
     return parser
 
 
@@ -1703,15 +1755,19 @@ def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
     if args.command == "verify-published":
-        result = verify_published_package(evidence_dir=args.evidence_dir)
+        evidence_dir = confined_io_path(args.evidence_dir, root=REPO_ROOT)
+        result = verify_published_package(evidence_dir=evidence_dir)
         print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
         return 0
     if args.command == "publish-evidence":
-        digests = publish_evidence_package(evidence_dir=args.evidence_dir)
+        evidence_dir = confined_io_path(args.evidence_dir, root=REPO_ROOT)
+        digests = publish_evidence_package(evidence_dir=evidence_dir)
         print(json.dumps(digests, ensure_ascii=False, indent=2, sort_keys=True))
         return 0
     if args.command == "prepare-attempts":
-        created = prepare_attempt_directories(args.root)
+        created = prepare_attempt_directories(
+            confined_io_path(args.root, root=REPO_ROOT)
+        )
         print(
             json.dumps(
                 {"created": [str(path) for path in created]},
@@ -1722,13 +1778,15 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
     if args.command == "evaluate-inventory":
-        payload = json.loads(args.inventory.read_text(encoding="utf-8"))
+        inventory = confined_io_path(args.inventory, root=REPO_ROOT)
+        out = confined_io_path(args.out, root=REPO_ROOT)
+        payload = json.loads(inventory.read_text(encoding="utf-8"))
         result = evaluate_inventory_payload(payload)
-        atomic_write_json(args.out, result)
+        atomic_write_json(out, result)
         print(
             json.dumps(
                 {
-                    "out": str(args.out),
+                    "out": str(out),
                     "statuses": result["statuses"],
                 },
                 ensure_ascii=False,
