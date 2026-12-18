@@ -10,12 +10,6 @@ from typing import Any, cast
 
 DASHBOARDS_DIR = Path("grafana/dashboards")
 ADAPTIVE_DASHBOARDS_DIR = Path("grafana/dashboards-adaptive")
-NEUTRAL_CONTEXT_PANELS = {
-    ("bioetl-dq-v2.json", 9400),
-    ("bioetl-overview-v2.json", 9603),
-    ("bioetl-overview-v2.json", 9604),
-    ("bioetl-control-plane-v1.json", 9422),
-}
 VERDICT_COLORS = frozenset({"green", "orange", "red", "yellow", "dark-orange"})
 
 # Grafana payloads are recursively heterogeneous JSON.  Keep the dynamic type
@@ -29,6 +23,12 @@ DASHBOARD_INCIDENT_V1 = "bioetl-incident-v1.json"
 DASHBOARD_DQ_V2 = "bioetl-dq-v2.json"
 DASHBOARD_CONTROL_PLANE_V1 = "bioetl-control-plane-v1.json"
 DASHBOARD_OVERVIEW_V2 = "bioetl-overview-v2.json"
+NEUTRAL_CONTEXT_PANELS = {
+    (DASHBOARD_DQ_V2, 9400),
+    (DASHBOARD_OVERVIEW_V2, 9603),
+    (DASHBOARD_OVERVIEW_V2, 9604),
+    (DASHBOARD_CONTROL_PLANE_V1, 9422),
+}
 PANEL_MONITOR_RUNTIME_BLOCKERS = "Monitor Active Blocker Count"
 PANEL_RUNTIME_ERROR_RATE = "Monitor Runtime Error Rate"
 PANEL_WORST_STAGE_LAG = "Monitor Worst Stage Lag"

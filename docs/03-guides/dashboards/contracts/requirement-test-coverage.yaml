@@ -258,6 +258,7 @@ requirements:
   - tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py::test_primary_uids_reports_missing_portfolio_uid
   - tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py::test_primary_uids_reports_extra_uid_not_in_portfolio
   - tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py::test_primary_uids_reports_duplicate_uid
+  - tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py::test_cli_refuses_dashboard_path_outside_repository
   - tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py::test_profile_request_count_comparison_does_not_relax_budgets
 - id: DASH-PERF-002
   gate: pytest

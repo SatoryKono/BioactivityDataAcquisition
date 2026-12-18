@@ -545,6 +545,39 @@ def _report_payload(results: list[PanelFillResult]) -> dict[str, Any]:
     }
 
 
+def _bbox_incomplete(bbox: object) -> bool:
+    return not isinstance(bbox, dict) or any(
+        key not in bbox for key in ("x", "y", "width", "height")
+    )
+
+
+def _scroll_exceeds(client: object, scroll: object) -> bool:
+    return (
+        isinstance(client, (int, float))
+        and isinstance(scroll, (int, float))
+        and scroll > client
+    )
+
+
+def _panel_clipping_errors(uid: str, panel: object) -> list[str]:
+    if not isinstance(panel, dict):
+        return [f"{uid}: containment row is not an object"]
+    panel_id = panel.get("id")
+    errors: list[str] = []
+    if _bbox_incomplete(panel.get("bbox")):
+        errors.append(f"{uid}#{panel_id}: panel bounds missing")
+    if panel.get("status") != "ok" or panel.get("missing") is True:
+        errors.append(f"{uid}#{panel_id}: panel clipped, missing or overflowing")
+    if _scroll_exceeds(panel.get("clientWidth"), panel.get("scrollWidth")):
+        errors.append(f"{uid}#{panel_id}: horizontal clip")
+    if (
+        _scroll_exceeds(panel.get("clientHeight"), panel.get("scrollHeight"))
+        and panel.get("enforceFold") is True
+    ):
+        errors.append(f"{uid}#{panel_id}: vertical clip in first window")
+    return errors
+
+
 def capture_clipping_errors(dashboard: dict[str, Any]) -> list[str]:
     """Fail closed when a render receipt omits containment or reports clipping."""
     uid = str(dashboard.get("uid") or "<unknown>")
@@ -558,32 +591,7 @@ def capture_clipping_errors(dashboard: dict[str, Any]) -> list[str]:
     if containment.get("status") != "ok":
         errors.append(f"{uid}: containment status is not ok")
     for panel in panels:
-        if not isinstance(panel, dict):
-            errors.append(f"{uid}: containment row is not an object")
-            continue
-        panel_id = panel.get("id")
-        bbox = panel.get("bbox")
-        if not isinstance(bbox, dict) or any(
-            key not in bbox for key in ("x", "y", "width", "height")
-        ):
-            errors.append(f"{uid}#{panel_id}: panel bounds missing")
-        if panel.get("status") != "ok" or panel.get("missing") is True:
-            errors.append(f"{uid}#{panel_id}: panel clipped, missing or overflowing")
-        client_w, scroll_w = panel.get("clientWidth"), panel.get("scrollWidth")
-        client_h, scroll_h = panel.get("clientHeight"), panel.get("scrollHeight")
-        if (
-            isinstance(client_w, (int, float))
-            and isinstance(scroll_w, (int, float))
-            and scroll_w > client_w
-        ):
-            errors.append(f"{uid}#{panel_id}: horizontal clip")
-        if (
-            isinstance(client_h, (int, float))
-            and isinstance(scroll_h, (int, float))
-            and scroll_h > client_h
-            and panel.get("enforceFold") is True
-        ):
-            errors.append(f"{uid}#{panel_id}: vertical clip in first window")
+        errors.extend(_panel_clipping_errors(uid, panel))
     geometry = dashboard.get("layoutGeometry")
     if (
         not isinstance(geometry, dict)

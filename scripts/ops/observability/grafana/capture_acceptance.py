@@ -753,6 +753,83 @@ def _focus_evidence_present(dashboard: dict) -> bool:
     )
 
 
+def _operator_header_group(manifest: dict) -> tuple:
+    requested = manifest.get("requested", {})
+    viewport = requested.get("viewport", {})
+    source = manifest.get("source", {})
+    return (
+        source.get("dashboard_profile"),
+        viewport.get("width"),
+        viewport.get("height"),
+        requested.get("theme"),
+        requested.get("browser_zoom"),
+    )
+
+
+def _operator_header_dashboard_errors(
+    dashboard: dict,
+    requested: dict,
+    capture_id: object,
+    *,
+    require_native_zoom: bool,
+) -> list[str]:
+    uid = dashboard.get("uid")
+    errors: list[str] = []
+    if require_native_zoom and not native_zoom_matches(dashboard, requested):
+        errors.append(f"native browser zoom not proved: {capture_id}/{uid}")
+    if _css_viewport(dashboard) is None:
+        errors.append(f"css viewport missing: {capture_id}/{uid}")
+    if not _panel_bounds_present(dashboard):
+        errors.append(f"panel bounds missing: {capture_id}/{uid}")
+    geometry = dashboard.get("layoutGeometry")
+    if not isinstance(geometry, dict) or "horizontalOverflow" not in geometry:
+        errors.append(f"overflow measurement missing: {capture_id}/{uid}")
+    elif geometry.get("horizontalOverflow") is not False:
+        errors.append(f"page horizontal overflow: {capture_id}/{uid}")
+    if not _focus_evidence_present(dashboard):
+        errors.append(f"keyboard focus evidence missing: {capture_id}/{uid}")
+    if not dashboard.get("screenshotEvidence"):
+        errors.append(f"screenshot evidence missing: {capture_id}/{uid}")
+    return errors
+
+
+def _operator_header_manifest_errors(
+    manifest: dict,
+    expected_uids: frozenset[str],
+    *,
+    require_native_zoom: bool,
+) -> tuple[int, list[str]]:
+    requested = manifest.get("requested", {})
+    dashboards = manifest.get("dashboards", [])
+    capture_id = manifest.get("capture_id")
+    present = {
+        dashboard.get("uid")
+        for dashboard in dashboards
+        if isinstance(dashboard, dict) and isinstance(dashboard.get("uid"), str)
+    }
+    errors: list[str] = []
+    missing_uids = sorted(expected_uids - present)
+    if missing_uids:
+        errors.append(f"operator-header missing uids {capture_id}: {missing_uids}")
+    combinations = 0
+    for dashboard in dashboards:
+        if not isinstance(dashboard, dict):
+            errors.append(
+                f"operator-header dashboard row is not an object: {capture_id}"
+            )
+            continue
+        combinations += 1
+        errors.extend(
+            _operator_header_dashboard_errors(
+                dashboard,
+                requested,
+                capture_id,
+                require_native_zoom=require_native_zoom,
+            )
+        )
+    return combinations, errors
+
+
 def operator_header_matrix_coverage(
     manifests: list[dict],
     *,
@@ -767,51 +844,14 @@ def operator_header_matrix_coverage(
     errors: list[str] = []
     combinations = 0
     for manifest in manifests:
-        requested = manifest.get("requested", {})
-        viewport = requested.get("viewport", {})
-        source = manifest.get("source", {})
-        profile = source.get("dashboard_profile")
-        group = (
-            profile,
-            viewport.get("width"),
-            viewport.get("height"),
-            requested.get("theme"),
-            requested.get("browser_zoom"),
+        observed.add(_operator_header_group(manifest))
+        counted, manifest_errors = _operator_header_manifest_errors(
+            manifest,
+            expected_uids,
+            require_native_zoom=require_native_zoom,
         )
-        observed.add(group)
-        dashboards = manifest.get("dashboards", [])
-        present = {
-            dashboard.get("uid")
-            for dashboard in dashboards
-            if isinstance(dashboard, dict) and isinstance(dashboard.get("uid"), str)
-        }
-        missing_uids = sorted(expected_uids - present)
-        capture_id = manifest.get("capture_id")
-        if missing_uids:
-            errors.append(f"operator-header missing uids {capture_id}: {missing_uids}")
-        for dashboard in dashboards:
-            if not isinstance(dashboard, dict):
-                errors.append(
-                    f"operator-header dashboard row is not an object: {capture_id}"
-                )
-                continue
-            uid = dashboard.get("uid")
-            combinations += 1
-            if require_native_zoom and not native_zoom_matches(dashboard, requested):
-                errors.append(f"native browser zoom not proved: {capture_id}/{uid}")
-            if _css_viewport(dashboard) is None:
-                errors.append(f"css viewport missing: {capture_id}/{uid}")
-            if not _panel_bounds_present(dashboard):
-                errors.append(f"panel bounds missing: {capture_id}/{uid}")
-            geometry = dashboard.get("layoutGeometry")
-            if not isinstance(geometry, dict) or "horizontalOverflow" not in geometry:
-                errors.append(f"overflow measurement missing: {capture_id}/{uid}")
-            elif geometry.get("horizontalOverflow") is not False:
-                errors.append(f"page horizontal overflow: {capture_id}/{uid}")
-            if not _focus_evidence_present(dashboard):
-                errors.append(f"keyboard focus evidence missing: {capture_id}/{uid}")
-            if not dashboard.get("screenshotEvidence"):
-                errors.append(f"screenshot evidence missing: {capture_id}/{uid}")
+        combinations += counted
+        errors.extend(manifest_errors)
     missing = sorted(operator_header_required_groups() - observed)
     expected_combinations = len(operator_header_required_groups()) * len(expected_uids)
     if combinations != expected_combinations and not missing:

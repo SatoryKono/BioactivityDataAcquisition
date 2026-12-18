@@ -118,6 +118,13 @@ def test_primary_uids_reports_duplicate_uid() -> None:
     ), violations
 
 
+def test_cli_refuses_dashboard_path_outside_repository() -> None:
+    from scripts.engineering.qa.check_dashboard_performance_budgets import main
+
+    with pytest.raises(ValueError, match="refusing path outside"):
+        main(["--dashboards", "/tmp", "--strict"])
+
+
 def test_profile_request_count_comparison_does_not_relax_budgets() -> None:
     from scripts.engineering.qa.check_dashboard_performance_budgets import (
         compare_request_counts,

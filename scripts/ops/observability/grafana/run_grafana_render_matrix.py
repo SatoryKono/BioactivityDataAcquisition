@@ -333,85 +333,123 @@ def _css_viewports_from_manifest(manifest_path: Path) -> dict[str, object]:
     return recorded
 
 
+def _profile_root(output_dir: Path, dashboard_profile: str, profile_count: int) -> Path:
+    if profile_count > 1:
+        return output_dir / dashboard_profile
+    return output_dir
+
+
+def _immutable_manifest_path(manifest_path: Path) -> Path:
+    if not manifest_path.exists():
+        return manifest_path
+    return manifest_path.parent / str(
+        _read_manifest(manifest_path)["immutable_manifest"]
+    )
+
+
+def _render_one_profile(
+    args: argparse.Namespace,
+    profile: RenderProfile,
+    *,
+    output_dir: Path,
+    profile_root: Path,
+    dashboard_profile: str,
+) -> dict[str, object]:
+    render_args = _profile_argv(
+        profile,
+        output_dir=profile_root,
+        timeout_seconds=float(args.timeout_seconds),
+        uids=tuple(str(uid) for uid in args.uids),
+        dashboard_profile=dashboard_profile,
+    )
+    render_args.extend(
+        [
+            "--base-url",
+            args.base_url,
+            "--range-from",
+            args.range_from,
+            "--range-to",
+            args.range_to,
+            "--occurrence-id",
+            f"{output_dir.name}-{dashboard_profile}-{profile.name}",
+        ]
+    )
+    for variable in args.variable:
+        render_args.extend(["--var", variable])
+    code = rerender.main(render_args)
+    manifest_path = _immutable_manifest_path(
+        profile_root / profile.name / _RENDER_MANIFEST
+    )
+    return {
+        "name": profile.name,
+        "dashboard_profile": dashboard_profile,
+        "exit_code": code,
+        "manifest": str(manifest_path),
+        "manifest_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+        if manifest_path.is_file()
+        else None,
+        "css_viewports": _css_viewports_from_manifest(manifest_path),
+    }
+
+
+def _matrix_consistency_for(
+    args: argparse.Namespace,
+    output_dir: Path,
+    dashboard_profiles: tuple[str, ...],
+    profiles: tuple[RenderProfile, ...],
+) -> dict[str, object]:
+    if args.matrix != "rf005":
+        return {
+            "status": "not-applicable",
+            "reason": "operator-header-v3 records CSS viewports instead of the RF-005 repeat group",
+        }
+    consistency_root = _profile_root(
+        output_dir, dashboard_profiles[0], len(dashboard_profiles)
+    )
+    return _matrix_consistency(consistency_root, profiles)
+
+
+def _matrix_status(
+    results: list[dict[str, object]],
+    expected_results: int,
+    consistency: dict[str, object],
+) -> str:
+    complete = len(results) == expected_results and all(
+        item["exit_code"] == 0 and item["manifest_sha256"] for item in results
+    )
+    if complete and consistency.get("status") in {"ok", "not-applicable"}:
+        return "ok"
+    return "error"
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
     output_dir = resolve_output_path(Path(args.output_dir))
     output_dir.mkdir(parents=True, exist_ok=True)
     profiles = _selected_profiles(args)
-    results: list[dict[str, object]] = []
-
     dashboard_profiles = _dashboard_profiles(str(args.dashboard_profile))
+    results: list[dict[str, object]] = []
     for dashboard_profile in dashboard_profiles:
-        profile_root = (
-            output_dir / dashboard_profile
-            if len(dashboard_profiles) > 1
-            else output_dir
+        profile_root = _profile_root(
+            output_dir, dashboard_profile, len(dashboard_profiles)
         )
         profile_root.mkdir(parents=True, exist_ok=True)
         for profile in profiles:
-            render_args = _profile_argv(
-                profile,
-                output_dir=profile_root,
-                timeout_seconds=float(args.timeout_seconds),
-                uids=tuple(str(uid) for uid in args.uids),
-                dashboard_profile=dashboard_profile,
-            )
-            render_args.extend(
-                [
-                    "--base-url",
-                    args.base_url,
-                    "--range-from",
-                    args.range_from,
-                    "--range-to",
-                    args.range_to,
-                    "--occurrence-id",
-                    f"{output_dir.name}-{dashboard_profile}-{profile.name}",
-                ]
-            )
-            for variable in args.variable:
-                render_args.extend(["--var", variable])
-            code = rerender.main(render_args)
-            manifest_path = profile_root / profile.name / _RENDER_MANIFEST
-            if manifest_path.exists():
-                manifest_path = manifest_path.parent / str(
-                    _read_manifest(manifest_path)["immutable_manifest"]
-                )
             results.append(
-                {
-                    "name": profile.name,
-                    "dashboard_profile": dashboard_profile,
-                    "exit_code": code,
-                    "manifest": str(manifest_path),
-                    "manifest_sha256": hashlib.sha256(
-                        manifest_path.read_bytes()
-                    ).hexdigest()
-                    if manifest_path.is_file()
-                    else None,
-                    "css_viewports": _css_viewports_from_manifest(manifest_path),
-                }
+                _render_one_profile(
+                    args,
+                    profile,
+                    output_dir=output_dir,
+                    profile_root=profile_root,
+                    dashboard_profile=dashboard_profile,
+                )
             )
 
-    consistency_root = (
-        output_dir / dashboard_profiles[0]
-        if len(dashboard_profiles) > 1
-        else output_dir
+    consistency = _matrix_consistency_for(
+        args, output_dir, dashboard_profiles, profiles
     )
-    consistency = (
-        _matrix_consistency(consistency_root, profiles)
-        if args.matrix == "rf005"
-        else {
-            "status": "not-applicable",
-            "reason": "operator-header-v3 records CSS viewports instead of the RF-005 repeat group",
-        }
-    )
-
-    expected_results = len(profiles) * len(dashboard_profiles)
-    status = (
-        "ok"
-        if len(results) == expected_results
-        and all(item["exit_code"] == 0 and item["manifest_sha256"] for item in results)
-        and consistency.get("status") in {"ok", "not-applicable"}
-        else "error"
+    status = _matrix_status(
+        results, len(profiles) * len(dashboard_profiles), consistency
     )
     matrix_manifest = {
         "generated_at": datetime.now(tz=UTC).isoformat(),
