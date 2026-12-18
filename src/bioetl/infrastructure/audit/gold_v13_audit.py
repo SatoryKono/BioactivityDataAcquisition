@@ -7,11 +7,11 @@ import json
 from collections import Counter
 from collections.abc import Iterable, Mapping
 from pathlib import Path
-from typing import Any
+from typing import Any, TypedDict
 
 from deltalake import DeltaTable
 
-Row = Mapping[str, Any]
+Row = Mapping[str, Any]  # Any: Delta row values are heterogeneous
 EXPECTED_SHA_9142 = "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"  # pragma: allowlist secret
 EXPECTED_SHA_149 = "0d198d974226ef901412635c0da1e4ee07751603d93ddd490b1c26c379e07d5a"  # pragma: allowlist secret
 _GOLD = "1ae0e175-045e-418f-b537-e6623be4aabb"
@@ -29,6 +29,61 @@ _FIELDS = (
     "target_class_profile_sha256",
 )
 _CODES = {"conflicting_activity_name", "direct_class_conflict", "direct_local_conflict"}
+
+
+DiffReport = TypedDict(
+    "DiffReport",
+    {
+        "from": str,
+        "to": str,
+        "removed": list[str],
+        "added": list[str],
+        "prior_raw": str,
+        "new_raw": str,
+    },
+)
+
+
+class ConflictReport(TypedDict):
+    """Conflict membership totals and per-target codes."""
+
+    conflicts: int
+    concrete: int
+    remaining: int
+    concrete_sha256: str
+    by_id: dict[str, list[str]]
+
+
+class MatrixRow(TypedDict):
+    """One Gold target row in the audit matrix."""
+
+    identity: dict[str, object]
+    evidence: dict[str, object]
+    before: DiffReport
+    after: DiffReport
+    tier: str
+    conflicts: list[str]
+    remaining: Row | None
+    status: object
+    review: str
+
+
+class BaselineReport(TypedDict):
+    """Verified Gold v13 snapshot audit."""
+
+    status: str
+    sha9142: str
+    parents: int
+    specific: int
+    silver: int
+    gold: int
+    conflicts: ConflictReport
+    parent_fills: int
+    parent_changes: int
+    gold_losses: list[str]
+    matrix: dict[str, MatrixRow]
+    silver_losses: list[str]
+    parent_additions: dict[str, int]
 
 
 def _digest(keys: Iterable[str]) -> str:
@@ -84,7 +139,7 @@ def _projection(rows: dict[str, Row], profile: str) -> None:
 
 def verify_conflicts(
     rows: Iterable[Row], remaining: Iterable[Row], predicates: Iterable[str]
-) -> dict[str, Any]:
+) -> ConflictReport:
     """Match a union of codes once per target, independently of review conflicts."""
     if set(predicates) != _CODES:
         raise ValueError("unexpected conflict filter")
@@ -126,7 +181,7 @@ def _snapshot(path: Path, version: int, table_id: str) -> dict[str, Row]:
     return _index(data.to_pylist(), entities=True)
 
 
-def _diff(before: Row, after: Row) -> dict[str, Any]:
+def _diff(before: Row, after: Row) -> DiffReport:
     old = _labels(before["effective_subclasses"])
     new = _labels(after["effective_subclasses"])
     return {
@@ -174,7 +229,7 @@ def _historical_additions(path: Path, gold: dict[str, Row]) -> dict[str, int]:
     return added
 
 
-def verify_gold_baseline(
+def _checked_snapshots(
     gold_path: Path,
     silver_path: Path,
     *,
@@ -183,9 +238,16 @@ def verify_gold_baseline(
     active: Iterable[Row],
     l2c: Iterable[Row],
     remaining: Iterable[Row],
-    predicates: Iterable[str],
-) -> dict[str, Any]:
-    """Check actual Gold and Silver, then replay the three pinned Gold decisions."""
+) -> tuple[
+    dict[str, Row],
+    dict[str, Row],
+    dict[str, Row],
+    dict[str, Row],
+    dict[str, Row],
+    dict[str, Row],
+    list[str],
+    dict[str, int],
+]:
     gold = _snapshot(gold_path, 13, _GOLD)
     silver = _snapshot(silver_path, 24, _SILVER)
     if len(silver) != 10714 or not gold.keys() <= silver.keys():
@@ -204,16 +266,24 @@ def verify_gold_baseline(
     actual = {k: tier(r) for k, r in gold.items() if tier(r) != "specific"}
     if actual != {k: r["gold_tier"] for k, r in gaps.items()}:
         raise ValueError("remaining membership or tier drift")
-    conflicts = verify_conflicts(gold.values(), gaps.values(), predicates)
-    if conflicts != verify_conflicts(baseline.values(), gaps.values(), predicates):
-        raise ValueError("control conflict drift")
+    return gold, silver, old, baseline, next_profile, gaps, silver_losses, additions
+
+
+def _audit_matrix(
+    gold: dict[str, Row],
+    old: dict[str, Row],
+    next_profile: dict[str, Row],
+    gaps: dict[str, Row],
+    conflicts: ConflictReport,
+) -> tuple[dict[str, MatrixRow], dict[str, DiffReport], list[str]]:
     changes = {
         k: _diff(old[k], r)
         for k, r in gold.items()
         if old[k]["effective_class"] != r["effective_class"]
     }
+    actual = {k for k, r in gold.items() if tier(r) != "specific"}
     losses = sorted(k for k in actual if tier(old[k]) == "specific")
-    matrix = {
+    matrix: dict[str, MatrixRow] = {
         k: {
             "identity": {
                 field: gold[k][field]
@@ -249,11 +319,49 @@ def verify_gold_baseline(
         }
         for k in sorted(gold)
     }
+    return matrix, changes, losses
+
+
+def verify_gold_baseline(
+    gold_path: Path,
+    silver_path: Path,
+    *,
+    silver_active: Iterable[Row],
+    control: Iterable[Row],
+    active: Iterable[Row],
+    l2c: Iterable[Row],
+    remaining: Iterable[Row],
+    predicates: Iterable[str],
+) -> BaselineReport:
+    """Check actual Gold and Silver, then replay the three pinned Gold decisions."""
+    (
+        gold,
+        silver,
+        old,
+        baseline,
+        next_profile,
+        gaps,
+        silver_losses,
+        additions,
+    ) = _checked_snapshots(
+        gold_path,
+        silver_path,
+        silver_active=silver_active,
+        control=control,
+        active=active,
+        l2c=l2c,
+        remaining=remaining,
+    )
+    conflicts = verify_conflicts(gold.values(), gaps.values(), predicates)
+    if conflicts != verify_conflicts(baseline.values(), gaps.values(), predicates):
+        raise ValueError("control conflict drift")
+    matrix, changes, losses = _audit_matrix(gold, old, next_profile, gaps, conflicts)
+    actual = sum(1 for row in gold.values() if tier(row) != "specific")
     return {
         "status": "SNAPSHOTS_VERIFIED",
         "sha9142": _digest(gold),
         "parents": sum(bool(r["effective_class"]) for r in gold.values()),
-        "specific": len(gold) - len(actual),
+        "specific": len(gold) - actual,
         "silver": len(silver),
         "gold": len(gold),
         "conflicts": conflicts,
