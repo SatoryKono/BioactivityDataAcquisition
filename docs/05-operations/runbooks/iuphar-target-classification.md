@@ -9,7 +9,7 @@ Reviewers:
 - BioETL Team
   Priority: P2
   Runtime profile: Local-Only single-instance (ADR-010), local filesystem storage, MemoryLock.
-Last verified: '2026-12-17'
+Last verified: '2026-12-18'
 
 ______________________________________________________________________
 
@@ -3367,3 +3367,34 @@ Trichophyton (5550), а UniProtKB 2026_04 связывает Q4WLT4 и Q4JEY0 с
 по каждому ID, состав групп, границу 90%, матрицы и разделение проекций
 и записей. Для воспроизведения физической проверки нужны исходные
 Delta и локальные материалы RF-005b.
+
+### L3A. Правила исправления классов и подклассов (TC-RF-203, #14651)
+
+Принято [ADR-067](../../02-architecture/decisions/ADR-067-controlled-target-class-correction.md).
+Исполняемая матрица —
+`bioetl.domain.normalization.target_classification_correction`
+(`rules_version = tc-rf-203-correction-1.0.0`). Сценарии приёмки —
+[notes/TC-RF-203-correction-acceptance-scenarios.md](../../02-architecture/decisions/notes/TC-RF-203-correction-acceptance-scenarios.md).
+
+| Профиль | Разрешено | Запрещено |
+| --- | --- | --- |
+| L2D | только `FILL_MISSING` при пустом прежнем назначении | любая коррекция существующего класса или подкласса |
+| L3A | `FILL_MISSING`, `CORRECT_PARENT`, `CORRECT_SUBCLASS`, `REFINE_FAMILY`, `ANNOTATE_ROLE`, `ANNOTATE_ACTIVITY` при ролях, предусловиях и `supersedes` из ADR-067 | неизвестные операции, циклы `supersedes`, `HOLD`/`REJECT`, мутация официальных полей IUPHAR |
+
+`HOLD` и `REJECT` — статусы проверки, не операции. Совпадение кандидата с
+запечатанной проекцией (`matches_candidate`) само по себе не разрешает
+исправление назначенного родителя. Смена родителя и зависимых подклассов —
+одна атомарная операция; при несовместимости сохраняется прежнее решение
+(`CONFLICT_HOLD`). Исторические снимки неизменны. Параллельный классификатор
+не вводится.
+
+Категория `OFFICIAL_PARENT_MISMATCH` фиксирует 28 из 67 предложений смены
+родителя, расходящихся с официальным `iuphar_class`. Контракт категории —
+`configs/reference/iuphar/l3a-correction/official-parent-mismatch-category.json`
+(хеш 67 ключей `a98316035a89501b9cc5c970030d7db7c10315986c958509540a928ea5fb86e9`).
+Попредметный разбор ID — #14652; импорт списка ID ждёт приложение A (#14650).
+Ни один локальный вывод не изменяет официальную аннотацию IUPHAR.
+
+Правила адресной повторной проверки передаются в #14676 и #14677.
+Производственное переключение писателей требует отдельного решения
+владельца после квалификации L3A (#14657).
