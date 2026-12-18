@@ -19,6 +19,7 @@ from bioetl.domain.normalization.target_effective_subclass_scope import (
     row_component_id,
     scoped_subclass_review,
     transporter_subgroup,
+    verified_ion_channel_review,
     verified_transporter_review,
 )
 from bioetl.domain.normalization.target_effective_subclass_v4 import (
@@ -38,20 +39,24 @@ from bioetl.domain.normalization.target_subclass_decision import (
 )
 from bioetl.domain.normalization.target_subclass_reviews import (
     ENZYME_REVIEWS,
+    ION_CHANNEL_REVIEWS,
     TRANSPORTER_ROLE_REVIEWS,
     SubclassReview,
 )
 
 EFFECTIVE_SUBCLASS_VERSION = "1.1.0"
 EFFECTIVE_SUBCLASS_MARKER = "effective_subclass_projection_version"
+_ION_CHANNEL = "Ion Channel"
 _UNRESOLVED = {
     "Enzyme": "Unresolved enzyme subclass",
     "Transporter": "Unresolved transporter subclass",
+    _ION_CHANNEL: "Unresolved ion channel subclass",
 }
 _TRANSPORTER_GROUPS = frozenset(
     {"ABC", "SLC", "P-type ATPases", "F-type ATPases", "V-type ATPases"}
 )
 _OTHER_TRANSPORTER = "Other Transporter"
+_VOLTAGE_GATED = "Voltage-gated ion channels"
 _SUBGROUP_STATUSES = ("official", "local", "fallback")
 EFFECTIVE_SUBCLASS_LABELS = {
     "Enzyme": frozenset(EC_ENZYME_SUBCLASS_LABELS)
@@ -60,6 +65,11 @@ EFFECTIVE_SUBCLASS_LABELS = {
     "Transporter": _TRANSPORTER_GROUPS
     | {_OTHER_TRANSPORTER, _UNRESOLVED["Transporter"]},
 }
+# Reviewed Voltage-gated labels only. Kept outside EFFECTIVE_SUBCLASS_LABELS so
+# contract generation does not require every Ion Channel row to carry one label.
+ION_CHANNEL_EFFECTIVE_SUBCLASS_LABELS = frozenset(
+    {_VOLTAGE_GATED, _UNRESOLVED[_ION_CHANNEL]}
+)
 
 
 class _Decision(NamedTuple):
@@ -184,6 +194,23 @@ def _transporter_decision(
     return _Decision(_UNRESOLVED["Transporter"], "unresolved", str(evidence["reason"]))
 
 
+def _ion_channel_decision(
+    row: Mapping[str, object], evidence: Mapping[str, object]
+) -> _Decision:
+    if review := verified_ion_channel_review(row, evidence):
+        return _Decision(
+            review.label,
+            "family",
+            "reviewed_component_family",
+            review.references,
+            review.subgroup,
+            "pore-forming alpha subunit",
+        )
+    return _Decision(
+        _UNRESOLVED[_ION_CHANNEL], "unresolved", str(evidence["reason"])
+    )
+
+
 def _select_effective_subclass(
     row: Mapping[str, object], evidence: Mapping[str, object]
 ) -> _Decision:
@@ -192,6 +219,8 @@ def _select_effective_subclass(
         return _enzyme_decision(row, evidence)
     if parent == "Transporter":
         return _transporter_decision(row, evidence)
+    if parent == _ION_CHANNEL:
+        return _ion_channel_decision(row, evidence)
     return _Decision(NUCLEAR_RECEPTOR_SUBCLASS, "family", str(evidence["reason"]))
 
 

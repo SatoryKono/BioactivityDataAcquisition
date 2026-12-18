@@ -14,6 +14,7 @@ from bioetl.domain.normalization.reference_ids import (
     target_scope_taxon_id,
 )
 from bioetl.domain.normalization.target_subclass_candidate import matches_candidate
+from bioetl.domain.normalization.target_subclass_reviews import ION_CHANNEL_REVIEWS
 
 LEGACY_EFFECTIVE_CLASS_PATTERN = r"^(?:Enzyme|Receptor|Transporters?)\."
 NUCLEAR_RECEPTOR_SUBCLASS = "Nuclear receptor"
@@ -65,8 +66,13 @@ def confirmed_nuclear_receptor(row: Mapping[str, object]) -> bool:
 
 def projects_effective_subclass(row: Mapping[str, object]) -> bool:
     parent = row.get("effective_class")
-    return parent in ("Enzyme", "Transporter") or (
-        parent == "Receptor" and confirmed_nuclear_receptor(row)
+    return (
+        parent in ("Enzyme", "Transporter")
+        or (parent == "Receptor" and confirmed_nuclear_receptor(row))
+        or (
+            parent == _ION_CHANNEL
+            and str(row.get("target_id")) in ION_CHANNEL_REVIEWS
+        )
     )
 
 
