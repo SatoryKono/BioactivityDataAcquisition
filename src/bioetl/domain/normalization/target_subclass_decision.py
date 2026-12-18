@@ -8,25 +8,24 @@ import re
 from collections.abc import Mapping
 from typing import TypeGuard
 
+from bioetl.domain.normalization import target_subclass_reviews as subclass_reviews
 from bioetl.domain.normalization.json import serialize_json_canonical
-from bioetl.domain.normalization.profiles.chembl_target_component import (
-    ion_channel_decision as ion_channel_decision,
-)
 from bioetl.domain.normalization.reference_ids import (
     normalize_target_taxon_id,
     target_scope_taxon_id,
 )
+from bioetl.domain.normalization.target_effective_subclass_scope import (
+    scoped_subclass_review,
+)
 from bioetl.domain.normalization.target_subclass_candidate import matches_candidate
-from bioetl.domain.normalization.target_subclass_reviews import ION_CHANNEL_REVIEWS
+
+ION_CHANNEL_REVIEWS = subclass_reviews.ION_CHANNEL_REVIEWS
+NUCLEAR_RECEPTOR_MEMBERSHIP = subclass_reviews.NUCLEAR_RECEPTOR_MEMBERSHIP
+NUCLEAR_RECEPTOR_SUBCLASS = subclass_reviews.NUCLEAR_RECEPTOR_SUBCLASS
+confirmed_nuclear_receptor = subclass_reviews.confirmed_nuclear_receptor
+projects_effective_subclass = subclass_reviews.projects_effective_subclass
 
 LEGACY_EFFECTIVE_CLASS_PATTERN = r"^(?:Enzyme|Receptor|Transporters?)\."
-NUCLEAR_RECEPTOR_SUBCLASS = "Nuclear receptor"
-NUCLEAR_RECEPTOR_MEMBERSHIP = {
-    "iuphar_class": "Receptor",
-    "iuphar_match_status": "matched",
-    "target_subclass_status": "official",
-    "target_working_subclass": "Nuclear hormone receptors",
-}
 _ION_CHANNEL = "Ion Channel"
 
 OFFICIAL_SUBCLASS_CLASSES = {
@@ -60,19 +59,29 @@ _EVIDENCE_FIELDS = {
 }
 
 
-def confirmed_nuclear_receptor(row: Mapping[str, object]) -> bool:
-    """Use official classification from a matched provider target."""
-    return all(
-        row.get(field) == value for field, value in NUCLEAR_RECEPTOR_MEMBERSHIP.items()
-    )
-
-
-def projects_effective_subclass(row: Mapping[str, object]) -> bool:
-    parent = row.get("effective_class")
+def ion_channel_decision(
+    row: Mapping[str, object], evidence: Mapping[str, object]
+) -> tuple[str, str, str, tuple[str, ...], str | None, str | None]:
+    """Return the reviewed pore-forming channel decision or an unresolved abstention."""
+    review = None
+    if evidence.get("reason") in {"source_unavailable", "not_found"}:
+        review = scoped_subclass_review(row, evidence, ION_CHANNEL_REVIEWS)
+    if review is not None:
+        return (
+            review.label,
+            "family",
+            "reviewed_component_family",
+            review.references,
+            review.subgroup,
+            "pore-forming alpha subunit",
+        )
     return (
-        parent in ("Enzyme", "Transporter")
-        or (parent == "Receptor" and confirmed_nuclear_receptor(row))
-        or (parent == _ION_CHANNEL and str(row.get("target_id")) in ION_CHANNEL_REVIEWS)
+        "Unresolved ion channel subclass",
+        "unresolved",
+        str(evidence["reason"]),
+        (),
+        None,
+        None,
     )
 
 

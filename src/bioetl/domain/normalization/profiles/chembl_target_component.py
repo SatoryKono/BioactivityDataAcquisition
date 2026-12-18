@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-
 from bioetl.domain.normalization.profiles._chembl_reference_identifier_rules import (
     chembl_reference_identifier_rules,
 )
@@ -131,39 +129,3 @@ ION_CHANNEL_REVIEWS = {
         form="Voltage-dependent L-type calcium channel subunit alpha-1S",
     ),
 }
-
-
-def verified_ion_channel_review(
-    row: Mapping[str, object], evidence: Mapping[str, object]
-) -> SubclassReview | None:
-    """Admit only an exact pore-forming component for a reviewed channel."""
-    from bioetl.domain.normalization.target_effective_subclass_scope import (
-        scoped_subclass_review,
-    )
-
-    if evidence.get("reason") not in {"source_unavailable", "not_found"}:
-        return None
-    return scoped_subclass_review(row, evidence, ION_CHANNEL_REVIEWS)
-
-
-def ion_channel_decision(
-    row: Mapping[str, object], evidence: Mapping[str, object]
-) -> tuple[str, str, str, tuple[str, ...], str | None, str | None]:
-    """Return the reviewed pore-forming channel decision or an unresolved abstention."""
-    if review := verified_ion_channel_review(row, evidence):
-        return (
-            review.label,
-            "family",
-            "reviewed_component_family",
-            review.references,
-            review.subgroup,
-            "pore-forming alpha subunit",
-        )
-    return (
-        "Unresolved ion channel subclass",
-        "unresolved",
-        str(evidence["reason"]),
-        (),
-        None,
-        None,
-    )

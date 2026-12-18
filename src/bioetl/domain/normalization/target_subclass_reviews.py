@@ -276,3 +276,30 @@ def valid_reviewed_working_subclass(
         list(review.references),
     )
     return actual == expected
+
+
+NUCLEAR_RECEPTOR_SUBCLASS = "Nuclear receptor"
+NUCLEAR_RECEPTOR_MEMBERSHIP = {
+    "iuphar_class": "Receptor",
+    "iuphar_match_status": "matched",
+    "target_subclass_status": "official",
+    "target_working_subclass": "Nuclear hormone receptors",
+}
+
+
+def confirmed_nuclear_receptor(row: Mapping[str, object]) -> bool:
+    """Use official classification from a matched provider target."""
+    return all(
+        row.get(field) == value for field, value in NUCLEAR_RECEPTOR_MEMBERSHIP.items()
+    )
+
+
+def projects_effective_subclass(row: Mapping[str, object]) -> bool:
+    parent = row.get("effective_class")
+    return (
+        parent in ("Enzyme", "Transporter")
+        or (parent == "Receptor" and confirmed_nuclear_receptor(row))
+        or (
+            parent == "Ion Channel" and str(row.get("target_id")) in ION_CHANNEL_REVIEWS
+        )
+    )
