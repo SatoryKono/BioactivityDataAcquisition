@@ -7,6 +7,7 @@
       "pipeline",
       "from",
       "to",
+      "timezone",
       "run_type",
       "run_id",
       "provider",
@@ -394,7 +395,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9400,
       "panel_title": "Understand Incident Scope",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": null,
         "datasource_uid": null,
@@ -411,7 +412,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9401,
       "panel_title": "Monitor Scope Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -430,7 +431,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 1000,
       "panel_title": "Navigate Dashboards",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": null,
         "datasource_uid": null,
@@ -503,7 +504,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 8810,
       "panel_title": "Review Observability States",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": null,
         "datasource_uid": null,
@@ -520,7 +521,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 894,
       "panel_title": "Review Coverage Limits",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": null,
         "datasource_uid": null,
@@ -530,14 +531,14 @@
     },
     {
       "basis": "preserved-from-json",
-      "component": "JSON fallback",
+      "component": "Context Bar",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
+      "disposition": "route-primary",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9102,
       "panel_title": "Monitor Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -558,7 +559,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 907,
       "panel_title": "Monitor Telemetry · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -577,7 +578,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9491,
       "panel_title": "Inspect Telemetry Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -600,7 +601,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 22010,
       "panel_title": "Inspect Global Suspects (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
@@ -617,7 +618,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 22005,
       "panel_title": "Monitor Global Alerts (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
@@ -654,7 +655,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2007,
       "panel_title": "Assess Impact & Confidence",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": null,
         "datasource_uid": null,
@@ -671,7 +672,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2002,
       "panel_title": "Inspect Runtime Suspects",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -690,7 +691,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2003,
       "panel_title": "Inspect Provider Suspects",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -709,7 +710,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2004,
       "panel_title": "Inspect DQ Suspects",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -728,7 +729,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 22011,
       "panel_title": "Inspect Global Signal Measurements · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -747,7 +748,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 22012,
       "panel_title": "Inspect Stage Snapshot Clocks · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -766,7 +767,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2101,
       "panel_title": "Review Selected Run Verdict",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
@@ -785,7 +786,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9452,
       "panel_title": "Inspect Selected Run Identity · Run Overview",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": null,
         "datasource_uid": null,
@@ -802,7 +803,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9451,
       "panel_title": "Inspect Selected Run Domains · Data Quality",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
@@ -819,7 +820,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9460,
       "panel_title": "Inspect Selected Run Stages · Data Quality",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": null,
         "datasource_uid": null,
@@ -836,7 +837,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9701,
       "panel_title": "Review Snapshot Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -859,7 +860,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 242,
       "panel_title": "Inspect Active Runtime Blocker Detail",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -887,7 +888,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 18940,
       "panel_title": "Monitor Pipeline Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -899,14 +900,14 @@
     },
     {
       "basis": "preserved-from-json",
-      "component": "JSON fallback",
+      "component": "Context Bar",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
+      "disposition": "route-primary",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9101,
       "panel_title": "Review Runtime Blockers · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -925,7 +926,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9463,
       "panel_title": "Review Total Run Duration",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
@@ -942,7 +943,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 207,
       "panel_title": "Track Phase Duration",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -963,7 +964,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 239,
       "panel_title": "Track Pipeline Duration",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -984,7 +985,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 205,
       "panel_title": "Monitor Failed Runs",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1003,7 +1004,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 230,
       "panel_title": "Monitor Pipeline Alerts",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1022,7 +1023,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9996,
       "panel_title": "Track Failed Workflow Runs",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1041,7 +1042,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 236,
       "panel_title": "Monitor Groups Without Records",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1060,7 +1061,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9997,
       "panel_title": "Track Failed Workflow Steps",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1079,7 +1080,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 241,
       "panel_title": "Compare Records by Stage & Run Type",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1098,7 +1099,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2542,
       "panel_title": "Review Cross-Domain Handoffs",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": null,
         "datasource_uid": null,
@@ -1115,7 +1116,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 240,
       "panel_title": "Track Records by Stage / Interval",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1127,14 +1128,14 @@
     },
     {
       "basis": "preserved-from-json",
-      "component": "JSON fallback",
+      "component": "Context Bar",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "fallback-only",
+      "disposition": "route-primary",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9991,
       "panel_title": "Start Pipeline Triage",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": null,
         "datasource_uid": null,
@@ -1151,7 +1152,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2460,
       "panel_title": "Review Stage Progress · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1170,7 +1171,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 238,
       "panel_title": "Track Stage Backlog Trend",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1189,7 +1190,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2541,
       "panel_title": "Review Runtime Escalation",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": null,
         "datasource_uid": null,
@@ -1206,7 +1207,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 237,
       "panel_title": "Monitor Worst Stage Lag",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1225,7 +1226,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 16,
       "panel_title": "Monitor Active Blocker Count · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1244,7 +1245,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 21,
       "panel_title": "Monitor Memory Pressure",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1263,7 +1264,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 256,
       "panel_title": "Review Errors by Stage & Code",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1275,14 +1276,14 @@
     },
     {
       "basis": "preserved-from-json",
-      "component": "JSON fallback",
+      "component": "Context Bar",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
+      "disposition": "route-primary",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9105,
       "panel_title": "Track Stage Lag",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1301,7 +1302,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 243,
       "panel_title": "Inspect Stage Expectedness",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1321,7 +1322,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 220,
       "panel_title": "Monitor Runtime Error Rate",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1340,7 +1341,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 122,
       "panel_title": "Track Missing Lineage",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1359,7 +1360,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 137,
       "panel_title": "Track Lineage Failures",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1378,7 +1379,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 1,
       "panel_title": "Track Manifest Failures",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1397,7 +1398,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 3,
       "panel_title": "Track Incompatibilities",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1416,7 +1417,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 104,
       "panel_title": "Track Unreconstructable",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1435,7 +1436,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 138,
       "panel_title": "Review Missing Lineage by Layer",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1454,7 +1455,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 120,
       "panel_title": "Track Replay Drift",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1473,7 +1474,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 132,
       "panel_title": "Monitor Manifest (30m)",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1492,7 +1493,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 131,
       "panel_title": "Track Observed Manifest Write Increments",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1511,7 +1512,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 112,
       "panel_title": "Compare Lineage Persistence Outcomes",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1530,7 +1531,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 891,
       "panel_title": "Monitor Replay · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1549,7 +1550,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 892,
       "panel_title": "Track Checkpoint · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1568,7 +1569,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 893,
       "panel_title": "Monitor Ledger · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1587,7 +1588,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2,
       "panel_title": "Track Ledger Failures",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1606,7 +1607,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 130,
       "panel_title": "Track Replay Blockers",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1625,7 +1626,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 133,
       "panel_title": "Monitor Ledger (30m)",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1644,7 +1645,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 121,
       "panel_title": "Track Peak Replay Lag",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1663,7 +1664,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 134,
       "panel_title": "Track Replay Drift by Type",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1682,7 +1683,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 8805,
       "panel_title": "Compare Checkpoint Outcomes",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1701,7 +1702,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 135,
       "panel_title": "Track Replay Lag",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1720,7 +1721,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 8807,
       "panel_title": "Compare Ledger Appends by Type & Status",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1739,7 +1740,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 105,
       "panel_title": "Track Checkpoint Save Latency",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1760,7 +1761,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 106,
       "panel_title": "Track Global Checkpoint Admin Latency",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1781,7 +1782,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 4,
       "panel_title": "Inspect DQ Alert Conditions",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1800,7 +1801,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 5,
       "panel_title": "Inspect Control Plane Alerts",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1819,7 +1820,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 6,
       "panel_title": "Inspect Provider Alerts",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1838,7 +1839,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 259,
       "panel_title": "Inspect Global Provider Alert Conditions",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1857,7 +1858,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 908,
       "panel_title": "Review Observed Terminal Counters",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1876,7 +1877,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 7,
       "panel_title": "Inspect Entities Stale Over 24h",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1895,7 +1896,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 8804,
       "panel_title": "Track Global Read Failures",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1914,7 +1915,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 136,
       "panel_title": "Monitor Global Read Failures (30m)",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1933,7 +1934,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2461,
       "panel_title": "Inspect Snapshot Missing Stage Signals · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1952,7 +1953,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2543,
       "panel_title": "Review Global Process Signals",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": null,
         "datasource_uid": null,
@@ -1969,7 +1970,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 8806,
       "panel_title": "Compare Global Reads by Store",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -1988,7 +1989,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 209,
       "panel_title": "Track Global Shutdown Starts",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -2007,7 +2008,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 101,
       "panel_title": "Track Load Failures",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -2026,7 +2027,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 210,
       "panel_title": "Track Global Shutdown Completions",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -2045,7 +2046,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 102,
       "panel_title": "Track Save Failures",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -2064,7 +2065,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 103,
       "panel_title": "Track Global Admin Failures",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -2083,7 +2084,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 111,
       "panel_title": "Track Global Read Latency",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -2102,7 +2103,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 107,
       "panel_title": "Compare Global Audit Write Outcomes",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -2121,7 +2122,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 108,
       "panel_title": "Compare Global Audit Query Outcomes",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -2140,7 +2141,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 109,
       "panel_title": "Track Global Audit Write Latency",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -2161,7 +2162,7 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 110,
       "panel_title": "Track Global Audit Query Latency",
-      "route": "incident-console",
+      "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -2182,7 +2183,7 @@
       "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9603,
       "panel_title": "Review Selected Run Status",
-      "route": "dependency-health",
+      "route": "operations-home",
       "source": {
         "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
@@ -2192,14 +2193,14 @@
     },
     {
       "basis": "preserved-from-json",
-      "component": "JSON fallback",
+      "component": "Context Bar",
       "dashboard_uid": "bioetl-overview-v2",
-      "disposition": "advanced-evidence",
+      "disposition": "route-primary",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9604,
       "panel_title": "Inspect Run Details",
-      "route": "dependency-health",
+      "route": "operations-home",
       "source": {
         "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
@@ -2216,7 +2217,7 @@
       "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 1000,
       "panel_title": "Navigate Dashboards",
-      "route": "dependency-health",
+      "route": "operations-home",
       "source": {
         "datasource_type": null,
         "datasource_uid": null,
@@ -2233,7 +2234,7 @@
       "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 99,
       "panel_title": "Review Run Context",
-      "route": "dependency-health",
+      "route": "operations-home",
       "source": {
         "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
@@ -2243,14 +2244,14 @@
     },
     {
       "basis": "preserved-from-json",
-      "component": "JSON fallback",
+      "component": "Context Bar",
       "dashboard_uid": "bioetl-overview-v2",
-      "disposition": "advanced-evidence",
+      "disposition": "route-primary",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9002,
       "panel_title": "Review Run Domains",
-      "route": "dependency-health",
+      "route": "operations-home",
       "source": {
         "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
@@ -2262,14 +2263,14 @@
     },
     {
       "basis": "preserved-from-json",
-      "component": "JSON fallback",
+      "component": "Context Bar",
       "dashboard_uid": "bioetl-overview-v2",
-      "disposition": "advanced-evidence",
+      "disposition": "route-primary",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9300,
       "panel_title": "Review Run Identity",
-      "route": "dependency-health",
+      "route": "operations-home",
       "source": {
         "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
@@ -2286,7 +2287,7 @@
       "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9605,
       "panel_title": "Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "route": "dependency-health",
+      "route": "operations-home",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -2306,7 +2307,7 @@
       "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9606,
       "panel_title": "Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "route": "dependency-health",
+      "route": "operations-home",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -2325,7 +2326,7 @@
       "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 2005,
       "panel_title": "Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "route": "dependency-health",
+      "route": "operations-home",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
@@ -2378,7 +2379,7 @@
       "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9460,
       "panel_title": "Review Selected Run Stages",
-      "route": "dependency-health",
+      "route": "operations-home",
       "source": {
         "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
@@ -2395,7 +2396,7 @@
       "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9482,
       "panel_title": "Review Contract Exclusions",
-      "route": "dependency-health",
+      "route": "operations-home",
       "source": {
         "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
@@ -2412,7 +2413,7 @@
       "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9483,
       "panel_title": "Review FK Comparison Scope",
-      "route": "dependency-health",
+      "route": "operations-home",
       "source": {
         "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
@@ -2475,15 +2476,109 @@
     }
   ],
   "route_contract_sha256": "41065c02abfa967c48273d5f1d65a3cfa2e81bfa42a896c7b7e5a3aa250473a8",
+  "route_primary_bindings": [
+    {
+      "dashboard_uid": "bioetl-control-plane-v1",
+      "panel_id": 9422,
+      "route": "data-trust-recovery"
+    },
+    {
+      "dashboard_uid": "bioetl-control-plane-v1",
+      "panel_id": 9423,
+      "route": "data-trust-recovery"
+    },
+    {
+      "dashboard_uid": "bioetl-dq-v2",
+      "panel_id": 9403,
+      "route": "data-trust-recovery"
+    },
+    {
+      "dashboard_uid": "bioetl-overview-v2",
+      "panel_id": 9480,
+      "route": "dependency-health"
+    },
+    {
+      "dashboard_uid": "bioetl-overview-v2",
+      "panel_id": 9481,
+      "route": "dependency-health"
+    },
+    {
+      "dashboard_uid": "bioetl-incident-v1",
+      "panel_id": 2001,
+      "route": "incident-console"
+    },
+    {
+      "dashboard_uid": "bioetl-incident-v1",
+      "panel_id": 2005,
+      "route": "incident-console"
+    },
+    {
+      "dashboard_uid": "bioetl-incident-v1",
+      "panel_id": 2006,
+      "route": "incident-console"
+    },
+    {
+      "dashboard_uid": "bioetl-incident-v1",
+      "panel_id": 2010,
+      "route": "incident-console"
+    },
+    {
+      "dashboard_uid": "bioetl-overview-v2",
+      "panel_id": 9002,
+      "route": "operations-home"
+    },
+    {
+      "dashboard_uid": "bioetl-overview-v2",
+      "panel_id": 9300,
+      "route": "operations-home"
+    },
+    {
+      "dashboard_uid": "bioetl-overview-v2",
+      "panel_id": 9604,
+      "route": "operations-home"
+    },
+    {
+      "dashboard_uid": "bioetl-incident-v1",
+      "panel_id": 9101,
+      "route": "pipeline-flow"
+    },
+    {
+      "dashboard_uid": "bioetl-incident-v1",
+      "panel_id": 9102,
+      "route": "pipeline-flow"
+    },
+    {
+      "dashboard_uid": "bioetl-incident-v1",
+      "panel_id": 9105,
+      "route": "pipeline-flow"
+    },
+    {
+      "dashboard_uid": "bioetl-incident-v1",
+      "panel_id": 9991,
+      "route": "pipeline-flow"
+    },
+    {
+      "dashboard_uid": "bioetl-run-explorer-v1",
+      "panel_id": 3010,
+      "route": "run-explorer"
+    }
+  ],
   "schema_version": "bioetl-scenes-parity-v1",
   "summary": {
     "dashboard_uid_count": 5,
+    "expected_route_primary_binding_count": 17,
+    "expected_route_primary_route_count": 6,
     "hidden_datasources": [],
     "missing_dashboard_uids": [],
+    "missing_route_primary_bindings": [],
+    "missing_route_primary_panel_ids": {},
     "panel_disposition_count": 131,
     "parity_status": "pass",
     "route_count": 6,
+    "route_primary_binding_count": 17,
+    "route_primary_route_count": 6,
     "run_id_prometheus_violations": [],
+    "unexpected_route_primary_bindings": [],
     "unmapped_dashboard_uids": [],
     "write_actions": []
   },
