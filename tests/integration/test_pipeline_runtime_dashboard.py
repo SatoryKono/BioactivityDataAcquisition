@@ -614,7 +614,7 @@ def test_runtime_row_sequence_is_fixed_detect_localize_escalate() -> None:
 
 
 def test_runtime_first_action_cta_contract() -> None:
-    """Panel 9991 (First Action) must have exactly 4 CTAs with specific titles."""
+    """First Action contains four scoped handoffs and four shared runbooks."""
     panels = {p.get("id"): p for p in get_dashboard_panels(_dashboard())}
     first_action_panel = panels.get(9991)
     assert first_action_panel is not None, (
@@ -637,15 +637,17 @@ def test_runtime_first_action_cta_contract() -> None:
     # First Action panel uses panel-level links, not options.dataLinks
     links = first_action_panel.get("links", [])
     assert isinstance(links, list), "First Action panel must have links list"
-    assert len(links) == 4, (
-        f"First Action panel must have exactly 4 CTAs, got {len(links)}"
-    )
+    assert len(links) == 8
     link_titles = {link.get("title") for link in links if isinstance(link, dict)}
     expected_ctas = {
         "Review current status",
         "Review range evidence",
         "Inspect top blockers",
         "Inspect active blocker",
+        "Open Observability Checklist",
+        "Open Checkpoint Debugging Runbook",
+        "Open Run Manifest Inspection",
+        "Open Traceability Signal Ownership",
     }
     assert link_titles == expected_ctas, (
         f"First Action CTAs must be {expected_ctas}, got {link_titles}"
