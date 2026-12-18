@@ -19,10 +19,15 @@ checks, BLOCKED leads with the first failed check, INSUFFICIENT points to
 unverified evidence, and UNSUPPORTED points to supported replay modes.
 
 The text panel **Inspect Scope & Evidence** (`9400`) shows the selected pipeline
-and Run ID and points to **Review Exact Replay Checks** (`9423`) in the first
-window. The table lists the saved checks in order of failed, unknown, passed,
-and not applicable. An empty Run ID shows the selection prompt in place of check
-results.
+and the full copyable Run ID on separate lines, then links to
+**Review Exact Replay Checks** (`9423`) and **Review Replay Evidence** (`9408`)
+with the current selectors and time range. Panel help states that the saved
+assessment is not current health and does not authorize replay. The verdict panel keeps READY,
+BLOCKED, INSUFFICIENT, UNSUPPORTED, SELECT RUN and the source timeout, queue
+and error states. Native uses the Grafana stat; Adaptive uses SelectorShell
+replay-verdict and the existing Next Action mapping. The table lists the saved
+checks in order of failed, unknown, passed, and not applicable. An empty Run ID
+shows the selection prompt in place of check results.
 
 Below the first window, **Review Replay Evidence** (`9408`) distinguishes a
 missing selection, a failed request, a valid response without anchors and
