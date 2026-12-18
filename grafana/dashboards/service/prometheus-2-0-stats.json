@@ -33,7 +33,7 @@
       "targetBlank": true,
       "title": "Prometheus Docs",
       "type": "link",
-      "url": "http://prometheus.io/docs/introduction/overview/"
+      "url": "https://prometheus.io/docs/introduction/overview/"
     }
   ],
   "panels": [
@@ -413,7 +413,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m])) unless on() (max((max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job=\"prometheus\",scrape_job=~\"bioetl|grafana|grafana\\\\-image\\\\-renderer|prometheus|pushgateway\"},\"job\",\"$1\",\"scrape_job\",\"(.+)\")) + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job=\"prometheus\"}) == 1796815537.6714857) and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job=\"prometheus\"}) == 1796815537.6714857) and on() (min(prometheus_config_last_reload_successful{job=\"prometheus\"}) == 1))))) > min((max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job=\"prometheus\",scrape_job=~\"bioetl|grafana|grafana\\\\-image\\\\-renderer|prometheus|pushgateway\"},\"job\",\"$1\",\"scrape_job\",\"(.+)\")) + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job=\"prometheus\"}) == 1796815537.6714857) and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job=\"prometheus\"}) == 1796815537.6714857) and on() (min(prometheus_config_last_reload_successful{job=\"prometheus\"}) == 1))))))",
+          "expr": "max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m]))",
           "format": "time_series",
           "instant": false,
           "legendFormat": "{{job}} p95",
@@ -489,7 +489,7 @@
               "type": "linear"
             },
             "showPoints": "never",
-            "spanNulls": true,
+            "spanNulls": false,
             "stacking": {
               "group": "A",
               "mode": "none"
@@ -586,7 +586,7 @@
               "type": "linear"
             },
             "showPoints": "never",
-            "spanNulls": true,
+            "spanNulls": false,
             "stacking": {
               "group": "A",
               "mode": "none"
@@ -942,7 +942,7 @@
               "type": "linear"
             },
             "showPoints": "never",
-            "spanNulls": true,
+            "spanNulls": false,
             "stacking": {
               "group": "A",
               "mode": "none"
@@ -1267,7 +1267,7 @@
               "type": "linear"
             },
             "showPoints": "never",
-            "spanNulls": true,
+            "spanNulls": false,
             "stacking": {
               "group": "A",
               "mode": "none"
@@ -1546,7 +1546,7 @@
               "type": "linear"
             },
             "showPoints": "never",
-            "spanNulls": true,
+            "spanNulls": false,
             "stacking": {
               "group": "A",
               "mode": "none"
@@ -1651,7 +1651,7 @@
               "type": "linear"
             },
             "showPoints": "never",
-            "spanNulls": true,
+            "spanNulls": false,
             "stacking": {
               "group": "A",
               "mode": "none"
@@ -1836,10 +1836,10 @@
               "type": "linear"
             },
             "showPoints": "never",
-            "spanNulls": true,
+            "spanNulls": false,
             "stacking": {
               "group": "A",
-              "mode": "normal"
+              "mode": "none"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -1891,7 +1891,7 @@
           "expr": "rate(prometheus_rule_group_iterations_missed_total{job=\"prometheus\"}[5m])",
           "format": "time_series",
           "intervalFactor": 2,
-          "legendFormat": "missed",
+          "legendFormat": "{{rule_group}} missed",
           "refId": "B",
           "step": 10
         },
@@ -1903,7 +1903,7 @@
           "expr": "rate(prometheus_rule_group_iterations_total{job=\"prometheus\"}[5m])",
           "format": "time_series",
           "intervalFactor": 2,
-          "legendFormat": "iterations",
+          "legendFormat": "{{rule_group}} iterations",
           "refId": "A",
           "step": 10
         }

@@ -8,8 +8,8 @@
     "bioetl-incident-v1.json": "f90d513ffad68d076fa800ba091736933c16db0371a180ffa54ef18d97b17b2e",
     "bioetl-overview-v2.json": "f4ec8ab16bed185b095c3f8a7b0d19bbc2fad113ba9ddc5106bb2f65aa205a75",
     "bioetl-run-explorer-v1.json": "9804daf32502752d8164fbd8944c776aaad6ce1bb343439f36c96c85bf11736e",
-    "service/grafana-metrics.json": "bf1a102e0304ee72f3b09a72a051441a1373aba5982a50ed5e653cc7fdf781c4",
-    "service/prometheus-2-0-stats.json": "991019de61d6602dbdedb991da4e6f0feb651d24a6193b6f8f50e282cc512193"
+    "service/grafana-metrics.json": "3eaa9e2c96c1aa8119d4f2819ff4797b336fb64b54b530dc8876d9b59bec2b4d",
+    "service/prometheus-2-0-stats.json": "04d646e849a8b1e04d62204f6737eacc523e9516dbcdb7c044aef4b1224ddc9d"
   },
   "plugin_version": "1.1.10",
   "module_sha256": "47a4ff0401c81ae680533f61114b560ef7a22528e690388c8180f26795a23eca"
