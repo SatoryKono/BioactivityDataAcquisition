@@ -1244,3 +1244,55 @@ def test_late_recovery_requires_ten_continuous_healthy_seconds(
     result = _run_late_recovery_case(tmp_path, scenario)
     assert result["signals"] == ["-TERM 424242"]
     assert result["finished_at"] >= earliest
+
+
+def test_readme_tracks_managed_grafana_image_and_provisioning() -> None:
+    """Check operator instructions against the shipped image and Compose defaults."""
+    readme = Path("grafana/README.md").read_text(encoding="utf-8")
+    managed = json.loads(
+        Path("grafana/tooling/router-v7-bridge/managed-image.json").read_bytes()
+    )
+    service = _load_monitoring_compose()["services"]["grafana"]
+    version = managed["grafana_version"]
+    assert service["image"] == managed["image"]
+    assert f"[Grafana {version}](tooling/router-v7-bridge/managed-image.json)" in readme
+    section = readme.split("### 4.1 ", 1)[1].split("**Metrics emission topology", 1)[0]
+    assert f"Управляемый образ Grafana {version} — `{service['image']}`" in section
+    assert f"`{service['ports'][0]}`" in section
+
+    expected = set()
+    for mount in service["volumes"]:
+        if mount.startswith("${"):
+            mount = mount.split(":-", 1)[1].replace("}:", ":", 1)
+        source, target, *mode = mount.split(":")
+        expected.add((source, target, mode[0] if mode else "rw"))
+    rows = {
+        tuple(cell.strip(" `") for cell in line.strip("|").split("|"))
+        for line in section.splitlines()
+        if line.startswith("| `")
+    }
+    assert rows == expected
+    for obsolete in (
+        "datasources-tracing",
+        "monitoring-tracing-up",
+        "--profile tracing",
+        "BIOETL_ENABLE_TRACING_DATASOURCES",
+        "mirror.gcr.io/grafana/grafana:",
+    ):
+        assert obsolete not in readme
+
+
+def test_readme_tracks_snapshot_paths_for_each_grafana_profile() -> None:
+    readme = Path("grafana/README.md").read_text(encoding="utf-8")
+    for provider in Path("grafana/provisioning").glob("dashboards*/bioetl.yaml"):
+        config = yaml.safe_load(provider.read_bytes())
+        directories = {
+            Path(item["options"]["path"]).parent.as_posix()
+            for item in config["providers"]
+            if "/service/" not in item["options"]["path"]
+        }
+        (directory,) = directories
+        assert f"| `./{provider.parent.as_posix()}` | `{directory}` |" in readme
+    assert "dashboard_profile=full" in readme
+    assert "dashboard_profile=prometheus_only" in readme
+    assert "BIOETL_GRAFANA_REQUIRE_OPS_HTTP=1" in readme
