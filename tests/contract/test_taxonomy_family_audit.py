@@ -15,9 +15,13 @@ import ast
 import importlib.util
 
 ROOT = Path(__file__).resolve().parents[2]
-CATALOG_PATH = ROOT / "src/bioetl/domain/normalization/target_family_subclass_catalog.py"
+CATALOG_PATH = (
+    ROOT / "src/bioetl/domain/normalization/target_family_subclass_catalog.py"
+)
 GTOPDB_PATH = ROOT / "src/iuphar_target_class/gtopdb_2026_3_1.py"
-IUPHAR_CSV = ROOT / "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_family.csv"
+IUPHAR_CSV = (
+    ROOT / "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_family.csv"
+)
 AUDIT_CSV = ROOT / "reports/quality/taxonomy_family_audit.csv"
 EXPOSURE_CSV = ROOT / "reports/quality/taxonomy_family_exposure.csv"
 SUMMARY_JSON = ROOT / "reports/quality/taxonomy_family_audit_summary.json"
@@ -87,7 +91,15 @@ def test_official_and_iuphar_counts():
     composite = [x for x in fam_ids if not re.match(r"^\d+$", x)]
     assert len(numeric2) == 849
     assert len(composite) == 7
-    assert set(composite) == {"0690-1", "0690-2", "0690-3", "0690-4", "0690-5", "0690-6", "0864-1"}
+    assert set(composite) == {
+        "0690-1",
+        "0690-2",
+        "0690-3",
+        "0690-4",
+        "0690-5",
+        "0690-6",
+        "0864-1",
+    }
     official = {str(fid) for fid, _, _ in rows}
     inter = official & {str(int(x)) for x in numeric2}
     assert len(inter) == 842
@@ -207,7 +219,27 @@ def test_audit_csv_structure_and_counts():
     assert all(r["owner"] == "#14678" for r in control)
     divergence = [r for r in rows if r["status"] == "MAPPED_DIVERGENCE"]
     assert len(divergence) == 19
-    assert {r["family_id"] for r in divergence} == {"145", "139", "140", "141", "142", "143", "144", "148", "149", "150", "863", "592", "750", "797", "874", "1037", "1050", "1053", "1082"}
+    assert {r["family_id"] for r in divergence} == {
+        "145",
+        "139",
+        "140",
+        "141",
+        "142",
+        "143",
+        "144",
+        "148",
+        "149",
+        "150",
+        "863",
+        "592",
+        "750",
+        "797",
+        "874",
+        "1037",
+        "1050",
+        "1053",
+        "1082",
+    }
     # each divergence has decision and reason
     for r in divergence:
         assert r["decision"] in {"BLOCK", "HOLD"}
@@ -233,7 +265,10 @@ def test_audit_csv_structure_and_counts():
     assert summary["counts"]["audit_rows"] == 626
     assert summary["counts"]["exposure_rows"] == 969
     # hash of gtopdb matches known
-    assert summary["hashes"]["gtopdb_sha256"] == "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef"
+    assert (
+        summary["hashes"]["gtopdb_sha256"]
+        == "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef"
+    )
 
 
 def test_composite_and_missing_detection():

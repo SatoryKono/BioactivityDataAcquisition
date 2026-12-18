@@ -78,9 +78,7 @@ GROUPING_145 = frozenset(["145"])
 TRANSFERASE_10 = frozenset(
     ["139", "140", "141", "142", "143", "144", "148", "149", "150", "863"]
 )
-OUTSIDE_8 = frozenset(
-    ["592", "750", "797", "874", "1037", "1050", "1053", "1082"]
-)
+OUTSIDE_8 = frozenset(["592", "750", "797", "874", "1037", "1050", "1053", "1082"])
 EXTRA_19 = GROUPING_145 | TRANSFERASE_10 | OUTSIDE_8
 ALL_52 = CONTROL_33 | EXTRA_19
 AUX_ONLY_4 = frozenset(["971", "1032", "1058", "1084"])
@@ -93,23 +91,51 @@ def _verdict(decision: str, reason: str) -> dict[str, str]:
 # Verdicts for 19 (HOLD vs BLOCK vs ALLOW with reason)
 VERDICTS_19: dict[str, dict[str, str]] = {
     "145": _verdict("HOLD", "grouping_node_cannot_vote: catalog ABC on grouping 145"),
-    "139": _verdict("BLOCK", "type_branch_mismatch: catalog Transferase on grouping 139"),
-    "140": _verdict("BLOCK", "type_branch_mismatch: catalog Transferase on grouping 140"),
-    "141": _verdict("BLOCK", "type_branch_mismatch: catalog Transferase on grouping 141"),
-    "142": _verdict("BLOCK", "type_branch_mismatch: catalog Transferase on grouping 142"),
-    "143": _verdict("BLOCK", "type_branch_mismatch: catalog Transferase on grouping 143"),
-    "144": _verdict("BLOCK", "type_branch_mismatch: catalog Transferase on grouping 144"),
-    "148": _verdict("BLOCK", "type_branch_mismatch: catalog Transferase on grouping 148"),
-    "149": _verdict("BLOCK", "type_branch_mismatch: catalog Transferase on grouping 149"),
-    "150": _verdict("BLOCK", "type_branch_mismatch: catalog Transferase on grouping 150"),
-    "863": _verdict("BLOCK", "type_branch_mismatch: catalog Transferase on 863 SLC root"),
-    "592": _verdict("BLOCK", "direct_type_incompatible: catalog Other Protein vs enzyme 592"),
+    "139": _verdict(
+        "BLOCK", "type_branch_mismatch: catalog Transferase on grouping 139"
+    ),
+    "140": _verdict(
+        "BLOCK", "type_branch_mismatch: catalog Transferase on grouping 140"
+    ),
+    "141": _verdict(
+        "BLOCK", "type_branch_mismatch: catalog Transferase on grouping 141"
+    ),
+    "142": _verdict(
+        "BLOCK", "type_branch_mismatch: catalog Transferase on grouping 142"
+    ),
+    "143": _verdict(
+        "BLOCK", "type_branch_mismatch: catalog Transferase on grouping 143"
+    ),
+    "144": _verdict(
+        "BLOCK", "type_branch_mismatch: catalog Transferase on grouping 144"
+    ),
+    "148": _verdict(
+        "BLOCK", "type_branch_mismatch: catalog Transferase on grouping 148"
+    ),
+    "149": _verdict(
+        "BLOCK", "type_branch_mismatch: catalog Transferase on grouping 149"
+    ),
+    "150": _verdict(
+        "BLOCK", "type_branch_mismatch: catalog Transferase on grouping 150"
+    ),
+    "863": _verdict(
+        "BLOCK", "type_branch_mismatch: catalog Transferase on 863 SLC root"
+    ),
+    "592": _verdict(
+        "BLOCK", "direct_type_incompatible: catalog Other Protein vs enzyme 592"
+    ),
     "750": _verdict("BLOCK", "direct_type_incompatible: catalog ABC vs enzyme 750"),
-    "797": _verdict("BLOCK", "direct_type_incompatible: catalog Transferase vs catalytic 797"),
+    "797": _verdict(
+        "BLOCK", "direct_type_incompatible: catalog Transferase vs catalytic 797"
+    ),
     "874": _verdict("BLOCK", "direct_type_incompatible: catalog ABC vs enzyme 874"),
     "1037": _verdict("HOLD", "other_protein_root_without_path: 1037 root no parent"),
-    "1050": _verdict("BLOCK", "direct_type_incompatible: catalog Hydrolase vs other_protein 1050"),
-    "1053": _verdict("BLOCK", "direct_type_incompatible: catalog Oxidoreductase vs other 1053"),
+    "1050": _verdict(
+        "BLOCK", "direct_type_incompatible: catalog Hydrolase vs other_protein 1050"
+    ),
+    "1053": _verdict(
+        "BLOCK", "direct_type_incompatible: catalog Oxidoreductase vs other 1053"
+    ),
     "1082": _verdict("BLOCK", "direct_type_incompatible: catalog ABC vs enzyme 1082"),
 }
 
@@ -141,7 +167,9 @@ def _load_catalog_ids() -> dict[str, str]:
 
 
 def _graph_maps():
-    parent_map: dict[int, tuple[int, ...]] = {fid: tuple(parents) for fid, _, parents in FAMILY_ROWS}
+    parent_map: dict[int, tuple[int, ...]] = {
+        fid: tuple(parents) for fid, _, parents in FAMILY_ROWS
+    }
     type_map: dict[int, str] = {fid: typ for fid, typ, _ in FAMILY_ROWS}
     children: dict[int, list[int]] = defaultdict(list)
     for fid, _, parents in FAMILY_ROWS:
@@ -150,7 +178,9 @@ def _graph_maps():
     return parent_map, type_map, children
 
 
-def _all_paths_memo(parent_map: dict[int, tuple[int, ...]]) -> dict[int, list[list[int]]]:
+def _all_paths_memo(
+    parent_map: dict[int, tuple[int, ...]],
+) -> dict[int, list[list[int]]]:
     memo: dict[int, list[list[int]]] = {}
 
     def paths(node: int) -> list[list[int]]:
@@ -243,7 +273,9 @@ def _decide_audit_row(
     graph_type = type_map.get(int(fid), "") if in_graph else ""
     paths = memo.get(int(fid), []) if in_graph else []
     paths_count = len(paths)
-    paths_str = ";".join("->".join(str(x) for x in p) for p in sorted(paths)) if paths else ""
+    paths_str = (
+        ";".join("->".join(str(x) for x in p) for p in sorted(paths)) if paths else ""
+    )
     in_iuphar = fid in iuphar_ids
     if fid in AUX_ONLY_4:
         status = "AUX_ONLY"
@@ -289,7 +321,9 @@ def build_audit_rows() -> tuple[list[dict[str, str]], dict[str, int]]:
     memo = _all_paths_memo(parent_map)
     iuphar_ids, composite_ids = _load_iuphar_ids()
     official_ids = {str(fid) for fid, _, _ in FAMILY_ROWS}
-    stats = _audit_stats(official_ids, iuphar_ids, composite_ids, catalog, memo, parent_map)
+    stats = _audit_stats(
+        official_ids, iuphar_ids, composite_ids, catalog, memo, parent_map
+    )
     rows: list[dict[str, str]] = []
     for fid in sorted(catalog.keys(), key=lambda x: int(x)):
         label = catalog[fid]
