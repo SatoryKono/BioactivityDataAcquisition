@@ -20,8 +20,12 @@ from pathlib import Path
 
 from iuphar_target_class.gtopdb_2026_3_1 import FAMILY_ROWS
 
-CATALOG_PATH = Path(__file__).resolve().parents[1] / "bioetl/domain/normalization/target_family_subclass_catalog.py"
-IUPHAR_FAMILY_CSV = Path(__file__).resolve().parents[2] / "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_family.csv"
+CATALOG_PATH = Path(__file__).resolve().parents[1] / (
+    "bioetl/domain/normalization/target_family_subclass_catalog.py"
+)
+IUPHAR_FAMILY_CSV = Path(__file__).resolve().parents[2] / (
+    "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_family.csv"
+)
 
 RELEASE = "2026.3.1"
 CATALOG_VERSION = (
@@ -130,7 +134,7 @@ def _load_catalog_ids() -> dict[str, str]:
                 if val is None:
                     continue
                 ns: dict = {}
-                exec(f"_FAMILY_IDS_BY_LABEL={val}", ns)  # noqa: S102
+                exec(f"_FAMILY_IDS_BY_LABEL={val}", ns)  # nosec B102
                 d = ns["_FAMILY_IDS_BY_LABEL"]
                 return _extract_flat_ids(d)
     raise RuntimeError("cannot parse _FAMILY_IDS_BY_LABEL")

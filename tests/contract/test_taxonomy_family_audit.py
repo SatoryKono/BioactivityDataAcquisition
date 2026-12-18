@@ -8,7 +8,6 @@ Reproduces 870 official nodes, 856 iuphar keys (849+7), intersection 842,
 from __future__ import annotations
 
 import csv
-import hashlib
 import json
 from pathlib import Path
 
@@ -33,7 +32,7 @@ def _load_catalog() -> set[str]:
                 if isinstance(t, ast.Name) and t.id == "_FAMILY_IDS_BY_LABEL":
                     val = ast.get_source_segment(src, node.value)
                     ns: dict = {}
-                    exec(f"_FAMILY_IDS_BY_LABEL={val}", ns)
+                    exec(f"_FAMILY_IDS_BY_LABEL={val}", ns)  # nosec B102
                     d = ns["_FAMILY_IDS_BY_LABEL"]
                     flat: set[str] = set()
                     for v in d.values():
@@ -64,26 +63,23 @@ def _all_paths(parent_map):
         res: list[list[int]] = []
         for par in pars:
             for p in paths(par):
-                res.append(p + [node])
+                res.append([*p, node])
         memo[node] = res
         return res
 
-    for n in list(parent_map.keys()):
+    for n in parent_map:
         paths(n)
     return memo
 
 
 def test_official_and_iuphar_counts():
-    rows, parent_map = _load_graph()
+    rows, _parent_map = _load_graph()
     assert len(rows) == 870
     # iuphar csv
     with IUPHAR_CSV.open(encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         fam_ids = [r["family_id"] for r in reader]
     assert len(fam_ids) == 856
-    numeric = [x for x in fam_ids if x.isdigit() or x.lstrip("0").isdigit()]
-    # numeric with leading zeros stripped
-    numeric_stripped = {str(int(x)) for x in fam_ids if x.isdigit() or x.lstrip("0").isdigit()}
     # alternative: strictly digits
     import re
 
@@ -183,7 +179,7 @@ def test_592_paths_preserved():
         res: list[list[int]] = []
         for par in pars:
             for p in paths2(par):
-                res.append(p + [node])
+                res.append([*p, node])
         memo2[node] = res
         return res
 
