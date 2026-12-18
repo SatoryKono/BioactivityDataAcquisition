@@ -1,7 +1,7 @@
 {
-  "additive_coverage_xml_path": "coverage.xml",
-  "additive_coverage_xml_sha256": "5fdb0a0ff494a084be69db1420fabcf02b2eee174d6bb72eb9946ab943891b31",
-  "additive_measured_module_count": 48,
+  "additive_coverage_xml_path": "reports/coverage/pr14723-missing-modules.xml",
+  "additive_coverage_xml_sha256": "5164cd25566915786bde7a527886215643213bbc60acf0e5853431dc62c3f1d9",
+  "additive_measured_module_count": 4,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
   "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
@@ -12241,8 +12241,8 @@
     {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
-      "covered_lines": 46,
-      "executable_lines": 46,
+      "covered_lines": 198,
+      "executable_lines": 198,
       "missing_lines": 0,
       "module": "bioetl.domain.composite.config_composite_protocols",
       "path": "src/bioetl/domain/composite/config_composite_protocols.py",
@@ -16181,8 +16181,8 @@
     {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
-      "covered_lines": 12,
-      "executable_lines": 12,
+      "covered_lines": 18,
+      "executable_lines": 18,
       "missing_lines": 0,
       "module": "bioetl.domain.ports.observability.tracing",
       "path": "src/bioetl/domain/ports/observability/tracing.py",
@@ -16461,8 +16461,8 @@
     {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
-      "covered_lines": 83,
-      "executable_lines": 83,
+      "covered_lines": 93,
+      "executable_lines": 93,
       "missing_lines": 0,
       "module": "bioetl.domain.ports.runtime.runner",
       "path": "src/bioetl/domain/ports/runtime/runner.py",
@@ -21389,14 +21389,14 @@
       "source_lines": 115
     },
     {
-      "coverage_percent": 76.27,
+      "coverage_percent": 85.28,
       "coverage_status": "partially_covered",
-      "covered_lines": 45,
-      "executable_lines": 59,
-      "missing_lines": 14,
+      "covered_lines": 139,
+      "executable_lines": 163,
+      "missing_lines": 24,
       "module": "bioetl.infrastructure.audit.ec_carryover_audit",
       "path": "src/bioetl/infrastructure/audit/ec_carryover_audit.py",
-      "source_lines": 178
+      "source_lines": 503
     },
     {
       "coverage_percent": 100.0,
@@ -40653,8 +40653,8 @@
     {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
-      "covered_lines": 46,
-      "executable_lines": 46,
+      "covered_lines": 198,
+      "executable_lines": 198,
       "missing_lines": 0,
       "module": "bioetl.domain.composite.config_composite_protocols",
       "path": "src/bioetl/domain/composite/config_composite_protocols.py",
@@ -44593,8 +44593,8 @@
     {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
-      "covered_lines": 12,
-      "executable_lines": 12,
+      "covered_lines": 18,
+      "executable_lines": 18,
       "missing_lines": 0,
       "module": "bioetl.domain.ports.observability.tracing",
       "path": "src/bioetl/domain/ports/observability/tracing.py",
@@ -44873,8 +44873,8 @@
     {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
-      "covered_lines": 83,
-      "executable_lines": 83,
+      "covered_lines": 93,
+      "executable_lines": 93,
       "missing_lines": 0,
       "module": "bioetl.domain.ports.runtime.runner",
       "path": "src/bioetl/domain/ports/runtime/runner.py",
@@ -49801,14 +49801,14 @@
       "source_lines": 115
     },
     {
-      "coverage_percent": 76.27,
+      "coverage_percent": 85.28,
       "coverage_status": "partially_covered",
-      "covered_lines": 45,
-      "executable_lines": 59,
-      "missing_lines": 14,
+      "covered_lines": 139,
+      "executable_lines": 163,
+      "missing_lines": 24,
       "module": "bioetl.infrastructure.audit.ec_carryover_audit",
       "path": "src/bioetl/infrastructure/audit/ec_carryover_audit.py",
-      "source_lines": 178
+      "source_lines": 503
     },
     {
       "coverage_percent": 100.0,
@@ -56833,7 +56833,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "74ebdea848c01cee890ce42322978fdb2cfdf25261fb3b015573b72fe5f429e2",
+  "source_tree_sha256": "6a202b66835b534ace37aa45b3d0e4534fcefd8dd8a2bf173b4c75cd0aa19b90",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
