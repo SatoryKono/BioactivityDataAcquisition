@@ -955,3 +955,23 @@ def test_dq_first_action_cta_contract() -> None:
     assert "${run_id:queryparam}" in links[0]["url"]
     assert "${__url_time_range}" in links[0]["url"]
     assert links[0]["includeVars"] is False
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_dq_identity_panel_hands_off_to_overview_9300(profile: str) -> None:
+    dq = load_dashboard(Path(f"grafana/{profile}/bioetl-dq-v2.json"))
+    panel = _find_panel_by_id(dq, 9402)
+    links = panel["links"]
+    assert len(links) == 1
+    assert links[0]["title"] == "Open Review Run Identity"
+    assert _extract_dashboard_uid(links[0]["url"]) == "bioetl-overview-v2"
+    assert "viewPanel=9300" in links[0]["url"]
+    assert "${workflow:queryparam}" in links[0]["url"]
+    assert "${pipeline:queryparam}" in links[0]["url"]
+    assert "${run_type:queryparam}" in links[0]["url"]
+    assert "${run_id:queryparam}" in links[0]["url"]
+    assert "${__url_time_range}" in links[0]["url"]
+    donor = json.dumps(_find_panel_by_id(dq, 9406))
+    assert "Open Run Explorer" in donor
+    assert "Open run identity" in donor
+    assert "var-lookup_run_id=" in donor
