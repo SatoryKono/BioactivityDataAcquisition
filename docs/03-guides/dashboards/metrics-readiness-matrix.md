@@ -72,7 +72,7 @@ and measures time since the oldest observed processing start in scope.
 
 | Dashboard UID | ID | Panel (Native → Adaptive) | Role | Scope | Source | Binding |
 | --- | ---: | --- | --- | --- | --- | --- |
-| `bioetl-overview-v2` | 9605 | Review Fleet Alerts · Period End → Review Fleet Alerts · Global Now | indicator | time_range | prometheus | `ALERTS` |
+| `bioetl-overview-v2` | 9605 | Review Fleet Alerts · Period End → Review Fleet Alerts · Global Now | indicator | time_range | prometheus | `bioetl_fleet_alerts` |
 | `bioetl-overview-v2` | 9606 | Track Processing Start Age · Period End → Track Processing Start Age | freshness | time_range | prometheus | `bioetl_data_freshness_seconds` |
 | `bioetl-overview-v2` | 2005 | Monitor Global Alert Snapshot · Period End → Monitor Global Alert State | evidence_table | time_range | prometheus | `bioetl_incident_global_alerts` |
 

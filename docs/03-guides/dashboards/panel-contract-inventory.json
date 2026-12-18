@@ -3824,20 +3824,19 @@
       "unit": "none"
     },
     {
-      "coverage_class": "event_optional",
+      "coverage_class": "required_current",
       "dashboard_uid": "bioetl-overview-v2",
       "datasource_type": "prometheus",
       "documents_backend_down": false,
       "documents_valid_empty": false,
-      "empty_state": "valid_empty",
-      "formula": "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"firing\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))",
+      "empty_state": "coverage_gap",
+      "formula": "(bioetl_fleet_alerts{alertstate=\"firing\"} and (time() - timestamp(bioetl_fleet_alerts) < 45)) or on() label_replace(vector(-1), \"coverage\", \"unverified\", \"\", \"\")",
       "kind": "promql",
       "panel_id": 9605,
       "panel_title": "Review Fleet Alerts \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"firing\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))",
+      "query": "(bioetl_fleet_alerts{alertstate=\"firing\"} and (time() - timestamp(bioetl_fleet_alerts) < 45)) or on() label_replace(vector(-1), \"coverage\", \"unverified\", \"\", \"\")",
       "query_tokens": [
-        "ALERTS",
-        "up"
+        "bioetl_fleet_alerts"
       ],
       "ref_id": "A",
       "runbook_urls": [],
@@ -3854,20 +3853,19 @@
       "unit": "short"
     },
     {
-      "coverage_class": "event_optional",
+      "coverage_class": "required_current",
       "dashboard_uid": "bioetl-overview-v2",
       "datasource_type": "prometheus",
       "documents_backend_down": false,
       "documents_valid_empty": false,
-      "empty_state": "valid_empty",
-      "formula": "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"pending\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))",
+      "empty_state": "coverage_gap",
+      "formula": "(bioetl_fleet_alerts{alertstate=\"pending\"} and (time() - timestamp(bioetl_fleet_alerts) < 45)) or on() label_replace(vector(-1), \"coverage\", \"unverified\", \"\", \"\")",
       "kind": "promql",
       "panel_id": 9605,
       "panel_title": "Review Fleet Alerts \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"pending\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))",
+      "query": "(bioetl_fleet_alerts{alertstate=\"pending\"} and (time() - timestamp(bioetl_fleet_alerts) < 45)) or on() label_replace(vector(-1), \"coverage\", \"unverified\", \"\", \"\")",
       "query_tokens": [
-        "ALERTS",
-        "up"
+        "bioetl_fleet_alerts"
       ],
       "ref_id": "B",
       "runbook_urls": [],

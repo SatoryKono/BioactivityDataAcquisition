@@ -9,13 +9,7 @@ shipped_uids:
 ops_http_path_prefixes:
 - /ops/control-plane/
 - /ops/observability/
-synthetic_zero_allowlist:
-- dashboard: bioetl-overview-v2.json
-  id: 9605
-  owner: '@bioetl-observability'
-  rationale: Empty ALERTS is zero active BioETL alerts only while up{job=prometheus}=1.
-    This counter display never asserts pipeline health; absent/down scrape remains unavailable.
-  retire_when: Prometheus exports an explicit observed zero active-alert counter
+synthetic_zero_allowlist: []
 first_window_inspect_tables:
 - dashboard: bioetl-incident-v1.json
   id: 2010

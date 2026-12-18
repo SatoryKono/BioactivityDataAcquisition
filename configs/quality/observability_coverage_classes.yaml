@@ -57,6 +57,7 @@ metric_coverage_classes:
   bioetl_health_check_success_total: event_optional
   bioetl_http_request_errors_total: event_optional
   bioetl_incident_alert_priority: required_current
+  bioetl_fleet_alerts: required_current
   bioetl_incident_global_alerts: required_current
   bioetl_incident_ranked_dq: required_current
   bioetl_incident_ranked_evidence: required_current
