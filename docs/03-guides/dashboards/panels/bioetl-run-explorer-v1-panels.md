@@ -6,11 +6,18 @@
 ## Scope and layout
 
 Panel `1000` provides navigation above `3010` (**Inspect Recent Runs**). The
-scope banner below the catalog (panel `1`, **Understand Run Scope**) provides
-**Reset filters** as an in-panel HTML link — not a Grafana variables chrome
-control (R1-19 / #14109). Selectors read Workflow, Pipeline, Run Type and Run
-ID options from the Ops HTTP catalog. The defaults are All for Workflow,
-Pipeline and Run Type, and `-` for Run ID.
+scope banner below the catalog (panel `1`, **Understand Run Scope**) separates
+**Reset filters**, the latest 20 launches independent of the time range, and
+the Run ID / Details handoff to saved evidence and quality. **Reset filters**
+is an in-panel HTML link — not a Grafana variables chrome control
+(R1-19 / #14109). It clears Workflow, Pipeline, Run Type, Run ID and lookup
+Run ID, and keeps the time range. Panel help keeps Running as a recorded
+start without a terminal event, and REPORT MISSING as the absence of a final
+report. A selected row is saved evidence, not a verified verdict. Selectors
+read Workflow, Pipeline, Run Type and Run ID options from the Ops HTTP
+catalog. The defaults are All for Workflow, Pipeline and Run Type, and `-`
+for Run ID. Header placement of this guide is owned by the shared header
+geometry task; this page documents the shipped panel content.
 
 The catalog shows the newest twenty launches independently of the dashboard
 period. Filters and exact Run ID lookup apply before the twenty-row limit.

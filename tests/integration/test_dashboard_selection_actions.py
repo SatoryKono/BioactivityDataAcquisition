@@ -69,6 +69,13 @@ def test_run_explorer_has_explicit_header_reset(profile: str) -> None:
     assert "Run ID / Details for evidence and quality" in html
     assert "Last 20 launches" in html
     assert "independent of the time range" in html
+    assert html.index("Reset filters") < html.index("Last 20 launches")
+    assert html.index("Last 20 launches") < html.index("Run ID / Details")
+    assert html.count("<br>") >= 2
+    description = header["description"]
+    assert "Running means a recorded start" in description
+    assert "REPORT MISSING means no final report" in description
+    assert "not a verified quality or replay verdict" in description
 
 
 @pytest.mark.parametrize("path", sorted(Path("grafana/dashboards").glob("*.json")))
@@ -186,6 +193,40 @@ def test_run_explorer_styles_processing_without_obsolete_columns() -> None:
     assert panel["fieldConfig"]["defaults"]["custom"]["wrapText"] is False
     assert props["Pipeline"]["custom.inspect"] is True
     assert panel["options"]["footer"]["enablePagination"] is False
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_dq_identity_action_keeps_explorer_fallback_and_exact_overview(
+    profile: str,
+) -> None:
+    """No selection opens Run Explorer; an exact Run ID opens Overview 9300."""
+    dashboard = json.loads(
+        Path(f"grafana/{profile}/bioetl-dq-v2.json").read_text(encoding="utf-8")
+    )
+    identity = next(panel for panel in panels(dashboard) if panel["id"] == 9402)
+    donor = next(panel for panel in panels(dashboard) if panel["id"] == 9406)
+    blob = json.dumps(identity) + json.dumps(donor)
+    assert "Open Run Explorer" in blob
+    assert "Open run identity" in blob
+    assert "/d/bioetl-run-explorer-v1/" in blob
+    assert "/d/bioetl-overview-v2/" in blob
+    assert "viewPanel=9300" in blob
+    assert "var-lookup_run_id=" in blob
+    field_url = identity["fieldConfig"]["overrides"][0]["properties"][0]["value"][0][
+        "url"
+    ]
+    assert "${workflow:queryparam}" in field_url
+    assert "${pipeline:queryparam}" in field_url
+    assert "${run_type:queryparam}" in field_url
+    assert "${run_id:queryparam}" in field_url
+    assert "${__url_time_range}" in field_url
+    links = identity.get("links") or []
+    assert len(links) == 1
+    assert links[0]["title"] == "Open Review Run Identity"
+    assert "viewPanel=9300" in links[0]["url"]
+    assert "${run_id:queryparam}" in links[0]["url"]
+    assert "${__url_time_range}" in links[0]["url"]
+    assert 9452 not in {panel.get("id") for panel in panels(dashboard)}
 
 
 def test_run_explorer_hidden_fields_cannot_enable_table_wide_wrapping() -> None:

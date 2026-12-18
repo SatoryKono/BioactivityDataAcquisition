@@ -753,9 +753,19 @@ _CP_DONOR = _normalized_donor(_CP_TRUST, _CP_REPLAY_READY, _CP_REPLAY_CHECKS)
 _CP_SCOPE_HTML = (
     '<div style="padding:4px 10px;border-left:4px solid #6b7280;line-height:1.2;'
     'font-size:16px;white-space:normal;overflow-wrap:anywhere;max-width:96ch">'
-    "${pipeline:text} | "
-    '<code style="font:inherit;background:none;border:0;padding:0">${run_id}</code>'
-    "<br>Blockers: <em>Review Exact Replay Checks</em>.</div>"
+    "${pipeline:text}<br>"
+    '<code style="font:inherit;background:none;border:0;padding:0;'
+    'user-select:all">${run_id}</code><br>'
+    '<a href="/d/bioetl-control-plane-v1/2-replay-readiness?'
+    "${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}"
+    '&amp;${run_id:queryparam}&amp;viewPanel=9423&amp;${__url_time_range}">'
+    "<em>Review Exact Replay Checks</em></a>"
+    " · "
+    '<a href="/d/bioetl-control-plane-v1/2-replay-readiness?'
+    "${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}"
+    '&amp;${run_id:queryparam}&amp;viewPanel=9408&amp;${__url_time_range}">'
+    "<em>Review Replay Evidence</em></a>"
+    "</div>"
 )
 
 
@@ -1479,8 +1489,10 @@ def _configure_dq_identity_action(panel: dict[str, Any]) -> None:
         type="stat",
         title="Inspect Run Identity",
         description=(
-            "SELECTED RUN · Choose an exact run in Run Explorer or open its saved "
-            "identity in Run Overview."
+            "SELECTED RUN · Choose an exact run in Run Explorer, or open Review "
+            "Run Identity on Overview (9300) for the selected Run ID. The action "
+            "keeps workflow, pipeline, run type, Run ID and the time range. "
+            "Unavailable evidence stays unavailable and is not a successful identity."
         ),
         gridPos=grid,
         datasource=dict(DASH_DS),
@@ -1674,15 +1686,21 @@ def apply_dq(data: dict[str, Any]) -> None:
     _add_dq_ledger_outcomes(data)
 
     _configure_dq_identity_action(_by_id(data, 9402))
-    _replace_with_handoff(
-        _by_id(data, 9452),
-        title="Inspect Selected Run Identity",
-        description=("SELECTED RUN · Canonical identity is Overview 9300 (rev7 §2.4)."),
-        content=(
-            "**Canonical identity:** [Open Review Run Identity on Overview]"
-            f"({OV_IDENTITY})"
-        ),
-    )
+    # Canonical identity handoff now lives on 9402. Drop any leftover 9452 copy
+    # so regeneration cannot resurrect the saved-evidence identity panel.
+    row = _by_id(data, 9450)
+    children = row.get("panels")
+    if isinstance(children, list):
+        row["panels"] = [
+            child
+            for child in children
+            if not isinstance(child, dict) or child.get("id") != 9452
+        ]
+    data["panels"] = [
+        panel
+        for panel in data.get("panels", [])
+        if not isinstance(panel, dict) or panel.get("id") != 9452
+    ]
 
 
 def apply_incident(data: dict[str, Any]) -> None:
@@ -1986,6 +2004,14 @@ def apply_control_plane(data: dict[str, Any]) -> None:
             "bioetlDisplayTitle": "Inspect Scope & Evidence",
             "content": _CP_SCOPE_HTML,
         },
+    )
+    action["description"] = (
+        "SELECTED RUN · Pipeline and the full Run ID for the selected run. "
+        "The verdict above is the saved exact-replay assessment, not current "
+        "health, and it does not authorize replay. Review Exact Replay Checks "
+        "lists blockers. Review Replay Evidence lists identity anchors; presence "
+        "is not verification. SELECT RUN means no Run ID is selected. "
+        "SOURCE TIMEOUT, SOURCE QUEUE and SOURCE ERROR are source failures."
     )
     for key in ("datasource", "targets", "transformations", "fieldConfig"):
         action.pop(key, None)
