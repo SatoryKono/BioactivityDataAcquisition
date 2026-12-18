@@ -1,0 +1,462 @@
+{
+  "active_config_unchanged": true,
+  "artifact": "chembl_target_rf100_cache_readiness",
+  "as_of_utc": "2026-12-18T10:51:00+00:00",
+  "attempt_directories": [
+    "attempt-chembl-1",
+    "attempt-chembl-2",
+    "attempt-composite-1",
+    "attempt-composite-2"
+  ],
+  "audit_controls_2026_12_18": {
+    "bidirectional_key_diff_before_empty_responses": true,
+    "cache_volume_limited_by_keys": true,
+    "composite_gold_contract_version": "1.7.0",
+    "contract_version": "3.7.0",
+    "enrichment_records": [
+      "input_keys_sha256",
+      "responses_sha256",
+      "skip_reasons_sha256"
+    ],
+    "primary_component_keys": 10702,
+    "reads_selected_cache_entirely": true,
+    "unexplained_gaps_before_composite_must_be_zero": true,
+    "unique_components": 10704
+  },
+  "catalog_preparation": {
+    "delta_writes": 0,
+    "layout": [
+      "attempt-chembl-1",
+      "attempt-chembl-2",
+      "attempt-composite-1",
+      "attempt-composite-2"
+    ],
+    "writes_forbidden_until_preflight": true
+  },
+  "chembl": {
+    "blockers": [],
+    "cache_reads_selected_entirely": true,
+    "cache_volume_limited_by_keys": true,
+    "contract_version": "3.7.0",
+    "gold": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "excluded": {
+        "acellular": 245,
+        "multicomponent_target_id": "CHEMBL3390824",
+        "unicellular": 1326
+      },
+      "rows": 9142,
+      "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "version": 13
+    },
+    "handoff_issues": [
+      14618,
+      14625,
+      14627,
+      14634,
+      14636,
+      14649,
+      14650,
+      14685
+    ],
+    "layers": {
+      "acellular_exclusions": 245,
+      "bronze_rows": 11055,
+      "gold_rows": 9142,
+      "multicomponent_exclusions": 1,
+      "organism_class_remaining": 9143,
+      "quarantine_rows": 341,
+      "silver_rows": 10714,
+      "unicellular_exclusions": 1326
+    },
+    "owner_agreements_matched": 979,
+    "quarantine": {
+      "both": 1,
+      "cross_references_only": 5,
+      "organism_only": 335,
+      "total": 341
+    },
+    "readiness_mark": "target",
+    "silver": {
+      "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "rows": 10714,
+      "version": 24
+    },
+    "snapshot_for_summary_check": 14685,
+    "status": "READY"
+  },
+  "component_key_balance": {
+    "multicomponent_accessions": 3,
+    "multicomponent_extra": 2,
+    "multicomponent_target_id": "CHEMBL3390824",
+    "primary_component_keys": 10702,
+    "unique_components": 10704
+  },
+  "composite": {
+    "archive": {
+      "component_expected": 10702,
+      "component_missing": 9880,
+      "day": "2026-12-06",
+      "files_hashed": 130,
+      "idmapping_missing": 9714,
+      "joins": {
+        "classification_after_collapse": 922,
+        "component": 447,
+        "idmapping": 227,
+        "protein": 178
+      },
+      "l2c_historical_in_seed": 0,
+      "primary_component_keys": 10702,
+      "seed_in_gold_v13": 922,
+      "seed_in_registry": 35,
+      "seed_rows": 1000,
+      "unique_components": 10704
+    },
+    "blockers": [
+      "composite cache limited to 1000 seed rows (AUD-012); full Silver 10714 required",
+      "chembl_target_component: applicable keys were not requested",
+      "chembl_target_component: stored 822 < expected 10702",
+      "chembl_protein_class: applicable keys were not requested",
+      "chembl_protein_class: stored 0 < expected 1",
+      "chembl_target_protein_classification: applicable keys were not requested",
+      "chembl_target_protein_classification: stored 922 < expected 1000",
+      "uniprot_idmapping: applicable keys were not requested",
+      "uniprot_idmapping: stored 1000 < expected 10714",
+      "uniprot_protein: applicable keys were not requested",
+      "uniprot_protein: stored 0 < expected 1"
+    ],
+    "component_keys": {
+      "multicomponent_accessions": 3,
+      "multicomponent_extra": 2,
+      "multicomponent_target_id": "CHEMBL3390824",
+      "primary_component_keys": 10702,
+      "unique_components": 10704
+    },
+    "coverage": {
+      "blockers": [
+        "composite cache limited to 1000 seed rows (AUD-012); full Silver 10714 required",
+        "chembl_target_component: applicable keys were not requested",
+        "chembl_target_component: stored 822 < expected 10702",
+        "chembl_protein_class: applicable keys were not requested",
+        "chembl_protein_class: stored 0 < expected 1",
+        "chembl_target_protein_classification: applicable keys were not requested",
+        "chembl_target_protein_classification: stored 922 < expected 1000",
+        "uniprot_idmapping: applicable keys were not requested",
+        "uniprot_idmapping: stored 1000 < expected 10714",
+        "uniprot_protein: applicable keys were not requested",
+        "uniprot_protein: stored 0 < expected 1"
+      ],
+      "cache_volume_limited_by_keys": true,
+      "contract_reads_selected_cache_entirely": "3.7.0",
+      "dependencies": [
+        {
+          "blocker": "incomplete or non-terminal",
+          "expected_keys": 10702,
+          "match_count": 447,
+          "match_ratio": 0.04176789385161652,
+          "missing_keys": 9880,
+          "outcome": "not_requested",
+          "pipeline": "chembl_target_component",
+          "request_sha256": null,
+          "requested_keys": 1000,
+          "response_sha256": null,
+          "skip_reason": null,
+          "snapshot_version": "2026-12-06",
+          "stored_responses": 822,
+          "terminal": false,
+          "unexplained_gap_count": 0
+        },
+        {
+          "blocker": "incomplete or non-terminal",
+          "expected_keys": 1,
+          "match_count": 447,
+          "match_ratio": 447.0,
+          "missing_keys": 1,
+          "outcome": "not_requested",
+          "pipeline": "chembl_protein_class",
+          "request_sha256": null,
+          "requested_keys": 0,
+          "response_sha256": null,
+          "skip_reason": null,
+          "snapshot_version": "2026-12-06",
+          "stored_responses": 0,
+          "terminal": false,
+          "unexplained_gap_count": 0
+        },
+        {
+          "blocker": "incomplete or non-terminal",
+          "expected_keys": 1000,
+          "match_count": 922,
+          "match_ratio": 0.922,
+          "missing_keys": 78,
+          "outcome": "not_requested",
+          "pipeline": "chembl_target_protein_classification",
+          "request_sha256": null,
+          "requested_keys": 1000,
+          "response_sha256": null,
+          "skip_reason": null,
+          "snapshot_version": "2026-12-06",
+          "stored_responses": 922,
+          "terminal": false,
+          "unexplained_gap_count": 0
+        },
+        {
+          "blocker": "incomplete or non-terminal",
+          "expected_keys": 10714,
+          "match_count": 227,
+          "match_ratio": 0.02118723165951092,
+          "missing_keys": 9714,
+          "outcome": "not_requested",
+          "pipeline": "uniprot_idmapping",
+          "request_sha256": null,
+          "requested_keys": 1000,
+          "response_sha256": null,
+          "skip_reason": null,
+          "snapshot_version": "2026-12-06",
+          "stored_responses": 1000,
+          "terminal": false,
+          "unexplained_gap_count": 0
+        },
+        {
+          "blocker": "incomplete or non-terminal",
+          "expected_keys": 1,
+          "match_count": 178,
+          "match_ratio": 178.0,
+          "missing_keys": 1,
+          "outcome": "not_requested",
+          "pipeline": "uniprot_protein",
+          "request_sha256": null,
+          "requested_keys": 0,
+          "response_sha256": null,
+          "skip_reason": null,
+          "snapshot_version": "2026-12-06",
+          "stored_responses": 0,
+          "terminal": false,
+          "unexplained_gap_count": 0
+        }
+      ],
+      "left_outer": true,
+      "match_counts_are_not_completeness": true,
+      "seed_multiplication_forbidden": true,
+      "seed_priority": true,
+      "seed_rows": 1000,
+      "status": "BLOCKED",
+      "unexplained_gap_total": 0
+    },
+    "primary_vs_unique_diff": {
+      "note": "unique components include two extras from CHEMBL3390824; diff both directions before empty-response substitution",
+      "only_expected_count": 0,
+      "only_observed_count": 2,
+      "shared_count": 10702
+    },
+    "status": "BLOCKED"
+  },
+  "diagnostic_bundle": "l2-14615-14636-20261218T1051Z",
+  "handoff": {
+    "agreed_snapshot_for_summary_check": 14685,
+    "chembl_manifest_ready_for": [
+      14618,
+      14625,
+      14634,
+      14636,
+      14649,
+      14650
+    ],
+    "composite_completeness_for": [
+      14627
+    ],
+    "coordination": 14629,
+    "target_readiness_and_composite_completeness_for": [
+      14627
+    ]
+  },
+  "issue": 14633,
+  "limits": {
+    "full_missing_key_lists": "operator-local; not committed",
+    "owner_registry_979": "membership verified in diagnostic; re-check on #14615 import",
+    "public_materials": "counts, digests, and control IDs only"
+  },
+  "merge": {
+    "conflict_resolution": "seed_priority",
+    "seed_multiplication_forbidden": true,
+    "strategy": "left_outer"
+  },
+  "negative_probes": [
+    {
+      "name": "missing_bronze_batch",
+      "reasons": [
+        "bronze batch count 11 != 12"
+      ],
+      "rejected": true
+    },
+    {
+      "name": "duplicate_target_id",
+      "reasons": [
+        "probe: duplicate identifiers (CHEMBL1)"
+      ],
+      "rejected": true
+    },
+    {
+      "name": "bronze_hash_drift",
+      "reasons": [
+        "bronze chembl/target/2026-12-16/batch_x.jsonl.zst: sha256 drift",
+        "bronze chembl/target/2026-12-16/batch_x.jsonl.zst: sha256 drift",
+        "bronze chembl/target/2026-12-16/batch_x.jsonl.zst: sha256 drift",
+        "bronze chembl/target/2026-12-16/batch_x.jsonl.zst: sha256 drift",
+        "bronze chembl/target/2026-12-16/batch_x.jsonl.zst: sha256 drift",
+        "bronze chembl/target/2026-12-16/batch_x.jsonl.zst: sha256 drift",
+        "bronze chembl/target/2026-12-16/batch_x.jsonl.zst: sha256 drift",
+        "bronze chembl/target/2026-12-16/batch_x.jsonl.zst: sha256 drift",
+        "bronze chembl/target/2026-12-16/batch_x.jsonl.zst: sha256 drift",
+        "bronze chembl/target/2026-12-16/batch_x.jsonl.zst: sha256 drift",
+        "bronze chembl/target/2026-12-16/batch_x.jsonl.zst: sha256 drift",
+        "bronze chembl/target/2026-12-16/batch_x.jsonl.zst: sha256 drift",
+        "bronze paths: duplicate identifiers (chembl/target/2026-12-16/batch_x.jsonl.zst)"
+      ],
+      "rejected": true
+    },
+    {
+      "name": "foreign_delta_version",
+      "reasons": [
+        "delta_id mismatch: got 00000000-0000-0000-0000-000000000000, expected 1ae0e175-045e-418f-b537-e6623be4aabb",
+        "delta version mismatch: got 99, expected 13"
+      ],
+      "rejected": true
+    },
+    {
+      "name": "incomplete_dependency_chain",
+      "reasons": [
+        "chembl_target_component: applicable keys were not requested",
+        "chembl_target_component: stored 0 < expected 10",
+        "chembl_protein_class: applicable keys were not requested",
+        "chembl_protein_class: stored 0 < expected 10",
+        "chembl_target_protein_classification: applicable keys were not requested",
+        "chembl_target_protein_classification: stored 0 < expected 10",
+        "uniprot_idmapping: applicable keys were not requested",
+        "uniprot_idmapping: stored 0 < expected 10",
+        "uniprot_protein: applicable keys were not requested",
+        "uniprot_protein: stored 0 < expected 10"
+      ],
+      "rejected": true
+    },
+    {
+      "name": "limited_1000_row_cache",
+      "reasons": [
+        "composite cache limited to 1000 seed rows (AUD-012); full Silver 10714 required",
+        "chembl_target_component: applicable keys were not requested",
+        "chembl_target_component: stored 822 < expected 10702",
+        "chembl_protein_class: applicable keys were not requested",
+        "chembl_protein_class: stored 0 < expected 1",
+        "chembl_target_protein_classification: applicable keys were not requested",
+        "chembl_target_protein_classification: stored 922 < expected 1000",
+        "uniprot_idmapping: applicable keys were not requested",
+        "uniprot_idmapping: stored 1000 < expected 10714",
+        "uniprot_protein: applicable keys were not requested",
+        "uniprot_protein: stored 0 < expected 1"
+      ],
+      "rejected": true
+    },
+    {
+      "accepted": true,
+      "name": "confirmed_absent_uniprot_preserves_seed",
+      "reasons": [],
+      "rejected": false,
+      "scenario": "positive: confirmed response without match keeps seed key"
+    },
+    {
+      "name": "delete_one_of_twelve_batches",
+      "reasons": [
+        "bronze batch count 11 != 12"
+      ],
+      "rejected": true,
+      "scenario": "negative: remove one of 12 Bronze batches"
+    },
+    {
+      "name": "leave_cache_at_1000_keys",
+      "reasons": [
+        "composite cache limited to 1000 seed rows (AUD-012); full Silver 10714 required",
+        "chembl_target_component: applicable keys were not requested",
+        "chembl_target_component: stored 822 < expected 10702",
+        "chembl_protein_class: applicable keys were not requested",
+        "chembl_protein_class: stored 0 < expected 1",
+        "chembl_target_protein_classification: applicable keys were not requested",
+        "chembl_target_protein_classification: stored 922 < expected 1000",
+        "uniprot_idmapping: applicable keys were not requested",
+        "uniprot_idmapping: stored 1000 < expected 10714",
+        "uniprot_protein: applicable keys were not requested",
+        "uniprot_protein: stored 0 < expected 1"
+      ],
+      "rejected": true,
+      "scenario": "negative: leave Composite cache at 1000 keys"
+    }
+  ],
+  "readiness_marks": {
+    "accepted_separately": true,
+    "composite": "BLOCKED",
+    "target": "READY"
+  },
+  "rf": "RF-100",
+  "scenarios": {
+    "negative": "delete one of 12 Bronze batches or leave Composite cache at 1000 keys",
+    "positive": "confirmed response without match preserves the original seed key"
+  },
+  "source_tables_unchanged": true,
+  "statuses": {
+    "chembl": "READY",
+    "composite": "BLOCKED",
+    "target": "READY"
+  },
+  "target": {
+    "blockers": [],
+    "cache_reads_selected_entirely": true,
+    "cache_volume_limited_by_keys": true,
+    "contract_version": "3.7.0",
+    "gold": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "excluded": {
+        "acellular": 245,
+        "multicomponent_target_id": "CHEMBL3390824",
+        "unicellular": 1326
+      },
+      "rows": 9142,
+      "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "version": 13
+    },
+    "handoff_issues": [
+      14618,
+      14625,
+      14627,
+      14634,
+      14636,
+      14649,
+      14650,
+      14685
+    ],
+    "layers": {
+      "acellular_exclusions": 245,
+      "bronze_rows": 11055,
+      "gold_rows": 9142,
+      "multicomponent_exclusions": 1,
+      "organism_class_remaining": 9143,
+      "quarantine_rows": 341,
+      "silver_rows": 10714,
+      "unicellular_exclusions": 1326
+    },
+    "owner_agreements_matched": 979,
+    "quarantine": {
+      "both": 1,
+      "cross_references_only": 5,
+      "organism_only": 335,
+      "total": 341
+    },
+    "readiness_mark": "target",
+    "silver": {
+      "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "rows": 10714,
+      "version": 24
+    },
+    "snapshot_for_summary_check": 14685,
+    "status": "READY"
+  },
+  "verification_base": "1b5892a6bbb7ede37789f89ab5b61458e965cbb9"
+}

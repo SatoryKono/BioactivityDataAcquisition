@@ -1,0 +1,87 @@
+{
+  "archive_day": "2026-12-06",
+  "artifact": "chembl_target_rf100_cache_coverage",
+  "blockers": [
+    "composite cache limited to 1000 seed rows (AUD-012); full Silver 10714 required",
+    "chembl_target_component: applicable keys were not requested",
+    "chembl_target_component: stored 822 < expected 10702",
+    "chembl_protein_class: applicable keys were not requested",
+    "chembl_protein_class: stored 0 < expected 1",
+    "chembl_target_protein_classification: applicable keys were not requested",
+    "chembl_target_protein_classification: stored 922 < expected 1000",
+    "uniprot_idmapping: applicable keys were not requested",
+    "uniprot_idmapping: stored 1000 < expected 10714",
+    "uniprot_protein: applicable keys were not requested",
+    "uniprot_protein: stored 0 < expected 1"
+  ],
+  "dependencies": [
+    {
+      "expected_keys": 10702,
+      "match_count": 447,
+      "missing_keys": 9880,
+      "notes": "against Silver expected component keys; archive misses 9880 of 10702 (present 822)",
+      "outcome": "not_requested",
+      "pipeline": "chembl_target_component",
+      "requested_keys": 1000,
+      "snapshot_version": "2026-12-06",
+      "stored_responses": 822
+    },
+    {
+      "chained_incomplete": true,
+      "expected_keys": 0,
+      "match_count": 447,
+      "missing_keys": 0,
+      "notes": "chained; full expected keys unknown without component predecessors — treated as not_requested blocker",
+      "outcome": "not_requested",
+      "pipeline": "chembl_protein_class",
+      "requested_keys": 0,
+      "snapshot_version": "2026-12-06",
+      "stored_responses": 0
+    },
+    {
+      "expected_keys": 1000,
+      "match_count": 922,
+      "missing_keys": 78,
+      "notes": "collapsed 931 rows to 922; seed not multiplied",
+      "outcome": "not_requested",
+      "pipeline": "chembl_target_protein_classification",
+      "requested_keys": 1000,
+      "snapshot_version": "2026-12-06",
+      "stored_responses": 922
+    },
+    {
+      "expected_keys": 10714,
+      "match_count": 227,
+      "missing_keys": 9714,
+      "notes": "missing 9714 idmapping keys for Silver 10714; confirmed absence is separate from not_requested",
+      "outcome": "not_requested",
+      "pipeline": "uniprot_idmapping",
+      "requested_keys": 1000,
+      "snapshot_version": "2026-12-06",
+      "stored_responses": 1000
+    },
+    {
+      "chained_incomplete": true,
+      "expected_keys": 0,
+      "match_count": 178,
+      "missing_keys": 0,
+      "notes": "chained on mapping_status=found; blocked without idmapping predecessors",
+      "outcome": "not_requested",
+      "pipeline": "uniprot_protein",
+      "requested_keys": 0,
+      "snapshot_version": "2026-12-06",
+      "stored_responses": 0
+    }
+  ],
+  "files_hashed_ok": 130,
+  "issue": 14633,
+  "match_counts_are_not_completeness": true,
+  "restoration": {
+    "compatible_full_cache_available": false,
+    "mixed_dates_forbidden": true,
+    "reason": "available archives do not prove full Composite; restore a date-compatible full cache before #14627",
+    "status": "BLOCKED"
+  },
+  "seed_rows": 1000,
+  "status": "BLOCKED"
+}
