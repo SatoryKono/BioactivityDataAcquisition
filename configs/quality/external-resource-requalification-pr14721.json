@@ -1,13 +1,9 @@
 {
   "schema_version": 1,
-  "catalog_ref": "4e58dddfbf750d1f8842ed9eb7c2855679e9e231",
-  "source_ref": "db8da3102da90919351f7c69748dd2b707aa499c",
+  "catalog_ref": "4183cbc0b5bfceb9e083274eab12482898afdc82",
+  "source_ref": "ee4ddbc3e37c4b5ceb6e2d8b54d51407a9bcbd9d",
   "source_reviews": {
-    "src/bioetl/infrastructure/storage/target_rf113_admission_rehearsal.py": "RF-113 admission rehearsal loads local pipeline profiles and baselines through existing storage helpers. No new network endpoint.",
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root.py": "Fresh-root entrypoint keeps the existing local storage workflow and delegates RF-113 pin release to the pins helper.",
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": "Baseline capture still reads local Delta tables and hashes files under the candidate root. RF-113 adds readback against recorded pins.",
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": "Cutover keeps scoped local journal reads and atomic writes, with RF-113 rollback checks on recorded table properties.",
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root_pins.py": "New pins helper reads Delta table schema and target_id values already opened by the caller. No new external endpoint.",
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root_types.py": "Type module adds RF-113 baseline and release-pin records. No I/O."
-  }
+    "src/bioetl/infrastructure/audit/registry_sync_audit.py": "Compare CSV records, proposals and source addresses against supplied Gold rows in memory. No new external resources."
+  },
+  "new_resources": []
 }
