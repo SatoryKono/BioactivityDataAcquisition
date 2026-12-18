@@ -27,6 +27,8 @@ RELEASE = "2026.3.1"
 CATALOG_VERSION = (
     "gtopdb:2026.3.1:48825b4fb54b0051d4eb01fd045fc448f14e44cc2ada4fd3ffe620d932a249f7"
 )
+OWNER_14686 = "#14686"
+OWNER_14678 = "#14678"
 
 # 33 control SLC→ABC families owned by #14678 (from issue #14686 table, first group)
 CONTROL_33 = frozenset(
@@ -79,123 +81,58 @@ EXTRA_19 = GROUPING_145 | TRANSFERASE_10 | OUTSIDE_8
 ALL_52 = CONTROL_33 | EXTRA_19
 AUX_ONLY_4 = frozenset(["971", "1032", "1058", "1084"])
 
+
+def _verdict(decision: str, reason: str) -> dict[str, str]:
+    return {"decision": decision, "reason": reason, "owner": OWNER_14686}
+
+
 # Verdicts for 19 (HOLD vs BLOCK vs ALLOW with reason)
-# Owner for 33 is #14678, for 19 is #14686
 VERDICTS_19: dict[str, dict[str, str]] = {
-    "145": {
-        "decision": "HOLD",
-        "reason": "grouping_node_cannot_vote: catalog ABC on grouping 145",  # noqa: E501
-        "owner": "#14686",
-    },
-    "139": {
-        "decision": "BLOCK",
-        "reason": "type_branch_mismatch: catalog Transferase on grouping 139",  # noqa: E501
-        "owner": "#14686",
-    },
-    "140": {
-        "decision": "BLOCK",
-        "reason": "type_branch_mismatch: catalog Transferase on grouping 140",  # noqa: E501
-        "owner": "#14686",
-    },
-    "141": {
-        "decision": "BLOCK",
-        "reason": "type_branch_mismatch: catalog Transferase on grouping 141",  # noqa: E501
-        "owner": "#14686",
-    },
-    "142": {
-        "decision": "BLOCK",
-        "reason": "type_branch_mismatch: catalog Transferase on grouping 142",  # noqa: E501
-        "owner": "#14686",
-    },
-    "143": {
-        "decision": "BLOCK",
-        "reason": "type_branch_mismatch: catalog Transferase on grouping 143",  # noqa: E501
-        "owner": "#14686",
-    },
-    "144": {
-        "decision": "BLOCK",
-        "reason": "type_branch_mismatch: catalog Transferase on grouping 144",  # noqa: E501
-        "owner": "#14686",
-    },
-    "148": {
-        "decision": "BLOCK",
-        "reason": "type_branch_mismatch: catalog Transferase on grouping 148",  # noqa: E501
-        "owner": "#14686",
-    },
-    "149": {
-        "decision": "BLOCK",
-        "reason": "type_branch_mismatch: catalog Transferase on grouping 149",  # noqa: E501
-        "owner": "#14686",
-    },
-    "150": {
-        "decision": "BLOCK",
-        "reason": "type_branch_mismatch: catalog Transferase on grouping 150",  # noqa: E501
-        "owner": "#14686",
-    },
-    "863": {
-        "decision": "BLOCK",
-        "reason": "type_branch_mismatch: catalog Transferase on 863 SLC root",  # noqa: E501
-        "owner": "#14686",
-    },
-    "592": {
-        "decision": "BLOCK",
-        "reason": "direct_type_incompatible: catalog Other Protein vs enzyme 592",  # noqa: E501
-        "owner": "#14686",
-    },
-    "750": {
-        "decision": "BLOCK",
-        "reason": "direct_type_incompatible: catalog ABC vs enzyme 750",  # noqa: E501
-        "owner": "#14686",
-    },
-    "797": {
-        "decision": "BLOCK",
-        "reason": "direct_type_incompatible: catalog Transferase vs catalytic 797",  # noqa: E501
-        "owner": "#14686",
-    },
-    "874": {
-        "decision": "BLOCK",
-        "reason": "direct_type_incompatible: catalog ABC vs enzyme 874",  # noqa: E501
-        "owner": "#14686",
-    },
-    "1037": {
-        "decision": "HOLD",
-        "reason": "other_protein_root_without_path: 1037 root no parent",  # noqa: E501
-        "owner": "#14686",
-    },
-    "1050": {
-        "decision": "BLOCK",
-        "reason": "direct_type_incompatible: catalog Hydrolase vs other_protein 1050",  # noqa: E501
-        "owner": "#14686",
-    },
-    "1053": {
-        "decision": "BLOCK",
-        "reason": "direct_type_incompatible: catalog Oxidoreductase vs other 1053",  # noqa: E501
-        "owner": "#14686",
-    },
-    "1082": {
-        "decision": "BLOCK",
-        "reason": "direct_type_incompatible: catalog ABC vs enzyme 1082",  # noqa: E501
-        "owner": "#14686",
-    },
+    "145": _verdict("HOLD", "grouping_node_cannot_vote: catalog ABC on grouping 145"),
+    "139": _verdict("BLOCK", "type_branch_mismatch: catalog Transferase on grouping 139"),
+    "140": _verdict("BLOCK", "type_branch_mismatch: catalog Transferase on grouping 140"),
+    "141": _verdict("BLOCK", "type_branch_mismatch: catalog Transferase on grouping 141"),
+    "142": _verdict("BLOCK", "type_branch_mismatch: catalog Transferase on grouping 142"),
+    "143": _verdict("BLOCK", "type_branch_mismatch: catalog Transferase on grouping 143"),
+    "144": _verdict("BLOCK", "type_branch_mismatch: catalog Transferase on grouping 144"),
+    "148": _verdict("BLOCK", "type_branch_mismatch: catalog Transferase on grouping 148"),
+    "149": _verdict("BLOCK", "type_branch_mismatch: catalog Transferase on grouping 149"),
+    "150": _verdict("BLOCK", "type_branch_mismatch: catalog Transferase on grouping 150"),
+    "863": _verdict("BLOCK", "type_branch_mismatch: catalog Transferase on 863 SLC root"),
+    "592": _verdict("BLOCK", "direct_type_incompatible: catalog Other Protein vs enzyme 592"),
+    "750": _verdict("BLOCK", "direct_type_incompatible: catalog ABC vs enzyme 750"),
+    "797": _verdict("BLOCK", "direct_type_incompatible: catalog Transferase vs catalytic 797"),
+    "874": _verdict("BLOCK", "direct_type_incompatible: catalog ABC vs enzyme 874"),
+    "1037": _verdict("HOLD", "other_protein_root_without_path: 1037 root no parent"),
+    "1050": _verdict("BLOCK", "direct_type_incompatible: catalog Hydrolase vs other_protein 1050"),
+    "1053": _verdict("BLOCK", "direct_type_incompatible: catalog Oxidoreductase vs other 1053"),
+    "1082": _verdict("BLOCK", "direct_type_incompatible: catalog ABC vs enzyme 1082"),
 }
+
+
+def _extract_flat_ids(ids_by_label: dict[str, str]) -> dict[str, str]:
+    flat: dict[str, str] = {}
+    for label, ids_str in ids_by_label.items():
+        for fid in ids_str.split():
+            flat[fid] = label
+    return flat
 
 
 def _load_catalog_ids() -> dict[str, str]:
     txt = CATALOG_PATH.read_text(encoding="utf-8")
     tree = ast.parse(txt)
     for node in tree.body:
-        if isinstance(node, ast.Assign):
-            for t in node.targets:
-                if isinstance(t, ast.Name) and t.id == "_FAMILY_IDS_BY_LABEL":
-                    val = ast.get_source_segment(txt, node.value)
-                    ns: dict = {}
-                    exec(f"_FAMILY_IDS_BY_LABEL={val}", ns)
-                    d = ns["_FAMILY_IDS_BY_LABEL"]
-                    flat: dict[str, str] = {}
-                    for label, ids_str in d.items():
-                        for fid in ids_str.split():
-                            flat[fid] = label
-                    return flat
+        if not isinstance(node, ast.Assign):
+            continue
+        for target in node.targets:
+            if isinstance(target, ast.Name) and target.id == "_FAMILY_IDS_BY_LABEL":
+                val = ast.get_source_segment(txt, node.value)
+                if val is None:
+                    continue
+                ns: dict = {}
+                exec(f"_FAMILY_IDS_BY_LABEL={val}", ns)  # noqa: S102
+                d = ns["_FAMILY_IDS_BY_LABEL"]
+                return _extract_flat_ids(d)
     raise RuntimeError("cannot parse _FAMILY_IDS_BY_LABEL")
 
 
@@ -204,8 +141,8 @@ def _graph_maps():
     type_map: dict[int, str] = {fid: typ for fid, typ, _ in FAMILY_ROWS}
     children: dict[int, list[int]] = defaultdict(list)
     for fid, _, parents in FAMILY_ROWS:
-        for p in parents:
-            children[p].append(fid)
+        for parent in parents:
+            children[parent].append(fid)
     return parent_map, type_map, children
 
 
@@ -221,13 +158,13 @@ def _all_paths_memo(parent_map: dict[int, tuple[int, ...]]) -> dict[int, list[li
             return memo[node]
         res: list[list[int]] = []
         for par in pars:
-            for p in paths(par):
-                res.append(p + [node])
+            for path in paths(par):
+                res.append([*path, node])
         memo[node] = res
         return res
 
-    for n in list(parent_map.keys()):
-        paths(n)
+    for node in parent_map:
+        paths(node)
     return memo
 
 
@@ -250,31 +187,34 @@ def build_exposure_rows(parent_map: dict[int, tuple[int, ...]]) -> list[dict[str
     return rows
 
 
-def build_audit_rows() -> tuple[list[dict[str, str]], dict[str, int]]:
-    catalog = _load_catalog_ids()
-    parent_map, type_map, _ = _graph_maps()
-    memo = _all_paths_memo(parent_map)
-
-    # iuphar family ids numeric stripped
+def _load_iuphar_ids() -> tuple[set[str], list[str]]:
     iuphar_ids: set[str] = set()
     composite_ids: list[str] = []
-    if IUPHAR_FAMILY_CSV.exists():
-        with IUPHAR_FAMILY_CSV.open(encoding="utf-8-sig", newline="") as f:
-            reader = csv.DictReader(f)
-            for r in reader:
-                fid = r["family_id"]
-                if fid.isdigit() or fid.lstrip("0").isdigit():
-                    # numeric with leading zeros
-                    try:
-                        iuphar_ids.add(str(int(fid)))
-                    except ValueError:
-                        iuphar_ids.add(fid.lstrip("0") or "0")
-                else:
-                    composite_ids.append(fid)
-    # official
-    official_ids = {str(fid) for fid, _, _ in FAMILY_ROWS}
-    # stats for header
-    stats = {
+    if not IUPHAR_FAMILY_CSV.exists():
+        return iuphar_ids, composite_ids
+    with IUPHAR_FAMILY_CSV.open(encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            fid = row["family_id"]
+            if fid.isdigit() or fid.lstrip("0").isdigit():
+                try:
+                    iuphar_ids.add(str(int(fid)))
+                except ValueError:
+                    iuphar_ids.add(fid.lstrip("0") or "0")
+            else:
+                composite_ids.append(fid)
+    return iuphar_ids, composite_ids
+
+
+def _audit_stats(
+    official_ids: set[str],
+    iuphar_ids: set[str],
+    composite_ids: list[str],
+    catalog: dict[str, str],
+    memo: dict[int, list[list[int]]],
+    parent_map: dict[int, tuple[int, ...]],
+) -> dict[str, int]:
+    return {
         "official": len(official_ids),
         "iuphar_total": len(iuphar_ids) + len(composite_ids),
         "iuphar_numeric": len(iuphar_ids),
@@ -286,53 +226,69 @@ def build_audit_rows() -> tuple[list[dict[str, str]], dict[str, int]]:
         "multipath_nodes": sum(1 for n in parent_map if len(memo[n]) > 1),
     }
 
+
+def _decide_audit_row(
+    fid: str,
+    label: str,
+    parent_map: dict[int, tuple[int, ...]],
+    type_map: dict[int, str],
+    memo: dict[int, list[list[int]]],
+    iuphar_ids: set[str],
+) -> dict[str, str]:
+    in_graph = int(fid) in parent_map
+    graph_type = type_map.get(int(fid), "") if in_graph else ""
+    paths = memo.get(int(fid), []) if in_graph else []
+    paths_count = len(paths)
+    paths_str = ";".join("->".join(str(x) for x in p) for p in sorted(paths)) if paths else ""
+    in_iuphar = fid in iuphar_ids
+    if fid in AUX_ONLY_4:
+        status = "AUX_ONLY"
+        decision = "BLOCK"
+        reason = "aux_only: present only in _IUPHAR_family.csv (Other Protein 971/1032/1058/1084)"
+        owner = OWNER_14686
+    elif fid in CONTROL_33:
+        status = "MAPPED_CONTROL"
+        decision = f"HOLD (owner {OWNER_14678})"
+        reason = "SLC→ABC mislabel under 863 – correction owned by #14678"
+        owner = OWNER_14678
+    elif fid in EXTRA_19:
+        verdict = VERDICTS_19[fid]
+        status = "MAPPED_DIVERGENCE"
+        decision = verdict["decision"]
+        reason = verdict["reason"]
+        owner = verdict["owner"]
+    else:
+        status = "MAPPED_OK"
+        decision = "ALLOW"
+        reason = "catalog label compatible with graph type and branch"
+        owner = ""
+    return {
+        "release": RELEASE,
+        "catalog_version": CATALOG_VERSION,
+        "family_id": fid,
+        "catalog_label": label,
+        "in_iuphar": str(in_iuphar),
+        "in_graph": str(in_graph),
+        "graph_type": graph_type,
+        "graph_paths_count": str(paths_count),
+        "graph_paths": paths_str,
+        "status": status,
+        "decision": decision,
+        "owner": owner,
+        "reason": reason,
+    }
+
+
+def build_audit_rows() -> tuple[list[dict[str, str]], dict[str, int]]:
+    catalog = _load_catalog_ids()
+    parent_map, type_map, _ = _graph_maps()
+    memo = _all_paths_memo(parent_map)
+    iuphar_ids, composite_ids = _load_iuphar_ids()
+    official_ids = {str(fid) for fid, _, _ in FAMILY_ROWS}
+    stats = _audit_stats(official_ids, iuphar_ids, composite_ids, catalog, memo, parent_map)
     rows: list[dict[str, str]] = []
     for fid in sorted(catalog.keys(), key=lambda x: int(x)):
         label = catalog[fid]
-        in_graph = int(fid) in parent_map
-        graph_type = type_map.get(int(fid), "") if in_graph else ""
-        paths = memo.get(int(fid), []) if in_graph else []
-        paths_count = len(paths)
-        paths_str = ";".join("->".join(str(x) for x in p) for p in sorted(paths)) if paths else ""
-        in_iuphar = fid in iuphar_ids
-        # status
-        if fid in AUX_ONLY_4:
-            status = "AUX_ONLY"
-            decision = "BLOCK"
-            reason = "aux_only: present only in _IUPHAR_family.csv (Other Protein 971/1032/1058/1084), not in FAMILY_ROWS – vote excluded until independent resolution"
-            owner = "#14686"
-        elif fid in CONTROL_33:
-            status = "MAPPED_CONTROL"
-            # still report mislabel but delegate to #14678
-            decision = "HOLD (owner #14678)"
-            reason = "SLC→ABC mislabel under 863 – correction and voting algorithm fix owned by #14678; included as control in audit"
-            owner = "#14678"
-        elif fid in EXTRA_19:
-            v = VERDICTS_19[fid]
-            status = "MAPPED_DIVERGENCE"
-            decision = v["decision"]
-            reason = v["reason"]
-            owner = v["owner"]
-        else:
-            status = "MAPPED_OK"
-            decision = "ALLOW"
-            reason = "catalog label compatible with graph type and branch"
-            owner = ""
-
-        row = {
-            "release": RELEASE,
-            "catalog_version": CATALOG_VERSION,
-            "family_id": fid,
-            "catalog_label": label,
-            "in_iuphar": str(in_iuphar),
-            "in_graph": str(in_graph),
-            "graph_type": graph_type,
-            "graph_paths_count": str(paths_count),
-            "graph_paths": paths_str,
-            "status": status,
-            "decision": decision,
-            "owner": owner,
-            "reason": reason,
-        }
+        row = _decide_audit_row(fid, label, parent_map, type_map, memo, iuphar_ids)
         rows.append(row)
     return rows, stats
