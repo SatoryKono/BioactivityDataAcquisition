@@ -54,7 +54,7 @@ def _alert_provider_rows() -> str:
 # Grafana strips overflow-wrap and unitless line heights from text panels.
 _INCIDENT_SCOPE_BANNER = (
     '<div style="max-width:96ch;white-space:normal;padding:4px 10px;'
-    "border-left:4px solid #6b7280;font-size:16px;line-height:19px;"
+    "border-left:4px solid #6b7280;font-size:16px;line-height:20px;"
     'word-wrap:break-word;overflow-wrap:anywhere">'
     "SELECTED SCOPE · CURRENT: ${workflow:text} / ${pipeline:text} / ${run_type:text}. "
     "Run ID does not filter Scope Status. GLOBAL Ranked Suspects stay fleet-wide. "
