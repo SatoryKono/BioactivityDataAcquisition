@@ -118,7 +118,13 @@ def build_processed_records_table_payload_from_prometheus(
 def _ledger_metric_values(
     ledger_entries: tuple[RunLedgerEntry, ...],
 ) -> tuple[dict[str, float | int | None], int | None]:
-    """Collect ledger counts and the display-only Silver deduplication hint."""
+    """Collect ledger counts and the display-only Silver deduplication estimate.
+
+    ``records_silver`` from the snapshot is the post-save confirmed Silver
+    count; ``silver_artifact_count`` is the sum of published Silver batches.
+    Their difference is an *estimate* of deduplication losses, not a registered
+    counter, and must be kept separate from measured values (DQ-DEDUP #14587).
+    """
     metric_values: dict[str, float | int | None] = {
         spec.metric: None for spec in PROCESSED_RECORDS_ROW_SPECS
     }
@@ -154,16 +160,15 @@ def _ledger_metric_values(
         latest_snapshot.get("records_silver") if latest_snapshot is not None else None
     )
     silver_artifact_count = artifact_counts.get("silver")
-    # Snapshot−artifact is display-only. records_silver is already the
-    # post-save confirmed Silver count, so the difference is NOT ledger
-    # evidence and must not enter known_counts for report reconciliation.
-    silver_deduplicated_display: int | None = None
+    # Estimate only — do NOT treat as measured evidence.  Kept separate from
+    # metric_values; caller decides provenance and whether to expose it.
+    silver_deduplicated_estimate: int | None = None
     if (
         isinstance(silver_snapshot_count, int)
         and isinstance(silver_artifact_count, int)
         and silver_snapshot_count >= silver_artifact_count
     ):
-        silver_deduplicated_display = silver_snapshot_count - silver_artifact_count
+        silver_deduplicated_estimate = silver_snapshot_count - silver_artifact_count
     metric_values.update(
         {
             "bioetl_processed_records_bronze_current": artifact_counts.get(
@@ -180,7 +185,7 @@ def _ledger_metric_values(
             ),
         }
     )
-    return metric_values, silver_deduplicated_display
+    return metric_values, silver_deduplicated_estimate
 
 
 def build_processed_records_table_payload_from_ledger(
@@ -204,7 +209,7 @@ def build_processed_records_table_payload_from_ledger(
         payload["contract"] = PROCESSED_RECORDS_TABLE_CONTRACT_V2
         return payload
 
-    metric_values, silver_deduplicated_display = _ledger_metric_values(ledger_entries)
+    metric_values, silver_deduplicated_estimate = _ledger_metric_values(ledger_entries)
     fill_report_accounting(
         metric_values,
         report=report,
@@ -213,16 +218,29 @@ def build_processed_records_table_payload_from_ledger(
         run_type=run_type,
     )
     dedup_metric = "bioetl_processed_records_silver_deduplicated_current"
-    if (
-        metric_values.get(dedup_metric) is None
-        and silver_deduplicated_display is not None
-    ):
-        metric_values[dedup_metric] = silver_deduplicated_display
-    return build_processed_records_table_payload(
+    # DQ-DEDUP #14587: measured vs estimate separation.
+    dedup_source: str
+    if metric_values.get(dedup_metric) is not None:
+        dedup_source = "measured"
+    elif silver_deduplicated_estimate is None:
+        dedup_source = "unknown"
+    elif silver_deduplicated_estimate == 0:
+        metric_values[dedup_metric] = 0
+        dedup_source = "measured_zero"
+    else:
+        dedup_source = "estimate"
+    payload = build_processed_records_table_payload(
         metric_values=metric_values,
         pipeline=pipeline,
         run_type=run_type,
     )
+    payload["silver_deduplicated_source"] = dedup_source
+    payload["silver_deduplicated_estimate"] = silver_deduplicated_estimate
+    if dedup_source == "estimate" and silver_deduplicated_estimate is not None:
+        payload["silver_deduplicated_estimate_text"] = (
+            f"{silver_deduplicated_estimate} (оценка)"
+        )
+    return payload
 
 
 __all__ = [
