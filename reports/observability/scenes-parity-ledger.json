@@ -22,7 +22,7 @@
   },
   "dashboard_sha256": {
     "bioetl-control-plane-v1": "499c71184020509f3e60f3eeb460b5be9b212a876ac1a7b903c9258decd9f2a5",
-    "bioetl-dq-v2": "618f5e3609bc5208ba6afd13089447f99a98904035fc0c3d3a3648d505e95a13",
+    "bioetl-dq-v2": "982ef2f9faba6e8580d6461aa321259ab44c1492f5904e918783343920525ee9",
     "bioetl-incident-v1": "7734d75442df6ffe67a2fa8741604a5c1bac2be0497891d542c6781b02615f72",
     "bioetl-overview-v2": "fe6a53b5d38d8cd9a05eb4b5c30104e4c8b1c07cee688897d7461e62f8962a1e",
     "bioetl-run-explorer-v1": "b46a35047c0297d33834318cd2d2a9ef3589ebf0eb4bf813a16625865d43b351"
@@ -350,23 +350,6 @@
         "datasource_uid": "-- Dashboard --",
         "expressions": [],
         "target_count": 1
-      }
-    },
-    {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
-      "dashboard_uid": "bioetl-dq-v2",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-dq-v2",
-      "panel_id": 9452,
-      "panel_title": "Inspect Selected Run Identity",
-      "route": "data-trust-recovery",
-      "source": {
-        "datasource_type": null,
-        "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
       }
     },
     {
@@ -2572,7 +2555,7 @@
     "missing_dashboard_uids": [],
     "missing_route_primary_bindings": [],
     "missing_route_primary_panel_ids": {},
-    "panel_disposition_count": 131,
+    "panel_disposition_count": 130,
     "parity_status": "pass",
     "route_count": 6,
     "route_primary_binding_count": 17,

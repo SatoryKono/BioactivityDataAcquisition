@@ -704,6 +704,11 @@ ROW_9450_DESCRIPTION = (
     "(Inspect Selected Run Domains), full identity (Inspect Selected Run Identity), "
     "and recorded losses (Inspect Recorded Losses) of the selected Run ID."
 )
+ROW_9450_DQ_DESCRIPTION = (
+    f"Expand for saved stage rows ({_SELECTED_RUN_STAGES_TITLE}), domain verdicts "
+    "(Inspect Selected Run Domains), and recorded losses (Inspect Recorded Losses) "
+    "of the selected Run ID. Canonical run identity stays on Inspect Run Identity."
+)
 
 # Fleet-wide unique panel titles (#14306): the saved-run evidence block is
 # rendered on Data Quality and Incident Workspace. Each board names the block
@@ -784,7 +789,7 @@ def _append_saved_run_evidence_row(
             ],
         )
         children.append(deepcopy(summary))
-    else:
+    elif uid == _CONTROL_PLANE_UID:
         empty = (
             "SELECT RUN if no Run ID is selected. "
             "SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed."
@@ -801,7 +806,11 @@ def _append_saved_run_evidence_row(
             "type": "row",
             "title": titles.get("row", "Inspect Saved Run Evidence"),
             "collapsed": True,
-            "description": ROW_9450_DESCRIPTION,
+            "description": (
+                ROW_9450_DQ_DESCRIPTION
+                if uid == "bioetl-dq-v2"
+                else ROW_9450_DESCRIPTION
+            ),
             "gridPos": {"x": 0, "y": y, "w": 24, "h": 1},
             "panels": children,
         }
@@ -1206,7 +1215,8 @@ def stamp_selected_run_panels(payload: dict[str, object]) -> None:
     elif uid != "bioetl-run-explorer-v1":
         _append_saved_run_evidence_row(
             panels,
-            include_identity=uid != _CONTROL_PLANE_UID,
+            # Data Quality keeps identity actions on first-screen panel 9402.
+            include_identity=uid not in {_CONTROL_PLANE_UID, "bioetl-dq-v2"},
             include_duration=uid == "bioetl-runtime",
             uid=str(uid),
         )
