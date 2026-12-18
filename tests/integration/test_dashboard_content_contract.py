@@ -70,7 +70,14 @@ def test_service_gate_rejects_missing_panel_and_excludes_unprovisioned_json(
         service.mkdir(parents=True)
         (service / "archive.json").write_text("ignored", encoding="utf-8")
         panels = (
-            [{"id": 1, "title": "Active", "type": "stat"}]
+            [
+                {
+                    "id": 1,
+                    "title": "Active",
+                    "type": "stat",
+                    "description": "Active count",
+                }
+            ]
             if name == "dashboards"
             else []
         )
@@ -82,6 +89,48 @@ def test_service_gate_rejects_missing_panel_and_excludes_unprovisioned_json(
         "service provisioning mismatch across profiles: service:1",
         "native service observation contract mismatch: service:1",
     ]
+
+
+@pytest.mark.parametrize("description", [None, "", "   ", "Active"])
+def test_regenerated_contract_cannot_mask_missing_service_description(
+    description: str | None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    panel = {"id": 1, "title": "Active", "type": "stat"}
+    if description is not None:
+        panel["description"] = description
+    key = ("service", "1")
+    monkeypatch.setattr(
+        subject, "_load_panel_records", lambda paths: ({key: panel}, [])
+    )
+    record = {
+        "title": "Active",
+        "service_observation": subject.service_observation(panel),
+    }
+    assert subject._service_profile_errors({key: record}) == [
+        "native service description required: service:1",
+        "adaptive service description required: service:1",
+    ]
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_head_gc_mean_duration_uses_seconds_on_the_duration_axis(profile: str) -> None:
+    path = (
+        subject.DASHBOARD_DIR.with_name(profile) / "service/prometheus-2-0-stats.json"
+    )
+    panels = json.loads(path.read_bytes())["panels"]
+    panel = next(p for p in panels if p["id"] == 36)
+    duration = next(t for t in panel["targets"] if t["refId"] == "A")
+    assert duration["legendFormat"] == "duration-avg"
+    config = panel["fieldConfig"]
+    assert config["defaults"]["unit"] == "suffix: collections/s"
+    override = next(
+        item
+        for item in config["overrides"]
+        if item["matcher"] == {"id": "byName", "options": duration["legendFormat"]}
+    )
+    properties = {item["id"]: item["value"] for item in override["properties"]}
+    assert properties["unit"] == "s"
+    assert properties["custom.axisPlacement"] == "right"
 
 
 def _service_expression(root: Path, name: str, panel_id: int, ref: str) -> str:
