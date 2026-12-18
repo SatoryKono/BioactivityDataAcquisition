@@ -36,6 +36,7 @@ from bioetl.interfaces.http.recent_pipeline_runs import (
 )
 from bioetl.interfaces.http.run_report_ops import (
     InvalidRunReportError,
+    ReportArtifactError,
     list_pipeline_run_report_payloads,
     list_workflow_run_report_payloads,
     load_pipeline_run_report_artifact,
@@ -122,6 +123,14 @@ async def handle_pipeline_run_report_artifact(
             ),
         )
         return
+    except ReportArtifactError as exc:
+        await host._send_text_response(
+            writer,
+            exc.status_code,
+            f"{exc}\n",
+            content_type="text/plain; charset=utf-8",
+        )
+        return
     if body is None:
         await host._send_text_response(
             writer,
@@ -164,6 +173,7 @@ async def handle_pipeline_run_report(
                         _report_link(
                             {"pipeline": pipeline, "run_id": run_id, "json_path": True},
                             None,
+                            check_artifact=False,
                         )
                     )
             return summary

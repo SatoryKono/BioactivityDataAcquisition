@@ -4,6 +4,7 @@ import json
 import asyncio
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.parse import parse_qsl, urlsplit
 from unittest.mock import AsyncMock
 
 import pytest
@@ -231,3 +232,97 @@ async def test_artifact_http_budget_unavailable(monkeypatch) -> None:
     )
     assert host._send_payload_response.await_args.args[1] == 503
     assert host._send_payload_response.await_args.args[2]["status"] == "unavailable"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "case,status,label",
+    [
+        ("valid", 200, "Open report"),
+        ("missing", 404, "REPORT MISSING"),
+        ("identity", 400, "REPORT IDENTITY MISMATCH"),
+        ("schema", 400, "UNSUPPORTED REPORT SCHEMA"),
+        ("json", 400, "INVALID REPORT JSON"),
+        ("encoding", 400, "INVALID REPORT ENCODING"),
+        ("payload", 400, "INVALID REPORT STRUCTURE"),
+        ("read", 500, "REPORT READ ERROR"),
+        ("markdown", 500, "REPORT READ ERROR"),
+    ],
+)
+async def test_indexed_artifact_action_and_http_outcome(
+    report_root: Path, monkeypatch, case: str, status: int, label: str
+) -> None:
+    from bioetl.interfaces.http import _health_server_observability_routing as routing
+    from bioetl.interfaces.http import run_report_ops
+    from bioetl.interfaces.http.recent_pipeline_runs import _report_link
+
+    path = report_root / "pipeline/chembl_assay/run-1/pipeline-run-report.json"
+    row = {"pipeline": "chembl_assay", "run_id": "run-1", "json_path": str(path)}
+    data = json.loads(path.read_bytes())
+    if case == "missing":
+        path.unlink()
+    elif case == "identity":
+        data["identity"]["run_id"] = "private-other-run"
+        path.write_text(json.dumps(data), encoding="utf-8")
+    elif case == "schema":
+        data["schema_version"] = ["private-version"]
+        path.write_text(json.dumps(data), encoding="utf-8")
+    elif case in {"json", "encoding", "payload"}:
+        path.write_bytes(
+            {"json": b"{private", "encoding": b"\xff", "payload": b"[]"}[case]
+        )
+
+    original = Path.read_text
+
+    def read_text(target, *args, **kwargs):
+        if (case == "read" and target == path) or (
+            case == "markdown" and target == path.with_suffix(".md")
+        ):
+            raise OSError(f"private {target}")
+        return original(target, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read_text)
+    monkeypatch.setattr(run_report_ops, "_effective_root", lambda root: report_root)
+    link = _report_link(row, report_root)
+    assert link["report_label"] == label
+    url = urlsplit(link["report_url"])
+    host = SimpleNamespace(
+        _read_required_param=lambda query, name: query[name],
+        _forensic_endpoint_limiter=asyncio.Semaphore(1),
+        _send_text_response=AsyncMock(),
+        _send_response=AsyncMock(),
+        _send_payload_response=AsyncMock(),
+    )
+    await routing.dispatch_observability_request(
+        host,
+        writer=None,
+        path="/ops/observability/pipeline-run-report-artifact",
+        query=dict(parse_qsl(url.query)),
+    )
+    _, code, message = host._send_text_response.await_args.args
+    assert code == status
+    assert str(report_root) not in message and "private" not in message
+    if code == 200:
+        assert message == "# chembl_assay / run-1\n"
+    elif code == 404:
+        assert "Report not found" in message
+    else:
+        assert label in message.upper()
+
+
+def test_json_returns_the_validated_read(report_root: Path, monkeypatch) -> None:
+    path = report_root / "pipeline/chembl_assay/run-1/pipeline-run-report.json"
+    data = json.loads(path.read_bytes())
+    data["schema_version"] = "pipeline_run_report_v2"
+    body = json.dumps(data, indent=2)
+    reads = iter([body, "unverified replacement"])
+    monkeypatch.setattr(Path, "read_text", lambda *a, **kw: next(reads))
+    assert (
+        load_pipeline_run_report_artifact(
+            pipeline="chembl_assay",
+            run_id="run-1",
+            artifact_format="pipeline_run_report_json",
+            root=report_root,
+        )
+        == body
+    )

@@ -37,8 +37,10 @@ from bioetl.interfaces.http._recent_run_presentation import (
 )
 from bioetl.interfaces.http.run_report_index import _normalize_list_owner
 from bioetl.interfaces.http.run_report_ops import (
+    ReportArtifactError,
     _validated_artifact_paths,
     list_pipeline_run_report_payloads,
+    load_pipeline_run_report_artifact,
 )
 
 REPORT_MISSING = "REPORT MISSING"
@@ -313,7 +315,9 @@ def _report_rows(payload: dict[str, object]) -> list[dict[str, object]]:
     return [dict(item) for item in items if isinstance(item, dict)]
 
 
-def _report_link(row: dict[str, object], root: Path | None) -> dict[str, object]:
+def _report_link(
+    row: dict[str, object], root: Path | None, *, check_artifact: bool = True
+) -> dict[str, object]:
     """Bind a file link to one row; recheck files only for the bounded page."""
     missing: dict[str, object] = {
         "report_url": "",
@@ -326,12 +330,18 @@ def _report_link(row: dict[str, object], root: Path | None) -> dict[str, object]
         json_path, markdown_path = _validated_artifact_paths(
             pipeline, run_id, "pipeline_run_report_md", root
         )
+        has_markdown = markdown_path.is_file()
     except ValueError:
         return missing
-    available = bool(row.get("json_path")) and json_path.is_file()
+    except OSError:
+        return {
+            **missing,
+            "report_label": "REPORT READ ERROR",
+            "report_state": "REPORT READ ERROR",
+        }
     report_format = (
         "pipeline_run_report_md"
-        if available and markdown_path.is_file()
+        if has_markdown and row.get("json_path")
         else "pipeline_run_report_json"
     )
     query = urlencode({"pipeline": pipeline, "run_id": run_id, "format": report_format})
@@ -339,6 +349,28 @@ def _report_link(row: dict[str, object], root: Path | None) -> dict[str, object]
         "/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/"
         f"pipeline-run-report-artifact?{query}"
     )
+    try:
+        # Only ranked page rows are checked. A summary already read its payload.
+        available = (
+            load_pipeline_run_report_artifact(
+                pipeline=pipeline,
+                run_id=run_id,
+                artifact_format=report_format,
+                root=root,
+            )
+            is not None
+            if check_artifact
+            else json_path.is_file()
+        )
+    except ReportArtifactError as exc:
+        return {
+            **missing,
+            "report_url": url,
+            "report_label": exc.label,
+            "report_state": exc.label,
+        }
+    except ValueError:
+        return missing
     if not available:
         # Grafana 12 applies links to an entire column. A missing report links
         # to its exact lookup and explicit 404, never an empty/current-page URL.
