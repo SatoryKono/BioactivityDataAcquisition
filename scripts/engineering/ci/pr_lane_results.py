@@ -2808,19 +2808,6 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         DASHBOARD_SCENES_CONTRACT_TEST,
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
     ),
-    **dict.fromkeys(
-        (
-            "grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.json",
-            "grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.md",
-            "reports/observability/scenes-parity-ledger.json",
-            "reports/observability/scenes-parity-ledger.md",
-        ),
-        (
-            "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
-            DASHBOARD_SCENES_CONTRACT_TEST,
-            ADAPTIVE_DASHBOARD_PROFILE_TEST,
-        ),
-    ),
     ".github/workflows/dashboard-first-window-noscroll.yml": (
         *DASHBOARD_LAYOUT_CONTRACT_TESTS,
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
@@ -3046,7 +3033,6 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_issue14387_review.json",
             "configs/quality/external_resource_inventory_issue14479_review.json",
             "configs/quality/external_resource_inventory_issue14476_review.json",
-            "configs/quality/external_resource_inventory_issue14577_main_sync_review.json",
         ),
         (
             EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
