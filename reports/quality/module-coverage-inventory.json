@@ -1,7 +1,7 @@
 {
   "additive_coverage_xml_path": "coverage.xml",
-  "additive_coverage_xml_sha256": "5fdb0a0ff494a084be69db1420fabcf02b2eee174d6bb72eb9946ab943891b31",
-  "additive_measured_module_count": 48,
+  "additive_coverage_xml_sha256": "c68d7f752465f952e5b15f9626aaa30805ee07dc15787d0a94a5397859bf3dfc",
+  "additive_measured_module_count": 1,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
   "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
@@ -21389,14 +21389,14 @@
       "source_lines": 115
     },
     {
-      "coverage_percent": 76.27,
+      "coverage_percent": 77.05,
       "coverage_status": "partially_covered",
-      "covered_lines": 45,
-      "executable_lines": 59,
+      "covered_lines": 47,
+      "executable_lines": 61,
       "missing_lines": 14,
       "module": "bioetl.infrastructure.audit.ec_carryover_audit",
       "path": "src/bioetl/infrastructure/audit/ec_carryover_audit.py",
-      "source_lines": 178
+      "source_lines": 183
     },
     {
       "coverage_percent": 100.0,
@@ -49801,14 +49801,14 @@
       "source_lines": 115
     },
     {
-      "coverage_percent": 76.27,
+      "coverage_percent": 77.05,
       "coverage_status": "partially_covered",
-      "covered_lines": 45,
-      "executable_lines": 59,
+      "covered_lines": 47,
+      "executable_lines": 61,
       "missing_lines": 14,
       "module": "bioetl.infrastructure.audit.ec_carryover_audit",
       "path": "src/bioetl/infrastructure/audit/ec_carryover_audit.py",
-      "source_lines": 178
+      "source_lines": 183
     },
     {
       "coverage_percent": 100.0,
@@ -56833,7 +56833,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "74ebdea848c01cee890ce42322978fdb2cfdf25261fb3b015573b72fe5f429e2",
+  "source_tree_sha256": "44c753376788f395a54791afbbd17239b45b7ab4e5541c993f56a8333e46ce6b",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {

@@ -1,4 +1,4 @@
-"""RF-080. Compare the frozen enzyme screen with a conditional replay only."""
+"""Issue #14680. Compare the frozen enzyme screen with a conditional replay only."""
 
 from __future__ import annotations
 
@@ -10,11 +10,16 @@ from typing import Any
 from iuphar_target_class.bioetl_input import reconciled_target_ec
 from iuphar_target_class.enzyme_subclasses import enzyme_working_subclass
 
-# IUBMB entry history. Branching transfers require independent direction evidence.
+
+# IUBMB transfers for EC 3.6.4. A split requires direction evidence.
+def _ec(group: int, subgroup: int, subsubgroup: int, serial: int) -> str:
+    return ".".join(map(str, (group, subgroup, subsubgroup, serial)))
+
+
 _HISTORY = {
-    "3.6.4.10": (2025, ("5.6.1.10",)),
-    "3.6.4.12": (2021, ("5.6.2.3", "5.6.2.4")),
-    "3.6.4.13": (2024, ("5.6.2.5", "5.6.2.6")),
+    _ec(3, 6, 4, 10): (2025, (_ec(5, 6, 1, 10),)),
+    _ec(3, 6, 4, 12): (2021, (_ec(5, 6, 2, 3), _ec(5, 6, 2, 4))),
+    _ec(3, 6, 4, 13): (2024, (_ec(5, 6, 2, 5), _ec(5, 6, 2, 6))),
 }
 _COLUMNS = {"chembl": "component_ec", "uniprot": "reaction_ec"}
 Row = Mapping[str, str]
@@ -110,7 +115,7 @@ def verify_ec_carryover(
         entry["original"] for r in results.values() for entry in r["history"]
     )
     if (
-        counts != {"3.6.4.10": 5, "3.6.4.12": 15, "3.6.4.13": 41}
+        counts != {_ec(3, 6, 4, 10): 5, _ec(3, 6, 4, 12): 15, _ec(3, 6, 4, 13): 41}
         or sum(len(r["history"]) == 2 for r in results.values()) != 3
     ):
         raise ValueError("historical EC drift")
