@@ -283,7 +283,7 @@ def _donor_failure_reason(donor_bindings: Sequence[QueryBinding]) -> str:
 
 _CURRENT_VIEW_PLUGIN_IDS = ("stat", "table", "timeseries")
 _CURRENT_VIEW_CLOCK_SCOPES = ("selected", "global")
-_SELECTOR_HOST_TARGET_MODES = ("runs", "record", "rows")
+_SELECTOR_HOST_TARGET_MODES = ("runs", "record", "rows", "status-grid")
 
 
 def _current_view_is_supported(view: Mapping[str, Any]) -> bool:

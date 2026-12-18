@@ -3,7 +3,7 @@ import type { DataQuery, TableCellHeight } from '@grafana/schema';
 import type { DataTransformerConfig } from '@grafana/data';
 
 export interface AdaptiveTableOptions extends SelectorShellOptions {
-  viewMode?: 'selectors' | 'runs' | 'record' | 'rows' | 'current' | 'replay-verdict';
+  viewMode?: 'selectors' | 'runs' | 'record' | 'rows' | 'current' | 'replay-verdict' | 'status-grid';
   replayVerdict?: {
     requestHref: string;
     catalogHref: string;

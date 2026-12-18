@@ -104,8 +104,10 @@ _SCOPE_COPY = {
         "Fleet and time-range charts are on Incident Workspace."
     ),
     "bioetl-incident-v1": (
-        "GLOBAL · Signals are not verified causes. Telemetry gaps remain UNKNOWN. "
-        "Selected-scope status is separate; event age and impact need event evidence."
+        "SELECTED SCOPE status is separate from GLOBAL Ranked Suspects. "
+        "Run ID does not filter Prometheus scope status. "
+        "Unverified suspects are not verified causes. "
+        "VALID EMPTY is not proof of a healthy fleet."
     ),
 }
 

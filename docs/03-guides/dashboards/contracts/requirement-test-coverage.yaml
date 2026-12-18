@@ -246,6 +246,8 @@ requirements:
   - tests/integration/test_grafana_dashboard_links.py::test_dashboard_top_level_navigation_contract_by_uid
   - tests/integration/test_grafana_dashboard_links.py::test_dashboard_bus_self_links_are_omitted
   - tests/integration/test_grafana_dashboard_links.py::test_cross_dashboard_links_pass_only_target_scoped_variables
+  - tests/integration/test_dashboard_navigation_contract_sync.py::test_navigation_zone_and_destination_order
+  - tests/unit/scripts/ops/observability/test_grafana_nav_bus.py::test_phase2_nav_bus_five_chips_include_data_quality
 - id: DASH-PERF-001
   gate: qa-check
   tests:

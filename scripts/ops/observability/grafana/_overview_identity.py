@@ -820,7 +820,8 @@ def _configure_run_detail_links(panel: dict) -> None:
     panel["title"] = "Inspect Run Details"
     panel["description"] = (
         "SELECTED RUN · Open the saved domains or the full Run ID and identity. "
-        "The saved assessment does not authorize replay."
+        "The saved assessment does not authorize replay. "
+        "A missing selection or source error keeps the same fallback."
     )
     domains = panel["links"][0]
     identity = {

@@ -60,7 +60,7 @@ current telemetry.
 - **Contract:** BioETL Ops HTTP (this is not a Prometheus panel). Before a Run ID is selected, this table is empty. UNKNOWN means the value was not recorded. N/A covers a zero Bronze denominator or an inapplicable loss category. Open stage details for the saved stage report. Open recorded losses for ledger exclusions, quarantine, filtering, deduplication and skips.
 
 
-Panel 9402 routes to Run Explorer before selection and to Overview 9300 for an exact Run ID. Panel 9403 reads ledger outcomes and verified report inputs in one exact-run request. It sends the same workflow and run type as panel 9406. A workflow mismatch blocks the balance for that Run ID. Gold written is publication volume and is independent of the Silver valid count. A failed read shows QUERY ERROR. Missing verified inputs in a partial result show UNKNOWN · PARTIAL.
+Panel 9402 routes to Run Explorer before selection and to Overview 9300 for an exact Run ID. The former identity handoff panel 9452 is removed after that action moved onto 9402. EXPLICIT is a context type, not success. Saved age stays neutral and is not a freshness verdict. Panel 9403 reads ledger outcomes and verified report inputs in one exact-run request. It sends the same workflow and run type as panel 9406. A workflow mismatch blocks the balance for that Run ID. Gold written is publication volume and is independent of the Silver valid count. A failed read shows QUERY ERROR. Missing verified inputs in a partial result show UNKNOWN · PARTIAL.
 
 ### Inspect Saved Run Evidence
 - **Type:** Row
@@ -76,8 +76,8 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | ID | Title | Type |
 | --- | --- | --- |
 | 9400 | Review Selected Run Context | stat |
-| 9406 | Review Selected Run Quality | table |
 | 9402 | Inspect Run Identity | stat |
+| 9406 | Review Selected Run Quality | table |
 | 9403 | Inspect Processed Records | table |
 | 9450 | Inspect Saved Run Evidence | row |
 | 9460 | Inspect Selected Run Stages | table |

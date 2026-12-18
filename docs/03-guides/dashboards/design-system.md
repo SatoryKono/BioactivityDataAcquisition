@@ -527,15 +527,20 @@ Implementation guardrails:
 Источник фиксированного словаря для `links[].title`: `docs/03-guides/dashboards/navigation-contract.md`.
 
 Правила:
-- Названия top-level ссылок MUST совпадать с каноническими строками из navigation contract: `Run Explorer`, `Replay Readiness`, `Run Overview`, `Data Quality`, `Incident Workspace` (visible bus; **no** `Silver Reject Explorer` / `Explore Logs` / `Explore Traces`).
+- Машиночитаемые названия top-level ссылок и доступные имена шины MUST совпадать с каноническими строками из navigation contract: `1. Run Explorer`, `2. Replay Readiness`, `3. Run Overview`, `4. Data Quality`, `5. Incident Workspace`. Видимые чипы шины используют короткие подписи `Runs`, `Overview`, `Replay`, `Quality`, `Incidents` без числовых префиксов (**no** `Silver Reject Explorer` / `Explore Logs` / `Explore Traces`).
 - Формулировки вида `Back to Overview`, `5. Control Plane`, `6. Workflow Overview`, `Explore Logs (Loki, tracing profile)`, `Explore Traces (Tempo, tracing profile)`, `Next Recommended Drilldown`, and reintroduced adjunct titles, считаются legacy-лексикой и не допускаются в shipped top navigation.
 
 Navigation panel 1000 uses five destinations on all five operator dashboards.
-In Native and Adaptive, reserve all 24 columns and two grid rows for the bus.
-Start at y=0 above the Explorer catalog or directly after the primary answer
-on the four detail dashboards (y=3 or y=4). Keep the first-window (y<16)
-and first-load (y<28) budgets separate. Use the numbered destination order
-for keyboard traversal and skip the current dashboard.
+Visible chips use two rows: `Runs` / `Overview`, then `Replay` / `Quality` /
+`Incidents`. Catalog status and Retry occupy a separate row. Explorer header
+is 14:10 with navigation and guide at h=4. The other boards use primary 14×4,
+navigation 14×3 and right information/actions 10×7. A uniform +2 shift would
+push Replay checks, DQ processed records and Incident alerts across
+`FIRST_WINDOW_Y=16`. The shipped fit keeps that fold: Replay checks are
+24×9 at y=7, DQ quality fills y=7..16 and processed records start at y=16,
+Incident suspects are 24×7 at y=7 with triage ending at y=16. Keep the
+first-window (y<16) and first-load (y<28) budgets separate. Keyboard order follows the
+visible rows and skips the current dashboard.
 The current dashboard is a non-interactive label. The catalog state, its UTC
 timestamp when stale and the keyboard-focusable Retry link must remain fully
 visible after wrapping in either theme, including at 200% zoom. Retry retains
@@ -605,10 +610,11 @@ drilldown-параметра `viewPanel`) несёт ровно одну под�
 
 Документированные исключения:
 
-- навигационная шина (`panel id=1000`) и полоса cross-domain handoff
-  (`panel id=2542` в Incident Workspace) сохраняют нумерованные названия
-  портфеля (`1. Run Explorer` … `5. Incident Workspace`) — явное исключение
-  из правила подписей;
+- навигационная шина (`panel id=1000`) показывает короткие подписи
+  `Runs` / `Overview` / `Replay` / `Quality` / `Incidents`; доступные имена
+  и machine-readable `panel.links` сохраняют нумерованные названия портфеля.
+  Полоса cross-domain handoff (`panel id=2542` в Incident Workspace)
+  сохраняет нумерованные названия — явное исключение из правила подписей;
 - ссылка на собственную доску — это действие строки, а не навигация
   (`Select this run`, `Reset filters`);
 - ссылка с `viewPanel=` адресует одну панель, а не корень дашборда, и сохраняет

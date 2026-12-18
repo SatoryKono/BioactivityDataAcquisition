@@ -427,9 +427,17 @@ def test_trust_layout_preserves_scalar_area_and_detail_rows() -> None:
 
 def test_phase2_nav_bus_five_chips_include_data_quality() -> None:
     html = nav_bus.render_html(current_uid="bioetl-run-explorer-v1")
-    assert html.count("flex:1 1 9.5rem") == 5
+    assert html.count("flex:1 1 auto") == 5
     assert "flex-wrap:wrap" in html
     assert "flex-wrap:nowrap" not in html
+    assert "9.5rem" not in html
+    assert html.count('class="bioetl-nav-row"') == 2
+    assert html.index(">Runs<") < html.index(">Overview<")
+    assert html.index(">Overview<") < html.index(">Replay<")
+    assert html.index(">Replay<") < html.index(">Quality<")
+    assert html.index(">Quality<") < html.index(">Incidents<")
+    assert 'aria-label="1. Run Explorer"' in html
+    assert ">1. Run Explorer<" not in html
     assert 'class="bioetl-nav-current"' in html
     assert '<span class="bioetl-nav-current"' in html or (
         '<span class="bioetl-nav-current"' in html
@@ -437,11 +445,13 @@ def test_phase2_nav_bus_five_chips_include_data_quality() -> None:
     assert html.count('class="bioetl-nav-link"') == 4
     assert "/d/bioetl-overview-v2/" in html
     assert "/d/bioetl-dq-v2/" in html
+    assert "bioetl-run-catalog" in html
+    assert "Retry" in html
     assert len(nav_bus.render_links(current_uid="bioetl-run-explorer-v1")) == 4
     overview = nav_bus.render_html(current_uid="bioetl-overview-v2")
     assert overview.count('class="bioetl-nav-link"') == 4
     assert "/d/bioetl-run-explorer-v1/" in overview
-    assert "Data Quality" in overview
+    assert "Quality" in overview
     assert "/d/bioetl-dq-v2/" in overview
     assert len(nav_bus.render_links(current_uid="bioetl-overview-v2")) == 4
 

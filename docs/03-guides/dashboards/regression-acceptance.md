@@ -153,3 +153,22 @@ Verify the provisioned Native layout against `contracts/layout-budgets.yaml`.
 At 1366×768 and 100%, Overview panel 9002 displays all six domain rows in the
 first window. Scroll to the lower Overview panel 9300 to verify its five
 identity rows. The row limit and the first-window geometry stay separate.
+
+## Operator header v3 (#14698 / #14704)
+
+The header matrix is 1280/1440/1920/2560 px dashboard area × 100/125/150/200%
+zoom × dark/light × Native and Adaptive. That is 320 base combinations, plus
+dynamic cases for available/stale/unavailable catalog, Retry, no selection,
+long IDs/reasons/labels, existing verdicts and source-failure states.
+Static mockups are not proof of fit at 200% zoom. Live Grafana evidence must
+record commit, Grafana/plugin versions, profile, CSS viewport, panel bounds,
+overflow and keyboard focus. If live Grafana is unavailable, record the
+blocked checks; do not treat reconstructed HTML as live acceptance.
+
+A uniform +2 shift of Replay, DQ and Incident content crosses
+`FIRST_WINDOW_Y=16`. The shipped geometry keeps the fold: Replay `9423` ends
+at y=16, DQ `9406` fills the first window and `9403` starts at y=16, Incident
+`2010` and `2001` end at y=16. Geometry and navigation contracts are gated by
+`tests/integration/test_dashboard_navigation_contract_sync.py`,
+`tests/integration/test_dashboard_geometry_and_purpose_contracts.py` and
+`tests/unit/scripts/ops/observability/test_grafana_nav_bus.py`.

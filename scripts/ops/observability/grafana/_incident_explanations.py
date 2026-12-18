@@ -54,8 +54,13 @@ def _alert_provider_rows() -> str:
 def explain_incident(panels: dict[int, dict], override) -> None:
     """Keep global evidence and row navigation independent of selected history."""
     panels[9400]["options"]["content"] = (
-        '<div style="padding:4px 10px;border-left:4px solid #6b7280;font-size:16px;line-height:1.2;white-space:normal;overflow-wrap:anywhere;max-width:96ch">GLOBAL · All pipelines · '
-        "independent of selected Pipeline, Provider and Run ID. Suspects are not verified causes. Telemetry gaps are UNKNOWN.</div>"
+        '<div style="padding:4px 10px;border-left:4px solid #6b7280;font-size:16px;'
+        'line-height:1.25;white-space:normal;overflow-wrap:anywhere;max-width:96ch">'
+        "SELECTED SCOPE · ${workflow:text} / ${pipeline:text} / ${run_type:text}. "
+        "Run ID does not filter Prometheus scope status.<br>"
+        "GLOBAL Ranked Suspects cover all pipelines. Independent of Run ID. "
+        "Unverified suspects are not verified causes. "
+        "VALID EMPTY is not proof of a healthy fleet.</div>"
     )
     panels[2001]["description"] = (
         "The ranked suspect is the first answer. Cause is not confirmed. "

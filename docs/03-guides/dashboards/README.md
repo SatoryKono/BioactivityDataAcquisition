@@ -296,7 +296,7 @@ the first destination. Incident Workspace owns alert triage.
   `scripts/ops/observability/grafana/render_nav_bus.py` on Replay Readiness,
   Run Overview, Data Quality, Incident Workspace and Run Explorer. Run Explorer
   also provides row actions in the catalog.
-- The five visible items use `h=2`, `16px` text, normal wrapping and theme-safe
+- The five visible items use two rows, `16px` text, normal wrapping and theme-safe
   hover/focus at `1024px`. The current item is non-interactive. The four
   machine-readable `panel.links` omit the current dashboard.
 - Root `dashboard.links[]` must not duplicate the bus. Links open in the same

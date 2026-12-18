@@ -333,8 +333,8 @@ def test_iteration_2_empty_distributions_use_no_data_capable_tables() -> None:
 def test_rf003_navigation_is_theme_safe_ordered_and_wrapping() -> None:
     canonical_titles = (
         "Run Explorer",
-        "Replay Readiness",
         "Run Overview",
+        "Replay Readiness",
         "Data Quality",
         "Incident Workspace",
     )
@@ -837,14 +837,14 @@ def test_incident_scope_precedes_ranked_signals_when_stacked() -> None:
             panels, key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"])
         )
         assert [panel["id"] for panel in ordered[:6]] == [
-            9400,
             9401,
+            9400,
             1000,
             2010,
             2001,
             2005,
         ]
-        assert "Unverified signals" in ordered[0]["options"]["content"]
+        assert "Unverified signals" in ordered[1]["options"]["content"]
         if folder == "dashboards-adaptive":
             ranked_view = _panel({"panels": panels}, 2010)["options"]["currentView"]
             alerts_view = _panel({"panels": panels}, 2005)["options"]["currentView"]
@@ -1233,7 +1233,8 @@ def test_run_explorer_recent_runs_selected_column_fits_first_window() -> None:
     scope = _panel(explorer, 1)["gridPos"]
     assert grid["y"] == nav["y"] + nav["h"]
     assert grid["h"] == 30
-    assert scope["y"] == grid["y"] + grid["h"]
+    assert scope["y"] == 0
+    assert scope["x"] == 14
     assert recent.get("options", {}).get("cellHeight") == "sm"
     assert (
         next(t for t in recent["transformations"] if t["id"] == "limit")

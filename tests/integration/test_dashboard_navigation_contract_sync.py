@@ -202,16 +202,10 @@ def test_run_id_menu_uses_clicked_row(profile: str) -> None:
 
 def _in_navigation_zone(uid: str, grid: dict, contract: dict) -> bool:
     zone = contract["visual_bus_zone"]
-    override = {}
-    by_uid = zone.get("by_uid")
-    if isinstance(by_uid, dict) and isinstance(by_uid.get(uid), dict):
-        override = by_uid[uid]
-    width = override.get("width", zone["width"])
-    height = override.get("height", zone["height"])
     return (
         grid["x"] == 0
-        and grid["w"] == width
-        and grid["h"] == height
+        and grid["w"] == zone["width"]
+        and grid["h"] == zone["height_by_uid"][uid]
         and grid["y"] == zone["y_by_uid"][uid]
     )
 
@@ -233,4 +227,11 @@ def test_navigation_zone_and_destination_order(profile: str) -> None:
             title for key, title in zip(uids, titles, strict=True) if key != uid
         ]
         assert [link["title"] for link in bus["links"]] == expected
-        assert bus["options"]["content"].count('aria-current="page"') == 1
+        content = bus["options"]["content"]
+        labels = contract["visual_bus_visible_labels_ordered"]
+        assert labels == ["Runs", "Overview", "Replay", "Quality", "Incidents"]
+        positions = [content.index(f">{label}<") for label in labels]
+        assert positions == sorted(positions)
+        assert content.count('class="bioetl-nav-row"') == 2
+        assert "bioetl-run-catalog" in content
+        assert content.count('aria-current="page"') == 1

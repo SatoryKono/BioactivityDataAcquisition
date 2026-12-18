@@ -471,8 +471,12 @@ def apply_workflow_scope(payload: dict) -> None:
                     '<div style="max-width:96ch;white-space:normal;padding:4px 10px;'
                     "border-left:4px solid #6b7280;font-size:16px;line-height:1.2;"
                     'overflow-wrap:anywhere">'
-                    "GLOBAL · CURRENT: Unverified signals. "
-                    "Independent of Run ID.</div>"
+                    "SELECTED SCOPE · ${workflow:text} / ${pipeline:text} / "
+                    "${run_type:text}. Run ID does not filter Prometheus scope "
+                    "status.<br>GLOBAL · CURRENT: Unverified signals. "
+                    "Independent of Run ID. Suspects cover all pipelines. "
+                    "Unverified suspects are not verified causes. "
+                    "VALID EMPTY is not proof of a healthy fleet.</div>"
                 )
                 cause_note = "Suspects are not verified causes."
                 description = panel.get("description", "")

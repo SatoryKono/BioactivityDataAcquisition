@@ -6,10 +6,13 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 
 The approved JSON portfolio contains five dashboards (ADR-053 cutover,
 2026-10-02). The visible bus is on every dashboard, including Data Quality and
-Run Explorer, and is numbered for those five boards:
+Run Explorer. Visible chips use two rows without numeric prefixes:
 
-`1. Run Explorer` · `2. Replay Readiness` · `3. Run Overview` ·
-`4. Data Quality` · `5. Incident Workspace`
+`Runs` · `Overview`
+`Replay` · `Quality` · `Incidents`
+
+Accessible names keep the numbered portfolio titles. Catalog status and Retry
+stay on a separate row.
 
 URL slugs are the Grafana title slugs (`1-run-explorer`,
 `2-replay-readiness`, `3-run-overview`, `4-data-quality`,

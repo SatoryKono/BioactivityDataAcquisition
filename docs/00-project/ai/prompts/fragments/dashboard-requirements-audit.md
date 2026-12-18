@@ -91,7 +91,8 @@ HTML copy roles (`DASH-COPY-008`): `<b>` numbered dashboard name, `<em>` panel t
 | id | y | band | type | title | datasource | role |
 | ---: | ---: | --- | --- | --- | --- | --- |
 | 1000 | 0 | first-window | text | (empty in JSON) |  | chrome |
-| 3010 | 2 | first-window | table | Inspect Recent Runs (last 20) · independent of time range | BioETL Ops HTTP | data |
+| 1 | 0 | first-window | text | (empty in JSON) |  | chrome |
+| 3010 | 4 | first-window | table | Inspect Recent Runs (last 20) · independent of time range | BioETL Ops HTTP | data |
 
 ### 1. Trust `bioetl-control-plane-v1`
 - Question: Can the selected run be exactly replayed from saved inputs?
@@ -105,8 +106,8 @@ HTML copy roles (`DASH-COPY-008`): `<b>` numbered dashboard name, `<em>` panel t
 | ---: | ---: | --- | --- | --- | --- | --- |
 | 9422 | 0 | first-window | stat | Review Exact Replay Readiness | -- Dashboard -- | data |
 | 9400 | 0 | first-window | text | (empty in JSON) |  | chrome |
-| 1000 | 3 | first-window | text | (empty in JSON) |  | chrome |
-| 9423 | 5 | first-window | table | Review Exact Replay Checks | -- Dashboard -- | data |
+| 1000 | 4 | first-window | text | (empty in JSON) |  | chrome |
+| 9423 | 7 | first-window | table | Review Exact Replay Checks | -- Dashboard -- | data |
 | 9408 | 16 | first-load | table | Review Replay Evidence | BioETL Ops HTTP | data |
 | 9418 | 22 | first-load | table | Review Selected-Run Trust | BioETL Ops HTTP | data |
 | 9430 | 27 | first-load | row | Inspect Manifest / Lineage / Retention |  | chrome |
@@ -125,7 +126,7 @@ Below-fold: walk the shipped JSON, not this fragment.
 | ---: | ---: | --- | --- | --- | --- | --- |
 | 9603 | 0 | first-window | table | Review Selected Run Status | -- Dashboard -- | data |
 | 9604 | 0 | first-window | stat | Inspect Run Details | -- Dashboard -- | data |
-| 1000 | 5 | first-window | text | (empty in JSON) |  | chrome |
+| 1000 | 4 | first-window | text | (empty in JSON) |  | chrome |
 | 99 | 7 | first-window | table | Review Run Context | -- Dashboard -- | data |
 | 9002 | 7 | first-window | table | Review Run Domains | BioETL Ops HTTP | data |
 | 9300 | 16 | first-load | table | Review Run Identity | -- Dashboard -- | data |
@@ -163,10 +164,10 @@ Below-fold: walk the shipped JSON, not this fragment.
 
 | id | y | band | type | title | datasource | role |
 | ---: | ---: | --- | --- | --- | --- | --- |
-| 9400 | 0 | first-window | text | (empty in JSON) |  | chrome |
 | 9401 | 0 | first-window | stat | Monitor Scope Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
-| 1000 | 3 | first-window | text | (empty in JSON) |  | chrome |
-| 2010 | 5 | first-window | table | Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 9400 | 0 | first-window | text | (empty in JSON) |  | chrome |
+| 1000 | 4 | first-window | text | (empty in JSON) |  | chrome |
+| 2010 | 7 | first-window | table | Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
 | 2001 | 14 | first-window | text | (empty in JSON) |  | chrome |
 | 2005 | 16 | first-load | table | Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
 | 8809 | 23 | first-load | row | Observability Signals |  | chrome |

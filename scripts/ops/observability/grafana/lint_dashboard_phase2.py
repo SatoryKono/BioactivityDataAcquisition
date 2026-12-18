@@ -3,7 +3,7 @@
 
 Checks (phase-2 profile only — not the full phase-4 set):
 - viewPanel targets resolve to an existing panel id on the destination board
-- navigation bus: five chips, flex:1 1 9.5rem + wrap, current chip is <span.bioetl-nav-current>
+- navigation bus: five chips, flex:1 1 auto + wrap, current chip is <span.bioetl-nav-current>
 - indexByName values are unique within each organize transform
 - text/stat threshold base step is not green (#73BF69 / green)
 - link titles that name a dashboard destination match the URL uid when detectable
@@ -44,11 +44,11 @@ GREEN = frozenset({"green", "#73BF69", "#73bf69", "#56A64B", "#56a64b"})
 _AMP = "&"
 _AMP_ENTITY = "&amp;"
 _NAV_CHIP_TITLES = (
-    "1. Run Explorer",
-    "2. Replay Readiness",
-    "3. Run Overview",
-    "4. Data Quality",
-    "5. Incident Workspace",
+    "Runs",
+    "Overview",
+    "Replay",
+    "Quality",
+    "Incidents",
 )
 _STATUS_TOKENS = (
     "OK",
@@ -133,13 +133,13 @@ def parse_dashboard_view_panel(url: str) -> tuple[str | None, int | None]:
 
 
 _NAV_DESTINATIONS = {
-    "1. Run Explorer": "bioetl-run-explorer-v1",
-    "2. Replay Readiness": "bioetl-control-plane-v1",
-    "3. Run Overview": "bioetl-overview-v2",
-    "4. Data Quality": "bioetl-dq-v2",
-    "5. Incident Workspace": "bioetl-incident-v1",
+    "Runs": "bioetl-run-explorer-v1",
+    "Replay": "bioetl-control-plane-v1",
+    "Overview": "bioetl-overview-v2",
+    "Quality": "bioetl-dq-v2",
+    "Incidents": "bioetl-incident-v1",
 }
-_NAV_CHIP_FLEX_RE = re.compile(r"(?:^|;)\s*flex:1 1 9\.5rem\s*(?:;|$)")
+_NAV_CHIP_FLEX_RE = re.compile(r"(?:^|;)\s*flex:1 1 auto\s*(?:;|$)")
 _NAV_ELEMENT_RE = re.compile(
     r"<(a|span)\b([^>]*)>(.*?)</\1>",
     flags=re.IGNORECASE | re.DOTALL,
@@ -174,7 +174,7 @@ def _nav_chip_width_findings(
         style = re.search(r'\bstyle="([^"]*)"', attrs)
         if style is None or not _NAV_CHIP_FLEX_RE.search(style.group(1)):
             findings.append(
-                f"{path_name}: panel 1000 chip {label!r} must use flex:1 1 9.5rem"
+                f"{path_name}: panel 1000 chip {label!r} must use flex:1 1 auto"
             )
     if "flex-wrap:wrap" not in content:
         findings.append(f"{path_name}: panel 1000 must use flex-wrap:wrap")

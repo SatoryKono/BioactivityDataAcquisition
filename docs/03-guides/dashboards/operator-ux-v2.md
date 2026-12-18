@@ -28,7 +28,7 @@ Normative design track for epic #6800 (DUX). See also
 
 | Zone | Purpose | Budget |
 | --- | --- | --- |
-| **Nav bus** | Numbered five-dashboard switcher `1–5` (Run Explorer…Incident Workspace), including Data Quality and Run Explorer | Shared link-only `h=2` on all five dashboards (DASH-FIT-004 / `layout-budgets.yaml`; shipped nav id=1000); slugs are Grafana title slugs; wrap at 1024px; owned by `render_nav_bus.py` |
+| **Nav bus** | Two visible rows: Runs / Overview, then Replay / Quality / Incidents. Accessible names keep the numbered portfolio titles. | Explorer navigation is `h=4`; the other boards use `h=3` (`layout-budgets.yaml`; shipped nav id=1000). Catalog status and Retry sit on their own row. Owned by `render_nav_bus.py`. |
 | **Evidence scope** | Saved run, period end or CURRENT | Use the dashboard-specific panels in the readiness matrix |
 | **Evidence** | Population / matrix / blockers / reasons | Above fold (typically `y` ≤ 17) |
 | **Actions** | ≤4 CTA links or compact route table | Not a multi-screen narrative |

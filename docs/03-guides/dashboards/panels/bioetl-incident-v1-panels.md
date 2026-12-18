@@ -28,9 +28,11 @@ collapsed.
 
 ### 2. Understand Incident Scope
 - **Type:** Text
-- **Purpose:** The banner above both tables identifies GLOBAL fleet coverage and
-  labels the signals as unverified. Pipeline and Run ID selections do not filter
-  either table. Inspect Selected Run opens saved evidence for one run.
+- **Purpose:** The banner identifies selected workflow/pipeline/run-type scope
+  separately from GLOBAL Ranked Suspects. Run ID does not filter Prometheus
+  scope status. Unverified suspects are not verified causes. VALID EMPTY is not
+  proof of a healthy fleet. Inspect Selected Run opens saved evidence for one
+  run.
 - **Clocks:** Adaptive shows CURRENT fleet signals. Native samples the end of
   the dashboard period.
 
@@ -191,8 +193,8 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 
 | ID | Title | Type |
 | --- | --- | --- |
-| 9400 | Understand Incident Scope | text |
 | 9401 | Monitor Scope Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | stat |
+| 9400 | Understand Incident Scope | text |
 | 2010 | Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | table |
 | 2001 | Start Incident Triage | text |
 | 2005 | Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | table |

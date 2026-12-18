@@ -485,7 +485,7 @@ def _assert_rule_panel(
         options = panel["options"]
         if options.get("viewMode") == "current":
             kind = options["currentView"]["pluginId"]
-        elif options.get("viewMode") in {"runs", "rows", "record"}:
+        elif options.get("viewMode") in {"runs", "rows", "record", "status-grid"}:
             kind = "table"
     assert kind in types, (dashboard["uid"], panel_id, kind)
     if fold is not None:

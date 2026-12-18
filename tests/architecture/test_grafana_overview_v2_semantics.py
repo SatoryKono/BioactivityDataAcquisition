@@ -88,8 +88,8 @@ def test_overview_v2_semantics_contract():
     assert "${__url_time_range}" in dq_links[0]["url"]
     nav = by_id[1000]
     nav_content = str((nav.get("options") or {}).get("content") or "")
-    assert "Data Quality" in nav_content
-    assert "flex:1 1 9.5rem" in nav_content
+    assert "Quality" in nav_content
+    assert "flex:1 1 auto" in nav_content
     assert "flex-wrap:wrap" in nav_content
     assert 1001 not in by_id
     assert "Saved run and fleet status differ." not in nav_content

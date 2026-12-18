@@ -7,7 +7,7 @@ const messageStyle: React.CSSProperties = {
   alignItems: 'center',
   display: 'flex',
   flexDirection: 'column',
-  fontSize: 14,
+  fontSize: 16,
   gap: 2,
   height: '100%',
   justifyContent: 'safe center',
@@ -22,10 +22,11 @@ type SavedVerdict = {
   verdict?: string;
   status_display?: string;
   blockers?: string;
+  explanation?: string;
 };
 
 type VerdictState =
-  | { status: 'ready'; value: string; verdict?: string; firstBlocker?: string }
+  | { status: 'ready'; value: string; verdict?: string; firstBlocker?: string; explanation?: string }
   | { status: 'empty' }
   | { status: 'error'; timedOut?: true }
   | { status: 'loading' };
@@ -64,7 +65,7 @@ const SavedReadiness: React.FC<{
           const verdict = readiness?.verdict;
           const value = readiness?.status_display || verdict;
           const firstBlocker = verdict === 'BLOCKED' ? readiness?.blockers?.split(', ', 1)[0] : undefined;
-          setResult(value ? { status: 'ready', value, verdict, firstBlocker } : { status: 'empty' });
+          setResult(value ? { status: 'ready', value, verdict, firstBlocker, explanation: readiness?.explanation } : { status: 'empty' });
         })
         .catch(() => {
           if (!signal.aborted) { setResult({ status: 'error' }); }
@@ -103,6 +104,7 @@ const SavedReadiness: React.FC<{
   return (
     <div style={messageStyle}>
       <output><strong style={{ fontSize: 22 }}>{result.value}</strong></output>
+      {result.explanation ? <span>{result.explanation}</span> : null}
       {firstBlocker && firstBlocker !== '—' && <span>First blocker: {firstBlocker.replaceAll('_', ' ')}</span>}
       {result.verdict === 'QUERY ERROR' ? (
         <span>{action}</span>

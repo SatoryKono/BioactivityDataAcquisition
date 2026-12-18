@@ -28,12 +28,13 @@ navigation contract in [the dashboard index](README.md) and
 5. Use Incident Workspace for CURRENT incidents, GLOBAL alerts and collapsed
    fleet/range workflow diagnostics. This telemetry is not exact-run evidence.
 
-The header bus is on all five dashboards, numbered `1. Run Explorer`,
-`2. Replay Readiness`, `3. Run Overview`, `4. Data Quality` and
-`5. Incident Workspace`. Slugs follow those Grafana titles. Run Explorer also
+The header bus is on all five dashboards. Visible chips are `Runs` /
+`Overview` and `Replay` / `Quality` / `Incidents`. Accessible names keep the
+numbered portfolio titles. Slugs follow those Grafana titles. Run Explorer also
 keeps row actions on panel 3010; the full Run ID wraps in the cell and is on
-the cell tooltip, so it is not read by widening the column. Nav panels have
-height 2 and 16px wrapping text, including at 1024px. Standalone
+the cell tooltip, so it is not read by widening the column. Explorer navigation
+is 14×4 beside the catalog guide; the other boards place a 14×3 bus under the
+primary answer. Catalog status and Retry occupy a separate row. Standalone
 `bioetl-runtime` and `bioetl-provider-health-v2` are retired. Provider routes use
 Overview panel 9480; runtime diagnostics use Incident row 8808.
 

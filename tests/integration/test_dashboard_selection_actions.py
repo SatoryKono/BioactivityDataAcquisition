@@ -48,8 +48,10 @@ def test_run_explorer_has_explicit_header_reset(profile: str) -> None:
     assert header["type"] == "text"
     assert header["options"]["mode"] == "html"
     assert header["options"]["bioetlDisplayTitle"] == "Understand Run Scope"
-    # Scope banner sits below the twenty-run catalog (scroll past 3010).
-    assert header["gridPos"]["y"] >= catalog["gridPos"]["y"] + catalog["gridPos"]["h"]
+    # Scope banner shares the header band with navigation, above the catalog.
+    assert header["gridPos"]["y"] == 0
+    assert header["gridPos"]["x"] == 14
+    assert catalog["gridPos"]["y"] == header["gridPos"]["y"] + header["gridPos"]["h"]
     html = unescape(header["options"]["content"])
     assert "Reset filters" in html
     assert "<a href=" in html and "</a>" in html

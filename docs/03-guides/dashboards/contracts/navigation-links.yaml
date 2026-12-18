@@ -128,7 +128,7 @@ canonical_dashboard_link_label_rules:
   one_label_per_addressee: true
   navigation_surface_exceptions:
   - panel_id: 1000
-    reason: The shared navigation bus keeps the numbered portfolio titles.
+    reason: The shared navigation bus keeps numbered portfolio titles as accessible names; visible chips use Runs, Overview, Replay, Quality and Incidents.
   - panel_id: 2542
     uid: bioetl-incident-v1
     reason: The cross-domain handoff strip keeps the numbered portfolio titles.
@@ -504,24 +504,29 @@ navigation_transition_contract:
 visual_bus_zone:
   y_by_uid:
     bioetl-run-explorer-v1: 0
-    bioetl-control-plane-v1: 3
-    bioetl-overview-v2: 5
+    bioetl-control-plane-v1: 4
+    bioetl-overview-v2: 4
     bioetl-dq-v2: 4
+    bioetl-incident-v1: 4
+  width: 14
+  height_by_uid:
+    bioetl-run-explorer-v1: 4
+    bioetl-control-plane-v1: 3
+    bioetl-overview-v2: 3
+    bioetl-dq-v2: 3
     bioetl-incident-v1: 3
-  width: 24
-  height: 2
-  # DQ header is 9400 14×4 beside 9402 10×7. The bus sits under the context
-  # card so the lower edges match. Other boards keep the default short band.
-  by_uid:
-    bioetl-dq-v2:
-      width: 14
-      height: 3
 visual_bus_titles_ordered:
 - 1. Run Explorer
 - 2. Replay Readiness
 - 3. Run Overview
 - 4. Data Quality
 - 5. Incident Workspace
+visual_bus_visible_labels_ordered:
+- Runs
+- Overview
+- Replay
+- Quality
+- Incidents
 visual_bus_uids_ordered:
 - bioetl-run-explorer-v1
 - bioetl-control-plane-v1
@@ -543,22 +548,22 @@ navigation_surfaces:
     panel_id: 1000
     # Default short band for link-only buses without embedded subtitle chrome.
     # Per-UID overrides below are authoritative for gates (RF-001 / DASH-NAV-001).
-    height: 2
-    width: 24
+    height: 3
+    width: 14
     by_uid:
       bioetl-run-explorer-v1:
-        width: 24
-        height: 2
+        width: 14
+        height: 4
         rationale: >
-          Show recent launches after a single navigation band at large zoom.
+          Explorer navigation shares the first band with the catalog guide.
       bioetl-control-plane-v1:
-        width: 24
-        height: 2
+        width: 14
+        height: 3
       bioetl-overview-v2:
-        width: 24
-        height: 2
+        width: 14
+        height: 3
         rationale: >
-          The first-window panels label the saved-run and fleet scopes directly.
+          Navigation sits under the saved-run verdict and beside the action rail.
       bioetl-dq-v2:
         width: 14
         height: 3
@@ -566,8 +571,8 @@ navigation_surfaces:
           Navigation occupies the band under Review Selected Run Context.
           The 10×7 Inspect Run Identity panel ends on the same row.
       bioetl-incident-v1:
-        width: 24
-        height: 2
+        width: 14
+        height: 3
     uids:
     - bioetl-run-explorer-v1
     - bioetl-control-plane-v1

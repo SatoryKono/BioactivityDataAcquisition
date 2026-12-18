@@ -37,8 +37,8 @@ Grafana dashboards в BioETL.
 
 ## 2. Текущая модель shipped dashboards
 
-- Верхнее меню включает `1. Run Explorer`, `2. Replay Readiness`, `3. Run Overview`,
-  `4. Data Quality` и `5. Incident Workspace`.
+- Видимые чипы шины: `Runs` / `Overview`, затем `Replay` / `Quality` /
+  `Incidents`. Доступные имена сохраняют нумерованные названия портфеля.
 - На каждой странице панель `id=1000` показывает все пять пунктов.
   Текущий пункт виден и неактивен. В `panel.links` остаются четыре перехода
   на другие дашборды. Проверь переносы при ширине `1024px` в обеих темах.

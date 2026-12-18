@@ -560,8 +560,14 @@ def apply_visual_usability(payload: dict) -> None:
     if payload["uid"] == "bioetl-run-explorer-v1":
         _table(p[3010])
         _flex(p[3010], {"Run", "run_id"})
-    # Native title chrome and typography remain untouched; preserve two wrapped link rows.
-    if 1000 in p:
+    # Operator boards stamp the v3 header after this pass; other boards keep h=2.
+    if 1000 in p and payload.get("uid") not in {
+        "bioetl-run-explorer-v1",
+        "bioetl-control-plane-v1",
+        "bioetl-overview-v2",
+        "bioetl-dq-v2",
+        "bioetl-incident-v1",
+    }:
         p[1000]["gridPos"]["h"] = 2
         first_y = min(
             panel["gridPos"]["y"] for panel in payload["panels"] if panel["id"] != 1000

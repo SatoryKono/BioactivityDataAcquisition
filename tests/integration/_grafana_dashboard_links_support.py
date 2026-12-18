@@ -1560,21 +1560,21 @@ def _assert_silver_explorer_html_bus_forensic_boundary(
 
 
 _EXPECTED_CURRENT_NAV_TITLE = {
-    "bioetl-run-explorer-v1": "1. Run Explorer",
-    "bioetl-control-plane-v1": "2. Replay Readiness",
-    "bioetl-overview-v2": "3. Run Overview",
+    "bioetl-run-explorer-v1": "Runs",
+    "bioetl-control-plane-v1": "Replay",
+    "bioetl-overview-v2": "Overview",
     "bioetl-runtime": "Pipeline Diagnostics",
     "bioetl-provider-health-v2": "Provider Health",
-    "bioetl-dq-v2": "4. Data Quality",
-    "bioetl-incident-v1": "5. Incident Workspace",
+    "bioetl-dq-v2": "Quality",
+    "bioetl-incident-v1": "Incidents",
 }
 
 _BASE_VISUAL_NAV_TITLES = (
-    "1. Run Explorer",
-    "2. Replay Readiness",
-    "3. Run Overview",
-    "4. Data Quality",
-    "5. Incident Workspace",
+    "Runs",
+    "Overview",
+    "Replay",
+    "Quality",
+    "Incidents",
 )
 
 _OPTIONAL_VISUAL_NAV_TITLES = (
@@ -1590,7 +1590,7 @@ _SANITIZER_SAFE_NAV_TOKENS = (
     "display:flex",
     "flex-wrap:wrap",
     "overflow:visible",
-    "flex:1 1 9.5rem",
+    "flex:1 1 auto",
     "font:600 16px/18px Arial",
     "min-width:0",
     "overflow-wrap:anywhere",

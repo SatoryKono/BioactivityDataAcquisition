@@ -5,6 +5,7 @@ import { AdaptiveTable } from './components/AdaptiveTable';
 import { CurrentPanel } from './components/CurrentPanel';
 import { ReplayVerdict } from './components/ReplayVerdict';
 import { SimplePanel } from './components/SimplePanel';
+import { StatusGrid } from './components/StatusGrid';
 import type { AdaptiveTableOptions } from './adaptive-types';
 
 // Separate managed entrypoint: the previously accepted selector-shell build
@@ -12,6 +13,9 @@ import type { AdaptiveTableOptions } from './adaptive-types';
 const ManagedPanel: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => {
   if (props.options.viewMode === 'replay-verdict') {
     return React.createElement(ReplayVerdict, props);
+  }
+  if (props.options.viewMode === 'status-grid') {
+    return React.createElement(StatusGrid, props);
   }
   if (props.options.viewMode === 'current') {
     return React.createElement(CurrentPanel, props);
@@ -58,6 +62,7 @@ export const plugin = new PanelPlugin<AdaptiveTableOptions, TableFieldOptions>(M
         { label: 'Responsive evidence rows', value: 'rows' },
         { label: 'Independent current observations', value: 'current' },
         { label: 'Saved replay verdict', value: 'replay-verdict' },
+        { label: 'Selected-run status grid', value: 'status-grid' },
       ],
     },
   }));

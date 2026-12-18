@@ -1,5 +1,7 @@
 """Focused selected-run replay workspace; preserve diagnostics behind two rows."""
 
+from scripts.ops.observability.grafana._operator_header import apply_header_geometry
+
 _IDENTITY_SCOPE_COPY = (
     "Exact Run ID selects evidence; the Workflow filter only narrows the run catalog. "
     "Catalog freshness does not establish evidence freshness."
@@ -39,7 +41,8 @@ def apply_replay_layout(payload: dict) -> None:
 
     # The final panel order below puts the verdict first on narrow screens.
     # Page through checks and anchors without truncating either source.
-    checks = place(9423, 0, 5, 24, 11)
+    # Header now ends at y=7. Keep exact checks inside the fold at y=16.
+    checks = place(9423, 0, 7, 24, 9)
     checks["options"]["cellHeight"] = "sm"
     # Alphabetic order is fail, n/a, pass, unknown; explicit sorting puts unknown
     # immediately after fail while preserving every check and evidence reference.
@@ -142,7 +145,7 @@ def apply_replay_layout(payload: dict) -> None:
             "targetBlank": True,
         },
     ]
-    verdict = place(9422, 0, 0, 11, 3)
+    verdict = place(9422, 0, 0, 14, 4)
     from scripts.ops.observability.grafana._replay_readiness_design import (
         configure_replay_verdict_display,
     )
@@ -182,11 +185,12 @@ def apply_replay_layout(payload: dict) -> None:
     )
     payload["panels"] = [
         verdict,
-        place(9400, 11, 0, 13, 3),
-        place(1000, 0, 3, 24, 2),
+        place(9400, 14, 0, 10, 7),
+        place(1000, 0, 4, 14, 3),
         checks,
         evidence,
         trust,
         validation_row,
         row(9431, "Inspect Resume / Checkpoint", 28, (9413, 9406)),
     ]
+    apply_header_geometry(payload["panels"], uid="bioetl-control-plane-v1")

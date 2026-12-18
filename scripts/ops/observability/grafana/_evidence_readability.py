@@ -550,8 +550,6 @@ def _incident_alert_tables(p: dict[int, dict]) -> None:
 
 def _incident(p: dict[int, dict]) -> None:
     p[9401]["title"] = "Monitor Scope Status"
-    p[9400]["gridPos"]["h"] = 3
-    p[9401]["gridPos"]["h"] = 3
     p[9401]["fieldConfig"]["defaults"]["displayName"] = "Monitor Scope Status"
     _override(p[2101], "Reason", _WRAP, True)
     _override(p[2101], "Reason", _CELL, {"type": "auto", "wrapText": True})
@@ -593,9 +591,12 @@ def _incident(p: dict[int, dict]) -> None:
     )
     p[9400]["options"]["content"] = (
         '<div style="max-width:96ch;white-space:normal;padding:4px 10px;border-left:4px solid #6b7280;'
-        'font-size:16px;line-height:1.2;overflow-wrap:anywhere">'
-        "PERIOD END SNAPSHOT: ${workflow:text} / ${pipeline:text} / ${run_type:text}; "
-        "GLOBAL tables cover all pipelines. Run ID does not filter this card.</div>"
+        'font-size:16px;line-height:1.25;overflow-wrap:anywhere">'
+        "SELECTED SCOPE · ${workflow:text} / ${pipeline:text} / ${run_type:text}. "
+        "Run ID does not filter Prometheus scope status.<br>"
+        "GLOBAL Ranked Suspects cover all pipelines. Independent of Run ID. "
+        "Unverified suspects are not verified causes. "
+        "VALID EMPTY is not proof of a healthy fleet.</div>"
     )
     p[2001]["options"]["content"] = (
         '<div style="font-size:16px;line-height:1.2">Open Action for evidence; PENDING has not fired. Use alert history.</div>'

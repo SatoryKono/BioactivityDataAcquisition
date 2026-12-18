@@ -7,38 +7,38 @@ profiles:
     provider: grafana/provisioning/dashboards/bioetl.yaml
     root_panel_geometry:
       bioetl-incident-v1.json:
-        2010: {x: 0, y: 5, w: 24, h: 9}
+        2010: {x: 0, y: 7, w: 24, h: 7}
         2005: {x: 0, y: 16, w: 24, h: 7}
   adaptive:
     directory: grafana/dashboards-adaptive
     provider: grafana/provisioning/dashboards-adaptive/bioetl.yaml
     root_panel_geometry:
       bioetl-incident-v1.json:
-        2010: {x: 0, y: 5, w: 24, h: 9}
+        2010: {x: 0, y: 7, w: 24, h: 7}
         2005: {x: 0, y: 16, w: 24, h: 7}
 root_panel_geometry:
   bioetl-incident-v1.json:
-    9400: {x: 0, y: 0, w: 6, h: 3}
-    1000: {x: 0, y: 3, w: 24, h: 2}
-    9401: {x: 6, y: 0, w: 18, h: 3}
+    9401: {x: 0, y: 0, w: 14, h: 4}
+    1000: {x: 0, y: 4, w: 14, h: 3}
+    9400: {x: 14, y: 0, w: 10, h: 7}
     2001: {x: 0, y: 14, w: 24, h: 2}
   bioetl-run-explorer-v1.json:
-    1000: {x: 0, y: 0, w: 24, h: 2}
-    1: {x: 0, y: 32, w: 24, h: 3}
-    3010: {x: 0, y: 2, w: 24, h: 30}
+    1000: {x: 0, y: 0, w: 14, h: 4}
+    1: {x: 14, y: 0, w: 10, h: 4}
+    3010: {x: 0, y: 4, w: 24, h: 30}
   bioetl-control-plane-v1.json:
-    9422: {x: 0, y: 0, w: 11, h: 3}
-    9400: {x: 11, y: 0, w: 13, h: 3}
-    1000: {x: 0, y: 3, w: 24, h: 2}
-    9423: {x: 0, y: 5, w: 24, h: 11}
+    9422: {x: 0, y: 0, w: 14, h: 4}
+    9400: {x: 14, y: 0, w: 10, h: 7}
+    1000: {x: 0, y: 4, w: 14, h: 3}
+    9423: {x: 0, y: 7, w: 24, h: 9}
     9408: {x: 0, y: 16, w: 24, h: 6}
   bioetl-overview-v2.json:
     99: {x: 0, y: 7, w: 10, h: 9}
     9002: {x: 10, y: 7, w: 14, h: 9}
     9300: {x: 0, y: 16, w: 24, h: 6}
-    9603: {x: 0, y: 0, w: 16, h: 5}
-    1000: {x: 0, y: 5, w: 24, h: 2}
-    9604: {x: 16, y: 0, w: 8, h: 5}
+    9603: {x: 0, y: 0, w: 14, h: 4}
+    1000: {x: 0, y: 4, w: 14, h: 3}
+    9604: {x: 14, y: 0, w: 10, h: 7}
     9605: {x: 0, y: 22, w: 12, h: 5}
     9606: {x: 12, y: 22, w: 12, h: 5}
     2005: {x: 0, y: 27, w: 24, h: 7}

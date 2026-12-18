@@ -109,6 +109,16 @@ def test_data_bearing_selected_run_uses_ops_http() -> None:
     assert not offenders, "selected_run must be ops_http:\n" + "\n".join(offenders)
 
 
+def test_dq_identity_action_opens_overview_identity() -> None:
+    dashboard = load_dashboard(DASHBOARD_DIR / "bioetl-dq-v2.json")
+    panels = {panel["id"]: panel for panel in get_dashboard_panels(dashboard)}
+    assert 9452 not in panels
+    urls = [str(link.get("url", "")) for link in panels[9402].get("links") or []]
+    assert any("/d/bioetl-overview-v2/" in url and "viewPanel=9300" in url for url in urls)
+    assert any("${run_id:queryparam}" in url for url in urls)
+    assert any("${__url_time_range}" in url for url in urls)
+
+
 @pytest.mark.parametrize(
     ("source", "panel_id", "target", "target_id"),
     [

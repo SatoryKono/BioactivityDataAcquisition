@@ -796,21 +796,21 @@ _CP_REPLAY_CHECKS = (
 _CP_DONOR = _normalized_donor(_CP_TRUST, _CP_REPLAY_READY, _CP_REPLAY_CHECKS)
 
 _CP_SCOPE_HTML = (
-    '<div style="padding:4px 10px;border-left:4px solid #6b7280;line-height:1.2;'
+    '<div style="padding:4px 10px;border-left:4px solid #6b7280;line-height:1.25;'
     'font-size:16px;white-space:normal;overflow-wrap:anywhere;max-width:96ch">'
-    "${pipeline:text}<br>"
-    '<code style="font:inherit;background:none;border:0;padding:0;'
-    'user-select:all">${run_id}</code><br>'
+    "Saved exact-run assessment. Not current health or replay authorization.<br>"
+    "Pipeline<br>${pipeline:text}<br>"
+    "Run ID<br>"
+    '<code style="font:inherit;background:none;border:0;padding:0;user-select:all">'
+    "${run_id}</code><br>"
     '<a href="/d/bioetl-control-plane-v1/2-replay-readiness?'
     "${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}"
     '&amp;${run_id:queryparam}&amp;viewPanel=9423&amp;${__url_time_range}">'
-    "<em>Review Exact Replay Checks</em></a>"
-    " · "
+    "<em>Review Exact Replay Checks</em></a><br>"
     '<a href="/d/bioetl-control-plane-v1/2-replay-readiness?'
     "${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}"
     '&amp;${run_id:queryparam}&amp;viewPanel=9408&amp;${__url_time_range}">'
-    "<em>Review Replay Evidence</em></a>"
-    "</div>"
+    "<em>Review Replay Evidence</em></a></div>"
 )
 
 
@@ -1559,7 +1559,7 @@ def _configure_dq_identity_action(panel: dict[str, Any]) -> None:
             "graphMode": "none",
             "colorMode": "none",
             "textMode": "value",
-            "text": {"valueSize": 14},
+            "text": {"valueSize": 16},
             "reduceOptions": {
                 "calcs": ["lastNotNull"],
                 "fields": "/^action$/",

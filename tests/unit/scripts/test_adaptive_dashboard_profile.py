@@ -344,7 +344,14 @@ def test_overview_saved_status_is_first_when_columns_stack():
     for before, after in zip(
         walk(source["panels"]), walk(projected["panels"]), strict=True
     ):
-        if after.get("options", {}).get("viewMode") == "current":
+        if after.get("id") == 9603:
+            assert before["type"] == "table"
+            assert after["type"] == "bioetl-selectorshell-panel"
+            assert after["options"]["viewMode"] == "status-grid"
+            assert after["targets"] == before["targets"]
+            assert after["transformations"] == before["transformations"]
+            assert after["fieldConfig"] == before["fieldConfig"]
+        elif after.get("options", {}).get("viewMode") == "current":
             view = after["options"]["currentView"]
             assert view["queries"] == before["targets"]
             transforms = before.get("transformations", [])
@@ -463,9 +470,10 @@ def test_current_consumer_uses_raw_donor_queries_and_preserves_its_own_transform
     assert scope["y"] == 0
     status = after[9401]["gridPos"]
     nav = after[1000]["gridPos"]
-    assert status["y"] == scope["y"] and status["h"] == scope["h"]
-    assert status["x"] == scope["w"] and status["x"] + status["w"] == 24
-    assert nav["y"] == scope["y"] + scope["h"]
+    assert status["y"] == scope["y"] == 0
+    assert status["h"] == 4 and scope["h"] == 7
+    assert status["w"] == 14 and scope["x"] == 14 and scope["w"] == 10
+    assert nav["y"] == status["y"] + status["h"]
     assert ranked["gridPos"]["y"] == nav["y"] + nav["h"]
     action = after[2001]["gridPos"]
     assert action["y"] == ranked["gridPos"]["y"] + ranked["gridPos"]["h"]

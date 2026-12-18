@@ -78,11 +78,15 @@ class _AnchorLabels(HTMLParser):
         super().__init__()
         self.links: list[tuple[str, str]] = []
         self._href: str | None = None
+        self._label: str | None = None
         self._text: list[str] = []
+        self.accessible: list[tuple[str, str]] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag == "a":
-            self._href = dict(attrs).get("href")
+            mapped = dict(attrs)
+            self._href = mapped.get("href")
+            self._label = mapped.get("aria-label")
             self._text.clear()
 
     def handle_data(self, data: str) -> None:
@@ -91,8 +95,11 @@ class _AnchorLabels(HTMLParser):
 
     def handle_endtag(self, tag: str) -> None:
         if tag == "a" and self._href is not None:
-            self.links.append((self._href, "".join(self._text).strip()))
+            visible = "".join(self._text).strip()
+            self.links.append((self._href, visible))
+            self.accessible.append((self._href, self._label or visible))
             self._href = None
+            self._label = None
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
@@ -116,13 +123,17 @@ def test_incident_links_share_one_title_per_exact_url(profile: str) -> None:
         parser.feed(options.get("content", ""))
         parser.close()
         if parser.links:
-            anchors[panel["id"]] = dict(parser.links)
+            # Visible bus chips are short; accessible names stay numbered.
             if panel.get("id") in NAVIGATION_SURFACE_PANEL_IDS:
-                # Navigation surfaces address the same URLs with the numbered
-                # portfolio titles; they are checked per panel below.
-                continue
-            for url, title in parser.links:
-                titles.setdefault(url, set()).add(title)
+                anchors[panel["id"]] = dict(parser.accessible)
+            else:
+                anchors[panel["id"]] = dict(parser.links)
+        if panel.get("id") in NAVIGATION_SURFACE_PANEL_IDS:
+            # Navigation surfaces address the same URLs with the numbered
+            # portfolio titles; they are checked per panel below.
+            continue
+        for url, title in parser.links:
+            titles.setdefault(url, set()).add(title)
 
     for link in links:
         titles.setdefault(link["url"], set()).add(link["title"])

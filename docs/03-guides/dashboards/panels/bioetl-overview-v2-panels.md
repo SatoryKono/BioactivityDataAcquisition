@@ -77,7 +77,10 @@ exactly those five parameters.
 Panel `9604` opens the selected run's domains (`9002`) and full identity
 (`9300`) with the current scope and time range. If the panel has no result,
 the fallback points at Review Run Domains (`9002`). The saved assessment does
-not authorize replay. Panel `9603` displays the saved verdict.
+not authorize replay. Panel `9603` displays the saved verdict. Native shows
+the two-column status card with the full Reason underneath. Adaptive uses a
+2×2 status grid plus a full-width Reason so SUCCESS processing, FAILED parent
+workflow and ERROR overall stay distinct.
 
 ## Review Selected Run Status
 

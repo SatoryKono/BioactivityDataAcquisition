@@ -16,6 +16,7 @@ from scripts.ops.observability.grafana._overview_identity import (
     _PROCESSING_EVALUATION_LABEL,
     apply_overview_evidence_clocks,
 )
+from scripts.ops.observability.grafana._operator_header import apply_header_geometry
 from scripts.ops.observability.grafana.dashboard_context_links import (
     canonical_link_label,
 )
@@ -628,11 +629,10 @@ def align_native_incident_fold(dashboard: dict) -> None:
     _move_detail_rows(fleet, positions[908]["y"], provider_y + 4)
     positions[6].update(x=0, w=12)
     positions[259].update(x=12, y=provider_y, w=12)
-    panels[9400]["gridPos"].update(x=0, y=0, w=6, h=3)
-    panels[2010]["gridPos"].update(x=0, y=5, w=24, h=9)
+    apply_header_geometry(root, uid="bioetl-incident-v1")
+    # Header ends at y=7. Ranked suspects and triage stay above the fold at y=16.
+    panels[2010]["gridPos"].update(x=0, y=7, w=24, h=7)
     panels[2005]["gridPos"].update(x=0, y=16, w=24, h=7)
-    panels[1000]["gridPos"].update(x=0, y=3, w=24, h=2)
-    panels[9401]["gridPos"].update(x=6, y=0, w=18, h=3)
     # Severity status card: background fill matches visual-semantics allowlist.
     panels[9401]["options"]["colorMode"] = "background"
     panels[2001]["gridPos"].update(x=0, y=14, w=24, h=2)
@@ -705,6 +705,18 @@ def _adapt_replay_verdict(dashboard: dict) -> None:
     }
 
 
+def _adapt_overview(dashboard: dict) -> None:
+    """Show the saved verdict as a 2×2 status grid with a full-width Reason."""
+    for panel in dashboard["panels"]:
+        if panel.get("id") != 9603:
+            continue
+        panel["type"] = "bioetl-selectorshell-panel"
+        options = dict(panel.get("options") or {})
+        options["viewMode"] = "status-grid"
+        panel["options"] = options
+        return
+
+
 def project_adaptive_dashboard(source: dict) -> dict:
     """Preserve queries and identity; adapt the catalog and prioritize the verdict."""
     result = deepcopy(source)
@@ -714,6 +726,7 @@ def project_adaptive_dashboard(source: dict) -> dict:
         "bioetl-dq-v2": _adapt_dq,
         "bioetl-incident-v1": _adapt_incident,
         "bioetl-control-plane-v1": _adapt_replay_verdict,
+        "bioetl-overview-v2": _adapt_overview,
     }
     projector = projectors.get(result.get("uid"))
     if projector is not None:
@@ -737,13 +750,9 @@ def apply_portfolio_evidence_contract(payload: dict) -> None:
             panels[1].get("description", "").replace("latest 10", "latest 20")
         )
     if uid == "bioetl-dq-v2":
-        panels[9400]["gridPos"].update(x=0, y=0, w=14, h=4)
-        panels[9402]["gridPos"].update(x=14, y=0, w=10, h=7)
-        # Nav sits under the context card so the 10×7 action panel has a
-        # matching lower edge. Shared two-row nav labels stay with #14699.
-        panels[1000]["gridPos"].update(x=0, y=4, w=14, h=3)
-        # The 7-row header leaves 9 first-window rows. 9406 fills that band so
-        # 9403 can start on the fold instead of straddling FIRST_WINDOW_Y.
+        apply_header_geometry(payload["panels"], uid="bioetl-dq-v2")
+        # Header ends at y=7. Quality fills the remaining first window; processed
+        # records start on the fold so the table keeps its minimum height.
         panels[9406]["gridPos"].update(x=0, y=7, w=24, h=9)
         panels[9403]["gridPos"].update(x=0, y=16, w=24, h=6)
         row = panels[9450]

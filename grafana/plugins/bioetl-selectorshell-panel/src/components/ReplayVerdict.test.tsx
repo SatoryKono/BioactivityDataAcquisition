@@ -139,6 +139,21 @@ it('shows a fetch timeout as SOURCE TIMEOUT without a checks link', async () => 
   jest.useRealTimers();
 });
 
+it('shows the saved explanation under the exact-run verdict', async () => {
+  request.mockResolvedValue({
+    ok: true,
+    json: async () => ({
+      replay_readiness: [{
+        verdict: 'INSUFFICIENT',
+        explanation: 'Required saved evidence is missing for this Run ID.',
+      }],
+    }),
+  });
+  render(<ReplayVerdict {...props(RUN)} />);
+  expect(await screen.findByText('INSUFFICIENT')).toBeInTheDocument();
+  expect(screen.getByText('Required saved evidence is missing for this Run ID.')).toBeInTheDocument();
+});
+
 it('shows the source label and retry action returned for a failed assessment', async () => {
   request.mockResolvedValue({
     ok: true,

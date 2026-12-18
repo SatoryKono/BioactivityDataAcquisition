@@ -33,6 +33,13 @@ from scripts.ops.observability.grafana._selected_run_panels import (
 from scripts.ops.observability.grafana.action_target_routes import (
     ACTION_DASHBOARD_UID_BY_TARGET,
 )
+from scripts.ops.observability.grafana._operator_header import (
+    HEADER_GEOMETRY,
+    OPERATOR_HEADER_UIDS,
+    VISIBLE_NAV_ROWS,
+    apply_header_geometry,
+    visible_nav_label,
+)
 from scripts.ops.observability.grafana.dashboard_context_links import (
     DASHBOARD_TITLES,
     PATH_BY_UID,
@@ -390,9 +397,9 @@ _OVERVIEW_FIRST_WINDOW_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
 }
 # Keep saved-run context and domain assessment above the first-window fold.
 _OVERVIEW_ANSWER_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
-    9603: (0, 0, 16, 5),
-    9604: (16, 0, 8, 5),
-    1000: (0, 5, 24, 2),
+    9603: (0, 0, 14, 4),
+    9604: (14, 0, 10, 7),
+    1000: (0, 4, 14, 3),
     99: (0, 7, 10, 9),
     9002: (10, 7, 14, 9),
     9300: (0, 16, 24, 6),
@@ -421,8 +428,8 @@ _RECOVERY_ACTION_HTML = (
 )
 _RUN_EXPLORER_UID = "bioetl-run-explorer-v1"
 CHIP_BASE = (
-    "box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;"
-    "text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;"
+    "box-sizing:border-box;flex:1 1 auto;min-width:0;max-width:100%;"
+    "text-align:center;padding:2px 6px;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;"
     "font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal"
 )
 # Theme-safe chips: slate link surface works on dark and light Grafana themes.
@@ -449,9 +456,10 @@ _PRESERVE_SCOPE_TOOLTIP = "Preserves selected scope and time range."
 
 NAV_DESCRIPTION = (
     "Sanitizer-compatible navigation bus with native keyboard focus. "
-    "Shared five-dashboard bus, numbered 1-5 (flex-wrap chips): "
-    "1. Run Explorer / 2. Replay Readiness / 3. Run Overview / "
-    "4. Data Quality / 5. Incident Workspace. "
+    "Shared five-dashboard bus in two visible rows: Runs / Overview, then "
+    "Replay / Quality / Incidents. Accessible names keep the numbered "
+    "portfolio titles: Run Explorer, Replay Readiness, Run Overview, "
+    "Data Quality, Incident Workspace. "
     "Slugs are the Grafana title slugs. "
     'Current workspace is a non-interactive <span class="bioetl-nav-current"> '
     "(aria-current=page, underlined) so active state is not color-only and is "
@@ -516,42 +524,40 @@ def nav_link_tooltip(*, source_uid: str, target: dict[str, str]) -> str:
 
 
 def _chip_html(item: dict[str, str], *, current_uid: str, source_uid: str) -> str:
-    short = item["title"].split(". ", 1)[-1]
+    visible = visible_nav_label(item["uid"], fallback=item["title"])
+    accessible = html.escape(item["title"], quote=True)
     if item["uid"] == current_uid:
-        title_attr = html.escape(f"{item['title']} ({short})", quote=True)
         return (
             f'<span class="bioetl-nav-current" aria-current="page" '
-            f'data-current="page" title="{title_attr}" style="{CURRENT_STYLE}">'
-            f"{item['title']}</span>"
+            f'data-current="page" aria-label="{accessible}" title="{accessible}" '
+            f'style="{CURRENT_STYLE}">{visible}</span>'
         )
     tooltip = nav_link_tooltip(source_uid=source_uid, target=item)
     title_attr = html.escape(tooltip, quote=True)
     href = _html_href(_url_for(item, source_uid=source_uid))
     return (
         f'<a class="bioetl-nav-link" style="{LINK_STYLE}" title="{title_attr}" '
-        f'href="{href}">{item["title"]}</a>'
+        f'aria-label="{accessible}" href="{href}">{visible}</a>'
     )
 
 
 def render_html(*, current_uid: str) -> str:
-    """Render primary destinations as reflowing flex rows."""
+    """Render two compact destination rows and a separate catalog/Retry row."""
+    items = {item["uid"]: item for item in BUS if item["uid"] not in _NAV_HIDDEN_UIDS}
     parts: list[str] = [
         f'<div class="bioetl-nav" role="navigation" '
         f'aria-label="BioETL dashboards" '
         f'style="{CONTAINER_STYLE}">',
     ]
-    # Use intrinsic widths even when Grafana strips the chip's flex rule.
-    chips = [
-        '<div style="display:flex">'
-        + _chip_html(item, current_uid=current_uid, source_uid=current_uid)
-        + "</div>"
-        for item in BUS
-        if item["uid"] not in _NAV_HIDDEN_UIDS
-    ]
-    # At 200% the floating toolbar would cover the fourth destination.
-    # Wrap the last two together, preserving the same reading and tab order.
-    parts.extend(chips[:-2])
-    parts.append(f'<div style="display:flex;gap:4px">{"".join(chips[-2:])}</div>')
+    for row in VISIBLE_NAV_ROWS:
+        chips = "".join(
+            _chip_html(items[uid], current_uid=current_uid, source_uid=current_uid)
+            for uid in row
+        )
+        parts.append(
+            f'<div class="bioetl-nav-row" style="display:flex;gap:4px;width:100%">'
+            f"{chips}</div>"
+        )
     extras = None
     if current_uid == _RUN_EXPLORER_UID:
         extras = {"lookup_run_id": "$lookup_run_id"}
@@ -2237,6 +2243,7 @@ def _stamp_nav_panel(nav: dict[str, Any], panels: list[object]) -> None:
     if not isinstance(grid_pos, dict):
         raise SystemExit("navigation panel gridPos must be an object")
     grid_pos["h"] = NAV_HEIGHT
+    # Operator boards stamp the v3 header after later layout passes.
     grid_pos.update({"w": 24, "x": 0, "y": 0})
 
 
@@ -3332,6 +3339,11 @@ def apply_to_dashboard(
         )
 
         apply_global_suspect_handoffs(payload)
+    if current_uid in OPERATOR_HEADER_UIDS:
+        apply_header_geometry(payload["panels"], uid=current_uid)
+        payload["panels"].sort(
+            key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"])
+        )
     mark_native_snapshot_clocks(payload)
     serialized = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
     current = safe_path.read_text(encoding="utf-8")
