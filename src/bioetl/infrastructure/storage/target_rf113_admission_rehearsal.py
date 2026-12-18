@@ -26,6 +26,11 @@ from bioetl.infrastructure.storage.target_v37_fresh_root_types import (
 PipelineName = Literal["chembl_target", "composite_target"]
 Verdict = Literal["GO", "NO-GO"]
 
+_CHEMBL_TARGET_TABLE = "chembl.target"
+_COMPOSITE_TARGET_TABLE = "composite/target"
+_COMPOSITE_DESTINATIONS = (_COMPOSITE_TARGET_TABLE, _COMPOSITE_TARGET_TABLE)
+_CHEMBL_DESTINATIONS = (_CHEMBL_TARGET_TABLE, _CHEMBL_TARGET_TABLE)
+
 
 @dataclass(frozen=True, slots=True)
 class AdmissionProbe:
@@ -121,7 +126,7 @@ def evaluate_dual_write_admission(
         config_root=config_root,
         admission_path=admission_path,
         profile=profile,
-        composite=("composite/target", "composite/target"),
+        composite=_COMPOSITE_DESTINATIONS,
         composite_contract="1.7.0",
     )
     laboratory: Verdict = "GO" if chembl.admitted and composite.admitted else "NO-GO"
@@ -152,7 +157,7 @@ def evaluate_dual_write_admission_negatives(
             config_root=config_root,
             admission_path=admission_path,
             profile=profile,
-            composite=("chembl.target", "chembl.target"),
+            composite=_CHEMBL_DESTINATIONS,
             composite_contract="1.7.0",
         ),
         "swapped_composite_pair": _probe(
@@ -160,7 +165,7 @@ def evaluate_dual_write_admission_negatives(
             config_root=config_root,
             admission_path=admission_path,
             profile=profile,
-            composite=("composite/target", "chembl.target"),
+            composite=(_COMPOSITE_TARGET_TABLE, _CHEMBL_TARGET_TABLE),
             composite_contract="1.7.0",
         ),
         "wrong_composite_contract": _probe(
@@ -168,7 +173,7 @@ def evaluate_dual_write_admission_negatives(
             config_root=config_root,
             admission_path=admission_path,
             profile=profile,
-            composite=("composite/target", "composite/target"),
+            composite=_COMPOSITE_DESTINATIONS,
             composite_contract="2.0.0",
         ),
     }
