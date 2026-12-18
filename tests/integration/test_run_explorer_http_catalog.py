@@ -40,7 +40,7 @@ _BARE_VAR_RE = re.compile(
     r"\$\{(?!__)([A-Za-z_][A-Za-z0-9_]*)(?::(?!percentencode|csv|raw)\w*)?\}"
 )
 _RAW_PASSPORT_MARKERS = (
-    "pipeline_passport_path:raw",
+    "pipeline_passport_url:raw",
     "workflow_passport_path:raw",
     "report_url:raw",
 )
@@ -109,7 +109,7 @@ def test_recent_report_link_preserves_row_url_through_transforms(profile: str) -
     target = panel["targets"][0]
     assert target["url"] == _PANEL_3010_ENCODED_URL
     # Keep the label contract covered even where the JSONata engine is optional.
-    assert re.search(r'"pipeline_label"\s*:\s*pipeline\s*[,}]', target["root_selector"])
+    assert '"pipeline_label": $label' in target["root_selector"]
     overrides = {
         item["matcher"]["options"]: {
             prop["id"]: prop["value"] for prop in item["properties"]
@@ -165,9 +165,18 @@ def test_recent_report_link_preserves_row_url_through_transforms(profile: str) -
                 "options": {"pattern": "/_/g", "result": {"text": "_\u200b"}},
             }
         ]
-    assert overrides["Pipeline"]["links"][0]["url"].endswith(
-        "/${__data.fields.pipeline_passport_path:raw}"
+    assert (
+        overrides["Pipeline"]["links"][0]["url"]
+        == "${__data.fields.pipeline_passport_url:raw}"
     )
+    for name, label in (("catalog_label", "Pipeline"), ("index_label", "Overview")):
+        assert name in fields
+        assert overrides[name]["displayName"] == label
+        assert overrides[name]["links"] == []
+    footer = panel["options"]["footer"]
+    assert footer["countRows"] is False
+    assert footer["fields"] == [organize["renameByName"]["run_label"]]
+    assert footer["reducer"] == ["count"]
     assert any(
         link["url"].endswith("/${__data.fields.workflow_passport_path:raw}")
         for link in links

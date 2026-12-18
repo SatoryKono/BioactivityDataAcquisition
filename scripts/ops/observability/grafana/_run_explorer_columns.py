@@ -312,7 +312,7 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
         "pipeline_passport_url",
         "pipeline_passport_path",
     ]
-    names = [*_COLUMNS, *hidden]
+    names = [*_COLUMNS, *hidden, "catalog_label", "index_label"]
     # Phase 4.3 / F-29: drop unused overview/diagnostics/provider/quality_handoff
     # JSONata fields — they were filtered out by filterFieldsByName and polluted
     # the Infinity payload for no UI gain.
@@ -360,8 +360,7 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
         ),
         "Pipeline": (
             "Pipeline passport",
-            "https://github.com/SatoryKono/BioactivityDataAcquisition/"
-            "${__data.fields.pipeline_passport_path:raw}",
+            "${__data.fields.pipeline_passport_url:raw}",
         ),
         _RUN_ID_LABEL: (
             "${__data.fields.report_label} · ${__data.fields.run_id}",
@@ -531,6 +530,17 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
             ],
         }
     )
+    # Keep the Adaptive catalog labels without attaching the Native data links.
+    for field, label in (("catalog_label", "Pipeline"), ("index_label", "Overview")):
+        overrides.append(
+            {
+                "matcher": {"id": "byName", "options": field},
+                "properties": [
+                    {"id": "displayName", "value": label},
+                    {"id": "links", "value": []},
+                ],
+            }
+        )
     _compact_recent_run_columns(panel, overrides)
     panel["fieldConfig"]["overrides"] = overrides
     panel["options"]["sortBy"] = [
