@@ -3448,5 +3448,5 @@ chembl/composite) к предыдущему корню. Для `3.6.0` / `1.6.0`
 средством переключения; `target-v37-fresh-root` их не валидирует.
 `operational-admission.json` в RF-117 не создаётся.
 
-Тесты: `tests/unit/scripts/ops/test_rf117_contract_compatibility.py`,
+Тесты: `tests/unit/scripts/ops/test_rf117_contract_matrix.py`,
 `tests/unit/scripts/ops/test_target_subclass_qualification.py`.
