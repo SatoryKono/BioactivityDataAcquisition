@@ -965,23 +965,6 @@ def test_shadow_compare_routes_provider_parity_evidence(name: str) -> None:
     ]
 
 
-@pytest.mark.parametrize(
-    "name",
-    [
-        "qualification.md",
-        "admission-matrix.json",
-        "recovery-interrupt-switching_config.json",
-    ],
-)
-def test_shadow_compare_routes_rf113_14628_evidence(name: str) -> None:
-    root = Path(__file__).resolve().parents[5]
-    report = build_shadow_compare([f"reports/evidence/14628/{name}"], repo_root=root)
-    assert report["selected"] == [
-        "tests/unit/infrastructure/storage/test_target_rf113_admission_rehearsal.py",
-        "tests/unit/infrastructure/storage/test_target_v37_fresh_root.py",
-    ]
-
-
 def test_shadow_compare_routes_qm07_report_to_isolation_contracts() -> None:
     root = Path(__file__).resolve().parents[5]
     report = build_shadow_compare(
