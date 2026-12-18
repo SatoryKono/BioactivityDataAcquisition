@@ -1,0 +1,26 @@
+{
+  "artifact": "bioetl_l3a_official_parent_mismatch_category",
+  "version": "1.0.0",
+  "rules_version": "tc-rf-203-correction-1.0.0",
+  "category": "OFFICIAL_PARENT_MISMATCH",
+  "issue": 14651,
+  "subject_review_issue": 14652,
+  "appendix_reconcile_issue": 14650,
+  "parent_change_cohort_size": 67,
+  "official_mismatch_count": 28,
+  "parent_change_ids_sha256": "a98316035a89501b9cc5c970030d7db7c10315986c958509540a928ea5fb86e9",
+  "policy": {
+    "local_inference_mutates_official_fields": false,
+    "candidate_match_authorizes_parent_correction": false,
+    "l2d_corrections": 0,
+    "required_operation_for_parent_change": "CORRECT_PARENT",
+    "required_profile_for_parent_change": "L3A"
+  },
+  "ids": [],
+  "ids_status": "BLOCKED_UNTIL_APPENDIX_A_IMPORT",
+  "notes": [
+    "The 28 IDs are the subset of the 67 appendix-A parent-change proposals whose proposed parent diverges from official iuphar_class.",
+    "Per-ID subject review is owned by #14652. This artifact pins the category contract only.",
+    "Official IUPHAR annotation fields remain immutable under every local and L3A path."
+  ]
+}
