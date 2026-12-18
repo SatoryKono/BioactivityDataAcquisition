@@ -41,7 +41,7 @@
       "targetBlank": true,
       "title": "Prometheus docs",
       "type": "link",
-      "url": "http://prometheus.io/docs/introduction/overview/"
+      "url": "https://prometheus.io/docs/introduction/overview/"
     }
   ],
   "panels": [
@@ -1096,7 +1096,7 @@
               "type": "linear"
             },
             "showPoints": "never",
-            "spanNulls": true,
+            "spanNulls": false,
             "stacking": {
               "group": "A",
               "mode": "none"
