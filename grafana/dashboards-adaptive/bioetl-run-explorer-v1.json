@@ -922,7 +922,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Started"
+              "options": "Started (browser time)"
             },
             "properties": [
               {
@@ -936,10 +936,6 @@
               {
                 "id": "unit",
                 "value": "time:YYYY-MM-DD HH:mm [UTC]Z"
-              },
-              {
-                "id": "displayName",
-                "value": "Started (browser time)"
               },
               {
                 "id": "custom.wrapText",
@@ -2089,7 +2085,7 @@
               "pipeline_label": "Pipeline",
               "provider": "Provider",
               "run_label": "Run ID",
-              "started_at": "Started",
+              "started_at": "Started (browser time)",
               "duration_display": "Duration",
               "status": "Overview",
               "saved_evidence_status": "Saved Evidence",
