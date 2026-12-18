@@ -28,17 +28,27 @@ collapsed.
 
 ### 2. Understand Incident Scope
 - **Type:** Text
-- **Purpose:** The banner above both tables identifies GLOBAL fleet coverage and
-  labels the signals as unverified. Pipeline and Run ID selections do not filter
-  either table. Inspect Selected Run opens saved evidence for one run.
-- **Clocks:** Adaptive shows CURRENT fleet signals. Native samples the end of
-  the dashboard period.
+- **Purpose:** The banner labels **SELECTED SCOPE** for Monitor Scope Status
+  (9401): selected workflow, pipeline and run type. Run ID does not filter that
+  Prometheus card. **GLOBAL Ranked Suspects** (2010) stay fleet-wide; changing
+  Pipeline or Run ID does not narrow them. The derived Provider selector does
+  not filter Scope Status or Ranked Suspects. Inspect Provider Alerts keeps its
+  existing provider filter. Unverified suspects are not verified causes.
+  **VALID EMPTY** is an empty suspect list, not proof of a healthy fleet.
+  Inspect Selected Run opens saved evidence for one run.
+- **Clocks:** Adaptive shows CURRENT and keeps the publication clock on the
+  Scope Status handoff. Native samples the period end and prints the exact
+  timestamp in the panel title.
 
 ### 3. Monitor Scope Status
 - **Type:** Stat
-- **Purpose:** Worst-of L0 status for selected pipeline/run_type.
-- **Data sources:** `bioetl_l0_status`
-- **Mappings:** `0=OK`, `1=WARN`, `2=CRIT`, `3/null=UNKNOWN` (labelled; never bare numeric). Threshold step at `3` is gray.
+- **Purpose:** Worst domain in the selected workflow/pipeline/run-type scope.
+  Run ID does not filter this card. This verdict is not the GLOBAL suspect list.
+- **Data sources:** `bioetl_workflow_scope_priority_by_input`
+- **Mappings:** `0=OK`, `1=UNKNOWN`, `2=WARN`, `3=CRIT`; null=`UNKNOWN`
+  (labelled; never bare numeric). Missing or stale telemetry stays UNKNOWN.
+  Long workflow and input labels wrap. The card keeps the Observability
+  Checklist action.
 
 ### 3.1 Suspect / alert table color policy
 - Default cell display is plain text (`auto`).
