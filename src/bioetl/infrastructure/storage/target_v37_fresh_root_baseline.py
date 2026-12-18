@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from functools import partial
-from hashlib import file_digest, sha256
+from hashlib import sha256
 from pathlib import Path
 
+import meteorjson as orjson
 from deltalake import DeltaTable
 
 from bioetl.domain.normalization.target_effective_subclass import (
@@ -21,6 +22,16 @@ from bioetl.infrastructure.config.config_root import resolve_repo_relative_path
 from bioetl.infrastructure.config.pipeline_config_api import (
     load_pipeline_config_uncached,
 )
+from bioetl.infrastructure.storage.target_v37_fresh_root_pins import (
+    key_set_digest,
+    release_pins_from_document,
+)
+from bioetl.infrastructure.storage.target_v37_fresh_root_pins import (
+    readback_matches_baseline as readback_matches_baseline,
+)
+from bioetl.infrastructure.storage.target_v37_fresh_root_pins import (
+    require_release_pins as require_release_pins,
+)
 from bioetl.infrastructure.storage.target_v37_fresh_root_types import (
     ARTIFACT,
     COMPOSITE_GOLD_CONTRACT,
@@ -32,6 +43,7 @@ from bioetl.infrastructure.storage.target_v37_fresh_root_types import (
     DestinationPair,
     FreshRootBaseline,
     LayerName,
+    ReleasePins,
     TableBaseline,
     TableOwner,
 )
@@ -106,6 +118,7 @@ def inspect_table(
         "row_count": None,
         "marker": None,
         "path_sha256": _path_digest(resolved),
+        "key_set_sha256": None,
     }
     if not resolved.exists():
         return baseline
@@ -116,14 +129,18 @@ def inspect_table(
         baseline["delta_schema_sha256"] = sha256(
             table.schema().to_json().encode()
         ).hexdigest()
+        baseline["key_set_sha256"] = key_set_digest(table)
     baseline["row_count"] = table.to_pyarrow_dataset().count_rows()
     baseline["marker"] = _read_marker(table)
     return baseline
 
 
-def _file_sha256(path: Path) -> bytes:
+def _file_sha256(path: Path, *, payload_out: list[bytes] | None = None) -> bytes:
     with path.open("rb") as source:
-        return file_digest(source, "sha256").digest()
+        payload = source.read()
+    if payload_out is not None:
+        payload_out.append(payload)
+    return sha256(payload).digest()
 
 
 def _config_digest(root: Path) -> str:
@@ -141,7 +158,7 @@ def _config_digest(root: Path) -> str:
     return digest.hexdigest()
 
 
-def _candidate_profile(config_root: Path) -> str:
+def _candidate_profile(config_root: Path) -> tuple[str, ReleasePins]:
     classification = load_pipeline_config_uncached(
         "chembl_target", configs_root=config_root
     ).target_classification
@@ -170,10 +187,17 @@ def _candidate_profile(config_root: Path) -> str:
         raise ValueError(
             "candidate IUPHAR profile must be inside its configuration root"
         )
-    digest = _file_sha256(profile).hex()
+    payload_out: list[bytes] = []
+    digest = _file_sha256(profile, payload_out=payload_out).hex()
     if digest != classification.snapshot_manifest_sha256:
         raise ValueError("candidate IUPHAR profile digest does not match configuration")
-    return digest
+    try:
+        document: object = orjson.loads(payload_out[0])
+    except orjson.JSONDecodeError as exc:
+        raise ValueError("cannot parse candidate IUPHAR profile") from exc
+    if not isinstance(document, dict):
+        raise ValueError("candidate IUPHAR profile must be a JSON object")
+    return digest, release_pins_from_document(document, digest)
 
 
 def _inspect_destinations(
@@ -213,7 +237,10 @@ def capture_baseline(
     config_root = config_root.resolve()
     data_root = data_root.resolve()
     config_sha256 = _config_digest(config_root)
-    profile_sha256 = _candidate_profile(config_root) if candidate else None
+    profile_sha256: str | None = None
+    pins: ReleasePins | None = None
+    if candidate:
+        profile_sha256, pins = _candidate_profile(config_root)
     baseline: FreshRootBaseline = {
         "artifact": ARTIFACT,
         "schema_version": SCHEMA_VERSION,
@@ -230,6 +257,8 @@ def capture_baseline(
     }
     if profile_sha256 is not None:
         baseline["profile_sha256"] = profile_sha256
+    if pins is not None:
+        baseline["release_pins"] = pins
     return baseline
 
 
@@ -237,6 +266,7 @@ def require_candidate_ready(baseline: FreshRootBaseline) -> None:
     """Fail closed unless all four destinations carry marker 1.1.0 and Delta ≥ 0."""
     if len(baseline["tables"]) != 4:
         raise ValueError("candidate baseline must cover four destinations")
+    require_release_pins(baseline)
     for table in baseline["tables"]:
         if not table["exists"]:
             raise ValueError(f"candidate table missing: {table['path']}")
@@ -246,6 +276,8 @@ def require_candidate_ready(baseline: FreshRootBaseline) -> None:
             or table["delta_version"] < 0
         ):
             raise ValueError(f"candidate Delta identity missing: {table['path']}")
+        if table.get("key_set_sha256") is None:
+            raise ValueError(f"candidate key set missing: {table['path']}")
         if table["marker"] != REQUIRED_MARKER:
             raise ValueError(
                 "candidate requires "

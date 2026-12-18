@@ -176,6 +176,7 @@ def test_ex007_files_route_to_their_validation(path: str, owner: str) -> None:
     [
         "configs/quality/external_resource_inventory_13886_terminal_review.json",
         "configs/quality/external_resource_inventory_13886_ci_review.json",
+        "configs/quality/external_resource_inventory_pr14628_rf113_review.json",
     ],
 )
 def test_grafana_13886_catalog_reviews_have_bounded_owners(path: str) -> None:

@@ -113,7 +113,8 @@ def test_baseline_captures_four_destinations_and_markers(tmp_path: Path) -> None
     assert all(table["delta_version"] == 0 for table in baseline["tables"])
     # Real V36 legacy roots have no effective_subclass_projection_version column.
     assert all(table["marker"] is None for table in baseline["tables"])
-    with pytest.raises(ValueError, match="1.1.0"):
+    assert all(table.get("key_set_sha256") for table in baseline["tables"])
+    with pytest.raises(ValueError, match="RF-113 release pins"):
         fresh.require_candidate_ready(baseline)
 
 
@@ -174,6 +175,14 @@ def test_cutover_switch_interrupt_and_rollback_without_manual_edits(
     occurrence, legacy_config, legacy_data, candidate_config, candidate_data = _roots(
         tmp_path
     )
+    qualified = fresh.capture_baseline(
+        release_id="release-1",
+        config_root=candidate_config,
+        data_root=candidate_data,
+        candidate=True,
+    )
+    assert "release_pins" in qualified
+    assert all(table.get("key_set_sha256") for table in qualified["tables"])
     journal = fresh.begin_cutover(
         occurrence_root=occurrence,
         release_id="release-1",
@@ -181,25 +190,29 @@ def test_cutover_switch_interrupt_and_rollback_without_manual_edits(
         legacy_data_root=legacy_data,
         candidate_config_root=candidate_config,
         candidate_data_root=candidate_data,
-        qualified_candidate=fresh.capture_baseline(
-            release_id="release-1",
-            config_root=candidate_config,
-            data_root=candidate_data,
-            candidate=True,
-        ),
+        qualified_candidate=qualified,
     )
     assert journal["phase"] == "baseline"
     assert journal["instruction_version"] == fresh.INSTRUCTION_VERSION
     with pytest.raises(ValueError, match="stop writers"):
         fresh.switch_configuration(occurrence)
 
-    fresh.mark_writers_stopped(occurrence)
+    stopped = fresh.mark_writers_stopped(occurrence)
+    legacy_before = stopped["legacy_baseline"]
     fresh.switch_configuration(occurrence)
     interrupted = fresh.interrupt_cutover(occurrence, after="switching_config")
     assert interrupted["interrupted_after"] == "switching_config"
     active = fresh.read_active_binding(occurrence)
     assert Path(str(active["config_root"])) == legacy_config.resolve()
     assert Path(str(active["data_root"])) == legacy_data.resolve()
+    fresh.readback_matches_baseline(
+        legacy_before,
+        fresh.capture_baseline(
+            release_id="release-1",
+            config_root=legacy_config,
+            data_root=legacy_data,
+        ),
+    )
 
     rolled = fresh.rollback_cutover(occurrence)
     assert rolled["phase"] == "rolled_back"
@@ -207,6 +220,14 @@ def test_cutover_switch_interrupt_and_rollback_without_manual_edits(
     restored = fresh.read_active_binding(occurrence)
     assert Path(str(restored["config_root"])) == legacy_config.resolve()
     assert Path(str(restored["data_root"])) == legacy_data.resolve()
+    fresh.readback_matches_baseline(
+        legacy_before,
+        fresh.capture_baseline(
+            release_id="release-1",
+            config_root=legacy_config,
+            data_root=legacy_data,
+        ),
+    )
 
     # Re-run a full switch after rollback using a fresh occurrence.
     second = tmp_path / "reports" / "local" / "v37-cutover-2"
@@ -224,7 +245,8 @@ def test_cutover_switch_interrupt_and_rollback_without_manual_edits(
             candidate=True,
         ),
     )
-    fresh.mark_writers_stopped(second)
+    second_stopped = fresh.mark_writers_stopped(second)
+    second_legacy = second_stopped["legacy_baseline"]
     fresh.switch_configuration(second)
     active_journal = fresh.switch_tables(second)
     assert active_journal["phase"] == "active"
@@ -239,6 +261,15 @@ def test_cutover_switch_interrupt_and_rollback_without_manual_edits(
     assert all(table["delta_version"] == 0 for table in candidate_baseline["tables"])
     payload = json.loads((second / "cutover-journal.json").read_text(encoding="utf-8"))
     assert payload["artifact"] == fresh.ARTIFACT
+    assert fresh.rollback_cutover(second)["phase"] == "rolled_back"
+    fresh.readback_matches_baseline(
+        second_legacy,
+        fresh.capture_baseline(
+            release_id="release-2",
+            config_root=legacy_config,
+            data_root=legacy_data,
+        ),
+    )
 
 
 def test_path_digest_stable_for_relative_and_absolute_roots(
@@ -616,6 +647,7 @@ def test_historical_journal_only_supports_rollback(
         for table in baseline["tables"]:
             table.pop("delta_table_id")
             table.pop("delta_schema_sha256")
+            table.pop("key_set_sha256", None)
     if not snapshot_matches:
         journal["legacy_baseline"]["tables"][0]["row_count"] = 99
     path.write_text(json.dumps(journal), encoding="utf-8")

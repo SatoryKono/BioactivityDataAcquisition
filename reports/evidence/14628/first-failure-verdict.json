@@ -1,0 +1,7 @@
+{
+  "composite_gold": "<isolated-workspace>/empty-gold",
+  "composite_silver": "<isolated-workspace>/candidate/data/output/silver/composite/target",
+  "reason": "no confirmed prior Silver/Gold pair; preserve the original root and retry from a new isolated root",
+  "rule": "issue-14024-first-failure",
+  "verdict": "NO-GO"
+}

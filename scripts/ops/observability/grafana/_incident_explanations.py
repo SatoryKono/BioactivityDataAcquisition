@@ -51,12 +51,40 @@ def _alert_provider_rows() -> str:
     )
 
 
+# Grafana strips overflow-wrap and unitless line heights from text panels.
+_INCIDENT_SCOPE_BANNER = (
+    '<div style="max-width:96ch;white-space:normal;padding:4px 10px;'
+    "border-left:4px solid #6b7280;font-size:16px;line-height:20px;"
+    'word-wrap:break-word;overflow-wrap:anywhere">'
+    "SELECTED SCOPE · CURRENT: ${workflow:text} / ${pipeline:text} / ${run_type:text}. "
+    "Run ID does not filter Scope Status. GLOBAL Ranked Suspects stay fleet-wide. "
+    "Unverified signals.</div>"
+)
+_INCIDENT_SCOPE_DESCRIPTION = (
+    "SELECTED SCOPE versus GLOBAL Ranked Suspects. "
+    "CURRENT Scope Status uses the selected workflow, pipeline and run type; "
+    "Run ID does not filter this Prometheus card. "
+    "GLOBAL Ranked Suspects stay fleet-wide: Pipeline and Run ID changes do not narrow them. "
+    "The derived Provider selector does not filter Scope Status or Ranked Suspects. "
+    "Inspect Provider Alerts keeps its existing provider filter. "
+    "SELECTED RUN uses HTTP-backed evidence for one exact run; run_id never filters Prometheus. "
+    "Suspects are not verified causes. "
+    "VALID EMPTY is an empty suspect list, not proof of a healthy fleet. "
+    "Telemetry gaps remain UNKNOWN. "
+    "Run coverage: IN RANGE / OUT OF RANGE / UNKNOWN. Set range to run when OUT OF RANGE. "
+    "Effective refresh: 60s · timezone: browser."
+)
+
+
+def stamp_incident_scope_banner(panel: dict) -> None:
+    """Label selected scope separately from GLOBAL ranked suspects."""
+    panel.setdefault("options", {})["content"] = _INCIDENT_SCOPE_BANNER
+    panel["description"] = _INCIDENT_SCOPE_DESCRIPTION
+
+
 def explain_incident(panels: dict[int, dict], override) -> None:
     """Keep global evidence and row navigation independent of selected history."""
-    panels[9400]["options"]["content"] = (
-        '<div style="padding:4px 10px;border-left:4px solid #6b7280;font-size:16px;line-height:1.2;white-space:normal;overflow-wrap:anywhere;max-width:96ch">GLOBAL · All pipelines · '
-        "independent of selected Pipeline, Provider and Run ID. Suspects are not verified causes. Telemetry gaps are UNKNOWN.</div>"
-    )
+    stamp_incident_scope_banner(panels[9400])
     panels[2001]["description"] = (
         "The ranked suspect is the first answer. Cause is not confirmed. "
         "PENDING has not fired. Check telemetry coverage before interpreting gaps. "
@@ -233,7 +261,9 @@ def _configure_ranked_action(panel: dict, override) -> None:
 def _ranked_suspect_description(*, summary: bool) -> str:
     text = (
         "GLOBAL / TIME RANGE · All pipelines; independent of selected Pipeline, Provider and Run ID. "
-        "Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. "
+        "Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. "
+        "Unverified suspects are not verified causes. VALID EMPTY is an empty suspect list, not proof of a healthy fleet. "
+        "All rows use the same GLOBAL scope. "
         "Recording sample time is not event time. Missing telemetry remains UNKNOWN. "
         "Choose run opens the catalog for the signal pipeline. The ranked metrics "
         "do not identify a run. For exact run evidence, use Inspect Selected Run. "

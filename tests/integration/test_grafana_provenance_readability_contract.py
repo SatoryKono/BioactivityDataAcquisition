@@ -35,8 +35,9 @@ _SPECS = {
         "Understand Incident Scope",
         (
             "PERIOD END SNAPSHOT",
-            "GLOBAL",
-            "Independent of Run ID",
+            "SELECTED SCOPE",
+            "GLOBAL Ranked Suspects",
+            "Run ID does not filter Scope Status",
         ),
     ),
     "bioetl-run-explorer-v1.json": (
