@@ -18,6 +18,12 @@ STATUS_URL = (
 
 _SELECTED_RUN_STAGES_TITLE = "Inspect Selected Run Stages"
 _SAVED_PREFIX = "SELECTED RUN · "
+_CUSTOM_WIDTH = "custom.width"
+_CUSTOM_HIDDEN = "custom.hidden"
+_CUSTOM_INSPECT = "custom.inspect"
+_WRAP_TEXT = "custom.wrapText"
+_CELL_OPTIONS = "custom.cellOptions"
+_RUN_STATUS = "Run status"
 
 DESCRIPTION = (
     "SELECTED RUN · Saved evidence for this Run ID. Missing checks are INCOMPLETE; "
@@ -125,7 +131,7 @@ def _detail_fields(panel: dict, fields: list[str]) -> None:
                 "matcher": {"id": "byName", "options": "Completed"},
                 "properties": [
                     {"id": "unit", "value": "time:YYYY-MM-DD HH:mm"},
-                    {"id": "custom.width", "value": 175},
+                    {"id": _CUSTOM_WIDTH, "value": 175},
                 ],
             }
         )
@@ -278,6 +284,194 @@ def _stamp_status_links(panel: dict[str, object], uid: object) -> None:
         ]
 
 
+_OVERVIEW_STATUS_FIELDS = (
+    "execution_state",
+    "run_parent_workflow",
+    "saved_trust",
+    "run_verdict",
+    "run_reason_brief",
+    "run_status_card",
+)
+_OVERVIEW_STATUS_RENAMES = {
+    "execution_state": "Processing",
+    "run_parent_workflow": "Parent workflow",
+    "saved_trust": "Trust",
+    "run_verdict": "Overall verdict",
+    "run_reason_brief": "Reason",
+    "run_status_card": _RUN_STATUS,
+}
+_OVERVIEW_HIDDEN_STATUS_COLUMNS = (
+    "Processing",
+    "Parent workflow",
+    "Trust",
+    "Overall verdict",
+    "Reason",
+)
+
+
+def _overrides_by_name(panel: dict[str, object], name: str) -> list[dict[str, object]]:
+    field_config = panel.setdefault("fieldConfig", {})
+    if not isinstance(field_config, dict):
+        field_config = {}
+        panel["fieldConfig"] = field_config
+    overrides = field_config.setdefault("overrides", [])
+    if not isinstance(overrides, list):
+        overrides = []
+        field_config["overrides"] = overrides
+    matched = [
+        override
+        for override in overrides
+        if isinstance(override, dict)
+        and isinstance(override.get("matcher"), dict)
+        and override["matcher"].get("id") == "byName"
+        and override["matcher"].get("options") == name
+    ]
+    if matched:
+        return matched
+    created: dict[str, object] = {
+        "matcher": {"id": "byName", "options": name},
+        "properties": [],
+    }
+    overrides.append(created)
+    return [created]
+
+
+def _set_override_property(
+    override: dict[str, object], prop_id: str, value: object
+) -> None:
+    properties = override.setdefault("properties", [])
+    if not isinstance(properties, list):
+        properties = []
+        override["properties"] = properties
+    for prop in properties:
+        if isinstance(prop, dict) and prop.get("id") == prop_id:
+            prop["value"] = value
+            return
+    properties.append({"id": prop_id, "value": value})
+
+
+def _drop_override_property(override: dict[str, object], prop_id: str) -> None:
+    properties = override.get("properties")
+    if not isinstance(properties, list):
+        return
+    override["properties"] = [
+        prop
+        for prop in properties
+        if not (isinstance(prop, dict) and prop.get("id") == prop_id)
+    ]
+
+
+def _project_overview_status_fields(transforms: list[object]) -> tuple[bool, bool]:
+    projected = False
+    organized = False
+    for transform in transforms:
+        if not isinstance(transform, dict):
+            continue
+        if transform.get("id") == "filterFieldsByName":
+            projected = _project_status_filter(transform) or projected
+        elif transform.get("id") == "organize":
+            organized = _organize_status_fields(transform) or organized
+    return projected, organized
+
+
+def _project_status_filter(transform: dict[str, object]) -> bool:
+    options = transform.setdefault("options", {})
+    if not isinstance(options, dict):
+        return False
+    include = options.setdefault("include", {})
+    if not isinstance(include, dict):
+        return False
+    include["names"] = list(_OVERVIEW_STATUS_FIELDS)
+    return True
+
+
+def _organize_status_fields(transform: dict[str, object]) -> bool:
+    options = transform.setdefault("options", {})
+    if not isinstance(options, dict):
+        return False
+    options["indexByName"] = {
+        name: index for index, name in enumerate(_OVERVIEW_STATUS_FIELDS)
+    }
+    rename = options.setdefault("renameByName", {})
+    if isinstance(rename, dict):
+        stale_keys = [key for key in rename if key not in _OVERVIEW_STATUS_RENAMES]
+        for stale in stale_keys:
+            rename.pop(stale, None)
+        rename.update(_OVERVIEW_STATUS_RENAMES)
+    return True
+
+
+def _append_missing_status_transforms(
+    transforms: list[object], *, projected: bool, organized: bool
+) -> None:
+    if not projected:
+        transforms.append(
+            {
+                "id": "filterFieldsByName",
+                "options": {"include": {"names": list(_OVERVIEW_STATUS_FIELDS)}},
+            }
+        )
+    if not organized:
+        transforms.append(
+            {
+                "id": "organize",
+                "options": {
+                    "indexByName": {
+                        name: index
+                        for index, name in enumerate(_OVERVIEW_STATUS_FIELDS)
+                    },
+                    "renameByName": dict(_OVERVIEW_STATUS_RENAMES),
+                },
+            }
+        )
+
+
+def _stamp_status_card_overrides(panel: dict[str, object]) -> None:
+    for name in _OVERVIEW_HIDDEN_STATUS_COLUMNS:
+        for override in _overrides_by_name(panel, name):
+            _set_override_property(override, _CUSTOM_HIDDEN, True)
+            _drop_override_property(override, _CUSTOM_WIDTH)
+    card = _overrides_by_name(panel, _RUN_STATUS)[0]
+    _set_override_property(card, "displayName", _RUN_STATUS)
+    _set_override_property(card, _CUSTOM_HIDDEN, False)
+    _set_override_property(card, _CUSTOM_INSPECT, True)
+    _set_override_property(card, _WRAP_TEXT, True)
+    _set_override_property(card, _CELL_OPTIONS, {"type": "markdown", "wrapText": True})
+    _drop_override_property(card, _CUSTOM_WIDTH)
+    # Source Reason stays inspectable and keeps its operator mappings even
+    # though the visible card is what the operator copies from the cell.
+    for reason in _overrides_by_name(panel, "Reason"):
+        _set_override_property(reason, _CUSTOM_INSPECT, True)
+        _set_override_property(reason, _WRAP_TEXT, True)
+        _set_override_property(
+            reason, _CELL_OPTIONS, {"type": "auto", "wrapText": True}
+        )
+
+
+def stamp_overview_status_card(panel: dict[str, object]) -> None:
+    """Show the 2×2 status card and keep the five source fields inspectable.
+
+    Fixed column widths before Reason clipped the explanation at 200% zoom.
+    The card is the only visible column; mappings on the hidden source columns
+    stay in place for Inspect and for consumers that still read those fields.
+    """
+    transforms = panel.get("transformations")
+    if not isinstance(transforms, list):
+        transforms = []
+        panel["transformations"] = transforms
+    projected, organized = _project_overview_status_fields(transforms)
+    _append_missing_status_transforms(
+        transforms, projected=projected, organized=organized
+    )
+    options = panel.setdefault("options", {})
+    if isinstance(options, dict):
+        # Labels live inside the card. A one-line header would spend the
+        # compact first-window height that Reason needs for wrapping.
+        options["showHeader"] = False
+        options["cellHeight"] = "sm"
+    _stamp_status_card_overrides(panel)
+
+
 def _stamp_overview_derived_panels(panel: dict[str, object], uid: object) -> None:
     if uid != _OVERVIEW_UID:
         return
@@ -291,6 +485,7 @@ def _stamp_overview_derived_panels(panel: dict[str, object], uid: object) -> Non
                 transform["options"]["indexByName"].pop("verdict", None)
                 transform["options"]["indexByName"]["run_verdict"] = 1
                 transform["options"]["renameByName"]["run_verdict"] = "Status"
+        stamp_overview_status_card(panel)
     if panel.get("id") == 215:
         panel["title"] = "Review First Action"
         panel["description"] = _CURRENT_PREFIX + str(
@@ -373,9 +568,9 @@ def _stage_panel(
                 {
                     "matcher": {"id": "byName", "options": "reason"},
                     "properties": [
-                        {"id": "custom.wrapText", "value": True},
+                        {"id": _WRAP_TEXT, "value": True},
                         {
-                            "id": "custom.cellOptions",
+                            "id": _CELL_OPTIONS,
                             "value": {"type": "auto", "wrapText": True},
                         },
                     ],
@@ -509,6 +704,11 @@ ROW_9450_DESCRIPTION = (
     "(Inspect Selected Run Domains), full identity (Inspect Selected Run Identity), "
     "and recorded losses (Inspect Recorded Losses) of the selected Run ID."
 )
+ROW_9450_DQ_DESCRIPTION = (
+    f"Expand for saved stage rows ({_SELECTED_RUN_STAGES_TITLE}), domain verdicts "
+    "(Inspect Selected Run Domains), and recorded losses (Inspect Recorded Losses) "
+    "of the selected Run ID. Canonical run identity stays on Inspect Run Identity."
+)
 
 # Fleet-wide unique panel titles (#14306): the saved-run evidence block is
 # rendered on Data Quality and Incident Workspace. Each board names the block
@@ -589,7 +789,7 @@ def _append_saved_run_evidence_row(
             ],
         )
         children.append(deepcopy(summary))
-    else:
+    elif uid == _CONTROL_PLANE_UID:
         empty = (
             "SELECT RUN if no Run ID is selected. "
             "SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed."
@@ -606,7 +806,11 @@ def _append_saved_run_evidence_row(
             "type": "row",
             "title": titles.get("row", "Inspect Saved Run Evidence"),
             "collapsed": True,
-            "description": ROW_9450_DESCRIPTION,
+            "description": (
+                ROW_9450_DQ_DESCRIPTION
+                if uid == "bioetl-dq-v2"
+                else ROW_9450_DESCRIPTION
+            ),
             "gridPos": {"x": 0, "y": y, "w": 24, "h": 1},
             "panels": children,
         }
@@ -1011,7 +1215,8 @@ def stamp_selected_run_panels(payload: dict[str, object]) -> None:
     elif uid != "bioetl-run-explorer-v1":
         _append_saved_run_evidence_row(
             panels,
-            include_identity=uid != _CONTROL_PLANE_UID,
+            # Data Quality keeps identity actions on first-screen panel 9402.
+            include_identity=uid not in {_CONTROL_PLANE_UID, "bioetl-dq-v2"},
             include_duration=uid == "bioetl-runtime",
             uid=str(uid),
         )

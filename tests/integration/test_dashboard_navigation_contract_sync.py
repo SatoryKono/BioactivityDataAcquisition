@@ -202,10 +202,11 @@ def test_run_id_menu_uses_clicked_row(profile: str) -> None:
 
 def _in_navigation_zone(uid: str, grid: dict, contract: dict) -> bool:
     zone = contract["visual_bus_zone"]
+    height = (zone.get("height_by_uid") or {}).get(uid, zone["height"])
     return (
         grid["x"] == 0
         and grid["w"] == zone["width"]
-        and grid["h"] == zone["height"]
+        and grid["h"] == height
         and grid["y"] == zone["y_by_uid"][uid]
     )
 

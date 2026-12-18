@@ -32,7 +32,7 @@ def test_navigation_changes_scope_only_on_global_return_to_catalog(path: Path) -
         assert "${__url_time_range}" in url
         assert url in content
         assert link["includeVars"] is False
-        if link["title"] != "1. Run Explorer":
+        if link["title"] != "Runs":
             for selector in ("workflow", "pipeline", "run_type", "run_id"):
                 assert f"${{{selector}:queryparam}}" in url
             assert "Preserves selected scope and time range." in link["tooltip"]
@@ -48,8 +48,9 @@ def test_run_explorer_has_explicit_header_reset(profile: str) -> None:
     assert header["type"] == "text"
     assert header["options"]["mode"] == "html"
     assert header["options"]["bioetlDisplayTitle"] == "Understand Run Scope"
-    # Scope banner sits below the twenty-run catalog (scroll past 3010).
-    assert header["gridPos"]["y"] >= catalog["gridPos"]["y"] + catalog["gridPos"]["h"]
+    # Scope banner sits in the right header cell beside navigation.
+    assert header["gridPos"] == {"x": 14, "y": 0, "w": 10, "h": 4}
+    assert catalog["gridPos"]["y"] == header["gridPos"]["y"] + header["gridPos"]["h"]
     html = unescape(header["options"]["content"])
     assert "Reset filters" in html
     assert "<a href=" in html and "</a>" in html
@@ -193,6 +194,60 @@ def test_run_explorer_styles_processing_without_obsolete_columns() -> None:
     assert panel["fieldConfig"]["defaults"]["custom"]["wrapText"] is False
     assert props["Pipeline"]["custom.inspect"] is True
     assert panel["options"]["footer"]["enablePagination"] is False
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_overview_detail_actions_keep_missing_selection_fallback(profile: str) -> None:
+    dashboard = json.loads(
+        Path(f"grafana/{profile}/bioetl-overview-v2.json").read_text(encoding="utf-8")
+    )
+    action = next(panel for panel in panels(dashboard) if panel["id"] == 9604)
+    assert action["fieldConfig"]["defaults"]["noValue"] == (
+        "No result · inspect source panel 9002"
+    )
+    assert "cannot distinguish" in action["description"]
+    assert [link["title"] for link in action["links"]] == [
+        "Open Run Domains",
+        "Open Run Identity",
+    ]
+    for link, panel_id in zip(action["links"], (9002, 9300), strict=True):
+        assert f"viewPanel={panel_id}" in link["url"]
+        assert "${run_id:queryparam}" in link["url"]
+        assert "${__url_time_range}" in link["url"]
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_dq_identity_action_keeps_explorer_fallback_and_exact_overview(
+    profile: str,
+) -> None:
+    """No selection opens Run Explorer; an exact Run ID opens Overview 9300."""
+    dashboard = json.loads(
+        Path(f"grafana/{profile}/bioetl-dq-v2.json").read_text(encoding="utf-8")
+    )
+    identity = next(panel for panel in panels(dashboard) if panel["id"] == 9402)
+    donor = next(panel for panel in panels(dashboard) if panel["id"] == 9406)
+    blob = json.dumps(identity) + json.dumps(donor)
+    assert "Open Run Explorer" in blob
+    assert "Open run identity" in blob
+    assert "/d/bioetl-run-explorer-v1/" in blob
+    assert "/d/bioetl-overview-v2/" in blob
+    assert "viewPanel=9300" in blob
+    assert "var-lookup_run_id=" in blob
+    field_url = identity["fieldConfig"]["overrides"][0]["properties"][0]["value"][0][
+        "url"
+    ]
+    assert "${workflow:queryparam}" in field_url
+    assert "${pipeline:queryparam}" in field_url
+    assert "${run_type:queryparam}" in field_url
+    assert "${run_id:queryparam}" in field_url
+    assert "${__url_time_range}" in field_url
+    links = identity.get("links") or []
+    assert len(links) == 1
+    assert links[0]["title"] == "Open Review Run Identity"
+    assert "viewPanel=9300" in links[0]["url"]
+    assert "${run_id:queryparam}" in links[0]["url"]
+    assert "${__url_time_range}" in links[0]["url"]
+    assert 9452 not in {panel.get("id") for panel in panels(dashboard)}
 
 
 def test_run_explorer_hidden_fields_cannot_enable_table_wide_wrapping() -> None:

@@ -6,10 +6,18 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 
 The approved JSON portfolio contains five dashboards (ADR-053 cutover,
 2026-10-02). The visible bus is on every dashboard, including Data Quality and
-Run Explorer, and is numbered for those five boards:
+Run Explorer. Visible labels use two rows and omit numeric prefixes:
 
-`1. Run Explorer` · `2. Replay Readiness` · `3. Run Overview` ·
-`4. Data Quality` · `5. Incident Workspace`
+`Runs` · `Overview`
+`Replay` · `Quality` · `Incidents`
+
+Accessible names keep the full dashboard titles. Dashboard titles and URL slugs
+stay numbered so existing bookmarks remain stable.
+Grafana 13 removes ARIA attributes when sanitizing text panels. The preloaded
+`bioetl-compactchrome-app` restores the navigation landmark, full names, current
+page and catalog status on the five operator routes after each render. It leaves
+the sanitized markup, URLs and keyboard order intact. Check the accessibility
+tree after a refresh as well as the generated HTML.
 
 URL slugs are the Grafana title slugs (`1-run-explorer`,
 `2-replay-readiness`, `3-run-overview`, `4-data-quality`,
@@ -75,9 +83,10 @@ accepts the selected pipeline, run ID, and the JSON/Markdown format only.
 Adjunct Explore handoffs for Loki/Tempo and the Silver Reject Explorer dashboard
 were **removed 2026-07-23** (see
 [monitoring-surface-reduction](../../05-operations/runbooks/monitoring-surface-reduction-2026-07-23.md)).
-Panel 1000 wraps the five destinations and keeps the catalog status and
-Retry together. Check the entire timestamp and the focused Retry link against
-each clipping ancestor. The outer panel can fit while a nested line is hidden.
+Panel 1000 shows the five destinations in two rows and keeps catalog status and
+Retry as separate actions. Check the entire timestamp and the focused Retry
+link against each clipping ancestor. The outer panel can fit while a nested
+line is hidden.
 Per-UID bus geometry is defined in `navigation-links.yaml` under
 `navigation_surfaces.header_bus.by_uid`.
 

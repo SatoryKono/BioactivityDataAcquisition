@@ -39,7 +39,9 @@ def apply_replay_layout(payload: dict) -> None:
 
     # The final panel order below puts the verdict first on narrow screens.
     # Page through checks and anchors without truncating either source.
-    checks = place(9423, 0, 5, 24, 11)
+    # Header bottom is 7. Keep the paginated checks table ending on the
+    # first-window fold (y=16) instead of shifting later bands by +2.
+    checks = place(9423, 0, 7, 24, 9)
     checks["options"]["cellHeight"] = "sm"
     # Alphabetic order is fail, n/a, pass, unknown; explicit sorting puts unknown
     # immediately after fail while preserving every check and evidence reference.
@@ -142,7 +144,7 @@ def apply_replay_layout(payload: dict) -> None:
             "targetBlank": True,
         },
     ]
-    verdict = place(9422, 0, 0, 11, 3)
+    verdict = place(9422, 0, 0, 14, 4)
     from scripts.ops.observability.grafana._replay_readiness_design import (
         configure_replay_verdict_display,
     )
@@ -182,8 +184,8 @@ def apply_replay_layout(payload: dict) -> None:
     )
     payload["panels"] = [
         verdict,
-        place(9400, 11, 0, 13, 3),
-        place(1000, 0, 3, 24, 2),
+        place(9400, 14, 0, 10, 7),
+        place(1000, 0, 4, 14, 3),
         checks,
         evidence,
         trust,

@@ -2190,6 +2190,7 @@ fields:
 | [ADR-064](../02-architecture/decisions/ADR-064-engineering-toolkit-extraction.md) | Extract repository engineering tools with a staged consumer cutover | Added | 2026-11-30 |
 | [ADR-065](../02-architecture/decisions/ADR-065-target-effective-subclass-projection.md) | Target effective subclass projection 1.2 | Accepted | 2026-12-10 |
 | [ADR-066](../02-architecture/decisions/ADR-066-enzyme-working-subclass-for-multiple-ec-classes.md) | Enzyme working subclass for multiple EC classes | Accepted | 2026-12-13 |
+| [ADR-067](../02-architecture/decisions/ADR-067-controlled-target-class-correction.md) | Controlled correction of target class and subclass | Accepted | 2026-12-18 |
 
 ## История Изменений (Changelog)
 

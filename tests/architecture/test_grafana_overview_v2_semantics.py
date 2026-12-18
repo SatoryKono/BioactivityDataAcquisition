@@ -88,8 +88,8 @@ def test_overview_v2_semantics_contract():
     assert "${__url_time_range}" in dq_links[0]["url"]
     nav = by_id[1000]
     nav_content = str((nav.get("options") or {}).get("content") or "")
-    assert "Data Quality" in nav_content
-    assert "flex:1 1 9.5rem" in nav_content
+    assert ">Quality</a>" in nav_content
+    assert "flex:1 1 0" in nav_content
     assert "flex-wrap:wrap" in nav_content
     assert 1001 not in by_id
     assert "Saved run and fleet status differ." not in nav_content
@@ -108,3 +108,27 @@ def test_overview_v2_semantics_contract():
         "Review Workflow Status",
     ]:
         assert current_title not in titles
+
+    status = by_id[9603]
+    selector = by_id[9002]["targets"][0]["root_selector"]
+    assert "run_status_card" in selector
+    assert "Overall verdict" in selector
+    assert "Parent workflow" in selector
+    assert "colspan=2" in selector
+    hidden = {
+        override["matcher"]["options"]
+        for override in status["fieldConfig"]["overrides"]
+        if any(
+            prop.get("id") == "custom.hidden" and prop.get("value") is True
+            for prop in override.get("properties", [])
+        )
+    }
+    assert {
+        "Processing",
+        "Parent workflow",
+        "Trust",
+        "Overall verdict",
+        "Reason",
+    } <= hidden
+    assert status["targets"][0]["panelId"] == 9002
+    assert status["datasource"]["uid"] == "-- Dashboard --"
