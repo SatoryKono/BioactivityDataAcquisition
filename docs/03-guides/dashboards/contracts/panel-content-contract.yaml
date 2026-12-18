@@ -4414,7 +4414,7 @@ dashboards:
         - backend_error
         render_profiles: *id013
         service_observation:
-          purpose: Maximum five-minute per-target p95 by job. Equal, known timeouts appear as one reference in seconds. When known limits differ, the graph shows each job's percentage of its own timeout, with an 80% reference. Unknown limits do not produce a reference. Verified config values expire on reload.
+          purpose: Maximum five-minute per-target p95 by job in seconds is always kept. Equal, known timeouts appear as one reference in seconds. When known limits differ, jobs with a known timeout also appear as a percentage of that timeout on the right axis, with an 80% reference. Jobs without a known limit stay as absolute seconds only. Verified config values expire on reload.
           datasource:
             type: prometheus
             uid: prometheus
@@ -4818,7 +4818,8 @@ dashboards:
               uid: prometheus
             instant: false
             range: true
-            lookbacks: []
+            lookbacks:
+            - 5m
           - ref: B
             datasource:
               type: prometheus
