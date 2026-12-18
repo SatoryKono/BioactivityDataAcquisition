@@ -191,8 +191,8 @@ def test_run_explorer_processing_status_fits_zoom_with_inspectable_run_id() -> N
         }
         for override in panel["fieldConfig"]["overrides"]
     }
-    assert fields["Overview"]["custom.width"] == 80
-    assert fields["Overview"]["custom.minWidth"] == 80
+    assert fields["Overview"]["custom.width"] == 98
+    assert fields["Overview"]["custom.minWidth"] == 95
     assert fields["Started"]["unit"] == "time:YYYY-MM-DD HH:mm [UTC]Z"
     assert fields["Run ID"]["custom.width"] == 96
     assert fields["Run ID"]["custom.inspect"] is True
