@@ -137,10 +137,9 @@ def test_profile_request_count_comparison_does_not_relax_budgets() -> None:
     )
     assert rows
     assert not violations
-    budgets = yaml.safe_load(
-        Path("docs/03-guides/dashboards/contracts/performance-budgets.yaml").read_text(
-            encoding="utf-8"
-        )
+    _violations, _warnings, report = evaluate(
+        Path("docs/03-guides/dashboards/contracts/performance-budgets.yaml"),
+        Path("grafana/dashboards"),
     )
-    assert budgets["budgets"]["refresh_seconds"] == 60
-    assert budgets["budgets"]["worst_first_load_promql"] == 6
+    assert report["budgets"]["refresh_seconds"] == 60
+    assert report["budgets"]["worst_first_load_promql"] == 6
