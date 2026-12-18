@@ -408,11 +408,10 @@ def mark_native_snapshot_clocks(dashboard: dict) -> None:
         if dashboard.get("uid") == "bioetl-overview-v2" and panel["id"] == 9605:
             panel["description"] = (
                 _SNAPSHOT_PREFIX
-                + "Global FIRING and PENDING counts at the selected period end. "
-                "Independent of Run ID and other selectors. A verified zero requires "
-                "a fresh scrape and successful recent evaluations of all alert groups. "
-                "INCOMPLETE counts are lower bounds. Missing evidence is UNKNOWN. "
-                "Open Incident Workspace for triage. Adaptive uses Global Now."
+                + "Global FIRING and PENDING counts at the selected period end. Independent of "
+                "Run ID and other selectors. A verified zero requires a fresh scrape and successful "
+                "recent evaluations of all alert groups. INCOMPLETE counts are lower bounds. "
+                "Missing evidence is UNKNOWN. Open Incident Workspace for triage. Adaptive uses Global Now."
             )
             title = "Review Fleet Alerts"
         else:
