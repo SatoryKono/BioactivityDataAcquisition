@@ -67,7 +67,7 @@ def test_ten_columns_keep_full_identity_for_handoffs():
         "Pipeline",
         "Provider",
         "Run ID",
-        "Started",
+        "Started (browser time)",
         "Duration",
         "Overview",
         "Saved Evidence",
@@ -108,8 +108,7 @@ def test_ten_columns_keep_full_identity_for_handoffs():
     assert "var-run_id=${__data.fields.run_id:percentencode}" in run_id_links[0]["url"]
     assert run_id_links[0]["targetBlank"] is False
     assert "report_url:raw" in run_id_links[1]["url"]
-    assert overrides["Started"]["unit"] == "time:YYYY-MM-DD HH:mm [UTC]Z"
-    assert overrides["Started"]["displayName"] == "Started (browser time)"
+    assert overrides["Started (browser time)"]["unit"] == "time:YYYY-MM-DD HH:mm [UTC]Z"
     assert panel["options"]["sortBy"] == [
         {"displayName": "Started (browser time)", "desc": True}
     ]
@@ -135,7 +134,7 @@ def test_compact_view_keeps_ten_data_fields_and_every_handoff():
     assert [name for name in columns if not overrides[name].get("custom.hidden")] == [
         "Pipeline",
         "Run ID",
-        "Started",
+        "Started (browser time)",
         "Overview",
         "Replay Readiness",
     ]
@@ -207,3 +206,26 @@ def test_dashboard_names_preserve_uids(uid, title):
 @pytest.mark.parametrize("uid", ["bioetl-runtime", "bioetl-provider-health-v2"])
 def test_retired_dashboard_files_remain_absent(uid):
     assert not Path(f"grafana/dashboards/{uid}.json").exists()
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_catalog_sorts_the_transformed_time_field(profile):
+    model = Path("grafana", profile, "bioetl-run-explorer-v1.json")
+    panel = next(p for p in json.loads(model.read_bytes())["panels"] if p["id"] == 3010)
+    transforms = {t["id"]: t["options"] for t in panel["transformations"]}
+    assert {"targetField": "started_at", "destinationType": "time"} in (
+        transforms["convertFieldType"]["conversions"]
+    )
+    field = transforms["organize"]["renameByName"]["started_at"]
+    assert panel["options"]["sortBy"] == [{"displayName": field, "desc": True}]
+    (override,) = [
+        item
+        for item in panel["fieldConfig"]["overrides"]
+        if item["matcher"] == {"id": "byName", "options": field}
+    ]
+    properties = {item["id"]: item["value"] for item in override["properties"]}
+    assert properties.get("displayName", field) == field
+    assert not properties.get("custom.hidden")
+    assert properties["unit"] == "time:YYYY-MM-DD HH:mm [UTC]Z"
+    if profile.endswith("-adaptive"):
+        assert field in panel["options"]["compactFields"]
