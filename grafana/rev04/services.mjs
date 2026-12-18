@@ -1,3 +1,4 @@
+import { formatHttp5xxPercent } from './data.mjs';
 import { el, panel, stats, table } from './views.mjs';
 
 function plot(name, series, unit) {
@@ -117,12 +118,7 @@ export async function services({ api, model, screen, start, end }) {
         stats([
           ['Instances up', last(health.A)],
           ['HTTP requests/s', last(health.B)],
-          [
-            'HTTP 5xx %',
-            last(health.C) != null && Number.isFinite(last(health.C))
-              ? Number(last(health.C)).toFixed(1) + '%'
-              : last(health.C),
-          ],
+          ['HTTP 5xx %', formatHttp5xxPercent(last(health.C))],
         ]),
       ),
       grid(
