@@ -15,9 +15,7 @@ pytestmark = pytest.mark.unit
 _CONFIGS = Path(__file__).resolve().parents[4] / "configs"
 _PROFILE = _CONFIGS / "reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"
 _ADMISSION = _CONFIGS / "reference/iuphar/operational-admission.json"
-_PROFILE_SHA = (
-    "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"
-)
+_PROFILE_SHA = "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"
 
 
 def test_dual_admission_matrix_admits_both_pipelines_independently() -> None:

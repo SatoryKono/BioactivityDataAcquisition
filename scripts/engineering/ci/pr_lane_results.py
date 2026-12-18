@@ -4071,6 +4071,10 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/13923/": (
         "tests/unit/iuphar_target_class/test_receptor_groups.py",
     ),
+    "reports/evidence/14628/": (
+        "tests/unit/infrastructure/storage/test_target_rf113_admission_rehearsal.py",
+        "tests/unit/infrastructure/storage/test_target_v37_fresh_root.py",
+    ),
     "reports/evidence/target-gold-v13/": (
         IUPHAR_RF005A_SUBCLASS_LOSSES_TEST,
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,

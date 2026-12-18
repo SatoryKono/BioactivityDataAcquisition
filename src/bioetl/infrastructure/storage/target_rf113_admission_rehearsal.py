@@ -124,9 +124,7 @@ def evaluate_dual_write_admission(
         composite=("composite/target", "composite/target"),
         composite_contract="1.7.0",
     )
-    laboratory: Verdict = (
-        "GO" if chembl.admitted and composite.admitted else "NO-GO"
-    )
+    laboratory: Verdict = "GO" if chembl.admitted and composite.admitted else "NO-GO"
     return DualAdmissionMatrix(
         profile_sha256=pins["profile_sha256"],
         acceptance_sha256=pins["acceptance_sha256"],
