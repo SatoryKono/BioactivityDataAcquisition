@@ -13,34 +13,68 @@ Implements #14686 requirements:
 
 from __future__ import annotations
 
+import ast
 import csv
-import hashlib
-import json
-from collections import Counter, defaultdict
-from dataclasses import dataclass
+from collections import defaultdict
 from pathlib import Path
 
 from iuphar_target_class.gtopdb_2026_3_1 import FAMILY_ROWS
 
-# Catalog import via AST to avoid heavy dependencies
-import ast
-
 CATALOG_PATH = Path(__file__).resolve().parents[1] / "bioetl/domain/normalization/target_family_subclass_catalog.py"
 IUPHAR_FAMILY_CSV = Path(__file__).resolve().parents[2] / "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_family.csv"
-SNAPSHOT_JSON = Path(__file__).resolve().parents[2] / "configs/reference/iuphar/2026.3.1/snapshot.json"
 
 RELEASE = "2026.3.1"
-CATALOG_VERSION = "gtopdb:2026.3.1:48825b4fb54b0051d4eb01fd045fc448f14e44cc2ada4fd3ffe620d932a249f7"
+CATALOG_VERSION = (
+    "gtopdb:2026.3.1:48825b4fb54b0051d4eb01fd045fc448f14e44cc2ada4fd3ffe620d932a249f7"
+)
 
 # 33 control SLC→ABC families owned by #14678 (from issue #14686 table, first group)
 CONTROL_33 = frozenset(
-    "163 164 165 166 167 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191 192 196 197 198 199 203".split()
+    [
+        "163",
+        "164",
+        "165",
+        "166",
+        "167",
+        "170",
+        "171",
+        "172",
+        "173",
+        "174",
+        "175",
+        "176",
+        "177",
+        "178",
+        "179",
+        "180",
+        "181",
+        "182",
+        "183",
+        "184",
+        "185",
+        "186",
+        "187",
+        "188",
+        "189",
+        "190",
+        "191",
+        "192",
+        "196",
+        "197",
+        "198",
+        "199",
+        "203",
+    ]
 )
 
 # 19 extra divergences partitioned as per issue
 GROUPING_145 = frozenset(["145"])
-TRANSFERASE_10 = frozenset("139 140 141 142 143 144 148 149 150 863".split())
-OUTSIDE_8 = frozenset("592 750 797 874 1037 1050 1053 1082".split())
+TRANSFERASE_10 = frozenset(
+    ["139", "140", "141", "142", "143", "144", "148", "149", "150", "863"]
+)
+OUTSIDE_8 = frozenset(
+    ["592", "750", "797", "874", "1037", "1050", "1053", "1082"]
+)
 EXTRA_19 = GROUPING_145 | TRANSFERASE_10 | OUTSIDE_8
 ALL_52 = CONTROL_33 | EXTRA_19
 AUX_ONLY_4 = frozenset(["971", "1032", "1058", "1084"])
@@ -48,28 +82,101 @@ AUX_ONLY_4 = frozenset(["971", "1032", "1058", "1084"])
 # Verdicts for 19 (HOLD vs BLOCK vs ALLOW with reason)
 # Owner for 33 is #14678, for 19 is #14686
 VERDICTS_19: dict[str, dict[str, str]] = {
-    # grouping node 145 with ABC – grouping nodes should not give class vote
-    "145": {"decision": "HOLD", "reason": "grouping_node_cannot_vote: catalog ABC on grouping 145 (parent 863 Transferase) – requires independent branch check before class vote", "owner": "#14686"},
-    # Transferase nodes under 863 (all grouping except 863 itself) – Transferase type incompatible with SLC branch, vote must be blocked
-    "139": {"decision": "BLOCK", "reason": "type_branch_mismatch: catalog Transferase on grouping 139 under SLC branch 863 – transferase_incompatible_with_slc", "owner": "#14686"},
-    "140": {"decision": "BLOCK", "reason": "type_branch_mismatch: catalog Transferase on grouping 140 under SLC branch 863", "owner": "#14686"},
-    "141": {"decision": "BLOCK", "reason": "type_branch_mismatch: catalog Transferase on grouping 141 under SLC branch 863", "owner": "#14686"},
-    "142": {"decision": "BLOCK", "reason": "type_branch_mismatch: catalog Transferase on grouping 142 under SLC branch 863", "owner": "#14686"},
-    "143": {"decision": "BLOCK", "reason": "type_branch_mismatch: catalog Transferase on grouping 143 under SLC branch 863", "owner": "#14686"},
-    "144": {"decision": "BLOCK", "reason": "type_branch_mismatch: catalog Transferase on grouping 144 under SLC branch 863 (children 176 ABC) – proves ABC mislabel", "owner": "#14686"},
-    "148": {"decision": "BLOCK", "reason": "type_branch_mismatch: catalog Transferase on grouping 148 under SLC branch 863", "owner": "#14686"},
-    "149": {"decision": "BLOCK", "reason": "type_branch_mismatch: catalog Transferase on grouping 149 under SLC branch 863", "owner": "#14686"},
-    "150": {"decision": "BLOCK", "reason": "type_branch_mismatch: catalog Transferase on grouping 150 under SLC branch 863", "owner": "#14686"},
-    "863": {"decision": "BLOCK", "reason": "type_branch_mismatch: catalog Transferase on branching node 863 (SLC root, parent 691 grouping) – transferase_on_slc_branch_root", "owner": "#14686"},
-    # outside 863 incompatibilities – direct family type vs catalog label
-    "592": {"decision": "BLOCK", "reason": "direct_type_incompatible: catalog Other Protein vs graph enzyme (592->683->698/699->688 enzyme branch) – requires EC vs Other Protein resolution, no SLC/ABC vote", "owner": "#14686"},
-    "750": {"decision": "BLOCK", "reason": "direct_type_incompatible: catalog ABC vs graph enzyme (750->720 enzyme) – ABC vote blocked until proven ABC", "owner": "#14686"},
-    "797": {"decision": "BLOCK", "reason": "direct_type_incompatible: catalog Transferase vs graph catalytic_receptor (797->303) – kinase vs receptor", "owner": "#14686"},
-    "874": {"decision": "BLOCK", "reason": "direct_type_incompatible: catalog ABC vs graph enzyme (874->678 enzyme) – ABC vote blocked", "owner": "#14686"},
-    "1037": {"decision": "HOLD", "reason": "other_protein_root_without_path: 1037 is root other_protein with no parent, catalog Other Protein but no graph ancestry to validate branch", "owner": "#14686"},
-    "1050": {"decision": "BLOCK", "reason": "direct_type_incompatible: catalog Hydrolase vs graph other_protein (1050->970) – hydrolase vote requires enzyme branch proof", "owner": "#14686"},
-    "1053": {"decision": "BLOCK", "reason": "direct_type_incompatible: catalog Oxidoreductase vs graph other_protein (1050->970) – oxidoreductase vote requires enzyme proof", "owner": "#14686"},
-    "1082": {"decision": "BLOCK", "reason": "direct_type_incompatible: catalog ABC vs graph enzyme (1082->690 enzyme) – ABC blocked", "owner": "#14686"},
+    "145": {
+        "decision": "HOLD",
+        "reason": "grouping_node_cannot_vote: catalog ABC on grouping 145",  # noqa: E501
+        "owner": "#14686",
+    },
+    "139": {
+        "decision": "BLOCK",
+        "reason": "type_branch_mismatch: catalog Transferase on grouping 139",  # noqa: E501
+        "owner": "#14686",
+    },
+    "140": {
+        "decision": "BLOCK",
+        "reason": "type_branch_mismatch: catalog Transferase on grouping 140",  # noqa: E501
+        "owner": "#14686",
+    },
+    "141": {
+        "decision": "BLOCK",
+        "reason": "type_branch_mismatch: catalog Transferase on grouping 141",  # noqa: E501
+        "owner": "#14686",
+    },
+    "142": {
+        "decision": "BLOCK",
+        "reason": "type_branch_mismatch: catalog Transferase on grouping 142",  # noqa: E501
+        "owner": "#14686",
+    },
+    "143": {
+        "decision": "BLOCK",
+        "reason": "type_branch_mismatch: catalog Transferase on grouping 143",  # noqa: E501
+        "owner": "#14686",
+    },
+    "144": {
+        "decision": "BLOCK",
+        "reason": "type_branch_mismatch: catalog Transferase on grouping 144",  # noqa: E501
+        "owner": "#14686",
+    },
+    "148": {
+        "decision": "BLOCK",
+        "reason": "type_branch_mismatch: catalog Transferase on grouping 148",  # noqa: E501
+        "owner": "#14686",
+    },
+    "149": {
+        "decision": "BLOCK",
+        "reason": "type_branch_mismatch: catalog Transferase on grouping 149",  # noqa: E501
+        "owner": "#14686",
+    },
+    "150": {
+        "decision": "BLOCK",
+        "reason": "type_branch_mismatch: catalog Transferase on grouping 150",  # noqa: E501
+        "owner": "#14686",
+    },
+    "863": {
+        "decision": "BLOCK",
+        "reason": "type_branch_mismatch: catalog Transferase on 863 SLC root",  # noqa: E501
+        "owner": "#14686",
+    },
+    "592": {
+        "decision": "BLOCK",
+        "reason": "direct_type_incompatible: catalog Other Protein vs enzyme 592",  # noqa: E501
+        "owner": "#14686",
+    },
+    "750": {
+        "decision": "BLOCK",
+        "reason": "direct_type_incompatible: catalog ABC vs enzyme 750",  # noqa: E501
+        "owner": "#14686",
+    },
+    "797": {
+        "decision": "BLOCK",
+        "reason": "direct_type_incompatible: catalog Transferase vs catalytic 797",  # noqa: E501
+        "owner": "#14686",
+    },
+    "874": {
+        "decision": "BLOCK",
+        "reason": "direct_type_incompatible: catalog ABC vs enzyme 874",  # noqa: E501
+        "owner": "#14686",
+    },
+    "1037": {
+        "decision": "HOLD",
+        "reason": "other_protein_root_without_path: 1037 root no parent",  # noqa: E501
+        "owner": "#14686",
+    },
+    "1050": {
+        "decision": "BLOCK",
+        "reason": "direct_type_incompatible: catalog Hydrolase vs other_protein 1050",  # noqa: E501
+        "owner": "#14686",
+    },
+    "1053": {
+        "decision": "BLOCK",
+        "reason": "direct_type_incompatible: catalog Oxidoreductase vs other 1053",  # noqa: E501
+        "owner": "#14686",
+    },
+    "1082": {
+        "decision": "BLOCK",
+        "reason": "direct_type_incompatible: catalog ABC vs enzyme 1082",  # noqa: E501
+        "owner": "#14686",
+    },
 }
 
 
