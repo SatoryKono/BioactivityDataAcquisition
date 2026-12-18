@@ -94,15 +94,41 @@ def apply_action_affordances(
     """
     data = contract if contract is not None else load_action_affordances()
     panels = _panel_index(payload)
-    for entry in data.get("cta_links") or []:
+    _apply_cta_links(panels, dashboard_name, data.get("cta_links") or [])
+    _apply_list_completeness(
+        panels, dashboard_name, data.get("list_completeness") or []
+    )
+
+
+def _require_panel(
+    panels: dict[int, dict[str, Any]],
+    *,
+    dashboard_name: str,
+    panel_id: int,
+    kind: str,
+) -> dict[str, Any]:
+    panel = panels.get(panel_id)
+    if panel is None:
+        raise ValueError(
+            f"{dashboard_name}: contracted {kind} panel {panel_id} is missing"
+        )
+    return panel
+
+
+def _apply_cta_links(
+    panels: dict[int, dict[str, Any]],
+    dashboard_name: str,
+    entries: list[dict[str, Any]],
+) -> None:
+    for entry in entries:
         if entry.get("dashboard") != dashboard_name:
             continue
-        panel_id = int(entry["id"])
-        panel = panels.get(panel_id)
-        if panel is None:
-            raise ValueError(
-                f"{dashboard_name}: contracted CTA panel {panel_id} is missing"
-            )
+        panel = _require_panel(
+            panels,
+            dashboard_name=dashboard_name,
+            panel_id=int(entry["id"]),
+            kind="CTA",
+        )
         link = _build_link(entry)
         links = panel.setdefault("links", [])
         links[:] = [
@@ -111,15 +137,22 @@ def apply_action_affordances(
             if isinstance(item, dict) and item.get("title") != link["title"]
         ]
         links.append(link)
-    for entry in data.get("list_completeness") or []:
+
+
+def _apply_list_completeness(
+    panels: dict[int, dict[str, Any]],
+    dashboard_name: str,
+    entries: list[dict[str, Any]],
+) -> None:
+    for entry in entries:
         if entry.get("dashboard") != dashboard_name:
             continue
-        panel_id = int(entry["id"])
-        panel = panels.get(panel_id)
-        if panel is None:
-            raise ValueError(
-                f"{dashboard_name}: contracted list panel {panel_id} is missing"
-            )
+        panel = _require_panel(
+            panels,
+            dashboard_name=dashboard_name,
+            panel_id=int(entry["id"]),
+            kind="list",
+        )
         options = panel.setdefault("options", {})
         footer = options.setdefault("footer", {})
         _set_row_counter(footer, entry.get("count_field"))
