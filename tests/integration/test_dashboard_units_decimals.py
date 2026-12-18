@@ -46,7 +46,7 @@ def test_event_counters_have_correct_units_decimals():
 DASHBOARD_DATETIME_UNIT = "time:YYYY-MM-DD HH:mm"
 DASHBOARD_OFFSET_DATETIME_UNIT = "time:YYYY-MM-DD HH:mm [UTC]Z"
 DASHBOARD_OFFSET_DATETIME_FIELDS = {
-    ("bioetl-run-explorer-v1", 3010, "Started"),
+    ("bioetl-run-explorer-v1", 3010, "Started (browser time)"),
     ("bioetl-overview-v2", 99, "Read at"),
     ("bioetl-overview-v2", 99, "Saved at"),
     ("bioetl-overview-v2", 9606, "Evaluated at"),

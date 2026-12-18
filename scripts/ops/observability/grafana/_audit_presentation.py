@@ -22,7 +22,7 @@ from scripts.ops.observability.grafana.dashboard_context_links import (
 
 _RUN_ID = "Run ID"
 _DATA_QUALITY = "Data Quality"
-
+_WRAP_RUN_FIELDS = {"Pipeline", "Started (browser time)"}
 _WRAP_TEXT = "custom.wrapText"
 _CELL_OPTIONS = "custom.cellOptions"
 _CUSTOM_WIDTH = "custom.width"
@@ -154,7 +154,7 @@ def _stamp_run_explorer_wrap(panel: dict[str, Any]) -> None:
         # Legacy TableRT applies cellOptions.wrapText to the whole row.
         # TableNG supports a separate, field-specific custom.wrapText.
         _set_wrap(properties, enabled=False)
-        if override.get("matcher", {}).get("options") in {"Pipeline", "Started"}:
+        if override.get("matcher", {}).get("options") in _WRAP_RUN_FIELDS:
             for prop in properties:
                 if prop.get("id") == _WRAP_TEXT:
                     prop["value"] = True
