@@ -3,27 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import NamedTuple
 
-
-class SubclassReview(NamedTuple):
-    accession: str
-    component_id: str
-    taxon: str
-    label: str
-    references: tuple[str, ...]
-    form: str | None = None
-    reaction_levels: tuple[tuple[int, ...], ...] = ()
-    subgroup: str | None = None
-
-    @property
-    def codes(self) -> tuple[str, ...]:
-        """Render verified EC levels, including a missing reaction number."""
-        return tuple(
-            ".".join(map(str, levels)) + (".-" if len(levels) == 3 else "")
-            for levels in self.reaction_levels
-        )
-
+from bioetl.domain.normalization.target_ec_tokens import (
+    SubclassReview as SubclassReview,
+)
 
 # Previously agreed RF-001b proposals. These identities are not provider IDs.
 OTHER_PROTEIN_REVIEWS = {

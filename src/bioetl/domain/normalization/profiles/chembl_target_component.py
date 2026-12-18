@@ -16,6 +16,7 @@ from bioetl.domain.normalization.profiles.chembl_pseudo_nulls import (
 from bioetl.domain.normalization.profiles.profile_normalizers import (
     normalize_profile_chembl_organism_name,
 )
+from bioetl.domain.normalization.target_ec_tokens import SubclassReview
 from bioetl.domain.schemas.chembl.target_component import TargetComponentSchema
 
 from ._chembl_vocab import chembl_enum
@@ -70,10 +71,6 @@ CHEMBL_TARGET_COMPONENT_PROFILE = build_standard_profile(
 
 CHEMBL_TARGET_COMPONENT_PROFILE.assert_covers_schema(
     CHEMBL_TARGET_COMPONENT_SCHEMA_FIELDS
-)
-
-from bioetl.domain.normalization.target_subclass_reviews import (  # noqa: E402
-    SubclassReview,
 )
 
 _RF001A = "569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8"  # pragma: allowlist secret

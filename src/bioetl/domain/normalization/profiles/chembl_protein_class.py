@@ -13,6 +13,7 @@ from bioetl.domain.normalization.profiles.chembl_policy_registry import (
 from bioetl.domain.normalization.profiles.chembl_pseudo_nulls import (
     chembl_pseudo_null_fields,
 )
+from bioetl.domain.normalization.target_ec_tokens import SubclassReview
 from bioetl.domain.schemas.chembl.protein_classification import (
     ProteinClassificationSchema,
 )
@@ -47,10 +48,6 @@ CHEMBL_PROTEIN_CLASS_PROFILE = build_chembl_profile(
 )
 
 CHEMBL_PROTEIN_CLASS_PROFILE.assert_covers_schema(CHEMBL_PROTEIN_CLASS_SCHEMA_FIELDS)
-
-from bioetl.domain.normalization.target_subclass_reviews import (  # noqa: E402
-    SubclassReview,
-)
 
 _RF001A = "569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8"  # pragma: allowlist secret
 _RF003B = "bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768"  # pragma: allowlist secret
