@@ -210,7 +210,7 @@ def build_parser() -> argparse.ArgumentParser:
     interrupt.add_argument("--occurrence-root", type=Path, required=True)
     interrupt.add_argument(
         "--after",
-        choices=("switching_config", "switching_tables", "active"),
+        choices=("switching_config", "switching_tables", "active", "rolling_back"),
         required=True,
     )
     interrupt.add_argument("--output", type=Path)

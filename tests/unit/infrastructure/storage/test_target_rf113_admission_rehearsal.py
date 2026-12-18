@@ -160,3 +160,115 @@ def test_mutated_admission_hash_blocks_only_matching_pipeline(tmp_path: Path) ->
     assert matrix.chembl_target.admitted is True
     assert matrix.composite_target.admitted is False
     assert matrix.laboratory_verdict == "NO-GO"
+
+
+def _write_json(path: Path, payload: dict[str, object]) -> None:
+    path.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True),
+        encoding="utf-8",
+    )
+
+
+def _binding(
+    occurrence: Path, config_root: Path, data_root: Path, release_id: str
+) -> None:
+    _write_json(
+        occurrence / "active-deployment.json",
+        {
+            "artifact": fresh.ARTIFACT,
+            "config_root": str(config_root.resolve()),
+            "data_root": str(data_root.resolve()),
+            "instruction_version": fresh.INSTRUCTION_VERSION,
+            "release_id": release_id,
+            "schema_version": fresh.SCHEMA_VERSION,
+        },
+    )
+
+
+@pytest.mark.parametrize(
+    ("phase", "published"),
+    [
+        ("switching_tables", False),
+        ("switching_tables", True),
+        ("rolling_back", False),
+        ("rolling_back", True),
+    ],
+)
+def test_pointer_interrupt_blocks_writes_then_restores_legacy(
+    tmp_path: Path, phase: str, published: bool
+) -> None:
+    from tests.unit.infrastructure.storage.test_target_v37_fresh_root import _roots
+
+    occurrence, legacy_config, legacy_data, candidate_config, candidate_data = _roots(
+        tmp_path
+    )
+    release_id = f"rf113-{phase}-{published}"
+    qualified = fresh.capture_baseline(
+        release_id=release_id,
+        config_root=candidate_config,
+        data_root=candidate_data,
+        candidate=True,
+    )
+    fresh.begin_cutover(
+        occurrence_root=occurrence,
+        release_id=release_id,
+        legacy_config_root=legacy_config,
+        legacy_data_root=legacy_data,
+        candidate_config_root=candidate_config,
+        candidate_data_root=candidate_data,
+        qualified_candidate=qualified,
+    )
+    stopped = fresh.mark_writers_stopped(occurrence)
+    legacy_before = stopped["legacy_baseline"]
+    fresh.switch_configuration(occurrence)
+    if phase == "rolling_back":
+        assert fresh.switch_tables(occurrence)["phase"] == "active"
+
+    journal_path = occurrence / "cutover-journal.json"
+    journal = json.loads(journal_path.read_text(encoding="utf-8"))
+    if phase == "switching_tables":
+        journal["phase"] = "switching_tables"
+        journal["active_config_root"] = str(candidate_config.resolve())
+        journal["active_data_root"] = str(candidate_data.resolve())
+        pointer_config = candidate_config if published else legacy_config
+        pointer_data = candidate_data if published else legacy_data
+    else:
+        journal["phase"] = "rolling_back"
+        journal["active_config_root"] = str(legacy_config.resolve())
+        journal["active_data_root"] = str(legacy_data.resolve())
+        pointer_config = legacy_config if published else candidate_config
+        pointer_data = legacy_data if published else candidate_data
+    journal["interrupted_after"] = phase
+    _write_json(journal_path, journal)
+    _binding(occurrence, pointer_config, pointer_data, release_id)
+
+    interrupted = json.loads(journal_path.read_text(encoding="utf-8"))
+    binding = fresh.read_active_binding(occurrence)
+    assert interrupted["phase"] == phase
+    assert Path(str(binding["config_root"])) == pointer_config.resolve()
+    assert Path(str(binding["data_root"])) == pointer_data.resolve()
+    with pytest.raises(ValueError, match="ordinary writes blocked"):
+        fresh.require_cutover_writes_aligned(occurrence)
+
+    if phase == "switching_tables":
+        resumed = fresh.switch_tables(occurrence)
+        assert resumed["phase"] == "active"
+        fresh.require_cutover_writes_aligned(occurrence)
+        assert fresh.switch_tables(occurrence)["phase"] == "active"
+        rolled = fresh.rollback_cutover(occurrence)
+    else:
+        rolled = fresh.rollback_cutover(occurrence)
+        assert fresh.rollback_cutover(occurrence)["phase"] == "rolled_back"
+    assert rolled["phase"] == "rolled_back"
+    restored = fresh.require_cutover_writes_aligned(occurrence)
+    assert restored["phase"] == "rolled_back"
+    assert Path(str(restored["config_root"])) == legacy_config.resolve()
+    assert Path(str(restored["data_root"])) == legacy_data.resolve()
+    fresh.readback_matches_baseline(
+        legacy_before,
+        fresh.capture_baseline(
+            release_id=release_id,
+            config_root=legacy_config,
+            data_root=legacy_data,
+        ),
+    )

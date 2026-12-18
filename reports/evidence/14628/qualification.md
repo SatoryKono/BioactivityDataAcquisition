@@ -57,6 +57,11 @@
 2. [`recovery-switch-tables-rollback.json`](recovery-switch-tables-rollback.json)
    — новый журнал, `switch-tables` до `active`, полный `rollback`, повторный
    readback совпал.
+3. [`recovery-pointer-interrupts.json`](recovery-pointer-interrupts.json)
+   — четыре прерывания в `switching_tables` и `rolling_back` до и после
+   публикации `active-deployment.json`. До согласования журнала и активных
+   корней обычная запись заблокирована; после перезапуска повтор идемпотентен,
+   четыре таблицы совпали с исходными хешами и ключами.
 
 Кандидатный baseline с RF-113 `release_pins` и `key_set_sha256`:
 [`candidate-baseline.json`](candidate-baseline.json).
@@ -71,7 +76,8 @@ Silver без подтверждённой Gold-пары даёт `NO-GO` и т�
 ## Решение владельца (черновик)
 
 [`owner-decision-draft.json`](owner-decision-draft.json) — лабораторный GO по
-обоим допускам и двум репетициям; производственный cutover `NOT_ENABLED`.
+обоим допускам, двум репетициям восстановления и четырём прерываниям указателя;
+производственный cutover `NOT_ENABLED`.
 Контрольные суммы всех файлов комплекта: [`SHA256SUMS`](SHA256SUMS).
 
 ## Ограничения

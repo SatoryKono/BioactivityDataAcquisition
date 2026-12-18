@@ -2138,11 +2138,21 @@ Run two disjoint recovery rehearsals under new occurrence roots (never resume a
 2. New occurrence: `begin-cutover` → `stop-writers` → `switch-config` →
    `switch-tables` → `rollback`, then the same four-table readback.
 
+Pointer interrupts (RF-113 audit control): reproduce four crashes in
+`switching_tables` and `rolling_back`, immediately before and immediately after
+publishing `active-deployment.json`. Record the journal phase and
+`read_active_binding` roots. Ordinary writes stay blocked until the journal and
+active roots agree (`require_cutover_writes_aligned`). After restart, retry the
+interrupted operation idempotently, finish `switch-tables` → `active` and
+`rollback` → `rolled_back`, then re-read the four restored tables against the
+legacy baseline hashes and key sets. Production cutover stays `NOT_ENABLED`.
+
 Evidence pack for the 2026-12-18 laboratory rehearsal:
 [qualification](../../../reports/evidence/14628/qualification.md) ·
 [admission matrix](../../../reports/evidence/14628/admission-matrix.json) ·
 [interrupt recovery](../../../reports/evidence/14628/recovery-interrupt-switching_config.json) ·
 [switch-tables recovery](../../../reports/evidence/14628/recovery-switch-tables-rollback.json) ·
+[pointer interrupts](../../../reports/evidence/14628/recovery-pointer-interrupts.json) ·
 [owner decision draft](../../../reports/evidence/14628/owner-decision-draft.json).
 
 Laboratory result on that pack: both admissions `GO`, both recoveries

@@ -187,6 +187,29 @@ def switch_configuration(occurrence_root: Path) -> CutoverJournal:
 def switch_tables(occurrence_root: Path) -> CutoverJournal:
     """Publish both candidate roots together after verification, including on retry."""
     journal = _read_journal(occurrence_root)
+    if journal["phase"] == "active":
+        current = capture_baseline(
+            release_id=journal["release_id"],
+            config_root=Path(journal["candidate_config_root"]),
+            data_root=Path(journal["candidate_data_root"]),
+            candidate=True,
+        )
+        require_candidate_ready(current)
+        require_candidate_matches_qualified_baseline(
+            journal["candidate_baseline"], current
+        )
+        require_rollback_matches_baseline(
+            journal["legacy_baseline"], _capture_legacy_baseline(journal)
+        )
+        binding = read_active_binding(occurrence_root)
+        if (
+            Path(str(binding["config_root"])).resolve()
+            != Path(journal["candidate_config_root"]).resolve()
+            or Path(str(binding["data_root"])).resolve()
+            != Path(journal["candidate_data_root"]).resolve()
+        ):
+            raise ValueError("active table switch binding does not match the candidate")
+        return journal
     if journal["phase"] not in {"switching_config", "switching_tables"}:
         raise ValueError("table switch requires the configuration switch first")
     if journal["schema_version"] != SCHEMA_VERSION:
@@ -226,13 +249,42 @@ def switch_tables(occurrence_root: Path) -> CutoverJournal:
 def interrupt_cutover(occurrence_root: Path, *, after: CutoverPhase) -> CutoverJournal:
     """Record an operator interrupt between cutover steps for recovery drills."""
     journal = _read_journal(occurrence_root)
-    if after not in {"switching_config", "switching_tables", "active"}:
+    if after not in {
+        "switching_config",
+        "switching_tables",
+        "active",
+        "rolling_back",
+    }:
         raise ValueError("interrupt is only meaningful after a pointer step")
     if journal["phase"] != after:
         raise ValueError("interrupt after must match the current journal phase")
     journal["interrupted_after"] = after
     _write_json(_journal_path(occurrence_root), journal)
     return journal
+
+
+_WRITE_ALLOWED_PHASES = frozenset({"baseline", "active", "rolled_back"})
+
+
+def require_cutover_writes_aligned(occurrence_root: Path) -> dict[str, object]:
+    """Block ordinary writes until the journal phase and active roots agree."""
+    journal = _read_journal(occurrence_root)
+    binding = read_active_binding(occurrence_root)
+    journal_config = str(Path(journal["active_config_root"]).resolve())
+    journal_data = str(Path(journal["active_data_root"]).resolve())
+    binding_config = str(Path(str(binding["config_root"])).resolve())
+    binding_data = str(Path(str(binding["data_root"])).resolve())
+    aligned = journal_config == binding_config and journal_data == binding_data
+    if journal["phase"] not in _WRITE_ALLOWED_PHASES or not aligned:
+        raise ValueError(
+            "ordinary writes blocked until cutover journal and active roots agree"
+        )
+    return {
+        "aligned": True,
+        "config_root": binding_config,
+        "data_root": binding_data,
+        "phase": journal["phase"],
+    }
 
 
 def rollback_cutover(occurrence_root: Path) -> CutoverJournal:
