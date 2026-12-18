@@ -112,13 +112,17 @@ assert.equal(models.length, 10);
   const browser = await chromium.launch({headless:true,
     executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH || undefined});
   try {
-    for (const colorScheme of ["light", "dark"]) for (const zoom of [100, 200]) {
-      const viewport = renderer.layoutViewportForZoom({width:1366, height:768}, zoom);
+    for (const colorScheme of ["light", "dark"]) for (const dashboardWidth of [1280, 1366, 1440, 1920, 2560]) for (const zoom of [100, 125, 150, 200]) {
+      const viewport = renderer.layoutViewportForZoom({width:dashboardWidth, height:768}, zoom);
       const page = await browser.newPage({viewport, deviceScaleFactor:zoom/100, colorScheme});
       // Panel 1000 content box with the standard Grafana chrome and menu.
       // Shared v3 navigation is 14 columns wide and two rows plus Retry, so
       // the content box follows the h=3 panel after the same chrome allowance.
-      const width = Math.round((zoom === 100 ? 930 : 567) * 14 / 24);
+      // 1366 keeps the historical 930/567 probe; other widths scale that ratio.
+      const fullContent = zoom === 100
+        ? Math.round(viewport.width * 930 / 1366)
+        : Math.round(viewport.width * 567 / 683);
+      const width = Math.round(fullContent * 14 / 24);
       await page.setContent('<style>html{color-scheme:light dark}body{margin:0}</style>' +
         '<div data-panelid="1000" style="height:92px;width:' + width + 'px;overflow:hidden"></div>' +
         '<div style="position:absolute;top:0;left:' + (width-100) +
@@ -187,7 +191,7 @@ assert.equal(models.length, 10);
         [node, "-e", program],
         capture_output=True,
         env=env,
-        timeout=60,
+        timeout=180,
         check=False,
         text=True,
     )

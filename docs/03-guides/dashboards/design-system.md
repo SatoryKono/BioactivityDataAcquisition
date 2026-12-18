@@ -546,10 +546,11 @@ current dashboard.
 The current dashboard is a non-interactive label with `aria-current="page"`.
 Catalog status and Retry are separate actions. The catalog state, its UTC
 timestamp when stale and the keyboard-focusable Retry link must remain fully
-visible in either theme, including at 200% zoom. The navigation container keeps
-100px of right padding so the floating panel toolbar does not cover the last
-chip. Retry retains the current selection and time range. Run Explorer also
-exposes row actions.
+visible in either theme, including at 200% zoom on a 1280px dashboard. The first
+navigation row keeps 100px of right padding so the floating panel toolbar does
+not cover `Overview`. The second row and the catalog actions use the remaining
+panel width, because they sit below that toolbar. Retry retains the current
+selection and time range. Run Explorer also exposes row actions.
 
 ### 7.1) Link title style-guide: Back / Open / Investigate
 

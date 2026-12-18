@@ -491,11 +491,18 @@ CURRENT_STYLE = (
     "cursor:default;text-decoration:underline;pointer-events:none;display:block"
 )
 # At 200% zoom two 22px rows and a 4px gap fit the 50px content area.
+# The floating toolbar covers only the first row, so that row keeps the 100px
+# reserve. The catalog row uses the full panel width so a stale timestamp and
+# Retry stay visible at the 1280px / 200% probe.
 CONTAINER_STYLE = (
     "display:flex;flex-direction:column;flex-wrap:wrap;gap:4px;align-items:stretch;"
-    "padding:0 100px 0 2px;overflow:visible;white-space:normal;font-size:16px;letter-spacing:-0.5px"
+    "padding:0 0 0 2px;overflow:visible;white-space:normal;font-size:16px;letter-spacing:-0.5px"
 )
 NAV_ROW_STYLE = "display:flex;gap:4px;width:100%;min-width:0;align-items:stretch"
+NAV_TOOLBAR_ROW_STYLE = (
+    "display:flex;gap:4px;width:100%;min-width:0;align-items:stretch;"
+    "box-sizing:border-box;padding-right:100px"
+)
 _PROVIDER_SELECTOR = "$provider"
 _PROVIDER_VARIABLE_UIDS = {"bioetl-provider-health-v2", "bioetl-incident-v1"}
 # Phase 4.1 removed DQ $stage; keep only retired/runtime boards that still use it.
@@ -599,13 +606,14 @@ def render_html(*, current_uid: str) -> str:
         f'style="{CONTAINER_STYLE}">',
     ]
     by_uid = {item["uid"]: item for item in BUS}
-    for row in NAV_PRESENTATION_ROWS:
+    for index, row in enumerate(NAV_PRESENTATION_ROWS):
         chips = "".join(
             _chip_html(by_uid[uid], current_uid=current_uid, source_uid=current_uid)
             for uid in row
             if uid not in _NAV_HIDDEN_UIDS
         )
-        parts.append(f'<div class="bioetl-nav-row" style="{NAV_ROW_STYLE}">{chips}</div>')
+        row_style = NAV_TOOLBAR_ROW_STYLE if index == 0 else NAV_ROW_STYLE
+        parts.append(f'<div class="bioetl-nav-row" style="{row_style}">{chips}</div>')
     extras = None
     if current_uid == _RUN_EXPLORER_UID:
         extras = {"lookup_run_id": "$lookup_run_id"}
