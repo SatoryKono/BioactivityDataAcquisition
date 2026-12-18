@@ -1809,6 +1809,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "docs/05-operations/runbooks/pipeline-failure-dq.md",
             "docs/03-guides/dashboards/panel-contract-inventory.json",
             "grafana/prometheus-rules/bioetl_observability.yml",
+            "grafana/prometheus-rules/bioetl_control_plane_current_status.yml",
             "grafana/prometheus-rules/bioetl_workflow_scope.yml",
             "grafana/prometheus-rules/tests/bioetl_observability.test.yml",
             "grafana/prometheus-rules/tests/workflow_selector_isolation.test.yml",
