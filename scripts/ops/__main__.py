@@ -13,6 +13,8 @@ Stable commands:
                        Prepare, promote, restore, or report target classification acceptance
     recover-composite-target-pair
                        Restore a sealed Composite Target 1.7 partial write
+    rf100-cache-readiness
+                       Verify RF-100 ChEMBL manifest and Composite cache readiness
     salt-rotate        Rotate PII hashing salt
     check-observability-ports
                        Compare published observability endpoints with container health
@@ -129,6 +131,7 @@ COMMAND_SPECS.update(
         "target-classification-rehearsal-receipt": module_command(
             "scripts.ops.target_classification_rehearsal_receipt"
         ),
+        "rf100-cache-readiness": module_command("scripts.ops.rf100_cache_readiness"),
         "promote-router-host-release": module_command(
             "scripts.ops.observability.promote_router_host_release"
         ),
