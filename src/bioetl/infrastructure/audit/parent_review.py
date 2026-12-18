@@ -9,7 +9,7 @@ import json
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping
 from pathlib import Path
-from typing import Any
+from typing import NotRequired, TypedDict
 
 Row = Mapping[str, str]
 EVIDENCE = Path("reports/evidence/target-gold-v13")
@@ -81,7 +81,22 @@ def _flags(rows: Iterable[Row], owners: dict[str, Row]) -> dict[str, set[str]]:
     return by_key
 
 
-def _parent_census(evidence: Path) -> tuple[dict[str, Row], dict[str, Any]]:
+class _ParentReview(TypedDict):
+    status: str
+    added: int
+    verdicts: dict[str, int]
+    historical_parents: dict[str, Row]
+    new_assignments: int
+    overlap: NotRequired[dict[str, int]]
+    risk: NotRequired[int]
+    history: NotRequired[int]
+    review_union: NotRequired[int]
+    flagged: NotRequired[int]
+    flag_count: NotRequired[int]
+    cases: NotRequired[dict[str, dict[str, object]]]
+
+
+def _parent_census(evidence: Path) -> tuple[dict[str, Row], _ParentReview]:
     parents = _index(_read(evidence / "rf005a-independent.csv"), 685)
     verdicts = Counter(p["verdict"] for p in parents.values())
     decisions = Counter(p["gold_decision"] for p in parents.values())
@@ -90,7 +105,7 @@ def _parent_census(evidence: Path) -> tuple[dict[str, Row], dict[str, Any]]:
         or decisions["requires_review"] != 72
     ):
         raise ValueError("parent review drift")
-    summary: dict[str, Any] = {
+    summary: _ParentReview = {
         "status": "BLOCKED",
         "added": len(parents),
         "verdicts": dict(verdicts),
@@ -120,7 +135,7 @@ def _owner_case(
     flags: dict[str, set[str]],
     risk: set[str],
     history: set[str],
-) -> dict[str, Any]:
+) -> dict[str, object]:
     prior = _history(owner, parents.get(key))
     actual = flags.get(key, set())
     if prior != _expected_history(actual):
@@ -140,15 +155,15 @@ def _reconcile_owners(
     owner_csv: Path,
     flags_csv: Path,
     parents: dict[str, Row],
-    summary: dict[str, Any],
-) -> dict[str, Any]:
+    summary: _ParentReview,
+) -> _ParentReview:
     owners = _index(_read(owner_csv, OWNER_SHA), 979)
     flags = _flags(_read(flags_csv), owners)
     overlap = owners.keys() & parents.keys()
     cross = Counter(parents[k]["verdict"] for k in overlap)
     if cross != {"SUPPORTED": 105, "HOLD": 123}:
         raise ValueError("parent overlap mismatch")
-    result: dict[str, dict[str, Any]] = {}
+    result: dict[str, dict[str, object]] = {}
     risk: set[str] = set()
     history: set[str] = set()
     for key, owner in sorted(owners.items()):
@@ -180,7 +195,7 @@ def verify_parent_matrix(
     flags_csv: Path | None = None,
     *,
     evidence: Path = EVIDENCE,
-) -> dict[str, Any]:
+) -> _ParentReview:
     """Account for every parent and approved ID. Historical warnings stay unresolved."""
     parents, summary = _parent_census(evidence)
     if (

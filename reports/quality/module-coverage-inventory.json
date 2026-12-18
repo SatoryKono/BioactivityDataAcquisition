@@ -1,7 +1,7 @@
 {
   "additive_coverage_xml_path": "coverage.xml",
-  "additive_coverage_xml_sha256": "5d39c6f95e94a8a7c59a1de93352419510f73df5dd2b81850c1ebde556a1635c",
-  "additive_measured_module_count": 4,
+  "additive_coverage_xml_sha256": "57e7fa0aefa5730d98d7a60c62c2daa1d00786328076bc3c80707398b74a61eb",
+  "additive_measured_module_count": 1,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
   "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
@@ -21399,14 +21399,14 @@
       "source_lines": 225
     },
     {
-      "coverage_percent": 69.15,
+      "coverage_percent": 72.13,
       "coverage_status": "partially_covered",
-      "covered_lines": 65,
-      "executable_lines": 94,
-      "missing_lines": 29,
+      "covered_lines": 88,
+      "executable_lines": 122,
+      "missing_lines": 34,
       "module": "bioetl.infrastructure.audit.parent_review",
       "path": "src/bioetl/infrastructure/audit/parent_review.py",
-      "source_lines": 163
+      "source_lines": 217
     },
     {
       "coverage_percent": 100.0,
@@ -49811,14 +49811,14 @@
       "source_lines": 225
     },
     {
-      "coverage_percent": 69.15,
+      "coverage_percent": 72.13,
       "coverage_status": "partially_covered",
-      "covered_lines": 65,
-      "executable_lines": 94,
-      "missing_lines": 29,
+      "covered_lines": 88,
+      "executable_lines": 122,
+      "missing_lines": 34,
       "module": "bioetl.infrastructure.audit.parent_review",
       "path": "src/bioetl/infrastructure/audit/parent_review.py",
-      "source_lines": 163
+      "source_lines": 217
     },
     {
       "coverage_percent": 100.0,
@@ -56833,7 +56833,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "afbb3942de546c7690e918c4ed6a8ed1247412acbe67ef8fe44164dcec07bafe",
+  "source_tree_sha256": "a887e33fbe064d8e49806703e6e230fe4a89007718aa60c4190ae6d65cdea9b4",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
