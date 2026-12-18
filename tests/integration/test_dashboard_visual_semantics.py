@@ -59,6 +59,24 @@ def test_dq_canvas_uses_saved_exclusions_frame_without_inventing_rates() -> None
     )
 
 
+def test_context_and_age_are_not_verdict_colors() -> None:
+    from scripts.engineering.qa.check_dashboard_visual_semantics import (
+        _neutral_context_errors,
+    )
+
+    for profile in ("dashboards", "dashboards-adaptive"):
+        for name, panel_id in (
+            ("bioetl-dq-v2.json", 9400),
+            ("bioetl-overview-v2.json", 9603),
+            ("bioetl-overview-v2.json", 9604),
+            ("bioetl-control-plane-v1.json", 9422),
+        ):
+            path = Path("grafana") / profile / name
+            dashboard = load_dashboard(path)
+            panel = next(p for p in dashboard["panels"] if p["id"] == panel_id)
+            assert not _neutral_context_errors(path, panel)
+
+
 @pytest.mark.parametrize("profile", ("dashboards", "dashboards-adaptive"))
 def test_saved_evidence_without_a_value_uses_neutral_theme_text(profile: str) -> None:
     for name, dashboard_ids in (
