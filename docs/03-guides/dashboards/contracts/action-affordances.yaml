@@ -395,7 +395,8 @@ list_completeness:
     id: 9002
     mode: limited
     limit: 6
-    disclosure: pagination
+    # GD-27 displays all six domains together, with the visible row count.
+    disclosure: counter
   - dashboard: bioetl-overview-v2.json
     id: 9300
     mode: limited
