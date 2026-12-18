@@ -30,9 +30,7 @@ from scripts.engineering.qa.report_dashboard_scenes_parity import (
 pytestmark = pytest.mark.unit
 
 _REPO_ROOT = Path(__file__).resolve().parents[4]
-_ROUTES_PATH = (
-    _REPO_ROOT / "grafana/plugins/bioetl-scenes-app/src/routes/routes.json"
-)
+_ROUTES_PATH = _REPO_ROOT / "grafana/plugins/bioetl-scenes-app/src/routes/routes.json"
 _TRACKED_JSON = (
     _REPO_ROOT / "grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.json"
 )
@@ -174,7 +172,9 @@ def test_route_primary_bindings_cover_all_seventeen_triples() -> None:
 def test_route_reorder_for_shared_uid_preserves_binding_set() -> None:
     routes = _load_routes()
     boards = _dashboard_panel_ids()
-    baseline = expected_route_primary_bindings(routes=routes, dashboard_panel_ids=boards)
+    baseline = expected_route_primary_bindings(
+        routes=routes, dashboard_panel_ids=boards
+    )
 
     # Swap the two overview routes and the two incident routes so a UID→route
     # dict would overwrite a different survivor than the committed order.
@@ -211,11 +211,11 @@ def test_route_reorder_for_shared_uid_preserves_binding_set() -> None:
 def test_removing_one_primary_binding_fails_with_set_difference() -> None:
     routes = copy.deepcopy(_load_routes())
     boards = _dashboard_panel_ids()
-    complete = expected_route_primary_bindings(routes=routes, dashboard_panel_ids=boards)
-
-    target = next(
-        route for route in routes if route["slug"] == "operations-home"
+    complete = expected_route_primary_bindings(
+        routes=routes, dashboard_panel_ids=boards
     )
+
+    target = next(route for route in routes if route["slug"] == "operations-home")
     removed_panel_id = int(target["primaryPanelIds"][0])
     target["primaryPanelIds"] = [
         panel_id
@@ -232,9 +232,9 @@ def test_removing_one_primary_binding_fails_with_set_difference() -> None:
     assert len(incomplete) == 16
     assert missing == [("operations-home", "bioetl-overview-v2", removed_panel_id)]
     assert unexpected == []
-    assert missing_route_primary_panel_ids(
-        routes=routes, dashboard_panel_ids=boards
-    ) == {}
+    assert (
+        missing_route_primary_panel_ids(routes=routes, dashboard_panel_ids=boards) == {}
+    )
 
     # Dropping the panel from the board inventory instead surfaces the gap as a
     # missing primary panel id while the route list still names it.
