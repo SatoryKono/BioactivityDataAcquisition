@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-18T20:17:39.590512+00:00",
+  "generated_at": "2026-12-18T20:41:31.860163+00:00",
   "summary": {
     "total_scripts": 811,
     "status_counts": {
@@ -15856,7 +15856,7 @@
         },
         {
           "path": "tests/integration/test_grafana_render_first_remediation.py",
-          "line": 1496,
+          "line": 1499,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.check_dashboard_visual_semantics import ("
         },
@@ -26217,7 +26217,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_incident_explanations.py",
-          "line": 808,
+          "line": 838,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._dashboard_state_followup import override"
         },
@@ -26442,7 +26442,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 8,
+      "reference_count": 10,
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
@@ -26458,13 +26458,25 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_evidence_readability.py",
-          "line": 1151,
+          "line": 594,
+          "source_group": "scripts",
+          "text": "from scripts.ops.observability.grafana._incident_explanations import ("
+        },
+        {
+          "path": "scripts/ops/observability/grafana/_evidence_readability.py",
+          "line": 1150,
           "source_group": "scripts",
           "text": "from ._incident_explanations import explain_incident"
         },
         {
           "path": "scripts/ops/observability/grafana/_overview_identity.py",
           "line": 5,
+          "source_group": "scripts",
+          "text": "from scripts.ops.observability.grafana._incident_explanations import ("
+        },
+        {
+          "path": "scripts/ops/observability/grafana/_workflow_scope.py",
+          "line": 470,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._incident_explanations import ("
         },
@@ -26477,18 +26489,6 @@
         {
           "path": "tests/integration/observability/test_evening_dashboard_queries.py",
           "line": 195,
-          "source_group": "tests",
-          "text": "from scripts.ops.observability.grafana._incident_explanations import ("
-        },
-        {
-          "path": "tests/integration/observability/test_evening_dashboard_queries.py",
-          "line": 261,
-          "source_group": "tests",
-          "text": "from scripts.ops.observability.grafana._incident_explanations import ("
-        },
-        {
-          "path": "tests/integration/test_incident_explanations.py",
-          "line": 281,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._incident_explanations import ("
         }
@@ -26766,7 +26766,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_evidence_readability.py",
-          "line": 1160,
+          "line": 1159,
           "source_group": "scripts",
           "text": "from ._replay_readiness_design import apply_replay_readiness_design"
         },
@@ -26952,7 +26952,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_evidence_readability.py",
-          "line": 760,
+          "line": 759,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._source_ui_states import ("
         },
@@ -27088,7 +27088,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/_workflow_scope.py",
-          "line": 636,
+          "line": 631,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._workflow_freshness import ("
         }
