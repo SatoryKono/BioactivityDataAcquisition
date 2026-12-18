@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "29799ee7f9482bb6de6fbaad1b7c850ef526647d",
+  "source_ref": "29799ee7f9482bb6de6fbaad1b7c850ef526647d",
+  "source_reviews": {
+    "src/bioetl/infrastructure/audit/parent_review.py": "Ruff SIM114 restores the original history-decision branch: a review decision is recorded when it ends with _HOLD or is one of the reviewed conflict states. path.read_bytes and exclusive output.open acquisitions are unchanged. Runtime remains NOT_RUN_12553."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "additional_sites": {},
+  "new_resources": [],
+  "new_exclusions": []
+}

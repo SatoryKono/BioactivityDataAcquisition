@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "6273dee4f84500970bbed48caef3afa480343961",
+  "source_ref": "6273dee4f84500970bbed48caef3afa480343961",
+  "source_reviews": {
+    "src/bioetl/infrastructure/audit/parent_review.py": "Typing-only update: parent review snapshots use _ParentReview and the open acquisition moved with the file. path.read_bytes and exclusive output.open remain the only acquisitions; each pathlib call still owns and closes its stream. Runtime remains NOT_RUN_12553."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "additional_sites": {},
+  "new_resources": [],
+  "new_exclusions": []
+}

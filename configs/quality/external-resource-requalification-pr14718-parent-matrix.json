@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "e9ec28c49cdb6aad7e63a0dbcc371b99c9d6feff",
+  "source_ref": "e9ec28c49cdb6aad7e63a0dbcc371b99c9d6feff",
+  "source_reviews": {
+    "src/bioetl/infrastructure/audit/parent_review.py": "RF-102 now reads pinned Gold v13 parent, owner and flag CSV bytes through _read and writes a fresh audit report with exclusive pathlib open. The previous qualification JSON read and write_text report sites are replaced by those two acquisitions; each pathlib call still owns and closes its own stream. Runtime remains NOT_RUN_12553."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [
+    {
+      "identity": "infrastructure.audit.parent_review.qualification-file",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/audit/parent_review.py",
+        "line": 15,
+        "expression": "QUAL.read_bytes()"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/audit/parent_review.py",
+        "scope": "_read",
+        "call": "path.read_bytes",
+        "expression": "path.read_bytes()"
+      }
+    },
+    {
+      "identity": "infrastructure.audit.parent_review.report-file",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/audit/parent_review.py",
+        "line": 25,
+        "expression": "out.write_text(json.dumps(verify_parent_matrix(), indent=2), encoding='utf-8')"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/audit/parent_review.py",
+        "scope": "build_report",
+        "call": "output.open",
+        "expression": "output.open('x', encoding='utf-8')"
+      }
+    }
+  ],
+  "exclusion_moves": [],
+  "resource_updates": {
+    "infrastructure.audit.parent_review.qualification-file": {
+      "creator": [
+        "_read"
+      ],
+      "owner": "_read owning operation called by verify_parent_matrix (see exact source sites)",
+      "call_path": [
+        "RF-102 parent matrix verification for #14616",
+        " -> concrete allocation inside _read"
+      ]
+    },
+    "infrastructure.audit.parent_review.report-file": {
+      "closer": "pathlib.Path.open context exit",
+      "shutdown_contract": "Synchronous pathlib context manager owns its file stream and closes it on with-exit, including errors; inspect opening/closing inside this library boundary, not a persistent store connection."
+    }
+  },
+  "additional_bindings": {},
+  "additional_sites": {},
+  "new_resources": [],
+  "new_exclusions": []
+}

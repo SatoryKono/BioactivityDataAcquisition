@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "91b436520200f69eb5081fc47b7ce9d93f929a61",
+  "source_ref": "91b436520200f69eb5081fc47b7ce9d93f929a61",
+  "source_reviews": {
+    "src/bioetl/infrastructure/audit/parent_review.py": "Add the RF-102 parent-matrix verifier. It reads the pinned Gold v13 qualification JSON and may write a local audit report. Each pathlib call owns and closes its own stream."
+  },
+  "new_resources": [
+    {
+      "identity": "infrastructure.audit.parent_review.qualification-file",
+      "type": "file",
+      "creator": [
+        "verify_parent_matrix"
+      ],
+      "owner": "verify_parent_matrix owning operation (see exact source sites)",
+      "closer": "pathlib.Path.read_bytes internal file context exit",
+      "shutdown_contract": "Synchronous pathlib operation owns its temporary file stream; inspect opening/closing and errors inside this library boundary, not a persistent store connection.",
+      "production_entrypoint": "RF-102 parent matrix verification for #14616",
+      "call_path": [
+        "RF-102 parent matrix verification for #14616",
+        " -> concrete allocation inside verify_parent_matrix"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/audit/parent_review.py",
+          "scope": "verify_parent_matrix",
+          "call": "QUAL.read_bytes",
+          "expression": "QUAL.read_bytes()"
+        }
+      ],
+      "scenarios": {
+        "normal": {
+          "applicability": "applicable",
+          "expected": "Synchronous pathlib operation owns its temporary file stream; inspect opening/closing and errors inside this library boundary, not a persistent store connection.",
+          "observation": "At acquisition and owning return/exit: resource identity, open/close events, physical handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "Preserve original failure while executing the documented cleanup boundary; record partial construction separately.",
+          "observation": "Inject before allocation, after allocation, during use and during close; inspect actual cleanup and retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "owning async/thread boundary; primitive itself synchronous",
+          "expected": "Propagate cancellation after documented cleanup/drain; do not infer stopped native work from a cancelled future.",
+          "observation": "Cancel owner before/use/close barriers and observe physical completion, retained process-scope resources and caller outcome.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "owning deadline; no intrinsic timeout claimed for synchronous primitive",
+          "expected": "Apply the source-defined deadline; record any deliberately surviving process/global resources or blocking worker. Timeout is not a shutdown receipt.",
+          "observation": "Observe deadline, close/drain completion and remaining resources separately. If no intrinsic deadline exists, inject at outer owner boundary.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; primitive does not imply an internal retry loop",
+          "expected": "Record retained owner versus fresh allocation and close failed-attempt resources; do not infer idempotent append/commit.",
+          "observation": "Barrier before retry; compare opened/closed/remaining IDs per attempt and shared owner lifetime.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      }
+    },
+    {
+      "identity": "infrastructure.audit.parent_review.report-file",
+      "type": "file",
+      "creator": [
+        "build_report"
+      ],
+      "owner": "build_report owning operation (see exact source sites)",
+      "closer": "pathlib.Path.write_text internal file context exit",
+      "shutdown_contract": "Synchronous pathlib operation owns its temporary file stream; inspect opening/closing and errors inside this library boundary, not a persistent store connection.",
+      "production_entrypoint": "RF-102 parent matrix verification for #14616",
+      "call_path": [
+        "RF-102 parent matrix verification for #14616",
+        " -> concrete allocation inside build_report"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/audit/parent_review.py",
+          "scope": "build_report",
+          "call": "out.write_text",
+          "expression": "out.write_text(json.dumps(verify_parent_matrix(), indent=2), encoding='utf-8')"
+        }
+      ],
+      "scenarios": {
+        "normal": {
+          "applicability": "applicable",
+          "expected": "Synchronous pathlib operation owns its temporary file stream; inspect opening/closing and errors inside this library boundary, not a persistent store connection.",
+          "observation": "At acquisition and owning return/exit: resource identity, open/close events, physical handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "Preserve original failure while executing the documented cleanup boundary; record partial construction separately.",
+          "observation": "Inject before allocation, after allocation, during use and during close; inspect actual cleanup and retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "owning async/thread boundary; primitive itself synchronous",
+          "expected": "Propagate cancellation after documented cleanup/drain; do not infer stopped native work from a cancelled future.",
+          "observation": "Cancel owner before/use/close barriers and observe physical completion, retained process-scope resources and caller outcome.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "owning deadline; no intrinsic timeout claimed for synchronous primitive",
+          "expected": "Apply the source-defined deadline; record any deliberately surviving process/global resources or blocking worker. Timeout is not a shutdown receipt.",
+          "observation": "Observe deadline, close/drain completion and remaining resources separately. If no intrinsic deadline exists, inject at outer owner boundary.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; primitive does not imply an internal retry loop",
+          "expected": "Record retained owner versus fresh allocation and close failed-attempt resources; do not infer idempotent append/commit.",
+          "observation": "Barrier before retry; compare opened/closed/remaining IDs per attempt and shared owner lifetime.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      }
+    }
+  ]
+}
