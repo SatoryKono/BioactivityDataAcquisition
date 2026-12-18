@@ -110156,6 +110156,62 @@
     {
       "canonical_successor": null,
       "catalog_lifecycle": null,
+      "commit_policy": "tracked_quality_evidence",
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".json",
+      "freshness": "regenerate",
+      "generated_route": "dashboard-scenes-parity-ledger",
+      "generated_route_exception": null,
+      "generator": "scripts/engineering/qa/report_dashboard_scenes_parity.py",
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 0,
+      "lifecycle": "working_report",
+      "outbound_links": 0,
+      "owner": "BioETL Team",
+      "path": "reports/observability/scenes-parity-ledger.json",
+      "recommended_action": "generate-automatically",
+      "root_doc_kind": null,
+      "section": "reports",
+      "status": "Generated",
+      "surface_family": "generated",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": "tracked_quality_evidence",
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".md",
+      "freshness": "regenerate",
+      "generated_route": "dashboard-scenes-parity-ledger",
+      "generated_route_exception": null,
+      "generator": "scripts/engineering/qa/report_dashboard_scenes_parity.py",
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 0,
+      "lifecycle": "working_report",
+      "outbound_links": 0,
+      "owner": "BioETL Team",
+      "path": "reports/observability/scenes-parity-ledger.md",
+      "recommended_action": "generate-automatically",
+      "root_doc_kind": null,
+      "section": "reports",
+      "status": "Generated",
+      "surface_family": "generated",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
       "commit_policy": null,
       "declared_class": null,
       "declared_status": null,
@@ -122452,11 +122508,11 @@
       "published_skill_reference_redirect": 26,
       "reports_workspace_entrypoint": 1,
       "supporting_context": 2,
-      "working_report": 467
+      "working_report": 469
     },
     "by_recommended_action": {
       "archive-after-migration": 523,
-      "generate-automatically": 1076,
+      "generate-automatically": 1078,
       "keep": 2743
     },
     "by_section": {
@@ -122482,25 +122538,25 @@
       "filters": 4,
       "mkdocs.yml": 1,
       "plans": 4,
-      "reports": 871,
+      "reports": 873,
       "security": 2
     },
     "by_status": {
       "Active": 807,
       "Archived": 1554,
       "Canonical": 80,
-      "Generated": 1076,
+      "Generated": 1078,
       "Working": 825
     },
     "by_surface_family": {
       "active": 807,
       "archive": 1554,
       "canonical": 80,
-      "generated": 1076,
+      "generated": 1078,
       "working": 825
     },
     "by_tracking_state": {
-      "tracked": 4342
+      "tracked": 4344
     },
     "docs_reports_local_count": 95,
     "duplicate_group_count": 80,
@@ -122513,8 +122569,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4342,
+    "total_doc_like": 4344,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4342
+    "total_doc_like_tracked": 4344
   }
 }
