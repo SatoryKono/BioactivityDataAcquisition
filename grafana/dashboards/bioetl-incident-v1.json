@@ -702,7 +702,6 @@
         "graphMode": "none",
         "justifyMode": "center",
         "textMode": "value_and_name",
-        "dataLinks": [],
         "text": {
           "valueSize": 20,
           "titleSize": 12
@@ -2283,7 +2282,14 @@
             "mode": "html",
             "content": "<div style=\"font-size:16px;line-height:1.2\">OK · WARN · CRIT / FIRING · UNKNOWN · NO OBSERVATIONS · TELEMETRY MISSING · Not verified · Blank / No data — never assume zero. Sources and actions: panel info.</div>"
           },
-          "links": []
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "gridPos": {
@@ -2642,7 +2648,6 @@
           "id": 907,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -2829,7 +2834,14 @@
               }
             }
           ],
-          "links": []
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         }
       ],
       "gridPos": {
@@ -9162,7 +9174,6 @@
               "values": false
             },
             "textMode": "value",
-            "dataLinks": [],
             "text": {
               "valueSize": 20,
               "titleSize": 14
@@ -9276,7 +9287,6 @@
               "values": false
             },
             "textMode": "value",
-            "dataLinks": [],
             "text": {
               "valueSize": 20,
               "titleSize": 14
@@ -9295,7 +9305,14 @@
           ],
           "title": "Monitor Memory Pressure",
           "type": "stat",
-          "links": []
+          "links": [
+            {
+              "title": "Open Pipeline Triage Runbooks",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9991&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -10177,7 +10194,6 @@
           "id": 122,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -10265,7 +10281,6 @@
           "id": 137,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -10353,7 +10368,6 @@
           "id": 1,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -10442,7 +10456,6 @@
           "id": 3,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -10530,7 +10543,6 @@
           "id": 104,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -10681,7 +10693,6 @@
           "id": 138,
           "options": {
             "showHeader": true,
-            "dataLinks": [],
             "cellHeight": "sm",
             "footer": {
               "show": true,
@@ -10776,7 +10787,6 @@
           "id": 120,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -10881,7 +10891,6 @@
           "id": 132,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -11117,7 +11126,6 @@
           "id": 891,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -11342,7 +11350,6 @@
           "id": 893,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -11442,7 +11449,6 @@
           "id": 2,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -11540,7 +11546,6 @@
               "values": false
             },
             "textMode": "value",
-            "dataLinks": [],
             "text": {
               "valueSize": 20,
               "titleSize": 14
@@ -11642,7 +11647,6 @@
           "id": 133,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -11730,7 +11734,6 @@
           "id": 121,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -12380,7 +12383,6 @@
               "values": false
             },
             "textMode": "value",
-            "dataLinks": [],
             "text": {
               "valueSize": 20,
               "titleSize": 14
@@ -12655,7 +12657,6 @@
           "id": 908,
           "options": {
             "showHeader": true,
-            "dataLinks": [],
             "cellHeight": "sm",
             "footer": {
               "show": true,
@@ -12877,7 +12878,6 @@
           "id": 8804,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -12982,7 +12982,6 @@
           "id": 136,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -13329,8 +13328,7 @@
             "tooltip": {
               "mode": "multi",
               "sort": "desc"
-            },
-            "dataLinks": []
+            }
           },
           "targets": [
             {
@@ -13412,7 +13410,6 @@
           "id": 101,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -13504,8 +13501,7 @@
             "tooltip": {
               "mode": "multi",
               "sort": "desc"
-            },
-            "dataLinks": []
+            }
           },
           "targets": [
             {
@@ -13587,7 +13583,6 @@
           "id": 102,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",
@@ -13675,7 +13670,6 @@
           "id": 103,
           "options": {
             "colorMode": "value",
-            "dataLinks": [],
             "graphMode": "none",
             "justifyMode": "auto",
             "orientation": "auto",

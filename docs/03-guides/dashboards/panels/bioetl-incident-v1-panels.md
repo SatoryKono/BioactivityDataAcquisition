@@ -36,6 +36,9 @@ collapsed.
   existing provider filter. Unverified suspects are not verified causes.
   **VALID EMPTY** is an empty suspect list, not proof of a healthy fleet.
   Inspect Selected Run opens saved evidence for one run.
+  Start Pipeline Triage (9991) keeps four scoped dashboard actions and the
+  shared Observability Checklist, Checkpoint Debugging, Run Manifest Inspection
+  and Traceability Signal Ownership guides.
 - **Clocks:** Adaptive shows CURRENT and keeps the publication clock on the
   Scope Status handoff. Native samples the period end and prints the exact
   timestamp in the panel title.
