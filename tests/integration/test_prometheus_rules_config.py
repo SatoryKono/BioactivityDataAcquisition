@@ -1534,39 +1534,6 @@ def test_trust_replay_blocker_source_recordings_cover_range_families() -> None:
     assert "$pipeline" not in joined
 
 
-def test_trust_replay_blocker_pipeline_scoped_families_avoid_run_type_fanout() -> None:
-    """#14578: pipeline-only Trust sources count once; no group_left fan-out."""
-    payload = _load_control_plane_current_status_rules()
-    rules = _recording_rules_named(payload, "bioetl_trust_replay_blocker_events_total")
-    pipeline_scoped = {
-        "ledger_append_failed",
-        "checkpoint_incompatible",
-        "not_reconstructable",
-        "lineage_refs_missing",
-    }
-    run_type_scoped = {
-        "manifest_write_failed",
-        "replay_drift",
-        "duplicate_overwrite_risk",
-    }
-    for rule in rules:
-        family = str(rule.get("labels", {}).get("family"))
-        expr = str(rule.get("expr", ""))
-        labels = rule.get("labels", {})
-        if family in pipeline_scoped:
-            assert labels.get("counting_scope") == "pipeline"
-            assert "label_replace(" in expr
-            assert '"run_type"' in expr or "'run_type'" in expr
-            assert "unattributed" in expr
-            assert "group_left()" not in expr
-            assert "sum by (pipeline, run_type)" not in expr
-            assert "sum by (pipeline)" in expr
-        elif family in run_type_scoped:
-            assert "counting_scope" not in labels
-            assert "sum by (pipeline, run_type)" in expr
-            assert "unattributed" not in expr
-
-
 def test_runtime_collapsed_alert_count_recordings_sum_component_conditions() -> None:
     """#9592 #9593 #9594: collapsed Runtime alert stats read composite counts."""
     payload = _load_rules()

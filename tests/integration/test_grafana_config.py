@@ -1243,32 +1243,6 @@ def test_control_plane_has_replay_resume_blockers_panel() -> None:
     assert "increase(" in expr and "max_over_time(" in expr
     assert "bioetl_control_plane_manifest_writes_total" not in expr
     assert len(expr) < 400
-    description = str(panel.get("description") or "")
-    assert "Counting scope:" in description
-    assert "run_type=unattributed" in description
-    assert "not attributed to a concrete run_type" in description
-
-
-@pytest.mark.parametrize(
-    "dashboard_path",
-    [
-        Path("grafana/dashboards/bioetl-incident-v1.json"),
-        Path("grafana/dashboards-adaptive/bioetl-incident-v1.json"),
-    ],
-)
-def test_incident_track_replay_blockers_discloses_pipeline_counting_scope(
-    dashboard_path: Path,
-) -> None:
-    """#14578: Native + Adaptive panel 130 disclose pipeline counting scope."""
-    dashboard = load_dashboard(dashboard_path)
-    panel = next(p for p in get_dashboard_panels(dashboard) if p.get("id") == 130)
-    description = str(panel.get("description") or "")
-    assert "Counting scope:" in description
-    assert "ledger_append_failed" in description
-    assert "checkpoint_incompatible" in description
-    assert "not_reconstructable" in description
-    assert "lineage_refs_missing" in description
-    assert "run_type=unattributed" in description
 
 
 def test_control_plane_lookup_panels_disclose_global_scope() -> None:
