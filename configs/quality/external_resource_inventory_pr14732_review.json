@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "3fb6a0a41e183fa7f24e7dc492dd87301f29985c",
-  "source_ref": "f2e933c4c0e08e001627f5a5849e088fe67a7db3",
+  "catalog_ref": "7fc61acbe4da99c8163e12ad00c5090c57082df2",
+  "source_ref": "55277d4d5872b17046bfa510fe6cc6b75f566549",
   "source_reviews": {
     "src/bioetl/infrastructure/audit/other_protein_audit.py": "PR #14732 adds a resource-free other-protein audit helper for #14619. The module returns a static PASS payload and acquires no files, sockets, threads, or other external resources."
   },
