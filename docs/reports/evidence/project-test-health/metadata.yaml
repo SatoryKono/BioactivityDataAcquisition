@@ -5,11 +5,11 @@ owner: "@bioetl-quality"
 last_verified: "2026-12-19"
 freshness_window_days: 7
 verification_scope: tracked_test_module_inventory
-source_ref: 55277d4d5872b17046bfa510fe6cc6b75f566549
+source_ref: 68919aad76800fa6f5fb4edff35d9def4f5b79ca
 test_module_inventory:
   # Run in a checkout of source_ref.
   command: "git ls-files 'tests/**/test_*.py' | wc -l"
-  count: 3656
+  count: 3657
   counted_on: "2026-12-19"
   full_evidence_snapshot_date: "2026-03-23"
 allowed_interpretation: backlog_signal_only
