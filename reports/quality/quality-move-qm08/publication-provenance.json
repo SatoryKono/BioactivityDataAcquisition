@@ -6454,7 +6454,7 @@
     {
       "schema_version": 1,
       "verification_mode": "live_github",
-      "retrieved_at_utc": "2026-12-19T00:16:05Z",
+      "retrieved_at_utc": "2026-12-19T00:12:49Z",
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/14706",
       "reviewed_source_commits": [
         "1d8225501e382ad811085f5e76f52b11437509d8",
