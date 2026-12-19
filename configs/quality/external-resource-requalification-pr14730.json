@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "907779936623382780b8b6e796fb5c3f14c9ecf1",
-  "source_ref": "907779936623382780b8b6e796fb5c3f14c9ecf1",
+  "catalog_ref": "8ea74fc7b7c9c508725a55bed5cb4d2a839e054b",
+  "source_ref": "425323249149242398e6aa4d6d1e0bc87cffd163",
   "source_reviews": {
     "src/bioetl/infrastructure/audit/subclass_audit.py": "Return the in-memory subclass 158 audit verdict without acquiring files, sockets, or clients."
   },
