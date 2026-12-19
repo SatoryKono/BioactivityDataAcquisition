@@ -3,7 +3,7 @@ policy_scope: project_test_health_evidence_shards
 owner: "@bioetl-quality"
 last_reviewed: "2026-04-30"
 last_inventory_rebaseline: "2026-12-19"
-inventory_source_ref: c859b9e01875d01b14294570c453d2b725dc09bf
+inventory_source_ref: 00c359983ce58061ec6947de1f343885a27880e3
 inventory_scope: tracked_test_module_inventory
 summary_path: docs/reports/evidence/project-test-health/SUMMARY.md
 shards:

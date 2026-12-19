@@ -5,7 +5,7 @@ owner: "@bioetl-quality"
 last_verified: "2026-12-19"
 freshness_window_days: 7
 verification_scope: tracked_test_module_inventory
-source_ref: c859b9e01875d01b14294570c453d2b725dc09bf
+source_ref: 00c359983ce58061ec6947de1f343885a27880e3
 test_module_inventory:
   # Run in a checkout of source_ref.
   command: "git ls-files 'tests/**/test_*.py' | wc -l"
