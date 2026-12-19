@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "7bd93629bc71293f2991dad47aa90f4691aa4f8b",
+  "source_ref": "e117831c92ac6bec685361769d2611d485390094",
+  "source_reviews": {
+    "src/bioetl/infrastructure/audit/parent_changes_audit.py": "PR #14729 adds a resource-free parent-change audit helper for #14652. The module returns an in-memory status payload and does not acquire files, sockets, threads, or other external resources."
+  },
+  "line_updates": {},
+  "new_resources": []
+}
