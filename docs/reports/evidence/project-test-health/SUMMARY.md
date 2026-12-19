@@ -1,6 +1,6 @@
 ---
 status: active-non-canonical
-last_verified: "2026-12-11"
+last_verified: "2026-12-19"
 freshness_window_days: 7
 owner: quality
 canonical_sources:
@@ -56,6 +56,13 @@ coverage refresh:
 2. Add security regression coverage for HTML output and recursive redaction.
 
 ## Freshness note
+
+Re-verified on 2026-12-19 at source commit `c859b9e01875d01b14294570c453d2b725dc09bf`.
+The tracked `tests/` tree contains **3,655 `test_*.py` modules** after
+filtering file basenames (`git ls-files 'tests/**/test_*.py' | wc -l`). The
+canonical sources listed in the metadata were read at the same revision. This
+source-only census records no test execution or coverage measurement.
+`freshness_window_days` is 7 in both this summary and `metadata.yaml`.
 
 Re-verified on 2026-12-11 at source commit `466d4989b2d00d16567ec18dae6ab1bbec8d41df`.
 The tracked `tests/` tree contains **3,586 `test_*.py` modules** after
