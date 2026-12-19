@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "2fc5a12462340d4897e9907cc4e1961261a8e96b",
-  "source_ref": "6fd803dedff1b36a6f3bcfe355bbe5c49a4c22cb",
+  "catalog_ref": "3fb6a0a41e183fa7f24e7dc492dd87301f29985c",
+  "source_ref": "128098b99194bf5156ce69415d6087b55eabd7a7",
   "source_reviews": {
     "src/bioetl/infrastructure/audit/name_protection_audit.py": "PR #14728 adds a pure name-protection audit stub for #14677. It returns a static blocked count and does not open files, sockets, or other external resources."
   }
