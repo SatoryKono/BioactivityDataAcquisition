@@ -88,13 +88,19 @@ async function capturePageScreenshot(page, options) {
     // rectangles shrink in CSS pixels under native browser zoom. Keep scale=1:
     // rescaling a CSS-sized crop would magnify only a fraction of the viewport.
     const {actualFactor: factor, physicalContentViewport} = page.nativeZoomEvidence;
-    if (!options.clip && physicalContentViewport) {
-      parameters.clip = {x: 0, y: 0, ...physicalContentViewport};
-    } else {
-      const clip = options.clip || await page.evaluate(() => ({x:0,y:0,width:innerWidth,height:innerHeight}));
-      parameters.clip = Object.fromEntries(Object.entries(clip).map(([key, value]) => [key, value * factor]));
-    }
-    parameters.clip.scale = 1;
+    // Page.captureScreenshot uses document coordinates. DOM bounding boxes
+    // and panel tiles are relative to the current viewport after scrolling.
+    const viewport = await page.evaluate(() => ({
+      x: scrollX, y: scrollY, width: innerWidth, height: innerHeight,
+    }));
+    const clip = options.clip;
+    parameters.clip = {
+      x: (viewport.x + (clip?.x ?? 0)) * factor,
+      y: (viewport.y + (clip?.y ?? 0)) * factor,
+      width: clip ? clip.width * factor : physicalContentViewport?.width ?? viewport.width * factor,
+      height: clip ? clip.height * factor : physicalContentViewport?.height ?? viewport.height * factor,
+      scale: 1,
+    };
     const {data} = await cdp.send('Page.captureScreenshot', parameters);
     const bytes = Buffer.from(data, 'base64');
     if (options.path) await fs.promises.writeFile(options.path, bytes);

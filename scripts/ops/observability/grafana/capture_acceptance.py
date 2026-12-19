@@ -555,8 +555,9 @@ def native_zoom_matches(dashboard: dict, requested: dict) -> bool:
         and proof.get("physicalContentViewport") == viewport
         and proof.get("method", "").startswith("chrome.tabs.setZoom/getZoom;")
         and actual.get("devicePixelRatio") == scale
-        and actual.get("innerWidth") == math.floor(viewport.get("width", 0) / scale)
-        and actual.get("innerHeight") == math.floor(viewport.get("height", 0) / scale)
+        # Chromium reports the nearest integer CSS size after tab zoom.
+        and actual.get("innerWidth") == round(viewport.get("width", 0) / scale)
+        and actual.get("innerHeight") == round(viewport.get("height", 0) / scale)
         and actual.get("cssZoom") in {"1", "normal"}
         and bool(proof.get("browserVersion"))
     )
@@ -731,15 +732,30 @@ def _panel_bounds_present(dashboard: dict) -> bool:
 
 
 def _focus_evidence_present(dashboard: dict) -> bool:
-    if dashboard.get("keyboardFocus", {}).get("status") in {"PASS", "ok"}:
-        return True
+    if "keyboardFocus" in dashboard:
+        focus = dashboard["keyboardFocus"]
+        return isinstance(focus, dict) and focus.get("status") in {"PASS", "ok"}
+    # Viewport captures record the Tab probe in navigationValidation. Full
+    # captures may also include focus observations for chart controls.
+    if "navigationValidation" in dashboard:
+        navigation = dashboard["navigationValidation"]
+        return (
+            isinstance(navigation, dict)
+            and navigation.get("status") == "ok"
+            and navigation.get("focusTargetFound") is True
+            and navigation.get("focusInsideNavigation") is True
+            and navigation.get("focusIndicatorVisible") is True
+        )
     controls = dashboard.get("seriesControls")
     if isinstance(controls, list) and controls:
         return all(
             isinstance(control, dict)
             and control.get("status") == "PASS"
+            and isinstance(control.get("entries"), list)
+            and bool(control["entries"])
             and all(
-                entry.get("focused") is True for entry in control.get("entries", [])
+                isinstance(entry, dict) and entry.get("focused") is True
+                for entry in control["entries"]
             )
             for control in controls
         )
@@ -777,8 +793,18 @@ def _operator_header_dashboard_errors(
     errors: list[str] = []
     if require_native_zoom and not native_zoom_matches(dashboard, requested):
         errors.append(f"native browser zoom not proved: {capture_id}/{uid}")
-    if _css_viewport(dashboard) is None:
+    if dashboard.get("actualTheme") != requested.get("theme"):
+        errors.append(f"actual theme mismatch: {capture_id}/{uid}")
+    css = _css_viewport(dashboard)
+    if css is None:
         errors.append(f"css viewport missing: {capture_id}/{uid}")
+    elif require_native_zoom:
+        actual = dashboard.get("nativeBrowserZoom", {}).get("actual", {})
+        if css != {
+            "width": actual.get("innerWidth"),
+            "height": actual.get("innerHeight"),
+        }:
+            errors.append(f"css viewport mismatch: {capture_id}/{uid}")
     if not _panel_bounds_present(dashboard):
         errors.append(f"panel bounds missing: {capture_id}/{uid}")
     geometry = dashboard.get("layoutGeometry")
@@ -843,6 +869,14 @@ def operator_header_matrix_coverage(
     observed: set[tuple] = set()
     errors: list[str] = []
     combinations = 0
+    revisions = {m.get("source", {}).get("commit_sha") for m in manifests}
+    if len(revisions) != 1 or not all(
+        isinstance(sha, str)
+        and len(sha) == 40
+        and all(c in "0123456789abcdef" for c in sha)
+        for sha in revisions
+    ):
+        errors.append("operator-header matrix requires one source commit")
     for manifest in manifests:
         observed.add(_operator_header_group(manifest))
         counted, manifest_errors = _operator_header_manifest_errors(
