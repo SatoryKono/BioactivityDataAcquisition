@@ -321,6 +321,22 @@ regexes = [
     '''^(?:\n)?[ \t]*"src/bioetl/domain/normalization/target_ec_tokens\.py"[ \t]*:[ \t]*"5a5702030547e78959f6363f5c8714eb03c2dc547c723775af0bdd85e499a2e1",?[ \t]*\r?$''',
 ]
 
+# PR #14706: sorted_keys_sha256 is a content digest of reviewed subclass ids.
+# The field name contains "key", so generic-api-key matches the exact digest.
+# Bind the exception to these two reviewed paths and this exact digest only.
+[[rules.allowlists]]
+description = "Reviewed #14706 exact sorted-keys SHA-256 pin for the 979 subclass registry"
+condition = "AND"
+paths = [
+    '''^configs/reference/iuphar/reviewed-subclasses/v1/manifest\.json$''',
+    '''^src/bioetl/infrastructure/adapters/iuphar/reviewed_subclass_registry\.py$''',
+]
+regexTarget = "line"
+regexes = [
+    '''^(?:\n)?[ \t]*"sorted_keys_sha256": "8fe3d0204b0f295fcd13435465ad58807658b8b0c1a55d0317bf303d066a801b",?[ \t]*\r?$''',
+    '''^(?:\n)?EXPECTED_SORTED_KEYS_SHA = "8fe3d0204b0f295fcd13435465ad58807658b8b0c1a55d0317bf303d066a801b"[ \t]*\r?$''',
+]
+
 [[rules.allowlists]]
 description = "Reviewed #12474 exact public response metadata x-api-deployment-date"
 condition = "AND"
