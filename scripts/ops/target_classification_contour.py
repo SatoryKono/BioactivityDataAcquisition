@@ -18,7 +18,19 @@ from typing import TYPE_CHECKING, cast
 
 import yaml
 
+from bioetl.domain.composite.target_classification_hash import (
+    SOURCE_HASH_FIELD,
+    composite_target_classification_hash,
+)
+from bioetl.domain.config.composite_classification_features import (
+    COMPOSITE_CLASSIFICATION_BATCH_ID,
+    COMPOSITE_CLASSIFICATION_OWNER,
+    composite_classification_row_id,
+)
 from bioetl.domain.config.target_classification import TARGET_CLASSIFICATION_FIELDS
+from bioetl.domain.normalization.target_effective_subclass import (
+    EFFECTIVE_SUBCLASS_VERSION,
+)
 from bioetl.infrastructure.storage.atomic import atomic_write_text
 from bioetl.infrastructure.storage.target_migration_physical import (
     V31_REFRESH_PHYSICAL_POLICY,
@@ -300,7 +312,7 @@ class TargetDeltaPin:
 
 @dataclass(frozen=True, slots=True)
 class TargetReadback:
-    """One published standalone Target attempt and its two physical receipts."""
+    """One published Target or Composite Target attempt and its two physical receipts."""
 
     store: LocalTargetClassificationEvidenceStore
     run_id: str
@@ -397,13 +409,43 @@ _TARGET_VALUES = (
 )
 
 
+def _composite_row(row: dict[str, object], layer: str) -> dict[str, object]:
+    """Verify the joined Silver source before normalizing its seed aliases."""
+    if row.get("effective_subclass_projection_version") != EFFECTIVE_SUBCLASS_VERSION:
+        raise ContourEvidenceError(f"{layer}: projection_version_mismatch")
+    if layer == "gold":
+        return row
+    if row.get("target_classification_owner") != COMPOSITE_CLASSIFICATION_OWNER:
+        raise ContourEvidenceError("silver: owner_mismatch")
+    if not _pinned(row.get(SOURCE_HASH_FIELD)):
+        raise ContourEvidenceError("silver: missing_source_hash")
+    if row.get("content_hash") != composite_target_classification_hash(row):
+        raise ContourEvidenceError("silver: content_hash_mismatch")
+    result = row.copy()
+    for key in ("target_id", "taxonomy_id", "primary_component_id"):
+        alias = row.get(f"chembl.target.{key}")
+        if alias is None:
+            continue
+        if row.get(key) is not None and _norm_cell(row[key]) != _norm_cell(alias):
+            raise ContourEvidenceError(f"silver: conflicting_{key}")
+        result[key] = alias
+    return result
+
+
 def _target_index(
-    rows: list[dict[str, object]], layer: str, profile: str
+    rows: list[dict[str, object]], layer: str, profile: str, *, composite: bool = False
 ) -> dict[str, dict[str, str | None]]:
     from bioetl.domain.normalization.target_classification_values import (
         canonical_persisted_text,
     )
 
+    if composite:
+        rows = [_composite_row(row, layer) for row in _current_rows(rows)]
+    # Composite Gold 1.7 retains subclass evidence, but omits the primary
+    # component and the detailed classification references carried by Silver.
+    gold = composite and layer == "gold"
+    keys = ("entity_id", "taxonomy_id") if gold else _TARGET_KEYS
+    details = ("effective_subclasses",) if gold else _TARGET_DETAILS
     indexed = _index_current_rows(rows)
     if indexed is None:
         raise ContourEvidenceError(f"{layer}: duplicate_current_target_id")
@@ -413,12 +455,12 @@ def _target_index(
     for target, row in indexed.items():
         if row.get("target_class_profile_sha256") != profile:
             raise ContourEvidenceError(f"{layer}: profile_mismatch")
-        if not {*_TARGET_KEYS, *_TARGET_VALUES, *_TARGET_DETAILS} <= row.keys():
+        if not {*keys, *_TARGET_VALUES, *details} <= row.keys():
             raise ContourEvidenceError(f"{layer}: incomplete_projection")
-        normalized = {k: _norm_cell(row[k]) for k in (*_TARGET_KEYS, *_TARGET_VALUES)}
-        normalized.update(
-            {k: canonical_persisted_text(k, row[k]) for k in _TARGET_DETAILS}
-        )
+        normalized = {k: _norm_cell(row[k]) for k in (*keys, *_TARGET_VALUES)}
+        normalized.update({k: canonical_persisted_text(k, row[k]) for k in details})
+        if composite and layer == "silver":
+            normalized[SOURCE_HASH_FIELD] = _norm_cell(row[SOURCE_HASH_FIELD])
         result[target] = normalized
     return result
 
@@ -429,8 +471,11 @@ def _target_digest(value: object) -> str:
 
 
 def _target_attempt(
-    receipt: TargetReadback,
+    receipt: TargetReadback, *, composite: bool = False
 ) -> tuple[dict[str, object], dict[str, dict[str, dict[str, str | None]]]]:
+    occurrence = receipt.run_id.endswith(f".{COMPOSITE_CLASSIFICATION_BATCH_ID}")
+    if composite != occurrence:
+        raise ContourEvidenceError("process_mismatch")
     status = receipt.store.inspect_run(
         run_id=receipt.run_id, reference=receipt.reference
     )
@@ -455,9 +500,15 @@ def _target_attempt(
     ):
         raise ContourEvidenceError("invalid_target_pair")
     tables = {
-        "silver": _target_index(silver, "silver", status.profile_sha256),
-        "gold": _target_index(gold, "gold", status.profile_sha256),
+        "silver": _target_index(
+            silver, "silver", status.profile_sha256, composite=composite
+        ),
+        "gold": _target_index(gold, "gold", status.profile_sha256, composite=composite),
     }
+    if composite:
+        published = {composite_classification_row_id(key) for key in tables["silver"]}
+        if published != set(status.published_row_ids):
+            raise ContourEvidenceError("silver: publication_ids_mismatch")
     manifest = {
         "run_id": receipt.run_id,
         "input_ids_sha256": _target_digest(sorted(status.published_row_ids)),
@@ -476,21 +527,24 @@ def _target_attempt(
 
 
 def _target_changes(
-    before: dict[str, dict[str, str | None]], after: dict[str, dict[str, str | None]]
+    before: dict[str, dict[str, str | None]],
+    after: dict[str, dict[str, str | None]],
+    *,
+    cross_process: bool = False,
 ) -> list[dict[str, object]]:
     changes: list[dict[str, object]] = []
     for target in sorted(before.keys() | after.keys()):
         left, right = before.get(target), after.get(target)
         if left is None or right is None:
             reasons = ["added" if left is None else "removed"]
-        elif any(left[key] != right[key] for key in _TARGET_KEYS):
-            reasons = ["component_context"]
         else:
-            reasons = [
-                key
-                for key in (*_TARGET_VALUES, *_TARGET_DETAILS)
-                if left[key] != right[key]
-            ]
+            # Process-local entity ids can differ after joining the Target seed.
+            shared = left.keys() & right.keys()
+            if cross_process:
+                shared.discard("entity_id")
+            reasons = [key for key in left if key in shared and left[key] != right[key]]
+            if any(key in _TARGET_KEYS for key in reasons):
+                reasons = ["component_context"]
         if reasons:
             changes.append(
                 {
@@ -501,6 +555,36 @@ def _target_changes(
                 }
             )
     return changes
+
+
+def observe_composite_readback(
+    *, baseline: TargetReadback, attempt: TargetReadback, target: TargetReadback
+) -> dict[str, object]:
+    """Observe Composite against its baseline and the matching standalone Target."""
+    old, previous = _target_attempt(baseline, composite=True)
+    new, current = _target_attempt(attempt, composite=True)
+    seed, standalone = _target_attempt(target)
+    if any(
+        seed[key] != new[key] for key in ("profile_sha256", "snapshot_manifest_sha256")
+    ):
+        raise ContourEvidenceError("target_profile_mismatch")
+    return {
+        "process": "composite_target",
+        "baseline": old,
+        "attempt": new,
+        "target": seed,
+        "changes": {
+            "silver": _target_changes(previous["silver"], current["silver"]),
+            "gold": _target_changes(previous["gold"], current["gold"]),
+            "silver_to_gold": _target_changes(current["silver"], current["gold"]),
+            "target_to_composite_silver": _target_changes(
+                standalone["silver"], current["silver"], cross_process=True
+            ),
+            "target_to_composite_gold": _target_changes(
+                standalone["gold"], current["gold"], cross_process=True
+            ),
+        },
+    }
 
 
 def observe_target_readback(
@@ -2124,6 +2208,7 @@ __all__ = [
     "file_sha256",
     "inspect_repository",
     "load_table",
+    "observe_composite_readback",
     "observe_target_readback",
     "parse_evidence",
     "status_distributions",
