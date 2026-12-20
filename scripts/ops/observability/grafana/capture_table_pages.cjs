@@ -247,9 +247,43 @@ function matchUnitFormat(observed, displayed, fieldFormats) {
   return null;
 }
 
+// Only the Overview markdown table has a known Inspect-to-text projection.
+// Plain IDs and labels can legitimately contain angle brackets.
+const tableTags = new Set([
+  '<table>', '<table width=100%>', '</table>', '<tbody>', '</tbody>',
+  '<tr>', '</tr>', '<td>', '<td colspan=2>', '</td>', '<strong>', '</strong>', '<br>',
+]);
+const tableEntities = {'&nbsp;': '\u00a0', '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"'};
+
+function inspectMarkupText(value) {
+  const text = String(value);
+  if (!(text.startsWith('<table>') || text.startsWith('<table width=100%>')) ||
+      !text.endsWith('</table>')) return null;
+  let stripped = '';
+  let start = 0;
+  while (start < text.length) {
+    const open = text.indexOf('<', start);
+    if (open < 0) return null;
+    const end = text.indexOf('>', open + 1);
+    if (end < 0 || !tableTags.has(text.slice(open, end + 1))) return null;
+    stripped += text.slice(start, open);
+    start = end + 1;
+  }
+  // Decode once, as the browser does. &amp;lt; displays as &lt;.
+  return stripped.replace(/&(?:nbsp|amp|lt|gt|quot);/g, entity => tableEntities[entity]);
+}
+
+function matchMarkupText(observed, displayed) {
+  const stripped = inspectMarkupText(observed);
+  if (stripped == null || stripped !== displayed) return null;
+  return {status: 'VERIFIED_MARKUP_TEXT'};
+}
+
 function inspectMatchesCell(observed, displayed, {noValue, valueMappings, fieldFormats}) {
   const direct = matchExactOrNoValue(observed, displayed, noValue);
   if (direct) return direct;
+  const markup = matchMarkupText(observed, displayed);
+  if (markup) return markup;
   for (const mapping of valueMappings || []) {
     const matched = matchValueMapping(observed, displayed, mapping)
       || matchRegexMapping(observed, displayed, mapping);
@@ -707,8 +741,11 @@ function runCatalogResponse(body, refId) {
     return column >= 0 ? frame.data?.values?.[column] || [] : [];
   });
   const validEmpty = result.frames.some(frame => {
-    const column = frame.schema?.fields?.findIndex(field => field.name === 'pipeline');
-    return column >= 0 && frame.data?.values?.[column]?.includes('VALID EMPTY');
+    // Shipped valid_empty JSONata emits catalog_label; keep pipeline for older frames.
+    return ['catalog_label', 'pipeline'].some(name => {
+      const column = frame.schema?.fields?.findIndex(field => field.name === name);
+      return column >= 0 && Boolean(frame.data?.values?.[column]?.includes('VALID EMPTY'));
+    });
   });
   if (validEmpty) return runIds.length ? null : {runIds, status: 'VALID_EMPTY'};
   if (!runIds.length || runIds.length > 20 || new Set(runIds).size !== runIds.length ||
