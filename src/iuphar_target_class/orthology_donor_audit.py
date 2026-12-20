@@ -201,7 +201,7 @@ RECIPIENT_COLUMNS = (
 
 def repo_root() -> Path:
     """Return the repository root from this module path."""
-    return Path(__file__).resolve().parents[4]
+    return Path(__file__).resolve().parents[2]
 
 
 def evidence_dir(root: Path | None = None) -> Path:

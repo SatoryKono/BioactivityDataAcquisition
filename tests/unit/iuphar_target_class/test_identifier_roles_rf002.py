@@ -289,7 +289,7 @@ def test_legacy_policy_version_does_not_qualify_rf002() -> None:
 
 
 def test_donor_identity_is_checked_apart_from_the_recipient() -> None:
-    from bioetl.infrastructure.audit.orthology_donor_audit import build_report
+    from iuphar_target_class.orthology_donor_audit import build_report
 
     report = build_report()
     donors = report["ledgers"]["donors"]

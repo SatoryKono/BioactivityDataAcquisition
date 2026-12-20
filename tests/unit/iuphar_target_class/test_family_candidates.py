@@ -234,7 +234,7 @@ def test_official_family_survives_candidate_and_conflicting_identity_abstains() 
 
 
 def test_family_agreement_does_not_authorize_orthology_transfer() -> None:
-    from bioetl.infrastructure.audit.orthology_donor_audit import build_report
+    from iuphar_target_class.orthology_donor_audit import build_report
 
     report = build_report()
     assert all(row["transfer"] == "NO" for row in report["ledgers"]["pairs"])

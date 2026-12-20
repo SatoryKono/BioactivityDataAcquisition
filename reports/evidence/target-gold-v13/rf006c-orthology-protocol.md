@@ -28,7 +28,7 @@ EC row: `configs/reference/iuphar/v37-subclasses-offline/enzymes.csv`.
 ## Command
 
 ```bash
-PYTHONPATH=src python -m bioetl.infrastructure.audit.orthology_donor_audit
+PYTHONPATH=src python -m iuphar_target_class.orthology_donor_audit
 ```
 
 ## Balances

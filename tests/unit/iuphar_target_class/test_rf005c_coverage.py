@@ -192,7 +192,7 @@ def test_screen_intersections_are_diagnostic() -> None:
 
 
 def test_rf003b_donor_audit_keeps_recipient_coverage_unchanged() -> None:
-    from bioetl.infrastructure.audit.orthology_donor_audit import build_report
+    from iuphar_target_class.orthology_donor_audit import build_report
 
     report = build_report()
     assert report["balances"]["pairs"] == 380

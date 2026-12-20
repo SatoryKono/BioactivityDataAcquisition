@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
-from bioetl.infrastructure.audit.orthology_donor_audit import (
+from iuphar_target_class.orthology_donor_audit import (
     EC_RULE_DONOR,
     EC_RULE_RECIPIENTS,
     LOCAL_RECIPIENTS,
