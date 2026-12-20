@@ -247,43 +247,30 @@ function matchUnitFormat(observed, displayed, fieldFormats) {
   return null;
 }
 
-function looksLikeMarkup(text) {
-  for (let index = 0; index < text.length - 1; index += 1) {
-    if (text[index] !== '<') continue;
-    const next = text[index + 1];
-    if (next === '/' || next === '!' ||
-        (next >= 'A' && next <= 'Z') || (next >= 'a' && next <= 'z')) {
-      return true;
-    }
-  }
-  return false;
-}
-
-function stripMarkupTags(text) {
-  let stripped = '';
-  let index = 0;
-  while (index < text.length) {
-    if (text[index] !== '<') {
-      stripped += text[index];
-      index += 1;
-      continue;
-    }
-    const end = text.indexOf('>', index + 1);
-    if (end === -1) return stripped + text.slice(index);
-    index = end + 1;
-  }
-  return stripped;
-}
+// Only the Overview markdown table has a known Inspect-to-text projection.
+// Plain IDs and labels can legitimately contain angle brackets.
+const tableTags = new Set([
+  '<table>', '<table width=100%>', '</table>', '<tbody>', '</tbody>',
+  '<tr>', '</tr>', '<td>', '<td colspan=2>', '</td>', '<strong>', '</strong>', '<br>',
+]);
+const tableEntities = {'&nbsp;': '\u00a0', '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"'};
 
 function inspectMarkupText(value) {
   const text = String(value);
-  if (!looksLikeMarkup(text)) return null;
-  return stripMarkupTags(text)
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"');
+  if (!(text.startsWith('<table>') || text.startsWith('<table width=100%>')) ||
+      !text.endsWith('</table>')) return null;
+  let stripped = '';
+  let start = 0;
+  while (start < text.length) {
+    const open = text.indexOf('<', start);
+    if (open < 0) return null;
+    const end = text.indexOf('>', open + 1);
+    if (end < 0 || !tableTags.has(text.slice(open, end + 1))) return null;
+    stripped += text.slice(start, open);
+    start = end + 1;
+  }
+  // Decode once, as the browser does. &amp;lt; displays as &lt;.
+  return stripped.replace(/&(?:nbsp|amp|lt|gt|quot);/g, entity => tableEntities[entity]);
 }
 
 function matchMarkupText(observed, displayed) {

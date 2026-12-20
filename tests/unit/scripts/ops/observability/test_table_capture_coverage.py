@@ -913,6 +913,16 @@ const page={locator:selector=>selector==='[data-viz-panel-key]'?{evaluateAll:asy
             "VERIFIED_MARKUP_TEXT",
             None,
         ),
+        (
+            "<table width=100%><tbody><tr><td colspan=2>A &amp;lt; B</td></tr></tbody></table>",
+            "A &lt; B",
+            "VERIFIED_MARKUP_TEXT",
+            None,
+        ),
+        ("<table>A&nbsp;B</table>", "A\u00a0B", "VERIFIED_MARKUP_TEXT", None),
+        ("left<missing>right", "leftright", None, None),
+        ("<table>&amp;lt;</table>", "<", None, None),
+        ("<table><unexpected>lost</unexpected></table>", "lost", None, None),
         ("unexpected", "value", None, None),
     ],
 )
