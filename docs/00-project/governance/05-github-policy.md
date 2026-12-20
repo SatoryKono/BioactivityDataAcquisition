@@ -992,7 +992,7 @@ before Actions artifacts expire after 30 days (`automation_mutated_github:false`
 Checklist (read-only `GET`, `--paginate` where paginated, no `PUT/PATCH/POST/DELETE`):
 `GET /repos/{owner}/{repo}/rulesets?per_page=100&includes_parents=true` (follow `Link` until absent; do not assume the two historical ids are the full list) → `GET /rulesets/{id}` for every returned id → record enforcement and stored contexts separately, including ids that do not target `main` → `GET /rules/branches/main` → `GET /branches/main/protection` (HTTP 404 `Branch not protected` is an answered empty classic protection, not an unknown failure) → `GET /code-scanning/alerts?per_page=100` → `GET /labels?per_page=100 --paginate` (record the current label count) → `GET /repos/{repo} --jq '{has_wiki,default_branch}'`. A stored `ci/circleci:*` context on a disabled ruleset is not active CircleCI protection and is not GitHub Actions enforcement. Compare the result with §3; do not expect `enforcement: active` unless that GET shows it.
 Escalation: drift → open/update governance issue (high-risk → Security lane/Release engineering day of review); do not expand token scopes.
-Verification (no token, dry-run): `pytest tests/architecture/test_github_governance_review.py` (`READ_ONLY_GH_COMMANDS` + `workflow_dispatch` + the quarterly `nightly.yml` delegation guard).
+Verification (no token, dry-run): `pytest tests/architecture/test_github_governance_review.py` (read-only command shapes, `workflow_dispatch` and quarterly `nightly.yml` delegation).
 
 ### Evidence (2026-08-28)
 

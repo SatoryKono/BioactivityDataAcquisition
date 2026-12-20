@@ -189,6 +189,35 @@ def test_client_rejects_mutating_gh_surfaces() -> None:
         TOOL._git_head(ROOT, "--output=unexpected")
 
 
+@pytest.mark.parametrize(
+    "flag", ["--method=PUT", "-XPOST", "-fkey=value", "--input=data"]
+)
+def test_review_rejects_combined_flags(flag: str) -> None:
+    TOOL.ReadOnlyGitHubClient.assert_read_only(["api", "repos/o/r?per_page=100&page=2"])
+    with pytest.raises(TOOL.GitHubReviewError):
+        TOOL.ReadOnlyGitHubClient.assert_read_only(["api", "repos/o/r", flag])
+    with pytest.raises(TOOL.GitHubReviewError):
+        TOOL.ReadOnlyGitHubClient.assert_read_only(["api", flag])
+
+
+def test_only_listed_numeric_ruleset_ids_reach_github() -> None:
+    requests = []
+
+    class Client:
+        def api_optional(self, endpoint: str) -> dict:
+            requests.append(endpoint)
+            return {"available": True}
+
+    client = Client()
+    for invalid in ("--method=POST", "42", -1, True):
+        result = TOOL._read_governed_ruleset(client, "o/r", [{"id": invalid}], invalid)
+        assert not result["available"]
+    assert not TOOL._read_governed_ruleset(client, "o/r", [{"id": 43}], 42)["available"]
+    assert not requests
+    TOOL._read_governed_ruleset(client, "o/r", [{"id": 42}], 42)
+    assert requests == ["repos/o/r/rulesets/42"]
+
+
 def test_cli_paths_are_confined_but_explicit_runner_temp_is_supported(
     tmp_path: Path,
 ) -> None:

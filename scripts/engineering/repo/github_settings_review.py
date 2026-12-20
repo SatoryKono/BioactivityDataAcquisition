@@ -28,18 +28,7 @@ from scripts.engineering.repo.check_github_actions_runtime_policy import (
     selected_actions_patterns,
 )
 
-MUTATING_GH_ARGUMENTS = frozenset(
-    {
-        "-X",
-        "--method",
-        "-f",
-        "-F",
-        "--field",
-        "--raw-field",
-        "--input",
-    }
-)
-READ_ONLY_GH_COMMANDS = frozenset({("api",), ("repo", "view")})
+_REPO_VIEW = ("repo", "view", "--json", "nameWithOwner,defaultBranchRef")
 _GITHUB_DIRNAME = ".github"
 _CODEQL_HOSTED_WORKFLOW_PATH = "dynamic/github-code-scanning/codeql"
 ControlResult = tuple[bool | None, str]
@@ -103,17 +92,17 @@ class ReadOnlyGitHubClient:
 
     @staticmethod
     def assert_read_only(args: Sequence[str]) -> None:
-        if not args:
-            raise GitHubReviewError("empty gh command")
-        allowed = any(
-            tuple(args[: len(prefix)]) == prefix for prefix in READ_ONLY_GH_COMMANDS
-        )
-        if not allowed:
-            raise GitHubReviewError(
-                f"mutating or unsupported gh command rejected: {args[0]}"
-            )
-        if any(argument in MUTATING_GH_ARGUMENTS for argument in args):
-            raise GitHubReviewError("mutating gh api argument rejected")
+        if tuple(args) == _REPO_VIEW:
+            return
+        if (
+            len(args) in (2, 3)
+            and args[0] == "api"
+            and args[1].startswith("repos/")
+            and not any(ch.isspace() for ch in args[1])
+            and (len(args) == 2 or args[2] == "--silent")
+        ):
+            return
+        raise GitHubReviewError("mutating or unsupported gh command rejected")
 
     def _environment(self, token: str | None) -> dict[str, str]:
         environment = os.environ.copy()
@@ -296,6 +285,20 @@ def _hosted_codeql_workflows(
     return hosted
 
 
+def _read_governed_ruleset(
+    client: ReadOnlyGitHubClient,
+    repository: str,
+    rulesets: list[dict[str, Any]],
+    expected_id: int,
+) -> dict[str, Any]:
+    """Only use a positive integer returned by the repository listing in argv."""
+    for item in rulesets:
+        rule_id = item.get("id")
+        if type(rule_id) is int and rule_id > 0 and rule_id == expected_id:
+            return client.api_optional(f"repos/{repository}/rulesets/{rule_id:d}")
+    return {"available": False, "reason": "governed ruleset not listed"}
+
+
 def collect_snapshot(
     client: ReadOnlyGitHubClient,
     repo_root: Path,
@@ -305,7 +308,7 @@ def collect_snapshot(
     source_git_ref: str = "HEAD",
 ) -> dict[str, Any]:
     generated_at = (now or datetime.now(UTC)).astimezone(UTC)
-    identity = client.json(["repo", "view", "--json", "nameWithOwner,defaultBranchRef"])
+    identity = client.json(_REPO_VIEW)
     repository = identity["nameWithOwner"]
     repo_payload = client.json(["api", f"repos/{repository}"])
     rulesets = client.api_pages(f"repos/{repository}/rulesets")
@@ -416,8 +419,11 @@ def collect_snapshot(
             for item in rulesets
         ],
         "default_branch_rules": default_branch_rules,
-        "governed_ruleset": client.api_optional(
-            f"repos/{repository}/rulesets/{policy['default_branch_required_checks']['ruleset_id']}"
+        "governed_ruleset": _read_governed_ruleset(
+            client,
+            repository,
+            rulesets,
+            policy["default_branch_required_checks"]["ruleset_id"],
         ),
         "workflow_permissions": client.api_optional(
             f"repos/{repository}/actions/permissions/workflow"
