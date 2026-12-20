@@ -1,0 +1,65 @@
+{
+  "columns": [
+    "target_id",
+    "taxonomy_id",
+    "target_components",
+    "target_class_profile_sha256",
+    "effective_class",
+    "effective_subclasses",
+    "iuphar_class",
+    "iuphar_subclasses",
+    "local_class",
+    "local_subclasses",
+    "target_subgroup",
+    "target_subclass_evidence",
+    "classification_evidence_refs",
+    "ec_evidence",
+    "_is_current"
+  ],
+  "composite": "NOT_RUN",
+  "gold": {
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "file": "part-00001-45cc172d-d7f9-4d1b-8164-3b7275a2f8c9-c000.snappy.parquet",
+    "file_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "rows": 9142,
+    "sorted_ids_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "version": 13
+  },
+  "input_reasons": {
+    "BRONZE_ONLY": 341,
+    "INCOMPLETE_BINDING": 26,
+    "MULTIPLE_COMPONENTS": 1,
+    "NO_COMPONENT": 2,
+    "NO_ROLE_REVIEW": 9817,
+    "REVIEW_HOLD": 1,
+    "SUBGROUP_ONLY": 848,
+    "TAXON_GROUP": 19
+  },
+  "input_targets": 11055,
+  "issue": 14831,
+  "last_stage": {
+    "bronze": 341,
+    "gold": 9142,
+    "silver": 1572
+  },
+  "production_admitted": false,
+  "profile_sha256": "62d8b6a21a6ef85a6db4038acaddfce16df54a57cc8505082cd960cc223355d7",
+  "projection": {
+    "after_sha256": "cc99c3f3c21e4d89743ed5e146608b08ed59316377e82b9e5557db56c42432d3",
+    "before_sha256": "cc99c3f3c21e4d89743ed5e146608b08ed59316377e82b9e5557db56c42432d3",
+    "ordered_bindings_sha256": "c611496eef644b8bbe1b253f8df69c11a905bbbd56d41f4112ab113f6025764b",
+    "reasons": {
+      "INCOMPLETE_BINDING": 16,
+      "NO_ROLE_REVIEW": 8275,
+      "REVIEW_HOLD": 1,
+      "SUBGROUP_ONLY": 848,
+      "TAXON_GROUP": 2
+    },
+    "reviewed_role_targets": 0,
+    "rows": 9142,
+    "withheld": 9142
+  },
+  "research_profile": "TC-RF-215-research-v1",
+  "review_sha256": "80016e1272fd9f144e5f086f9daf2403c23a46967f0560d855ca6915160972ce"
+}
