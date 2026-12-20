@@ -326,6 +326,14 @@ IUPHAR_IDENTIFIER_ROLES_RF002_TEST = (
 )
 IUPHAR_POLICY_TEST = "tests/unit/iuphar_target_class/test_policy.py"
 TAXONOMY_FAMILY_AUDIT_TEST = "tests/contract/test_taxonomy_family_audit.py"
+TAXONOMY_IDENTITY_TESTS = (
+    "tests/contract/test_taxonomy_node_identity_schema.py",
+    TAXONOMY_FAMILY_AUDIT_TEST,
+)
+TAXONOMY_STABILITY_TESTS = (
+    "tests/contract/test_taxonomy_node_stability.py",
+    *TAXONOMY_IDENTITY_TESTS,
+)
 IUPHAR_PIPELINE_TEST = "tests/unit/iuphar_target_class/test_pipeline.py"
 IUPHAR_INTEGRATION_ACCEPTANCE_TEST = (
     "tests/unit/iuphar_target_class/test_integration_acceptance.py"
@@ -4210,20 +4218,9 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
-    "reports/evidence/14850/": (
-        "tests/contract/test_taxonomy_node_stability.py",
-        "tests/contract/test_taxonomy_node_identity_schema.py",
-        "tests/contract/test_taxonomy_family_audit.py",
-    ),
-    "reports/evidence/14851/": (
-        "tests/contract/test_taxonomy_node_stability.py",
-        "tests/contract/test_taxonomy_node_identity_schema.py",
-        "tests/contract/test_taxonomy_family_audit.py",
-    ),
-    "reports/evidence/14849/": (
-        "tests/contract/test_taxonomy_node_identity_schema.py",
-        "tests/contract/test_taxonomy_family_audit.py",
-    ),
+    "reports/evidence/14849/": TAXONOMY_IDENTITY_TESTS,
+    "reports/evidence/14850/": TAXONOMY_STABILITY_TESTS,
+    "reports/evidence/14851/": TAXONOMY_STABILITY_TESTS,
 }
 
 FAST_GOVERNANCE = "fast-governance"
