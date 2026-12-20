@@ -21,6 +21,26 @@ _RUN = "l2-14615-14636-20261218T1051Z/iuphar-classification-extension"
 _OWNER = (
     "l2-14538/outputs/rf005c-e5216daa/approval-20261218-ec/rf005c-user-approved-979.csv"
 )
+_REVIEWER_ZIP = "reviewer-v2.zip"
+_APPENDIX = (
+    "closeout-14706-14724-20261219/14721/source-check/A-transcription-normalized.csv"
+)
+_APPENDIX_SHA = "543a68304fb653ebec4edd642e7df67568c9e077cb37267d996147541232ca4c"  # pragma: allowlist secret
+_REFERENCES_SHA = "c55f3bfb8424269ebed4ac07a6b94f288bbfa90c3d9b6179fb3e9be82991369b"  # pragma: allowlist secret
+_APPENDIX_IDS_SHA = "6a4df5ffd2b51a0d0bb6c9438038ff41063f369443fc76dce3f9037a070d1390"  # pragma: allowlist secret
+_PARENT_IDS_SHA = "a98316035a89501b9cc5c970030d7db7c10315986c958509540a928ea5fb86e9"  # pragma: allowlist secret
+_EXPECTED_SCREEN = {
+    "appendix": 254,
+    "parent_changes": 67,
+    "ion_channels": 83,
+    "receptors": 20,
+    "owner_overlap": 0,
+    "parent_overlap": 32,
+    "outside_overlap": 7,
+    "blind_overlap": 39,
+    "rf008_keys": 112,
+    "rf008_overlap": 16,
+}
 _CARDS = "blind-review-v2.csv"
 _INSTRUCTIONS = "review-protocol-v2.md"
 _DELIVERY_SHA = "49a27bf1f1994d53ae3eb172cdcd810b8ea45c8f51b26a3c94bc2bee95d4fee6"  # pragma: allowlist secret
@@ -100,6 +120,51 @@ def _match(cards: Index, registry: Index, *, owner: bool) -> None:
             raise ValueError(f"blind identity mismatch: {key}")
 
 
+def _screen_appendix(
+    transcription: bytes,
+    references: bytes,
+    history: Index,
+    owners: set[str],
+    parents: set[str],
+    outside: set[str],
+) -> dict[str, object]:
+    """Check cohort membership without exposing proposals or linking blind IDs."""
+    rows = _index(read_csv_records(transcription)[1], 254)
+    ids = set(rows)
+    if _id_sha(ids) != _APPENDIX_IDS_SHA or not ids <= history.keys():
+        raise ValueError("appendix cohort differs from RF-202 or Gold")
+    changed = {key for key, row in rows.items() if row["route"] == "parent"}
+    if _id_sha(changed) != _PARENT_IDS_SHA:
+        raise ValueError("parent-change cohort differs from RF-202")
+    refs = read_csv_records(references)[1]
+    # Each RF-008 key can have several sources. Count keys, not citations.
+    controls = {row["target_id"] for row in refs}
+    channels = {key for key in ids if history[key]["v13"] == "Ion Channel"}
+    receptors = {key for key in ids if history[key]["v13"] == "Receptor"}
+    counts = {
+        "appendix": len(ids),
+        "parent_changes": len(changed),
+        "ion_channels": len(channels),
+        "receptors": len(receptors),
+        "owner_overlap": len(ids & owners),
+        "parent_overlap": len(ids & parents),
+        "outside_overlap": len(ids & outside),
+        "blind_overlap": len(ids & (owners | parents | outside)),
+        "rf008_keys": len(controls),
+        "rf008_overlap": len(ids & controls),
+    }
+    if counts != _EXPECTED_SCREEN:
+        raise ValueError("unexpected Gold strata or control overlap")
+    return {
+        "scope": "ID_SCREENING_ONLY",
+        "counts": counts,
+        "ids_sha256": _id_sha(ids),
+        "parent_changes_sha256": _id_sha(changed),
+        "full_identity_verified": False,
+        "write_allowed": False,
+    }
+
+
 def build_manifest(audit_runs: Path) -> dict[str, object]:
     """Check the original delivery and return an answer-free preparation record."""
     run = audit_runs / _RUN
@@ -122,15 +187,16 @@ def build_manifest(audit_runs: Path) -> dict[str, object]:
     gold = json.loads(read(_EVIDENCE / "rf100-readiness.json", _GOLD_SHA))["chembl"][
         "gold"
     ]
-    frame = set(_index(read_csv_records(history)[1], gold["rows"]))
+    gold_rows = _index(read_csv_records(history)[1], gold["rows"])
+    frame = set(gold_rows)
     if _id_sha(frame) != gold["sorted_target_id_lf_sha256"]:
         raise ValueError("RF-100 Gold frame mismatch")
 
     checks = json.loads(
         read(rev / "control-validation-v2.json", files["control-validation-v2.json"])
     )
-    packet = read(rev / "reviewer-v2.zip", files["reviewer-v2.zip"])
-    members = delivery["archives"]["reviewer-v2.zip"]["members"]
+    packet = read(rev / _REVIEWER_ZIP, files[_REVIEWER_ZIP])
+    members = delivery["archives"][_REVIEWER_ZIP]["members"]
     raw = _review_csv(packet, members)
     cards = _blind_cards(
         raw, checks["blind_review"]["fields_blank"], selection["blind_ids"]
@@ -154,12 +220,20 @@ def build_manifest(audit_runs: Path) -> dict[str, object]:
         raise ValueError("registry or outside controls changed")
     return {
         "issue": 14809,
+        "appendix_screen": _screen_appendix(
+            read(audit_runs / _APPENDIX, _APPENDIX_SHA),
+            read(run / "class-references.csv", _REFERENCES_SHA),
+            gold_rows,
+            set(owners),
+            set(parents),
+            outside,
+        ),
         "release": "ChEMBL 37",
         "gold": gold,
         "delivery": delivery["version"],
-        "reviewer_bundle": "reviewer-v2.zip",
+        "reviewer_bundle": _REVIEWER_ZIP,
         "reviewer_protocol": "review-protocol-v2.md",
-        "preparation_protocol": "RF-115-inputs-v1",
+        "preparation_protocol": "RF-115-inputs-v2",
         "review_fields_required_blank": checks["blind_review"]["fields_blank"],
         "source_commit": delivery["diagnostic_main"],
         "input_sha256": hashes,

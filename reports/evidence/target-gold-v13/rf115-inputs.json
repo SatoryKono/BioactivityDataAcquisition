@@ -1537,6 +1537,25 @@
     "CHEMBL6196184",
     "CHEMBL6197"
   ],
+  "appendix_screen": {
+    "counts": {
+      "appendix": 254,
+      "blind_overlap": 39,
+      "ion_channels": 83,
+      "outside_overlap": 7,
+      "owner_overlap": 0,
+      "parent_changes": 67,
+      "parent_overlap": 32,
+      "receptors": 20,
+      "rf008_keys": 112,
+      "rf008_overlap": 16
+    },
+    "full_identity_verified": false,
+    "ids_sha256": "6a4df5ffd2b51a0d0bb6c9438038ff41063f369443fc76dce3f9037a070d1390",
+    "parent_changes_sha256": "a98316035a89501b9cc5c970030d7db7c10315986c958509540a928ea5fb86e9",
+    "scope": "ID_SCREENING_ONLY",
+    "write_allowed": false
+  },
   "blind_ids_sha256": "0301b0962142fe369cc5a001f2dd553de1b03b138eca654362a07479f74add89",
   "counts": {
     "outside": 100,
@@ -1560,6 +1579,8 @@
   "handoff_to_14617": false,
   "independent_review": "PENDING",
   "input_sha256": {
+    "A-transcription-normalized.csv": "543a68304fb653ebec4edd642e7df67568c9e077cb37267d996147541232ca4c",
+    "class-references.csv": "c55f3bfb8424269ebed4ac07a6b94f288bbfa90c3d9b6179fb3e9be82991369b",
     "cohort.json": "7e6c426d9f767aef0636d0d160afab5b8c7e65f0d4f296b2a30605168fe897b8",
     "control-validation-v2.json": "4408c3b7e3e0f737cbab108173e5a86001080810b5a129c00df042449a76bebb",
     "delivery-v2.json": "49a27bf1f1994d53ae3eb172cdcd810b8ea45c8f51b26a3c94bc2bee95d4fee6",
@@ -1571,8 +1592,8 @@
     "selection.json": "559e955ef2d68ef898f32c6891276d9956ee36ab94ef554a05806c8a542dca02"
   },
   "issue": 14809,
-  "preparation_protocol": "RF-115-inputs-v1",
-  "protocol_sha256": "da758379b6436916650f575e98dffddff7b5f6a07007e115e8460d5114ea1d7a",
+  "preparation_protocol": "RF-115-inputs-v2",
+  "protocol_sha256": "3c115e4884256d39a066dcc04823561de82382cccb90f37f316233e1b6c065bd",
   "rejected_inputs": [],
   "release": "ChEMBL 37",
   "review_fields_required_blank": [

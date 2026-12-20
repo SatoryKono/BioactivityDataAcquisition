@@ -138,6 +138,59 @@ def test_registry_identity_must_match_the_card(*, owner: bool) -> None:
             rf._match({"T": card}, {"T": {**registry, field: "other"}}, owner=owner)
 
 
+def test_screen_is_aggregate_only_and_never_authorizes_a_write() -> None:
+    """The published result must contain no mapping to individual controls."""
+    screen = json.loads(MANIFEST.read_bytes())["appendix_screen"]
+    assert screen["scope"] == "ID_SCREENING_ONLY"
+    assert screen["full_identity_verified"] is screen["write_allowed"] is False
+    assert screen["counts"] == rf._EXPECTED_SCREEN
+    assert screen["ids_sha256"] == rf._APPENDIX_IDS_SHA
+    assert screen["parent_changes_sha256"] == rf._PARENT_IDS_SHA
+    assert "CHEMBL" not in json.dumps(screen)
+
+
+def test_screen_rejects_substitution_and_uses_distinct_controls(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Keep the 254-row size fixed while corrupting one input at a time."""
+    keys = [f"T{i}" for i in range(254)]
+    history = {
+        key: {"v13": "Ion Channel" if i < 83 else "Receptor" if i < 103 else "Other"}
+        for i, key in enumerate(keys)
+    }
+    cohort = "target_id,route\n" + "".join(
+        key + (",parent\n" if i < 67 else ",subclass\n") for i, key in enumerate(keys)
+    )
+    refs = (
+        "target_id\n"
+        + "T0\n" * 2
+        + "".join(f"T{i}\n" for i in range(1, 16))
+        + "".join(f"U{i}\n" for i in range(96))
+    )
+    monkeypatch.setattr(rf, "_APPENDIX_IDS_SHA", rf._id_sha(set(keys)))
+    monkeypatch.setattr(rf, "_PARENT_IDS_SHA", rf._id_sha(set(keys[:67])))
+
+    def screen(data: str, controls: str) -> dict[str, object]:
+        return rf._screen_appendix(
+            data.encode(),
+            controls.encode(),
+            history,
+            set(),
+            set(keys[:32]),
+            set(keys[32:39]),
+        )
+
+    assert screen(cohort, refs)["counts"] == rf._EXPECTED_SCREEN
+    with pytest.raises(ValueError, match="appendix cohort"):
+        screen(cohort.replace("T253,", "X253,"), refs)
+    with pytest.raises(ValueError, match="parent-change"):
+        screen(cohort.replace("T0,parent", "T0,subclass"), refs)
+    with pytest.raises(ValueError, match="control overlap"):
+        screen(cohort, refs.replace("T1\n", "X1\n"))
+    with pytest.raises(ValueError, match="duplicate"):
+        screen(cohort.replace("T253,", "T252,"), refs)
+
+
 def test_missing_delivery_cannot_reuse_existing_receipt(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError, match="delivery-v2"):
         rf.main(["--audit-runs", str(tmp_path), "--check"])
