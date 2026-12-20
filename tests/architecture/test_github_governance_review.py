@@ -5,6 +5,7 @@ import importlib.util
 import json
 from pathlib import Path
 import sys
+from types import ModuleType
 
 import pytest
 import yaml
@@ -15,7 +16,7 @@ TOOL_PATH = ROOT / "scripts" / "engineering" / "repo" / "github_settings_review.
 POLICY_PATH = ROOT / "configs" / "quality" / "github_governance_policy.json"
 
 
-def _load_tool():
+def _load_tool() -> ModuleType:
     spec = importlib.util.spec_from_file_location("github_settings_review", TOOL_PATH)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
@@ -30,7 +31,9 @@ pytestmark = pytest.mark.architecture
 
 
 def _policy() -> dict:
-    return json.loads(POLICY_PATH.read_text(encoding="utf-8"))
+    policy = json.loads(POLICY_PATH.read_text(encoding="utf-8"))
+    assert isinstance(policy, dict)
+    return policy
 
 
 def _passing_snapshot() -> dict:
@@ -60,6 +63,22 @@ def _passing_snapshot() -> dict:
             # Live GET 2026-09-10T02:53:01+03:00: ruleset main is active (#10267).
             {"name": "main", "enforcement": "active"}
         ],
+        "governed_ruleset": {
+            "available": True,
+            "payload": {
+                "id": 13643213,
+                "target": "branch",
+                "enforcement": "active",
+                "bypass_actors": [],
+            },
+        },
+        "workflow_permissions": {
+            "available": True,
+            "payload": {
+                "default_workflow_permissions": "read",
+                "can_approve_pull_request_reviews": False,
+            },
+        },
         "default_branch_rules": {
             "available": True,
             "payload": [
@@ -80,8 +99,13 @@ def _passing_snapshot() -> dict:
                 {
                     "type": "pull_request",
                     "ruleset_id": 13643213,
-                    "parameters": {"allowed_merge_methods": ["squash"]},
+                    "parameters": {
+                        "allowed_merge_methods": ["squash"],
+                        "required_review_thread_resolution": True,
+                    },
                 },
+                {"type": "deletion", "ruleset_id": 13643213},
+                {"type": "non_fast_forward", "ruleset_id": 13643213},
             ],
         },
         "actions_permissions": {
@@ -166,6 +190,35 @@ def test_client_rejects_mutating_gh_surfaces() -> None:
         TOOL.ReadOnlyGitHubClient.assert_read_only(["issue", "create"])
     with pytest.raises(TOOL.GitHubReviewError):
         TOOL._git_head(ROOT, "--output=unexpected")
+
+
+@pytest.mark.parametrize(
+    "flag", ["--method=PUT", "-XPOST", "-fkey=value", "--input=data"]
+)
+def test_review_rejects_combined_flags(flag: str) -> None:
+    TOOL.ReadOnlyGitHubClient.assert_read_only(["api", "repos/o/r?per_page=100&page=2"])
+    with pytest.raises(TOOL.GitHubReviewError):
+        TOOL.ReadOnlyGitHubClient.assert_read_only(["api", "repos/o/r", flag])
+    with pytest.raises(TOOL.GitHubReviewError):
+        TOOL.ReadOnlyGitHubClient.assert_read_only(["api", flag])
+
+
+def test_only_listed_numeric_ruleset_ids_reach_github() -> None:
+    requests = []
+
+    class Client:
+        def api_optional(self, endpoint: str) -> dict:
+            requests.append(endpoint)
+            return {"available": True}
+
+    client = Client()
+    for invalid in ("--method=POST", "42", -1, True):
+        result = TOOL._read_governed_ruleset(client, "o/r", [{"id": invalid}], invalid)
+        assert not result["available"]
+    assert not TOOL._read_governed_ruleset(client, "o/r", [{"id": 43}], 42)["available"]
+    assert not requests
+    TOOL._read_governed_ruleset(client, "o/r", [{"id": 42}], 42)
+    assert requests == ["repos/o/r/rulesets/42"]
 
 
 def test_cli_paths_are_confined_but_explicit_runner_temp_is_supported(
@@ -319,6 +372,160 @@ def test_squash_only_checks_effective_pr_rule(
     assert control["status"] == expected
 
 
+@pytest.mark.parametrize(
+    ("key", "field", "value", "control_id"),
+    [
+        ("governed_ruleset", "bypass_actors", [{"actor_id": 5}], "GH-RULESET-003"),
+        ("governed_ruleset", "enforcement", "disabled", "GH-RULESET-003"),
+        ("governed_ruleset", "target", "tag", "GH-RULESET-003"),
+        ("governed_ruleset", "id", 42, "GH-RULESET-003"),
+        (
+            "workflow_permissions",
+            "default_workflow_permissions",
+            "write",
+            "GH-ACTIONS-004",
+        ),
+        (
+            "workflow_permissions",
+            "can_approve_pull_request_reviews",
+            True,
+            "GH-ACTIONS-004",
+        ),
+    ],
+)
+def test_settings_drift_despite_passing_required_checks(
+    key: str, field: str, value: object, control_id: str
+) -> None:
+    snapshot = _passing_snapshot()
+    snapshot[key]["payload"][field] = value
+    result = TOOL.evaluate_snapshot(snapshot, _policy())
+    controls = {c["id"]: c for c in result["controls"]}
+    assert controls["GH-RULESET-002"]["status"] == "pass"
+    assert controls[control_id]["status"] == "drift"
+
+
+@pytest.mark.parametrize("kind", ["deletion", "non_fast_forward", "pull_request"])
+def test_branch_guardrails_cannot_come_from_another_ruleset(kind: str) -> None:
+    snapshot = _passing_snapshot()
+    rules = snapshot["default_branch_rules"]["payload"]
+    next(rule for rule in rules if rule["type"] == kind)["ruleset_id"] = 42
+    result = TOOL.evaluate_snapshot(snapshot, _policy())
+    item = next(c for c in result["controls"] if c["id"] == "GH-RULESET-004")
+    assert item["status"] == "drift"
+
+
+def test_hidden_merge_flags_do_not_mask_known_drift() -> None:
+    snapshot = _passing_snapshot()
+    policy = _policy()
+    for key in ("allow_squash_merge", "allow_merge_commit", "allow_rebase_merge"):
+        snapshot["settings"][key] = None
+    assert TOOL._control_squash_only(snapshot, policy)[0] is None
+    snapshot["settings"]["allow_merge_commit"] = True
+    assert TOOL._control_squash_only(snapshot, policy)[0] is False
+    snapshot["settings"]["allow_merge_commit"] = None
+    snapshot["default_branch_rules"]["payload"][1]["parameters"][
+        "allowed_merge_methods"
+    ] = ["squash", "rebase"]
+    assert TOOL._control_squash_only(snapshot, policy)[0] is False
+
+
+@pytest.mark.parametrize(
+    ("section", "hidden", "change", "control_id"),
+    [
+        ("governed_ruleset", "id", {}, "GH-RULESET-003"),
+        ("governed_ruleset", "target", {}, "GH-RULESET-003"),
+        ("governed_ruleset", "enforcement", {}, "GH-RULESET-003"),
+        ("governed_ruleset", "bypass_actors", {"target": "tag"}, "GH-RULESET-003"),
+        (
+            "governed_ruleset",
+            "bypass_actors",
+            {"enforcement": "disabled"},
+            "GH-RULESET-003",
+        ),
+        (
+            "governed_ruleset",
+            "target",
+            {"bypass_actors": [{"actor_id": 5}]},
+            "GH-RULESET-003",
+        ),
+        ("workflow_permissions", "default_workflow_permissions", {}, "GH-ACTIONS-004"),
+        (
+            "workflow_permissions",
+            "can_approve_pull_request_reviews",
+            {},
+            "GH-ACTIONS-004",
+        ),
+        (
+            "workflow_permissions",
+            "default_workflow_permissions",
+            {"can_approve_pull_request_reviews": True},
+            "GH-ACTIONS-004",
+        ),
+        (
+            "workflow_permissions",
+            "can_approve_pull_request_reviews",
+            {"default_workflow_permissions": "write"},
+            "GH-ACTIONS-004",
+        ),
+    ],
+)
+def test_partial_settings_preserve_confirmed_drift(
+    section: str, hidden: str, change: dict[str, object], control_id: str
+) -> None:
+    snapshot = _passing_snapshot()
+    payload = snapshot[section]["payload"]
+    del payload[hidden]
+    payload.update(change)
+    result = TOOL.evaluate_snapshot(snapshot, _policy())
+    control = next(c for c in result["controls"] if c["id"] == control_id)
+    assert control["status"] == ("drift" if change else "unavailable")
+
+
+def test_non_object_policy_is_rejected(tmp_path: Path) -> None:
+    policy = tmp_path / "invalid.json"
+    policy.write_text("[]", encoding="utf-8")
+    with pytest.raises(TOOL.GitHubReviewError, match="unsupported"):
+        TOOL._load_policy(policy)
+
+
+@pytest.mark.parametrize(
+    ("hidden", "drift"),
+    [
+        ("strict_required_status_checks_policy", False),
+        ("strict_required_status_checks_policy", True),
+        ("required_status_checks", False),
+        ("required_status_checks", True),
+    ],
+)
+def test_partial_status_policy(hidden: str, drift: bool) -> None:
+    snapshot = _passing_snapshot()
+    params = snapshot["default_branch_rules"]["payload"][0]["parameters"]
+    del params[hidden]
+    if drift:
+        if hidden == "required_status_checks":
+            params["strict_required_status_checks_policy"] = False
+        else:
+            params["required_status_checks"].pop()
+    result = TOOL.evaluate_snapshot(snapshot, _policy())
+    control = next(c for c in result["controls"] if c["id"] == "GH-RULESET-002")
+    assert control["status"] == ("drift" if drift else "unavailable")
+
+
+def test_hidden_bypasses_and_token_policy_are_not_passes() -> None:
+    snapshot = _passing_snapshot()
+    del snapshot["governed_ruleset"]["payload"]["bypass_actors"]
+    snapshot["workflow_permissions"] = {"available": False, "reason": "HTTP 403"}
+    snapshot["default_branch_rules"]["payload"][1]["parameters"][
+        "required_review_thread_resolution"
+    ] = False
+    result = TOOL.evaluate_snapshot(snapshot, _policy())
+    controls = {c["id"]: c for c in result["controls"]}
+    assert controls["GH-RULESET-003"]["status"] == "unavailable"
+    assert controls["GH-RULESET-004"]["status"] == "drift"
+    assert controls["GH-ACTIONS-004"]["status"] == "unavailable"
+    assert "403" in controls["GH-ACTIONS-004"]["evidence"]
+
+
 def test_required_checks_report_unavailable_for_historical_snapshot() -> None:
     snapshot = _passing_snapshot()
     del snapshot["default_branch_rules"]
@@ -326,6 +533,7 @@ def test_required_checks_report_unavailable_for_historical_snapshot() -> None:
     by_id = {item["id"]: item for item in result["controls"]}
     assert by_id["GH-RULESET-001"]["status"] == "unavailable"
     assert by_id["GH-RULESET-002"]["status"] == "unavailable"
+    assert by_id["GH-RULESET-004"]["status"] == "unavailable"
     assert by_id["GH-MERGE-001"]["status"] == "unavailable"
 
 
@@ -446,6 +654,8 @@ def test_policy_and_workflow_preserve_read_only_contract() -> None:
     assert "needs.clock.outputs.month == '07'" in nightly
     assert "needs.clock.outputs.month == '10'" in nightly
     assert "--fail-on-drift" not in workflow
+    assert "::warning::Settings review:" in workflow
+    assert "if-no-files-found: error" in workflow
     job_header = workflow.split("    steps:", 1)[0]
     assert "runner.temp" not in job_header
     assert "$RUNNER_TEMP/github-settings-review.json" in workflow

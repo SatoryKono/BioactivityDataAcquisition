@@ -10,7 +10,7 @@ Reviewers:
 - Release engineering
 Priority: P2
 Runtime profile: Local-Only governance review; GitHub API read-only access.
-Last verified: '2026-09-11'
+Last verified: '2026-12-20'
 
 ______________________________________________________________________
 
@@ -22,6 +22,12 @@ ______________________________________________________________________
   January, April, July, and October via `github-settings-quarterly-review.yml`.
   The reusable workflow also supports manual dispatch. The review stays
   read-only; a workflow definition does not prove successful scheduled runs.
+- Within five days, inspect the quarter-day Nightly run for the actual
+  `Read-only GitHub settings review` job and both artifacts. A failed
+  `clock` or `actions-health` dependency can prevent the job from starting.
+  If the job was skipped, failed or produced incomplete evidence, run the
+  local command below and record both the original run and the fallback.
+  Do not rerun the entire Nightly suite just to collect settings.
 - Run manually after migrations affecting rulesets, protected branches, merge
   methods, Actions policy, environments, security settings, CODEOWNERS, labels,
   Issue Forms, or Wiki ownership.
@@ -77,8 +83,13 @@ state.
 1. `GH-MERGE-001` requires squash only at both repository level and in the
    effective pull request rule of the governed ruleset. Missing method
    metadata is not proof of compliance.
-1. Compare the full ruleset's `bypass_actors` with the approved policy
-   separately. The two effective branch checks do not verify bypass actors.
+1. `GH-RULESET-003` checks the full governed ruleset for active branch
+   enforcement and an explicitly empty `bypass_actors` list. Hidden actors
+   are `unavailable`, not an empty list. `GH-RULESET-004` checks effective
+   deletion and non-fast-forward protection and resolved PR conversations
+   from that same ruleset. `GH-ACTIONS-004` checks read-only workflow
+   defaults and disabled token approval. Missing permissions require an
+   owner readback, not a broader workflow token.
 1. `accepted_exception` is not a pass. For `GH-SECRET-002` it records
    disabled validity checks on the named public repository until the fixed
    review date in policy. The Security lane must recheck eligibility then
@@ -119,6 +130,51 @@ companion.
 - Never broaden token permissions silently merely to make a control pass.
 
 ## Rollback
+
+### Prepare a local ruleset recovery candidate (no writes to GitHub)
+
+Before a settings migration, save a fresh owner-authorized report using
+the command above. Use a unique name per change, store it outside version
+control and restrict access. A public Actions artifact or historical receipt
+is not rollback authority. Check `snapshot.repository`, the branch, timestamp,
+full ruleset ID, scope and effective rules. For the current no-bypass policy,
+this local check prepares only the editable fields for review:
+
+```python
+import json
+from pathlib import Path
+
+folder = Path("reports/quality")
+report = json.loads((folder / "github-settings-review.json").read_text("utf-8"))
+snapshot = report["snapshot"]
+repo = snapshot["repository"]
+rule = snapshot["governed_ruleset"]["payload"]
+required = {"GH-RULESET-001", "GH-RULESET-002", "GH-RULESET-003",
+            "GH-RULESET-004", "GH-MERGE-001"}
+passed = {c["id"] for c in report["review"]["controls"] if c["status"] == "pass"}
+if not (
+    required <= passed
+    and repo["name_with_owner"] == rule["source"] == "SatoryKono/BioactivityDataAcquisition"
+    and repo["default_branch"] == "main"
+    and rule["id"] == 13643213 and rule["target"] == "branch"
+    and rule["enforcement"] == "active" and rule["bypass_actors"] == []
+    and rule["conditions"]["ref_name"] == {"include": ["refs/heads/main"], "exclude": []}
+    and rule["rules"]
+):
+    raise ValueError("Unexpected scope or incomplete protection evidence")
+fields = ("name", "target", "enforcement", "conditions", "rules", "bypass_actors")
+with (folder / "ruleset-13643213-restore.json").open("x", encoding="utf-8") as output:
+    json.dump({key: rule[key] for key in fields}, output, indent=2)
+```
+
+Compare the candidate with the original GET and a new GET immediately
+before recovery. Stop on concurrent changes or a scope mismatch. Obtain
+separate owner approval for the exact diff and ruleset ID. Never replay a
+snapshot wholesale. After an approved recovery, repeat the review and compare
+the stored and effective rules, including check publishers. For other settings
+use their own pre-change GETs and restore only the reviewed fields.
+
+### Review artifacts
 
 The review itself is read-only and has no GitHub-state rollback. If a report
 was generated from the wrong checkout or repository, discard that artifact,
