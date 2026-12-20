@@ -1220,6 +1220,12 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         IUPHAR_POLICY_TEST,
         "tests/unit/iuphar_target_class/test_rf000_target_classification.py",
     ),
+    "src/iuphar_target_class/rf211_taxonomy_inventory.py": (
+        "tests/unit/iuphar_target_class/test_rf211_taxonomy_inventory.py",
+    ),
+    "tests/unit/iuphar_target_class/test_rf211_taxonomy_inventory.py": (
+        "tests/unit/iuphar_target_class/test_rf211_taxonomy_inventory.py",
+    ),
     "src/iuphar_target_class/identifier_roles.py": (
         IUPHAR_IDENTIFIER_ROLES_RF002_TEST,
         IUPHAR_POLICY_TEST,
@@ -1740,6 +1746,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "docs/05-operations/runbooks/iuphar-target-classification.md": (
         DOC_CROSSREF_INTEGRITY_TEST,
         IUPHAR_IDENTIFIER_ROLES_RF002_TEST,
+        "tests/unit/iuphar_target_class/test_rf211_taxonomy_inventory.py",
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
     "docs/05-operations/runbooks/schema-evolution.md": (
@@ -4119,6 +4126,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/target-gold-v13/": (
         IUPHAR_RF005A_SUBCLASS_LOSSES_TEST,
         IUPHAR_RF100_READINESS_TEST,
+        "tests/unit/iuphar_target_class/test_rf211_taxonomy_inventory.py",
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
     "reports/evidence/12461/": (

@@ -2,7 +2,7 @@
 
 Quick overview of ADR status and distribution.
 
-**Last Updated**: 1970-01-01 00:00:00
+**Last Updated**: 2026-12-20 11:20:23
 
 ## 📈 Status Distribution
 
@@ -23,7 +23,7 @@ Quick overview of ADR status and distribution.
 | `Data Fetching` | 2 | 2.9% |
 | `Data Loading` | 2 | 2.9% |
 | `Data Modeling` | 3 | 4.4% |
-| `Data Quality` | 7 | 10.3% |
+| `Data Quality` | 8 | 11.8% |
 | `Deployment` | 1 | 1.5% |
 | `Documentation` | 3 | 4.4% |
 | `Domain Model` | 1 | 1.5% |
@@ -37,17 +37,16 @@ Quick overview of ADR status and distribution.
 | `Resilience` | 2 | 2.9% |
 | `Storage` | 3 | 4.4% |
 | `Testing` | 1 | 1.5% |
-| `architecture` | 1 | 1.5% |
 
 ## 🕒 Recent Activity
 
 Last 5 updated ADRs:
 
+- **ADR-068**: Multidimensional taxonomy for pharmacological targets (2026-12-20)
 - **ADR-067**: Controlled correction of target class and subclass (2026-12-18)
 - **ADR-066**: Enzyme working subclass for multiple EC classes (2026-12-13)
 - **ADR-065**: Target effective subclass projection 1.2 (2026-12-10)
 - **ADR-058**: Layered Port Registries (2026-12-04)
-- **ADR-064**: Engineering Toolkit Extraction (2026-11-30)
 
 ## 🎯 Health Metrics
 
