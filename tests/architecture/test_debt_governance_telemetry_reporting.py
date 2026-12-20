@@ -17,6 +17,7 @@ from pathlib import Path
 import sys
 from types import ModuleType
 from typing import TYPE_CHECKING, NamedTuple
+from unittest.mock import patch
 
 import pytest
 import yaml
@@ -71,12 +72,24 @@ def live_governance_evidence() -> _LiveGovernanceEvidence:
     dead_code_summary = dead_code_inventory.get("summary", {})
     assert isinstance(dead_code_summary, dict)
 
-    test_governance = collect_test_governance_report(ROOT)
-    test_governance_summary = test_governance["summary"]
+    # Capture the independent summary before telemetry maps the report fields.
+    # A stale artifact would otherwise trigger two full scans of the test tree.
+    test_governance_summary: dict[str, object] = {}
+
+    def capture_report(root: Path) -> dict[str, object]:
+        payload = collect_test_governance_report(root)
+        test_governance_summary.update(payload["summary"])
+        return payload
+
+    with patch.object(
+        telemetry, "collect_test_governance_report", side_effect=capture_report
+    ) as scan:
+        snapshot = telemetry.collect_debt_governance_snapshot()
+        scan.assert_called_once_with(ROOT)
 
     return _LiveGovernanceEvidence(
         telemetry,
-        telemetry.collect_debt_governance_snapshot(),
+        snapshot,
         dead_code_summary,
         test_governance_summary,
     )
