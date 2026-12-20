@@ -137,6 +137,8 @@ class CorrectionRequest:
     known_decision_ids: frozenset[str] = frozenset()
     supersession_edges: Mapping[str, str | None] | None = None
     mutate_official_fields: bool = False
+    form: str | None = None
+    previous_form: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
