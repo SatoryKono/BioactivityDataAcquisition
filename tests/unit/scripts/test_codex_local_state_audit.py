@@ -52,7 +52,13 @@ def test_audit_reports_aggregate_categories_without_sensitive_content(
     assert report["rules"]["dispositions"]["KEEP"] == 1
     assert report["rules"]["dispositions"]["REMOVE"] == 1
     assert report["rules"]["dispositions"]["SECRET_REVIEW"] == 1
-    assert report["permissions"]["unsafe_files"] >= 3
+    if os.name == "nt":
+        assert report["permissions"]["mode_observation"] == "not_posix"
+        assert report["permissions"]["unsafe_files"] == 0
+        assert report["permissions"]["unsafe_directories"] == 0
+    else:
+        assert report["permissions"]["mode_observation"] == "posix"
+        assert report["permissions"]["unsafe_files"] >= 3
     assert "fake-test-value" not in rendered
     assert "default.rules" not in rendered
     assert report["privacy"] == {
@@ -92,6 +98,27 @@ def test_remediation_backup_and_restore_on_non_sensitive_sample(
     if os.name != "nt":
         assert stat.S_IMODE(home.stat().st_mode) == 0o755
         assert stat.S_IMODE((home / "rules/default.rules").stat().st_mode) == 0o644
+
+
+def test_unobservable_posix_modes_do_not_fail_an_otherwise_clean_home(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home = tmp_path / ".codex"
+    (home / "rules").mkdir(parents=True)
+    rule = home / "rules" / "default.rules"
+    rule.write_text(
+        'prefix_rule(pattern=["git", "status"], decision="allow")\n',
+        encoding="utf-8",
+    )
+    os.chmod(home, 0o755)
+    os.chmod(rule, 0o644)
+    monkeypatch.setattr(local_state_audit, "_mode_observation", lambda: "not_posix")
+
+    report = local_state_audit.collect_audit(home, retention_days=90)
+
+    assert report["permissions"]["unsafe_files"] == 0
+    assert report["permissions"]["unsafe_directories"] == 0
+    assert report["status"] == "WARN"
 
 
 def test_retention_inventory_uses_metadata_only_and_classifies_age(
