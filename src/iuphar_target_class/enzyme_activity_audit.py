@@ -82,26 +82,22 @@ def compare_publication_scope(
     """Compare _validate_source_scope with the scope named by the publication."""
     observations = expand_ec_sources({**evidence, "sources": [source]})
     observed = observations[0]
+    keys = ("accession", "taxon", "component_id", "target_id", "component_form")
     mismatches = [
         field
-        for field in ("accession", "taxon", "component_id", "target_id")
-        if publication.get(field)
-        and publication.get(field)
-        != str(
-            {
-                "accession": evidence.get("accession"),
-                "taxon": evidence.get("taxon"),
-                "component_id": evidence.get("component_id"),
-                "target_id": evidence.get("target_id"),
-            }[field]
-        )
+        for field in keys
+        if (publication.get(field) or "").strip().casefold()
+        in ("", "unknown", "unspecified")
+        or publication.get(field) != evidence.get(field)
     ]
     return {
         "scope_ok": observed["scope_ok"],
         "publication_mismatches": mismatches,
         "complex_only": observed["complex_only"],
         "proves_subunit_catalysis": bool(
-            observed["scope_ok"] and not mismatches and not observed["complex_only"]
+            observed["scope_ok"]
+            and not mismatches
+            and observed["reaction_scope"] == "subunit"
         ),
     }
 

@@ -117,3 +117,18 @@ def test_molecular_function_route() -> None:
         )
         assert report["selected"] == ["tests/contract/test_molecular_function_axis.py"]
         assert report["covers_full_suite"] is False
+
+
+def test_protein_activity_route() -> None:
+    root = Path(__file__).resolve().parents[5]
+    files = [
+        root / "src/iuphar_target_class/protein_activity.py",
+        *(root / "reports/evidence/14854").iterdir(),
+    ]
+    assert len(files) >= 3
+    for path in files:
+        report = build_shadow_compare(
+            [path.relative_to(root).as_posix()], repo_root=root
+        )
+        assert report["selected"] == ["tests/contract/test_protein_activity_axis.py"]
+        assert report["covers_full_suite"] is False
