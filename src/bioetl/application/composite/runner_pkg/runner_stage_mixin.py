@@ -2,8 +2,14 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Callable
 
+import polars as pl
+
+from bioetl.application.composite.coordinator import EnrichmentCoordinatorService
+from bioetl.application.composite.dependency_coordinator import (
+    DependencyCoordinatorService,
+)
 from bioetl.application.composite.runner_pkg.runner_merge_stage_mixin import (
     CompositeRunnerMergeStageMixin,
 )
@@ -19,17 +25,7 @@ from bioetl.application.composite.runner_pkg.runner_stage_execution_mixin import
 from bioetl.application.composite.runner_pkg.runner_stage_support_mixin import (
     _CompositeRunnerStageSupportMixin,
 )
-
-if TYPE_CHECKING:
-    from collections.abc import Callable
-
-    import polars as pl
-
-    from bioetl.application.composite.coordinator import EnrichmentCoordinatorService
-    from bioetl.application.composite.dependency_coordinator import (
-        DependencyCoordinatorService,
-    )
-    from bioetl.domain.ports import ExecutionMetricsRunnerPort
+from bioetl.domain.ports import ExecutionMetricsRunnerPort
 
 __all__ = ["CompositeRunnerStageMixin"]
 
