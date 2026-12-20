@@ -18,7 +18,7 @@ import csv
 import hashlib
 import json
 import sys
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -68,7 +68,7 @@ def _snapshot_paths(gold_root: Path | None) -> tuple[Path | None, Path | None]:
     )
 
 
-def _component_form(row: dict[str, Any]) -> str:
+def _component_form(row: Mapping[str, Any]) -> str:
     """Return the processed component form without duplicating the payload."""
     raw = row.get("target_components")
     if raw:
