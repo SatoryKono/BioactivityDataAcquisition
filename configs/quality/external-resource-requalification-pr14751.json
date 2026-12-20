@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "9f66084141e01aa4dfce8ba24337d3523b92a935",
+  "source_ref": "9f66084141e01aa4dfce8ba24337d3523b92a935",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_classification_correction_contract.py": "Add current and previous form fields to the correction request. No I/O or acquisition.",
+    "src/bioetl/domain/normalization/target_classification_correction_policy.py": "Reject missing or substituted component forms using request data only. No external calls.",
+    "src/bioetl/infrastructure/audit/gold_v13_audit.py": "Expose the existing snapshot reader through a public wrapper without changing read or ownership semantics.",
+    "src/bioetl/infrastructure/audit/stream_c_class_audit.py": "Compute audit cohorts, counts and sorted identifier digests from supplied rows in memory. No new resources.",
+    "src/bioetl/infrastructure/audit/stream_c_class_contracts.py": "Declare typed dictionaries for audit results without runtime acquisition."
+  },
+  "new_resources": []
+}
