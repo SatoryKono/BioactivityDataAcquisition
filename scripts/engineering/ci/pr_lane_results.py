@@ -4222,10 +4222,14 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
+    "reports/evidence/14852/": (PROTEIN_FAMILY_AXIS_TEST,),
     "reports/evidence/14849/": TAXONOMY_IDENTITY_TESTS,
     "reports/evidence/14850/": TAXONOMY_STABILITY_TESTS,
     "reports/evidence/14851/": TAXONOMY_STABILITY_TESTS,
-    "reports/evidence/14852/": (PROTEIN_FAMILY_AXIS_TEST,),
+    "reports/evidence/14830/": (
+        "tests/contract/test_taxonomy_component_role_review.py",
+        *TAXONOMY_STABILITY_TESTS,
+    ),
 }
 
 FAST_GOVERNANCE = "fast-governance"

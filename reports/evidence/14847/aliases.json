@@ -1,0 +1,3662 @@
+{
+  "issue": 14847,
+  "parent": 14659,
+  "dictionary_version": "1.0.0",
+  "inputs": {
+    "dictionary.csv": "6cec3a6b0fa3000d4049e3df40f2f0a5575b505081308fdf9e197c10b5d22006",
+    "manifest.json": "4ef47f99993aa781a6859cb05174fb52141744746366303e2d05db8a5b319fb1",
+    "rf005c-user-approved-979.csv": "9090ae652c0ee8950650998779eeff53917bcafa35f12f26b73318c44952b76f",
+    "rf001b-review.csv": "da3c3afaaf96ad065a22a4a5372e1f7b9fb51b8d7fa9bd2c787fc45298eb99d5",
+    "rf001b-vocabulary.csv": "6297c4f37918991d4d05eaadcc7b62e25af6a5f712ac295386789f2cc6456cab",
+    "nodes-01.csv": "3372b63fb5f8ef03cb0387c4fae40fa0f193f9615beca38d550bc66cd2a34119"
+  },
+  "baseline": {
+    "decision": "ACCEPTED_RESEARCH_BASELINE",
+    "source_git": "ef3a5a0b0fea8b7eb123c5a489e3737fbabf364d",
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "version": 13,
+    "denominator": 9142,
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "snapshot_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+    "silver_delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+    "silver_delta_version": 24,
+    "gold_parquet_sha256": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d",
+    "source_run": "905a18e0-c00d-5a04-af9b-6af60a6a8958",
+    "effective_class": {
+      "filled": 9099,
+      "missing": 43
+    },
+    "effective_subclasses": {
+      "empty": 2867,
+      "specific": 5525,
+      "unresolved": 478,
+      "generic": 272
+    },
+    "missing_concrete": 3617,
+    "target_coverage": 0.9,
+    "additional_needed": 2703,
+    "subgroup_required": false
+  },
+  "key_fields": [
+    "source",
+    "field",
+    "parent",
+    "version",
+    "dimension",
+    "raw_label"
+  ],
+  "policy": "Case-sensitive full tuple. Reject duplicate keys even when destinations agree. Require both the row scope and explicit dimension. Comparison never overwrites source text. Missing or ambiguous context gives no replacement.",
+  "rules": [
+    {
+      "key": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "GPCR"
+      ],
+      "canonical": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "allowed": [
+        "CHEMBL1075194",
+        "CHEMBL1075198",
+        "CHEMBL1075262",
+        "CHEMBL1075263",
+        "CHEMBL1250366",
+        "CHEMBL1250405",
+        "CHEMBL1287626",
+        "CHEMBL1770041",
+        "CHEMBL1795124",
+        "CHEMBL1795147",
+        "CHEMBL2150843",
+        "CHEMBL2259248",
+        "CHEMBL2289",
+        "CHEMBL2304406",
+        "CHEMBL2304407",
+        "CHEMBL2490",
+        "CHEMBL2605",
+        "CHEMBL2720",
+        "CHEMBL2882",
+        "CHEMBL3217397",
+        "CHEMBL3341575",
+        "CHEMBL3707466",
+        "CHEMBL3799",
+        "CHEMBL3801",
+        "CHEMBL3831324",
+        "CHEMBL3998",
+        "CHEMBL4104",
+        "CHEMBL4105",
+        "CHEMBL4111",
+        "CHEMBL4130",
+        "CHEMBL4351",
+        "CHEMBL4820",
+        "CHEMBL4892",
+        "CHEMBL5067",
+        "CHEMBL5076",
+        "CHEMBL5155",
+        "CHEMBL5176",
+        "CHEMBL5291563",
+        "CHEMBL5456",
+        "CHEMBL5465308",
+        "CHEMBL5492",
+        "CHEMBL5494"
+      ],
+      "gate": "Exact match to the owner-approved label in the same row, with independently specified family dimension. Never infer a dimension from the abbreviation."
+    },
+    {
+      "key": [
+        "rf001b-review.csv",
+        "input_label",
+        "Other Protein Target",
+        "rf001b@da3c3afaaf96ad065a22a4a5372e1f7b9fb51b8d7fa9bd2c787fc45298eb99d5",
+        "family",
+        "Cyclins (CCN)"
+      ],
+      "canonical": [
+        "rf001b-review.csv",
+        "proposed_local_label",
+        "Other Protein Target",
+        "rf001b@da3c3afaaf96ad065a22a4a5372e1f7b9fb51b8d7fa9bd2c787fc45298eb99d5",
+        "family",
+        "Cyclins"
+      ],
+      "allowed": [
+        "CHEMBL2093",
+        "CHEMBL2412"
+      ],
+      "gate": "RF-001b local projection for the two exact CCNB1 records with raw node 1131 only. No new membership."
+    }
+  ],
+  "exceptions": [
+    "The observed raw GPCR key has undetermined dimension and stays on HOLD. The comparison is the separately approved family spelling of that target, accessible only through the family-scoped rule.",
+    "Nuclear hormone receptors and Nuclear receptor are separate official and effective values. This observed refinement is not a renaming rule.",
+    "Unqualified CCN, CCN1 through CCN6, CDK and inhibitors are excluded. Preserve the official spelling. No membership inference from the local Cyclins name.",
+    "Multifunctional and Regulatory enzyme subunit keep distinct dimensions. No deprecations, corrections or new nodes. Unknown terms remain on hold."
+  ],
+  "cases": {
+    "outcomes": {
+      "HOLD_RAW": 42,
+      "KEEP_SEPARATE": 96,
+      "KEEP_EXACT": 10,
+      "LOCAL_ALIAS": 2
+    },
+    "scope": 150,
+    "ids_sha256": "55eb4a484bfa73f7639a1546b6bbd3cb704d1bba43aa0b34d71c473bcad581ba",
+    "gain": 0
+  },
+  "checks": {
+    "mutated_key_positions": [
+      [
+        "GPCR",
+        0
+      ],
+      [
+        "GPCR",
+        1
+      ],
+      [
+        "GPCR",
+        2
+      ],
+      [
+        "GPCR",
+        3
+      ],
+      [
+        "GPCR",
+        4
+      ],
+      [
+        "GPCR",
+        5
+      ],
+      [
+        "Cyclins (CCN)",
+        0
+      ],
+      [
+        "Cyclins (CCN)",
+        1
+      ],
+      [
+        "Cyclins (CCN)",
+        2
+      ],
+      [
+        "Cyclins (CCN)",
+        3
+      ],
+      [
+        "Cyclins (CCN)",
+        4
+      ],
+      [
+        "Cyclins (CCN)",
+        5
+      ]
+    ],
+    "collisions_rejected": 2,
+    "order_invariant": true,
+    "unknown_id_denied": true
+  },
+  "rows": [
+    {
+      "target_id": "CHEMBL1075194",
+      "entity_id": "chembl:CHEMBL1075194",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1075198",
+      "entity_id": "chembl:CHEMBL1075198",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1075262",
+      "entity_id": "chembl:CHEMBL1075262",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1075263",
+      "entity_id": "chembl:CHEMBL1075263",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1250366",
+      "entity_id": "chembl:CHEMBL1250366",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1250405",
+      "entity_id": "chembl:CHEMBL1250405",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1287626",
+      "entity_id": "chembl:CHEMBL1287626",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1293229",
+      "entity_id": "chembl:CHEMBL1293229",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1293231",
+      "entity_id": "chembl:CHEMBL1293231",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1293321",
+      "entity_id": "chembl:CHEMBL1293321",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Other Protein Target",
+        "1.0.0",
+        "family",
+        "Cyclins"
+      ],
+      "disposition": "KEEP_EXACT",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Other Protein Target",
+        "1.0.0",
+        "family",
+        "Cyclins"
+      ],
+      "reason": "NO_PROVIDER_INFERENCE",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1741186",
+      "entity_id": "chembl:CHEMBL1741186",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1743244",
+      "entity_id": "chembl:CHEMBL1743244",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1764943",
+      "entity_id": "chembl:CHEMBL1764943",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1770041",
+      "entity_id": "chembl:CHEMBL1770041",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1795094",
+      "entity_id": "chembl:CHEMBL1795094",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1795124",
+      "entity_id": "chembl:CHEMBL1795124",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1795147",
+      "entity_id": "chembl:CHEMBL1795147",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1860",
+      "entity_id": "chembl:CHEMBL1860",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1870",
+      "entity_id": "chembl:CHEMBL1870",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1871",
+      "entity_id": "chembl:CHEMBL1871",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1914280",
+      "entity_id": "chembl:CHEMBL1914280",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1947",
+      "entity_id": "chembl:CHEMBL1947",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1961783",
+      "entity_id": "chembl:CHEMBL1961783",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1961784",
+      "entity_id": "chembl:CHEMBL1961784",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1961786",
+      "entity_id": "chembl:CHEMBL1961786",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1961787",
+      "entity_id": "chembl:CHEMBL1961787",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1961788",
+      "entity_id": "chembl:CHEMBL1961788",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1961789",
+      "entity_id": "chembl:CHEMBL1961789",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1961790",
+      "entity_id": "chembl:CHEMBL1961790",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1961791",
+      "entity_id": "chembl:CHEMBL1961791",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1961792",
+      "entity_id": "chembl:CHEMBL1961792",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1961793",
+      "entity_id": "chembl:CHEMBL1961793",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1977",
+      "entity_id": "chembl:CHEMBL1977",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL1994",
+      "entity_id": "chembl:CHEMBL1994",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2003",
+      "entity_id": "chembl:CHEMBL2003",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2004",
+      "entity_id": "chembl:CHEMBL2004",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2008",
+      "entity_id": "chembl:CHEMBL2008",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2034",
+      "entity_id": "chembl:CHEMBL2034",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2047",
+      "entity_id": "chembl:CHEMBL2047",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2055",
+      "entity_id": "chembl:CHEMBL2055",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL206",
+      "entity_id": "chembl:CHEMBL206",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2061",
+      "entity_id": "chembl:CHEMBL2061",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL208",
+      "entity_id": "chembl:CHEMBL208",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2093",
+      "entity_id": "chembl:CHEMBL2093",
+      "raw": [
+        "rf001b-review.csv",
+        "input_label",
+        "Other Protein Target",
+        "rf001b@da3c3afaaf96ad065a22a4a5372e1f7b9fb51b8d7fa9bd2c787fc45298eb99d5",
+        "family",
+        "Cyclins (CCN)"
+      ],
+      "disposition": "LOCAL_ALIAS",
+      "comparison": [
+        "rf001b-review.csv",
+        "proposed_local_label",
+        "Other Protein Target",
+        "rf001b@da3c3afaaf96ad065a22a4a5372e1f7b9fb51b8d7fa9bd2c787fc45298eb99d5",
+        "family",
+        "Cyclins"
+      ],
+      "reason": "EXACT_CCNB1_1131",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2128",
+      "entity_id": "chembl:CHEMBL2128",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2129",
+      "entity_id": "chembl:CHEMBL2129",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2146315",
+      "entity_id": "chembl:CHEMBL2146315",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2150843",
+      "entity_id": "chembl:CHEMBL2150843",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2189152",
+      "entity_id": "chembl:CHEMBL2189152",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2259248",
+      "entity_id": "chembl:CHEMBL2259248",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2289",
+      "entity_id": "chembl:CHEMBL2289",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2304406",
+      "entity_id": "chembl:CHEMBL2304406",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2304407",
+      "entity_id": "chembl:CHEMBL2304407",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2346490",
+      "entity_id": "chembl:CHEMBL2346490",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Other Protein Target",
+        "1.0.0",
+        "family",
+        "Cyclins"
+      ],
+      "disposition": "KEEP_EXACT",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Other Protein Target",
+        "1.0.0",
+        "family",
+        "Cyclins"
+      ],
+      "reason": "NO_PROVIDER_INFERENCE",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL235",
+      "entity_id": "chembl:CHEMBL235",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL239",
+      "entity_id": "chembl:CHEMBL239",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2401607",
+      "entity_id": "chembl:CHEMBL2401607",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Other Protein Target",
+        "1.0.0",
+        "family",
+        "Cyclins"
+      ],
+      "disposition": "KEEP_EXACT",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Other Protein Target",
+        "1.0.0",
+        "family",
+        "Cyclins"
+      ],
+      "reason": "NO_PROVIDER_INFERENCE",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2412",
+      "entity_id": "chembl:CHEMBL2412",
+      "raw": [
+        "rf001b-review.csv",
+        "input_label",
+        "Other Protein Target",
+        "rf001b@da3c3afaaf96ad065a22a4a5372e1f7b9fb51b8d7fa9bd2c787fc45298eb99d5",
+        "family",
+        "Cyclins (CCN)"
+      ],
+      "disposition": "LOCAL_ALIAS",
+      "comparison": [
+        "rf001b-review.csv",
+        "proposed_local_label",
+        "Other Protein Target",
+        "rf001b@da3c3afaaf96ad065a22a4a5372e1f7b9fb51b8d7fa9bd2c787fc45298eb99d5",
+        "family",
+        "Cyclins"
+      ],
+      "reason": "EXACT_CCNB1_1131",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2417346",
+      "entity_id": "chembl:CHEMBL2417346",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL242",
+      "entity_id": "chembl:CHEMBL242",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2422",
+      "entity_id": "chembl:CHEMBL2422",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Other Protein Target",
+        "1.0.0",
+        "family",
+        "Cyclins"
+      ],
+      "disposition": "KEEP_EXACT",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Other Protein Target",
+        "1.0.0",
+        "family",
+        "Cyclins"
+      ],
+      "reason": "NO_PROVIDER_INFERENCE",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2458",
+      "entity_id": "chembl:CHEMBL2458",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2459",
+      "entity_id": "chembl:CHEMBL2459",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2490",
+      "entity_id": "chembl:CHEMBL2490",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2596",
+      "entity_id": "chembl:CHEMBL2596",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2605",
+      "entity_id": "chembl:CHEMBL2605",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2720",
+      "entity_id": "chembl:CHEMBL2720",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2724",
+      "entity_id": "chembl:CHEMBL2724",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2792",
+      "entity_id": "chembl:CHEMBL2792",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2805",
+      "entity_id": "chembl:CHEMBL2805",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2808",
+      "entity_id": "chembl:CHEMBL2808",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2882",
+      "entity_id": "chembl:CHEMBL2882",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL2995",
+      "entity_id": "chembl:CHEMBL2995",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3021",
+      "entity_id": "chembl:CHEMBL3021",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3056",
+      "entity_id": "chembl:CHEMBL3056",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3065",
+      "entity_id": "chembl:CHEMBL3065",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3072",
+      "entity_id": "chembl:CHEMBL3072",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3084",
+      "entity_id": "chembl:CHEMBL3084",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3091268",
+      "entity_id": "chembl:CHEMBL3091268",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3144",
+      "entity_id": "chembl:CHEMBL3144",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3150",
+      "entity_id": "chembl:CHEMBL3150",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3217397",
+      "entity_id": "chembl:CHEMBL3217397",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3217403",
+      "entity_id": "chembl:CHEMBL3217403",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3266",
+      "entity_id": "chembl:CHEMBL3266",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3308901",
+      "entity_id": "chembl:CHEMBL3308901",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3341575",
+      "entity_id": "chembl:CHEMBL3341575",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3368",
+      "entity_id": "chembl:CHEMBL3368",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3401",
+      "entity_id": "chembl:CHEMBL3401",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3429",
+      "entity_id": "chembl:CHEMBL3429",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3507",
+      "entity_id": "chembl:CHEMBL3507",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3509594",
+      "entity_id": "chembl:CHEMBL3509594",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3544",
+      "entity_id": "chembl:CHEMBL3544",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3585238",
+      "entity_id": "chembl:CHEMBL3585238",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3610",
+      "entity_id": "chembl:CHEMBL3610",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Other Protein Target",
+        "1.0.0",
+        "family",
+        "Cyclins"
+      ],
+      "disposition": "KEEP_EXACT",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Other Protein Target",
+        "1.0.0",
+        "family",
+        "Cyclins"
+      ],
+      "reason": "NO_PROVIDER_INFERENCE",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3617",
+      "entity_id": "chembl:CHEMBL3617",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Other Protein Target",
+        "1.0.0",
+        "family",
+        "Cyclins"
+      ],
+      "disposition": "KEEP_EXACT",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Other Protein Target",
+        "1.0.0",
+        "family",
+        "Cyclins"
+      ],
+      "reason": "NO_PROVIDER_INFERENCE",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3707466",
+      "entity_id": "chembl:CHEMBL3707466",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3714705",
+      "entity_id": "chembl:CHEMBL3714705",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3723",
+      "entity_id": "chembl:CHEMBL3723",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Other Protein Target",
+        "1.0.0",
+        "family",
+        "Cyclins"
+      ],
+      "disposition": "KEEP_EXACT",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Other Protein Target",
+        "1.0.0",
+        "family",
+        "Cyclins"
+      ],
+      "reason": "NO_PROVIDER_INFERENCE",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3751",
+      "entity_id": "chembl:CHEMBL3751",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3799",
+      "entity_id": "chembl:CHEMBL3799",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3801",
+      "entity_id": "chembl:CHEMBL3801",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3831324",
+      "entity_id": "chembl:CHEMBL3831324",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3879839",
+      "entity_id": "chembl:CHEMBL3879839",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3917",
+      "entity_id": "chembl:CHEMBL3917",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3979",
+      "entity_id": "chembl:CHEMBL3979",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL3998",
+      "entity_id": "chembl:CHEMBL3998",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4047",
+      "entity_id": "chembl:CHEMBL4047",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4093",
+      "entity_id": "chembl:CHEMBL4093",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4104",
+      "entity_id": "chembl:CHEMBL4104",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4105",
+      "entity_id": "chembl:CHEMBL4105",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4105721",
+      "entity_id": "chembl:CHEMBL4105721",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4105785",
+      "entity_id": "chembl:CHEMBL4105785",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4105895",
+      "entity_id": "chembl:CHEMBL4105895",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Other Protein Target",
+        "1.0.0",
+        "family",
+        "Cyclins"
+      ],
+      "disposition": "KEEP_EXACT",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Other Protein Target",
+        "1.0.0",
+        "family",
+        "Cyclins"
+      ],
+      "reason": "NO_PROVIDER_INFERENCE",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4105917",
+      "entity_id": "chembl:CHEMBL4105917",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4111",
+      "entity_id": "chembl:CHEMBL4111",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4130",
+      "entity_id": "chembl:CHEMBL4130",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4177",
+      "entity_id": "chembl:CHEMBL4177",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4245",
+      "entity_id": "chembl:CHEMBL4245",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4277",
+      "entity_id": "chembl:CHEMBL4277",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4295769",
+      "entity_id": "chembl:CHEMBL4295769",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4351",
+      "entity_id": "chembl:CHEMBL4351",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4374",
+      "entity_id": "chembl:CHEMBL4374",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4402",
+      "entity_id": "chembl:CHEMBL4402",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4431",
+      "entity_id": "chembl:CHEMBL4431",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4523278",
+      "entity_id": "chembl:CHEMBL4523278",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4523336",
+      "entity_id": "chembl:CHEMBL4523336",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4666",
+      "entity_id": "chembl:CHEMBL4666",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4797",
+      "entity_id": "chembl:CHEMBL4797",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4820",
+      "entity_id": "chembl:CHEMBL4820",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4823",
+      "entity_id": "chembl:CHEMBL4823",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4892",
+      "entity_id": "chembl:CHEMBL4892",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL4969",
+      "entity_id": "chembl:CHEMBL4969",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL5002",
+      "entity_id": "chembl:CHEMBL5002",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL5067",
+      "entity_id": "chembl:CHEMBL5067",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL5076",
+      "entity_id": "chembl:CHEMBL5076",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL5155",
+      "entity_id": "chembl:CHEMBL5155",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL5176",
+      "entity_id": "chembl:CHEMBL5176",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL5291563",
+      "entity_id": "chembl:CHEMBL5291563",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL5398",
+      "entity_id": "chembl:CHEMBL5398",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL5456",
+      "entity_id": "chembl:CHEMBL5456",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL5465308",
+      "entity_id": "chembl:CHEMBL5465308",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL5492",
+      "entity_id": "chembl:CHEMBL5492",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL5494",
+      "entity_id": "chembl:CHEMBL5494",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Receptor",
+        "1.0.0",
+        "undetermined",
+        "GPCR"
+      ],
+      "disposition": "HOLD_RAW",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Receptor",
+        "1.0.0",
+        "family",
+        "G protein-coupled receptors"
+      ],
+      "reason": "OWNER_PAIR_ONLY",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL5503",
+      "entity_id": "chembl:CHEMBL5503",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL5603",
+      "entity_id": "chembl:CHEMBL5603",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL5716",
+      "entity_id": "chembl:CHEMBL5716",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL5868",
+      "entity_id": "chembl:CHEMBL5868",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL6067138",
+      "entity_id": "chembl:CHEMBL6067138",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Other Protein Target",
+        "1.0.0",
+        "family",
+        "Cyclins"
+      ],
+      "disposition": "KEEP_EXACT",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Other Protein Target",
+        "1.0.0",
+        "family",
+        "Cyclins"
+      ],
+      "reason": "NO_PROVIDER_INFERENCE",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL6067576",
+      "entity_id": "chembl:CHEMBL6067576",
+      "raw": [
+        "rf005c-user-approved-979.csv",
+        "proposed_only",
+        "Other Protein Target",
+        "1.0.0",
+        "family",
+        "Cyclins"
+      ],
+      "disposition": "KEEP_EXACT",
+      "comparison": [
+        "rf005c-user-approved-979.csv",
+        "approved_subclass",
+        "Other Protein Target",
+        "1.0.0",
+        "family",
+        "Cyclins"
+      ],
+      "reason": "NO_PROVIDER_INFERENCE",
+      "writes": 0
+    },
+    {
+      "target_id": "CHEMBL6195758",
+      "entity_id": "chembl:CHEMBL6195758",
+      "raw": [
+        "Gold-v13",
+        "iuphar_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear hormone receptors"
+      ],
+      "disposition": "KEEP_SEPARATE",
+      "comparison": [
+        "Gold-v13",
+        "effective_subclasses",
+        "Receptor",
+        "005",
+        "family",
+        "Nuclear receptor"
+      ],
+      "reason": "OBSERVED_REFINEMENT",
+      "writes": 0
+    }
+  ]
+}

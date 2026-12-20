@@ -1,0 +1,288 @@
+{
+  "issue": 14830,
+  "protocol": "TC-RF-215-component-eligibility-v1",
+  "base": "bfe2d962293ea076fa0fdb94589805e2806e4ead",
+  "chembl": 37,
+  "source_sha256": {
+    "reports/evidence/target-gold-v13/rf100-bronze-manifest.csv": "95062156e85dae995cc34d517af207da63dacc10ff78bc987d8cb2ba10016d51",
+    "reports/evidence/14800/input-manifest.json": "10eb19a170ccde4bff254d6e93875d14d2d1c7d1d0112e5278ba2605ae0e3d5c",
+    "reports/evidence/target-gold-v13/rf211-compatibility.json": "3c84e2c80f224a955af3cbf404dc83caf948b9120e6a369170d8fa64a17074be",
+    "reports/evidence/target-gold-v13/rf002c-review.csv": "130ff5fe0c60847104021332c1c57eb1183508da62382c85018769299e66ab4e",
+    "docs/02-architecture/decisions/ADR-068-multidimensional-target-taxonomy.md": "a4ec67b9b4d0c4758d5dd85390942ec2867426e26b4356e80f50534a675ab7ff"
+  },
+  "inputs": {
+    "silver": {
+      "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "version": 24,
+      "rows": 10714,
+      "file": "part-00001-e137617f-7f63-4b64-8da0-d6486cacb99c-c000.snappy.parquet",
+      "file_sha256": "c68c77c9d78fb9722df1ee2bae5619f0b6695c58b96498160734354f6590c119",
+      "sorted_ids_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477"
+    },
+    "gold": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "version": 13,
+      "rows": 9142,
+      "file": "part-00001-45cc172d-d7f9-4d1b-8164-3b7275a2f8c9-c000.snappy.parquet",
+      "file_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+      "sorted_ids_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477"
+    },
+    "bronze": {
+      "manifest": "reports/evidence/target-gold-v13/rf100-bronze-manifest.csv",
+      "rows": 11055,
+      "sorted_ids_lf": "1bc7050fcbad0b2fdf6efa9fde81a569db7fca4ad0e039cfdc7422367dc8f1b4"
+    }
+  },
+  "packets": [
+    {
+      "file": "batch-01.csv",
+      "rows": 1000,
+      "targets": 1000,
+      "source_batch": "batch_2026-12-16_021b3dbc-8103-5781-8284-97791976d34a",
+      "sha256": "31b829914f596d7f0caf46f767e727a321402920f85b426ec645ca71535625b1"
+    },
+    {
+      "file": "batch-02.csv",
+      "rows": 1000,
+      "targets": 1000,
+      "source_batch": "batch_2026-12-16_0435800c-a431-57db-87cc-6a9604ff8b68",
+      "sha256": "27ca93bf695e495aa3c2a8d297d9920623cf7e9f655c9a0fd685c5faebc515a2"
+    },
+    {
+      "file": "batch-03.csv",
+      "rows": 1000,
+      "targets": 1000,
+      "source_batch": "batch_2026-12-16_1b866165-9677-54f5-a74b-efc068fe0b78",
+      "sha256": "b8ca4e16fc8a74ee7cb31681ccb78fae4b912c8dac735161d30a2ed76ec7d8a9"
+    },
+    {
+      "file": "batch-04.csv",
+      "rows": 1000,
+      "targets": 1000,
+      "source_batch": "batch_2026-12-16_40532b38-7b23-5781-bbc8-c18812cc3556",
+      "sha256": "685e9e0dbe032fe35658c48a87dae6729e1ddcebd56ab9e01dde8a594130276b"
+    },
+    {
+      "file": "batch-05.csv",
+      "rows": 1000,
+      "targets": 1000,
+      "source_batch": "batch_2026-12-16_44c7af06-4f13-59e8-a6ea-ad5c9f48eb87",
+      "sha256": "f63b3b2650b8e631529ddb6973e3b483d76afa0df2e8db6d1216ebd7417cce50"
+    },
+    {
+      "file": "batch-06.csv",
+      "rows": 1000,
+      "targets": 1000,
+      "source_batch": "batch_2026-12-16_5ff1567b-2fa7-54bf-828c-d523e67c96e6",
+      "sha256": "92aa122f7130e1f450d43643640b6fa8d80e9d73a5a45e900f75208a5727087f"
+    },
+    {
+      "file": "batch-07.csv",
+      "rows": 1000,
+      "targets": 1000,
+      "source_batch": "batch_2026-12-16_8316b61e-aa5b-5b79-a155-e769bba329ad",
+      "sha256": "9ef6a3568302a7e66066faf10105096dd4ae27a5a070a11fe2c0d1a026f92efb"
+    },
+    {
+      "file": "batch-08.csv",
+      "rows": 55,
+      "targets": 55,
+      "source_batch": "batch_2026-12-16_96107aa0-bb37-5ac6-bb6c-c52bf58516b9",
+      "sha256": "a04796be8551dbeef1148888c1d770cf4a7d436ab23c427dc7d6b909a1f60f86"
+    },
+    {
+      "file": "batch-09.csv",
+      "rows": 1000,
+      "targets": 1000,
+      "source_batch": "batch_2026-12-16_9c9cf933-3ed5-5bc7-bec2-853041336e3f",
+      "sha256": "8d83c7389d45ab39fd83a4d733b15b1844712e86d1e209e6450a32eaa8ac63ba"
+    },
+    {
+      "file": "batch-10.csv",
+      "rows": 1002,
+      "targets": 1000,
+      "source_batch": "batch_2026-12-16_c088882f-8b19-58d0-9124-752008baa25b",
+      "sha256": "9a24f4f957d9a953348e9bd76a3b56c0f2d78d25ceea00e35a2c29e1b5827cfa"
+    },
+    {
+      "file": "batch-11.csv",
+      "rows": 1000,
+      "targets": 1000,
+      "source_batch": "batch_2026-12-16_c7eb9b37-46bb-5eb0-baaf-2120b43ab8cb",
+      "sha256": "9b069554dfc6ba18864cfa5cffd36cd38f7a2792b46932477933ccffd3570d2e"
+    },
+    {
+      "file": "batch-12.csv",
+      "rows": 1000,
+      "targets": 1000,
+      "source_batch": "batch_2026-12-16_c9b9c4c0-885e-5a79-b13b-5e2e6753365c",
+      "sha256": "c0414b5ad549582f74ca6000a4ba2b618b21b79033ba5ccec6f4269672d4828f"
+    }
+  ],
+  "dispositions": {
+    "NO_ROLE_REVIEW": 9817,
+    "BRONZE_ONLY": 341,
+    "SUBGROUP_ONLY": 848,
+    "INCOMPLETE_BINDING": 26,
+    "TAXON_GROUP": 19,
+    "MULTIPLE_COMPONENTS": 1,
+    "NO_COMPONENT": 2,
+    "REVIEW_HOLD": 1
+  },
+  "flags": {
+    "subgroup": 848,
+    "subclass_unbound": 27,
+    "species_group": 24,
+    "ec_unbound": 19,
+    "hold_screen": 1
+  },
+  "examples": {
+    "CHEMBL3288": {
+      "name": "Ryanodine receptor 1",
+      "components": [
+        [
+          5787,
+          "P11716",
+          "Ryanodine receptor 1"
+        ]
+      ],
+      "taxon": 9986,
+      "result": "NO_ROLE_REVIEW"
+    },
+    "CHEMBL3390824": {
+      "name": "Lanosterol 14-alpha demethylase",
+      "components": [
+        [
+          9735,
+          "B8NUK6",
+          "Sterol 14-alpha demethylase"
+        ],
+        [
+          9736,
+          "Q9P8R0",
+          "sterol 14alpha-demethylase"
+        ],
+        [
+          9737,
+          "G4WW85",
+          "sterol 14alpha-demethylase"
+        ]
+      ],
+      "taxon": 5052,
+      "result": "MULTIPLE_COMPONENTS"
+    },
+    "CHEMBL4020": {
+      "name": "Ryanodine receptor 2",
+      "components": [
+        [
+          2339,
+          "Q8WN72",
+          "Cardiac ryanodine receptor 2"
+        ]
+      ],
+      "taxon": 9615,
+      "result": "NO_ROLE_REVIEW"
+    },
+    "CHEMBL4101": {
+      "name": "cAMP-dependent protein kinase catalytic subunit alpha",
+      "components": [
+        [
+          2419,
+          "P17612",
+          "cAMP-dependent protein kinase catalytic subunit alpha"
+        ]
+      ],
+      "taxon": 9606,
+      "result": "NO_ROLE_REVIEW"
+    },
+    "CHEMBL4872": {
+      "name": "Potassium voltage-gated channel subfamily E member 1",
+      "components": [
+        [
+          3188,
+          "P15382",
+          "Potassium voltage-gated channel subfamily E member 1"
+        ]
+      ],
+      "taxon": 9606,
+      "result": "NO_ROLE_REVIEW"
+    },
+    "CHEMBL4928": {
+      "name": "cAMP-dependent protein kinase type I-alpha regulatory subunit",
+      "components": [
+        [
+          3241,
+          "P10644",
+          "cAMP-dependent protein kinase type I-alpha regulatory subunit"
+        ]
+      ],
+      "taxon": 9606,
+      "result": "NO_ROLE_REVIEW"
+    },
+    "CHEMBL5500294": {
+      "name": "Diphtheria toxoid",
+      "components": [],
+      "taxon": 1717,
+      "result": "NO_COMPONENT"
+    },
+    "CHEMBL5500295": {
+      "name": "Tetanus toxoid",
+      "components": [],
+      "taxon": 1513,
+      "result": "NO_COMPONENT"
+    },
+    "CHEMBL5725113": {
+      "name": "Protein transport protein Sec61 subunit alpha isoform 1",
+      "components": [
+        [
+          23260,
+          "P61619",
+          "Protein transport protein Sec61 subunit alpha isoform 1"
+        ]
+      ],
+      "taxon": 9606,
+      "result": "NO_ROLE_REVIEW"
+    },
+    "CHEMBL5725163": {
+      "name": "Serine/threonine-protein phosphatase 1 regulatory subunit 10",
+      "components": [
+        [
+          23309,
+          "Q96QC0",
+          "Serine/threonine-protein phosphatase 1 regulatory subunit 10"
+        ]
+      ],
+      "taxon": 9606,
+      "result": "REVIEW_HOLD"
+    },
+    "CHEMBL6067175": {
+      "name": "Protein transport protein Sec61 subunit beta",
+      "components": [
+        [
+          24032,
+          "P60468",
+          "Protein transport protein Sec61 subunit beta"
+        ]
+      ],
+      "taxon": 9606,
+      "result": "NO_ROLE_REVIEW"
+    },
+    "CHEMBL6067244": {
+      "name": "Protein transport protein Sec61 subunit gamma",
+      "components": [
+        [
+          24101,
+          "P60059",
+          "Protein transport protein Sec61 subunit gamma"
+        ]
+      ],
+      "taxon": 9606,
+      "result": "NO_ROLE_REVIEW"
+    }
+  },
+  "decision": "WITHHOLD_ROLE",
+  "unaccounted_ids": [],
+  "production_admitted": false
+}

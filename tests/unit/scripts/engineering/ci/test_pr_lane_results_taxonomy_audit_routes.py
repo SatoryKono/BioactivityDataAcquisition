@@ -77,3 +77,18 @@ def test_protein_family_reader_and_evidence_select_the_same_contract(path: str) 
     report = build_shadow_compare([path], repo_root=root)
     assert report["selected"] == ["tests/contract/test_protein_family_axis.py"]
     assert report["covers_full_suite"] is False
+
+
+def test_component_role_evidence_requires_review_and_graph_checks() -> None:
+    root = Path(__file__).resolve().parents[5]
+    for file in ("batch-01.csv", "batch-12.csv", "manifest.json", "README.md"):
+        path = f"reports/evidence/14830/{file}"
+        assert (root / path).is_file()
+        report = build_shadow_compare([path], repo_root=root)
+        assert set(report["selected"]) == {
+            TAXONOMY_AUDIT_OWNER,
+            "tests/contract/test_taxonomy_node_identity_schema.py",
+            "tests/contract/test_taxonomy_node_stability.py",
+            "tests/contract/test_taxonomy_component_role_review.py",
+        }
+        assert report["covers_full_suite"] is False
