@@ -1,0 +1,605 @@
+{
+  "accepted_gain": 0,
+  "adr": "ADR-068",
+  "axes": [
+    {
+      "absence": "NOT_NULL",
+      "axis": "provider",
+      "cardinality": "1",
+      "decision": "keep",
+      "entity_level": "target",
+      "existing_field": "configs/entities/chembl/target.yaml provider; no Gold column named provider",
+      "plan_feature": "source_identity",
+      "source": "ChEMBL entity provider and pinned IUPHAR snapshot",
+      "target_key": "provider_dump"
+    },
+    {
+      "absence": "missing class stays distinct from Other Protein Target",
+      "axis": "pharmacology",
+      "cardinality": "1",
+      "decision": "keep",
+      "entity_level": "target",
+      "existing_field": "effective_class",
+      "plan_feature": "pharmacological_parent",
+      "source": "BioETL effective resolution under ADR-067",
+      "target_key": "effective_class"
+    },
+    {
+      "absence": "EMPTY when unresolved",
+      "axis": "family",
+      "cardinality": "0..n",
+      "decision": "keep",
+      "entity_level": "target",
+      "existing_field": "effective_subclasses; subfamily stays a child label of family",
+      "plan_feature": "family",
+      "source": "IUPHAR family via target_family_subclass_catalog",
+      "target_key": "effective_subclasses"
+    },
+    {
+      "absence": "unknown sentinel; distinct from proven absence",
+      "axis": "function",
+      "cardinality": "0..n",
+      "decision": "split",
+      "entity_level": "component",
+      "existing_field": "target_xref_go_function",
+      "plan_feature": "molecular_function",
+      "source": "GO molecular-function cross-reference",
+      "target_key": "target_xref_go_function"
+    },
+    {
+      "absence": "unknown is distinct from an empty EC list",
+      "axis": "catalysis",
+      "cardinality": "1 + 0..n",
+      "decision": "split",
+      "entity_level": "component",
+      "existing_field": "ec_assignment_status, ec_evidence, target_ec_numbers",
+      "plan_feature": "catalytic_status",
+      "source": "EC registry and UniProt",
+      "target_key": "ec_assignment_status+target_ec_numbers"
+    },
+    {
+      "absence": "NULL; target_subgroup remains optional",
+      "axis": "role",
+      "cardinality": "0..1",
+      "decision": "keep",
+      "entity_level": "component",
+      "existing_field": "target_subgroup",
+      "plan_feature": "component_role",
+      "source": "complex composition when reviewed",
+      "target_key": "target_subgroup"
+    },
+    {
+      "absence": "NULL when not an ion channel",
+      "axis": "gating",
+      "cardinality": "0..1",
+      "decision": "keep",
+      "entity_level": "target",
+      "existing_field": "no dedicated Gold column; do not reuse effective_subclasses",
+      "plan_feature": "activation_mechanism",
+      "source": "IUPHAR gating annotation",
+      "target_key": "gating_mechanism"
+    },
+    {
+      "absence": "EMPTY or unknown sentinel",
+      "axis": "process",
+      "cardinality": "0..n",
+      "decision": "keep",
+      "entity_level": "target",
+      "existing_field": "target_xref_go_process",
+      "plan_feature": "context",
+      "source": "GO biological-process cross-reference",
+      "target_key": "target_xref_go_process"
+    },
+    {
+      "absence": "EMPTY or unknown sentinel",
+      "axis": "location",
+      "cardinality": "0..n",
+      "decision": "keep",
+      "entity_level": "target",
+      "existing_field": "target_xref_go_component",
+      "plan_feature": "context",
+      "source": "GO cellular-component cross-reference",
+      "target_key": "target_xref_go_component"
+    },
+    {
+      "absence": "NOT_NULL for a stored assignment",
+      "axis": "provenance",
+      "cardinality": "1",
+      "decision": "keep",
+      "entity_level": "assignment",
+      "existing_field": "effective_source, decision_status, classification_evidence_refs",
+      "plan_feature": "observation_context",
+      "source": "effective_source, decision_status, conflict_codes, evidence refs",
+      "target_key": "classification_evidence_refs"
+    }
+  ],
+  "composite_contract": "1.7.0",
+  "data_writes": 0,
+  "examples": [
+    {
+      "approved_gold": false,
+      "case": "trpm7",
+      "observed": {
+        "accession": "Q96QT4",
+        "claim": "Сочетание TRPM-канала и киназного домена с EC 2.7.11.1. Наличие домена не определяет механизм активации. Сохранить конфликт L1.",
+        "decision": "DECISION_HOLD",
+        "function_context": "Bifunctional protein that combines an ion channel with an intrinsic kinase domain, enabling it to modulate cellular functions either by conducting ions through the pore or by phosphorylating downstream proteins via its kinase domain",
+        "gene": "TRPM7",
+        "gold_l2": "[]",
+        "gold_name": "Transient receptor potential cation channel subfamily M member 7",
+        "gold_status": "requires_review",
+        "protein": "Transient receptor potential cation channel subfamily M member 7",
+        "target_class": "Ion Channel",
+        "target_id": "CHEMBL1250412"
+      },
+      "source": "reports/evidence/target-gold-v13/rf003b-review.csv",
+      "target_id": "CHEMBL1250412"
+    },
+    {
+      "approved_gold": false,
+      "case": "regulatory_subunit",
+      "observed": {
+        "accession": "Q96QC0",
+        "claim": "Swiss-Prot FUNCTION (Q96QC0, 2026_04). Substrate-recognition component of the PNUTS-PP1 protein phosphatase complex, a protein phosphatase 1 (PP1) complex that promotes RNA polymerase II transcription pause-release, allowing transcription elongation",
+        "decision": "HOLD_SCREEN",
+        "gene": "PPP1R10",
+        "protein": "Serine/threonine-protein phosphatase 1 regulatory subunit 10",
+        "target_id": "CHEMBL5725163"
+      },
+      "source": "reports/evidence/target-gold-v13/rf002c-review.csv",
+      "target_id": "CHEMBL5725163"
+    },
+    {
+      "approved_gold": false,
+      "case": "endogenous_ligand",
+      "observed": {
+        "claim": "IL5. Цитокин семейства IL-5. Для гомодимера не утверждается активность изолированного мономера.",
+        "gene": "IL5",
+        "gold_effective_subclasses": "[]",
+        "gold_status": "unassigned",
+        "name": "Interleukin-5",
+        "parent": "Other Protein Target",
+        "target_id": "CHEMBL1169600",
+        "uniprot": "P05113"
+      },
+      "source": "reports/evidence/target-gold-v13/rf001b-review.csv",
+      "target_id": "CHEMBL1169600"
+    },
+    {
+      "approved_gold": false,
+      "case": "multifunction_protein",
+      "observed": {
+        "accession": "P14060",
+        "claim": "У плацентарного 3β-HSD1 окисление и изомеризация стероидов воспроизведены на одной полипептидной цепи.",
+        "ec": "1.1.1.145 | 1.1.1.270 | 1.1.1.210 | 5.3.3.1",
+        "gene": "HSD3B1",
+        "gold_effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+        "gold_subclass_status": "local",
+        "gold_working_subclass": "Multifunctional",
+        "name": "3 beta-hydroxysteroid dehydrogenase/Delta 5-->4-isomerase type 1",
+        "parent": "Enzyme",
+        "target_id": "CHEMBL1958"
+      },
+      "source": "reports/evidence/target-gold-v13/rf001a-review.csv",
+      "target_id": "CHEMBL1958"
+    },
+    {
+      "approved_gold": false,
+      "case": "catalytic_receptor",
+      "observed": {
+        "accession": "D5JEH1",
+        "claim": "Некурируемая запись. Отдельные домены, названия и электронные аннотации недостаточны для решения.",
+        "decision": "UNREVIEWED_HOLD",
+        "gold_l2": "[]",
+        "gold_name": "Venus kinase receptor 2",
+        "gold_status": "resolved",
+        "target_class": "Receptor",
+        "target_id": "CHEMBL5169215"
+      },
+      "source": "reports/evidence/target-gold-v13/rf003b-review.csv",
+      "target_id": "CHEMBL5169215"
+    }
+  ],
+  "fields": [
+    {
+      "composite_1_7_0": "no",
+      "layer": "effective",
+      "name": "classification_evidence_refs",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "no",
+      "layer": "target_entity",
+      "name": "component_relationships",
+      "target_3_7_0": "no",
+      "target_yaml": "yes"
+    },
+    {
+      "composite_1_7_0": "no",
+      "layer": "target_entity",
+      "name": "component_types",
+      "target_3_7_0": "no",
+      "target_yaml": "yes"
+    },
+    {
+      "composite_1_7_0": "no",
+      "layer": "effective",
+      "name": "conflict_codes",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "effective",
+      "name": "decision_status",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "catalytic",
+      "name": "ec_assignment_status",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "catalytic",
+      "name": "ec_evidence",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "catalytic",
+      "name": "ec_top_level_categories",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "effective",
+      "name": "effective_class",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "effective",
+      "name": "effective_source",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "effective",
+      "name": "effective_subclass_projection_version",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "effective",
+      "name": "effective_subclasses",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "no",
+      "layer": "effective",
+      "name": "enzyme_subclass_projection_version",
+      "target_3_7_0": "no",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "iuphar_reference",
+      "name": "iuphar_annotation_status",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "iuphar_reference",
+      "name": "iuphar_class",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "iuphar_reference",
+      "name": "iuphar_family_id",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "iuphar_reference",
+      "name": "iuphar_family_ids",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "iuphar_reference",
+      "name": "iuphar_family_name",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "iuphar_reference",
+      "name": "iuphar_family_paths",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "iuphar_reference",
+      "name": "iuphar_match_status",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "no",
+      "layer": "iuphar_reference",
+      "name": "iuphar_source_completeness",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "iuphar_reference",
+      "name": "iuphar_subclasses",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "iuphar_reference",
+      "name": "iuphar_target_id",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "iuphar_reference",
+      "name": "iuphar_type_index",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "iuphar_reference",
+      "name": "iuphar_type_name",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "no",
+      "layer": "iuphar_reference",
+      "name": "iuphar_type_raw",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "local_rules",
+      "name": "local_class",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "no",
+      "layer": "local_rules",
+      "name": "local_rule_ids",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "no",
+      "layer": "local_rules",
+      "name": "local_status",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "no",
+      "layer": "local_rules",
+      "name": "local_subclasses",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "no",
+      "layer": "target_entity",
+      "name": "primary_component_id",
+      "target_3_7_0": "no",
+      "target_yaml": "yes"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "effective",
+      "name": "target_class_profile_sha256",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "no",
+      "layer": "target_entity",
+      "name": "target_ec_numbers",
+      "target_3_7_0": "no",
+      "target_yaml": "yes"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "effective",
+      "name": "target_subclass_evidence",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "no",
+      "layer": "effective",
+      "name": "target_subclass_family_catalog_sha256",
+      "target_3_7_0": "no",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "effective",
+      "name": "target_subclass_status",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "effective",
+      "name": "target_subgroup",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "no",
+      "layer": "chembl_object",
+      "name": "target_type",
+      "target_3_7_0": "no",
+      "target_yaml": "yes"
+    },
+    {
+      "composite_1_7_0": "yes",
+      "layer": "effective",
+      "name": "target_working_subclass",
+      "target_3_7_0": "yes",
+      "target_yaml": "no"
+    },
+    {
+      "composite_1_7_0": "no",
+      "layer": "target_entity",
+      "name": "target_xref_go_component",
+      "target_3_7_0": "no",
+      "target_yaml": "yes"
+    },
+    {
+      "composite_1_7_0": "no",
+      "layer": "target_entity",
+      "name": "target_xref_go_function",
+      "target_3_7_0": "no",
+      "target_yaml": "yes"
+    },
+    {
+      "composite_1_7_0": "no",
+      "layer": "target_entity",
+      "name": "target_xref_go_process",
+      "target_3_7_0": "no",
+      "target_yaml": "yes"
+    }
+  ],
+  "gold_v13": {
+    "comparison": {
+      "compared_rows": 0,
+      "delta_log_parents": [],
+      "live_table_present": false,
+      "parquet_matches": [],
+      "reason": "Gold v13 Delta/parquet is absent; row-for-row equality is not claimed",
+      "row_for_row_equal": null,
+      "status": "BLOCKED",
+      "stored_rows_rewritten": 0
+    },
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "denominator": 9142,
+    "effective_class_filled": 9099,
+    "effective_class_missing": 43,
+    "gold_parquet_sha256": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d",
+    "production_decision": "NO_GO",
+    "production_writes": 0,
+    "profile": "v37-offline-005",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "snapshot_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "version": 13
+  },
+  "handoff": {
+    "axes": [
+      "provider",
+      "pharmacology",
+      "family",
+      "function",
+      "catalysis",
+      "role",
+      "gating",
+      "process",
+      "location",
+      "provenance"
+    ],
+    "issues": [
+      14659,
+      14660
+    ],
+    "new_physical_columns": [],
+    "relation_types": [
+      "family_contains_subfamily",
+      "catalytic_status_binds_ec_reaction",
+      "role_does_not_replace_parent",
+      "context_splits_process_location_observation",
+      "provenance_binds_assignment"
+    ]
+  },
+  "issue": 14658,
+  "new_physical_columns": 0,
+  "other_protein_vocabulary": {
+    "approved_gold": false,
+    "human_approval_filled": 0,
+    "parents": [
+      "Other Protein Target"
+    ],
+    "path": "reports/evidence/target-gold-v13/rf001b-vocabulary.csv",
+    "rows": 59
+  },
+  "parents": [
+    "Receptor",
+    "Ion Channel",
+    "Enzyme",
+    "Transporter",
+    "Other Protein Target"
+  ],
+  "plan_features": [
+    "family",
+    "subfamily",
+    "molecular_function",
+    "catalytic_status",
+    "component_role",
+    "activation_mechanism",
+    "context"
+  ],
+  "source_sha256": {
+    "configs/entities/chembl/target.yaml": "fc44efe9e3556003ef3ba1f48f47a8a5cbb60f88e32cf3f96422363d0cb6c337",
+    "configs/reference/iuphar/2026.3.1/targets.json": "7ae2abf8b7f5fc1047512c112076d08bd3c9c10e94b8e058ba8573e925c0fcb2",
+    "reports/evidence/target-gold-v13/qualification.json": "c9395bfed6d0c41710471056f71e681643e2d91f2988a802c35e5dbe8ce9611f",
+    "reports/evidence/target-gold-v13/rf001a-review.csv": "569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8",
+    "reports/evidence/target-gold-v13/rf001b-review.csv": "da3c3afaaf96ad065a22a4a5372e1f7b9fb51b8d7fa9bd2c787fc45298eb99d5",
+    "reports/evidence/target-gold-v13/rf001b-vocabulary.csv": "6297c4f37918991d4d05eaadcc7b62e25af6a5f712ac295386789f2cc6456cab",
+    "reports/evidence/target-gold-v13/rf002c-review.csv": "130ff5fe0c60847104021332c1c57eb1183508da62382c85018769299e66ab4e",
+    "reports/evidence/target-gold-v13/rf003b-review.csv": "bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768"
+  },
+  "target_contract": "3.7.0",
+  "trpm7_snapshot": {
+    "families": [
+      {
+        "family_id": "78",
+        "family_name": "Transient Receptor Potential channels (TRP)",
+        "family_type": "vgic"
+      },
+      {
+        "family_id": "471",
+        "family_name": "ChaK subfamily",
+        "family_type": "enzyme"
+      }
+    ],
+    "gene": "TRPM7",
+    "iuphar_target_id": "499",
+    "taxon_id": "9606",
+    "uniprot": "Q96QT4"
+  }
+}
