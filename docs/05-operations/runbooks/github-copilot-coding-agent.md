@@ -10,7 +10,7 @@ Reviewers:
 - Security lane
 Priority: P2
 Runtime profile: GitHub Copilot coding agent (cloud); local git + read-only `gh`.
-Last verified: '2026-09-12'
+Last verified: '2026-12-20'
 
 ______________________________________________________________________
 
@@ -41,9 +41,9 @@ turn a coding-agent session into a write-capable deploy surface. Policy treats
 - Instructions: [`.github/copilot-instructions.md`](../../../.github/copilot-instructions.md).
   Do not copy `.codex/skills/**` or `.devin/skills/**` into `.github/prompts`.
 - Use the GitHub Agents UI for manual profile selection. The 2026-09-12
-  REST and baseline results are historical evidence. Verify the active profile,
-  permissions, and provider in the UI; do not infer them from a file or from
-  the presence of the Codex Connector.
+  profile read is historical. Verify the active profile, permissions, and
+  provider in the UI; do not infer them from a file or from the Codex Connector.
+  The 2026-12-20 cloud-agent configuration read below does not select a profile.
 
 ## Procedure
 
@@ -59,20 +59,27 @@ turn a coding-agent session into a write-capable deploy surface. Policy treats
 1. Point the agent at `.github/copilot-instructions.md`. Do not paste secrets
    or root `.env` values into the prompt, MCP config, or environment `copilot`.
 
-### MCP / firewall / internet (UI)
+### MCP / firewall / internet
 
-Record the date of the live UI check in the issue comment:
+Live read 2026-12-20, `GET /repos/SatoryKono/BioactivityDataAcquisition/copilot/cloud-agent/configuration`
+with `X-GitHub-Api-Version: 2026-03-10`:
 
-- Custom instructions: repository file `.github/copilot-instructions.md`; do
-  not duplicate the full profile in the Copilot settings pane.
-- During the pilot, keep repository MCP configuration and custom egress rules
-  empty; preserve the standard firewall. Check both the legacy `copilot`
-  environment and the separate Settings → Secrets and variables → Agents
-  storage. No tokens or data from root `.env` in either surface.
-- Firewall / internet: `github.com` and documentation hosts; no egress aimed at
-  GHCR or PyPI **publish**.
+- `mcp_configuration` is null. Keep the repository MCP configuration empty. Custom
+  instructions stay in `.github/copilot-instructions.md`; do not duplicate the
+  full profile in the Copilot settings pane.
+- `custom_allowlist` is empty. `is_firewall_enabled` and
+  `is_firewall_recommended_allowlist_enabled` are true. Do not add custom egress.
+  The recommended allowlist is GitHub's dependency-download list, not a publish
+  path.
+- Enabled review tools: `codeql`, `copilot_code_review`, `secret_scanning`, and
+  `dependency_vulnerability_checks`.
+- `require_actions_workflow_approval` is true.
 - Do not grant `packages: write` or attach `pypi` / `ghcr-publish` /
-  `testpypi` / `observability-render-host` to agent jobs.
+  `testpypi` / `observability-render-host` to agent jobs. No tokens or data from
+  root `.env` in the `copilot` environment or in Agents settings.
+
+This call does not open Settings → Secrets and variables → Agents, so it does
+not prove which text that pane shows.
 
 ### Review a Copilot PR
 
@@ -94,12 +101,15 @@ python -m scripts.engineering.repo github-settings-review --json-out reports/qua
 gh api repos/SatoryKono/BioactivityDataAcquisition/environments/copilot
 gh api repos/SatoryKono/BioactivityDataAcquisition/environments/copilot/deployment-branch-policies
 gh api repos/SatoryKono/BioactivityDataAcquisition/environments/copilot/secrets
+gh api -H "X-GitHub-Api-Version: 2026-03-10" repos/SatoryKono/BioactivityDataAcquisition/copilot/cloud-agent/configuration
 ```
 
 Expected: `protection_rules` includes `required_reviewers` and
 `branch_policy`; branch policy name `copilot/**`; `total_count` of secrets is
-`0`; `staging` absent. Do **not** click Code scanning default setup or
-Discussions.
+`0`; `staging` absent; `mcp_configuration` is null and `custom_allowlist` is
+empty. The 2026-12-20 read matched this: reviewer `SatoryKono`, policy
+`copilot/**`, zero secrets, `staging` absent. Do **not** click Code scanning
+default setup or Discussions.
 
 If the env is missing, recreate it as protected agent-runtime (reviewer +
 `copilot/**`, no secrets). Do not leave it unprotected.
