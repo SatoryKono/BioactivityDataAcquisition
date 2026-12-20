@@ -17,7 +17,15 @@ import hashlib
 import json
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
-from typing import TypedDict
+
+from bioetl.infrastructure.audit.stream_c_class_contracts import (
+    ConflictCohort,
+    CoverageReport,
+    OrthologyCohort,
+    OtherProteinCohort,
+    ParentSwitchCohort,
+    RouteCohort,
+)
 
 Row = Mapping[str, object]
 
@@ -33,18 +41,19 @@ EXPECTED_SHA_254 = "6a4df5ffd2b51a0d0bb6c9438038ff41063f369443fc76dce3f9037a070d
 EXPECTED_SHA_67 = "a98316035a89501b9cc5c970030d7db7c10315986c958509540a928ea5fb86e9"
 EXPECTED_SHA_536 = "5fdee1afd0e0d67160b5474b2ba193b7628c2b1962f4af17fe8ffba0919964b6"
 
+_ION_CHANNEL = "Ion Channel"
+_OTHER_PROTEIN_TARGET = "Other Protein Target"
+
 EXPECTED_PARENT_SWITCHES = 31
-ION_CHANNEL = "Ion Channel"
-OTHER_PROTEIN_TARGET = "Other Protein Target"
 EXPECTED_PARENT_SWITCH_GROUPS = {
-    ("Receptor", ION_CHANNEL): 15,
-    ("Enzyme", OTHER_PROTEIN_TARGET): 8,
-    ("Receptor", OTHER_PROTEIN_TARGET): 5,
-    (ION_CHANNEL, OTHER_PROTEIN_TARGET): 3,
+    ("Receptor", _ION_CHANNEL): 15,
+    ("Enzyme", _OTHER_PROTEIN_TARGET): 8,
+    ("Receptor", _OTHER_PROTEIN_TARGET): 5,
+    (_ION_CHANNEL, _OTHER_PROTEIN_TARGET): 3,
 }
 EXPECTED_FILLED_CONFLICTS = 149
 EXPECTED_RESIDUAL_CONFLICTS = 98
-EXPECTED_FILLED_CONFLICT_PARENTS = {"Receptor": 142, "Transporter": 5, ION_CHANNEL: 2}
+EXPECTED_FILLED_CONFLICT_PARENTS = {"Receptor": 142, "Transporter": 5, _ION_CHANNEL: 2}
 EXPECTED_OTHER_PROTEIN_GROUPS = {
     "FAMILY_ONLY": 233,
     "FUNCTION_ONLY": 195,
@@ -70,83 +79,6 @@ DENOMINATOR = 9142
 COVERAGE_THRESHOLD = 0.90
 MIN_CONCRETE = 8228
 MAX_NONCONCRETE = 914
-
-
-class ParentSwitchCohort(TypedDict):
-    """Already assigned parents that changed between operational and v13."""
-
-    total: int
-    groups: dict[str, int]
-    ids: list[str]
-    ids_sha256: str
-    rows: list[dict[str, str]]
-
-
-class ConflictCohort(TypedDict):
-    """Gold conflict membership split into filled and residual parts."""
-
-    total: int
-    filled: int
-    residual: int
-    filled_ids: list[str]
-    filled_ids_sha256: str
-    residual_ids: list[str]
-    residual_ids_sha256: str
-    filled_parents: dict[str, int]
-    codes: dict[str, list[str]]
-
-
-class OtherProteinCohort(TypedDict):
-    """Other Protein Target rows whose only basis is one evidence kind."""
-
-    total: int
-    groups: dict[str, list[str]]
-    groups_sha256: dict[str, str]
-    ids: list[str]
-    ids_sha256: str
-    extension_685: list[str]
-    owner_parent_conflict: list[str]
-    proposed_only: list[str]
-
-
-class OrthologyCohort(TypedDict):
-    """Donor, pair and recipient membership for cross-species transfer."""
-
-    pairs: int
-    donors: int
-    recipients: int
-    donor_sources: dict[str, int]
-    donor_subclass: dict[str, int]
-    recipient_outcomes: dict[str, int]
-    donor_ids: list[str]
-    recipient_ids: list[str]
-    duplicate_pairs: list[str]
-    transfer_allowed: int
-
-
-class RouteCohort(TypedDict):
-    """Appendix A route membership used by the L3A hand-offs."""
-
-    total: int
-    routes: dict[str, int]
-    ids: list[str]
-    ids_sha256: str
-    parent_change_ids: list[str]
-    parent_change_ids_sha256: str
-
-
-class CoverageReport(TypedDict):
-    """Concrete-subclass coverage against the 90 % threshold."""
-
-    denominator: int
-    concrete: int
-    non_concrete: int
-    minimum: int
-    max_non_concrete: int
-    met: bool
-    numerator: int
-    required_numerator: int
-    shortfall: int
 
 
 def sorted_ids_sha256(ids: Iterable[str]) -> str:
@@ -252,7 +184,7 @@ def _other_protein_selection_rows(gap_rows: Iterable[Row]) -> list[Row]:
     return [
         row
         for row in gap_rows
-        if _text(row.get("parent")) == OTHER_PROTEIN_TARGET
+        if _text(row.get("parent")) == _OTHER_PROTEIN_TARGET
         and _text(row.get("outcome")) == "HOLD"
     ]
 
@@ -321,6 +253,28 @@ def other_protein_subclass_cohort(gap_rows: Iterable[Row]) -> OtherProteinCohort
     }
 
 
+def _validate_orthology(
+    pair_count: int,
+    donor_count: int,
+    recipient_count: int,
+    donor_sources: Counter[str],
+    donor_subclass: Counter[str],
+    recipient_outcomes: Counter[str],
+) -> None:
+    if pair_count != EXPECTED_ORTHOLOGY["pairs"]:
+        raise ValueError("pair count drift")
+    if donor_count != EXPECTED_ORTHOLOGY["donors"]:
+        raise ValueError("donor count drift")
+    if recipient_count != EXPECTED_ORTHOLOGY["recipients"]:
+        raise ValueError("recipient count drift")
+    if dict(donor_sources) != EXPECTED_DONOR_SOURCES:
+        raise ValueError("donor source drift")
+    if dict(donor_subclass) != EXPECTED_DONOR_SUBCLASS:
+        raise ValueError("donor subclass drift")
+    if dict(recipient_outcomes) != EXPECTED_RECIPIENT_OUTCOMES:
+        raise ValueError("recipient outcome drift")
+
+
 def orthology_cohort(
     pair_rows: Iterable[Row], gap_rows: Iterable[Row]
 ) -> OrthologyCohort:
@@ -349,18 +303,14 @@ def orthology_cohort(
         for row in donors.values()
         if _text(row.get("donor_l1_source")) == "iuphar_normalized"
     )
-    if len(pairs) != EXPECTED_ORTHOLOGY["pairs"]:
-        raise ValueError("pair count drift")
-    if len(donors) != EXPECTED_ORTHOLOGY["donors"]:
-        raise ValueError("donor count drift")
-    if len(recipients) != EXPECTED_ORTHOLOGY["recipients"]:
-        raise ValueError("recipient count drift")
-    if dict(donor_sources) != EXPECTED_DONOR_SOURCES:
-        raise ValueError("donor source drift")
-    if dict(donor_subclass) != EXPECTED_DONOR_SUBCLASS:
-        raise ValueError("donor subclass drift")
-    if dict(recipient_outcomes) != EXPECTED_RECIPIENT_OUTCOMES:
-        raise ValueError("recipient outcome drift")
+    _validate_orthology(
+        len(pairs),
+        len(donors),
+        len(recipients),
+        donor_sources,
+        donor_subclass,
+        recipient_outcomes,
+    )
     return {
         "pairs": len(pairs),
         "donors": len(donors),

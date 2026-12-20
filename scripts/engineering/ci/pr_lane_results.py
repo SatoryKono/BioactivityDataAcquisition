@@ -1739,6 +1739,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "docs/05-operations/runbooks/iuphar-stream-c-audit-protocols.md": (
         DOC_CROSSREF_INTEGRITY_TEST,
+        ROOT_GOVERNANCE_DOCS_TEST,
         "tests/unit/infrastructure/audit/test_stream_c_class_audit.py",
         "tests/unit/infrastructure/audit/test_stream_c_14669.py",
         "tests/unit/iuphar_target_class/test_target_classification_correction.py",
@@ -3092,6 +3093,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external-resource-requalification-pr14724.json",
             "configs/quality/external_resource_inventory_pr14728_review.json",
             "configs/quality/external-resource-requalification-pr14730.json",
+            "configs/quality/external-resource-requalification-pr14751.json",
+            "configs/quality/external-resource-requalification-pr14753.json",
             "configs/quality/external_resource_inventory_issue14566_review.json",
             "configs/quality/external_resource_inventory_issue14387_review.json",
             "configs/quality/external_resource_inventory_issue14479_review.json",

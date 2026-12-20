@@ -134,6 +134,16 @@ def test_orthology_cohort_reproduces_donors_pairs_and_recipients() -> None:
     assert cohort["transfer_allowed"] == 0
 
 
+def test_orthology_rejects_duplicate_pairs_and_donor_drift() -> None:
+    pairs = _rows("rf003b-pairs.csv")
+    gaps = _rows("rf005c-remaining.csv")
+    with pytest.raises(ValueError, match="duplicate"):
+        audit.orthology_cohort([*pairs, pairs[0]], gaps)
+    altered = [{**row, "donor_l1_source": "unknown"} for row in pairs]
+    with pytest.raises(ValueError, match="donor source drift"):
+        audit.orthology_cohort(altered, gaps)
+
+
 def test_every_pair_keeps_the_original_refusal() -> None:
     rows = _rows("rf003b-pairs.csv")
     assert len(rows) == 380

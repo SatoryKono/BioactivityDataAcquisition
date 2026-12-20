@@ -1,6 +1,6 @@
 ______________________________________________________________________
 
-Version: 1.1.0
+Version: 1.2.0
 Status: active
 Class: internal-published
 Owner: BioETL Team
@@ -169,9 +169,9 @@ belongs to the strict-identity owner of TC-RF-204 (#14617). Changing the
 projection would invalidate the pinned RF-008 qualification, so Stream C does
 not change it inside this audit.
 
-## TC-RF-221 - #14669 concrete subclass coverage and the residual ledger
+### TC-RF-221 - #14669 concrete subclass coverage and the residual ledger
 
-### Measured state
+#### Measured state
 
 | Quantity | Value |
 | --- | --- |
@@ -186,9 +186,9 @@ not change it inside this audit.
 The role sensitivity follows the audit control of 2026-12-18. Nine targets
 carry a single role label (`Regulatory enzyme subunit`, `Enzyme inhibitor`,
 `Enzyme cofactor` or `Enzyme-associated protein`) and no concrete subclass.
-They are listed separately and are not counted as concrete subclasses.
+Excluding those nine targets reduces the baseline count from 5 525 to 5 516.
 
-### Residual ledger
+#### Residual ledger
 
 The ledger `reports/evidence/target-gold-v13/rf006d-coverage-residual.csv`
 holds one row per residual target with exactly one primary cause.
@@ -209,7 +209,7 @@ holds one row per residual target with exactly one primary cause.
 By parent the residual is 2 648 `Other Protein Target`, 429 `Enzyme`, 355
 `Receptor`, 93 `Ion Channel`, 49 `Transporter` and 43 without a parent.
 
-### Methods and their contribution
+#### Methods and their contribution
 
 A method contributes only the targets that no earlier method already counts.
 
@@ -228,7 +228,7 @@ The 43 targets without a parent are excluded from the union on purpose: a
 confirmed parent alone does not produce a concrete subclass, so it cannot
 change the coverage numerator.
 
-### Why the threshold is not reachable with the identified methods
+#### Why the threshold is not reachable with the identified methods
 
 - The union of every identified method is 1 640 targets. The arithmetic ceiling
   is 7 165 of 9 142, which is below the 8 228 threshold.
@@ -242,7 +242,7 @@ change the coverage numerator.
   approval set, is a scenario and not a measurement. The measured value stays
   5 525 until the qualification gates pass.
 
-### Status
+#### Status
 
 | Status | Verdict |
 | --- | --- |
@@ -253,12 +253,12 @@ change the coverage numerator.
 `SATURATED` and `BLOCKED` are not success. The measured coverage remains
 5 525 of 9 142 targets and no target was written to the active tables.
 
-### Exclusions applied to the concrete count
+#### Exclusions applied to the concrete count
 
 The concrete count excludes empty subclass lists, the common label
-`Other protein targets`, every `Unresolved` prefix, role-only labels, family
+`Other protein targets`, every `Unresolved` prefix, family
 names used as a subclass, artificial fillers and any repeated target. Each
-target is counted once, and the six L2C research targets are not counted twice.
+target is counted once. The role-only sensitivity is reported separately. The six L2C research targets are not counted twice.
 
 ## Verification
 
@@ -267,7 +267,7 @@ target is counted once, and the six L2C research targets are not counted twice.
   audit and blocks the hand-off.
 - Confirm the cohort digest and the sorted-identifier hash of every cohort
   before the registry is accepted as evidence.
-- Run `python -m pytest -q tests/unit/infrastructure/audit/test_stream_c_class_audit.py tests/unit/infrastructure/audit/test_stream_c_14669.py`
+- Run `python -m pytest -q tests/unit/infrastructure/audit/test_stream_c_class_audit.py`
   and the correction contract tests that cover the decision controls.
 - Run `python -m scripts.docs check-links` and
   `python -m scripts.docs generate-cleanup-inventory --check` after any

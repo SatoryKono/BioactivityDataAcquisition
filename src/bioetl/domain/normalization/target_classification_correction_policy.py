@@ -161,13 +161,15 @@ def _complete_identity(request: CorrectionRequest) -> bool:
         return False
     if request.operation in CORRECTIONS:
         # A correction is bound to one processed component form.
-        return bool(
-            isinstance(request.form, str)
-            and request.form.strip()
-            and isinstance(request.previous_form, str)
-            and request.previous_form.strip()
-        )
+        return _has_bound_forms(request)
     return True
+
+
+def _has_bound_forms(request: CorrectionRequest) -> bool:
+    return all(
+        isinstance(value, str) and value.strip()
+        for value in (request.form, request.previous_form)
+    )
 
 
 def _form_binding(request: CorrectionRequest) -> CorrectionVerdict | None:
