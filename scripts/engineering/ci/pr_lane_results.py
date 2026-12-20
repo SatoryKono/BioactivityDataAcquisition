@@ -326,14 +326,6 @@ IUPHAR_IDENTIFIER_ROLES_RF002_TEST = (
 )
 IUPHAR_POLICY_TEST = "tests/unit/iuphar_target_class/test_policy.py"
 TAXONOMY_FAMILY_AUDIT_TEST = "tests/contract/test_taxonomy_family_audit.py"
-TAXONOMY_IDENTITY_TESTS = (
-    "tests/contract/test_taxonomy_node_identity_schema.py",
-    TAXONOMY_FAMILY_AUDIT_TEST,
-)
-TAXONOMY_STABILITY_TESTS = (
-    "tests/contract/test_taxonomy_node_stability.py",
-    *TAXONOMY_IDENTITY_TESTS,
-)
 IUPHAR_PIPELINE_TEST = "tests/unit/iuphar_target_class/test_pipeline.py"
 IUPHAR_INTEGRATION_ACCEPTANCE_TEST = (
     "tests/unit/iuphar_target_class/test_integration_acceptance.py"
@@ -3883,6 +3875,15 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/scripts/qa/test_lifecycle_review_output_destinations.py",
     ),
 }
+
+TAXONOMY_IDENTITY_TESTS = (
+    "tests/contract/test_taxonomy_node_identity_schema.py",
+    TAXONOMY_FAMILY_AUDIT_TEST,
+)
+TAXONOMY_STABILITY_TESTS = (
+    "tests/contract/test_taxonomy_node_stability.py",
+    *TAXONOMY_IDENTITY_TESTS,
+)
 
 # Directory-level edges for generated artifacts and diagrams where an exact
 # file mapping would need hundreds of entries. Each prefix still maps to real
