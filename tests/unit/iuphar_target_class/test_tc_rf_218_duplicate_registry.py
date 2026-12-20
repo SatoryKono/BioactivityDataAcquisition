@@ -319,7 +319,7 @@ def _check_named_inventory(doc: dict) -> None:
 
 
 def test_named_inventory_covers_all_retained_rules() -> None:
-    doc = json.loads((_EVIDENCE.parent / "14862/rule-inventory.json").read_bytes())
+    doc = json.loads((_EVIDENCE / "tc-rf-218-rule-inventory.json").read_bytes())
     _check_named_inventory(doc)
 
 
@@ -327,7 +327,7 @@ def test_named_inventory_covers_all_retained_rules() -> None:
     "fault", ["missing", "duplicate", "promoted", "repinned", "deletion"]
 )
 def test_named_inventory_rejects_unsupported_claims(fault: str) -> None:
-    doc = json.loads((_EVIDENCE.parent / "14862/rule-inventory.json").read_bytes())
+    doc = json.loads((_EVIDENCE / "tc-rf-218-rule-inventory.json").read_bytes())
     rows = doc["rules"]
     if fault == "missing":
         rows.pop()
