@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-18T17:28:59+00:00",
-  "total_adrs": 67,
+  "generated": "1970-01-01T00:00:00+00:00",
+  "total_adrs": 68,
   "adrs": [
     {
       "adr_number": "001",
@@ -1307,11 +1307,33 @@
         "ADR-066"
       ],
       "tags": []
+    },
+    {
+      "adr_number": "068",
+      "title": "multidimensional target taxonomy",
+      "file_path": "ADR-068-multidimensional-target-taxonomy.md",
+      "status": "accepted",
+      "source_status": "Accepted",
+      "category": "architecture",
+      "owner": "SatoryKono / BioETL Team",
+      "decision_date": null,
+      "last_reviewed": null,
+      "context": "Five pharmacological parents remain canonical: Enzyme, Receptor, Ion Channel, Transporter, Other Protein Target. Appendix A and the 2026-12-18 audit showed that a single `target_subclass` column co...",
+      "decision": "Adopt a 7-feature model projected from 10 source axes (B.1). No new physical column is created in Bronze/Silver/Gold until a consumer proves the existing representation cannot carry the semantics. ...",
+      "consequences": "- Catalytic receptors keep both activity and pharmacological parent.\n- Role in a complex never substitutes the official class.\n- Reusing an existing column for a new semantic is a review failure.\n-...",
+      "supersedes": [],
+      "superseded_by": [],
+      "related": [
+        "ADR-065",
+        "ADR-066",
+        "ADR-067"
+      ],
+      "tags": []
     }
   ],
   "stats": {
     "by_status": {
-      "accepted": 64,
+      "accepted": 65,
       "superseded": 2,
       "draft": 1
     },
@@ -1336,7 +1358,8 @@
       "Testing": 1,
       "Governance": 1,
       "Replay": 1,
-      "CI/CD": 1
+      "CI/CD": 1,
+      "architecture": 1
     }
   }
 }
