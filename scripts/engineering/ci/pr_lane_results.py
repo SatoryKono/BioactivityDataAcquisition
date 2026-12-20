@@ -211,6 +211,11 @@ DOCUMENTATION_CLEANUP_INVENTORY_TESTS: tuple[str, ...] = (
     DOCUMENTATION_CLEANUP_INVENTORY_TEST,
 )
 ROOT_GOVERNANCE_DOCS_TEST = "tests/unit/scripts/repo/test_check_root_governance_docs.py"
+GOLD_REVIEW_PLAN_TESTS = (
+    ROOT_GOVERNANCE_DOCS_TEST,
+    "tests/unit/infrastructure/audit/test_gold_v13_audit.py",
+    DOCUMENTATION_CLEANUP_INVENTORY_TEST,
+)
 FLAKY_BURNDOWN_REVIEW_TESTS: tuple[str, ...] = (
     "tests/architecture/test_tech_debt_issues_5514_5515_governance.py",
 )
@@ -2134,11 +2139,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ROOT_GOVERNANCE_DOCS_TEST,
         DOCUMENTATION_CLEANUP_INVENTORY_TEST,
     ),
-    "docs/plans/14626-RF111-independent-review-plan.md": (
-        ROOT_GOVERNANCE_DOCS_TEST,
-        "tests/unit/infrastructure/audit/test_gold_v13_audit.py",
-        DOCUMENTATION_CLEANUP_INVENTORY_TEST,
-    ),
+    "docs/plans/14626-RF111-independent-review-plan.md": GOLD_REVIEW_PLAN_TESTS,
+    "docs/plans/14634-protocol-A-verification-BLOCKED.md": GOLD_REVIEW_PLAN_TESTS,
+    "docs/plans/14657-L3A-fixation-BLOCKED.md": GOLD_REVIEW_PLAN_TESTS,
+    "docs/plans/coordination-registry-stream-A-2026-12-20.md": GOLD_REVIEW_PLAN_TESTS,
     "docs/plans/README.md": (
         ROOT_GOVERNANCE_DOCS_TEST,
         DOCUMENTATION_CLEANUP_INVENTORY_TEST,
