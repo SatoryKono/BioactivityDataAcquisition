@@ -4155,6 +4155,9 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/unit/infrastructure/storage/test_target_rf113_admission_rehearsal.py",
         "tests/unit/infrastructure/storage/test_target_v37_fresh_root.py",
     ),
+    "reports/evidence/14818/": (
+        "tests/unit/iuphar_target_class/test_receptor_cohort_14818.py",
+    ),
     "reports/evidence/14812/": (
         "tests/unit/iuphar_target_class/test_rf103_eligibility.py",
     ),
