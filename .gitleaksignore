@@ -308,3 +308,6 @@ b07a3cf4d9be870a98f507b2a7f0b4794157c3ee:configs/quality/external_resource_inven
 
 # PR #14454: verified public Git blob OID for pipeline_config_api.py in source_files.
 0c2c88eda7774c456501180d68cf616afd632cb4:configs/quality/external_resource_inventory.json:generic-api-key:4363
+
+# PR #14759: verified sorted_keys_sha256 from reviewed-subclasses/v1/manifest.json.
+7f8d1995fc2e9291c4d6ac78664e56217faf2116:src/iuphar_target_class/rf115_reference_inventory.py:generic-api-key:63

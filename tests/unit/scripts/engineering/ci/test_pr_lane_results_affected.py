@@ -18,7 +18,6 @@ from scripts.engineering.ci.pr_lane_results import (
 )
 
 pytestmark = pytest.mark.unit
-
 HEAD = "a" * 40
 
 
