@@ -382,6 +382,9 @@ IUPHAR_RF005A_SUBCLASS_LOSSES_TEST = (
     "tests/unit/iuphar_target_class/test_rf005a_subclass_losses.py"
 )
 IUPHAR_RF100_READINESS_TEST = "tests/unit/iuphar_target_class/test_rf100_readiness.py"
+IUPHAR_RF115_REFERENCE_INVENTORY_TEST = (
+    "tests/unit/iuphar_target_class/test_rf115_reference_inventory.py"
+)
 AI_MEMORY_PROGRAM_TEST = "tests/architecture/test_ai_memory_program_contracts.py"
 CODEX_TASK_ROUTING_TEST = "tests/architecture/test_codex_task_routing.py"
 MEMORY_BASELINE_TEST_TARGETS: tuple[str, ...] = (
@@ -1643,6 +1646,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/reference_coverage.py": (
         "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
+        IUPHAR_RF115_REFERENCE_INVENTORY_TEST,
+    ),
+    "src/iuphar_target_class/rf115_reference_inventory.py": (
+        IUPHAR_RF115_REFERENCE_INVENTORY_TEST,
     ),
     **dict.fromkeys(
         (
@@ -1740,6 +1747,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "docs/05-operations/runbooks/iuphar-target-classification.md": (
         DOC_CROSSREF_INTEGRITY_TEST,
         IUPHAR_IDENTIFIER_ROLES_RF002_TEST,
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    "docs/05-operations/runbooks/iuphar-rf115-reference-inventory.md": (
+        DOC_CROSSREF_INTEGRITY_TEST,
+        IUPHAR_RF115_REFERENCE_INVENTORY_TEST,
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
     "docs/05-operations/runbooks/schema-evolution.md": (
@@ -4119,6 +4131,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/target-gold-v13/": (
         IUPHAR_RF005A_SUBCLASS_LOSSES_TEST,
         IUPHAR_RF100_READINESS_TEST,
+        IUPHAR_RF115_REFERENCE_INVENTORY_TEST,
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
     "reports/evidence/12461/": (

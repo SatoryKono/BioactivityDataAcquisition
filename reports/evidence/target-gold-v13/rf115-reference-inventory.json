@@ -1,0 +1,101 @@
+{
+  "accepted_gain": 0,
+  "approved_gold_cards": 0,
+  "as_of": "2026-12-20",
+  "blind_cards": {
+    "archive_v1_sha256": "c997204975d94ba44897a92f1cfd0847dccbc72fa1fad2242cdbf3fed46b5895",
+    "blind_review_v2_sha256": "f47ca21d72e1afdc8b656fde8b049520fcbdde839d60a01103d4188160872a4c",
+    "status": "BLOCKED"
+  },
+  "claimed": {
+    "cards": 1536,
+    "form_hold_r0012": 15,
+    "formula": "979 + 685 - 228 + 100",
+    "isomerase": 48,
+    "outside_controls": 100,
+    "overlap_979_685": 228,
+    "rf008_intersect_979": 19,
+    "status": "CLAIMED_UNVERIFIED"
+  },
+  "freeze": "BLOCKED",
+  "gold": {
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "rows": 9142,
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "version": 13,
+    "writes": 0
+  },
+  "hold_is_gold": false,
+  "inputs": {
+    "absent": {
+      "blind-review-v2.csv": "ABSENT",
+      "blind-review.csv": "ABSENT",
+      "input.csv": "ABSENT",
+      "outside-controls.csv": "ABSENT",
+      "protocol-A-254-ids": "ABSENT",
+      "reviewer-v2.zip": "ABSENT",
+      "rf008-class-control-90-ids": "ABSENT"
+    },
+    "pinned_sha256": {
+      "reviewed-subclasses/v1/BLOCKED.md": "996b203a2a1af1009236d39420d5f44bdb668ca741acfcae5f29380ae11db079",
+      "reviewed-subclasses/v1/manifest.json": "3ed77b58d85d8af035add98847f49231ca3211aeae815f61344c4e742ce5e2ad",
+      "rf005a-control-set.json": "102ab2ef3208cf9c989666d06e6217208412db77d0c9785fdb6f0fc59c482495",
+      "rf005a-independent.csv": "c43c977e70f3076d43259996355fff4a6466ff731be23f8e7fad560efe6ebf2c",
+      "rf005a-independent.json": "27b265468efbd513f079c4816b4b31a5d00a3946030f7a10391cb3d659dd37a6",
+      "rf005a-proposals-22.csv": "64b6227751d7f8388fdd771af0a6f1901008434c0cbabe69d25bd85770169fe0",
+      "rf005a-user22.csv": "684ba9892002f89ab02d056198f3165accb0d84639d2c720aa216461d0ead679",
+      "rf005b-qualification.json": "296bfe86ae2d9606ce35769c8385403b5af5dfffd5f12e4643419fd739f0955f",
+      "rf005c-remaining.csv": "b3501210932cb87052b4f086ad3fe5c49e17f4bf86584382c6b0011baf6e9521",
+      "rf100-readiness.json": "390b31dca1393316f9da830a90e0f30cb1c6a2052bb1099e3d07cb4cf0188855"
+    }
+  },
+  "issue": 14634,
+  "protocol_a": {
+    "closed_ids": 254,
+    "reason": "signed protocol A and the 254-ID key are absent",
+    "status": "BLOCKED"
+  },
+  "recomputed": {
+    "independent_in_remaining": 685,
+    "independent_intersect_proposals_22": 0,
+    "independent_intersect_user22": 7,
+    "independent_sorted_lf_sha256": "2f8b6da5beaece8e121cd3849793141fc6fefc9278c37de11650c8366097387e",
+    "independent_unique": 685,
+    "l2c_hold": 4,
+    "l2c_independent": 6,
+    "proposals_22_sorted_lf_sha256": "435399ac6cc209431f8ec15a32c697168fa1a9dedd2ebc9ab04dca1afc7de04f",
+    "proposals_22_unique": 22,
+    "rf008_fields_include_effective_subclasses": false,
+    "user22_sorted_lf_sha256": "56680fcb4b8ee5a1931d6dacdbc8795061bba38e12112a841a7a5433a1ff2c2a",
+    "user22_unique": 22
+  },
+  "registry_979": {
+    "decisions": 0,
+    "input_csv": "ABSENT",
+    "manifest_status": "EXTERNAL_INPUT_REQUIRED",
+    "status": "BLOCKED",
+    "total_claimed": 979
+  },
+  "rf008_control_set": {
+    "extension_intersection_with_rf008": 0,
+    "rf008_cohort": 112,
+    "rf008_independent_references": 22,
+    "rf008_separate_user_class_controls": 90
+  },
+  "rf100": {
+    "chembl": "READY",
+    "composite": "BLOCKED",
+    "target": "READY"
+  },
+  "rule_version": "rf115-reference-inventory-1.0.0",
+  "silver_writes": 0,
+  "unrecomputable_without_absent_inputs": [
+    "228 = 979 ∩ 685",
+    "19 = RF-008 22+90 ∩ 979",
+    "90 class-control IDs",
+    "100 outside controls",
+    "1536 blind cards",
+    "48 Isomerase / 15 FORM_HOLD R0012",
+    "protocol A 254 IDs"
+  ]
+}
