@@ -416,6 +416,12 @@ def collect_snapshot(
             for item in rulesets
         ],
         "default_branch_rules": default_branch_rules,
+        "governed_ruleset": client.api_optional(
+            f"repos/{repository}/rulesets/{policy['default_branch_required_checks']['ruleset_id']}"
+        ),
+        "workflow_permissions": client.api_optional(
+            f"repos/{repository}/actions/permissions/workflow"
+        ),
         "actions_permissions": client.api_optional(
             f"repos/{repository}/actions/permissions"
         ),
@@ -551,6 +557,66 @@ def _control_default_branch_required_checks(
         and len(checks) == len(publishers),
         evidence,
     )
+
+
+def _control_default_branch_no_bypass(
+    snapshot: dict[str, Any], policy: dict[str, Any]
+) -> ControlResult:
+    ruleset_id = policy["default_branch_required_checks"]["ruleset_id"]
+    response = snapshot.get("governed_ruleset", {})
+    # GitHub can omit bypass_actors for a read-only caller. Absence is
+    # not equivalent to a confirmed empty list.
+    actors = _optional_payload_value(response, "bypass_actors")
+    if not isinstance(actors, list):
+        reason = response.get("reason") or "bypass_actors not visible"
+        return None, f"ruleset {ruleset_id}: {reason}"
+    rule = response["payload"]
+    active = rule.get("enforcement") == "active"
+    return (
+        rule.get("id") == ruleset_id
+        and rule.get("target") == "branch"
+        and active
+        and not actors,
+        f"ruleset {rule.get('id')}; target={rule.get('target')}; active={active}; bypass actors={len(actors)}",
+    )
+
+
+def _control_default_branch_guardrails(
+    snapshot: dict[str, Any], policy: dict[str, Any]
+) -> ControlResult:
+    rules, reason = _default_branch_rules(snapshot)
+    if rules is None:
+        return None, reason
+    ruleset_id = policy["default_branch_required_checks"]["ruleset_id"]
+    governed = [rule for rule in rules if rule.get("ruleset_id") == ruleset_id]
+    missing = {"deletion", "non_fast_forward", "pull_request"} - {
+        rule.get("type") for rule in governed
+    }
+    if missing:
+        return False, f"ruleset {ruleset_id}: missing {sorted(missing)}"
+    pr = next(rule for rule in governed if rule.get("type") == "pull_request")
+    parameters = pr.get("parameters")
+    if not isinstance(parameters, dict):
+        return None, f"ruleset {ruleset_id}: PR parameters unavailable"
+    resolved = parameters.get("required_review_thread_resolution")
+    if resolved is None:
+        return None, f"ruleset {ruleset_id}: thread resolution unavailable"
+    return (
+        resolved is True,
+        f"ruleset {ruleset_id}: deletion and force push blocked; resolve threads={resolved}",
+    )
+
+
+def _control_workflow_token_permissions(
+    snapshot: dict[str, Any], _policy: dict[str, Any]
+) -> ControlResult:
+    response = snapshot.get("workflow_permissions", {})
+    default = _optional_payload_value(response, "default_workflow_permissions")
+    approval = _optional_payload_value(response, "can_approve_pull_request_reviews")
+    evidence = f"default={default}; can approve PRs={approval}"
+    if default is None or approval is None:
+        return None, response.get("reason") or evidence
+    return default == "read" and approval is False, evidence
 
 
 def _control_sha_pinning_required(
@@ -904,6 +970,9 @@ _CONTROL_CHECKS: dict[
 ] = {
     "active_ruleset": _control_active_ruleset,
     "default_branch_required_checks": _control_default_branch_required_checks,
+    "default_branch_no_bypass": _control_default_branch_no_bypass,
+    "default_branch_guardrails": _control_default_branch_guardrails,
+    "workflow_token_permissions": _control_workflow_token_permissions,
     "sha_pinning_required": _control_sha_pinning_required,
     "protected_environments": _control_protected_environments,
     "dependabot_security_updates": _control_dependabot_security_updates,

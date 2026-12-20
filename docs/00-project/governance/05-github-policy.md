@@ -706,6 +706,27 @@ migration review completes.
 
 ### Labels and Wiki
 
+Use Issues for actionable work and PRs for review. Discussions is already
+enabled: use it for announcements and exploratory questions, not decisions
+or a second documentation site. Link resulting work to an issue and record
+accepted decisions in the repository. Never report vulnerabilities publicly.
+
+When Projects is unavailable, use these repository-scoped searches in the
+Issues or Pull requests tab. They require no extra token scopes or new labels:
+
+| Queue | Search |
+| --- | --- |
+| Unclassified work | `is:issue is:open no:label` |
+| Urgent work | `is:issue is:open label:"priority:critical","priority:high"` |
+| Available tasks | `is:issue is:open no:assignee` |
+| Ready for review | `is:pr is:open draft:false review:none` |
+| Failing PRs | `is:pr is:open status:failure` |
+| Passing PRs | `is:pr is:open draft:false status:success` |
+
+Passing checks alone do not establish merge eligibility. Verify the current
+head and the manual review checklist. Before creating a project, check for
+an existing linked board and reuse its fields and views where possible.
+
 The canonical classifications, migration window, automation consumers, Issue
 Forms ownership, and the decision to disable GitHub Wiki are defined in
 [GitHub label taxonomy, intake, and Wiki ownership](github-label-taxonomy.md)
@@ -961,7 +982,12 @@ Scorecard #1272 (BranchProtection), #1295 (CodeReview), #1296 (CIIBestPractices)
 
 ### Quarterly Read-Only Review Runbook (read-only, no mutations)
 
-Owner: @SatoryKono · Cadence: quarterly · Last: 2026-08-28 → Next: 2026-11-28 · Due: +5 days after quarter (Q4 due `2026-12-05`; `nightly.yml` calls the reusable workflow on the first day of Jan/Apr/Jul/Oct) · Evidence: `reports/governance/quarterly-review-YYYY-QN.md` + `reports/quality/github-settings-review*.json` (30d retention, `automation_mutated_github:false`).
+Owner: @SatoryKono · Cadence: first UTC day of January, April, July and
+October via `nightly.yml`, plus a manual review after settings migrations.
+Verify completion within five days of the scheduled date. Check the actual
+review job, not the overall Nightly conclusion or the reusable workflow's
+standalone history. Retain JSON and Markdown evidence with the review record
+before Actions artifacts expire after 30 days (`automation_mutated_github:false`).
 
 Checklist (read-only `GET`, `--paginate` where paginated, no `PUT/PATCH/POST/DELETE`):
 `GET /repos/{owner}/{repo}/rulesets?per_page=100&includes_parents=true` (follow `Link` until absent; do not assume the two historical ids are the full list) → `GET /rulesets/{id}` for every returned id → record enforcement and stored contexts separately, including ids that do not target `main` → `GET /rules/branches/main` → `GET /branches/main/protection` (HTTP 404 `Branch not protected` is an answered empty classic protection, not an unknown failure) → `GET /code-scanning/alerts?per_page=100` → `GET /labels?per_page=100 --paginate` (record the current label count) → `GET /repos/{repo} --jq '{has_wiki,default_branch}'`. A stored `ci/circleci:*` context on a disabled ruleset is not active CircleCI protection and is not GitHub Actions enforcement. Compare the result with §3; do not expect `enforcement: active` unless that GET shows it.

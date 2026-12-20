@@ -60,6 +60,22 @@ def _passing_snapshot() -> dict:
             # Live GET 2026-09-10T02:53:01+03:00: ruleset main is active (#10267).
             {"name": "main", "enforcement": "active"}
         ],
+        "governed_ruleset": {
+            "available": True,
+            "payload": {
+                "id": 13643213,
+                "target": "branch",
+                "enforcement": "active",
+                "bypass_actors": [],
+            },
+        },
+        "workflow_permissions": {
+            "available": True,
+            "payload": {
+                "default_workflow_permissions": "read",
+                "can_approve_pull_request_reviews": False,
+            },
+        },
         "default_branch_rules": {
             "available": True,
             "payload": [
@@ -80,8 +96,13 @@ def _passing_snapshot() -> dict:
                 {
                     "type": "pull_request",
                     "ruleset_id": 13643213,
-                    "parameters": {"allowed_merge_methods": ["squash"]},
+                    "parameters": {
+                        "allowed_merge_methods": ["squash"],
+                        "required_review_thread_resolution": True,
+                    },
                 },
+                {"type": "deletion", "ruleset_id": 13643213},
+                {"type": "non_fast_forward", "ruleset_id": 13643213},
             ],
         },
         "actions_permissions": {
@@ -319,6 +340,63 @@ def test_squash_only_checks_effective_pr_rule(
     assert control["status"] == expected
 
 
+@pytest.mark.parametrize(
+    ("key", "field", "value", "control_id"),
+    [
+        ("governed_ruleset", "bypass_actors", [{"actor_id": 5}], "GH-RULESET-003"),
+        ("governed_ruleset", "enforcement", "disabled", "GH-RULESET-003"),
+        ("governed_ruleset", "target", "tag", "GH-RULESET-003"),
+        ("governed_ruleset", "id", 42, "GH-RULESET-003"),
+        (
+            "workflow_permissions",
+            "default_workflow_permissions",
+            "write",
+            "GH-ACTIONS-004",
+        ),
+        (
+            "workflow_permissions",
+            "can_approve_pull_request_reviews",
+            True,
+            "GH-ACTIONS-004",
+        ),
+    ],
+)
+def test_settings_drift_despite_passing_required_checks(
+    key: str, field: str, value: object, control_id: str
+) -> None:
+    snapshot = _passing_snapshot()
+    snapshot[key]["payload"][field] = value
+    result = TOOL.evaluate_snapshot(snapshot, _policy())
+    controls = {c["id"]: c for c in result["controls"]}
+    assert controls["GH-RULESET-002"]["status"] == "pass"
+    assert controls[control_id]["status"] == "drift"
+
+
+@pytest.mark.parametrize("kind", ["deletion", "non_fast_forward", "pull_request"])
+def test_branch_guardrails_cannot_come_from_another_ruleset(kind: str) -> None:
+    snapshot = _passing_snapshot()
+    rules = snapshot["default_branch_rules"]["payload"]
+    next(rule for rule in rules if rule["type"] == kind)["ruleset_id"] = 42
+    result = TOOL.evaluate_snapshot(snapshot, _policy())
+    item = next(c for c in result["controls"] if c["id"] == "GH-RULESET-004")
+    assert item["status"] == "drift"
+
+
+def test_hidden_bypasses_and_token_policy_are_not_passes() -> None:
+    snapshot = _passing_snapshot()
+    del snapshot["governed_ruleset"]["payload"]["bypass_actors"]
+    snapshot["workflow_permissions"] = {"available": False, "reason": "HTTP 403"}
+    snapshot["default_branch_rules"]["payload"][1]["parameters"][
+        "required_review_thread_resolution"
+    ] = False
+    result = TOOL.evaluate_snapshot(snapshot, _policy())
+    controls = {c["id"]: c for c in result["controls"]}
+    assert controls["GH-RULESET-003"]["status"] == "unavailable"
+    assert controls["GH-RULESET-004"]["status"] == "drift"
+    assert controls["GH-ACTIONS-004"]["status"] == "unavailable"
+    assert "403" in controls["GH-ACTIONS-004"]["evidence"]
+
+
 def test_required_checks_report_unavailable_for_historical_snapshot() -> None:
     snapshot = _passing_snapshot()
     del snapshot["default_branch_rules"]
@@ -326,6 +404,7 @@ def test_required_checks_report_unavailable_for_historical_snapshot() -> None:
     by_id = {item["id"]: item for item in result["controls"]}
     assert by_id["GH-RULESET-001"]["status"] == "unavailable"
     assert by_id["GH-RULESET-002"]["status"] == "unavailable"
+    assert by_id["GH-RULESET-004"]["status"] == "unavailable"
     assert by_id["GH-MERGE-001"]["status"] == "unavailable"
 
 
