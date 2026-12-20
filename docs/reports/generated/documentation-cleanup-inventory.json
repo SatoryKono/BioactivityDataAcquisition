@@ -97097,6 +97097,34 @@
       "lifecycle": "supporting_context",
       "outbound_links": 0,
       "owner": "BioETL Team",
+      "path": "docs/plans/14626-RF111-independent-review-plan.md",
+      "recommended_action": "archive-after-migration",
+      "root_doc_kind": null,
+      "section": "plans",
+      "status": "Working",
+      "surface_family": "working",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": "supporting_context",
+      "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".md",
+      "freshness": "review-required",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 0,
+      "lifecycle": "supporting_context",
+      "outbound_links": 0,
+      "owner": "BioETL Team",
       "path": "docs/plans/14634-protocol-A-verification-BLOCKED.md",
       "recommended_action": "archive-after-migration",
       "root_doc_kind": null,
@@ -123263,11 +123291,11 @@
       "plans_governance_entrypoint": 1,
       "published_skill_reference_redirect": 26,
       "reports_workspace_entrypoint": 1,
-      "supporting_context": 5,
+      "supporting_context": 6,
       "working_report": 488
     },
     "by_recommended_action": {
-      "archive-after-migration": 545,
+      "archive-after-migration": 546,
       "generate-automatically": 1078,
       "keep": 2748
     },
@@ -123293,7 +123321,7 @@
       "doc.json": 1,
       "filters": 4,
       "mkdocs.yml": 1,
-      "plans": 7,
+      "plans": 8,
       "reports": 894,
       "security": 2
     },
@@ -123302,17 +123330,17 @@
       "Archived": 1554,
       "Canonical": 83,
       "Generated": 1078,
-      "Working": 849
+      "Working": 850
     },
     "by_surface_family": {
       "active": 807,
       "archive": 1554,
       "canonical": 83,
       "generated": 1078,
-      "working": 849
+      "working": 850
     },
     "by_tracking_state": {
-      "tracked": 4371
+      "tracked": 4372
     },
     "docs_reports_local_count": 95,
     "duplicate_group_count": 80,
@@ -123325,8 +123353,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4371,
+    "total_doc_like": 4372,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4371
+    "total_doc_like_tracked": 4372
   }
 }

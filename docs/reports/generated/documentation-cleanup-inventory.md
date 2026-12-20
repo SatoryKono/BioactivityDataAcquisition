@@ -7,8 +7,8 @@
 
 | Metric | Value |
 | --- | --- |
-| Doc-like files | 4371 |
-| Tracked doc-like files | 4371 |
+| Doc-like files | 4372 |
+| Tracked doc-like files | 4372 |
 | Ignored local docs/reports files | 0 |
 | Duplicate groups | 80 |
 | Generated without route or exception | 0 |
@@ -18,7 +18,7 @@
 
 | Tracking State | Count |
 | --- | --- |
-| tracked | 4371 |
+| tracked | 4372 |
 
 ## Lifecycle Counts
 
@@ -38,7 +38,7 @@
 | plans_governance_entrypoint | 1 |
 | published_skill_reference_redirect | 26 |
 | reports_workspace_entrypoint | 1 |
-| supporting_context | 5 |
+| supporting_context | 6 |
 | working_report | 488 |
 
 ## GitHub Issue Drafts And Packs
@@ -56,7 +56,7 @@
 | Archived | 1554 |
 | Canonical | 83 |
 | Generated | 1078 |
-| Working | 849 |
+| Working | 850 |
 
 ## Surface Families
 
@@ -66,13 +66,13 @@
 | archive | 1554 |
 | canonical | 83 |
 | generated | 1078 |
-| working | 849 |
+| working | 850 |
 
 ## Recommended Actions
 
 | Action | Count |
 | --- | --- |
-| archive-after-migration | 545 |
+| archive-after-migration | 546 |
 | generate-automatically | 1078 |
 | keep | 2748 |
 
@@ -93,6 +93,7 @@
 | `docs/03-guides/dashboards/archive/audit-protocols/dux5-screenshot-regression-protocol.md` | Working | 4 | archive-after-migration |
 | `docs/03-guides/dashboards/archive/audit-protocols/dux6-residual-readability.md` | Working | 3 | archive-after-migration |
 | `docs/03-guides/dashboards/migration-map-v2.md` | Working | 3 | archive-after-migration |
+| `docs/plans/14626-RF111-independent-review-plan.md` | Working | 0 | archive-after-migration |
 | `docs/plans/14634-protocol-A-verification-BLOCKED.md` | Working | 0 | archive-after-migration |
 | `docs/plans/14657-L3A-fixation-BLOCKED.md` | Working | 0 | archive-after-migration |
 | `docs/plans/coordination-registry-stream-A-2026-12-20.md` | Working | 0 | archive-after-migration |
@@ -159,7 +160,6 @@
 | `reports/12375_b_repeat_blocker.md` | Working | 0 | archive-after-migration |
 | `reports/12375_restart_c_no_change_report.md` | Working | 0 | archive-after-migration |
 | `reports/12553_runtime_acceptance_report.md` | Working | 0 | archive-after-migration |
-| `reports/NAMED_BLOCKER_12464.md` | Working | 0 | archive-after-migration |
 
 ## Generated Artifact Examples
 
