@@ -4231,6 +4231,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/contract/test_taxonomy_component_role_review.py",
         *TAXONOMY_STABILITY_TESTS,
     ),
+    "reports/evidence/14827/": ("tests/contract/test_enzyme_activity_cohort.py",),
 }
 
 FAST_GOVERNANCE = "fast-governance"
