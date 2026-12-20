@@ -11,8 +11,8 @@
 | Tracked doc-like files | 4390 |
 | Ignored local docs/reports files | 0 |
 | Duplicate groups | 80 |
-| Generated without route or exception | 142 |
-| Generated routes | 0 |
+| Generated without route or exception | 0 |
+| Generated routes | 77 |
 
 ## Tracking State
 
@@ -52,29 +52,29 @@
 
 | Status | Count |
 | --- | --- |
-| Active | 983 |
+| Active | 807 |
 | Archived | 1554 |
 | Canonical | 84 |
-| Generated | 880 |
-| Working | 887 |
+| Generated | 1078 |
+| Working | 867 |
 
 ## Surface Families
 
 | Surface | Count |
 | --- | --- |
-| active | 983 |
+| active | 807 |
 | archive | 1554 |
 | canonical | 84 |
-| generated | 880 |
-| working | 887 |
+| generated | 1078 |
+| working | 867 |
 
 ## Recommended Actions
 
 | Action | Count |
 | --- | --- |
-| archive-after-migration | 581 |
-| generate-automatically | 880 |
-| keep | 2927 |
+| archive-after-migration | 561 |
+| generate-automatically | 1078 |
+| keep | 2751 |
 
 ## Cleanup Candidates
 
