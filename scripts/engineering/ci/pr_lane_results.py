@@ -1654,6 +1654,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         (IUPHAR_INTEGRATION_ACCEPTANCE_TEST,),
     ),
+    "src/iuphar_target_class/rf115_inputs.py": (
+        "tests/unit/iuphar_target_class/test_rf115_inputs.py",
+    ),
     "src/iuphar_target_class/reference_coverage.py": (
         "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
     ),
