@@ -1,0 +1,2653 @@
+{
+  "issue": 14889,
+  "parent": 14786,
+  "baseline": {
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "version": 13,
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "snapshot_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+    "gold_parquet_sha256": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d",
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "denominator": 9142
+  },
+  "inputs": {
+    "reports/evidence/14888/ortholog-mapping.json": "4515469ba891539137509f077761ddad4c852cc324b33f5d075215a8de2c0d54",
+    "reports/evidence/14878/integration.json": "47540fb48c56fe77909b5b81c9e3c357eb486766ed28ae321cf73508f88caccc",
+    "packet_14876": "ec400f51fe05c928b86e00b90505c8a020b8f5f9094dff37cd158be07fbb3d29",
+    "packet_14877": "768deaf320c5da38c58e6d20447dc6e1dcb54fd1d160a3a94809ce6a5a3fd9cd",
+    "registry_979": "9090ae652c0ee8950650998779eeff53917bcafa35f12f26b73318c44952b76f",
+    "base_ledgers": {
+      "rf003b-pairs.csv": "8a3c32fd7afef286ef15835e3afb59308c2b684c797553602ff9d49af53453d0",
+      "rf003b-review.csv": "bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768",
+      "rf003b-review.json": "71428088f9ba9de0def70fce879c47cad5bbf0d1e256f5e78b69be8a1707397a",
+      "rf005c-remaining.csv": "b3501210932cb87052b4f086ad3fe5c49e17f4bf86584382c6b0011baf6e9521",
+      "rf005a-operational.csv": "dbb9e1ea644ff794389e9e345a4d6532edab2aae59416c3d98da6afc4f062ac0",
+      "qualification.json": "c9395bfed6d0c41710471056f71e681643e2d91f2988a802c35e5dbe8ce9611f",
+      "targets_and_families.csv": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
+    }
+  },
+  "scope": "Open-label AI evaluation using evidence external to both frozen RF-003b CSVs. Four functional hypotheses, no admitted transfers. No blind independent reviewers.",
+  "method": "Require conserved activity in the named species and molecular form for a proposed transfer. A donor taxonomy grouping does not establish the gating mechanism, and a family identifier does not establish substrate specificity. Check PMID non-overlap against all fields of both source ledgers. Metadata hashes refer to Europe PMC core responses retrieved on 2026-12-20.",
+  "screen": {
+    "recipient_count": 150,
+    "hypotheses": 4,
+    "source_supported_exact_transfers": 0,
+    "unconfirmed": 4,
+    "not_scored": 146,
+    "reused_pmid_excluded": "9820789",
+    "hypothesis_group_count": 3,
+    "applied": 0,
+    "accuracy_of_applied_transfers": null,
+    "recall": null,
+    "accepted_gain": 0
+  },
+  "limits": [
+    "Zero of four met the strict support criterion. Unconfirmed does not imply that the proposed broad taxonomy label is false. No meaningful accuracy estimate for an empty transfer set.",
+    "The same AI assessed the predictions. Evidence sources are distinct. This diagnostic cannot replace independent RF-008 adjudication."
+  ],
+  "checks": {
+    "rejected": [
+      "omitted",
+      "duplicate",
+      "form",
+      "taxon",
+      "accession",
+      "group",
+      "component_id",
+      "decision",
+      "hypothesis",
+      "independent_source",
+      "gain",
+      "transfer"
+    ],
+    "order_independent": true
+  },
+  "rows": [
+    {
+      "target_id": "CHEMBL1075183",
+      "accession": "Q8HY88",
+      "taxon": 9913,
+      "component_id": 4303,
+      "form": [
+        "Potassium channel subfamily K member 2"
+      ],
+      "group": "CHEMBL1075183",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075194",
+      "accession": "Q5KSK8",
+      "taxon": 9615,
+      "component_id": 4354,
+      "form": [
+        "C-X-C chemokine receptor type 3"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075198",
+      "accession": "P35344",
+      "taxon": 9986,
+      "component_id": 4358,
+      "form": [
+        "C-X-C chemokine receptor type 2"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075262",
+      "accession": "Q9BDS8",
+      "taxon": 9541,
+      "component_id": 4612,
+      "form": [
+        "C-C chemokine receptor type 3"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075263",
+      "accession": "P61814",
+      "taxon": 9541,
+      "component_id": 4613,
+      "form": [
+        "C-C chemokine receptor type 5"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250366",
+      "accession": "P79394",
+      "taxon": 9544,
+      "component_id": 5225,
+      "form": [
+        "C-X-C chemokine receptor type 4"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250405",
+      "accession": "Q8HZP2",
+      "taxon": 9544,
+      "component_id": 5473,
+      "form": [
+        "B1 bradykinin receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255160",
+      "accession": "Q91ZY3",
+      "taxon": 10141,
+      "component_id": 5398,
+      "form": [
+        "Histamine H4 receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1287626",
+      "accession": "Q0VC81",
+      "taxon": 9913,
+      "component_id": 5450,
+      "form": [
+        "Adenosine receptor A3"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293301",
+      "accession": "Q05BA5",
+      "taxon": 10090,
+      "component_id": 5133,
+      "form": [
+        "Nuclear receptor coactivator"
+      ],
+      "group": "CHEMBL1293301",
+      "screen": "ABSTAIN",
+      "screen_reason": "PARENT_MISMATCH",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1770041",
+      "accession": "Q60F97",
+      "taxon": 9615,
+      "component_id": 5421,
+      "form": [
+        "5-hydroxytryptamine receptor 2C"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1795124",
+      "accession": "P56489",
+      "taxon": 9544,
+      "component_id": 5707,
+      "form": [
+        "Muscarinic acetylcholine receptor M1"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1795147",
+      "accession": "Q1ZY22",
+      "taxon": 9986,
+      "component_id": 5634,
+      "form": [
+        "C-C chemokine receptor type 5"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1909044",
+      "accession": "Q690N0",
+      "taxon": 9913,
+      "component_id": 5781,
+      "form": [
+        "Progesterone receptor"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1921663",
+      "accession": "B6F061",
+      "taxon": 9541,
+      "component_id": 5650,
+      "form": [
+        "Melanin-concentrating hormone receptor 1"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1926490",
+      "accession": "Q9TSW7",
+      "taxon": 9823,
+      "component_id": 5692,
+      "form": [
+        "Alpha-1A adrenergic receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_RECIPIENT_FUNCTION_PUBLICATION",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1926495",
+      "accession": "Q8HZ64",
+      "taxon": 9544,
+      "component_id": 5713,
+      "form": [
+        "Trace amine-associated receptor 1"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1932903",
+      "accession": "Q4U3Q4",
+      "taxon": 9615,
+      "component_id": 5742,
+      "form": [
+        "Peroxisome proliferator-activated receptor gamma"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1932904",
+      "accession": "Q0ZAQ8",
+      "taxon": 9615,
+      "component_id": 5743,
+      "form": [
+        "Peroxisome proliferator-activated receptor delta"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2021744",
+      "accession": "P49885",
+      "taxon": 9940,
+      "component_id": 5970,
+      "form": [
+        "Estrogen receptor"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2029193",
+      "accession": "Q8MJ89",
+      "taxon": 9544,
+      "component_id": 5858,
+      "form": [
+        "Melanin-concentrating hormone receptor 1"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2114",
+      "accession": "P49892",
+      "taxon": 9031,
+      "component_id": 456,
+      "form": [
+        "Adenosine receptor A1"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2150833",
+      "accession": "Q866A2",
+      "taxon": 9544,
+      "component_id": 6823,
+      "form": [
+        "Neuronal acetylcholine receptor subunit alpha-7"
+      ],
+      "group": "CHEMBL2150833",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_NCBI_CONFIRMATION",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2150843",
+      "accession": "Q9WU25",
+      "taxon": 10141,
+      "component_id": 6833,
+      "form": [
+        "Alpha-1A adrenergic receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2216746",
+      "accession": "Q8WNY2",
+      "taxon": 9986,
+      "component_id": 7141,
+      "form": [
+        "Voltage-gated inwardly rectifying potassium channel KCNH2"
+      ],
+      "group": "CHEMBL2216746",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2224",
+      "accession": "Q95254",
+      "taxon": 9823,
+      "component_id": 565,
+      "form": [
+        "Growth hormone secretagogue receptor type 1"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2259248",
+      "accession": "Q9N0W7",
+      "taxon": 9986,
+      "component_id": 7176,
+      "form": [
+        "Endothelin receptor type B"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2269",
+      "accession": "A6HIV9",
+      "taxon": 10116,
+      "component_id": 610,
+      "form": [
+        "Retinoic acid receptor, alpha"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2289",
+      "accession": "P54833",
+      "taxon": 9615,
+      "component_id": 630,
+      "form": [
+        "Beta-2 adrenergic receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2304406",
+      "accession": "P52703",
+      "taxon": 9534,
+      "component_id": 7208,
+      "form": [
+        "D(3) dopamine receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2304407",
+      "accession": "Q60484",
+      "taxon": 10141,
+      "component_id": 7209,
+      "form": [
+        "5-hydroxytryptamine receptor 1D"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2304408",
+      "accession": "Q9N2B7",
+      "taxon": 9593,
+      "component_id": 7210,
+      "form": [
+        "5-hydroxytryptamine receptor 1B"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2353",
+      "accession": "O42392",
+      "taxon": 9031,
+      "component_id": 694,
+      "form": [
+        "Vitamin D3 receptor"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2365",
+      "accession": "A2AGL3",
+      "taxon": 10090,
+      "component_id": 707,
+      "form": [
+        "Ryanodine receptor 3"
+      ],
+      "group": "CHEMBL2216746",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2404",
+      "accession": "Q9XSB5",
+      "taxon": 9913,
+      "component_id": 745,
+      "form": [
+        "Estrogen receptor beta"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_RECIPIENT_FUNCTION_PUBLICATION",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2490",
+      "accession": "P50129",
+      "taxon": 9823,
+      "component_id": 831,
+      "form": [
+        "5-hydroxytryptamine receptor 2A"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2603",
+      "accession": "O02667",
+      "taxon": 9986,
+      "component_id": 938,
+      "form": [
+        "Adenosine receptor A3"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2605",
+      "accession": "P46616",
+      "taxon": 10141,
+      "component_id": 940,
+      "form": [
+        "Adenosine receptor A2a"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2630",
+      "accession": "D3ZWV0",
+      "taxon": 10116,
+      "component_id": 967,
+      "form": [
+        "Retinoic acid receptor, gamma"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_RECIPIENT_FUNCTION_PUBLICATION",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2672",
+      "accession": "Q8WMX0",
+      "taxon": 9913,
+      "component_id": 1008,
+      "form": [
+        "Muscarinic receptor M1"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2720",
+      "accession": "P79266",
+      "taxon": 9913,
+      "component_id": 1056,
+      "form": [
+        "Gastrin/cholecystokinin type B receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2847",
+      "accession": "Q95N78",
+      "taxon": 9615,
+      "component_id": 1177,
+      "form": [
+        "Peroxisome proliferator-activated receptor alpha"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2853",
+      "accession": "Q8WN95",
+      "taxon": 9913,
+      "component_id": 1183,
+      "form": [
+        "Inositol 1,4,5-trisphosphate-gated calcium channel ITPR3"
+      ],
+      "group": "CHEMBL2216746",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2882",
+      "accession": "P47747",
+      "taxon": 10141,
+      "component_id": 1211,
+      "form": [
+        "Histamine H2 receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2930",
+      "accession": "P49884",
+      "taxon": 9913,
+      "component_id": 1260,
+      "form": [
+        "Estrogen receptor"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_RECIPIENT_FUNCTION_PUBLICATION",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3069",
+      "accession": "O35627",
+      "taxon": 10090,
+      "component_id": 1396,
+      "form": [
+        "Nuclear receptor subfamily 1 group I member 3"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3091260",
+      "accession": "G3HZR5",
+      "taxon": 10029,
+      "component_id": 8257,
+      "form": [
+        "Kappa-type opioid receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3091261",
+      "accession": "G3H1Y1",
+      "taxon": 10029,
+      "component_id": 8258,
+      "form": [
+        "Delta-type opioid receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3097",
+      "accession": "P02710",
+      "taxon": 7787,
+      "component_id": 1424,
+      "form": [
+        "Acetylcholine receptor subunit alpha"
+      ],
+      "group": "CHEMBL2150833",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3122",
+      "accession": "P18841",
+      "taxon": 10036,
+      "component_id": 1448,
+      "form": [
+        "Alpha-1B adrenergic receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3124732",
+      "accession": "Q28524",
+      "taxon": 9544,
+      "component_id": 8330,
+      "form": [
+        "Beta-3 adrenergic receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3217397",
+      "accession": "P61813",
+      "taxon": 9544,
+      "component_id": 8499,
+      "form": [
+        "C-C chemokine receptor type 5"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3271928",
+      "accession": "Q28590",
+      "taxon": 9940,
+      "component_id": 8601,
+      "form": [
+        "Progesterone receptor"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3288",
+      "accession": "P11716",
+      "taxon": 9986,
+      "component_id": 5787,
+      "form": [
+        "Ryanodine receptor 1"
+      ],
+      "group": "CHEMBL2216746",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3304",
+      "accession": "P07812",
+      "taxon": 9031,
+      "component_id": 1624,
+      "form": [
+        "Progesterone receptor"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_RECIPIENT_FUNCTION_PUBLICATION",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3309064",
+      "accession": "P35342",
+      "taxon": 9940,
+      "component_id": 8826,
+      "form": [
+        "Adenosine receptor A3"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3341575",
+      "accession": "Q8R4G1",
+      "taxon": 10116,
+      "component_id": 9674,
+      "form": [
+        "Mas-related G-protein coupled receptor member X1"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3341576",
+      "accession": "Q8CIP3",
+      "taxon": 10090,
+      "component_id": 9675,
+      "form": [
+        "Mas-related G-protein coupled receptor member X1"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3452",
+      "accession": "Q28037",
+      "taxon": 9913,
+      "component_id": 1773,
+      "form": [
+        "Vitamin D3 receptor"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3456",
+      "accession": "P06186",
+      "taxon": 9986,
+      "component_id": 1777,
+      "form": [
+        "Progesterone receptor"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_RECIPIENT_FUNCTION_PUBLICATION",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3509595",
+      "accession": "P36836",
+      "taxon": 9986,
+      "component_id": 9830,
+      "form": [
+        "Solute carrier family 15 member 1"
+      ],
+      "group": "CHEMBL3509595",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3559675",
+      "accession": "H9EUW9",
+      "taxon": 9544,
+      "component_id": 9914,
+      "form": [
+        "Sphingosine 1-phosphate receptor 1"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3596079",
+      "accession": "Q2NNR4",
+      "taxon": 10141,
+      "component_id": 10010,
+      "form": [
+        "Cysteinyl leukotriene receptor 2"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3600274",
+      "accession": "Q9ERT1",
+      "taxon": 10090,
+      "component_id": 10019,
+      "form": [
+        "Thyrotropin-releasing hormone receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3638333",
+      "accession": "Q28039",
+      "taxon": 9913,
+      "component_id": 10110,
+      "form": [
+        "Sodium- and chloride-dependent glycine transporter 1"
+      ],
+      "group": "CHEMBL3638333",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3638342",
+      "accession": "G3H407",
+      "taxon": 10029,
+      "component_id": 10119,
+      "form": [
+        "Prokineticin receptor 2"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3666",
+      "accession": "O70212",
+      "taxon": 10141,
+      "component_id": 1981,
+      "form": [
+        "5-hydroxytryptamine receptor 3A"
+      ],
+      "group": "CHEMBL2150833",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3707466",
+      "accession": "P46636",
+      "taxon": 10029,
+      "component_id": 10189,
+      "form": [
+        "5-hydroxytryptamine receptor 1B"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3751659",
+      "accession": "Q76JV1",
+      "taxon": 9541,
+      "component_id": 16909,
+      "form": [
+        "Free fatty acid receptor 1"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3751660",
+      "accession": "F1RM69",
+      "taxon": 9823,
+      "component_id": 16910,
+      "form": [
+        "Free fatty acid receptor 1"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3799",
+      "accession": "P30098",
+      "taxon": 10141,
+      "component_id": 2117,
+      "form": [
+        "Neuromedin-K receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3801",
+      "accession": "Q28997",
+      "taxon": 9823,
+      "component_id": 2119,
+      "form": [
+        "Beta-2 adrenergic receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3817718",
+      "accession": "Q920B6",
+      "taxon": 10116,
+      "component_id": 16994,
+      "form": [
+        "Potassium channel subfamily K member 2"
+      ],
+      "group": "CHEMBL1075183",
+      "screen": "FUNCTION_HYPOTHESIS",
+      "screen_reason": "FORM_OR_ACTIVITY_SCOPE",
+      "hypothesis": "Voltage-gated ion channels",
+      "decision": "UNCONFIRMED",
+      "independent_source": {
+        "pmid": "24402080",
+        "doi": "10.1007/s00210-013-0952-2",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/24402080/",
+        "year": "2014",
+        "response_sha256": "a9352f126df684dc3b683620a33418e6772b0c7d87606f0875b8d1c9b9ffc4c0",
+        "title": "Electrophysiology and pharmacology of tandem domain potassium channel TREK-1 related BDNF synthesis in rat astrocytes.",
+        "reason": "FORM_UNRESOLVED",
+        "note": "Rat astrocyte recordings concern TREK-1 channels. A native outward current does not resolve the recipient isoform or demonstrate the proposed voltage gating of that form."
+      },
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3831321",
+      "accession": "I2CTQ4",
+      "taxon": 9544,
+      "component_id": 17063,
+      "form": [
+        "Relaxin receptor 1"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3831324",
+      "accession": "Q4QXU5",
+      "taxon": 9544,
+      "component_id": 17066,
+      "form": [
+        "Mas-related G-protein coupled receptor member X2"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3916",
+      "accession": "P02718",
+      "taxon": 7787,
+      "component_id": 2237,
+      "form": [
+        "Acetylcholine receptor subunit delta"
+      ],
+      "group": "CHEMBL2150833",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3943",
+      "accession": "P31389",
+      "taxon": 10141,
+      "component_id": 2262,
+      "form": [
+        "Histamine H1 receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3947",
+      "accession": "P34970",
+      "taxon": 9986,
+      "component_id": 2266,
+      "form": [
+        "Adenosine receptor A1"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_NCBI_CONFIRMATION",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3988604",
+      "accession": "G7PWB2",
+      "taxon": 9541,
+      "component_id": 17419,
+      "form": [
+        "Melanocortin receptor 5"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3988609",
+      "accession": "G3HIE5",
+      "taxon": 10029,
+      "component_id": 17424,
+      "form": [
+        "Prokineticin receptor 1"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3988612",
+      "accession": "G7P5Q7",
+      "taxon": 9541,
+      "component_id": 17427,
+      "form": [
+        "Gonadotropin-releasing hormone receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3988626",
+      "accession": "G3HDX1",
+      "taxon": 10029,
+      "component_id": 17435,
+      "form": [
+        "5-hydroxytryptamine receptor 2B"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3998",
+      "accession": "P20288",
+      "taxon": 9913,
+      "component_id": 2317,
+      "form": [
+        "D(2) dopamine receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4020",
+      "accession": "Q8WN72",
+      "taxon": 9615,
+      "component_id": 2339,
+      "form": [
+        "Cardiac ryanodine receptor 2"
+      ],
+      "group": "CHEMBL2216746",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4103",
+      "accession": "P79291",
+      "taxon": 9823,
+      "component_id": 2421,
+      "form": [
+        "Delta-type opioid receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4104",
+      "accession": "P79399",
+      "taxon": 9823,
+      "component_id": 2422,
+      "form": [
+        "5-hydroxytryptamine receptor 1B"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4105",
+      "accession": "P79400",
+      "taxon": 9823,
+      "component_id": 2423,
+      "form": [
+        "5-hydroxytryptamine receptor 1D"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4105722",
+      "accession": "B3Y652",
+      "taxon": 9541,
+      "component_id": 17576,
+      "form": [
+        "Toll-like receptor 7"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4105723",
+      "accession": "B3Y659",
+      "taxon": 9541,
+      "component_id": 17577,
+      "form": [
+        "Toll-like receptor 8"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4105765",
+      "accession": "A5H300",
+      "taxon": 10116,
+      "component_id": 17619,
+      "form": [
+        "Toll-like receptor 8"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4105914",
+      "accession": "A5H2Z9",
+      "taxon": 10116,
+      "component_id": 17766,
+      "form": [
+        "Toll-like receptor 7"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4105966",
+      "accession": "A0A8C0QLS2",
+      "taxon": 9615,
+      "component_id": 17818,
+      "form": [
+        "Glucocorticoid receptor"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4111",
+      "accession": "O70526",
+      "taxon": 10141,
+      "component_id": 2429,
+      "form": [
+        "B2 bradykinin receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4130",
+      "accession": "Q29010",
+      "taxon": 9823,
+      "component_id": 2448,
+      "form": [
+        "Endothelin-1 receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4152",
+      "accession": "Q62879",
+      "taxon": 10116,
+      "component_id": 2472,
+      "form": [
+        "PPAR delta protein"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4169",
+      "accession": "P07293",
+      "taxon": 9986,
+      "component_id": 5025,
+      "form": [
+        "Voltage-dependent L-type calcium channel subunit alpha-1S"
+      ],
+      "group": "CHEMBL2216746",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4295535",
+      "accession": "D4ADR1",
+      "taxon": 10116,
+      "component_id": 17957,
+      "form": [
+        "Lysophosphatidic acid receptor 5"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_RECIPIENT_FUNCTION_PUBLICATION",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4295545",
+      "accession": "F8V479",
+      "taxon": 9541,
+      "component_id": 17967,
+      "form": [
+        "Glucagon-like peptide 1 receptor"
+      ],
+      "group": "CHEMBL4295545",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4295551",
+      "accession": "H9FL65",
+      "taxon": 9544,
+      "component_id": 17973,
+      "form": [
+        "Kappa-type opioid receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4295552",
+      "accession": "H9YX08",
+      "taxon": 9544,
+      "component_id": 17974,
+      "form": [
+        "C-X-C chemokine receptor type 6"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4295638",
+      "accession": "E9PTA2",
+      "taxon": 10116,
+      "component_id": 18059,
+      "form": [
+        "Transient receptor potential cation channel subfamily M member 2"
+      ],
+      "group": "CHEMBL2216746",
+      "screen": "ABSTAIN",
+      "screen_reason": "NEGATIVE_GO",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4295956",
+      "accession": "Q9N1U3",
+      "taxon": 9823,
+      "component_id": 18375,
+      "form": [
+        "Glucocorticoid receptor"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4351",
+      "accession": "Q28998",
+      "taxon": 9823,
+      "component_id": 2668,
+      "form": [
+        "Beta-1 adrenergic receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4354",
+      "accession": "P97266",
+      "taxon": 10141,
+      "component_id": 2671,
+      "form": [
+        "Mu-type opioid receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4400",
+      "accession": "O02662",
+      "taxon": 9615,
+      "component_id": 2716,
+      "form": [
+        "Beta-3 adrenergic receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4466",
+      "accession": "P51050",
+      "taxon": 9031,
+      "component_id": 2782,
+      "form": [
+        "Melatonin receptor type 1B"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4523103",
+      "accession": "A2APX8",
+      "taxon": 10090,
+      "component_id": 18601,
+      "form": [
+        "Sodium channel protein type 1 subunit alpha"
+      ],
+      "group": "CHEMBL2216746",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4524028",
+      "accession": "A0A3L7HHE1",
+      "taxon": 10029,
+      "component_id": 19312,
+      "form": [
+        "ATP-sensitive inward rectifier potassium channel 11"
+      ],
+      "group": "CHEMBL4524028",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4745",
+      "accession": "E9Q401",
+      "taxon": 10090,
+      "component_id": 5789,
+      "form": [
+        "Ryanodine receptor 2"
+      ],
+      "group": "CHEMBL2216746",
+      "screen": "FUNCTION_HYPOTHESIS",
+      "screen_reason": "FORM_OR_ACTIVITY_SCOPE",
+      "hypothesis": "Voltage-gated ion channels",
+      "decision": "UNCONFIRMED",
+      "independent_source": {
+        "pmid": "11429443",
+        "doi": "10.1085/jgp.118.1.33",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/11429443/",
+        "year": "2001",
+        "response_sha256": "a5c0ae6b95a42ee045ba0dfa628dca1e916fdccc87a53f68570b902c5bd2e77e",
+        "title": "Molecular basis of Ca(2)+ activation of the mouse cardiac Ca(2)+ release channel (ryanodine receptor).",
+        "reason": "GATING_UNSUPPORTED",
+        "note": "Mouse cardiac RyR2 was examined for calcium sensing. This supports calcium release but does not establish direct voltage gating of this recipient."
+      },
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4820",
+      "accession": "P37289",
+      "taxon": 9913,
+      "component_id": 3137,
+      "form": [
+        "Prostaglandin F2-alpha receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4845",
+      "accession": "Q8HYC3",
+      "taxon": 9544,
+      "component_id": 3161,
+      "form": [
+        "Urotensin-2 receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4892",
+      "accession": "P18130",
+      "taxon": 9913,
+      "component_id": 3208,
+      "form": [
+        "Alpha-1A adrenergic receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5067",
+      "accession": "P50130",
+      "taxon": 9823,
+      "component_id": 3376,
+      "form": [
+        "D(1A) dopamine receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5076",
+      "accession": "Q9JI35",
+      "taxon": 10141,
+      "component_id": 3385,
+      "form": [
+        "Histamine H3 receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5132",
+      "accession": "Q6R5A3",
+      "taxon": 10141,
+      "component_id": 3436,
+      "form": [
+        "Transient receptor potential cation channel subfamily V member 1"
+      ],
+      "group": "CHEMBL2216746",
+      "screen": "FUNCTION_HYPOTHESIS",
+      "screen_reason": "FORM_OR_ACTIVITY_SCOPE",
+      "hypothesis": "Voltage-gated ion channels",
+      "decision": "UNCONFIRMED",
+      "independent_source": {
+        "pmid": "20439439",
+        "doi": "10.1124/jpet.110.165969",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/20439439/",
+        "year": "2010",
+        "response_sha256": "d73ee953fe72d9aaee8a19b6293cb564b24da8be046ee9b994759d55c229c08c",
+        "title": "Axon reflexes evoked by transient receptor potential vanilloid 1 activation are mediated by tetrodotoxin-resistant voltage-gated Na+ channels in intestinal afferent nerves.",
+        "reason": "PARTNER_ACTIVITY",
+        "note": "Guinea pig tissue responses distinguish TRPV1 agonism from action potential propagation by sodium channels. The voltage-gated partner cannot confer its mechanism on TRPV1."
+      },
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5135",
+      "accession": "O70344",
+      "taxon": 10141,
+      "component_id": 3439,
+      "form": [
+        "Potassium voltage-gated channel subfamily KQT member 1"
+      ],
+      "group": "CHEMBL2216746",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_RECIPIENT_FUNCTION_PUBLICATION",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5155",
+      "accession": "Q3BCU0",
+      "taxon": 9541,
+      "component_id": 3459,
+      "form": [
+        "B1 bradykinin receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5169123",
+      "accession": "P22770",
+      "taxon": 9031,
+      "component_id": 20170,
+      "form": [
+        "Neuronal acetylcholine receptor subunit alpha-7"
+      ],
+      "group": "CHEMBL2150833",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5176",
+      "accession": "P56483",
+      "taxon": 9544,
+      "component_id": 3480,
+      "form": [
+        "C-C chemokine receptor type 3"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5254",
+      "accession": "Q697L1",
+      "taxon": 9615,
+      "component_id": 3552,
+      "form": [
+        "Transient receptor potential cation channel subfamily V member 1"
+      ],
+      "group": "CHEMBL2216746",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5291533",
+      "accession": "Q90632",
+      "taxon": 9031,
+      "component_id": 20341,
+      "form": [
+        "Monocarboxylate transporter 3"
+      ],
+      "group": "CHEMBL5291533",
+      "screen": "FUNCTION_HYPOTHESIS",
+      "screen_reason": "FORM_OR_ACTIVITY_SCOPE",
+      "hypothesis": "SLC",
+      "decision": "UNCONFIRMED",
+      "independent_source": {
+        "pmid": "20505202",
+        "doi": "10.1167/iovs.09-5028",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/20505202/",
+        "year": "2010",
+        "response_sha256": "70866b42e477b1aca415a5ab047f1b158da240bd3db73f5549a658700bd3678b",
+        "title": "Modulation of MCT3 expression during wound healing of the retinal pigment epithelium.",
+        "reason": "FAMILY_CONTEXT_ONLY",
+        "note": "The chick RPE arm measures MCT3 expression and polarity. Use only the chick observations. Neither the exact product sequence nor its transport kinetics are established by localization."
+      },
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5291563",
+      "accession": "Q49LX6",
+      "taxon": 9615,
+      "component_id": 20371,
+      "form": [
+        "Somatostatin receptor type 2"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5303550",
+      "accession": "Q9MZI6",
+      "taxon": 9615,
+      "component_id": 20461,
+      "form": [
+        "Gonadotropin-releasing hormone receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5303557",
+      "accession": "Q9TT90",
+      "taxon": 9615,
+      "component_id": 20468,
+      "form": [
+        "Androgen receptor"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5303559",
+      "accession": "Q4ZHP8",
+      "taxon": 9615,
+      "component_id": 20470,
+      "form": [
+        "Alpha-2A adrenergic receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5304",
+      "accession": "A3RGC1",
+      "taxon": 9823,
+      "component_id": 3601,
+      "form": [
+        "Vitamin D3 receptor"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_RECIPIENT_FUNCTION_PUBLICATION",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5306",
+      "accession": "A5A4K8",
+      "taxon": 9986,
+      "component_id": 3603,
+      "form": [
+        "Motilin receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5317",
+      "accession": "Q07263",
+      "taxon": 9913,
+      "component_id": 3614,
+      "form": [
+        "Neuronal acetylcholine receptor subunit alpha-3"
+      ],
+      "group": "CHEMBL2150833",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5343",
+      "accession": "Q60641",
+      "taxon": 10090,
+      "component_id": 3639,
+      "form": [
+        "Bile acid receptor"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5456",
+      "accession": "P52702",
+      "taxon": 9534,
+      "component_id": 5016,
+      "form": [
+        "D(2) dopamine receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5465182",
+      "accession": "Q2MDQ0",
+      "taxon": 9615,
+      "component_id": 22780,
+      "form": [
+        "Alpha-2B adrenergic receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5465183",
+      "accession": "Q5ZQK3",
+      "taxon": 9986,
+      "component_id": 22781,
+      "form": [
+        "Alpha-2A adrenergic receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5465184",
+      "accession": "A0A4Y6F0G0",
+      "taxon": 9986,
+      "component_id": 22782,
+      "form": [
+        "Beta-1 adrenergic receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5465188",
+      "accession": "G1TSD5",
+      "taxon": 9986,
+      "component_id": 22786,
+      "form": [
+        "Neuropeptide Y receptor type 2"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_NCBI_CONFIRMATION",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5465193",
+      "accession": "G1TEI7",
+      "taxon": 9986,
+      "component_id": 22789,
+      "form": [
+        "Platelet-activating factor receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_RECIPIENT_FUNCTION_PUBLICATION",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5465308",
+      "accession": "Q2KIP6",
+      "taxon": 9913,
+      "component_id": 22843,
+      "form": [
+        "Kappa-type opioid receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5465311",
+      "accession": "Q3T9X0",
+      "taxon": 10090,
+      "component_id": 22846,
+      "form": [
+        "Solute carrier family 2, facilitated glucose transporter member 9"
+      ],
+      "group": "CHEMBL5465311",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5471",
+      "accession": "B0FL73",
+      "taxon": 10141,
+      "component_id": 3763,
+      "form": [
+        "Beta-1 adrenergic receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5492",
+      "accession": "P47748",
+      "taxon": 10141,
+      "component_id": 3784,
+      "form": [
+        "Nociceptin receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5494",
+      "accession": "P50407",
+      "taxon": 10141,
+      "component_id": 3786,
+      "form": [
+        "5-hydroxytryptamine receptor 7"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5498",
+      "accession": "Q8VH26",
+      "taxon": 10141,
+      "component_id": 3790,
+      "form": [
+        "Muscarinic acetylcholine receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5499",
+      "accession": "A6I4C9",
+      "taxon": 10116,
+      "component_id": 3791,
+      "form": [
+        "C-C motif chemokine receptor 1"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5557",
+      "accession": "O08703",
+      "taxon": 10141,
+      "component_id": 3848,
+      "form": [
+        "Voltage-gated inwardly rectifying potassium channel KCNH2"
+      ],
+      "group": "CHEMBL2216746",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5569",
+      "accession": "P09482",
+      "taxon": 9031,
+      "component_id": 3860,
+      "form": [
+        "Neuronal acetylcholine receptor subunit alpha-4"
+      ],
+      "group": "CHEMBL2150833",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5601",
+      "accession": "P48281",
+      "taxon": 10090,
+      "component_id": 3890,
+      "form": [
+        "Vitamin D3 receptor"
+      ],
+      "group": "CHEMBL1909044",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5647",
+      "accession": "Q8SPZ1",
+      "taxon": 9544,
+      "component_id": 3957,
+      "form": [
+        "Gonadotropin-releasing hormone receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5717",
+      "accession": "P49144",
+      "taxon": 9986,
+      "component_id": 4073,
+      "form": [
+        "5-hydroxytryptamine receptor 1B"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5799",
+      "accession": "Q9MYW9",
+      "taxon": 9544,
+      "component_id": 4212,
+      "form": [
+        "Mu-type opioid receptor"
+      ],
+      "group": "CHEMBL1075194",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_PROTEIN_LINK",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5934",
+      "accession": "P54131",
+      "taxon": 9913,
+      "component_id": 4429,
+      "form": [
+        "Neuronal acetylcholine receptor subunit alpha-7"
+      ],
+      "group": "CHEMBL2150833",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_UNIQUE_ORTHOLOG",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL6066835",
+      "accession": "A0A1D5QMT1",
+      "taxon": 9544,
+      "component_id": 23745,
+      "form": [
+        "Transient receptor potential cation channel subfamily A member 1"
+      ],
+      "group": "CHEMBL2216746",
+      "screen": "ABSTAIN",
+      "screen_reason": "NO_NCBI_CONFIRMATION",
+      "hypothesis": null,
+      "decision": "NOT_SCORED",
+      "independent_source": null,
+      "transfer": false,
+      "gain": 0
+    }
+  ]
+}
