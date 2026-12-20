@@ -34,6 +34,8 @@ TARGET_CSV = (
 FAMILY_CSV_SHA256 = "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3"  # pragma: allowlist secret
 TARGET_CSV_SHA256 = "4756ff664c195aa5b54031d4403fe8eed8a144abfe9a6c3882978d1ec445b440"  # pragma: allowlist secret
 RELEASE = "2026.3.1"
+VGIC_OFFICIAL_SUBCLASS = "Voltage-gated ion channels"
+CONTROL_SPECIES = "Homo sapiens"
 REQUIRED_FAMILIES: tuple[dict[str, str], ...] = (
     {
         "key": "K2P",
@@ -89,7 +91,7 @@ NAX_CONTROL = {
 NEGATIVE_EXAMPLES: tuple[dict[str, str], ...] = (
     {
         "id": "vgic_label_without_function",
-        "input": "Voltage-gated ion channels",
+        "input": VGIC_OFFICIAL_SUBCLASS,
         "expected": "uncertain_empty_mechanism",
     },
     {
@@ -219,13 +221,13 @@ def build_inventory() -> dict[str, object]:
         "assignment_status": "HOLD",
         "hold_reason": "NaX/SCN7A is absent from the pinned IUPHAR snapshot",
     }
-    vgic = infer_mechanism_from_official_subclass("Voltage-gated ion channels")
+    vgic = infer_mechanism_from_official_subclass(VGIC_OFFICIAL_SUBCLASS)
     historical = normalize_gating_record(
         {
             "form_id": "CHEMBL2476",
-            "official_subclass": "Voltage-gated ion channels",
+            "official_subclass": VGIC_OFFICIAL_SUBCLASS,
             "effective_class": "Ion Channel",
-            "effective_subclasses": ["Voltage-gated ion channels"],
+            "effective_subclasses": [VGIC_OFFICIAL_SUBCLASS],
         },
         axis_enabled=False,
     )
@@ -254,9 +256,16 @@ def build_inventory() -> dict[str, object]:
     }
 
 
-def check_inventory(payload: Mapping[str, object] | None = None) -> dict[str, object]:
-    """Validate local contract invariants without claiming issue closure."""
-    inventory = dict(payload or build_inventory())
+def _control_context(observation: str) -> dict[str, str]:
+    return {
+        "species": CONTROL_SPECIES,
+        "isoform": "synthetic-control",
+        "complex_composition": "homomer",
+        "observation": observation,
+    }
+
+
+def _require_inventory_contract(inventory: Mapping[str, object]) -> None:
     if inventory["family_csv_sha256"] != _sha256(FAMILY_CSV):
         raise ValueError("family CSV hash drift")
     if inventory["target_csv_sha256"] != _sha256(TARGET_CSV):
@@ -268,7 +277,13 @@ def check_inventory(payload: Mapping[str, object] | None = None) -> dict[str, ob
     vgic = inventory["vgic_negative_control"]
     if not isinstance(vgic, Mapping) or vgic.get("assertions") != []:
         raise ValueError("VGIC label filled a mechanism")
-    applicability = inventory["applicability"]
+    _require_applicability(inventory["applicability"])
+    nax = inventory["nax"]
+    if not isinstance(nax, Mapping) or nax.get("scn7a_rows") != 0:
+        raise ValueError("NaX control must record SCN7A absence")
+
+
+def _require_applicability(applicability: object) -> None:
     if not isinstance(applicability, list) or len(applicability) != 7:
         raise ValueError("applicability table must cover the seven snapshot families")
     for row in applicability:
@@ -278,12 +293,26 @@ def check_inventory(payload: Mapping[str, object] | None = None) -> dict[str, ob
             raise ValueError("family membership assigned a mechanism")
         if row.get("assignment_status") != "HOLD":
             raise ValueError("snapshot families must remain HOLD without RF-208")
-    nax = inventory["nax"]
-    if not isinstance(nax, Mapping) or nax.get("scn7a_rows") != 0:
-        raise ValueError("NaX control must record SCN7A absence")
+
+
+def _independent_assertion(
+    stimulus: str, observation: str, source_ref: str
+) -> dict[str, object]:
+    return {
+        "form_id": "polymodal-form",
+        "component_role": "pore_forming",
+        "status": "proven",
+        "combination": "independent",
+        "stimuli": [stimulus],
+        "context": _control_context(observation),
+        "source_refs": [source_ref],
+    }
+
+
+def _local_reread_controls() -> dict[str, object]:
     joint = {
         "form_id": "polymodal-form",
-        "official_subclass": "Voltage-gated ion channels",
+        "official_subclass": VGIC_OFFICIAL_SUBCLASS,
         "assertions": [
             {
                 "form_id": "polymodal-form",
@@ -292,48 +321,21 @@ def check_inventory(payload: Mapping[str, object] | None = None) -> dict[str, ob
                 "combination": "joint",
                 "stimuli": ["voltage", "calcium"],
                 "simultaneous": True,
-                "context": {
-                    "species": "Homo sapiens",
-                    "isoform": "synthetic-control",
-                    "complex_composition": "homomer",
-                    "observation": "simultaneous A and B required",
-                },
+                "context": _control_context("simultaneous A and B required"),
                 "source_refs": ["synthetic:joint-control"],
             }
         ],
     }
     independent = {
         "form_id": "polymodal-form",
-        "official_subclass": "Voltage-gated ion channels",
+        "official_subclass": VGIC_OFFICIAL_SUBCLASS,
         "assertions": [
-            {
-                "form_id": "polymodal-form",
-                "component_role": "pore_forming",
-                "status": "proven",
-                "combination": "independent",
-                "stimuli": ["voltage"],
-                "context": {
-                    "species": "Homo sapiens",
-                    "isoform": "synthetic-control",
-                    "complex_composition": "homomer",
-                    "observation": "voltage alone opens",
-                },
-                "source_refs": ["synthetic:independent-voltage"],
-            },
-            {
-                "form_id": "polymodal-form",
-                "component_role": "pore_forming",
-                "status": "proven",
-                "combination": "independent",
-                "stimuli": ["calcium"],
-                "context": {
-                    "species": "Homo sapiens",
-                    "isoform": "synthetic-control",
-                    "complex_composition": "homomer",
-                    "observation": "calcium alone opens",
-                },
-                "source_refs": ["synthetic:independent-calcium"],
-            },
+            _independent_assertion(
+                "voltage", "voltage alone opens", "synthetic:independent-voltage"
+            ),
+            _independent_assertion(
+                "calcium", "calcium alone opens", "synthetic:independent-calcium"
+            ),
         ],
     }
     joint_forward = reread_gating_record(joint, axis_enabled=True)
@@ -352,11 +354,18 @@ def check_inventory(payload: Mapping[str, object] | None = None) -> dict[str, ob
         raise ValueError("canonical assertions must be a list")
     if len(joint_assertions) != 1 or len(independent_assertions) != 2:
         raise ValueError("joint and independent stimuli were not kept distinct")
-    inventory["local_controls"] = {
+    return {
         "joint_assertion_count": 1,
         "independent_assertion_count": 2,
         "reread_order_stable": True,
     }
+
+
+def check_inventory(payload: Mapping[str, object] | None = None) -> dict[str, object]:
+    """Validate local contract invariants without claiming issue closure."""
+    inventory = dict(payload or build_inventory())
+    _require_inventory_contract(inventory)
+    inventory["local_controls"] = _local_reread_controls()
     return inventory
 
 

@@ -156,41 +156,46 @@ def _require_stimuli(raw: object, combination: str) -> tuple[str, ...]:
     return stimuli
 
 
-def normalize_assertion(raw: Mapping[str, object]) -> dict[str, object]:
-    """Return one canonical gating assertion or raise."""
-    dimension = raw.get("dimension", "gating_stimulus")
-    if dimension != "gating_stimulus":
-        raise GatingContractError("only gating_stimulus is stored on this axis")
-    status = _text(raw.get("status"), "status")
-    if status not in ASSERTION_STATUSES:
-        raise GatingContractError(f"unsupported assertion status: {status}")
-    role = _text(raw.get("component_role"), "component_role")
-    if role not in COMPONENT_ROLES:
-        raise GatingContractError(f"unsupported component role: {role}")
-    combination = _text(raw.get("combination", "single"), "combination")
-    if combination not in COMBINATIONS:
-        raise GatingContractError(f"unsupported combination: {combination}")
-    form_id = _text(raw.get("form_id"), "form_id")
-    context = _require_context(raw.get("context"))
-    sources = _sorted_unique(_string_list(raw.get("source_refs", ()), "source_refs"))
-    stimuli = (
-        ()
-        if status == "uncertain" and not raw.get("stimuli")
-        else _require_stimuli(raw.get("stimuli", ()), combination)
-    )
-    if status == "proven":
-        if role not in PORE_ROLES:
-            raise GatingContractError(
-                "proven gating requires a pore-forming or heteromer component role"
-            )
-        if not sources:
-            raise GatingContractError("proven gating requires applicable source_refs")
-        if not stimuli:
-            raise GatingContractError("proven gating requires at least one stimulus")
-        if any(source in OFFICIAL_CHANNEL_SUBCLASSES for source in sources):
-            raise GatingContractError(
-                "official subclass labels are not applicable gating sources"
-            )
+def _require_member(
+    value: object, field: str, allowed: frozenset[str], label: str
+) -> str:
+    text = _text(value, field)
+    if text not in allowed:
+        raise GatingContractError(f"unsupported {label}: {text}")
+    return text
+
+
+def _stimuli_for_status(
+    raw: Mapping[str, object], status: str, combination: str
+) -> tuple[str, ...]:
+    if status == "uncertain" and not raw.get("stimuli"):
+        return ()
+    return _require_stimuli(raw.get("stimuli", ()), combination)
+
+
+def _require_proven_evidence(
+    status: str,
+    role: str,
+    sources: tuple[str, ...],
+    stimuli: tuple[str, ...],
+) -> None:
+    if status != "proven":
+        return
+    if role not in PORE_ROLES:
+        raise GatingContractError(
+            "proven gating requires a pore-forming or heteromer component role"
+        )
+    if not sources:
+        raise GatingContractError("proven gating requires applicable source_refs")
+    if not stimuli:
+        raise GatingContractError("proven gating requires at least one stimulus")
+    if any(source in OFFICIAL_CHANNEL_SUBCLASSES for source in sources):
+        raise GatingContractError(
+            "official subclass labels are not applicable gating sources"
+        )
+
+
+def _require_simultaneous(raw: Mapping[str, object], combination: str) -> bool:
     simultaneous = raw.get("simultaneous", combination == "joint")
     if combination == "joint" and simultaneous is not True:
         raise GatingContractError("joint opening requires simultaneous stimulus action")
@@ -198,6 +203,29 @@ def normalize_assertion(raw: Mapping[str, object]) -> dict[str, object]:
         raise GatingContractError(
             "simultaneous action is reserved for joint assertions"
         )
+    return bool(simultaneous) if combination == "joint" else False
+
+
+def normalize_assertion(raw: Mapping[str, object]) -> dict[str, object]:
+    """Return one canonical gating assertion or raise."""
+    dimension = raw.get("dimension", "gating_stimulus")
+    if dimension != "gating_stimulus":
+        raise GatingContractError("only gating_stimulus is stored on this axis")
+    status = _require_member(
+        raw.get("status"), "status", ASSERTION_STATUSES, "assertion status"
+    )
+    role = _require_member(
+        raw.get("component_role"), "component_role", COMPONENT_ROLES, "component role"
+    )
+    combination = _require_member(
+        raw.get("combination", "single"), "combination", COMBINATIONS, "combination"
+    )
+    form_id = _text(raw.get("form_id"), "form_id")
+    context = _require_context(raw.get("context"))
+    sources = _sorted_unique(_string_list(raw.get("source_refs", ()), "source_refs"))
+    stimuli = _stimuli_for_status(raw, status, combination)
+    _require_proven_evidence(status, role, sources, stimuli)
+    simultaneous = _require_simultaneous(raw, combination)
     assertion = {
         "form_id": form_id,
         "component_role": role,

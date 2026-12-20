@@ -1,6 +1,6 @@
 {
   "additive_coverage_xml_path": "reports/coverage/pr14663-ion-channel-gating-modules.xml",
-  "additive_coverage_xml_sha256": "a1fea8b2170b366ae56bf4368291f2a3a9327b4737233abba4c217196ef24415",
+  "additive_coverage_xml_sha256": "c93a9906915fc906c53ab96be508031a98843d4e7402521bfb982430fc3b42ba",
   "additive_measured_module_count": 1,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
@@ -15699,14 +15699,14 @@
       "source_lines": 74
     },
     {
-      "coverage_percent": 97.47,
+      "coverage_percent": 97.6,
       "coverage_status": "partially_covered",
-      "covered_lines": 154,
-      "executable_lines": 158,
+      "covered_lines": 163,
+      "executable_lines": 167,
       "missing_lines": 4,
       "module": "bioetl.domain.normalization.target_ion_channel_gating",
       "path": "src/bioetl/domain/normalization/target_ion_channel_gating.py",
-      "source_lines": 367
+      "source_lines": 395
     },
     {
       "coverage_percent": 90.38,
@@ -44281,14 +44281,14 @@
       "source_lines": 74
     },
     {
-      "coverage_percent": 97.47,
+      "coverage_percent": 97.6,
       "coverage_status": "partially_covered",
-      "covered_lines": 154,
-      "executable_lines": 158,
+      "covered_lines": 163,
+      "executable_lines": 167,
       "missing_lines": 4,
       "module": "bioetl.domain.normalization.target_ion_channel_gating",
       "path": "src/bioetl/domain/normalization/target_ion_channel_gating.py",
-      "source_lines": 367
+      "source_lines": 395
     },
     {
       "coverage_percent": 90.38,
@@ -57173,7 +57173,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "592a0eb300c8c21eef9ee39cfccf3a4394ff08f578636ca6fbb8fa41a7056754",
+  "source_tree_sha256": "588f1496921d0b92691f11ef41d7680baa9068d9639001443f9ca8ee22bb134c",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {

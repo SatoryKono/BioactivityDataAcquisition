@@ -40,6 +40,10 @@ _TARGET_CLASSIFICATION_RUNTIME_TEST = (
 )
 _TARGET_EFFECTIVE_SUBCLASS_TEST = "tests/contract/test_target_effective_subclass.py"
 _TARGET_EC_CONTRACT_TEST = "tests/contract/test_target_ec_axis.py"
+_ION_CHANNEL_GATING_CONTRACT_TEST = "tests/contract/test_ion_channel_gating.py"
+_ION_CHANNEL_GATING_UNIT_TEST = (
+    "tests/unit/iuphar_target_class/test_ion_channel_gating.py"
+)
 _RF211_TAXONOMY_INVENTORY_TEST = (
     "tests/unit/iuphar_target_class/test_rf211_taxonomy_inventory.py"
 )
@@ -1202,11 +1206,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "src/bioetl/domain/normalization/target_ion_channel_gating.py": (
         "tests/unit/domain/normalization/test_target_ion_channel_gating.py",
-        "tests/contract/test_ion_channel_gating.py",
+        _ION_CHANNEL_GATING_CONTRACT_TEST,
     ),
     "src/iuphar_target_class/ion_channel_gating.py": (
-        "tests/unit/iuphar_target_class/test_ion_channel_gating.py",
-        "tests/contract/test_ion_channel_gating.py",
+        _ION_CHANNEL_GATING_UNIT_TEST,
+        _ION_CHANNEL_GATING_CONTRACT_TEST,
     ),
     "src/bioetl/infrastructure/adapters/iuphar/subclass_projection.py": (
         COMPOSITE_TARGET_POST_JOIN_TEST,
@@ -1759,8 +1763,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/scripts/test_actions_health.py",
     ),
     "docs/04-reference/pipelines/chembl/18-iuphar-ion-channel-gating.md": (
-        "tests/unit/iuphar_target_class/test_ion_channel_gating.py",
-        "tests/contract/test_ion_channel_gating.py",
+        _ION_CHANNEL_GATING_UNIT_TEST,
+        _ION_CHANNEL_GATING_CONTRACT_TEST,
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
     "docs/05-operations/runbooks/iuphar-target-classification.md": (
