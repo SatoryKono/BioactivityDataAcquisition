@@ -1,0 +1,39 @@
+{
+  "issue": 14871,
+  "parent": 14682,
+  "packet": "1/4",
+  "base_main": "114f0ba506d6fd81818bde5c24a1e78916890e2a",
+  "partition_rule": "536 ID (parent=Other Protein Target, outcome=HOLD, decision in FAMILY_ONLY/FUNCTION_ONLY/MEMBERSHIP_ONLY) sorted lexicographically by target_id; packets of 134 consecutive; packet 1 = first 134",
+  "cohort": {
+    "total": 536,
+    "FAMILY_ONLY": 233,
+    "FUNCTION_ONLY": 195,
+    "MEMBERSHIP_ONLY": 108
+  },
+  "packet1": {
+    "total": 134,
+    "FAMILY_ONLY": 58,
+    "FUNCTION_ONLY": 31,
+    "MEMBERSHIP_ONLY": 45,
+    "extension685": 13,
+    "first_id": "CHEMBL1075053",
+    "last_id": "CHEMBL3712975",
+    "ids_sha256": "7772554a05ccba97c00695a05b2d6067c375f509315ab16c4e8c8ebe60425aef"
+  },
+  "verdicts": {
+    "accepted_subclass": 0,
+    "refused_hold": 134,
+    "increment": 0
+  },
+  "inputs_sha256": {
+    "rf005c-remaining.csv": "b3501210932cb87052b4f086ad3fe5c49e17f4bf86584382c6b0011baf6e9521",
+    "rf002d-review.csv": "25c00fa6d9411cd85858cbe577279d665c27ab2a6794d679920afdd50e21598d",
+    "rf002e-review.csv": "895edb286c2a37ac56366e3be7d2fa7ee389c5b99c98970979373443481dcbf2",
+    "rf001b-review.csv": "da3c3afaaf96ad065a22a4a5372e1f7b9fb51b8d7fa9bd2c787fc45298eb99d5",
+    "rf001b-vocabulary.csv": "6297c4f37918991d4d05eaadcc7b62e25af6a5f712ac295386789f2cc6456cab"
+  },
+  "outputs_sha256": {
+    "packet1-review.csv": "0c378462b00b9a231642e9fcb3a907ad59e3daf62c677e126383db2a432e3fca"
+  },
+  "check": "local verification at preparation; script not committed (structure audit: Python only in src/tests/scripts)"
+}
