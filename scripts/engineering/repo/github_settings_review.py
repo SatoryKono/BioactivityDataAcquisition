@@ -13,7 +13,7 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal, TypedDict
 from urllib.parse import quote
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -28,22 +28,21 @@ from scripts.engineering.repo.check_github_actions_runtime_policy import (
     selected_actions_patterns,
 )
 
-MUTATING_GH_ARGUMENTS = frozenset(
-    {
-        "-X",
-        "--method",
-        "-f",
-        "-F",
-        "--field",
-        "--raw-field",
-        "--input",
-    }
-)
-READ_ONLY_GH_COMMANDS = frozenset({("api",), ("repo", "view")})
+_REPO_VIEW = ("repo", "view", "--json", "nameWithOwner,defaultBranchRef")
 _GITHUB_DIRNAME = ".github"
 _CODEQL_HOSTED_WORKFLOW_PATH = "dynamic/github-code-scanning/codeql"
 ControlResult = tuple[bool | None, str]
-_CAPTURED_TEXT = {
+
+
+class _CaptureOptions(TypedDict):
+    capture_output: bool
+    check: bool
+    encoding: str
+    errors: str
+    text: Literal[True]
+
+
+_CAPTURED_TEXT: _CaptureOptions = {
     "capture_output": True,
     "check": False,
     "encoding": "utf-8",
@@ -103,17 +102,17 @@ class ReadOnlyGitHubClient:
 
     @staticmethod
     def assert_read_only(args: Sequence[str]) -> None:
-        if not args:
-            raise GitHubReviewError("empty gh command")
-        allowed = any(
-            tuple(args[: len(prefix)]) == prefix for prefix in READ_ONLY_GH_COMMANDS
-        )
-        if not allowed:
-            raise GitHubReviewError(
-                f"mutating or unsupported gh command rejected: {args[0]}"
-            )
-        if any(argument in MUTATING_GH_ARGUMENTS for argument in args):
-            raise GitHubReviewError("mutating gh api argument rejected")
+        if tuple(args) == _REPO_VIEW:
+            return
+        if (
+            len(args) in (2, 3)
+            and args[0] == "api"
+            and args[1].startswith("repos/")
+            and not any(ch.isspace() for ch in args[1])
+            and (len(args) == 2 or args[2] == "--silent")
+        ):
+            return
+        raise GitHubReviewError("mutating or unsupported gh command rejected")
 
     def _environment(self, token: str | None) -> dict[str, str]:
         environment = os.environ.copy()
@@ -296,6 +295,20 @@ def _hosted_codeql_workflows(
     return hosted
 
 
+def _read_governed_ruleset(
+    client: ReadOnlyGitHubClient,
+    repository: str,
+    rulesets: list[dict[str, Any]],
+    expected_id: int,
+) -> dict[str, Any]:
+    """Only use a positive integer returned by the repository listing in argv."""
+    for item in rulesets:
+        rule_id = item.get("id")
+        if type(rule_id) is int and rule_id > 0 and rule_id == expected_id:
+            return client.api_optional(f"repos/{repository}/rulesets/{rule_id:d}")
+    return {"available": False, "reason": "governed ruleset not listed"}
+
+
 def collect_snapshot(
     client: ReadOnlyGitHubClient,
     repo_root: Path,
@@ -305,7 +318,7 @@ def collect_snapshot(
     source_git_ref: str = "HEAD",
 ) -> dict[str, Any]:
     generated_at = (now or datetime.now(UTC)).astimezone(UTC)
-    identity = client.json(["repo", "view", "--json", "nameWithOwner,defaultBranchRef"])
+    identity = client.json(_REPO_VIEW)
     repository = identity["nameWithOwner"]
     repo_payload = client.json(["api", f"repos/{repository}"])
     rulesets = client.api_pages(f"repos/{repository}/rulesets")
@@ -416,6 +429,15 @@ def collect_snapshot(
             for item in rulesets
         ],
         "default_branch_rules": default_branch_rules,
+        "governed_ruleset": _read_governed_ruleset(
+            client,
+            repository,
+            rulesets,
+            policy["default_branch_required_checks"]["ruleset_id"],
+        ),
+        "workflow_permissions": client.api_optional(
+            f"repos/{repository}/actions/permissions/workflow"
+        ),
         "actions_permissions": client.api_optional(
             f"repos/{repository}/actions/permissions"
         ),
@@ -533,24 +555,95 @@ def _control_default_branch_required_checks(
             f"ruleset {ruleset_id}: expected one effective required-status rule, found {len(status_rules)}",
         )
     parameters = status_rules[0].get("parameters")
-    if not isinstance(parameters, dict) or not isinstance(
-        parameters.get("required_status_checks"), list
-    ):
+    if not isinstance(parameters, dict):
         return None, f"ruleset {ruleset_id}: required-status parameters unavailable"
-    checks = parameters["required_status_checks"]
+    strict = parameters.get("strict_required_status_checks_policy")
+    checks = parameters.get("required_status_checks")
+    if not isinstance(checks, list):
+        return (
+            False if strict is False else None,
+            f"ruleset {ruleset_id}: strict={strict}; required checks unavailable",
+        )
     publishers = {
         check["context"]: check.get("integration_id")
         for check in checks
         if isinstance(check, dict) and isinstance(check.get("context"), str)
     }
-    strict = parameters.get("strict_required_status_checks_policy")
     evidence = f"ruleset {ruleset_id}; strict={strict}; contexts={dict(sorted(publishers.items()))}"
-    return (
-        strict is True
-        and publishers == expected["contexts"]
-        and len(checks) == len(publishers),
-        evidence,
+    if (
+        strict is False
+        or publishers != expected["contexts"]
+        or len(checks) != len(publishers)
+    ):
+        return False, evidence
+    return (True if strict is True else None), evidence
+
+
+def _control_default_branch_no_bypass(
+    snapshot: dict[str, Any], policy: dict[str, Any]
+) -> ControlResult:
+    ruleset_id = policy["default_branch_required_checks"]["ruleset_id"]
+    response = snapshot.get("governed_ruleset", {})
+    # A visible violation takes precedence over missing fields in the same GET.
+    observed = _optional_payload_value(response, "id")
+    target = _optional_payload_value(response, "target")
+    enforcement = _optional_payload_value(response, "enforcement")
+    actors = _optional_payload_value(response, "bypass_actors")
+    count = len(actors) if isinstance(actors, list) else None
+    evidence = (
+        f"ruleset {observed}; target={target}; enforcement={enforcement}; "
+        f"bypass actors={count}"
     )
+    if (
+        (observed is not None and observed != ruleset_id)
+        or (target is not None and target != "branch")
+        or (enforcement is not None and enforcement != "active")
+        or count
+    ):
+        return False, evidence
+    if None in (observed, target, enforcement, count):
+        return None, response.get("reason") or evidence
+    return True, evidence
+
+
+def _control_default_branch_guardrails(
+    snapshot: dict[str, Any], policy: dict[str, Any]
+) -> ControlResult:
+    rules, reason = _default_branch_rules(snapshot)
+    if rules is None:
+        return None, reason
+    ruleset_id = policy["default_branch_required_checks"]["ruleset_id"]
+    governed = [rule for rule in rules if rule.get("ruleset_id") == ruleset_id]
+    missing = {"deletion", "non_fast_forward", "pull_request"} - {
+        rule.get("type") for rule in governed
+    }
+    if missing:
+        return False, f"ruleset {ruleset_id}: missing {sorted(missing)}"
+    pr = next(rule for rule in governed if rule.get("type") == "pull_request")
+    parameters = pr.get("parameters")
+    if not isinstance(parameters, dict):
+        return None, f"ruleset {ruleset_id}: PR parameters unavailable"
+    resolved = parameters.get("required_review_thread_resolution")
+    if resolved is None:
+        return None, f"ruleset {ruleset_id}: thread resolution unavailable"
+    return (
+        resolved is True,
+        f"ruleset {ruleset_id}: deletion and force push blocked; resolve threads={resolved}",
+    )
+
+
+def _control_workflow_token_permissions(
+    snapshot: dict[str, Any], _policy: dict[str, Any]
+) -> ControlResult:
+    response = snapshot.get("workflow_permissions", {})
+    default = _optional_payload_value(response, "default_workflow_permissions")
+    approval = _optional_payload_value(response, "can_approve_pull_request_reviews")
+    evidence = f"default={default}; can approve PRs={approval}"
+    if default == "write" or approval is True:
+        return False, evidence
+    if default != "read" or approval is not False:
+        return None, response.get("reason") or evidence
+    return True, evidence
 
 
 def _control_sha_pinning_required(
@@ -838,17 +931,11 @@ def _control_squash_only(
     snapshot: dict[str, Any], policy: dict[str, Any]
 ) -> ControlResult:
     settings = snapshot["settings"]
-    value = (
-        settings["allow_squash_merge"] is True
-        and settings["allow_merge_commit"] is False
-        and settings["allow_rebase_merge"] is False
-    )
-    evidence = (
-        f"squash={settings['allow_squash_merge']}; "
-        f"merge_commit={settings['allow_merge_commit']}; "
-        f"rebase={settings['allow_rebase_merge']}"
-    )
-    if not value:
+    squash = settings.get("allow_squash_merge")
+    merge = settings.get("allow_merge_commit")
+    rebase = settings.get("allow_rebase_merge")
+    evidence = f"squash={squash}; merge_commit={merge}; rebase={rebase}"
+    if squash is False or merge is True or rebase is True:
         return False, evidence
     rules, reason = _default_branch_rules(snapshot)
     if rules is None:
@@ -862,10 +949,19 @@ def _control_squash_only(
     if len(pr_rules) != 1:
         return False, f"{evidence}; ruleset {ruleset_id}: {len(pr_rules)} PR rules"
     parameters = pr_rules[0].get("parameters")
-    if not isinstance(parameters, dict) or "allowed_merge_methods" not in parameters:
+    methods = (
+        parameters.get("allowed_merge_methods")
+        if isinstance(parameters, dict)
+        else None
+    )
+    if not isinstance(methods, list):
         return None, f"{evidence}; ruleset {ruleset_id}: merge methods unavailable"
-    methods = parameters["allowed_merge_methods"]
-    return methods == ["squash"], f"{evidence}; ruleset {ruleset_id}: {methods}"
+    evidence = f"{evidence}; ruleset {ruleset_id}: {methods}"
+    if methods != ["squash"]:
+        return False, evidence
+    if squash is not True or merge is not False or rebase is not False:
+        return None, f"{evidence}; repository merge settings unavailable"
+    return True, evidence
 
 
 def _control_wiki_disabled(
@@ -904,6 +1000,9 @@ _CONTROL_CHECKS: dict[
 ] = {
     "active_ruleset": _control_active_ruleset,
     "default_branch_required_checks": _control_default_branch_required_checks,
+    "default_branch_no_bypass": _control_default_branch_no_bypass,
+    "default_branch_guardrails": _control_default_branch_guardrails,
+    "workflow_token_permissions": _control_workflow_token_permissions,
     "sha_pinning_required": _control_sha_pinning_required,
     "protected_environments": _control_protected_environments,
     "dependabot_security_updates": _control_dependabot_security_updates,
@@ -1105,7 +1204,7 @@ def render_markdown(report: dict[str, Any]) -> str:
 
 def _load_policy(path: Path) -> dict[str, Any]:
     payload = json.loads(path.read_text(encoding="utf-8"))
-    if payload.get("schema_version") != "1.0":
+    if not isinstance(payload, dict) or payload.get("schema_version") != "1.0":
         raise GitHubReviewError("unsupported GitHub governance policy schema")
     return payload
 
