@@ -225,3 +225,12 @@ def test_corruption_or_truncation_rejected():
             component=SCOPE,
             term=TERM,
         )
+
+
+def test_identifiers_only_accept_ascii_digits():
+    with pytest.raises(ValueError, match="component"):
+        replace(SCOPE, target_id="CHEMBL1\u0663")
+    with pytest.raises(ValueError, match="scope"):
+        _read(ROWS, term="GO:003062\u0661")
+    assert _read([dict(ROWS[2], reference="PMID:12\u0660")]).polarity == "unknown"
+    assert _read([dict(ROWS[2], id="UniProtKB:Q15020!1\u0661")]).polarity == "unknown"

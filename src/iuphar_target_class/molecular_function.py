@@ -25,14 +25,14 @@ class FunctionScope:
 
     def __post_init__(self) -> None:
         if not (
-            re.fullmatch(r"CHEMBL[1-9][0-9]*", self.target_id)
+            re.fullmatch(r"CHEMBL[1-9]\d*", self.target_id, re.ASCII)
             and type(self.component_id) is int
             and self.component_id > 0
             and type(self.taxon) is int
             and self.taxon > 0
             and re.fullmatch(r"[a-f0-9]{64}", self.description_sha256)
             and re.fullmatch(r"[A-Z0-9]+", self.accession)
-            and re.fullmatch(self.accession + r"(?:-[1-9][0-9]*)?", self.product)
+            and re.fullmatch(self.accession + r"(?:-[1-9]\d*)?", self.product, re.ASCII)
         ):
             raise ValueError("invalid component or product")
 
@@ -87,9 +87,9 @@ def _statement(
         or not isinstance(relation, str)
         or relation not in ("enables", "NOT|enables")
         or not isinstance(identifier, str)
-        or not re.fullmatch(product + r"![0-9]+", identifier)
+        or not re.fullmatch(product + r"!\d+", identifier, re.ASCII)
         or not isinstance(ref, str)
-        or not re.fullmatch(r"PMID:[1-9][0-9]*", ref)
+        or not re.fullmatch(r"PMID:[1-9]\d*", ref, re.ASCII)
     ):
         return None
     return Statement(ref, relation, identifier)
@@ -107,7 +107,7 @@ def read_function(
     digest = sha256(content).hexdigest()
     if digest != expected_sha256:
         raise ValueError("QuickGO digest mismatch")
-    if binding != component or not re.fullmatch(r"GO:[0-9]{7}", term):
+    if binding != component or not re.fullmatch(r"GO:\d{7}", term, re.ASCII):
         raise ValueError("function scope mismatch")
     source = json.loads(content)
     rows = source["results"]
