@@ -38,7 +38,7 @@
 | plans_governance_entrypoint | 1 |
 | published_skill_reference_redirect | 26 |
 | reports_workspace_entrypoint | 1 |
-| supporting_context | 6 |
+| supporting_context | 7 |
 | working_report | 488 |
 
 ## GitHub Issue Drafts And Packs

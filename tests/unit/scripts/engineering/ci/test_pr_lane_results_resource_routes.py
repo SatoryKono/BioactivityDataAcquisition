@@ -246,6 +246,7 @@ def test_l2b_routes_require_candidate_and_vocabulary_tests(path: str) -> None:
         "docs/plans/14626-RF111-independent-review-plan.md",
         "docs/plans/14634-protocol-A-verification-BLOCKED.md",
         "docs/plans/14657-L3A-fixation-BLOCKED.md",
+        "docs/plans/14655-L3A-ion-channel-BLOCKED.md",
         "docs/plans/coordination-registry-stream-A-2026-12-20.md",
     ],
 )

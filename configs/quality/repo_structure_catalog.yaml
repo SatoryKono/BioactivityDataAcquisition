@@ -23,6 +23,8 @@ plans:
       lifecycle: supporting_context
     - path: docs/plans/14657-L3A-fixation-BLOCKED.md
       lifecycle: supporting_context
+    - path: docs/plans/14655-L3A-ion-channel-BLOCKED.md
+      lifecycle: supporting_context
     - path: docs/plans/coordination-registry-stream-A-2026-12-20.md
       lifecycle: supporting_context
   # DOC-GOV-08 (2026-07-28): supporting context plans archived to

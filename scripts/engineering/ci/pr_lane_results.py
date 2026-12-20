@@ -1446,6 +1446,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/gold_subject_qualification.py": (
         "tests/unit/iuphar_target_class/test_gold_subject_qualification.py",
     ),
+    "src/iuphar_target_class/ion_channel_role_inventory.py": (
+        "tests/unit/iuphar_target_class/test_ion_channel_role_inventory.py",
+    ),
     **dict.fromkeys(
         (
             "configs/reference/iuphar/v37-offline-l2c/profile-offline.template.json",
@@ -2134,6 +2137,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "docs/plans/14626-RF111-independent-review-plan.md": GOLD_REVIEW_PLAN_TESTS,
     "docs/plans/14634-protocol-A-verification-BLOCKED.md": GOLD_REVIEW_PLAN_TESTS,
     "docs/plans/14657-L3A-fixation-BLOCKED.md": GOLD_REVIEW_PLAN_TESTS,
+    "docs/plans/14655-L3A-ion-channel-BLOCKED.md": GOLD_REVIEW_PLAN_TESTS,
     "docs/plans/coordination-registry-stream-A-2026-12-20.md": GOLD_REVIEW_PLAN_TESTS,
     "docs/plans/README.md": (
         ROOT_GOVERNANCE_DOCS_TEST,

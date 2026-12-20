@@ -97135,7 +97135,7 @@
     },
     {
       "canonical_successor": null,
-      "catalog_lifecycle": null,
+      "catalog_lifecycle": "supporting_context",
       "commit_policy": null,
       "declared_class": null,
       "declared_status": null,
@@ -97150,7 +97150,7 @@
       "github_issue_number": null,
       "github_issue_url": null,
       "inbound_links": 0,
-      "lifecycle": null,
+      "lifecycle": "supporting_context",
       "outbound_links": 0,
       "owner": "BioETL Team",
       "path": "docs/plans/14655-L3A-ion-channel-BLOCKED.md",
@@ -123347,7 +123347,7 @@
       "plans_governance_entrypoint": 1,
       "published_skill_reference_redirect": 26,
       "reports_workspace_entrypoint": 1,
-      "supporting_context": 6,
+      "supporting_context": 7,
       "working_report": 488
     },
     "by_recommended_action": {
