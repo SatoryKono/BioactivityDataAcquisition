@@ -16,6 +16,9 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
 )
+from bioetl.domain.normalization.target_effective_subclass import (
+    valid_effective_subclasses,
+)
 from bioetl.domain.schemas.chembl.target import build_candidate_decision_model
 from bioetl.infrastructure.adapters.iuphar import IupharTargetClassificationAdapter
 from tests.contract.schemas._schema_row_helpers import minimal_schema_dataframe
@@ -125,6 +128,56 @@ def test_candidate_freezes_each_reference_decision(contract, replay) -> None:
     pd.testing.assert_frame_equal(candidate.validate(frame), base.validate(frame))
     control = frame[frame["target_id"] == "CHEMBL1785"]
     _reject(candidate, control.assign(target_subgroup="B"))
+
+
+def test_receptor_boundary_keeps_component_decisions_separate(
+    contract: tuple[object, object, pd.DataFrame],
+    replay: tuple[dict[str, dict[str, object]], dict[str, dict[str, object]]],
+) -> None:
+    """RF-002 has no same-ligand pair. Different components stay independent."""
+    _, candidate, frame = contract
+    rows, accepted = replay
+    receptor = frame[frame["target_id"] == "CHEMBL1785"].iloc[0]
+    enzyme = frame[frame["target_id"] == "CHEMBL1786"].iloc[0]
+    assert receptor["pref_name"] != enzyme["pref_name"]
+    assert receptor["primary_component_id"] != enzyme["primary_component_id"]
+    assert receptor["component_accessions"] != enzyme["component_accessions"]
+    assert accepted["CHEMBL1785"]["effective_class"] == "Receptor"
+    assert accepted["CHEMBL1786"]["effective_class"] == "Enzyme"
+    observed = candidate.validate(
+        frame[frame["target_id"].isin(["CHEMBL1785", "CHEMBL1786"])]
+    )
+    assert set(observed["target_id"]) == {"CHEMBL1785", "CHEMBL1786"}
+    _reject(
+        candidate,
+        frame[frame["target_id"] == "CHEMBL1785"].assign(
+            component_accessions=enzyme["component_accessions"],
+            primary_component_id=enzyme["primary_component_id"],
+        ),
+    )
+    without_subgroup = frame[frame["target_id"] == "CHEMBL1785"].assign(
+        target_subgroup=None
+    )
+    _reject(candidate, without_subgroup)
+    assert rows["CHEMBL1785"]["iuphar_class"] == "Receptor"
+    assert rows["CHEMBL1785"]["iuphar_subclasses"] == '["G protein-coupled receptors"]'
+
+
+def test_confirmed_gpcr_label_swap_is_measured_on_the_replayed_row(
+    replay: tuple[dict[str, dict[str, object]], dict[str, dict[str, object]]],
+) -> None:
+    """Hydrolase and GPCR synonym swaps are not rejected by ordinary validation."""
+    rows, accepted = replay
+    original = rows["CHEMBL1785"]
+    assert valid_effective_subclasses(original, accepted=accepted["CHEMBL1785"])
+    hydrolase = {**original, "effective_subclasses": '["Hydrolase"]'}
+    synonym = {**original, "effective_subclasses": '["GPCR"]'}
+    nuclear = {**original, "effective_subclasses": '["Nuclear receptor"]'}
+    assert valid_effective_subclasses(hydrolase)
+    assert valid_effective_subclasses(synonym)
+    assert not valid_effective_subclasses(nuclear)
+    assert original["iuphar_class"] == "Receptor"
+    assert original["iuphar_subclasses"] == '["G protein-coupled receptors"]'
 
 
 def test_candidate_requires_explicit_nulls_in_the_reference(contract, replay) -> None:

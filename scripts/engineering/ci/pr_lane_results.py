@@ -1081,6 +1081,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_receptor_groups.py",
         COMPOSITE_TARGET_POST_JOIN_TEST,
     ),
+    "src/iuphar_target_class/receptor_boundary.py": (
+        "tests/unit/iuphar_target_class/test_receptor_boundary.py",
+        "tests/contract/test_target_candidate_decision.py",
+    ),
     "src/iuphar_target_class/transporter_groups.py": (
         "tests/unit/iuphar_target_class/test_transporter_groups.py",
         COMPOSITE_TARGET_POST_JOIN_TEST,
