@@ -7,8 +7,8 @@
 
 | Metric | Value |
 | --- | --- |
-| Doc-like files | 4366 |
-| Tracked doc-like files | 4366 |
+| Doc-like files | 4369 |
+| Tracked doc-like files | 4369 |
 | Ignored local docs/reports files | 0 |
 | Duplicate groups | 80 |
 | Generated without route or exception | 0 |
@@ -18,7 +18,7 @@
 
 | Tracking State | Count |
 | --- | --- |
-| tracked | 4366 |
+| tracked | 4369 |
 
 ## Lifecycle Counts
 
@@ -56,7 +56,7 @@
 | Archived | 1554 |
 | Canonical | 82 |
 | Generated | 1078 |
-| Working | 845 |
+| Working | 848 |
 
 ## Surface Families
 
@@ -66,13 +66,13 @@
 | archive | 1554 |
 | canonical | 82 |
 | generated | 1078 |
-| working | 845 |
+| working | 848 |
 
 ## Recommended Actions
 
 | Action | Count |
 | --- | --- |
-| archive-after-migration | 542 |
+| archive-after-migration | 545 |
 | generate-automatically | 1078 |
 | keep | 2746 |
 
@@ -93,6 +93,9 @@
 | `docs/03-guides/dashboards/archive/audit-protocols/dux5-screenshot-regression-protocol.md` | Working | 4 | archive-after-migration |
 | `docs/03-guides/dashboards/archive/audit-protocols/dux6-residual-readability.md` | Working | 3 | archive-after-migration |
 | `docs/03-guides/dashboards/migration-map-v2.md` | Working | 3 | archive-after-migration |
+| `docs/plans/14634-protocol-A-verification-BLOCKED.md` | Working | 0 | archive-after-migration |
+| `docs/plans/14657-L3A-fixation-BLOCKED.md` | Working | 0 | archive-after-migration |
+| `docs/plans/coordination-registry-stream-A-2026-12-20.md` | Working | 0 | archive-after-migration |
 | `docs/plans/dashboard-design-audit-2026-12-14.md` | Working | 1 | archive-after-migration |
 | `docs/plans/memory-recovery-2026-11-17.md` | Working | 1 | archive-after-migration |
 | `docs/reports/audit/N1_SHADOW_STATUS.md` | Working | 0 | archive-after-migration |
@@ -157,9 +160,6 @@
 | `reports/12375_restart_c_no_change_report.md` | Working | 0 | archive-after-migration |
 | `reports/12553_runtime_acceptance_report.md` | Working | 0 | archive-after-migration |
 | `reports/NAMED_BLOCKER_12464.md` | Working | 0 | archive-after-migration |
-| `reports/acceptance/P04-REM-R10-acceptance-matrix.json` | Working | 0 | archive-after-migration |
-| `reports/acceptance/P04-REM-R10-acceptance-matrix.md` | Working | 0 | archive-after-migration |
-| `reports/acceptance/receipt-12069.md` | Working | 0 | archive-after-migration |
 
 ## Generated Artifact Examples
 
