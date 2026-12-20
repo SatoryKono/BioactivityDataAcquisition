@@ -1167,10 +1167,36 @@ def _publish_target(
     )
 
 
+@pytest.mark.parametrize(
+    ("entry", "reason"),
+    [
+        (None, "commit_unavailable"),
+        ('{"add":{}}', "commit_unavailable"),
+        ('{"commitInfo":null}', "commit_invalid"),
+        ('{"commitInfo":{}}\n{"commitInfo":{}}', "commit_invalid"),
+        ('{"commitInfo":{}}\n{', "commit_unavailable"),
+    ],
+)
+def test_target_requires_one_commit_in_the_pinned_log(
+    tmp_path: Path, entry: str | None, reason: str
+) -> None:
+    from scripts.ops.target_classification_contour import _target_commit
+
+    log = tmp_path / "_delta_log"
+    log.mkdir()
+    if entry is not None:
+        (log / f"{3:020d}.json").write_text(entry, encoding="utf-8")
+    (log / f"{4:020d}.json").write_text('{"commitInfo":{}}', encoding="utf-8")
+    with pytest.raises(ContourEvidenceError, match=f"silver: {reason}"):
+        _target_commit(tmp_path, 3, "silver")
+
+
 def test_target_observation_reads_the_published_version_after_another_write(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     import hashlib
+
+    from deltalake import DeltaTable
 
     original = _target_rows()
     encoded = json.dumps(original, sort_keys=True, separators=(",", ":")).encode()
@@ -1197,6 +1223,10 @@ def test_target_observation_reads_the_published_version_after_another_write(
     later = _publish_target(tmp_path, "later", original, original)
     assert (
         later.gold and attempt.gold and later.gold.version == attempt.gold.version + 1
+    )
+    # A snapshot at N can report commit N+1 as N in deltalake 1.7.0.
+    monkeypatch.setattr(
+        DeltaTable, "history", lambda self: pytest.fail("unpinned history")
     )
     assert observe_target_readback(baseline=previous, attempt=attempt) == observed
     assert observed["process"] == "chembl_target"

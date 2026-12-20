@@ -311,6 +311,31 @@ class TargetReadback:
     gold: TargetDeltaPin | None
 
 
+def _target_commit(path: Path, version: int, layer: str) -> dict[str, object]:
+    """Read the exact transaction. Delta history can label a newer commit as N."""
+    log = path / "_delta_log" / f"{version:020d}.json"
+    commit = None
+    try:
+        if log.resolve() != log or not log.is_file():
+            raise ContourEvidenceError(f"{layer}: commit_unavailable")
+        with log.open("rb") as stream:
+            for line in stream:
+                action = json.loads(line)
+                if not isinstance(action, dict):
+                    raise ContourEvidenceError(f"{layer}: commit_invalid")
+                if "commitInfo" not in action:
+                    continue
+                info = action["commitInfo"]
+                if commit is not None or not isinstance(info, dict):
+                    raise ContourEvidenceError(f"{layer}: commit_invalid")
+                commit = cast("dict[str, object]", info)
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ContourEvidenceError(f"{layer}: commit_unavailable") from exc
+    if commit is None:
+        raise ContourEvidenceError(f"{layer}: commit_unavailable")
+    return commit
+
+
 def _read_target_layer(
     receipt: TargetReadback,
     layer: str,
@@ -348,12 +373,7 @@ def _read_target_layer(
             "layer": layer,
             "table": table_name,
         }
-        # history(1) can return N+1 even when reading the snapshot at N.
-        commit = next(
-            (c for c in table.history() if c.get("version") == pin.version), None
-        )
-        if commit is None:
-            raise ContourEvidenceError(f"{layer}: commit_unavailable")
+        commit = _target_commit(path, pin.version, layer)
         if any(commit.get(k) != v for k, v in expected.items()):
             raise ContourEvidenceError(f"{layer}: commit_mismatch")
         return cast("list[dict[str, object]]", read_delta_records(table))
