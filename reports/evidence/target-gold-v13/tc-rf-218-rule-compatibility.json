@@ -1,0 +1,817 @@
+{
+  "authorization": "NO_GO",
+  "base": "66833e00a60b566bb3a8b47416600f0b688994db",
+  "comparisons": {
+    "excluded": {
+      "digests": {
+        "business": "c305d0da51ad34f7894289552d3d77f5aadaa7f45e1fe96ad138b0d49570d0a6",
+        "evidence": "658cdc7ba01f9539f3010ead6277ad164d5133b3bb6c351017b415957ee90e87",
+        "ids": "6b2bc6b90a981c5d9e46bcdff32613d738f5073d41b7df11e493ba832a1d6045",
+        "material": "38e09e78614cb4f9495d74acea30350927df26b2d3040dd6de31e7d648908c83",
+        "retained": "8c003ef3f305f712f16263438dd3d18b4a4a7c303a1536df487a24139b83293b"
+      },
+      "mismatches": 0,
+      "rows": 1572
+    },
+    "gold": {
+      "digests": {
+        "business": "4ada9f9f63148ef6a1c2c734b8855fa471bd4c0e0e286433a3c96b0a8c0e1cdb",
+        "evidence": "a6678314ee6528814e6436854a8cd78dec74c013110d41e3033cd616d1852340",
+        "ids": "b3560867b308736b5e1cbe60ff082b3898565f9a1471d7546974ec0cf99d3c47",
+        "material": "50d8306f0dd1fdf8429ab108ee6e6ccb8c3cdb453b1399b42f2e87f5b8180f60",
+        "retained": "f9d4136eb1c5d0a86a2e3ac786792007cf46849997adc700fa900b8799db78e0"
+      },
+      "mismatches": 0,
+      "rows": 9142
+    },
+    "silver": {
+      "digests": {
+        "business": "60a0d42b884bec9369070826bd32920d45fbed80cd508e1564c27ecf7e504c4e",
+        "evidence": "db4515550a35323a83f3531a96c679361c36824444bf222109ad2fa7982e0e18",
+        "ids": "11873dc764009533ddd021ad009e6034e553d16fde3b90f5f8e1e47320d3400c",
+        "material": "e0d6ab4465b56286fd7d993404be15c74fa67e32d295cd3b81ea9404c5414e45",
+        "retained": "7764ad0de450041f73ff2b8fec6d4b4216e0295858fec94ef6a590bcb4fdde4c"
+      },
+      "mismatches": 0,
+      "rows": 10714
+    }
+  },
+  "controls": {
+    "bool_value": [
+      [
+        "ok",
+        "3b7302358622da8618f3aa49434473d37c042720de4427ac3c19ba4ade5605ca"
+      ],
+      "3b7302358622da8618f3aa49434473d37c042720de4427ac3c19ba4ade5605ca"
+    ],
+    "business_changed": [
+      [
+        "ok",
+        "30c01429106d173564cd618b8e39bd2a8f95014dc32de91135fdfda4a1791af3"
+      ],
+      "30c01429106d173564cd618b8e39bd2a8f95014dc32de91135fdfda4a1791af3"
+    ],
+    "business_ws": [
+      [
+        "ok",
+        "08bc8a22e5927c3f859bcfcf3f0394f9281bc3fccc75c291b18fb17a8a165e6d"
+      ],
+      "08bc8a22e5927c3f859bcfcf3f0394f9281bc3fccc75c291b18fb17a8a165e6d"
+    ],
+    "classified_missing_source": [
+      [
+        "err",
+        "ValueError:classified target row lacks source hash provenance"
+      ],
+      null
+    ],
+    "classified_source_empty": [
+      [
+        "ok",
+        "445be22d0245f40598e88ffc6cb7a93e34eabf67d4d8255d54bfa99112ef47af"
+      ],
+      "445be22d0245f40598e88ffc6cb7a93e34eabf67d4d8255d54bfa99112ef47af"
+    ],
+    "classified_source_none": [
+      [
+        "ok",
+        "349b704971f738eb43478e57127bbe1614f78a28f826822f2fedd86d041de61b"
+      ],
+      "349b704971f738eb43478e57127bbe1614f78a28f826822f2fedd86d041de61b"
+    ],
+    "content_hash_changed": [
+      [
+        "ok",
+        "08bc8a22e5927c3f859bcfcf3f0394f9281bc3fccc75c291b18fb17a8a165e6d"
+      ],
+      "08bc8a22e5927c3f859bcfcf3f0394f9281bc3fccc75c291b18fb17a8a165e6d"
+    ],
+    "float_value": [
+      [
+        "ok",
+        "b9174a8cfdbd1ea49a56bbd14752fb549e1011470dc6e286cf69b76f5ae35a91"
+      ],
+      "b9174a8cfdbd1ea49a56bbd14752fb549e1011470dc6e286cf69b76f5ae35a91"
+    ],
+    "list_value": [
+      [
+        "ok",
+        "091525a72e4ffda3bd5126ade1a855217e5ef3adf48c13db8f849b8c28cf4761"
+      ],
+      "091525a72e4ffda3bd5126ade1a855217e5ef3adf48c13db8f849b8c28cf4761"
+    ],
+    "missing_owner_empty_hash": [
+      [
+        "ok",
+        null
+      ],
+      null
+    ],
+    "missing_owner_int_hash": [
+      [
+        "ok",
+        null
+      ],
+      null
+    ],
+    "missing_owner_missing_hash": [
+      [
+        "ok",
+        null
+      ],
+      null
+    ],
+    "missing_owner_none_hash": [
+      [
+        "ok",
+        null
+      ],
+      null
+    ],
+    "missing_owner_padded_hash": [
+      [
+        "ok",
+        "abc"
+      ],
+      null
+    ],
+    "missing_owner_ws_hash": [
+      [
+        "ok",
+        null
+      ],
+      null
+    ],
+    "nested_dict": [
+      [
+        "ok",
+        "d8e6c588d595996c94dddf6042b975ccd96809066ba712ed43ad3190d4d81222"
+      ],
+      "d8e6c588d595996c94dddf6042b975ccd96809066ba712ed43ad3190d4d81222"
+    ],
+    "other_owner_hash": [
+      [
+        "ok",
+        "deadbeef"
+      ],
+      null
+    ],
+    "owner_none": [
+      [
+        "ok",
+        "abc"
+      ],
+      null
+    ],
+    "owner_switched": [
+      [
+        "ok",
+        "old"
+      ],
+      null
+    ],
+    "recompute_base": [
+      [
+        "ok",
+        "08bc8a22e5927c3f859bcfcf3f0394f9281bc3fccc75c291b18fb17a8a165e6d"
+      ],
+      "08bc8a22e5927c3f859bcfcf3f0394f9281bc3fccc75c291b18fb17a8a165e6d"
+    ],
+    "source_substituted": [
+      [
+        "ok",
+        "b2c8a1a975758939e2c8bb14671309e93e5ff7d4bce606b7e4e6d653818c1d4e"
+      ],
+      "b2c8a1a975758939e2c8bb14671309e93e5ff7d4bce606b7e4e6d653818c1d4e"
+    ],
+    "tech_changed": [
+      [
+        "ok",
+        "08bc8a22e5927c3f859bcfcf3f0394f9281bc3fccc75c291b18fb17a8a165e6d"
+      ],
+      "08bc8a22e5927c3f859bcfcf3f0394f9281bc3fccc75c291b18fb17a8a165e6d"
+    ],
+    "tech_stable_left": [
+      [
+        "ok",
+        "08bc8a22e5927c3f859bcfcf3f0394f9281bc3fccc75c291b18fb17a8a165e6d"
+      ],
+      "08bc8a22e5927c3f859bcfcf3f0394f9281bc3fccc75c291b18fb17a8a165e6d"
+    ],
+    "tech_stable_right": [
+      [
+        "ok",
+        "08bc8a22e5927c3f859bcfcf3f0394f9281bc3fccc75c291b18fb17a8a165e6d"
+      ],
+      "08bc8a22e5927c3f859bcfcf3f0394f9281bc3fccc75c291b18fb17a8a165e6d"
+    ]
+  },
+  "exclusion_counts": {
+    "acellular": 245,
+    "multicellular": 1,
+    "unicellular": 1326
+  },
+  "historical": "Read six versioned field lists. Probe available Target and Composite projections for the nine Silver and three Gold controls. Missing fields stay absent. No reconstruction of unavailable columns or assertion about a physical migration.",
+  "inputs": {
+    "gold": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "ids_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "log": "b723db94cc672c55cbed0fd30b2d7676b91d216db49f15a9f39227ede627cc60",
+      "parts": [
+        "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d"
+      ],
+      "rows": 9142,
+      "version": 13
+    },
+    "silver": {
+      "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "ids_sha256": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "log": "7a62154e0ddc6fd4d2f9733f5f36a971cea9151c851e751db2e8e9c6efc1afc5",
+      "parts": [
+        "c68c77c9d78fb9722df1ee2bae5619f0b6695c58b96498160734354f6590c119"
+      ],
+      "rows": 10714,
+      "version": 24
+    }
+  },
+  "inventory_sha256": "c7f3be5aa15f9be567b219766965bef7768f67edf62adf4093f719bd5c195fd4",
+  "issue": 14863,
+  "methods": "For each subset sort target_id. Hash one LF-terminated compact UTF-8 JSON item per row. ids: ID. retained and business: [ID,[outcome,value]]. material: [ID,SHA256(provider + canonical JSON)]. evidence: [ID,target_subclass_evidence,ec_evidence]. All non-ASCII characters unescaped.",
+  "negative": [
+    {
+      "decision": "REJECT_DELETION",
+      "gold_after": "13a00d0bb0b32d65dfa51f20caa316e1b9c9f0fc89bd08f5fa0cac7bc148968d",
+      "gold_before": "13a00d0bb0b32d65dfa51f20caa316e1b9c9f0fc89bd08f5fa0cac7bc148968d",
+      "id": "silver/CHEMBL1641338",
+      "profile": "005",
+      "silver_after": "4d740a4eede36b9e15e6850d89fab5498046e5de24dd58908afa575d1a6501f7",
+      "silver_before": "3f6e74ebefc68a54cb8e403f6b7aa8c4219d0ade32b435398f23840c7f709064"
+    },
+    {
+      "decision": "REJECT_DELETION",
+      "gold_after": "808a5ba1741fbbf4e5a61f783972d390a545a8af85cc89de931d5931af99a757",
+      "gold_before": "808a5ba1741fbbf4e5a61f783972d390a545a8af85cc89de931d5931af99a757",
+      "id": "silver/CHEMBL1641338",
+      "profile": "L2A",
+      "silver_after": "8644fd6d011018492f8d991c034aa0478446976f52546e8f6686529f032da0ae",
+      "silver_before": "4839c28843c287fb8ac9d138efbfb60413348dd30dc04da19a1daf84b9675cce"
+    },
+    {
+      "decision": "REJECT_DELETION",
+      "gold_after": "bb68981d2300a5f71ae82050cdfd3123cdf5eeeeb46d756aa36f649f5de028b2",
+      "gold_before": "bb68981d2300a5f71ae82050cdfd3123cdf5eeeeb46d756aa36f649f5de028b2",
+      "id": "silver/CHEMBL1641338",
+      "profile": "L2B",
+      "silver_after": "db7ff9204c85e9487c89ecc3bf916ffd7126bd8f24cc942d6b19b2e31bd0fe2a",
+      "silver_before": "30527bacea940544a3693de130404d52e9a314d55e5f9dd3b162059c5a3084ef"
+    },
+    {
+      "decision": "REJECT_DELETION",
+      "gold_after": "c17d815d66433d3e5c19a04f511bd8fdc1820968cf80bdd44fc22c1eff5abd04",
+      "gold_before": "c17d815d66433d3e5c19a04f511bd8fdc1820968cf80bdd44fc22c1eff5abd04",
+      "id": "silver/CHEMBL1641338",
+      "profile": "L2C",
+      "silver_after": "8bcc6852255038e8823777b693c117561daacc80a2da41aac4cd6d2f1dba2c9e",
+      "silver_before": "a3b282aea3d69a065f5757f5b08a111059cfae5b60aecc9d1e976534b77467fd"
+    }
+  ],
+  "parent": 14668,
+  "profiles": {
+    "005": {
+      "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+      "refusals": {
+        "gold/CHEMBL3879864": {
+          "accession": "Q9Y6F8",
+          "classification_hash": "c7f911fa198acc88fcaeb395138a0ae2189c03a136a78b6dc6c0918217acb7da",
+          "component": "17172",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "a9a16dbf0eff569ae072dc1a00ca98b04dca1f4aec3e88a91ef15a366c670bb2",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "222c2fbf9e3ab0402a8876b6715a433ee2e055a68b19b825581e5c015007f8d2"
+        },
+        "gold/CHEMBL4523281": {
+          "accession": "Q0WX57",
+          "classification_hash": "e2508031b85f4f7abea7dd8b2dc89c03b64b9ddee60ad375d24ee83cbc8f4de8",
+          "component": "18784",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "77d3fa574b4423c121a821984a6391c7a6f3c43bf5facdef50f391dcb0b5e788",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "2854b934bbd401ea46d4d63eb51e801ac9ceb8a98ff2326ce44b3b873f9f45c0"
+        },
+        "gold/CHEMBL6066961": {
+          "accession": "P12532",
+          "classification_hash": "bc28d0e4fd4a01c37e6c3a01bfa2b173cf650b226a9278175bd2c927afca5743",
+          "component": "23826",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "38b410bec427877c775b7885b122e1518b8f8106d540be5bf4b1de553913f0d7",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "e781fd6b7fedb63c018302da03e7b2f07ec57c77cfa95f901c9fa608a182df58"
+        },
+        "silver/CHEMBL1641338": {
+          "accession": "Q48435",
+          "classification_hash": "11a5ac67cd4018b66529cc834db866fa75b0fd94e0b05de838b4306772952bbc",
+          "component": "5263",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "131485e8849b3a1a6783a3501d8d19d1caeba64a5c07ef753f6cde967d29fd27",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "cce068dc8e8dfd4580eeecbfe15f013f901ea058d6e13f7a2f8c3f4a3fc5b12b"
+        },
+        "silver/CHEMBL2065": {
+          "accession": "P62593",
+          "classification_hash": "d7889239442aa9f5366907a597d6b13514bd6f8f101fc7b1510339ca6e86b228",
+          "component": "405",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "0971244f470a2c74cdcc22d38d4ea1f202a81cb2b2ebd765c1ad426aa4a6618a",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "849604487a14921ea457bf208fb4873e7c3e307ce9bc839e48094a923245e09d"
+        },
+        "silver/CHEMBL3879864": {
+          "accession": "Q9Y6F8",
+          "classification_hash": "c3dc64fd7d26e184c7214ad7f430002d624f7daedd4e3012cbab488bbfa2a2d8",
+          "component": "17172",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "a9a16dbf0eff569ae072dc1a00ca98b04dca1f4aec3e88a91ef15a366c670bb2",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "222c2fbf9e3ab0402a8876b6715a433ee2e055a68b19b825581e5c015007f8d2"
+        },
+        "silver/CHEMBL3885665": {
+          "accession": "Q53TY8",
+          "classification_hash": "fe8d537adc4d6836dd5c1e57e4d827d49b7bbf527e9a749ae642c086662bdc9a",
+          "component": "8759",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "e63d41fad79bd03f3814d1717bdeac4e2efb2cfbef47e66a7e4c2b7814b81c33",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "cc43c4e509be2f937ea2fc055d847089bc5c61f712d74433b5b23eb4fe341866"
+        },
+        "silver/CHEMBL4008": {
+          "accession": "Q6QCL9",
+          "classification_hash": "af0efccf2ee3a1b64a6132c640fcfdfc95b8792667c6a595149428d7356c5b2a",
+          "component": "2327",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "2a47efe2e22a79af029b2d378e42cd137c12299c9a1545cf047c375379a9f607",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "5d80e3ac006256341f609b2a09ea2dc90316936adcc8f389fc85e71559ece0f2"
+        },
+        "silver/CHEMBL4295568": {
+          "accession": "P0A0H2",
+          "classification_hash": "4fb045d6868840f1ac503adcdfdb13922b40068f7753f5f3207f28dceb4e02be",
+          "component": "17989",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "6658aca703690a5a3d8c0296727ec2f968f47ccc15040a279dbc862c1a79262a",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "3a706a99fe8e537e5f66cbfa6f428f7380c4db0126e68564a2a214e7bbd1101a"
+        },
+        "silver/CHEMBL4523281": {
+          "accession": "Q0WX57",
+          "classification_hash": "640fe379ef76604244069faa56125dcc09d6dc1586969033b6a16ce45b085b5b",
+          "component": "18784",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "77d3fa574b4423c121a821984a6391c7a6f3c43bf5facdef50f391dcb0b5e788",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "2854b934bbd401ea46d4d63eb51e801ac9ceb8a98ff2326ce44b3b873f9f45c0"
+        },
+        "silver/CHEMBL5012": {
+          "accession": "Q8RT60",
+          "classification_hash": "0bd187f23833761659c2fbad6e319953fd912f4e2eecda2bacbf4b21df49ebfc",
+          "component": "3324",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "03b2be3883e5926605eb9a12448b78c314c7531569bc8aa5b392dc5bde9df7c5",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "c66bc54cf345a5ca8ba1aa9a9f00854c6aafe6d8e25ad7287664154c342c7ad0"
+        },
+        "silver/CHEMBL6066961": {
+          "accession": "P12532",
+          "classification_hash": "7d0fcea5b7b3eadfe1b767ae91cca78532345de0cac297357f93beb0f015de68",
+          "component": "23826",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "38b410bec427877c775b7885b122e1518b8f8106d540be5bf4b1de553913f0d7",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "e781fd6b7fedb63c018302da03e7b2f07ec57c77cfa95f901c9fa608a182df58"
+        }
+      },
+      "snapshot_manifest_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5"
+    },
+    "L2A": {
+      "profile_sha256": "7a64a7b0b00fd4923d7d845603fc1c58a53cc34cfaf620b3b2b7c0fd6b486db4",
+      "refusals": {
+        "gold/CHEMBL3879864": {
+          "accession": "Q9Y6F8",
+          "classification_hash": "a6b21a6cff251610ad5d1f606a309356e1848c8232c4da7cf679697e7a51a84e",
+          "component": "17172",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "a9a16dbf0eff569ae072dc1a00ca98b04dca1f4aec3e88a91ef15a366c670bb2",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "98d530d30524083564e41702e80b3082ee8c7ba82e3563de2aa60af55f109ee9"
+        },
+        "gold/CHEMBL4523281": {
+          "accession": "Q0WX57",
+          "classification_hash": "4517b6993bb9b22c9a8512b16a8e899d6b59de6017478b31df566169b6c32a0c",
+          "component": "18784",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "77d3fa574b4423c121a821984a6391c7a6f3c43bf5facdef50f391dcb0b5e788",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "3fddd2f7c2713ed2fd9d77654bebcb6daa4b676bb16fa1af76e9c8cc3e35e9f5"
+        },
+        "gold/CHEMBL6066961": {
+          "accession": "P12532",
+          "classification_hash": "fd4718b0dbd07091e5a3c23cfa8cc04a5497b6f2c25623b6f5f3a7dce569fc78",
+          "component": "23826",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "38b410bec427877c775b7885b122e1518b8f8106d540be5bf4b1de553913f0d7",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "5c35ac6c548f0aa884e24814d0261d64ed9e0bf06345bae5d2f93bb33b65e996"
+        },
+        "silver/CHEMBL1641338": {
+          "accession": "Q48435",
+          "classification_hash": "43d54d088273eeaedbeb6a5cff211c818e1991fb2a196927bcaf163d8f180a1f",
+          "component": "5263",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "131485e8849b3a1a6783a3501d8d19d1caeba64a5c07ef753f6cde967d29fd27",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "759ce3dc17d28a5fb422287dc550742d80d8dfd2b604f75f953e02f11d1c68d1"
+        },
+        "silver/CHEMBL2065": {
+          "accession": "P62593",
+          "classification_hash": "f427d6e499a478bda39d52e2493178d52d9a989dc0ce2a595db6abdc099d72a4",
+          "component": "405",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "0971244f470a2c74cdcc22d38d4ea1f202a81cb2b2ebd765c1ad426aa4a6618a",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "8a775c2ed01a8842094e11fd4cef235b4202f8a68ca8b4b5ffd31caad5ed0d98"
+        },
+        "silver/CHEMBL3879864": {
+          "accession": "Q9Y6F8",
+          "classification_hash": "cdb0efbb6866a5eea6baa7dd46baf303d216ebc0c0b0853ca748245aea36958a",
+          "component": "17172",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "a9a16dbf0eff569ae072dc1a00ca98b04dca1f4aec3e88a91ef15a366c670bb2",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "98d530d30524083564e41702e80b3082ee8c7ba82e3563de2aa60af55f109ee9"
+        },
+        "silver/CHEMBL3885665": {
+          "accession": "Q53TY8",
+          "classification_hash": "0ed159cdd66f2fad1a694c4dc66bc1eb2fc802d6c09646e1a27d029a70685926",
+          "component": "8759",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "e63d41fad79bd03f3814d1717bdeac4e2efb2cfbef47e66a7e4c2b7814b81c33",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "f3bc7e6e52bb1bd289d733e4f42cd6b5a3e59d9cb70bb61763dead163d541153"
+        },
+        "silver/CHEMBL4008": {
+          "accession": "Q6QCL9",
+          "classification_hash": "8783e881325740494eae959192afaf8519e57350bc988051829a3e235b1abde9",
+          "component": "2327",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "2a47efe2e22a79af029b2d378e42cd137c12299c9a1545cf047c375379a9f607",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "bd562165e854fa82c845f90042e6e69ff13bebfc5fd3d779ef7847d2480d6ce8"
+        },
+        "silver/CHEMBL4295568": {
+          "accession": "P0A0H2",
+          "classification_hash": "0a6bcfd2159929a3edb8f44bd0bad2dc930900d4d90fbe1472347daa7aa70edc",
+          "component": "17989",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "6658aca703690a5a3d8c0296727ec2f968f47ccc15040a279dbc862c1a79262a",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "99202cacd4d119ba93d04bdb895999d0b8fa78ee1d3334079843127cd7614e63"
+        },
+        "silver/CHEMBL4523281": {
+          "accession": "Q0WX57",
+          "classification_hash": "ca270d67c9e27b7d01ca8a6cf812a5ab38f03ec1c30f8065c32e6779f1e94dc7",
+          "component": "18784",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "77d3fa574b4423c121a821984a6391c7a6f3c43bf5facdef50f391dcb0b5e788",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "3fddd2f7c2713ed2fd9d77654bebcb6daa4b676bb16fa1af76e9c8cc3e35e9f5"
+        },
+        "silver/CHEMBL5012": {
+          "accession": "Q8RT60",
+          "classification_hash": "48b9b470c153076d3849977103f11b1fefbee7a34b1aaaba13db87794a55f8e2",
+          "component": "3324",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "03b2be3883e5926605eb9a12448b78c314c7531569bc8aa5b392dc5bde9df7c5",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "928d6eb515f92337a72152f640ab21bd3168fe4a90f579a907fd87aeebb7c3c3"
+        },
+        "silver/CHEMBL6066961": {
+          "accession": "P12532",
+          "classification_hash": "c7273bff432f0e003650ad03c372b87677e85a45a08ac8f35eb67e0281dd2c74",
+          "component": "23826",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "38b410bec427877c775b7885b122e1518b8f8106d540be5bf4b1de553913f0d7",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "5c35ac6c548f0aa884e24814d0261d64ed9e0bf06345bae5d2f93bb33b65e996"
+        }
+      },
+      "snapshot_manifest_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5"
+    },
+    "L2B": {
+      "profile_sha256": "e964bae9ccf4c782f94163031183b1195beba013194c13839ce86677a592fd44",
+      "refusals": {
+        "gold/CHEMBL3879864": {
+          "accession": "Q9Y6F8",
+          "classification_hash": "f48ef1e77178c41bd84ab1cc63bebc75f32eb0d97d313cef965be4c3ae2e71b5",
+          "component": "17172",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "a9a16dbf0eff569ae072dc1a00ca98b04dca1f4aec3e88a91ef15a366c670bb2",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "38ca79739f81c6ca18f9a4311f18f087ebd9dab7c02c424b55c4208e8c60ec62"
+        },
+        "gold/CHEMBL4523281": {
+          "accession": "Q0WX57",
+          "classification_hash": "1b1e4bee9af9949bbb46ce970b24c60a9a129cf6e951e2866bf2064b4dd9c344",
+          "component": "18784",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "77d3fa574b4423c121a821984a6391c7a6f3c43bf5facdef50f391dcb0b5e788",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "24cdad94a5301cb93ba32910ff03ce5fa3f329e426a5f5e7b1388f537f7b7dbb"
+        },
+        "gold/CHEMBL6066961": {
+          "accession": "P12532",
+          "classification_hash": "de65a85e50e260ee4ddade5a82527a25ea3ed59259912eb17629c6566252dbd9",
+          "component": "23826",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "38b410bec427877c775b7885b122e1518b8f8106d540be5bf4b1de553913f0d7",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "0a4a6b0fb0d75e7d003d27d00b319467361c0fcc44bcaca5dc7c526e00f97106"
+        },
+        "silver/CHEMBL1641338": {
+          "accession": "Q48435",
+          "classification_hash": "3de1616ea55eaedf6a2e0b78692b40edbcfbdc8ab332c360e4f861fb5eec7a0c",
+          "component": "5263",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "131485e8849b3a1a6783a3501d8d19d1caeba64a5c07ef753f6cde967d29fd27",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "45c609ea4f39dc1522edc555a6d5a11a711058b9a60849837fd54d9140a1bd9d"
+        },
+        "silver/CHEMBL2065": {
+          "accession": "P62593",
+          "classification_hash": "f4052989d559807bb6262df785e367719218464d60e02a7ff2c6e7015cbcb02b",
+          "component": "405",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "0971244f470a2c74cdcc22d38d4ea1f202a81cb2b2ebd765c1ad426aa4a6618a",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "0916aa1d764b1a4e7dfe953c0e5647656411165e97df25f2e5fb3b5ecd2726f7"
+        },
+        "silver/CHEMBL3879864": {
+          "accession": "Q9Y6F8",
+          "classification_hash": "e82f0c145958decb9ab5e1d7d5e188a3c6407e8fca1ea0faffeea47d504527c0",
+          "component": "17172",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "a9a16dbf0eff569ae072dc1a00ca98b04dca1f4aec3e88a91ef15a366c670bb2",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "38ca79739f81c6ca18f9a4311f18f087ebd9dab7c02c424b55c4208e8c60ec62"
+        },
+        "silver/CHEMBL3885665": {
+          "accession": "Q53TY8",
+          "classification_hash": "7ffe9a7e61a0f8cfcbd84933344892a12bb729119dbf8fc3057a12dd82f48fbf",
+          "component": "8759",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "e63d41fad79bd03f3814d1717bdeac4e2efb2cfbef47e66a7e4c2b7814b81c33",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "c30af0f2dfd4b6122f5c15cf012e2b42bebc4808d647e8b500819a02fc505293"
+        },
+        "silver/CHEMBL4008": {
+          "accession": "Q6QCL9",
+          "classification_hash": "0cb60d95a97038e676ed6dfea92186aa21459d056246dc49489bd29850468527",
+          "component": "2327",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "2a47efe2e22a79af029b2d378e42cd137c12299c9a1545cf047c375379a9f607",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "1947a14684e68e66fbafb41b2afba921662c3806c0496147e76a0fa1e3c67507"
+        },
+        "silver/CHEMBL4295568": {
+          "accession": "P0A0H2",
+          "classification_hash": "1e21f0d8a7c055e9054ef05a7b0b60bd429dd4dc001322db22673f997db70704",
+          "component": "17989",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "6658aca703690a5a3d8c0296727ec2f968f47ccc15040a279dbc862c1a79262a",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "6e705dc16fb5da0be2d3c0673e882fbea256f53356f6c9c32e4b728f1bd34b71"
+        },
+        "silver/CHEMBL4523281": {
+          "accession": "Q0WX57",
+          "classification_hash": "d023c690c89d3d623bd61aa8c1841b19780b2bc682dcce15dfbc590eda3b0f9f",
+          "component": "18784",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "77d3fa574b4423c121a821984a6391c7a6f3c43bf5facdef50f391dcb0b5e788",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "24cdad94a5301cb93ba32910ff03ce5fa3f329e426a5f5e7b1388f537f7b7dbb"
+        },
+        "silver/CHEMBL5012": {
+          "accession": "Q8RT60",
+          "classification_hash": "4e8c5e3021763d8cb1dc50cf33168a782759a70d2fe0859a93190f37afb06893",
+          "component": "3324",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "03b2be3883e5926605eb9a12448b78c314c7531569bc8aa5b392dc5bde9df7c5",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "a60761200c4758b0221b265e887d82a608ada61b66c2c4f303b901ed33836142"
+        },
+        "silver/CHEMBL6066961": {
+          "accession": "P12532",
+          "classification_hash": "e414d2d4bf4d702651bbd4ac5839448bdd2eb44f622b8a53aa53c1aa0da4106f",
+          "component": "23826",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "38b410bec427877c775b7885b122e1518b8f8106d540be5bf4b1de553913f0d7",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "0a4a6b0fb0d75e7d003d27d00b319467361c0fcc44bcaca5dc7c526e00f97106"
+        }
+      },
+      "snapshot_manifest_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5"
+    },
+    "L2C": {
+      "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+      "refusals": {
+        "gold/CHEMBL3879864": {
+          "accession": "Q9Y6F8",
+          "classification_hash": "2059c7a7eee388d24830a3ebf61e6a348487d9991fade65fb473e3ea73f1c547",
+          "component": "17172",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "a9a16dbf0eff569ae072dc1a00ca98b04dca1f4aec3e88a91ef15a366c670bb2",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "ca12a451f92a7c8277f96b744ea7a3885ca500d54af0b656c663f730ef267c75"
+        },
+        "gold/CHEMBL4523281": {
+          "accession": "Q0WX57",
+          "classification_hash": "4bcee070d2a951cdd36b1ce24b4650557bc89e06b6a0bfcff2adda1e5443bc6a",
+          "component": "18784",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "77d3fa574b4423c121a821984a6391c7a6f3c43bf5facdef50f391dcb0b5e788",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "bbbd272d487b796906163e45fa670430ea4b52be0992fd6e74d034d9cd39c3f8"
+        },
+        "gold/CHEMBL6066961": {
+          "accession": "P12532",
+          "classification_hash": "fe773747fc92a91655bedf72047d54de7f3d7b6e712cb6336f122c05fa71aab6",
+          "component": "23826",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "38b410bec427877c775b7885b122e1518b8f8106d540be5bf4b1de553913f0d7",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "d5343fadc55414eeedc742121a88b965accbdcfa3412e760e2d54d381dc7e441"
+        },
+        "silver/CHEMBL1641338": {
+          "accession": "Q48435",
+          "classification_hash": "8e6f90fdbe8e198f06570f8015b714f6f6bfd58e61e3dd796ffad8f378f59cdf",
+          "component": "5263",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "131485e8849b3a1a6783a3501d8d19d1caeba64a5c07ef753f6cde967d29fd27",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "6fa903f4862d2b021635e784e62f28481d3abded30de5e49a5eecbf3977b8d0d"
+        },
+        "silver/CHEMBL2065": {
+          "accession": "P62593",
+          "classification_hash": "c2294c9d5cd1e8a2160cb768d0edaf4dd64e9dabae15f2b838307c16f5cb431a",
+          "component": "405",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "0971244f470a2c74cdcc22d38d4ea1f202a81cb2b2ebd765c1ad426aa4a6618a",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "b9b4d6fd612b0a61e8e1edb69af68343a80d759191506781b45d86ed543e38e9"
+        },
+        "silver/CHEMBL3879864": {
+          "accession": "Q9Y6F8",
+          "classification_hash": "8b5e00df5c94627227ea62ddb326e448adf5588b241c1548bf203b89822db391",
+          "component": "17172",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "a9a16dbf0eff569ae072dc1a00ca98b04dca1f4aec3e88a91ef15a366c670bb2",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "ca12a451f92a7c8277f96b744ea7a3885ca500d54af0b656c663f730ef267c75"
+        },
+        "silver/CHEMBL3885665": {
+          "accession": "Q53TY8",
+          "classification_hash": "8fa22b537aa220a73ad01a84940d724fd1a69f3e2a3e1e712461c3dad20bc272",
+          "component": "8759",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "e63d41fad79bd03f3814d1717bdeac4e2efb2cfbef47e66a7e4c2b7814b81c33",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "4db963c43ee5e9b3a3885b26383d399359f7288cad5614ef46350e27c85150bc"
+        },
+        "silver/CHEMBL4008": {
+          "accession": "Q6QCL9",
+          "classification_hash": "b91ff9ee227fc124a0cab50a531aa87a0466bdf813547464f391533139543e42",
+          "component": "2327",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "2a47efe2e22a79af029b2d378e42cd137c12299c9a1545cf047c375379a9f607",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "10c5ce1326ff9363052c657e26ccb8f361a698ce18b0607400c61713149bcde8"
+        },
+        "silver/CHEMBL4295568": {
+          "accession": "P0A0H2",
+          "classification_hash": "fba2d756c758755d66d9ad6ea5463d58da34d8e82442dfd7fa2aed505eaaa433",
+          "component": "17989",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "6658aca703690a5a3d8c0296727ec2f968f47ccc15040a279dbc862c1a79262a",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "73ba62f688b087353aa1511547f0d560d34cf4e8482799232cbf264de81b506a"
+        },
+        "silver/CHEMBL4523281": {
+          "accession": "Q0WX57",
+          "classification_hash": "57b9522e9f46713d00e3491830ae58edea39608adf4ebf3b647a4e92225246fd",
+          "component": "18784",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "77d3fa574b4423c121a821984a6391c7a6f3c43bf5facdef50f391dcb0b5e788",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "bbbd272d487b796906163e45fa670430ea4b52be0992fd6e74d034d9cd39c3f8"
+        },
+        "silver/CHEMBL5012": {
+          "accession": "Q8RT60",
+          "classification_hash": "375fe672802b31a3b7db8f0211fa4bb707397df5f5c5147ed29e306c790ea81e",
+          "component": "3324",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "03b2be3883e5926605eb9a12448b78c314c7531569bc8aa5b392dc5bde9df7c5",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "90136b5fa1da45e6414eb71c98bbf227639e8417c495c69333f899dd86baa8d3"
+        },
+        "silver/CHEMBL6066961": {
+          "accession": "P12532",
+          "classification_hash": "64d4124dbf5d5e82e6f513e8d9ee24868af57add5bf6594cd3adfb90789ca15e",
+          "component": "23826",
+          "diagnostic": "missing_component_binding",
+          "ec_sha256": "38b410bec427877c775b7885b122e1518b8f8106d540be5bf4b1de553913f0d7",
+          "evidence_reason": "confirmed_ec_group",
+          "subclass_sha256": "d5343fadc55414eeedc742121a88b965accbdcfa3412e760e2d54d381dc7e441"
+        }
+      },
+      "snapshot_manifest_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5"
+    }
+  },
+  "remaining": [
+    "#14664",
+    "#14666",
+    "#14667",
+    "#14864"
+  ],
+  "removed": [],
+  "replay": "Use the immutable snapshot fixture from test_v37_l2b.py with each pinned profile and Target 3.7.0. Reclassify business columns excluding classification, identity and technical fields. Ordinary EC, subclass and effective checks pass. Strict verify_candidate_decision raises ValueError: invalid candidate target decision before write. Diagnostic records missing component and accession in working evidence alongside bound EC evidence. The reason substitution touches only the replay diagnostic, not the stored row.",
+  "rules": {
+    "CLASSIFY-RECORD-BATCH": "not_duplicate",
+    "FIELDS-TARGET-COMPOSITE": "mandatory_contract_copy",
+    "HASH-ROW": "match_on_tested_inputs",
+    "PROFILE-PINS": "historical_obligation",
+    "PROJECTION-VERSIONS": "historical_obligation",
+    "SCOPE-AND-CATALOG": "not_duplicate",
+    "WORKING-VS-EFFECTIVE": "not_duplicate"
+  },
+  "run_id": "tc-rf-218",
+  "run_started_at": "2026-12-17T00:00:00Z",
+  "schemas": [
+    {
+      "comparison_digest": "d6be6158e9233838979e013d1820c12b3af3da633f02ac058324aebb06a7ea53",
+      "composite": "1.2.0",
+      "composite_columns": 13,
+      "probes": 24,
+      "target": "3.3.0",
+      "target_columns": 24,
+      "unavailable_in_v13": []
+    },
+    {
+      "comparison_digest": "35d211dd77f9f9db9f9ff19ee355ba45584a2e3ea175c450d6b3080149c202b7",
+      "composite": "1.4.0",
+      "composite_columns": 20,
+      "probes": 24,
+      "target": "3.4.0",
+      "target_columns": 28,
+      "unavailable_in_v13": []
+    },
+    {
+      "comparison_digest": "6cefe1a331dee145e0f59d67928c836fd802353de860e5d09f3a33139cdc67bd",
+      "composite": "1.5.0",
+      "composite_columns": 23,
+      "probes": 24,
+      "target": "3.5.0",
+      "target_columns": 31,
+      "unavailable_in_v13": []
+    },
+    {
+      "comparison_digest": "7f6d7cdc599f1d777017e087a136fdbbd6a0fcee8cefa827acb42ade95a13481",
+      "composite": "1.6.0",
+      "composite_columns": 25,
+      "probes": 24,
+      "target": "3.6.0",
+      "target_columns": 32,
+      "unavailable_in_v13": [
+        "enzyme_subclass_projection_version"
+      ]
+    },
+    {
+      "comparison_digest": "94cb6bbd19f2edec0679aa0dcb912086a7978aa2ef9a48867030d3dbd71b864f",
+      "composite": "1.7.0",
+      "composite_columns": 25,
+      "probes": 24,
+      "target": "3.7.0",
+      "target_columns": 32,
+      "unavailable_in_v13": []
+    },
+    {
+      "comparison_digest": "819d76ff7cc2f40c9d74be3712fa556aca64b052ac45e57a4492c21d80761a44",
+      "composite": "2.0.0",
+      "composite_columns": 26,
+      "probes": 24,
+      "target": "4.0.0",
+      "target_columns": 33,
+      "unavailable_in_v13": [
+        "target_subclass_family_catalog_sha256"
+      ]
+    }
+  ],
+  "scope": "HASH-ROW is the only candidate. Compare both unowned physical rows and classified envelopes with original content_hash as source. Compare return or exception, provider, normalized UTF-8 material, then SHA-256. Extra Envelope checks do not constitute a migrated Composite table."
+}
