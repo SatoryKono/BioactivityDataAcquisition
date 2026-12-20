@@ -30,8 +30,8 @@ AUX_ONLY_IDS = frozenset({"971", "1032", "1058", "1084"})
 UNNAMED_OFFICIAL_IDS = frozenset({"1132", "1134"})
 UNLABELED_BRANCH_863 = frozenset({"1118", "1119"})
 
-_OFFICIAL_NATIVE = re.compile(r"^[1-9][0-9]*$")
-_COMPOSITE_NATIVE = re.compile(r"^[0-9]+-[0-9]+$")
+_OFFICIAL_NATIVE = re.compile(r"^[1-9]\d*$", re.ASCII)
+_COMPOSITE_NATIVE = re.compile(r"^\d+-\d+$", re.ASCII)
 _LOCAL_NATIVE = re.compile(r"^(local|synthetic|legacy):[A-Za-z0-9._:-]+$")
 _STABLE = re.compile(
     r"^(gtopdb\.family|iuphar\.family\.aux|iuphar\.family\.composite|bioetl\.local):.+$"

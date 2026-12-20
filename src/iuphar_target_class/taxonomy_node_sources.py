@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import csv
 from pathlib import Path
+from typing import TypeGuard
 
 from iuphar_target_class.gtopdb_2026_3_1 import FAMILY_ROWS
 from iuphar_target_class.taxonomy_audit import CONTROL_33, TRANSFERASE_10
@@ -25,30 +26,47 @@ GROUPING_145 = "145"
 HISTORICAL_44 = frozenset({*CONTROL_33, GROUPING_145, *TRANSFERASE_10})
 
 
+def _is_catalog_label_assign(node: ast.stmt) -> TypeGuard[ast.Assign]:
+    if not isinstance(node, ast.Assign):
+        return False
+    return any(
+        isinstance(target, ast.Name) and target.id == "_FAMILY_IDS_BY_LABEL"
+        for target in node.targets
+    )
+
+
+def _flatten_catalog_labels(labels: dict[str, object]) -> dict[str, str]:
+    flat: dict[str, str] = {}
+    for label, identifiers in labels.items():
+        for family_id in str(identifiers).split():
+            if family_id in flat:
+                raise RuntimeError(f"duplicate catalog key: {family_id}")
+            flat[family_id] = str(label)
+    return flat
+
+
+def _labels_from_assign(text: str, node: ast.Assign) -> dict[str, str] | None:
+    value = ast.get_source_segment(text, node.value)
+    if value is None:
+        return None
+    namespace: dict[str, object] = {}
+    exec(f"_FAMILY_IDS_BY_LABEL={value}", namespace)  # nosec B102
+    labels = namespace["_FAMILY_IDS_BY_LABEL"]
+    if not isinstance(labels, dict):
+        raise RuntimeError("catalog labels are not a mapping")
+    return _flatten_catalog_labels(labels)
+
+
 def load_catalog_labels() -> dict[str, str]:
     """Load the pinned catalog without importing the domain package."""
     text = CATALOG_PATH.read_text(encoding="utf-8")
     tree = ast.parse(text)
     for node in tree.body:
-        if not isinstance(node, ast.Assign):
+        if not _is_catalog_label_assign(node):
             continue
-        for target in node.targets:
-            if isinstance(target, ast.Name) and target.id == "_FAMILY_IDS_BY_LABEL":
-                value = ast.get_source_segment(text, node.value)
-                if value is None:
-                    continue
-                namespace: dict[str, object] = {}
-                exec(f"_FAMILY_IDS_BY_LABEL={value}", namespace)  # nosec B102
-                labels = namespace["_FAMILY_IDS_BY_LABEL"]
-                if not isinstance(labels, dict):
-                    raise RuntimeError("catalog labels are not a mapping")
-                flat: dict[str, str] = {}
-                for label, identifiers in labels.items():
-                    for family_id in str(identifiers).split():
-                        if family_id in flat:
-                            raise RuntimeError(f"duplicate catalog key: {family_id}")
-                        flat[family_id] = str(label)
-                return flat
+        flat = _labels_from_assign(text, node)
+        if flat is not None:
+            return flat
     raise RuntimeError("cannot parse _FAMILY_IDS_BY_LABEL")
 
 

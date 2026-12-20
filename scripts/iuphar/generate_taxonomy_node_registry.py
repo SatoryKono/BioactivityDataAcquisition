@@ -112,15 +112,14 @@ def write_outputs(registry: dict[str, object]) -> None:
         _atomic_write(path, text)
 
 
-def check_outputs(registry: dict[str, object]) -> None:
-    """Fail when a committed report drifts from the rebuilt registry."""
+def drifted_outputs(registry: dict[str, object]) -> list[str]:
+    """Return committed reports that differ from the rebuilt registry."""
     read_registry(registry, expected_hash=str(registry["graph_sha256"]))
     mismatches: list[str] = []
     for path, text in render_outputs(registry).items():
         if not path.exists() or path.read_text(encoding="utf-8") != text:
             mismatches.append(str(path.relative_to(ROOT)))
-    if mismatches:
-        raise SystemExit("registry artifacts drifted: " + ", ".join(mismatches))
+    return mismatches
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -129,10 +128,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     registry = build_registry()
     if args.check:
-        check_outputs(registry)
-        print(registry["graph_sha256"])
-        return 0
-    write_outputs(registry)
+        mismatches = drifted_outputs(registry)
+        if mismatches:
+            print(
+                "registry artifacts drifted: " + ", ".join(mismatches),
+                file=sys.stderr,
+            )
+            return 1
+    else:
+        write_outputs(registry)
     print(registry["graph_sha256"])
     return 0
 
