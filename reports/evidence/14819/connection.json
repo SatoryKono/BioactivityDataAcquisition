@@ -1,0 +1,1616 @@
+{
+  "after_sha256": "1f42fe6bff37cdc3c3a275b59cfc982c402e560d3d5417a444d55e2f71e21b80",
+  "base_profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+  "before_sha256": "1f42fe6bff37cdc3c3a275b59cfc982c402e560d3d5417a444d55e2f71e21b80",
+  "checked_targets": 176,
+  "decisions": {
+    "CHEMBL1075241": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Связывание не доказывает передачу сигнала как у Frizzled",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL1075241",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL1075304": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Функция рецептора Frizzled этим взаимодействием не подтверждена",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL1075304",
+      "role_verdict": "REJECT",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL1293266": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL1293266",
+      "role_verdict": "SUPPORT",
+      "subclasses": [
+        "Catalytic receptors"
+      ],
+      "supported_context": "positive_intracellular"
+    },
+    "CHEMBL1795114": {
+      "class": "Other Protein Target",
+      "class_gate": "OFFICIAL_CONFLICT",
+      "cohort": "incoming",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL1795114",
+      "role_verdict": "SUPPORT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": "immune_endocytosis"
+    },
+    "CHEMBL1944497": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Данные другого моллюска P58154 исключены",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL1944497",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL1975": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Передача сигнала не доказывает самостоятельное распознавание антигена",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL1975",
+      "role_verdict": "REJECT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": null
+    },
+    "CHEMBL2040": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Адгезия оставляет открытым вопрос отдельной сигнальной роли",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL2040",
+      "role_verdict": "HOLD",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": null
+    },
+    "CHEMBL2139": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Из связывания IGF не следует роль мембранного рецептора",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL2139",
+      "role_verdict": "REJECT",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL2149": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Устаревшее название не определяет рецепторный класс",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL2149",
+      "role_verdict": "REJECT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": null
+    },
+    "CHEMBL2163174": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "original",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL2163174",
+      "role_verdict": "SUPPORT",
+      "subclasses": [],
+      "supported_context": "scavenger"
+    },
+    "CHEMBL2176855": {
+      "class": "Other Protein Target",
+      "class_gate": "OFFICIAL_CONFLICT",
+      "cohort": "incoming",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL2176855",
+      "role_verdict": "SUPPORT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": "immune"
+    },
+    "CHEMBL2176856": {
+      "class": "Other Protein Target",
+      "class_gate": "OFFICIAL_CONFLICT",
+      "cohort": "incoming",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL2176856",
+      "role_verdict": "SUPPORT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": "immune"
+    },
+    "CHEMBL2364156": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "В этом контакте CD86 предоставляет лиганд",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL2364156",
+      "role_verdict": "REJECT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": null
+    },
+    "CHEMBL2364157": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Функция принимающей стороны не присвоена CD80",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL2364157",
+      "role_verdict": "REJECT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": null
+    },
+    "CHEMBL2366484": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Белок каркаса не наследует рецепторный класс партнёра",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL2366484",
+      "role_verdict": "REJECT",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL2406898": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Слово receptor в имени корепрессора не подтверждает ядерный рецептор",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL2406898",
+      "role_verdict": "REJECT",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL2419": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Нет основания переносить узел человека по общему имени",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL2419",
+      "role_verdict": "REJECT",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL2450": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "original",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "У свиньи аннотация автоматическая, каталитическую роль VIIa нельзя приписать кофактору",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL2450",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL2754": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL2754",
+      "role_verdict": "SUPPORT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": "positive_coreceptor"
+    },
+    "CHEMBL287": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Связывание σ2 у TMEM97 в PMID 28559337 рис. 2B относится к другой мишени",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL287",
+      "role_verdict": "REJECT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": null
+    },
+    "CHEMBL3308912": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "original",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL3308912",
+      "role_verdict": "SUPPORT",
+      "subclasses": [],
+      "supported_context": "adhesion"
+    },
+    "CHEMBL3390821": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL3390821",
+      "role_verdict": "SUPPORT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": "coreceptor"
+    },
+    "CHEMBL3465": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Общий термин sigma с Tmem97 не определяет специфичность",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL3465",
+      "role_verdict": "REJECT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": null
+    },
+    "CHEMBL3580487": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Участие в регуляции пути не подтверждает функцию принимающей стороны",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL3580487",
+      "role_verdict": "REJECT",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL3580493": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "original",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Адгезия согласуется с альтернативой A, остаётся контекст функции",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL3580493",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL3602": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Эксперимент с Tmem97 в PC12 не доказывает идентичность Sigmar1",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL3602",
+      "role_verdict": "REJECT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": null
+    },
+    "CHEMBL3712852": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Сигнальная цепь не наследует функцию распознавания антигена",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL3712852",
+      "role_verdict": "REJECT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": null
+    },
+    "CHEMBL3712853": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Связывание партнёра допускает несколько контекстных ролей",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL3712853",
+      "role_verdict": "HOLD",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": null
+    },
+    "CHEMBL3712898": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "incoming",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Комплекс биогенеза экзосом не устанавливает самостоятельный рецептор адгезии",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL3712898",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL3712965": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Действие тройного комплекса не выделяет самостоятельный рецептор LINGO1",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL3712965",
+      "role_verdict": "REJECT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": null
+    },
+    "CHEMBL3713025": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL3713025",
+      "role_verdict": "SUPPORT",
+      "subclasses": [],
+      "supported_context": "coreceptor"
+    },
+    "CHEMBL3714583": {
+      "class": "Other Protein Target",
+      "class_gate": "OFFICIAL_CONFLICT",
+      "cohort": "incoming",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL3714583",
+      "role_verdict": "SUPPORT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": "immune_dual"
+    },
+    "CHEMBL3745588": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "original",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL3745588",
+      "role_verdict": "SUPPORT",
+      "subclasses": [],
+      "supported_context": "coreceptor"
+    },
+    "CHEMBL3745589": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Антагонист не получает роль LRP",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL3745589",
+      "role_verdict": "REJECT",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL3832948": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "incoming",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Не восстанавливать функцию у хомяка по имени либо другому таксону",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL3832948",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL3875": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Разные таксоны у MGI и RGD, совпадение псевдонима не склеивает записи",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL3875",
+      "role_verdict": "HOLD",
+      "subclasses": [
+        "G protein-coupled receptors"
+      ],
+      "supported_context": null
+    },
+    "CHEMBL4105706": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "original",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "MAPR согласуется с гемом, сохраняется роль в связывании прогестерона. PMID 28559337 рис. 2B относится к TMEM97",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4105706",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL4105754": {
+      "class": "Other Protein Target",
+      "class_gate": "OFFICIAL_CONFLICT",
+      "cohort": "incoming",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4105754",
+      "role_verdict": "SUPPORT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": "immune"
+    },
+    "CHEMBL4105864": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Эффект подавления не доказывает прямое связывание выделенной формой крысы",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4105864",
+      "role_verdict": "HOLD",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": null
+    },
+    "CHEMBL4105898": {
+      "class": "Other Protein Target",
+      "class_gate": "OFFICIAL_CONFLICT",
+      "cohort": "incoming",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4105898",
+      "role_verdict": "SUPPORT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": "immune"
+    },
+    "CHEMBL4105907": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4105907",
+      "role_verdict": "SUPPORT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": "sigma2"
+    },
+    "CHEMBL4153": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "По имени нельзя назначить функцию TMEM97",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4153",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL4183": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "В этом контексте выступает лигандом селектинов",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4183",
+      "role_verdict": "REJECT",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL4295675": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "original",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4295675",
+      "role_verdict": "SUPPORT",
+      "subclasses": [],
+      "supported_context": "coreceptor"
+    },
+    "CHEMBL4295676": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "original",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Нет прямого основания из этой записи для самостоятельного назначения широкой остаточной метки",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4295676",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL4295797": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Receptor expression-enhancing в названии не устанавливает функцию рецептора",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4295797",
+      "role_verdict": "REJECT",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL4295880": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Участие в сигнализации не устанавливает рецепторную функцию",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4295880",
+      "role_verdict": "REJECT",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL4295911": {
+      "class": "Other Protein Target",
+      "class_gate": "OFFICIAL_CONFLICT",
+      "cohort": "incoming",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4295911",
+      "role_verdict": "SUPPORT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": "intracellular_sensor"
+    },
+    "CHEMBL4303061": {
+      "class": "Other Protein Target",
+      "class_gate": "OFFICIAL_CONFLICT",
+      "cohort": "incoming",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Предпочтение типа связи указано по сходству, адгезия и ингибирование требуют разделения",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4303061",
+      "role_verdict": "HOLD",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": null
+    },
+    "CHEMBL4467": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "original",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Роль адгезивного контрлиганда совместима с рецепторной терминологией записи",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4467",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL4523111": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Нельзя присвоить результат человека по имени",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4523111",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL4523311": {
+      "class": "Other Protein Target",
+      "class_gate": "OFFICIAL_CONFLICT",
+      "cohort": "incoming",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4523311",
+      "role_verdict": "SUPPORT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": "sensor_adapter"
+    },
+    "CHEMBL4523355": {
+      "class": "Other Protein Target",
+      "class_gate": "OFFICIAL_CONFLICT",
+      "cohort": "incoming",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4523355",
+      "role_verdict": "SUPPORT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": "immune"
+    },
+    "CHEMBL4523377": {
+      "class": "Other Protein Target",
+      "class_gate": "OFFICIAL_CONFLICT",
+      "cohort": "incoming",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4523377",
+      "role_verdict": "SUPPORT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": "sensor_adapter"
+    },
+    "CHEMBL4523438": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Требуется опора для данного вида, рецепторная функция не установлена",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4523438",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL4523513": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "original",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Аннотация AHR кролика не подтверждает функцию белка Danio rerio",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4523513",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL4552": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Периферическое связывание не подтверждает смену класса",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4552",
+      "role_verdict": "REJECT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": null
+    },
+    "CHEMBL4630802": {
+      "class": "Other Protein Target",
+      "class_gate": "OFFICIAL_CONFLICT",
+      "cohort": "incoming",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4630802",
+      "role_verdict": "SUPPORT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": "intracellular_sensor"
+    },
+    "CHEMBL4630877": {
+      "class": "Other Protein Target",
+      "class_gate": "OFFICIAL_CONFLICT",
+      "cohort": "incoming",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Связывание подтверждено, тип сигнального комплекса в выбранных секциях не установлен",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4630877",
+      "role_verdict": "HOLD",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": null
+    },
+    "CHEMBL4630888": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Направление сигнала и форма требуют собственной проверки",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4630888",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL4630891": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "original",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4630891",
+      "role_verdict": "SUPPORT",
+      "subclasses": [],
+      "supported_context": "adhesion"
+    },
+    "CHEMBL4630892": {
+      "class": "Other Protein Target",
+      "class_gate": "OFFICIAL_CONFLICT",
+      "cohort": "incoming",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4630892",
+      "role_verdict": "SUPPORT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": "immune_complex"
+    },
+    "CHEMBL4725": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "original",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4725",
+      "role_verdict": "SUPPORT",
+      "subclasses": [],
+      "supported_context": "ligand_activated_tf"
+    },
+    "CHEMBL4739838": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "incoming",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Аннотация STING человека не является видоспецифичной опорой",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4739838",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL4802011": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Видовая запись не даёт тождества испытанной конструкции рис. 2B",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4802011",
+      "role_verdict": "HOLD",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": null
+    },
+    "CHEMBL4804258": {
+      "class": "Other Protein Target",
+      "class_gate": "OFFICIAL_CONFLICT",
+      "cohort": "incoming",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Требуется собственное прямое подтверждение у человека",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4804258",
+      "role_verdict": "HOLD",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": null
+    },
+    "CHEMBL4879448": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "original",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Роль в плотных контактах допускает альтернативу структурного белка",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL4879448",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL5139": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "HGNC 1158 общий, в Human SwissProt узла 2879 указан P30536",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL5139",
+      "role_verdict": "HOLD",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": null
+    },
+    "CHEMBL5169097": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "incoming",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Функция адаптера имеет опору, прямое связывание данной формой отдельно не проверено",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL5169097",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL5169104": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Ассоциация с TSPO не даёт оснований переносить связывание TSPO",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL5169104",
+      "role_verdict": "REJECT",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL5169129": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "original",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Сигнал другого рецептора не доказывает роль собственной киназы или отсутствие других функций",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL5169129",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL5169150": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "original",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL5169150",
+      "role_verdict": "SUPPORT",
+      "subclasses": [],
+      "supported_context": "morphogen"
+    },
+    "CHEMBL5255": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL5255",
+      "role_verdict": "SUPPORT",
+      "subclasses": [
+        "Catalytic receptors"
+      ],
+      "supported_context": "positive_immune"
+    },
+    "CHEMBL5291567": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "original",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Для отнесения DNER к рецепторам самого взаимодействия недостаточно",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL5291567",
+      "role_verdict": "REJECT",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL5465185": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Автоматическая запись не заменяет видоспецифичный опыт",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL5465185",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL5465309": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL5465309",
+      "role_verdict": "SUPPORT",
+      "subclasses": [],
+      "supported_context": "sigma2"
+    },
+    "CHEMBL5517": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Не переносить каскад мембранного рецептора по названию Frizzled-related",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL5517",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL5742": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Связь с узлом 2879 поддержана, перенос в рецепторы по историческому имени отклонён",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL5742",
+      "role_verdict": "REJECT",
+      "subclasses": [
+        "Other protein targets"
+      ],
+      "supported_context": null
+    },
+    "CHEMBL5919": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Участие в пути не даёт адаптеру роль рецептора LPS",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL5919",
+      "role_verdict": "REJECT",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL5949": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Отсутствует основание признать сам корепрессор ядерным рецептором",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL5949",
+      "role_verdict": "REJECT",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL6024": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Роль регулируемого партнёра нельзя перенести на DKK1",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL6024",
+      "role_verdict": "REJECT",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL6066239": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "original",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL6066239",
+      "role_verdict": "SUPPORT",
+      "subclasses": [],
+      "supported_context": "adhesion"
+    },
+    "CHEMBL6066272": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "original",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL6066272",
+      "role_verdict": "SUPPORT",
+      "subclasses": [],
+      "supported_context": "retrieval"
+    },
+    "CHEMBL6066333": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "original",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Неклассическая прогестероновая роль вероятна, прямая опора на σ2 из PMID 28559337 рис. 2B исключена",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL6066333",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL6066519": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Связывание после интернализации не подтверждает роль рецептора на поверхности",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL6066519",
+      "role_verdict": "REJECT",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL6066914": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "incoming",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Участие протеогликана в комплексе не поддерживает перенос в рецепторы адгезии",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL6066914",
+      "role_verdict": "REJECT",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL6066915": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "original",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL6066915",
+      "role_verdict": "SUPPORT",
+      "subclasses": [],
+      "supported_context": "retrieval"
+    },
+    "CHEMBL6084": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Нельзя выводить ионный канал из связывания или сходства лигандов",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL6084",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL6116": {
+      "class": "Receptor",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "linked",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Коактивация рецептора и его собственная функция различаются",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL6116",
+      "role_verdict": "REJECT",
+      "subclasses": [],
+      "supported_context": null
+    },
+    "CHEMBL6196061": {
+      "class": "Other Protein Target",
+      "class_gate": "NO_AUTOMATIC_CHANGE",
+      "cohort": "incoming",
+      "new_subclass_admission": "WITHHELD_NO_APPROVED_CHANGE",
+      "refusal_reason": "Сенсор и рецептор аутофагии требуют раздельной оценки подкласса",
+      "review": "reports/evidence/14818/decisions.csv#CHEMBL6196061",
+      "role_verdict": "HOLD",
+      "subclasses": [],
+      "supported_context": null
+    }
+  },
+  "issue": 14819,
+  "new_subclass_admissions": 0,
+  "production_admitted": false,
+  "profile_sha256": "efb5d94013d3bdb14c06b2675ca75e5b5d3cb0af672217c19d0112bf99d7bf64",
+  "rejected_controls": {
+    "CHEMBL1075194": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL1075198": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL1075262": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL1075263": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL1075316": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL1250366": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL1250405": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL1287626": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL1770041": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL1795124": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL1795147": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL1926495": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL2029193": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL2114": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL2150843": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL2163174": {
+      "batch": "A20",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "Hydrolase"
+    },
+    "CHEMBL2176792": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL2176813": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL2224": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL2259248": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL227": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL2289": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL2304406": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL2304407": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL2344": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL2366467": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL2450": {
+      "batch": "A20",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "Hydrolase"
+    },
+    "CHEMBL2490": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL2603": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL2605": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL2703": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL2720": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL2861": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL2882": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL3122": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL3217397": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL329": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL3308912": {
+      "batch": "A20",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "Hydrolase"
+    },
+    "CHEMBL3309000": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL3309064": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL3341575": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL3341576": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL3374": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL3453": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL3573": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL3580493": {
+      "batch": "A20",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "Hydrolase"
+    },
+    "CHEMBL3707466": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL3714703": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL3745588": {
+      "batch": "A20",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "Hydrolase"
+    },
+    "CHEMBL3799": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL3801": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL3831324": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL3879841": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL3879848": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL3942": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL3944": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL3947": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL3952": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL3998": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL4087": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL4104": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL4105": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL4105706": {
+      "batch": "A20",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "Hydrolase"
+    },
+    "CHEMBL4111": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL4130": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL4295675": {
+      "batch": "A20",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "Hydrolase"
+    },
+    "CHEMBL4295676": {
+      "batch": "A20",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "Hydrolase"
+    },
+    "CHEMBL4351": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL4400": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL4467": {
+      "batch": "A20",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "Hydrolase"
+    },
+    "CHEMBL4523413": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL4523454": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL4523513": {
+      "batch": "A20",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "Hydrolase"
+    },
+    "CHEMBL4630891": {
+      "batch": "A20",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "Hydrolase"
+    },
+    "CHEMBL4724": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL4725": {
+      "batch": "A20",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "Hydrolase"
+    },
+    "CHEMBL4781": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL4820": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL4845": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL4879448": {
+      "batch": "A20",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "Hydrolase"
+    },
+    "CHEMBL4892": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL5067": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL5076": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL5155": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL5169098": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL5169129": {
+      "batch": "A20",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "Hydrolase"
+    },
+    "CHEMBL5169150": {
+      "batch": "A20",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "Hydrolase"
+    },
+    "CHEMBL5169153": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL5176": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL5291563": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL5291567": {
+      "batch": "A20",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "Hydrolase"
+    },
+    "CHEMBL5414": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL5456": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL5465308": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL5492": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL5494": {
+      "batch": "GPCR_42",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL5495": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL5720": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL5739": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL5743": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL5745": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL5781": {
+      "batch": "RF005C_594",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "G protein-coupled receptors"
+    },
+    "CHEMBL6066239": {
+      "batch": "A20",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "Hydrolase"
+    },
+    "CHEMBL6066272": {
+      "batch": "A20",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "Hydrolase"
+    },
+    "CHEMBL6066333": {
+      "batch": "A20",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "Hydrolase"
+    },
+    "CHEMBL6066915": {
+      "batch": "A20",
+      "reason": "REJECTED_CHANGED_EFFECTIVE_SUBCLASSES",
+      "substitution": "Hydrolase"
+    }
+  },
+  "review_sha256": "328fbd640626c2192789afa365c025a1f9299ca7c90b78b27c93f34e3eb151c9",
+  "unaccounted_ids": [],
+  "verdicts": {
+    "HOLD": 32,
+    "REJECT": 29,
+    "SUPPORT": 29
+  },
+  "version": "TC-RF-209-research-v1"
+}

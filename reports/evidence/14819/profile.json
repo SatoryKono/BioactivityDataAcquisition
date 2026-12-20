@@ -1,0 +1,27 @@
+{
+  "version": "TC-RF-209-research-v1",
+  "issue": 14819,
+  "source_issue": 14818,
+  "source_commit": "7c152ff988c8092ea379990c5cfc915244526470",
+  "review_sha256": "328fbd640626c2192789afa365c025a1f9299ca7c90b78b27c93f34e3eb151c9",
+  "base_profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+  "gtopdb": "2026.3.1",
+  "uniprot": "2026_04",
+  "gold_version": 13,
+  "scope": "RESEARCH_ROLE_REVIEW",
+  "verdicts": {
+    "SUPPORT": 29,
+    "HOLD": 32,
+    "REJECT": 29
+  },
+  "control_batches": {
+    "A20": 20,
+    "RF005C_594": 44,
+    "GPCR_42": 42
+  },
+  "supported_use": "CONTEXT_ONLY",
+  "class_changes": [],
+  "subclass_changes": [],
+  "component_role_refs": [],
+  "production_admitted": false
+}
