@@ -1862,7 +1862,7 @@ adjudicate biological classification or qualify the extended release.
 
 Standalone physical 3.4.0 and Composite Gold 1.4.0 add a working target subclass, an optional subgroup, a decision status and source evidence. Use the explicit versions on qualification copies. Read the field list from the selected physical schema before decoding records. A historical version can omit the field. In a version that declares it, a null official array means the row was not evaluated, and an empty JSON array means the row was evaluated without confirmed official membership.
 
-Read `iuphar_subclasses`, `iuphar_family_ids` and `iuphar_family_paths` for provider membership. The working decision uses `target_working_subclass`, `target_subgroup`, `target_subclass_status` and `target_subclass_evidence`. The evidence records the selected ChEMBL target, GtoPdb identifier, taxon, entity and component scope, release, profile digest, rule version and reason. Direct family type can establish an official subclass for a family-only snapshot. For channel families, the subclass records the provider branch. Ligand dependence or a gating mechanism requires independent evidence. See [Ion-channel gating](../../04-reference/pipelines/chembl/18-iuphar-ion-channel-gating.md).
+Read `iuphar_subclasses`, `iuphar_family_ids` and `iuphar_family_paths` for provider membership. The working decision uses `target_working_subclass`, `target_subgroup`, `target_subclass_status` and `target_subclass_evidence`. The evidence records the selected ChEMBL target, GtoPdb identifier, taxon, entity and component scope, release, profile digest, rule version and reason. Direct family type can establish an official subclass for a family-only snapshot. For channel families, the subclass records the provider branch. Ligand dependence or a gating mechanism requires independent evidence.
 
 Open exported XLSX with the supported evidence workbook reader. Read the canonical JSON arrays and evidence objects from TSV and CSV after decoding the table format. Compare every declared column by target ID with Delta. A change to the working profile or table version requires separate release approval.
 
@@ -2381,6 +2381,20 @@ qualified extended profile.
 У `CHEMBL3390824` три accession, поэтому последний фильтр исключает эту
 строку. Для каждой следующей итерации сохраняйте все 9 142 ключа Gold.
 Сравнивайте решения с v13 и последней принятой итерацией по каждому ключу.
+
+## RF-211. Многомерная таксономия ADR-068
+
+Срез #14658 фиксирует оси ADR-068 и не меняет Gold или Silver. Инвентарь полей, примеры и статус сравнения лежат в [rf211-taxonomy-inventory.json](../../../reports/evidence/target-gold-v13/rf211-taxonomy-inventory.json) и [rf211-taxonomy-inventory.md](../../../reports/evidence/target-gold-v13/rf211-taxonomy-inventory.md).
+
+Родители остаются Enzyme, Receptor, Ion Channel, Transporter и Other Protein Target. Семь признаков плана: семейство, подсемейство, молекулярная функция, каталитический статус, роль компонента, механизм активации и контекст. Контекст делится на биологический процесс, локализацию и условия наблюдения. Подсемейство остаётся дочерней меткой семейства. Неизвестный каталитический статус отличается от пустого списка EC. `target_subgroup` необязателен. Новых физических столбцов нет.
+
+Проверка без записи:
+
+```bash
+python -m iuphar_target_class.rf211_taxonomy_inventory --check
+```
+
+Живая таблица Gold v13 в этом checkout отсутствует. Статус сравнения `BLOCKED`: равенство 9 142 строк не утверждается. Перечень осей и типов связей передаётся в #14659 и #14660.
 
 Класс заполнен у 9 099 мишеней, ещё у 43 он отсутствует. Конкретный подкласс
 есть у 5 525 мишеней (60,44%). Засчитывайте строку один раз, если список

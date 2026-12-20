@@ -22,9 +22,13 @@ issue while #14655, #14658, #14659 and #14660 remain open.
 
 The classification runbook
 [`iuphar-target-classification.md`](../../../05-operations/runbooks/iuphar-target-classification.md)
-stays below the documentation scan limit of 256000 bytes. This page holds the
-gating dictionary, applicability HOLD table, negative examples and the
-schema-exclusion decision.
+is left unchanged: after the RF-211 inventory merge it already exceeds the
+documentation scan limit of 256000 bytes. This page holds the gating
+dictionary, applicability HOLD table, negative examples and the
+schema-exclusion decision. ADR-068 records logical `gating_mechanism` with
+cardinality `0..1`. This contract keeps several conditioned mechanisms and
+therefore stays excluded from the current schema until an owner decision
+changes that cardinality.
 
 ## Dictionary
 
