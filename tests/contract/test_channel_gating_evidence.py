@@ -331,3 +331,47 @@ def test_joint_and_independent_are_distinct_after_permutation() -> None:
         _read_controls([{**joint[0], "relation": "ALONE"}])
     with pytest.raises(ValueError, match="duplicate statement"):
         _read_controls(separate + separate)
+
+
+def test_rf208_withholding_takes_precedence_over_experiment_links() -> None:
+    with (ROOT / "14839/channels.csv").open(encoding="utf-8", newline="") as stream:
+        registry = _index(list(csv.DictReader(stream)), "decision_id")
+    mapped = _index(_load("14857/mapping.json")["decisions"], "decision_id")
+    assert mapped.keys() == registry.keys()
+    assert Counter(r["rf216"] for r in registry.values()) == {
+        "CONTEXT_ONLY": 11,
+        "WITHHOLD": 72,
+    }
+    context = {}
+    withheld = {}
+    for key, subject in registry.items():
+        decision = mapped[key]
+        assert subject["profile_write"] == "0" and subject["class_change"] == "HOLD"
+        assert decision["taxon"] == subject["taxonomy_id"]
+        for field in (
+            "component_id",
+            "target_id",
+            "accession",
+            "role",
+            "sequence_sha256",
+        ):
+            assert decision[field] == subject[field]
+        if not decision["links"]:
+            continue
+        pmids = [item["pmid"] for item in decision["links"]]
+        if subject["rf216"] == "WITHHOLD":
+            assert set(pmids) <= set(subject["role_pmids"].split("|"))
+            withheld[subject["accession"]] = pmids
+        else:
+            assert set(pmids) <= set(subject["activation_pmids"].split("|"))
+            context[subject["accession"]] = pmids
+
+    assert withheld == {"P54131": ["7620615"]}
+    assert len(context) == 6 and sum(map(len, context.values())) == 7
+    assert "Q01118" not in context
+    assert _load("14858/passport.json")["rf208"] == {
+        "context_subjects": sorted(context),
+        "withheld_with_response": withheld,
+        "context_observations": 7,
+        "transfers": 0,
+    }
