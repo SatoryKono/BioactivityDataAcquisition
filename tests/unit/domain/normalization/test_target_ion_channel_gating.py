@@ -206,6 +206,81 @@ def test_gating_only_change_does_not_increase_specific_subclass_coverage() -> No
     assert coverage_unchanged_when_only_gating_changes(before, after) is True
 
 
+def test_contract_rejects_malformed_assertion_fields() -> None:
+    with pytest.raises(GatingContractError, match="trimmed string"):
+        normalize_assertion(_proven(form_id=" polymodal-form"))
+    with pytest.raises(GatingContractError, match="sequence of strings"):
+        normalize_assertion(_proven(stimuli="voltage"))
+    with pytest.raises(GatingContractError, match="observation context"):
+        normalize_assertion(_proven(context="Homo sapiens"))
+    with pytest.raises(GatingContractError, match="unknown context fields"):
+        normalize_assertion(_proven(context={**_CONTEXT, "assay": "extra"}))
+    with pytest.raises(GatingContractError, match="exactly one stimulus"):
+        normalize_assertion(_proven(stimuli=["voltage", "calcium"]))
+    with pytest.raises(GatingContractError, match="at least two stimuli"):
+        normalize_assertion(
+            _proven(combination="joint", stimuli=["voltage"], simultaneous=True)
+        )
+    with pytest.raises(GatingContractError, match="separate single-stimulus"):
+        normalize_assertion(
+            _proven(combination="independent", stimuli=["voltage", "calcium"])
+        )
+    with pytest.raises(GatingContractError, match="unsupported assertion status"):
+        normalize_assertion(_proven(status="inferred"))
+    with pytest.raises(GatingContractError, match="unsupported component role"):
+        normalize_assertion(_proven(component_role="scaffold"))
+    with pytest.raises(GatingContractError, match="unsupported combination"):
+        normalize_assertion(_proven(combination="either"))
+    with pytest.raises(GatingContractError, match="simultaneous stimulus"):
+        normalize_assertion(
+            _proven(
+                combination="joint",
+                stimuli=["voltage", "calcium"],
+                simultaneous=False,
+            )
+        )
+    with pytest.raises(GatingContractError, match="reserved for joint"):
+        normalize_assertion(_proven(simultaneous=True))
+
+
+def test_contract_rejects_malformed_records_and_keeps_label_coverage() -> None:
+    with pytest.raises(GatingContractError, match="official_subclass"):
+        normalize_gating_record(
+            {"form_id": "x", "official_subclass": 1},
+            axis_enabled=True,
+        )
+    with pytest.raises(GatingContractError, match="assertions must be a sequence"):
+        normalize_gating_record(
+            {"form_id": "x", "assertions": "voltage"},
+            axis_enabled=True,
+        )
+    with pytest.raises(GatingContractError, match="each assertion must be an object"):
+        normalize_gating_record(
+            {"form_id": "x", "assertions": ["voltage"]},
+            axis_enabled=True,
+        )
+    assert (
+        specific_subclass_coverage(
+            [
+                {
+                    "target_id": "",
+                    "effective_subclasses": ["Voltage-gated ion channels"],
+                },
+                {
+                    "target_id": "CHEMBL1",
+                    "effective_subclasses": "Voltage-gated ion channels",
+                },
+                {"target_id": "CHEMBL2", "effective_subclasses": None},
+                {
+                    "target_id": "CHEMBL3",
+                    "target_working_subclass": "Other ion channels",
+                },
+            ]
+        )
+        == 2
+    )
+
+
 def test_reviewed_vgic_projection_does_not_emit_gating_field() -> None:
     row = {
         "target_id": "CHEMBL2830",
