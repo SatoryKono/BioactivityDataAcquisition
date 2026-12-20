@@ -15,6 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+import yaml
 from scripts.diagrams.render.generate_package_family_class_diagrams import (
     _preserve_existing_generation_date,
 )
@@ -114,7 +115,6 @@ def test_docs_workflow_runs_lightweight_docs_governance_profile() -> None:
     assert "outputs.syntax_scope != 'none'" in mermaid_job
     assert "generate_package_family_class_diagrams.py --check" not in workflow
     assert "Run docs-governance architecture tests" in workflow
-    assert "validate-mkdocs:\n    needs: docs-governance" in workflow
     catalog = Path("configs/quality/github_required_checks.yaml").read_text(
         encoding="utf-8"
     )
@@ -122,6 +122,14 @@ def test_docs_workflow_runs_lightweight_docs_governance_profile() -> None:
     assert "grafana/README.md" in docs_gate
     assert ".codex/**" in docs_gate
     assert ".junie/**" not in docs_gate
+
+
+def test_docs_governance_and_mkdocs_are_independent_required_jobs() -> None:
+    workflow = Path(".github/workflows/docs.yml").read_text(encoding="utf-8")
+    jobs = yaml.safe_load(workflow)["jobs"]
+    for name in ("docs-governance", "validate-mkdocs"):
+        job = jobs[name]
+        assert not {"needs", "if", "continue-on-error"} & job.keys()
 
 
 def test_docs_workflow_path_filters_include_github_workflows_glob() -> None:
