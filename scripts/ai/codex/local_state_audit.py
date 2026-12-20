@@ -84,15 +84,26 @@ def _expected_mode(path: Path) -> int:
     return 0o700 if path.is_dir() else 0o600
 
 
+def _mode_observation() -> str:
+    """Return whether ``st_mode`` is a POSIX access-control observation.
+
+    Windows reports CRT defaults such as ``0666`` and ``0777`` even when an
+    ACL is private, and ``chmod`` does not make those bits match ``0600`` or
+    ``0700``. Counting that as group/other access fails every local audit.
+    """
+    return "not_posix" if os.name == "nt" else "posix"
+
+
 def audit_permissions(codex_home: Path) -> dict[str, Any]:
     counts: Counter[str] = Counter()
     errors = 0
+    observation = _mode_observation()
     for path in _iter_sensitive_nodes(codex_home):
         try:
             actual = stat.S_IMODE(path.stat().st_mode)
             kind = "directories" if path.is_dir() else "files"
             counts[f"checked_{kind}"] += 1
-            if actual & 0o077:
+            if observation == "posix" and actual & 0o077:
                 counts[f"unsafe_{kind}"] += 1
         except OSError:
             errors += 1
@@ -104,6 +115,7 @@ def audit_permissions(codex_home: Path) -> dict[str, Any]:
         "errors": errors,
         "required_directory_mode": "0700",
         "required_file_mode": "0600",
+        "mode_observation": observation,
     }
 
 
@@ -785,7 +797,8 @@ def collect_audit(codex_home: Path, retention_days: int) -> dict[str, Any]:
     )
     status = "FAIL" if hard_failures or unsafe or risky_rules else "PASS"
     if status == "PASS" and (
-        retention["index_state"].get("unindexed", 0)
+        permissions["mode_observation"] != "posix"
+        or retention["index_state"].get("unindexed", 0)
         or retention["groups"]["CORRUPT"]["count"]
         or not path["canonical_wins"]
     ):
