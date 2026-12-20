@@ -18,12 +18,18 @@ TOP_LEVEL_KEYS: Final[tuple[str, ...]] = (
     "l1_name",
 )
 DEEPER_LEVEL_KEYS: Final[tuple[str, ...]] = (
+    "l2_name",
+    "l3_name",
+    "l4_name",
+    "l5_name",
     "l2",
     "l3",
     "l4",
+    "l5",
     "level_2",
     "level_3",
     "level_4",
+    "level_5",
 )
 MAJOR_FAMILY_RULES: Final[tuple[tuple[str, str], ...]] = (
     ("g protein-coupled receptor", "gpcr"),
@@ -104,18 +110,28 @@ def normalized_deeper_level_labels(
     *,
     normalize_label: Callable[[object], str | None],
 ) -> tuple[str, ...]:
-    """Return sorted unique normalized L2+ labels from source rows."""
-    return tuple(
-        sorted(
-            {
-                normalized
-                for row in rows
-                for key in DEEPER_LEVEL_KEYS
-                for normalized in [normalize_label(row.get(key))]
-                if normalized is not None
-            }
-        )
+    """Return sorted unique normalized L2+ labels from source rows.
+
+    Physically materialized fields (``l*_name``) take precedence over
+    historical aliases (``l*`` / ``level_*``). For each level the first
+    present key in priority order is used, so simultaneous ``l2_name`` and
+    ``l2`` with different values do not produce spurious extra families.
+    """
+    _LEVEL_GROUPS: tuple[tuple[str, ...], ...] = (
+        ("l2_name", "l2", "level_2"),
+        ("l3_name", "l3", "level_3"),
+        ("l4_name", "l4", "level_4"),
+        ("l5_name", "l5", "level_5"),
     )
+    labels: set[str] = set()
+    for row in rows:
+        for group in _LEVEL_GROUPS:
+            for key in group:
+                normalized = normalize_label(row.get(key))
+                if normalized is not None:
+                    labels.add(normalized)
+                    break
+    return tuple(sorted(labels))
 
 
 def matching_major_families(label: str) -> tuple[str, ...]:

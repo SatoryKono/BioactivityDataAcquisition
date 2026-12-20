@@ -120,9 +120,34 @@ def _hierarchy_level(
         qualified = (
             f"chembl.target_protein_classification.target_protein_class_{part}_L{level}"
         )
-        column, value = first_text(
-            row, (qualified, f"target_protein_class_{part}_L{level}")
+        qualified_lower = (
+            f"chembl.target_protein_classification.target_protein_class_{part}_l{level}"
         )
+        # ColumnQualifier lowercases the field, so joined rows may carry _l{level}
+        # variants. Check both capital and lower forms for robustness, plus
+        # short unqualified names in both casings.
+        column, value = first_text(
+            row,
+            (
+                qualified,
+                qualified_lower,
+                f"target_protein_class_{part}_L{level}",
+                f"target_protein_class_{part}_l{level}",
+            ),
+        )
+        # Case-insensitive fallback for rows where qualifier preserved mixed case
+        if value is None:
+            lower_qualified = qualified.lower()
+            lower_qualified_l = qualified_lower.lower()
+            lower_short = f"target_protein_class_{part}_l{level}"
+            for k, v in row.items():
+                if not isinstance(k, str):
+                    continue
+                lk = k.lower()
+                if lk in (lower_qualified, lower_qualified_l, lower_short.lower(), f"target_protein_class_{part}_L{level}".lower()):
+                    if v is not None and str(v).strip():
+                        column, value = k, v
+                        break
         if value is None:
             continue
         entry[part] = value
