@@ -167,6 +167,33 @@
       "due_days": 30
     },
     {
+      "id": "GH-RULESET-003",
+      "title": "The governed branch ruleset is active with no bypass actors",
+      "check": "default_branch_no_bypass",
+      "owner": "Repository administrators",
+      "risk": "high",
+      "known_issue": null,
+      "due_days": 1
+    },
+    {
+      "id": "GH-RULESET-004",
+      "title": "The default branch blocks deletion and force pushes and requires resolved PR threads",
+      "check": "default_branch_guardrails",
+      "owner": "Repository administrators",
+      "risk": "high",
+      "known_issue": null,
+      "due_days": 1
+    },
+    {
+      "id": "GH-ACTIONS-004",
+      "title": "Workflow tokens default to read and cannot approve pull requests",
+      "check": "workflow_token_permissions",
+      "owner": "Security lane",
+      "risk": "high",
+      "known_issue": null,
+      "due_days": 1
+    },
+    {
       "id": "GH-ACTIONS-001",
       "title": "GitHub Actions requires full-SHA pinning",
       "check": "sha_pinning_required",
