@@ -1,0 +1,12 @@
+{
+  "after_sha256": "2c88e7105ed88e0cb20f517a249d9a7f89c84bc9224a9c5557ed18af54d3755c",
+  "before_sha256": "2c88e7105ed88e0cb20f517a249d9a7f89c84bc9224a9c5557ed18af54d3755c",
+  "dispositions": {
+    "HOLD": 449,
+    "PRESERVE": 528
+  },
+  "new_assignments": 0,
+  "profile_sha256": "9770f04845bb0c2bd93da43b95691436e3bd25b967343a6381f736198dd122c7",
+  "records": 977,
+  "version": "TC-RF-207-profile-v1"
+}
