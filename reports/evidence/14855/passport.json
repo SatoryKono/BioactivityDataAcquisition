@@ -1,0 +1,3136 @@
+{
+  "activity": {
+    "CHEMBL1075323": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [
+          "3.6.4.-"
+        ],
+        "transferred": []
+      },
+      "operation": "parent",
+      "reason": "similarity",
+      "review": [
+        "batch-01.csv",
+        12
+      ],
+      "status": "unknown",
+      "subject_sha256": "77d2d8ab5c28cc84a8aec6f0d12ac71adf38107f95e584e90cbe12472fec4441"
+    },
+    "CHEMBL1250412": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.7.11.1"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "subclass",
+      "reason": "coexisting_function",
+      "review": [
+        "batch-01.csv",
+        15
+      ],
+      "status": "unknown",
+      "subject_sha256": "cfe771c8ec551357f8f3ab41fc1b44a9ee25392671c1251fb1b135ff22cc893c"
+    },
+    "CHEMBL1275213": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.10"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-01.csv",
+        16
+      ],
+      "status": "unknown",
+      "subject_sha256": "71e8d687744786e0f8f0da2f4908c50deb7719feedbd4b3e48afd87750862a78"
+    },
+    "CHEMBL1275223": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.10"
+        ]
+      },
+      "operation": "parent",
+      "reason": "form_not_verified",
+      "review": [
+        "batch-01.csv",
+        17
+      ],
+      "status": "unknown",
+      "subject_sha256": "4a29d4399b4700589d575e721e6e9442bb5d38def81814c1ed86636854467599"
+    },
+    "CHEMBL1628470": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.7.11.1"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "subclass",
+      "reason": "coexisting_function",
+      "review": [
+        "batch-01.csv",
+        24
+      ],
+      "status": "unknown",
+      "subject_sha256": "7af00bc1abd44bbc43a6c6669a2900c6e0fed6d6a282def8f7096d44e0fc2e5d"
+    },
+    "CHEMBL1641353": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.7.7.48",
+          "2.7.7.6"
+        ],
+        "invalid": [],
+        "partial": [
+          "3.1.13.-"
+        ],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "complex_core",
+      "review": [
+        "batch-01.csv",
+        25
+      ],
+      "status": "unknown",
+      "subject_sha256": "25920bd2535b4fc474a5eae69b3ae80657348639b28bd7cbd54b49d5f0fe8c97"
+    },
+    "CHEMBL1795108": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [
+          "3.6.5.-"
+        ],
+        "transferred": []
+      },
+      "operation": "parent",
+      "reason": "partial_ec",
+      "review": [
+        "batch-01.csv",
+        47
+      ],
+      "status": "unknown",
+      "subject_sha256": "4009479fb065c57ff8f15147606203ea397e3821b9857cb26e00b48faa3ff200"
+    },
+    "CHEMBL1795141": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "3.2.1.52"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "substrate_limited",
+      "review": [
+        "batch-01.csv",
+        49
+      ],
+      "status": "unknown",
+      "subject_sha256": "c7681b059f3cf04953b50256cc6e3e0070a63f4632f577e2dd761d4e114c4d21"
+    },
+    "CHEMBL2010634": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-01.csv",
+        59
+      ],
+      "status": "unknown",
+      "subject_sha256": "9da8766c397d499779b6eb5372a18d6eb50b80395d213d3e9fecf5ef0d72a2fc"
+    },
+    "CHEMBL2040704": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.12",
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-01.csv",
+        65
+      ],
+      "status": "unknown",
+      "subject_sha256": "2b51dbbdbfa6082654d8946c7c94bb7f5992835bf21c85b92e043e17bbbcebb6"
+    },
+    "CHEMBL2052028": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-01.csv",
+        66
+      ],
+      "status": "unknown",
+      "subject_sha256": "74b236ec391a0c2298893e21a1498447ba43d0e18427b6846e5ff2e2f6d01406"
+    },
+    "CHEMBL2052029": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-01.csv",
+        67
+      ],
+      "status": "unknown",
+      "subject_sha256": "07a77745a019eda219739ce00dd24b2610e81687becaa6b3ec90e9443663da4f"
+    },
+    "CHEMBL2062349": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.12"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-01.csv",
+        70
+      ],
+      "status": "unknown",
+      "subject_sha256": "25e165f213928a9471b53e0916682061f28512b8e29d60522d7dbd60c3dedaf1"
+    },
+    "CHEMBL2111": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "7.1.1.2"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "source_limit",
+      "review": [
+        "batch-01.csv",
+        74
+      ],
+      "status": "unknown",
+      "subject_sha256": "5126cada002c7d796296fe3d4529d06f0ac5577282f6de3f1607768dfd6fbc51"
+    },
+    "CHEMBL2176806": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-01.csv",
+        90
+      ],
+      "status": "unknown",
+      "subject_sha256": "3bc47a62d1914d446cd653b53fc8c8742fe9366ebeac38e09d367346d4ee4879"
+    },
+    "CHEMBL2176822": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.1.61"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "source_limit",
+      "review": [
+        "batch-01.csv",
+        93
+      ],
+      "status": "unknown",
+      "subject_sha256": "b875cb106fe855a27b9c21051fe1ab5b992cb4d3dd487bf47979d0c329420295"
+    },
+    "CHEMBL2311230": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.10"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-01.csv",
+        104
+      ],
+      "status": "unknown",
+      "subject_sha256": "f5dcf004ae202cd1fc55a2ccbae624cc6b7160e88b598c8b4aa5f88b6b2349a1"
+    },
+    "CHEMBL2362979": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [
+          "3.6.4.-"
+        ],
+        "transferred": []
+      },
+      "operation": "parent",
+      "reason": "atpase_candidate",
+      "review": [
+        "batch-01.csv",
+        114
+      ],
+      "status": "unknown",
+      "subject_sha256": "ebbaa91820be370aa6227709e2ba57f1fd1fa6377c7407370530a0f745ab26be"
+    },
+    "CHEMBL2424510": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-01.csv",
+        132
+      ],
+      "status": "unknown",
+      "subject_sha256": "cfa5dfd4b57fd6b023cfe0ad8b2eccbbd2fbab01d79c02d2a3805be3bda1f968"
+    },
+    "CHEMBL2735": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.7.7.7"
+        ],
+        "invalid": [],
+        "partial": [
+          "3.1.11.-"
+        ],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "catalytic_candidate",
+      "review": [
+        "batch-01.csv",
+        136
+      ],
+      "status": "unknown",
+      "subject_sha256": "03035df0183a62c9689a15ce2e713cfaa3717f8d65fd695137e41a1cce55cd75"
+    },
+    "CHEMBL3039": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "7.1.1.2"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "source_limit",
+      "review": [
+        "batch-01.csv",
+        143
+      ],
+      "status": "unknown",
+      "subject_sha256": "76ebc5b4f5009b6b77c4796dfce8677032c62fb397bb66403a1447dda3bdb0e4"
+    },
+    "CHEMBL3085620": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [
+          "3.6.4.-"
+        ],
+        "transferred": []
+      },
+      "operation": "parent",
+      "reason": "partial_ec",
+      "review": [
+        "batch-01.csv",
+        145
+      ],
+      "status": "unknown",
+      "subject_sha256": "a72ee0927fa5b2b1ac9014937dc2762ec71a632346fc14b263a1b10e0eaaa2a2"
+    },
+    "CHEMBL3232685": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [
+          "2.3.2.-"
+        ],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-01.csv",
+        150
+      ],
+      "status": "unknown",
+      "subject_sha256": "a2a36f794d9826aeaf173c903b1d71a496c15f5fcc9ca58ba0e6d5cf4b042db7"
+    },
+    "CHEMBL3259467": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.12"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-02.csv",
+        4
+      ],
+      "status": "unknown",
+      "subject_sha256": "937ffd190a4298f73b93e650a1a22fa03deeb5bac863f6e7b0381888776c5b18"
+    },
+    "CHEMBL3308910": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.12"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-02.csv",
+        10
+      ],
+      "status": "unknown",
+      "subject_sha256": "ffe8dcd3d0c744ac6c48ca751689c78b3300593f2dd8aa321724a2638f1013c4"
+    },
+    "CHEMBL3309046": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-02.csv",
+        16
+      ],
+      "status": "unknown",
+      "subject_sha256": "d7d7d1f545c58be17a753410a73650fdb9eefa98aa271ada2cd867adc5578f47"
+    },
+    "CHEMBL3425396": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [
+          "3.6.4.-"
+        ],
+        "transferred": []
+      },
+      "operation": "parent",
+      "reason": "form_not_verified",
+      "review": [
+        "batch-02.csv",
+        28
+      ],
+      "status": "unknown",
+      "subject_sha256": "001bb16068aa07ed2c17f368265c059a7451fed7eb8ad4fdf75800ca2e0b6221"
+    },
+    "CHEMBL3600278": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "source_limit",
+      "review": [
+        "batch-02.csv",
+        43
+      ],
+      "status": "unknown",
+      "subject_sha256": "9f3d9ae4e2e2c0b58e6398582c90927a53d81d396b70dbfe955d61ed6a8389b7"
+    },
+    "CHEMBL3621023": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.26"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-02.csv",
+        51
+      ],
+      "status": "unknown",
+      "subject_sha256": "12604afcd9c3882e9515a11f0c09054e6d2458aa15ff39f8d385838a3ce0ea40"
+    },
+    "CHEMBL3642": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-02.csv",
+        58
+      ],
+      "status": "unknown",
+      "subject_sha256": "fcf1b49132675ad32707db9bfb013cef6c3d0b987e953e7a256cd7abab6eae09"
+    },
+    "CHEMBL3708161": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "regulator",
+      "review": [
+        "batch-02.csv",
+        61
+      ],
+      "status": "unknown",
+      "subject_sha256": "6fa914dcb5919886d9cf0c066aa200cb838af22111a44a115683fdf34b43a8ce"
+    },
+    "CHEMBL3714706": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.7.11.1"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "subclass",
+      "reason": "coexisting_function",
+      "review": [
+        "batch-02.csv",
+        71
+      ],
+      "status": "unknown",
+      "subject_sha256": "bc15a9a1cf7ab38bb2a3d6bf8398bfe65ed9b5292fe5724e5817ca380f716706"
+    },
+    "CHEMBL3721309": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.7.11.1"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "subclass",
+      "reason": "coexisting_function",
+      "review": [
+        "batch-02.csv",
+        72
+      ],
+      "status": "unknown",
+      "subject_sha256": "6bacd3b3fef92c6c716b328dc7e86327584ab587a61367854f898941a99c8faf"
+    },
+    "CHEMBL3751650": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-02.csv",
+        77
+      ],
+      "status": "unknown",
+      "subject_sha256": "daa0790f908c81438c8625ff77df501b415cf9e596aaab83016e087c46b85d5b"
+    },
+    "CHEMBL3751651": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-02.csv",
+        78
+      ],
+      "status": "unknown",
+      "subject_sha256": "b5b295845a8661b86ad8415f04e0c19d489963b354bb159040b63b00ef5f7e05"
+    },
+    "CHEMBL3751657": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-02.csv",
+        79
+      ],
+      "status": "unknown",
+      "subject_sha256": "95ee6a93f5ad8d674978229ffd87bd8a84107cf3bc2729c51cb07eb0300854c6"
+    },
+    "CHEMBL3779754": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "1.14.14.19",
+          "1.14.14.32"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "source_limit",
+      "review": [
+        "batch-02.csv",
+        82
+      ],
+      "status": "unknown",
+      "subject_sha256": "83cc9a65486f661b25866fd8b52a89836957f3e3886de3abe7800ea53745e549"
+    },
+    "CHEMBL3797014": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.10"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-02.csv",
+        84
+      ],
+      "status": "unknown",
+      "subject_sha256": "412f32cdc0a87fd8e13b87adb6c339980f233c8965e09dea4995504d69978471"
+    },
+    "CHEMBL3879859": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.26"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-02.csv",
+        109
+      ],
+      "status": "unknown",
+      "subject_sha256": "2e91bbea60c727d979bc830a69bb3a8d56e3e890f5fff7699e1fcbc673246e2b"
+    },
+    "CHEMBL3880": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.10"
+        ]
+      },
+      "operation": "",
+      "reason": "historical_ec",
+      "review": [
+        "batch-02.csv",
+        111
+      ],
+      "status": "unknown",
+      "subject_sha256": "5ac0df8c4444b092b73169bbc40a04d035d97a473553a29f0970ba9cd3195a40"
+    },
+    "CHEMBL4105745": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.12"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-02.csv",
+        124
+      ],
+      "status": "unknown",
+      "subject_sha256": "0d19f345fe5c69550789cee9c887e962a73428839bd5ea03ac288f4da172cf93"
+    },
+    "CHEMBL4105760": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-02.csv",
+        128
+      ],
+      "status": "unknown",
+      "subject_sha256": "04481a5af82f660883478b1694326f338f293bc4050a6237baf4a209c0c03a25"
+    },
+    "CHEMBL4105782": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-02.csv",
+        135
+      ],
+      "status": "unknown",
+      "subject_sha256": "a3e23ddec8041a053e578df9667cd7c9abeab8773cc269ced0adf97c78956a92"
+    },
+    "CHEMBL4105783": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-02.csv",
+        136
+      ],
+      "status": "unknown",
+      "subject_sha256": "2252a01b99b87c680e4d4229eb044a5c63b8e2ddd3e45b23dc6c9de4e4e8dd83"
+    },
+    "CHEMBL4105795": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-02.csv",
+        137
+      ],
+      "status": "unknown",
+      "subject_sha256": "70af6e50f66dc69d975fa40ac44d9a2409fd7b04165ee66353f0d371e0f60251"
+    },
+    "CHEMBL4105814": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-02.csv",
+        140
+      ],
+      "status": "unknown",
+      "subject_sha256": "4daeabaf7f75c161832b5bd4d02e21fb75a7ffe6137b75f1df7479dbc72ad0c5"
+    },
+    "CHEMBL4105832": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-02.csv",
+        141
+      ],
+      "status": "unknown",
+      "subject_sha256": "d20b38a64db0b27e22d9e0eb520f2e38470486f9b50766e94bc7fa1cc455ab5e"
+    },
+    "CHEMBL4105889": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-02.csv",
+        150
+      ],
+      "status": "unknown",
+      "subject_sha256": "6eb387a5473f5ae06c808c2d2d032ad5f1f96c042a77557bbebeb5b65e2aea46"
+    },
+    "CHEMBL4105909": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-03.csv",
+        4
+      ],
+      "status": "unknown",
+      "subject_sha256": "6742268008b06f9a00892f71bb411f7643e0a98058a1c9c2f80602c0d239f155"
+    },
+    "CHEMBL4105952": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-03.csv",
+        12
+      ],
+      "status": "unknown",
+      "subject_sha256": "d2a8c615bc519d52e99e0a82877d780ff8b0e64a42c4168c6749d210f4fa0006"
+    },
+    "CHEMBL4105969": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "6.1.1.20"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "complex_only",
+      "review": [
+        "batch-03.csv",
+        16
+      ],
+      "status": "unknown",
+      "subject_sha256": "a30d5479aee8e99324d7bd12eb5443540c6b801179b709eb14dab2bcbf3bada4"
+    },
+    "CHEMBL4105972": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-03.csv",
+        17
+      ],
+      "status": "unknown",
+      "subject_sha256": "1055a82b987c03d52bd50dae5ee6ed70cce5b4e0408b34bd12b9993d3cc7b599"
+    },
+    "CHEMBL4295661": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-03.csv",
+        36
+      ],
+      "status": "unknown",
+      "subject_sha256": "cd2a96fd32defac77e4a989d3cae7a6f4f0b8016f8db5914d1eac4806950e6ee"
+    },
+    "CHEMBL4295722": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-03.csv",
+        46
+      ],
+      "status": "unknown",
+      "subject_sha256": "296d114004e128bc4d2181723bfdbfa7a6b975bd2474b38e15172e53f3449741"
+    },
+    "CHEMBL4295757": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.10"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-03.csv",
+        52
+      ],
+      "status": "unknown",
+      "subject_sha256": "37cd25ce4e331aa4f267b986fe6e9de005b7f35a05882c81bad9fcb3c1a092f1"
+    },
+    "CHEMBL4295851": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-03.csv",
+        66
+      ],
+      "status": "unknown",
+      "subject_sha256": "8358a6791a0762719ce04750d45d9b09781072a1d3e38e7307e3ec93bf55cd7e"
+    },
+    "CHEMBL4295881": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.26"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-03.csv",
+        69
+      ],
+      "status": "unknown",
+      "subject_sha256": "30bf7f1e652703400f02a7345eb14b114a238b16a89880df192ac94cb7e1ad5e"
+    },
+    "CHEMBL4295925": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.26"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-03.csv",
+        77
+      ],
+      "status": "unknown",
+      "subject_sha256": "98c5103f75ec16aec5e5c42ba75f2dd8509e3bdc4b75ec30d16ccd7324db2b9e"
+    },
+    "CHEMBL4296011": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.12"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-03.csv",
+        88
+      ],
+      "status": "unknown",
+      "subject_sha256": "1e7ab4f6abe2e594a25b8f35231bb02ddc1364e411bda70619ae0f51af205853"
+    },
+    "CHEMBL4296016": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-03.csv",
+        90
+      ],
+      "status": "unknown",
+      "subject_sha256": "ac10b9dec6e9530748ff42bbd72c5f9594fd337f0cd41b78c181c36dd88364f0"
+    },
+    "CHEMBL4497": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "7.1.1.2"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "source_limit",
+      "review": [
+        "batch-03.csv",
+        102
+      ],
+      "status": "unknown",
+      "subject_sha256": "6bef8a7bff1af126f7ed80fe3724ccd54c2a9b027d21d9f8446613eb7e6ffbcc"
+    },
+    "CHEMBL4523180": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.1.12"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-03.csv",
+        109
+      ],
+      "status": "unknown",
+      "subject_sha256": "8009c892d455aebbb726987139bf15180569e5cd5251ab66151ba3a51789844b"
+    },
+    "CHEMBL4523193": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "5.6.2.4"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-03.csv",
+        111
+      ],
+      "status": "unknown",
+      "subject_sha256": "3c1a1c060f1b48d39805ee99190487a765b2842d5f295544cce80177cda5a91a"
+    },
+    "CHEMBL4523236": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [
+          "3.1.-.-"
+        ],
+        "transferred": [
+          "3.6.4.12"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-03.csv",
+        119
+      ],
+      "status": "unknown",
+      "subject_sha256": "552aa5fca17d9dc8342d1ea5be4af81d4843d493714525ab2c94fd8fd7d6ad5a"
+    },
+    "CHEMBL4523460": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.26"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-03.csv",
+        141
+      ],
+      "status": "unknown",
+      "subject_sha256": "0b95fa5892892aab5233a10f7762a3f3c122bf8d93341ad48c7c7acb9c08afde"
+    },
+    "CHEMBL4523586": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "source_limit",
+      "review": [
+        "batch-03.csv",
+        144
+      ],
+      "status": "unknown",
+      "subject_sha256": "eab1e8521c35effd297a6eb4791f30ac9189d08dd9ec66340f05812f9ed674a1"
+    },
+    "CHEMBL4630813": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.12"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-04.csv",
+        5
+      ],
+      "status": "unknown",
+      "subject_sha256": "d84f798c2d5a2f856d2858902b2d18fddfe991dad76930f82ccc6cb678726083"
+    },
+    "CHEMBL4630815": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.12"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-04.csv",
+        6
+      ],
+      "status": "unknown",
+      "subject_sha256": "999e4686440675b2ff88933f8a9264f2fade97544a9fd23b0254c28c8b9fdd63"
+    },
+    "CHEMBL4630816": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.12"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-04.csv",
+        7
+      ],
+      "status": "unknown",
+      "subject_sha256": "83ca641c4fe1456f7480d653eab8edc6ab97c8127e716b9bf0dc4e458582296f"
+    },
+    "CHEMBL4739701": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-04.csv",
+        26
+      ],
+      "status": "unknown",
+      "subject_sha256": "7cb74ef0dba2429d365ab653f1fb75426afe22c974ec1ce41bb594deaedbe79b"
+    },
+    "CHEMBL4879407": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "source_limit",
+      "review": [
+        "batch-04.csv",
+        35
+      ],
+      "status": "unknown",
+      "subject_sha256": "9816687f8b4c32801f2576e7219273f9695ee67aed32ef76b16b560be6dcd902"
+    },
+    "CHEMBL4879417": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "source_limit",
+      "review": [
+        "batch-04.csv",
+        37
+      ],
+      "status": "unknown",
+      "subject_sha256": "705974165c77331f929bcf40c91545a5e1e079d59deb019316e20e8938a13a6d"
+    },
+    "CHEMBL4879438": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.26"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-04.csv",
+        42
+      ],
+      "status": "unknown",
+      "subject_sha256": "11dd4a1c7daafd0a1d0722e2757ba3555a9c8aba72e7f0d25a9ec388ce25ba96"
+    },
+    "CHEMBL4879449": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.12"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-04.csv",
+        46
+      ],
+      "status": "unknown",
+      "subject_sha256": "c157b32eb93f0f999da0d224115d1d5b63128116a95a620a8d1bf6b367336f9b"
+    },
+    "CHEMBL4879474": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.12"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-04.csv",
+        50
+      ],
+      "status": "unknown",
+      "subject_sha256": "e7ac435154b28cf154207b8a6371d7c7dc4c072023bf6e39d8f31afda2196cd7"
+    },
+    "CHEMBL4879519": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-04.csv",
+        62
+      ],
+      "status": "unknown",
+      "subject_sha256": "5c092841f19726c340891dbf974a7ed336ea5cb11334233a73f1abac965480d0"
+    },
+    "CHEMBL5060": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-04.csv",
+        70
+      ],
+      "status": "unknown",
+      "subject_sha256": "11e44cb8c4e17b169c9401ea620ad1b19add6af85ab9ed6f933efa1025b7e9d3"
+    },
+    "CHEMBL5069379": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [
+          "2.7.7.-"
+        ],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "source_limit",
+      "review": [
+        "batch-04.csv",
+        77
+      ],
+      "status": "unknown",
+      "subject_sha256": "c612adb7ff4e8cf2cc6f713cf7fcb50733c72baabe36cabcfc0020b916cc0522"
+    },
+    "CHEMBL5169139": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.10"
+        ]
+      },
+      "operation": "parent",
+      "reason": "form_not_verified",
+      "review": [
+        "batch-04.csv",
+        91
+      ],
+      "status": "unknown",
+      "subject_sha256": "edd80a6b5ad7c6f44312fa5fa21934f152546752eba94f37d603c70e00006aa1"
+    },
+    "CHEMBL5169175": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-04.csv",
+        98
+      ],
+      "status": "unknown",
+      "subject_sha256": "3a051ecdc848613ed6895260cbf088f73bdeee434005842244366ff7c0def614"
+    },
+    "CHEMBL5169188": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "3.5.1.124"
+        ],
+        "invalid": [],
+        "partial": [
+          "3.1.2.-",
+          "3.5.1.-"
+        ],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "competing_mechanisms",
+      "review": [
+        "batch-04.csv",
+        99
+      ],
+      "status": "unknown",
+      "subject_sha256": "97e255afc4b1228fe563eafb565f1a1c44f10ed88c78b2c5bd3ba34ff2dccbfc"
+    },
+    "CHEMBL5169207": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-04.csv",
+        102
+      ],
+      "status": "unknown",
+      "subject_sha256": "b46cf982afc77c594eddfe2f37fb6f43ec8d04811dfbecc919a079c6436cdcbf"
+    },
+    "CHEMBL5291604": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-04.csv",
+        117
+      ],
+      "status": "unknown",
+      "subject_sha256": "4b40bdba0cd9b02d3179d0132c324f4521af91fd2eec94e0c83c221de017ecd6"
+    },
+    "CHEMBL5465267": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-04.csv",
+        131
+      ],
+      "status": "unknown",
+      "subject_sha256": "7459378e0df250b7ce3b31214d6076c0f1b25a2cb3ea8e641343411eae89271d"
+    },
+    "CHEMBL5465306": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-04.csv",
+        137
+      ],
+      "status": "unknown",
+      "subject_sha256": "3714b7d218785eff0fe984f70925352679a65c0b9239790e679bb70d3d895939"
+    },
+    "CHEMBL5465317": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-04.csv",
+        138
+      ],
+      "status": "unknown",
+      "subject_sha256": "073a456e6d7f4b0721e98f3d0b4a1321287947c487e707e2f51dbcf3aa76e41c"
+    },
+    "CHEMBL5465324": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-04.csv",
+        141
+      ],
+      "status": "unknown",
+      "subject_sha256": "5fefc67c741805b03a0d8ad946a4d1d47a46cfc61838b65c13120894bb306f80"
+    },
+    "CHEMBL5465330": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-04.csv",
+        143
+      ],
+      "status": "unknown",
+      "subject_sha256": "d4f54bc7f262574c933994dc3832b5be682f2a8f69e39c53ca76942bdf01f8f0"
+    },
+    "CHEMBL5465334": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-04.csv",
+        144
+      ],
+      "status": "unknown",
+      "subject_sha256": "23cfe509d5917cc7b3dc19d88c0983d9c54b6eb27bdb6989fcd6b367c48626f3"
+    },
+    "CHEMBL5465335": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-04.csv",
+        145
+      ],
+      "status": "unknown",
+      "subject_sha256": "409214acfff8749860673aba76d2456e48d9d8df6bd614c667ffa3f5540348b7"
+    },
+    "CHEMBL5465346": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-04.csv",
+        147
+      ],
+      "status": "unknown",
+      "subject_sha256": "e641799d27723ba549f074fa7cb41189bd30e2dce7da98be9c4e0a5ecd7ecdb1"
+    },
+    "CHEMBL5465358": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-04.csv",
+        148
+      ],
+      "status": "unknown",
+      "subject_sha256": "592861545f2669e96dbcbd15467bb5420847390dc47420872e3d935922fc3ec9"
+    },
+    "CHEMBL5465546": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.31"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-04.csv",
+        149
+      ],
+      "status": "unknown",
+      "subject_sha256": "59fdd3cc89a114f807f7dab2f9bf8b29309c83f21f22995c5156baba371aae91"
+    },
+    "CHEMBL5553": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-05.csv",
+        8
+      ],
+      "status": "unknown",
+      "subject_sha256": "6a50f8cf092b34f6ef83d6acccc6b09f892929b73b320bf30011814f14826d46"
+    },
+    "CHEMBL5724695": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.12"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-05.csv",
+        31
+      ],
+      "status": "unknown",
+      "subject_sha256": "0736dfb05c472f0fec250e0f9f2afe8aef7e863ee8c177118866c6e9d3830bfe"
+    },
+    "CHEMBL5724760": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-05.csv",
+        41
+      ],
+      "status": "unknown",
+      "subject_sha256": "9659f30ef2f93f4f5b41016baf6089178780906585732fb76c10884350b2b7c4"
+    },
+    "CHEMBL5724772": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-05.csv",
+        43
+      ],
+      "status": "unknown",
+      "subject_sha256": "51b5c82e51bfa714a9f3d4b2c955a0fb849ed62374358b9f5ddf95a22574986a"
+    },
+    "CHEMBL5725042": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-05.csv",
+        62
+      ],
+      "status": "unknown",
+      "subject_sha256": "e76a97bba353c7c49f3a811287a960b9f82b513cc6351fa4cbfafa1f7cd90f03"
+    },
+    "CHEMBL5725157": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-05.csv",
+        94
+      ],
+      "status": "unknown",
+      "subject_sha256": "9283343f8a77d5b280398c98e988bcdbd94be19d2f3dde2633f86f7201056d4a"
+    },
+    "CHEMBL5725170": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-05.csv",
+        98
+      ],
+      "status": "unknown",
+      "subject_sha256": "f5e46e045421717f5e1f51847de8453013ef73f59fbab3c232d1d5257baeb1e6"
+    },
+    "CHEMBL5725174": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-05.csv",
+        99
+      ],
+      "status": "unknown",
+      "subject_sha256": "f360f3fe17a01ee4926840d7c46782a1300c54611087bc845e911387c93e017c"
+    },
+    "CHEMBL6011": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "7.1.1.9"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "source_limit",
+      "review": [
+        "batch-05.csv",
+        118
+      ],
+      "status": "unknown",
+      "subject_sha256": "802dd62c0defed9aea4f93597fe18f4d72ef141cd0b2b486619dd9d73bb1480e"
+    },
+    "CHEMBL6066157": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.7.7.48",
+          "2.7.7.6"
+        ],
+        "invalid": [],
+        "partial": [
+          "3.1.13.-"
+        ],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "complex_core",
+      "review": [
+        "batch-05.csv",
+        123
+      ],
+      "status": "unknown",
+      "subject_sha256": "1fcf6770e79e595a7ee289d7f5022b34fcb3df399dc6bacb83b02c1c90c9af30"
+    },
+    "CHEMBL6066217": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-05.csv",
+        131
+      ],
+      "status": "unknown",
+      "subject_sha256": "5024984c9c726308140522d6d57a5d963220549117eb9241dea7ecb79e6e0bc5"
+    },
+    "CHEMBL6066245": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-05.csv",
+        135
+      ],
+      "status": "unknown",
+      "subject_sha256": "129099f09f5e5b8d1e72ca7e5e7ea3a76db17e8827dcd1bc36c6fbfe5ad43c38"
+    },
+    "CHEMBL6066325": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-06.csv",
+        1
+      ],
+      "status": "unknown",
+      "subject_sha256": "a8ef1ead5436539a0f5d5bf5293a5fd0597a35f12970c7f81dc17a43f8191e5f"
+    },
+    "CHEMBL6066351": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-06.csv",
+        9
+      ],
+      "status": "unknown",
+      "subject_sha256": "d5202d067201ff8dc52cbf074b6e67ee6bb6f0a9fcaf56a90451ed524d696ab1"
+    },
+    "CHEMBL6066481": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-06.csv",
+        37
+      ],
+      "status": "unknown",
+      "subject_sha256": "44fed97ae08aa0068df9db944e8a747a1810225e1d279eb136578e5989ff6fa1"
+    },
+    "CHEMBL6066487": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.12",
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-06.csv",
+        39
+      ],
+      "status": "unknown",
+      "subject_sha256": "4b8b69c326f5f73de8fab4fd0f8cad4a527dc714b72c5afd1c15615d4ba05871"
+    },
+    "CHEMBL6066582": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "7.1.1.2"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-06.csv",
+        46
+      ],
+      "status": "unknown",
+      "subject_sha256": "22ef03ba81534cae1f3a02836a48559a2c5c1a996aabf44e9f2da191023736b1"
+    },
+    "CHEMBL6066854": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [
+          "3.6.4.-"
+        ],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-06.csv",
+        48
+      ],
+      "status": "unknown",
+      "subject_sha256": "6758cd00227f46494f2e8016baf8decab8c8a2c9f9c8ddf495611e4c69bacb05"
+    },
+    "CHEMBL6066881": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "7.1.1.2"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-06.csv",
+        50
+      ],
+      "status": "unknown",
+      "subject_sha256": "c13b5b63e7388b7150e18fbfc4c63d180725d47b59744f738cac92ea7baba312"
+    },
+    "CHEMBL6066882": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [
+          "2.3.2.-"
+        ],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-06.csv",
+        51
+      ],
+      "status": "unknown",
+      "subject_sha256": "59e1dd1bdc36edc41e97efe1cae0178627e47cb595793505149475a24ac4da8c"
+    },
+    "CHEMBL6066901": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-06.csv",
+        54
+      ],
+      "status": "unknown",
+      "subject_sha256": "8b50ec0feba5f506e9bfa684f1f9ca12a542ad5bc238f2d1bd45228fef4e96dc"
+    },
+    "CHEMBL6066909": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.1.61"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-06.csv",
+        55
+      ],
+      "status": "unknown",
+      "subject_sha256": "823724689a162afafc29ff7ed165d5440a3f2e3134f226183388a25acd6ac9b2"
+    },
+    "CHEMBL6066925": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "7.1.1.2"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "source_limit",
+      "review": [
+        "batch-06.csv",
+        59
+      ],
+      "status": "unknown",
+      "subject_sha256": "d86556956143e58efea5eb99307cf5e1ecfa0f833f029b45e39968e8e9af3e90"
+    },
+    "CHEMBL6066983": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "7.1.1.9"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "coexisting_function",
+      "review": [
+        "batch-06.csv",
+        72
+      ],
+      "status": "unknown",
+      "subject_sha256": "05f7a1476aa4337fa1045fcc904d3df9255476cdee3fe3495e3fe5cb47d6446f"
+    },
+    "CHEMBL6066996": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [
+          "2.3.2.-"
+        ],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "source_limit",
+      "review": [
+        "batch-06.csv",
+        76
+      ],
+      "status": "unknown",
+      "subject_sha256": "02471786ab73e2a32df0f846e35a442d050549bf4c75c59ed28389ad53bbea33"
+    },
+    "CHEMBL6066997": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-06.csv",
+        77
+      ],
+      "status": "unknown",
+      "subject_sha256": "00a700d14b4456fb8af86358e54c569624700142727c4fd41d47b91204a9c94c"
+    },
+    "CHEMBL6067006": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.33"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-06.csv",
+        79
+      ],
+      "status": "unknown",
+      "subject_sha256": "c865e44b17988fa49a441ca830a8a5517418b4c54144d175fc1e42063a082947"
+    },
+    "CHEMBL6067008": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "7.1.1.2"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "coexisting_function",
+      "review": [
+        "batch-06.csv",
+        80
+      ],
+      "status": "unknown",
+      "subject_sha256": "b443d1e9d9e93b79b4679b2becc8b23478c44511c3455e7bc38f399469412ab2"
+    },
+    "CHEMBL6067015": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "7.1.1.2"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "source_limit",
+      "review": [
+        "batch-06.csv",
+        83
+      ],
+      "status": "unknown",
+      "subject_sha256": "fdf20d019ea933fb3d314dc444ded16b1157320778b82a506bade6b6a72ec3ca"
+    },
+    "CHEMBL6067102": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-06.csv",
+        106
+      ],
+      "status": "unknown",
+      "subject_sha256": "a060647ad2bafa6c3225f29a410524d72f065ba96889c1f9f2de14f0dfb27f39"
+    },
+    "CHEMBL6067133": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.26"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-06.csv",
+        111
+      ],
+      "status": "unknown",
+      "subject_sha256": "99bffdcbf099d3d7357a719994c364ec146af87cdc5b61fd3599fb514bafadb1"
+    },
+    "CHEMBL6067180": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-06.csv",
+        121
+      ],
+      "status": "unknown",
+      "subject_sha256": "4f5bf1b8c5d81be598d04cbd3075d4b795f0183f3d56557a2b848117816d2ac3"
+    },
+    "CHEMBL6067223": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-06.csv",
+        128
+      ],
+      "status": "unknown",
+      "subject_sha256": "9684816cbff16ffd4ffbb7a469db6e86cf2ed8bf4ef327cbef06882210d4f5a4"
+    },
+    "CHEMBL6067308": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [
+          "2.3.2.-",
+          "3.6.4.-"
+        ],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-06.csv",
+        146
+      ],
+      "status": "unknown",
+      "subject_sha256": "a5ca81614ae9d48f1afb89e0cfd5bd11fe76ca3639ccb70d7905d2a846375223"
+    },
+    "CHEMBL6067323": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-06.csv",
+        149
+      ],
+      "status": "unknown",
+      "subject_sha256": "d705b9853d496f4386f69d1b683f75d42a2e33a06d805f3a058563cf94c7309b"
+    },
+    "CHEMBL6067377": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-07.csv",
+        14
+      ],
+      "status": "unknown",
+      "subject_sha256": "bde21811e371d381e5cff11b364703b0866c4abb40e104ab01e54d0071d58a02"
+    },
+    "CHEMBL6067394": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "3.6.1.15"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-07.csv",
+        20
+      ],
+      "status": "unknown",
+      "subject_sha256": "feff10ed369bbb1da666cdbda4f130a8d21d2fcfa076be1d128b756799232b2a"
+    },
+    "CHEMBL6067419": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.12",
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-07.csv",
+        26
+      ],
+      "status": "unknown",
+      "subject_sha256": "4fded6ee18ae2b0f42d6953e478276dbcc956235a4ccc3935278723a2e52631a"
+    },
+    "CHEMBL6067433": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.26"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-07.csv",
+        29
+      ],
+      "status": "unknown",
+      "subject_sha256": "ecdb5600403bb5ef805bb6a70c224853cbe13806a5d2a581cd315d3d135f6f83"
+    },
+    "CHEMBL6067545": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "2.3.2.27",
+          "2.3.2.32"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-07.csv",
+        46
+      ],
+      "status": "unknown",
+      "subject_sha256": "2656c0b6b7729068dff3c5f1693ff78e7828d4f6f2e318ae8cc09b3275792b51"
+    },
+    "CHEMBL6067595": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.10"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-07.csv",
+        48
+      ],
+      "status": "unknown",
+      "subject_sha256": "33e5db4a1ee756e38361ac625511f1b5817c93fc6c0f396b55df683d4d5d3dcd"
+    },
+    "CHEMBL6173": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "7.1.1.9"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "screen_only",
+      "review": [
+        "batch-07.csv",
+        55
+      ],
+      "status": "unknown",
+      "subject_sha256": "f162eeb0a93755985b4715924bc23c663239b9cbdbb67927aba340f18b3ae02a"
+    },
+    "CHEMBL6174": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [
+          "7.1.1.9"
+        ],
+        "invalid": [],
+        "partial": [],
+        "transferred": []
+      },
+      "operation": "",
+      "reason": "source_limit",
+      "review": [
+        "batch-07.csv",
+        56
+      ],
+      "status": "unknown",
+      "subject_sha256": "0c697fbcb63d71285aec9064da75b394960ee56c5acb8300479ab9062122fd1a"
+    },
+    "CHEMBL6196077": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [
+          "3.6.5.-"
+        ],
+        "transferred": []
+      },
+      "operation": "parent",
+      "reason": "form_not_verified",
+      "review": [
+        "batch-07.csv",
+        66
+      ],
+      "status": "unknown",
+      "subject_sha256": "6db1918a45438950eb8380de46ca655f79107448d58232e35701498f68d5b40d"
+    },
+    "CHEMBL6196087": {
+      "decision": "HOLD",
+      "labels": {
+        "complete": [],
+        "invalid": [],
+        "partial": [],
+        "transferred": [
+          "3.6.4.13"
+        ]
+      },
+      "operation": "",
+      "reason": "nomenclature_not_function",
+      "review": [
+        "batch-07.csv",
+        67
+      ],
+      "status": "unknown",
+      "subject_sha256": "8ef92c5c5b76aca296442d1b5fe804e53c85a0f4c4b6047f250f4aa32d1e4ae2"
+    }
+  },
+  "admitted_functions": [],
+  "admitted_reactions": [],
+  "base": "4628df0fe9877a7db29be2393e66e91f7ec829a4",
+  "classification_changes": 0,
+  "function": {
+    "CHEMBL6066169": {
+      "decision": "HOLD",
+      "form": "Serine/arginine-rich splicing factor 3",
+      "hold": [
+        "isoform_unspecified",
+        "missing_14654",
+        "negative_only"
+      ],
+      "polarity": "NOT|enables",
+      "references": [
+        "PMID:32440474"
+      ],
+      "term": "GO:0036002"
+    },
+    "CHEMBL6066463": {
+      "decision": "HOLD",
+      "form": "Spliceosome associated factor 3, U4/U6 recycling protein",
+      "hold": [
+        "isoform_unspecified",
+        "missing_14654",
+        "opposed_statements"
+      ],
+      "polarity": "conflict",
+      "references": [
+        "PMID:12032085",
+        "PMID:14749385",
+        "PMID:15314151"
+      ],
+      "term": "GO:0030621"
+    }
+  },
+  "gold": {
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "part_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+    "profile": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "rows": 9142,
+    "snapshot": "gtopdb:2026.3.1:ee3a416be9f9484a90db32576a9887b8e5cfb4794604abaddd3d383f72e0c926",
+    "version": 13
+  },
+  "membership": {
+    "CHEMBL1293189": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "4942900edb616662b4ef19bf9a7eea2fd7b03007b92876eed4435edccac4b2d5",
+      "source": 2487,
+      "subfamily": [
+        "gtopdb.family:152"
+      ]
+    },
+    "CHEMBL1641361": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "ab92938aa3a27e674050ac696527ad6fa26033b6f9dc73783363476a0092ab62",
+      "source": 2467,
+      "subfamily": [
+        "gtopdb.family:151"
+      ]
+    },
+    "CHEMBL1743128": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "a325df075a724837ed90d8d9631649ef605c98f633e7ff5e249940b13b968d02",
+      "source": 2493,
+      "subfamily": [
+        "gtopdb.family:153"
+      ]
+    },
+    "CHEMBL1743129": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "ee47bc33077812b7541f9b7b16c9eb82207ecb19c83d3aff7a462219c0515ef1",
+      "source": 2482,
+      "subfamily": [
+        "gtopdb.family:152"
+      ]
+    },
+    "CHEMBL1772928": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "bdc624830e6d5c2118c352de2e6686bf96782f68625f94bb28f7c66aa6284df8",
+      "source": 2483,
+      "subfamily": [
+        "gtopdb.family:152"
+      ]
+    },
+    "CHEMBL1944490": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "2f20e4a308652a15381861e8287eff4f05b017a4bcfee5d3e5b0eae08625a819",
+      "source": 2496,
+      "subfamily": [
+        "gtopdb.family:153"
+      ]
+    },
+    "CHEMBL1971": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "7ad387a8d699f414456655ec10e715010547cc47ee618bfe90ea9dd3d920ce11",
+      "source": 2497,
+      "subfamily": [
+        "gtopdb.family:153"
+      ]
+    },
+    "CHEMBL2007630": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "bc0832b65127f9cd3a161cba83f0cd17faeaed7fc47dac78131b206e51011f6a",
+      "source": 2484,
+      "subfamily": [
+        "gtopdb.family:152"
+      ]
+    },
+    "CHEMBL2046258": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "314ebff4d87be193d4e3b4d7db308508896aecaeea3a76e88cb91e0c107416e5",
+      "source": 2494,
+      "subfamily": [
+        "gtopdb.family:153"
+      ]
+    },
+    "CHEMBL2071": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "44a2bce30d530a88b6e32e7e94a3c71ff8677cf52d22fd9e308802a15eccea02",
+      "source": 2496,
+      "subfamily": [
+        "gtopdb.family:153"
+      ]
+    },
+    "CHEMBL2073661": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "a3ce43cce09c0d50ccfd738828118e5967292e0c7c612d9dd4810563db8ecdf8",
+      "source": 2495,
+      "subfamily": [
+        "gtopdb.family:153"
+      ]
+    },
+    "CHEMBL2073674": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "9bad95d188b19c1b607db0d15345bac7746f74bae361f6e79452f7105a7f548e",
+      "source": 2489,
+      "subfamily": [
+        "gtopdb.family:152"
+      ]
+    },
+    "CHEMBL2073676": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "f508186b45a7b34728f505ae5a0e1147853919482f9bce0dd8e3ee747d073d47",
+      "source": 2491,
+      "subfamily": [
+        "gtopdb.family:153"
+      ]
+    },
+    "CHEMBL2073681": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "f69a24dd7b6535d7f33314ffee5dad171fab88847e101db876950342cf80ddd7",
+      "source": 2491,
+      "subfamily": [
+        "gtopdb.family:153"
+      ]
+    },
+    "CHEMBL2073682": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "270635c008a37ef4d1aef9aba38fcee15f78af4de0bbf19a7bef46aed812d0f3",
+      "source": 2492,
+      "subfamily": [
+        "gtopdb.family:153"
+      ]
+    },
+    "CHEMBL2073683": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "733906396fb4411bc19127ee2cd91068db15844b7ab67a0ec17d6fb9b97f5aca",
+      "source": 2492,
+      "subfamily": [
+        "gtopdb.family:153"
+      ]
+    },
+    "CHEMBL2073687": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "eb83295985f465e8d52c0adbad644267b0b0d5deabe4f12343191514f9fa0897",
+      "source": 2498,
+      "subfamily": [
+        "gtopdb.family:153"
+      ]
+    },
+    "CHEMBL2073695": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "02b5f1e49bccf9377a7c7f6e8d4f7e4ae2f2c92d41a26fdbef1ca0373adddf5f",
+      "source": 2489,
+      "subfamily": [
+        "gtopdb.family:152"
+      ]
+    },
+    "CHEMBL2073702": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "a2cc8af4d2c739a194beda5ba141341af29e7b42066efbc6a612940d4a1cb2de",
+      "source": 2499,
+      "subfamily": [
+        "gtopdb.family:153"
+      ]
+    },
+    "CHEMBL2073705": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "4009bb6141064c26fc265bcefee5c5dbfec7427e038e1a02a3d26b6f9ce08e5f",
+      "source": 2505,
+      "subfamily": [
+        "gtopdb.family:155"
+      ]
+    },
+    "CHEMBL2073706": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "c29b24e6f78bc75ffa479a1b0b34b980b7ef7d170bd12feff0226d3f4ca38e08",
+      "source": 2482,
+      "subfamily": [
+        "gtopdb.family:152"
+      ]
+    },
+    "CHEMBL2073712": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "4db7ca64352fd891b8b0735ee5fa2029745e04461404c5f0e97778fea04a0d68",
+      "source": 2495,
+      "subfamily": [
+        "gtopdb.family:153"
+      ]
+    },
+    "CHEMBL2362986": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "800011e7de2f1b617a8d26c4b59e7aa2a93133672451440c46ead85e7095c00f",
+      "source": 2467,
+      "subfamily": [
+        "gtopdb.family:151"
+      ]
+    },
+    "CHEMBL2532": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "fa49fd3fe3f67e1c44dcb3143212fa8254de5abf6e808eb8277053b13ab53e35",
+      "source": 2490,
+      "subfamily": [
+        "gtopdb.family:153"
+      ]
+    },
+    "CHEMBL2573": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "56b84b87d7823c7acc963c7b282b2482514dc05570a7ddcd890ffc1176247d4b",
+      "source": 2479,
+      "subfamily": [
+        "gtopdb.family:152"
+      ]
+    },
+    "CHEMBL3004": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "1febc7079878cb9d5f0831e0cd253ad7ebf0ff04fe0053dc9151c13a92474fbb",
+      "source": 2490,
+      "subfamily": [
+        "gtopdb.family:153"
+      ]
+    },
+    "CHEMBL3244": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "ac63c15ee7f8105e3810cfad795d973d3274e7a8a046035e1c796874a595b1c6",
+      "source": 2497,
+      "subfamily": [
+        "gtopdb.family:153"
+      ]
+    },
+    "CHEMBL3509585": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "6b619e1993da17db5f08f0b983e6a936ca0db6e132c6dbe9afe631e715429bd6",
+      "source": 2505,
+      "subfamily": [
+        "gtopdb.family:155"
+      ]
+    },
+    "CHEMBL4302": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "05bad0aff42461ccce8fa851ba874d1733c0c3e73e20d7689dfce242860e5779",
+      "source": 2479,
+      "subfamily": [
+        "gtopdb.family:152"
+      ]
+    },
+    "CHEMBL4523275": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "30af1b1358be58ea480e3b37bc1a09d7255b5c4cb44c482b1e8bdd87a19d824e",
+      "source": 2480,
+      "subfamily": [
+        "gtopdb.family:152"
+      ]
+    },
+    "CHEMBL5393": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "bea4b9dc774f90d4bb8c8f711d1dd14c8ba505460520bf96b8e9120e7911af04",
+      "source": 2505,
+      "subfamily": [
+        "gtopdb.family:155"
+      ]
+    },
+    "CHEMBL5680": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "04cc960f7a77fb5c5a7b3da6a41a772f042ac766d78b4da0424a8be198502d09",
+      "source": 2490,
+      "subfamily": [
+        "gtopdb.family:153"
+      ]
+    },
+    "CHEMBL5748": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "1f97664ed26e1d482c865f1d517ae8339a56df14514f57acd2f5e7a5980416c2",
+      "source": 2491,
+      "subfamily": [
+        "gtopdb.family:153"
+      ]
+    },
+    "CHEMBL5918": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "9b1f677661ba65403c699678368c1072879d5e7e80025dab25d6a1236b91e033",
+      "source": 2492,
+      "subfamily": [
+        "gtopdb.family:153"
+      ]
+    },
+    "CHEMBL6020": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "8f3f880f42d8745442b55b924d4e5371f95bf7faba0778d73e40ab842d7d7dd6",
+      "source": 2489,
+      "subfamily": [
+        "gtopdb.family:152"
+      ]
+    },
+    "CHEMBL6066926": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "caa7f83c210f6a4600dc8eb430496a90fe1cafe2e5bd7744e53aebc029665493",
+      "source": 2503,
+      "subfamily": [
+        "gtopdb.family:154"
+      ]
+    },
+    "CHEMBL6067020": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "2f085dc8ab9b606ce558c270a992ce79a9af2b94e8cca43dd67f0822e2d8c691",
+      "source": 2485,
+      "subfamily": [
+        "gtopdb.family:152"
+      ]
+    },
+    "CHEMBL6067543": {
+      "decision": "KEEP_MEMBERSHIP_ONLY",
+      "family": [
+        "gtopdb.family:136"
+      ],
+      "provider_sha256": "15c3d9a5f7017167995180220e63ea55cfd74909d070d52e3df14b4ddd460afb",
+      "source": 2481,
+      "subfamily": [
+        "gtopdb.family:152"
+      ]
+    }
+  },
+  "sha256": {
+    "configs/reference/iuphar/2026.3.1/targets.json": "7ae2abf8b7f5fc1047512c112076d08bd3c9c10e94b8e058ba8573e925c0fcb2",
+    "reports/evidence/14827/manifest.json": "b8d5c1c44419f5f6a5e3488b4750c01ab1cc0855f2a9b102aaed2ae8baa0d2f6",
+    "reports/evidence/14828/profile.json": "9770f04845bb0c2bd93da43b95691436e3bd25b967343a6381f736198dd122c7",
+    "reports/evidence/14830/manifest.json": "80016e1272fd9f144e5f086f9daf2403c23a46967f0560d855ca6915160972ce",
+    "reports/evidence/14852/family-memberships.json": "0cac411cbf382cb381b74929c20a268e6b4c40308d5cdb6659fb1de254093889",
+    "reports/evidence/14853/quickgo.json": "85ba305b59ff7f8493af741cb2465f625020eb441dd8bd0dc33bd5785ae46bf9",
+    "reports/evidence/14853/review.json": "bce833a167ad0ed1b9e2b7c758f3fcf24f3f0ccae5613c1088808e96b0a5e902",
+    "reports/evidence/14854/activity.csv": "151c5895134ab658c20d0f7120a0033d3d139734679a79bb22eac17136841243",
+    "reports/evidence/14854/manifest.json": "a60f75be6e4265ed8adc46b6ad463d8872f1a52653e5aab33194e159eb554f0a"
+  },
+  "version": "TC-RF-214/1",
+  "versions": {
+    "activity": "1.0.0",
+    "catalog": "gtopdb:2026.3.1:48825b4fb54b0051d4eb01fd045fc448f14e44cc2ada4fd3ffe620d932a249f7",
+    "component": "TC-RF-215-component-eligibility-v1",
+    "ec_history": "iubmb-ec-transfer-2026-12-18",
+    "family": "1.0.0",
+    "function": "1.0.0",
+    "profile": "TC-RF-207-profile-v1",
+    "quickgo": "2026-12-17",
+    "review": "TC-RF-207-cohort-v1"
+  }
+}
