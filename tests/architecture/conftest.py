@@ -34,7 +34,7 @@ from tests.helpers.compat_shim_guards import (
     ImportNodeCache,
     ImportRecord,
     build_import_node_cache_from_text,
-    build_import_records,
+    build_import_records_from_nodes,
 )
 
 import pytest
@@ -566,10 +566,10 @@ def source_freeze_import_node_cache(
 
 @pytest.fixture(scope="session")
 def source_import_records(
-    source_ast_cache: dict[Path, ast.Module],
+    source_freeze_import_node_cache: ImportNodeCache,
 ) -> tuple[ImportRecord, ...]:
-    """Normalized import statements from src/bioetl ASTs, built once per session."""
-    return build_import_records(source_ast_cache)
+    """Reuse the source import index without retaining full syntax trees."""
+    return build_import_records_from_nodes(source_freeze_import_node_cache)
 
 
 # ---------------------------------------------------------------------------
@@ -610,10 +610,10 @@ def test_freeze_import_node_cache(
 
 @pytest.fixture(scope="session")
 def test_import_records(
-    test_ast_cache: dict[Path, ast.Module],
+    test_freeze_import_node_cache: ImportNodeCache,
 ) -> tuple[ImportRecord, ...]:
-    """Normalized import statements from tests ASTs, built once per session."""
-    return build_import_records(test_ast_cache)
+    """Reuse the test import index without retaining full syntax trees."""
+    return build_import_records_from_nodes(test_freeze_import_node_cache)
 
 
 # ---------------------------------------------------------------------------
