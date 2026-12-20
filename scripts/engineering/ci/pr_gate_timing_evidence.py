@@ -16,7 +16,11 @@ from scripts.engineering.repo.github_settings_review import GitHubReviewError
 _SHA = re.compile(r"[0-9a-f]{40}")
 _CHECKOUT_FORCE = re.compile(r"checkout --progress --force ([0-9a-f]{40})\s*$", re.M)
 _PARTIAL_CONTEXT = "bioetl/no-partial-tree"
-_TREE_JOBS = ("Class lane", "Architecture tests", "Docs lane / detect-diagram-changes")
+ARCHITECTURE_JOBS = (
+    "Architecture tests",
+    "Architecture tests (shard 1)",
+)
+_TREE_JOBS = ("Class lane", *ARCHITECTURE_JOBS, "Docs lane / detect-diagram-changes")
 ParseTime = Callable[[object], datetime | None]
 
 

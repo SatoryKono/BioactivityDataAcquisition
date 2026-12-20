@@ -31,6 +31,7 @@ from scripts.engineering.ci.actions_timing_common import (
     run_context_fields,
 )
 from scripts.engineering.ci.pr_gate_timing_evidence import (
+    ARCHITECTURE_JOBS,
     EvidenceClient,
     observe_exact_evidence,
 )
@@ -366,7 +367,9 @@ def _summarize_run(
     docker_complete = _find_job(job_records, DOCKER_COMPLETE_JOB)
     codeql = _find_job(job_records, CODEQL_JOB)
     tests_jobs = _jobs_with_prefix(job_records, "tests /")
-    arch_jobs = _jobs_with_prefix(job_records, "lint-arch /")
+    arch_jobs = [
+        job for job in job_records if job["name"] in ARCHITECTURE_JOBS
+    ] or _jobs_with_prefix(job_records, "lint-arch /")
     docker_jobs = _jobs_with_prefix(job_records, "docker /")
     pr_gate_completed = (
         _timestamp_from_record(pr_gate, "completed_at") if pr_gate else None

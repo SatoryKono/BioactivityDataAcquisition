@@ -933,7 +933,7 @@
     },
     "scripts/engineering/ci/architecture_pilot.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain as the Architecture timing-pilot partition/parity helper behind .github/workflows/architecture-timing-pilot.yml and its unit tests. It is not a permanent operator entrypoint; keep it supporting so active_script_count_max does not grow, and retire with the pilot once duration-balanced Architecture sharding is accepted or abandoned.",
+      "next_step": "Retain as the duration-balanced Architecture partition helper for the PR gate and the parity helper for the manual timing pilot. It is a supporting module, not an operator entrypoint.",
       "owner": "@bioetl-platform",
       "review_by": "2027-01-30"
     },
