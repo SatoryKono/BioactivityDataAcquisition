@@ -3894,6 +3894,7 @@ TAXONOMY_STABILITY_TESTS = (
     "tests/contract/test_taxonomy_node_stability.py",
     *TAXONOMY_IDENTITY_TESTS,
 )
+_RF216_GATING_TEST = "tests/contract/test_channel_gating_evidence.py"
 _RF212_MIGRATION_TEST = "tests/contract/test_subclass_dictionary_migration.py"
 
 # Directory-level edges for generated artifacts and diagrams where an exact
@@ -4159,6 +4160,9 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14812/": (
         "tests/unit/iuphar_target_class/test_rf103_eligibility.py",
     ),
+    "reports/evidence/14856/": (_RF216_GATING_TEST,),
+    "reports/evidence/14857/": (_RF216_GATING_TEST,),
+    "reports/evidence/14858/": (_RF216_GATING_TEST,),
     "reports/evidence/14859/": ("tests/contract/test_taxonomy_profile_binding.py",),
     "reports/evidence/target-gold-v13/": (
         IUPHAR_RF005A_SUBCLASS_LOSSES_TEST,

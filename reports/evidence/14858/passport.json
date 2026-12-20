@@ -1,0 +1,92 @@
+{
+  "version": "TC-RF-216-checks-v1",
+  "issue": 14858,
+  "base": "2121e39bfd3912612b8ab75cd2d6c2dbfc554e13",
+  "date_utc": "2026-12-20",
+  "source_sha256_lf": {
+    "14857/mapping.json": "f566db17d4ef18884a711b5e441b75c6438e48dc7016c2db57899c27bf3a5da9",
+    "14856/inventory.json": "73f47b202056137a6ccef42e03973ee861166a64b07a0fa6e83abd0f1e513aaa",
+    "14836/manifest.json": "a86eba582656fc4d567384bd4f488468e4dfc0b38d056cf6ae31b6e72838c79c",
+    "14838/manifest.json": "8e6913f8ca1e4c36c29232cb5b3c4cf0fdd01358cd08c6cc0efc7881d553b48c",
+    "14837/manifest.json": "0ab9d87f61bfce5e2ca9b9985973fad56990d9e002ca3aeb1c3ab0b08d042773",
+    "14851/passport.json": "b82bec183991ba12a81a3ab18346cae3c0a2ddeb76e0c420cb9fbee8d9d2190f",
+    "14849/node-id.schema.json": "06b59bba7f430c2b91e288ac63b71748fddad2dd8f3b358be97222946861a2a8"
+  },
+  "inventory_version": "TC-RF-216-inventory-v1",
+  "graph_version": "TC-RF-216-local-gating-v1",
+  "family_graph": "2026.3.1",
+  "profile": "v37-offline-005",
+  "gold": 13,
+  "independent_review": "NOT_RUN",
+  "axis_enabled": false,
+  "profile_writes": 0,
+  "qualification": "NOT_RUN",
+  "parent_admitted": false,
+  "unexamined": [],
+  "decisions": "14857/mapping.json#/decisions",
+  "synthetic_controls": {
+    "joint": [
+      {
+        "form": "synthetic-form-1",
+        "relation": "ALL_SIMULTANEOUS",
+        "stimuli": [
+          "A",
+          "B"
+        ],
+        "conditions": "A and B required concurrently, neither effective alone",
+        "source": "synthetic-AB"
+      }
+    ],
+    "independent": [
+      {
+        "form": "synthetic-form-1",
+        "relation": "ALONE",
+        "stimuli": [
+          "A"
+        ],
+        "conditions": "A in the absence of B",
+        "source": "synthetic-A"
+      },
+      {
+        "form": "synthetic-form-1",
+        "relation": "ALONE",
+        "stimuli": [
+          "B"
+        ],
+        "conditions": "B in the absence of A",
+        "source": "synthetic-B"
+      }
+    ],
+    "opposite": [
+      {
+        "form": "synthetic-form-1",
+        "relation": "ALONE",
+        "stimuli": [
+          "hyperpolarization"
+        ],
+        "conditions": "negative voltage step from baseline",
+        "source": "synthetic-minus"
+      },
+      {
+        "form": "synthetic-form-1",
+        "relation": "ALONE",
+        "stimuli": [
+          "depolarization"
+        ],
+        "conditions": "positive voltage step from baseline",
+        "source": "synthetic-plus"
+      }
+    ]
+  },
+  "results": {
+    "subjects": 83,
+    "systems": 7,
+    "responses": 8,
+    "context_only": 6,
+    "no_measurement": 70,
+    "both_paths": 4,
+    "auxiliary_or_candidate": 18,
+    "fragment_unknown": 9,
+    "additional_specific_subclasses": 0
+  }
+}
