@@ -12,6 +12,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+from collections import Counter
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
@@ -567,6 +568,38 @@ def _target_changes(
     return changes
 
 
+_ReadbackLayers = dict[str, dict[str, dict[str, str | None]]]
+_Changes = dict[str, list[dict[str, object]]]
+
+
+def _readback_changes(
+    previous: _ReadbackLayers,
+    current: _ReadbackLayers,
+    standalone: _ReadbackLayers | None = None,
+) -> _Changes:
+    changes = {
+        "silver": _target_changes(previous["silver"], current["silver"]),
+        "gold": _target_changes(previous["gold"], current["gold"]),
+        "silver_to_gold": _target_changes(current["silver"], current["gold"]),
+    }
+    if standalone is not None:
+        for layer in ("silver", "gold"):
+            changes[f"target_to_composite_{layer}"] = _target_changes(
+                standalone[layer], current[layer], cross_process=True
+            )
+    return changes
+
+
+def _check_readback_profiles(
+    seed: dict[str, object], composite: dict[str, object]
+) -> None:
+    if any(
+        seed[key] != composite[key]
+        for key in ("profile_sha256", "snapshot_manifest_sha256")
+    ):
+        raise ContourEvidenceError("target_profile_mismatch")
+
+
 def observe_composite_readback(
     *, baseline: TargetReadback, attempt: TargetReadback, target: TargetReadback
 ) -> dict[str, object]:
@@ -574,26 +607,13 @@ def observe_composite_readback(
     old, previous = _target_attempt(baseline, composite=True)
     new, current = _target_attempt(attempt, composite=True)
     seed, standalone = _target_attempt(target)
-    if any(
-        seed[key] != new[key] for key in ("profile_sha256", "snapshot_manifest_sha256")
-    ):
-        raise ContourEvidenceError("target_profile_mismatch")
+    _check_readback_profiles(seed, new)
     return {
         "process": "composite_target",
         "baseline": old,
         "attempt": new,
         "target": seed,
-        "changes": {
-            "silver": _target_changes(previous["silver"], current["silver"]),
-            "gold": _target_changes(previous["gold"], current["gold"]),
-            "silver_to_gold": _target_changes(current["silver"], current["gold"]),
-            "target_to_composite_silver": _target_changes(
-                standalone["silver"], current["silver"], cross_process=True
-            ),
-            "target_to_composite_gold": _target_changes(
-                standalone["gold"], current["gold"], cross_process=True
-            ),
-        },
+        "changes": _readback_changes(previous, current, standalone),
     }
 
 
@@ -607,11 +627,130 @@ def observe_target_readback(
         "process": "chembl_target",
         "baseline": old,
         "attempt": new,
-        "changes": {
-            "silver": _target_changes(previous["silver"], current["silver"]),
-            "gold": _target_changes(previous["gold"], current["gold"]),
-            "silver_to_gold": _target_changes(current["silver"], current["gold"]),
-        },
+        "changes": _readback_changes(previous, current),
+    }
+
+
+def _kernel_row(payload: bytes | None) -> dict[str, object]:
+    if payload is None:
+        raise ContourEvidenceError("missing_kernel_evidence")
+    try:
+        rows = json.loads(payload)
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise ContourEvidenceError("invalid_kernel_evidence") from exc
+    if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict):
+        raise ContourEvidenceError("invalid_kernel_evidence")
+    return cast("dict[str, object]", rows[0])
+
+
+def _readback_decisions(receipt: TargetReadback, manifest: dict[str, object]) -> None:
+    """Count the sealed kernel and adapter outputs independently of Delta rows."""
+    inputs: dict[str, object] = {}
+    core = projected = 0
+    for _, result in receipt.store._intents(receipt.run_id, receipt.attempt_id):
+        artifacts = {entry.name: entry.payload for entry in result.artifacts}
+        row = _kernel_row(artifacts.get("classification.json"))
+        key = result.input_row_id
+        if (
+            key in inputs
+            or row.get("input_row_id") != key
+            or not isinstance(row.get("raw_fields"), dict)
+        ):
+            raise ContourEvidenceError("invalid_kernel_identity")
+        inputs[key] = row["raw_fields"]
+        core += int(bool(row.get("effective_class")))
+        projected += int(bool(result.projection.get("effective_class")))
+    if _target_digest(sorted(inputs)) != manifest["input_ids_sha256"]:
+        raise ContourEvidenceError("publication_ids_mismatch")
+    manifest.update(
+        input_sha256=_target_digest(inputs),
+        core_classified=core,
+        projection_classified=projected,
+    )
+
+
+def _summarize_readback(
+    cohort: set[str], changes: dict[str, _Changes]
+) -> dict[str, object]:
+    """Keep row identifiers in the local ledger and only counts in telemetry."""
+    flagged: set[str] = set()
+    reasons: Counter[str] = Counter()
+    for comparisons in changes.values():
+        for entries in comparisons.values():
+            for row in entries:
+                flagged.add(str(row["target_id"]))
+                reasons.update(cast("list[str]", row["reasons"]))
+    return {
+        "targets": len(cohort),
+        "unchanged": sorted(cohort - flagged),
+        "flagged": sorted(flagged),
+        "telemetry": dict(sorted(reasons.items())),
+    }
+
+
+def classification_change_report(
+    *,
+    target_baseline: TargetReadback | None,
+    target_attempt: TargetReadback | None,
+    composite_baseline: TargetReadback | None,
+    composite_attempt: TargetReadback | None,
+    enabled: bool = True,
+) -> dict[str, object] | None:
+    """Build one read-only journal. A missing input invalidates the entire assessment."""
+    if not enabled:
+        return None
+    report: dict[str, object] = {
+        "schema_version": "bioetl_target_classification_changes_v1",
+        "mode": "observation",
+        "baseline_promoted": False,
+    }
+    receipts = {
+        "target_baseline": target_baseline,
+        "target_attempt": target_attempt,
+        "composite_baseline": composite_baseline,
+        "composite_attempt": composite_attempt,
+    }
+    manifests = {}
+    layers = {}
+    try:
+        for scope, receipt in receipts.items():
+            if receipt is None:
+                raise ContourEvidenceError("source_missing")
+            manifest, tables = _target_attempt(
+                receipt, composite=scope.startswith("composite_")
+            )
+            _readback_decisions(receipt, manifest)
+            manifests[scope] = manifest
+            layers[scope] = tables
+        _check_readback_profiles(
+            manifests["target_attempt"], manifests["composite_attempt"]
+        )
+    except ContourEvidenceError as exc:
+        return report | {"status": "unavailable", "scope": scope, "reason": str(exc)}
+    except (OSError, ValueError, TypeError, KeyError):
+        return report | {
+            "status": "unavailable",
+            "scope": scope,
+            "reason": "invalid_evidence",
+        }
+    changes = {
+        "chembl_target": _readback_changes(
+            layers["target_baseline"], layers["target_attempt"]
+        ),
+        "composite_target": _readback_changes(
+            layers["composite_baseline"],
+            layers["composite_attempt"],
+            layers["target_attempt"],
+        ),
+    }
+    cohort = {
+        key for pair in layers.values() for table in pair.values() for key in table
+    }
+    return report | {
+        "status": "observed",
+        "attempts": manifests,
+        "changes": changes,
+        "summary": _summarize_readback(cohort, changes),
     }
 
 
@@ -2212,6 +2351,7 @@ __all__ = [
     "TargetDeltaPin",
     "TargetReadback",
     "apply_measurements",
+    "classification_change_report",
     "classification_sha256",
     "compare_xlsx_round_trip",
     "evaluate_main_contour",
