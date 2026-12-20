@@ -4150,6 +4150,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_rf103_eligibility.py",
     ),
     "reports/evidence/14846/": ("tests/contract/test_subclass_dictionary_v1.py",),
+    "reports/evidence/14859/": ("tests/contract/test_taxonomy_profile_binding.py",),
     "reports/evidence/target-gold-v13/": (
         IUPHAR_RF005A_SUBCLASS_LOSSES_TEST,
         IUPHAR_RF100_READINESS_TEST,
@@ -4233,6 +4234,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/contract/test_taxonomy_component_role_review.py",
         *TAXONOMY_STABILITY_TESTS,
     ),
+    "reports/evidence/14827/": ("tests/contract/test_enzyme_activity_cohort.py",),
 }
 
 FAST_GOVERNANCE = "fast-governance"

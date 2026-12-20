@@ -94,6 +94,16 @@ def test_component_role_evidence_requires_review_and_graph_checks() -> None:
         assert report["covers_full_suite"] is False
 
 
+def test_activity_cohort_evidence_runs_its_contract() -> None:
+    root = Path(__file__).resolve().parents[5]
+    for name in ("batch-07.csv", "history.csv", "observations.csv", "manifest.json"):
+        path = f"reports/evidence/14827/{name}"
+        assert (root / path).is_file()
+        report = build_shadow_compare([path], repo_root=root)
+        assert report["selected"] == ["tests/contract/test_enzyme_activity_cohort.py"]
+        assert report["covers_full_suite"] is False
+
+
 def test_molecular_function_route() -> None:
     root = Path(__file__).resolve().parents[5]
     files = [
