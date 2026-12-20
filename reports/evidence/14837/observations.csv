@@ -1,0 +1,17 @@
+decision_id,accession,pmid,system,stimuli,logic,readout
+RF208-F1-CHEMBL2268011,Q9BMK9,11231150,native C. elegans oocyte,"hyperpolarization,swelling",logic_unresolved,chloride current with RNA interference control
+RF208-F1-CHEMBL3288,P11716,27662087,skeletal RyR1 cryo-EM,"calcium,ATP,caffeine",coapplied,both open and closed states in one sample
+RF208-F1-CHEMBL3288,P11716,27662087,skeletal RyR1 cryo-EM,calcium,priming_only,no pore dilation with calcium alone
+RF208-F1-CHEMBL3288,P11716,27662087,skeletal RyR1 cryo-EM,ATP,priming_only,no pore dilation with ATP alone
+RF208-F1-CHEMBL3621030,Q9R0W5,22735174,rat BLINaC,bile_acids,class_response,channel activation by bile acids
+RF208-F1-CHEMBL3666,O70212,9463477,guinea pig 5-HT3 homomers in HEK293,5-HT3_agonist,class_response,patch clamp agonist response
+RF208-F1-CHEMBL3817718,Q920B6,16248991,native rat cardiomyocytes,mechanical_stretch,single,outwardly rectifying potassium current
+RF208-F1-CHEMBL4105767,Q9NQ90,19474308,"heterologous TMEM16B, human and mouse study",intracellular_calcium,mixed_constructs,calcium-dependent chloride current
+RF208-F1-CHEMBL4739697,Q8CFW1,19475416,mouse TMEM16B whole cell and excised patches,intracellular_calcium,single,chloride current
+RF208-F1-CHEMBL4907,Q00194,9675183,bovine retinal alpha homomers in Xenopus oocytes,cGMP,single,cGMP activation
+RF208-F1-CHEMBL5132,Q6R5A3,12243775,guinea pig VR1 in CHO cells,capsaicin,separate,rise in intracellular calcium
+RF208-F1-CHEMBL5132,Q6R5A3,12243775,guinea pig VR1 in CHO cells,heat,separate,calcium influx
+RF208-F1-CHEMBL5132,Q6R5A3,12243775,guinea pig VR1 in CHO cells,low_pH,separate,calcium influx at pH 5.5
+RF208-F1-CHEMBL5169123,P22770,1702646,alpha7 homomers expressed in Xenopus oocytes,acetylcholine,separate,agonist response
+RF208-F1-CHEMBL5169123,P22770,1702646,alpha7 homomers expressed in Xenopus oocytes,nicotine,separate,agonist response
+RF208-F1-CHEMBL6066437,O94886,38189136,human TMEM63A in Piezo1-knockout HEK293T patches,patch_suction,single,pressure clamp current
