@@ -80,7 +80,7 @@ HOLD_IS_GOLD = "hold_is_gold"
 BLIND_V2_SHA256 = "f47ca21d72e1afdc8b656fde8b049520fcbdde839d60a01103d4188160872a4c"  # pragma: allowlist secret
 BLIND_V1_SHA256 = "c997204975d94ba44897a92f1cfd0847dccbc72fa1fad2242cdbf3fed46b5895"  # pragma: allowlist secret
 REGISTRY_INPUT_SHA256 = "9090ae652c0ee8950650998779eeff53917bcafa35f12f26b73318c44952b76f"  # pragma: allowlist secret
-REGISTRY_KEYS_SHA256 = "8fe3d0204b0f295fcd13435465ad58807658b8b0c1a55d0317bf303d066a801b"  # pragma: allowlist secret
+REGISTRY_ORDER_SHA256 = "8fe3d0204b0f295fcd13435465ad58807658b8b0c1a55d0317bf303d066a801b"  # pragma: allowlist secret
 INDEPENDENT_LF_SHA256 = "2f8b6da5beaece8e121cd3849793141fc6fefc9278c37de11650c8366097387e"  # pragma: allowlist secret
 USER22_LF_SHA256 = "56680fcb4b8ee5a1931d6dacdbc8795061bba38e12112a841a7a5433a1ff2c2a"  # pragma: allowlist secret
 PROPOSALS22_LF_SHA256 = "435399ac6cc209431f8ec15a32c697168fa1a9dedd2ebc9ab04dca1afc7de04f"  # pragma: allowlist secret
@@ -231,8 +231,13 @@ def _absent_paths(repo_root: Path) -> dict[str, str]:
     for name, paths in candidates.items():
         present = any(path.is_file() for path in paths)
         found[name] = PRESENT if present else ABSENT
-    found[PROTOCOL_A_KEY] = ABSENT
-    found[RF008_CLASS_CONTROLS_KEY] = ABSENT
+    for name in (PROTOCOL_A_KEY, RF008_CLASS_CONTROLS_KEY):
+        present = any(
+            (folder / (name + suffix)).is_file()
+            for folder in (repo_root, evidence, registry)
+            for suffix in ("", ".csv", ".json")
+        )
+        found[name] = PRESENT if present else ABSENT
     return found
 
 
@@ -439,7 +444,7 @@ def _registry_block(manifest: Mapping[str, object]) -> dict[str, object]:
         raise ValueError("979 registry total drifted")
     if manifest.get("input_sha256") != REGISTRY_INPUT_SHA256:
         raise ValueError("979 registry input hash drifted")
-    if manifest.get("sorted_keys_sha256") != REGISTRY_KEYS_SHA256:
+    if manifest.get("sorted_keys_sha256") != REGISTRY_ORDER_SHA256:
         raise ValueError("979 registry key hash drifted")
     if manifest.get("l2c_overlap") != L2C_COUNT:
         raise ValueError("979 registry L2C overlap drifted")

@@ -27,6 +27,8 @@ from iuphar_target_class.rf115_reference_inventory import (
     SUMMARY_NAME,
     USER22_COUNT,
     USER22_LF_SHA256,
+    _absent_paths,
+    _require_absent,
     build_inventory,
     file_digest,
     lf_digest,
@@ -149,3 +151,15 @@ def test_absent_blind_and_registry_inputs_stay_absent() -> None:
         _ROOT / "configs/reference/iuphar/reviewed-subclasses/v1/input.csv"
     ).exists()
     assert not (_EVIDENCE / "blind-review-v2.csv").exists()
+
+
+@pytest.mark.parametrize("name", ["protocol-A-254-ids", "rf008-class-control-90-ids"])
+@pytest.mark.parametrize("suffix", ["", ".csv", ".json"])
+def test_new_control_inputs_require_review(
+    tmp_path: Path, name: str, suffix: str
+) -> None:
+    evidence = tmp_path / "reports/evidence/target-gold-v13"
+    evidence.mkdir(parents=True)
+    (evidence / (name + suffix)).touch()
+    with pytest.raises(ValueError, match=name):
+        _require_absent(_absent_paths(tmp_path))

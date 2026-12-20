@@ -37,6 +37,16 @@ gain is 0. `HOLD` is not a positive or negative gold label. The claimed
   from Git. Those dependent checks stay `BLOCKED` or
   `CLAIMED_UNVERIFIED`.
 
+### Local reviewer package
+
+The coordinator's local revision-02 package was checked separately on
+2026-12-20. The SHA-256 of `reviewer-v2.zip` is
+`b62c819ee060fd372a6bd019d7502bb8731fd59f58dcd3aed4c65693a430a657`.
+The archive and both members matched `delivery-v2.json`. The CSV contained
+1,536 unique target IDs. All verdict, approval and signature fields were
+empty. Independent review remains `PENDING`. This package is outside the
+Git inventory. Keep the signed protocol and mapping with the coordinator.
+
 ## Procedure
 
 1. Pin the in-repo hashes listed in
