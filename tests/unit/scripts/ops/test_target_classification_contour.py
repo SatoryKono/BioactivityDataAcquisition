@@ -18,6 +18,8 @@ from scripts.ops.target_classification_contour import (
     ContourEvidenceError,
     ContourMeasurementPaths,
     ContourObservations,
+    TargetDeltaPin,
+    TargetReadback,
     apply_measurements,
     classification_sha256,
     compare_xlsx_round_trip,
@@ -25,6 +27,7 @@ from scripts.ops.target_classification_contour import (
     file_sha256,
     inspect_repository,
     logical_projection_sha256,
+    observe_target_readback,
     parse_evidence,
     status_distributions,
     unresolved_assay_targets,
@@ -1026,3 +1029,286 @@ def test_smoke_limit_cannot_claim_full_table_proof(tmp_path: Path) -> None:
         in report["phases"]["isolated_enrich"]["reasons"]
     )
     assert _phase(report, "migration") == "PASS"
+
+
+def _target_rows() -> list[dict[str, object]]:
+    """Synthetic Target 3.7.0 input. None of these rows are accepted Gold data."""
+    first: dict[str, object] = {
+        "target_id": "CHEMBL1",
+        "entity_id": "entity-1",
+        "taxonomy_id": 9606,
+        "primary_component_id": 10,
+        "effective_class": "Enzyme",
+        "effective_subclasses": '["Kinase","Transferase"]',
+        "effective_source": "local",
+        "decision_status": "resolved",
+        "classification_evidence_refs": '{"match_evidence_ids":[],"local_evidence_ids":["a"]}',
+        "target_subclass_evidence": '["a"]',
+        "_is_current": True,
+    }
+    return [
+        first,
+        first
+        | {
+            "target_id": "CHEMBL2",
+            "entity_id": "entity-2",
+            "primary_component_id": 20,
+            "effective_class": "Receptor",
+            "effective_subclasses": '["GPCR"]',
+        },
+    ]
+
+
+def _publish_target(
+    root: Path,
+    run: str,
+    silver_rows: list[dict[str, object]],
+    gold_rows: list[dict[str, object]],
+) -> TargetReadback:
+    import pyarrow as pa
+    from deltalake import DeltaTable, write_deltalake
+    from bioetl.domain.types.merged_transaction import (
+        MergedTransactionMetadata,
+        MergedTransactionTargets,
+    )
+    from bioetl.infrastructure.adapters.iuphar import (
+        IupharTargetClassificationAdapter,
+        LocalTargetClassificationEvidenceStore,
+        load_profile,
+    )
+    from bioetl.infrastructure.storage.delta.merged_transaction import (
+        merged_commit_properties,
+        verify_merged_commits,
+    )
+    from tests.helpers.iuphar_snapshot import synthetic_snapshot_bundle
+
+    snapshot, bundle = synthetic_snapshot_bundle(root / run)
+    classifier = IupharTargetClassificationAdapter(
+        load_profile(
+            snapshot / "profile.json", bundle.profile_sha256, require_acceptance=False
+        )
+    )
+    store = LocalTargetClassificationEvidenceStore(
+        root / "evidence",
+        mode="enrich",
+        snapshot_manifest_sha256=classifier.snapshot_manifest_sha256,
+        profile_sha256=classifier.profile_sha256,
+    )
+    attempt = f"write-{run}"
+    store.begin_attempt(run_id=run, attempt_id=attempt)
+    targets = MergedTransactionTargets(
+        str((root / "silver").resolve()),
+        str((root / "gold").resolve()),
+        "silver/chembl/target",
+        "gold/chembl/target",
+    )
+    ids = []
+    for target in sorted({str(r["target_id"]) for r in silver_rows}):
+        result = classifier.classify_record(
+            {
+                "target_id": target,
+                "target_type": "SINGLE PROTEIN",
+                "taxonomy_id": 9606,
+                "organism": "Homo sapiens",
+                "component_accessions": '["P12345"]',
+            },
+            input_row_id=f"chembl.target:{target}",
+            run_id=run,
+            run_started_at="2026-11-16T00:01:00Z",
+        )
+        store.prepare_result(result, run_id=run, attempt_id=attempt, batch_id="b")
+        ids.append(("b", result.input_row_id))
+    seal = store.seal_attempt(
+        run_id=run, attempt_id=attempt, rows=tuple(ids), targets=targets
+    )
+    pins = {}
+    for metadata, path, rows in (
+        (
+            MergedTransactionMetadata(
+                run, attempt, seal, "silver", targets.silver_table
+            ),
+            targets.silver_uri,
+            silver_rows,
+        ),
+        (
+            MergedTransactionMetadata(run, attempt, seal, "gold", targets.gold_table),
+            targets.gold_uri,
+            gold_rows,
+        ),
+    ):
+        data = pa.Table.from_pylist(
+            [
+                r | {"target_class_profile_sha256": classifier.profile_sha256}
+                for r in rows
+            ]
+        )
+        write_deltalake(
+            path,
+            data,
+            mode="overwrite",
+            commit_properties=merged_commit_properties(
+                metadata, layer=metadata.layer, table=metadata.table
+            ),
+        )
+        table = DeltaTable(path)
+        pins[metadata.layer] = TargetDeltaPin(str(table.metadata().id), table.version())
+    published = store.recover_verified_run(
+        run_id=run,
+        attempt_id=attempt,
+        silver_uri=targets.silver_uri,
+        gold_uri=targets.gold_uri,
+        silver_table=targets.silver_table,
+        gold_table=targets.gold_table,
+        verify=verify_merged_commits,
+    )
+    reference = store.finalize_run(run_id=run, expected_row_ids=published)
+    return TargetReadback(
+        store, run, attempt, reference, seal, pins["silver"], pins["gold"]
+    )
+
+
+def test_target_observation_reads_the_published_version_after_another_write(
+    tmp_path: Path,
+) -> None:
+    import hashlib
+
+    original = _target_rows()
+    encoded = json.dumps(original, sort_keys=True, separators=(",", ":")).encode()
+    assert (
+        hashlib.sha256(encoded).hexdigest()
+        == (
+            "e3c4c2ba87d21e34fc7f1e9e2503da3e90b6f5661e40b7c68d71983566bb107f"  # pragma: allowlist secret
+        )
+    )
+    previous = _publish_target(tmp_path, "baseline", original, original)
+    a, b = original
+    after = [
+        b
+        | {
+            "effective_class": "Enzyme",
+            "effective_source": "iuphar",
+            "classification_evidence_refs": None,
+        },
+        a | {"effective_class": "Receptor", "effective_subclasses": '["Kinase"]'},
+        a | {"_is_current": False},
+    ]
+    attempt = _publish_target(tmp_path, "current", after, after)
+    observed = observe_target_readback(baseline=previous, attempt=attempt)
+    later = _publish_target(tmp_path, "later", original, original)
+    assert (
+        later.gold and attempt.gold and later.gold.version == attempt.gold.version + 1
+    )
+    assert observe_target_readback(baseline=previous, attempt=attempt) == observed
+    assert observed["process"] == "chembl_target"
+    old, new = observed["baseline"], observed["attempt"]
+    assert isinstance(old, dict) and isinstance(new, dict)
+    assert old["input_ids_sha256"] == new["input_ids_sha256"]
+    assert old["projection_sha256"] != new["projection_sha256"]
+    assert new["publication_sha256"] == attempt.reference.sha256
+    changes = observed["changes"]
+    assert isinstance(changes, dict)
+    assert changes["silver_to_gold"] == []
+    assert changes["silver"] == changes["gold"]
+    assert [(row["target_id"], row["reasons"]) for row in changes["gold"]] == [
+        ("CHEMBL1", ["effective_class", "effective_subclasses"]),
+        (
+            "CHEMBL2",
+            ["effective_class", "effective_source", "classification_evidence_refs"],
+        ),
+    ]
+    assert observe_target_readback(baseline=previous, attempt=later)["changes"] == {
+        "silver": [],
+        "gold": [],
+        "silver_to_gold": [],
+    }
+    with pytest.raises(ContourEvidenceError, match="gold: commit_mismatch"):
+        observe_target_readback(
+            baseline=previous, attempt=replace(attempt, gold=later.gold)
+        )
+
+
+def test_target_rejects_missing_sources_and_unverified_identity(tmp_path: Path) -> None:
+    rows = _target_rows()
+    baseline = _publish_target(tmp_path, "baseline", rows, rows)
+    assert baseline.silver and baseline.gold
+    for changed, reason in (
+        (replace(baseline, gold=None), "gold: source_missing"),
+        (replace(baseline, silver=baseline.gold), "silver: table_id_mismatch"),
+        (replace(baseline, gold=baseline.silver), "gold: table_id_mismatch"),
+        (
+            replace(baseline, reference=replace(baseline.reference, sha256="0" * 64)),
+            "publication_incomplete",
+        ),
+        (replace(baseline, seal_digest="a" * 64), "invalid_seal_digest"),
+        (replace(baseline, silver=replace(baseline.silver, version=-1)), "invalid_pin"),
+    ):
+        with pytest.raises(ContourEvidenceError, match=reason):
+            observe_target_readback(baseline=baseline, attempt=changed)
+
+
+@pytest.mark.parametrize("layer", ["silver", "gold"])
+def test_target_missing_version_never_falls_back_to_latest(
+    tmp_path: Path, layer: str
+) -> None:
+    rows = _target_rows()
+    baseline = _publish_target(tmp_path, "baseline", rows, rows)
+    (part,) = (tmp_path / layer).glob("*.parquet")
+    latest = _publish_target(tmp_path, "later", rows, rows)
+    part.rename(tmp_path / "archived.parquet")
+    with pytest.raises(ContourEvidenceError, match=f"{layer}: version_unavailable"):
+        observe_target_readback(baseline=baseline, attempt=latest)
+    observe_target_readback(baseline=latest, attempt=latest)
+
+
+def test_target_compares_both_directions_and_context_by_current_key(
+    tmp_path: Path,
+) -> None:
+    a, b = _target_rows()
+    historical = a | {"_is_current": False}
+    baseline = _publish_target(tmp_path, "baseline", [a, b], [a, b])
+    current = _publish_target(
+        tmp_path,
+        "changed",
+        [b, a | {"effective_subclasses": '["Transferase","Kinase"]'}],
+        [a | {"primary_component_id": 11}, historical],
+    )
+    result = observe_target_readback(baseline=baseline, attempt=current)
+    changes = result["changes"]
+    assert isinstance(changes, dict)
+    assert changes["silver"] == []
+    old, new = result["baseline"], result["attempt"]
+    assert isinstance(old, dict) and isinstance(new, dict)
+    assert old["projection_sha256"]["silver"] == new["projection_sha256"]["silver"]
+    assert changes["gold"] == changes["silver_to_gold"]
+    assert [item["reasons"] for item in changes["gold"]] == [
+        ["component_context"],
+        ["removed"],
+    ]
+    reverse = observe_target_readback(baseline=current, attempt=baseline)["changes"]
+    assert isinstance(reverse, dict)
+    assert reverse["gold"][1]["reasons"] == ["added"]
+    empty = _publish_target(tmp_path, "empty", [historical], [historical])
+    summary = observe_target_readback(baseline=baseline, attempt=empty)["attempt"]
+    assert isinstance(summary, dict)
+    assert summary["current_rows"] == {"silver": 0, "gold": 0}
+    invalid = _publish_target(tmp_path, "invalid", [a, a], [a, b])
+    with pytest.raises(ContourEvidenceError, match="duplicate_current_target_id"):
+        observe_target_readback(baseline=baseline, attempt=invalid)
+
+
+def test_target_incomplete_publication_and_missing_table_are_unavailable(
+    tmp_path: Path,
+) -> None:
+    rows = _target_rows()
+    receipt = _publish_target(tmp_path, "attempt", rows, rows)
+    manifest = tmp_path / "evidence" / "attempt" / "manifest.json"
+    saved = tmp_path / "interrupted.json"
+    manifest.rename(saved)
+    with pytest.raises(ContourEvidenceError, match="publication_incomplete"):
+        observe_target_readback(baseline=receipt, attempt=receipt)
+    saved.rename(manifest)
+    observation = observe_target_readback(baseline=receipt, attempt=receipt)
+    assert observation["baseline"] == observation["attempt"]
+    (tmp_path / "silver").rename(tmp_path / "archived-silver")
+    with pytest.raises(ContourEvidenceError, match="silver: table_missing"):
+        observe_target_readback(baseline=receipt, attempt=receipt)

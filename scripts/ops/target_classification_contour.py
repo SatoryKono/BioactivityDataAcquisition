@@ -12,9 +12,9 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import yaml
 
@@ -24,6 +24,14 @@ from bioetl.infrastructure.storage.target_migration_physical import (
     V31_REFRESH_PHYSICAL_POLICY,
 )
 from scripts.engineering.common.repo_paths import confined_io_path
+
+if TYPE_CHECKING:
+    from bioetl.domain.entities.target_classification_boundary import (
+        TargetClassificationArtifactReference,
+    )
+    from bioetl.infrastructure.adapters.iuphar.evidence_store import (
+        LocalTargetClassificationEvidenceStore,
+    )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE_SCHEMA = "bioetl_iuphar_main_contour_evidence_v1"
@@ -280,6 +288,217 @@ def load_table(path: Path) -> list[dict[str, object]]:
 
         return read_delta(safe)
     raise ContourEvidenceError(f"unsupported table path: {safe}")
+
+
+@dataclass(frozen=True, slots=True)
+class TargetDeltaPin:
+    """Physical identity from the Target writer's receipt, never inferred on read."""
+
+    table_id: str
+    version: int
+
+
+@dataclass(frozen=True, slots=True)
+class TargetReadback:
+    """One published standalone Target attempt and its two physical receipts."""
+
+    store: LocalTargetClassificationEvidenceStore
+    run_id: str
+    attempt_id: str
+    reference: TargetClassificationArtifactReference
+    seal_digest: str
+    silver: TargetDeltaPin | None
+    gold: TargetDeltaPin | None
+
+
+def _read_target_layer(
+    receipt: TargetReadback,
+    layer: str,
+    uri: str,
+    table_name: str,
+    pin: TargetDeltaPin | None,
+) -> list[dict[str, object]]:
+    from deltalake import DeltaTable
+    from deltalake.exceptions import DeltaError
+    from pyarrow import ArrowException
+
+    from bioetl.infrastructure.storage.delta.table_ops import read_delta_records
+
+    if pin is None:
+        raise ContourEvidenceError(f"{layer}: source_missing")
+    if (
+        not _text(pin.table_id)
+        or type(pin.version) is not int
+        or not 0 <= pin.version < 2**63
+    ):
+        raise ContourEvidenceError(f"{layer}: invalid_pin")
+    path = _confine(Path(uri))
+    if not (path / "_delta_log").is_dir():
+        raise ContourEvidenceError(f"{layer}: table_missing")
+    try:
+        table = DeltaTable(str(path), version=pin.version)
+        if str(table.metadata().id) != pin.table_id:
+            raise ContourEvidenceError(f"{layer}: table_id_mismatch")
+        if table.version() != pin.version:
+            raise ContourEvidenceError(f"{layer}: version_mismatch")
+        expected = {
+            "run_id": receipt.run_id,
+            "attempt_id": receipt.attempt_id,
+            "seal_digest": receipt.seal_digest,
+            "layer": layer,
+            "table": table_name,
+        }
+        # history(1) can return N+1 even when reading the snapshot at N.
+        commit = next(
+            (c for c in table.history() if c.get("version") == pin.version), None
+        )
+        if commit is None:
+            raise ContourEvidenceError(f"{layer}: commit_unavailable")
+        if any(commit.get(k) != v for k, v in expected.items()):
+            raise ContourEvidenceError(f"{layer}: commit_mismatch")
+        return cast("list[dict[str, object]]", read_delta_records(table))
+    except (
+        DeltaError,
+        OSError,
+        ArrowException,
+        OverflowError,
+        json.JSONDecodeError,
+    ) as exc:
+        raise ContourEvidenceError(f"{layer}: version_unavailable") from exc
+
+
+_TARGET_KEYS = ("entity_id", "taxonomy_id", "primary_component_id")
+_TARGET_DETAILS = ("effective_subclasses", "classification_evidence_refs")
+_TARGET_VALUES = (
+    "effective_class",
+    "effective_source",
+    "decision_status",
+    "target_subclass_evidence",
+)
+
+
+def _target_index(
+    rows: list[dict[str, object]], layer: str, profile: str
+) -> dict[str, dict[str, str | None]]:
+    from bioetl.domain.normalization.target_classification_values import (
+        canonical_persisted_text,
+    )
+
+    indexed = _index_current_rows(rows)
+    if indexed is None:
+        raise ContourEvidenceError(f"{layer}: duplicate_current_target_id")
+    if any(not _text(row.get("target_id")) for row in _current_rows(rows)):
+        raise ContourEvidenceError(f"{layer}: missing_current_target_id")
+    result = {}
+    for target, row in indexed.items():
+        if row.get("target_class_profile_sha256") != profile:
+            raise ContourEvidenceError(f"{layer}: profile_mismatch")
+        if not {*_TARGET_KEYS, *_TARGET_VALUES, *_TARGET_DETAILS} <= row.keys():
+            raise ContourEvidenceError(f"{layer}: incomplete_projection")
+        normalized = {k: _norm_cell(row[k]) for k in (*_TARGET_KEYS, *_TARGET_VALUES)}
+        normalized.update(
+            {k: canonical_persisted_text(k, row[k]) for k in _TARGET_DETAILS}
+        )
+        result[target] = normalized
+    return result
+
+
+def _target_digest(value: object) -> str:
+    encoded = json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _target_attempt(
+    receipt: TargetReadback,
+) -> tuple[dict[str, object], dict[str, dict[str, dict[str, str | None]]]]:
+    status = receipt.store.inspect_run(
+        run_id=receipt.run_id, reference=receipt.reference
+    )
+    if status.status != "complete" or status.missing_row_ids:
+        raise ContourEvidenceError("publication_incomplete")
+    targets = receipt.store.sealed_targets(
+        run_id=receipt.run_id, attempt_id=receipt.attempt_id
+    )
+    seal = receipt.store._seal(receipt.run_id, receipt.attempt_id)
+    if hashlib.sha256(seal).hexdigest() != receipt.seal_digest:
+        raise ContourEvidenceError("invalid_seal_digest")
+    silver = _read_target_layer(
+        receipt, "silver", targets.silver_uri, targets.silver_table, receipt.silver
+    )
+    gold = _read_target_layer(
+        receipt, "gold", targets.gold_uri, targets.gold_table, receipt.gold
+    )
+    if (
+        receipt.silver is None
+        or receipt.gold is None
+        or receipt.silver.table_id == receipt.gold.table_id
+    ):
+        raise ContourEvidenceError("invalid_target_pair")
+    tables = {
+        "silver": _target_index(silver, "silver", status.profile_sha256),
+        "gold": _target_index(gold, "gold", status.profile_sha256),
+    }
+    manifest = {
+        "run_id": receipt.run_id,
+        "input_ids_sha256": _target_digest(sorted(status.published_row_ids)),
+        "projection_sha256": {k: _target_digest(v) for k, v in tables.items()},
+        "attempt_id": receipt.attempt_id,
+        "seal_sha256": receipt.seal_digest,
+        "publication_sha256": receipt.reference.sha256,
+        "profile_sha256": status.profile_sha256,
+        "snapshot_manifest_sha256": status.snapshot_manifest_sha256,
+        "published_rows": len(status.published_row_ids),
+        "silver": asdict(receipt.silver),
+        "gold": asdict(receipt.gold),
+        "current_rows": {k: len(v) for k, v in tables.items()},
+    }
+    return manifest, tables
+
+
+def _target_changes(
+    before: dict[str, dict[str, str | None]], after: dict[str, dict[str, str | None]]
+) -> list[dict[str, object]]:
+    changes: list[dict[str, object]] = []
+    for target in sorted(before.keys() | after.keys()):
+        left, right = before.get(target), after.get(target)
+        if left is None or right is None:
+            reasons = ["added" if left is None else "removed"]
+        elif any(left[key] != right[key] for key in _TARGET_KEYS):
+            reasons = ["component_context"]
+        else:
+            reasons = [
+                key
+                for key in (*_TARGET_VALUES, *_TARGET_DETAILS)
+                if left[key] != right[key]
+            ]
+        if reasons:
+            changes.append(
+                {
+                    "target_id": target,
+                    "reasons": reasons,
+                    "before": left,
+                    "after": right,
+                }
+            )
+    return changes
+
+
+def observe_target_readback(
+    *, baseline: TargetReadback, attempt: TargetReadback
+) -> dict[str, object]:
+    """Compare pinned Target snapshots in observation mode, with no baseline promotion."""
+    old, previous = _target_attempt(baseline)
+    new, current = _target_attempt(attempt)
+    return {
+        "process": "chembl_target",
+        "baseline": old,
+        "attempt": new,
+        "changes": {
+            "silver": _target_changes(previous["silver"], current["silver"]),
+            "gold": _target_changes(previous["gold"], current["gold"]),
+            "silver_to_gold": _target_changes(current["silver"], current["gold"]),
+        },
+    }
 
 
 def compare_xlsx_round_trip(
@@ -1876,6 +2095,8 @@ __all__ = [
     "ContourEvidenceError",
     "ContourMeasurementPaths",
     "ContourObservations",
+    "TargetDeltaPin",
+    "TargetReadback",
     "apply_measurements",
     "classification_sha256",
     "compare_xlsx_round_trip",
@@ -1883,6 +2104,7 @@ __all__ = [
     "file_sha256",
     "inspect_repository",
     "load_table",
+    "observe_target_readback",
     "parse_evidence",
     "status_distributions",
     "unresolved_assay_targets",
