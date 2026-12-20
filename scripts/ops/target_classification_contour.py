@@ -526,6 +526,25 @@ def _target_attempt(
     return manifest, tables
 
 
+def _target_change_reasons(
+    left: dict[str, str | None] | None,
+    right: dict[str, str | None] | None,
+    *,
+    cross_process: bool,
+) -> list[str]:
+    if left is None:
+        return ["added"]
+    if right is None:
+        return ["removed"]
+    # Process-local entity ids can differ after joining the Target seed.
+    shared = left.keys() & right.keys()
+    if cross_process:
+        shared.discard("entity_id")
+    if any(left[k] != right[k] for k in _TARGET_KEYS if k in shared):
+        return ["component_context"]
+    return [key for key in left if key in shared and left[key] != right[key]]
+
+
 def _target_changes(
     before: dict[str, dict[str, str | None]],
     after: dict[str, dict[str, str | None]],
@@ -535,16 +554,7 @@ def _target_changes(
     changes: list[dict[str, object]] = []
     for target in sorted(before.keys() | after.keys()):
         left, right = before.get(target), after.get(target)
-        if left is None or right is None:
-            reasons = ["added" if left is None else "removed"]
-        else:
-            # Process-local entity ids can differ after joining the Target seed.
-            shared = left.keys() & right.keys()
-            if cross_process:
-                shared.discard("entity_id")
-            reasons = [key for key in left if key in shared and left[key] != right[key]]
-            if any(key in _TARGET_KEYS for key in reasons):
-                reasons = ["component_context"]
+        reasons = _target_change_reasons(left, right, cross_process=cross_process)
         if reasons:
             changes.append(
                 {
