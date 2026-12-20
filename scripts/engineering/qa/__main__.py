@@ -12,6 +12,7 @@ Commands:
     iuphar-family-score Recompute the independent family qualification metrics
     iuphar-target-acceptance Execute pinned IUPHAR reference and pipeline acceptance
     iuphar-ex013-self-qualify Produce isolated EX-013 engineering evidence (no final seal)
+    report-target-class-stream-c-audit Generate the Stream C target-class audit registries
     check-naming         Naming convention audit
     check-architecture   Infrastructure architecture compatibility check
     check-app-deps       Application dependency compatibility check
@@ -218,6 +219,9 @@ COMMAND_MODULES: dict[str, str] = {
     "proof-or-stop": "memory.proof_cli",
     "iuphar-target-acceptance": "scripts.engineering.qa.iuphar_target_acceptance",
     "iuphar-ex013-self-qualify": "scripts.engineering.qa.iuphar_ex013_self_qualify",
+    "report-target-class-stream-c-audit": (
+        "scripts.engineering.qa.report_target_class_stream_c_audit"
+    ),
     "check-dashboard-visual-semantics": "scripts.engineering.qa.check_dashboard_visual_semantics",
     "check-dashboard-performance-budgets": (
         "scripts.engineering.qa.check_dashboard_performance_budgets"

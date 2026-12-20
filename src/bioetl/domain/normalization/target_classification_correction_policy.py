@@ -56,7 +56,12 @@ def atomic_parent_refusal(
 
 def structural_refusal(request: CorrectionRequest) -> CorrectionVerdict | None:
     """Refuse incomplete identity, binding, rules or independent conclusion."""
-    for check in (_identity_binding, _rules_binding, _independent_binding):
+    for check in (
+        _identity_binding,
+        _form_binding,
+        _rules_binding,
+        _independent_binding,
+    ):
         verdict = check(request)
         if verdict is not None:
             return verdict
@@ -142,16 +147,36 @@ def _independent_binding(request: CorrectionRequest) -> CorrectionVerdict | None
 
 
 def _complete_identity(request: CorrectionRequest) -> bool:
-    return all(
-        bool(value.strip()) if isinstance(value, str) else bool(value)
-        for value in (
-            request.target_id,
-            request.component_id,
-            request.taxon,
-            request.accession,
-            request.entity,
-        )
+    required = (
+        request.target_id,
+        request.component_id,
+        request.taxon,
+        request.accession,
+        request.entity,
     )
+    if not all(
+        bool(value.strip()) if isinstance(value, str) else bool(value)
+        for value in required
+    ):
+        return False
+    if request.operation in CORRECTIONS:
+        # A correction is bound to one processed component form.
+        return bool(
+            isinstance(request.form, str)
+            and request.form.strip()
+            and isinstance(request.previous_form, str)
+            and request.previous_form.strip()
+        )
+    return True
+
+
+def _form_binding(request: CorrectionRequest) -> CorrectionVerdict | None:
+    """Refuse a correction whose processed form differs from the sealed state."""
+    if request.operation not in CORRECTIONS:
+        return None
+    if request.form != request.previous_form:
+        return CorrectionVerdict(False, "FORM_SUBSTITUTION_REFUSED", "REFUSE")
+    return None
 
 
 def _precondition_fill(

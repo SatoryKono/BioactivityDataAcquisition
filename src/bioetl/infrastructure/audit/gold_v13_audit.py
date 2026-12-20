@@ -374,6 +374,11 @@ def verify_gold_baseline(
     }
 
 
+def load_snapshot(path: Path, version: int, table_id: str) -> dict[str, Row]:
+    """Public reader for the pinned Gold and Silver snapshots."""
+    return _snapshot(path, version, table_id)
+
+
 def detect_swap_unchanged_count(
     original: dict[str, str], swapped: dict[str, str]
 ) -> bool:

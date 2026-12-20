@@ -65,6 +65,8 @@ def _request(**overrides: object) -> CorrectionRequest:
         "known_decision_ids": frozenset(),
         "supersession_edges": None,
         "mutate_official_fields": False,
+        "form": "Isoform 1",
+        "previous_form": "Isoform 1",
     }
     base.update(overrides)
     return CorrectionRequest(**base)  # type: ignore[arg-type]
@@ -277,6 +279,40 @@ def test_official_parent_mismatch_category_contract() -> None:
         _request(category=OFFICIAL_PARENT_MISMATCH, mutate_official_fields=True)
     )
     assert refused.reason == "REFUSE_OFFICIAL_MUTATION"
+
+
+def test_refuses_form_substitution() -> None:
+    """A correction bound to another processed component form is refused."""
+    verdict = evaluate_correction(_request(form="Isoform 2"))
+    assert not verdict.allowed
+    assert verdict.reason == "FORM_SUBSTITUTION_REFUSED"
+    assert verdict.effect == "REFUSE"
+
+
+def test_refuses_correction_without_bound_form() -> None:
+    for override in ({"form": None}, {"previous_form": None}, {"form": "  "}):
+        verdict = evaluate_correction(_request(**override))
+        assert not verdict.allowed
+        assert verdict.reason == "INCOMPLETE_IDENTITY_KEY"
+
+
+def test_fill_missing_does_not_require_a_form() -> None:
+    """L2D fill stays available for a target without a processed form."""
+    verdict = evaluate_correction(
+        _request(
+            profile="L2D",
+            operation="FILL_MISSING",
+            previous_class=None,
+            previous_subclasses=frozenset(),
+            proposed_class="Enzyme",
+            proposed_subclasses=frozenset({"Hydrolase"}),
+            independent_conclusion=None,
+            approvals=frozenset({"write_admission"}),
+            form=None,
+            previous_form=None,
+        )
+    )
+    assert verdict.allowed
 
 
 def test_signed_correction_supersession_applies() -> None:
