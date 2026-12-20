@@ -29,6 +29,8 @@ GOLD_VERSION = 13
 SILVER_TABLE_ID = "74b18345-f598-419c-8141-e64b8d434076"
 SILVER_VERSION = 24
 EVIDENCE_RELATIVE = Path("reports/evidence/target-gold-v13")
+PINNED_GOLD_V13_UNAVAILABLE = "pinned Gold v13 snapshot is not available"
+RF003B_PAIRS_CSV = "rf003b-pairs.csv"
 
 
 def _sha256_file(path: Path) -> str:
@@ -103,7 +105,7 @@ def build_conflict_registry(
             "version": "1.0.0",
             "issue": 14681,
             "status": "BLOCKED",
-            "reason": "pinned Gold v13 snapshot is not available",
+            "reason": PINNED_GOLD_V13_UNAVAILABLE,
             "parent_switches": switches,
         }
     gold = load_snapshot(gold_path, GOLD_VERSION, GOLD_TABLE_ID)
@@ -216,7 +218,7 @@ def build_other_protein_registry(evidence_dir: Path) -> dict[str, Any]:
 
 def build_orthology_registry(evidence_dir: Path) -> dict[str, Any]:
     """Build the #14684 donor, pair and recipient cohorts."""
-    pairs = _read_csv(evidence_dir / "rf003b-pairs.csv")
+    pairs = _read_csv(evidence_dir / RF003B_PAIRS_CSV)
     gaps = _read_csv(evidence_dir / "rf005c-remaining.csv")
     cohort = audit.orthology_cohort(pairs, gaps)
     outcomes = {row.get("target_id", ""): row.get("outcome", "") for row in gaps}
@@ -254,7 +256,7 @@ def build_orthology_registry(evidence_dir: Path) -> dict[str, Any]:
         "issue": 14684,
         "status": "INVENTORIED",
         "inputs_sha256": {
-            "rf003b-pairs.csv": _sha256_file(evidence_dir / "rf003b-pairs.csv"),
+            RF003B_PAIRS_CSV: _sha256_file(evidence_dir / RF003B_PAIRS_CSV),
             "rf005c-remaining.csv": _sha256_file(evidence_dir / "rf005c-remaining.csv"),
         },
         "pairs": cohort["pairs"],
@@ -268,7 +270,83 @@ def build_orthology_registry(evidence_dir: Path) -> dict[str, Any]:
     }
 
 
-def build_coverage_registry(evidence_dir: Path) -> dict[str, Any]:
+def _primary_cause(row: dict[str, str]) -> str:
+    """Assign exactly one primary cause to a residual target."""
+    if row.get("gold_conflict") == "1":
+        return "GOLD_CONFLICT"
+    if row.get("owner_parent_conflict") == "1":
+        return "OWNER_PARENT_CONFLICT"
+    if row.get("parent") in ("NULL", ""):
+        return "MISSING_PARENT"
+    if row.get("proposed_only"):
+        return "PROPOSAL_PENDING"
+    decision = row.get("decision", "")
+    if decision in ("FAMILY_ONLY", "FUNCTION_ONLY", "MEMBERSHIP_ONLY"):
+        return f"SINGLE_BASIS_{decision}"
+    if row.get("decision") == "NO_VALIDATED_MAPPING":
+        return "NO_VALIDATED_MAPPING"
+    if row.get("outcome") == "NAME_EXCLUDED":
+        return "NAME_EXCLUDED"
+    if row.get("outcome") == "HYPOTHESIS_REJECTED":
+        return "HYPOTHESIS_REJECTED"
+    if row.get("outcome") == "RESEARCH_ONLY":
+        return "RESEARCH_ONLY"
+    return "EVIDENCE_HOLD"
+
+
+ROLE_ONLY_LABELS = (
+    "Regulatory enzyme subunit",
+    "Enzyme inhibitor",
+    "Enzyme cofactor",
+    "Enzyme-associated protein",
+)
+
+
+def _role_only_sensitivity(gold_root: Path | None) -> dict[str, Any]:
+    """Count targets whose only concrete label is a role, not a subclass."""
+    if gold_root is None:
+        return {
+            "status": "BLOCKED",
+            "reason": PINNED_GOLD_V13_UNAVAILABLE,
+        }
+    from bioetl.infrastructure.audit.gold_v13_audit import load_snapshot, tier
+    from bioetl.infrastructure.audit.stream_c_class_audit import labels_from_json
+
+    gold_path = gold_root / "gold" / "chembl" / "target"
+    if not gold_path.exists():
+        return {
+            "status": "BLOCKED",
+            "reason": PINNED_GOLD_V13_UNAVAILABLE,
+        }
+    gold = load_snapshot(gold_path, GOLD_VERSION, GOLD_TABLE_ID)
+    concrete = 0
+    role_only: list[str] = []
+    for target_id, row in gold.items():
+        if tier(row) != "specific":
+            continue
+        concrete += 1
+        labels = [
+            label
+            for label in labels_from_json(row.get("effective_subclasses"))
+            if label != "Other protein targets" and not label.startswith("Unresolved ")
+        ]
+        if labels and all(label in ROLE_ONLY_LABELS for label in labels):
+            role_only.append(target_id)
+    return {
+        "status": "MEASURED",
+        "concrete": concrete,
+        "role_only": len(role_only),
+        "concrete_excluding_role_only": concrete - len(role_only),
+        "role_only_ids": sorted(role_only),
+    }
+
+
+def build_coverage_registry(
+    evidence_dir: Path,
+    *,
+    approvals: Path | None = None,
+    gold_root: Path | None = None,
+) -> dict[str, Any]:
     """Build the #14669 residual ledger and the coverage arithmetic."""
     report = json.loads((evidence_dir / "rf005c-coverage.json").read_bytes())
     gaps = _read_csv(evidence_dir / "rf005c-remaining.csv")
@@ -289,6 +367,93 @@ def build_coverage_registry(evidence_dir: Path) -> dict[str, Any]:
         reasons[row.get("reason_id", "")] = reasons.get(row.get("reason_id", ""), 0) + 1
         parent = row.get("parent", "")
         parents[parent] = parents.get(parent, 0) + 1
+    approval_ids: set[str] = set()
+    approval_sha = ""
+    if approvals is not None and approvals.exists():
+        approval_ids = {
+            row.get("target_id", "")
+            for row in _read_csv(approvals)
+            if row.get("approved", "").strip()
+        }
+        approval_sha = _sha256_file(approvals)
+    proposed_ids = {
+        row.get("target_id", "") for row in gaps if row.get("proposed_only")
+    }
+    single_basis = {
+        row.get("target_id", "")
+        for row in gaps
+        if row.get("decision") in ("FAMILY_ONLY", "FUNCTION_ONLY", "MEMBERSHIP_ONLY")
+    }
+    other_protein_scope = {
+        row.get("target_id", "")
+        for row in gaps
+        if row.get("decision") in ("FAMILY_ONLY", "FUNCTION_ONLY", "MEMBERSHIP_ONLY")
+        and row.get("parent") == "Other Protein Target"
+        and row.get("outcome") == "HOLD"
+    }
+    pair_ids = {
+        row.get("target_id", "") for row in _read_csv(evidence_dir / RF003B_PAIRS_CSV)
+    }
+    methods = {
+        "approval_registry": {
+            "candidates": len(approval_ids),
+            "source": approvals.name if approvals is not None else "",
+            "source_sha256": approval_sha,
+            "protocol": "#14615, #14617, #14626",
+            "status": "QUALIFICATION_PENDING",
+        },
+        "residual_proposals": {
+            "candidates": len(proposed_ids),
+            "protocol": "#14652, #14653",
+            "status": "QUALIFICATION_PENDING",
+        },
+        "other_protein_research": {
+            "candidates": len(single_basis),
+            "issue_14682_scope": len(other_protein_scope),
+            "protocol": "#14682",
+            "status": "RESEARCH_ONLY",
+        },
+        "orthology_research": {
+            "candidates": len(pair_ids),
+            "protocol": "#14684",
+            "status": "RESEARCH_ONLY",
+        },
+    }
+    union = approval_ids | proposed_ids | single_basis | pair_ids
+    rows_out: list[dict[str, Any]] = []
+    for row in gaps:
+        target_id = row.get("target_id", "")
+        membership = [
+            name
+            for name, members in (
+                ("approval_registry", approval_ids),
+                ("residual_proposals", proposed_ids),
+                ("other_protein_research", single_basis),
+                ("orthology_research", pair_ids),
+            )
+            if target_id in members
+        ]
+        rows_out.append(
+            {
+                "target_id": target_id,
+                "parent": row.get("parent"),
+                "gold_tier": row.get("gold_tier"),
+                "packet": row.get("packet"),
+                "decision": row.get("decision"),
+                "outcome": row.get("outcome"),
+                "reason_id": row.get("reason_id"),
+                "primary_cause": _primary_cause(row),
+                "proposed_only": row.get("proposed_only"),
+                "gold_conflict": row.get("gold_conflict"),
+                "owner_parent_conflict": row.get("owner_parent_conflict"),
+                "extension685": row.get("extension685"),
+                "method_membership": "|".join(membership),
+            }
+        )
+    causes: dict[str, int] = {}
+    for row in rows_out:
+        causes[row["primary_cause"]] = causes.get(row["primary_cause"], 0) + 1
+    ceiling = coverage["concrete"] + len(union)
     return {
         "artifact": "bioetl_stream_c_coverage_registry",
         "version": "1.0.0",
@@ -302,6 +467,14 @@ def build_coverage_registry(evidence_dir: Path) -> dict[str, Any]:
         "residual_total": len(gaps),
         "residual_by_parent": dict(sorted(parents.items())),
         "residual_reasons": dict(sorted(reasons.items())),
+        "residual_by_primary_cause": dict(sorted(causes.items())),
+        "methods": methods,
+        "method_union": len(union),
+        "ceiling_if_every_method_lands": ceiling,
+        "ceiling_coverage": round(ceiling / coverage["denominator"], 6),
+        "shortfall_to_threshold": max(0, coverage["minimum"] - ceiling),
+        "role_sensitivity": _role_only_sensitivity(gold_root),
+        "rows": rows_out,
     }
 
 
@@ -324,6 +497,12 @@ def _parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
         type=Path,
         default=None,
         help="root holding gold/chembl/target and silver/chembl/target",
+    )
+    parser.add_argument(
+        "--approvals",
+        type=Path,
+        default=None,
+        help="approval registry CSV used for the coverage method union",
     )
     parser.add_argument(
         "--out-dir",
@@ -354,7 +533,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         ),
         "coverage": (
             "rf006d-coverage-residual",
-            lambda: build_coverage_registry(evidence_dir),
+            lambda: build_coverage_registry(
+                evidence_dir, approvals=args.approvals, gold_root=args.gold_root
+            ),
         ),
     }
     for scope in scopes:
