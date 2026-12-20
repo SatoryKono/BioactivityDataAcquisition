@@ -309,3 +309,46 @@ def test_legacy_schemas_stay_readable_and_non_enzyme_projection_stays_unchanged(
     )
     legacy = current.loc[:, list(old.to_schema().columns)]
     assert "enzyme_subclass_projection_version" not in old.validate(legacy)
+
+
+@pytest.mark.parametrize("schema", SCHEMAS)
+@pytest.mark.parametrize(
+    ("raw", "form_bound", "label"),
+    [
+        ("3.2.1.52", True, "Hydrolase"),
+        ("3.1.1.1", True, "Hydrolase"),
+        ("3.2.1.52", False, None),
+    ],
+)
+def test_same_ec_top_level_keeps_reaction_and_form_separate(
+    schema, raw, form_bound, label
+):
+    row, ec = _classified(schema, 3)
+    source = dict(ec["sources"][0], raw=raw, component_bound=form_bound)
+    source["parsed"] = [asdict(item) for item in parse_ec_numbers(raw)]
+    ec = {**ec, "sources": [source]}
+    selected = select_effective_enzyme_subclass(
+        "single_group", [3], verified_multifunctional=False
+    )
+    assert selected[0] == "Hydrolase"
+    if form_bound:
+        checked = schema.validate(
+            row.assign(
+                ec_evidence=serialize_json_canonical(ec),
+                target_subclass_evidence=_subclass_evidence(
+                    ec, reason="confirmed_ec_group"
+                ),
+            )
+        ).iloc[0]
+        assert checked["effective_subclasses"] == f'["{label}"]'
+        assert checked["target_working_subclass"] == label
+    else:
+        with pytest.raises(_SCHEMA_ERROR):
+            schema.validate(
+                row.assign(
+                    ec_evidence=serialize_json_canonical(ec),
+                    target_subclass_evidence=_subclass_evidence(
+                        ec, reason="confirmed_ec_group"
+                    ),
+                )
+            )
