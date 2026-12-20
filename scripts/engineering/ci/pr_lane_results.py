@@ -720,6 +720,11 @@ MEMORY_BASELINE_TEST_TARGETS: tuple[str, ...] = (
 )
 
 
+_RF217_TESTS = (
+    "tests/contract/test_taxonomy_profile_binding.py",
+    "tests/unit/iuphar_target_class/test_taxonomy_profile.py",
+)
+
 AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ".agents/setup": (AMP_ORB_SETUP_TEST, PUBLIC_FETCH_TEST),
     **dict.fromkeys(
@@ -1673,6 +1678,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_rf115_inputs.py",
     ),
     "src/iuphar_target_class/component_role_profile.py": TAXONOMY_COMPONENT_ROLE_PROFILE_TESTS,
+    "src/iuphar_target_class/taxonomy_profile.py": _RF217_TESTS,
     "src/iuphar_target_class/enzyme_activity_profile.py": (
         "tests/unit/iuphar_target_class/test_enzyme_activity_profile.py",
     ),
@@ -4172,7 +4178,8 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14856/": (_RF216_GATING_TEST,),
     "reports/evidence/14857/": (_RF216_GATING_TEST,),
     "reports/evidence/14858/": (_RF216_GATING_TEST,),
-    "reports/evidence/14859/": ("tests/contract/test_taxonomy_profile_binding.py",),
+    "reports/evidence/14859/": _RF217_TESTS,
+    "reports/evidence/14860/": _RF217_TESTS,
     "reports/evidence/14828/": (
         "tests/unit/iuphar_target_class/test_enzyme_activity_profile.py",
     ),
