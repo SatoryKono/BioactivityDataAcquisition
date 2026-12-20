@@ -1123,6 +1123,12 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/ec_carryover_audit.py": (
         "tests/unit/iuphar_target_class/test_ec_carryover_audit.py",
     ),
+    "src/iuphar_target_class/enzyme_activity_audit.py": (
+        "tests/unit/iuphar_target_class/test_enzyme_activity_audit.py",
+    ),
+    "src/iuphar_target_class/enzyme_activity_cases.py": (
+        "tests/unit/iuphar_target_class/test_enzyme_activity_audit.py",
+    ),
     "src/bioetl/domain/schemas/chembl/_target_model_factories.py": (
         GOLD_SCHEMA_SNAPSHOT_TEST,
         _TARGET_EC_CONTRACT_TEST,
