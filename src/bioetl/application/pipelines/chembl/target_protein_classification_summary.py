@@ -217,28 +217,21 @@ def _deduplicate_resolved_rows(
         component_id = _positive_int_or_none(row.get("component_id"))
         priority = component_id if component_id is not None else 10**12
         previous = best_by_leaf.get(leaf_id)
-        if previous is None or priority < previous[0]:
+        if previous is None or _precedes(row, priority, previous):
             best_by_leaf[leaf_id] = (priority, row)
-        elif priority == previous[0]:
-            # Deterministic tie-breaker: do not depend on input order.
-            # Use lexicographically smallest JSON-serialized payload for stability.
-            # Identical rows remain idempotent.
-            existing_row = previous[1]
-            # Compare by serialized hierarchy to keep deterministic choice
-            candidate_key = json.dumps(
-                {k: row.get(k) for k in sorted(row.keys())},
-                sort_keys=True,
-                default=str,
-            )
-            existing_key = json.dumps(
-                {k: existing_row.get(k) for k in sorted(existing_row.keys())},
-                sort_keys=True,
-                default=str,
-            )
-            if candidate_key < existing_key:
-                best_by_leaf[leaf_id] = (priority, row)
 
     return [best_by_leaf[leaf_id][1] for leaf_id in sorted(best_by_leaf)]
+
+
+def _precedes(
+    row: dict[str, object], priority: int, previous: tuple[int, dict[str, object]]
+) -> bool:
+    """Break equal priorities independently of input and field order."""
+    if priority != previous[0]:
+        return priority < previous[0]
+    return json.dumps(row, sort_keys=True, default=str) < json.dumps(
+        previous[1], sort_keys=True, default=str
+    )
 
 
 def _is_resolved(row: Mapping[str, object]) -> bool:
