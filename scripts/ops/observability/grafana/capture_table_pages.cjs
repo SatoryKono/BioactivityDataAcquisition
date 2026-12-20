@@ -247,9 +247,29 @@ function matchUnitFormat(observed, displayed, fieldFormats) {
   return null;
 }
 
+function inspectMarkupText(value) {
+  const text = String(value);
+  if (!/<[a-zA-Z/!]/.test(text)) return null;
+  return text
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"');
+}
+
+function matchMarkupText(observed, displayed) {
+  const stripped = inspectMarkupText(observed);
+  if (stripped == null || stripped !== displayed) return null;
+  return {status: 'VERIFIED_MARKUP_TEXT'};
+}
+
 function inspectMatchesCell(observed, displayed, {noValue, valueMappings, fieldFormats}) {
   const direct = matchExactOrNoValue(observed, displayed, noValue);
   if (direct) return direct;
+  const markup = matchMarkupText(observed, displayed);
+  if (markup) return markup;
   for (const mapping of valueMappings || []) {
     const matched = matchValueMapping(observed, displayed, mapping)
       || matchRegexMapping(observed, displayed, mapping);
@@ -707,8 +727,11 @@ function runCatalogResponse(body, refId) {
     return column >= 0 ? frame.data?.values?.[column] || [] : [];
   });
   const validEmpty = result.frames.some(frame => {
-    const column = frame.schema?.fields?.findIndex(field => field.name === 'pipeline');
-    return column >= 0 && frame.data?.values?.[column]?.includes('VALID EMPTY');
+    // Shipped valid_empty JSONata emits catalog_label; keep pipeline for older frames.
+    return ['catalog_label', 'pipeline'].some(name => {
+      const column = frame.schema?.fields?.findIndex(field => field.name === name);
+      return column >= 0 && Boolean(frame.data?.values?.[column]?.includes('VALID EMPTY'));
+    });
   });
   if (validEmpty) return runIds.length ? null : {runIds, status: 'VALID_EMPTY'};
   if (!runIds.length || runIds.length > 20 || new Set(runIds).size !== runIds.length ||
