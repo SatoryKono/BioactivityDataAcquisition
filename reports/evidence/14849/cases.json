@@ -1,0 +1,182 @@
+[
+  {
+    "id": "gtopdb.family:863",
+    "valid": true,
+    "reason": "Официальный номер корня SLC"
+  },
+  {
+    "id": "gtopdb.family:1132",
+    "valid": true,
+    "reason": "Наличие официального узла без придуманного названия"
+  },
+  {
+    "id": "gtopdb.family:1134",
+    "valid": true,
+    "reason": "Наличие официального узла без придуманного названия"
+  },
+  {
+    "id": "iuphar.family.aux:971",
+    "valid": true,
+    "reason": "Отдельный дополнительный ключ без официального пути"
+  },
+  {
+    "id": "iuphar.family.aux:1032",
+    "valid": true,
+    "reason": "Отдельный дополнительный ключ без официального пути"
+  },
+  {
+    "id": "iuphar.family.aux:1058",
+    "valid": true,
+    "reason": "Отдельный дополнительный ключ без официального пути"
+  },
+  {
+    "id": "iuphar.family.aux:1084",
+    "valid": true,
+    "reason": "Отдельный дополнительный ключ без официального пути"
+  },
+  {
+    "id": "iuphar.family.composite:0690-1",
+    "valid": true,
+    "reason": "Составной ключ сохранён с ведущим нулём и суффиксом"
+  },
+  {
+    "id": "iuphar.family.composite:0690-2",
+    "valid": true,
+    "reason": "Составной ключ сохранён с ведущим нулём и суффиксом"
+  },
+  {
+    "id": "iuphar.family.composite:0690-3",
+    "valid": true,
+    "reason": "Составной ключ сохранён с ведущим нулём и суффиксом"
+  },
+  {
+    "id": "iuphar.family.composite:0690-4",
+    "valid": true,
+    "reason": "Составной ключ сохранён с ведущим нулём и суффиксом"
+  },
+  {
+    "id": "iuphar.family.composite:0690-5",
+    "valid": true,
+    "reason": "Составной ключ сохранён с ведущим нулём и суффиксом"
+  },
+  {
+    "id": "iuphar.family.composite:0690-6",
+    "valid": true,
+    "reason": "Составной ключ сохранён с ведущим нулём и суффиксом"
+  },
+  {
+    "id": "iuphar.family.composite:0864-1",
+    "valid": true,
+    "reason": "Составной ключ сохранён с ведущим нулём и суффиксом"
+  },
+  {
+    "id": "bioetl.local:caa19090-c281-47be-b888-c3ea91697861",
+    "valid": true,
+    "reason": "Синтетический локальный ключ для проверки формата UUIDv4"
+  },
+  {
+    "id": "gtopdb.family:971",
+    "valid": false,
+    "reason": "Запрещено присваивать официальный статус дополнительному ключу"
+  },
+  {
+    "id": "gtopdb.family:1032",
+    "valid": false,
+    "reason": "Запрещено присваивать официальный статус дополнительному ключу"
+  },
+  {
+    "id": "gtopdb.family:1058",
+    "valid": false,
+    "reason": "Запрещено присваивать официальный статус дополнительному ключу"
+  },
+  {
+    "id": "gtopdb.family:1084",
+    "valid": false,
+    "reason": "Запрещено присваивать официальный статус дополнительному ключу"
+  },
+  {
+    "id": 863,
+    "valid": false,
+    "reason": "Число без пространства имён"
+  },
+  {
+    "id": "863",
+    "valid": false,
+    "reason": "Строка без пространства имён"
+  },
+  {
+    "id": "gtopdb.family:0863",
+    "valid": false,
+    "reason": "Ведущий ноль создаёт второй вариант официального ID"
+  },
+  {
+    "id": "gtopdb.family:0",
+    "valid": false,
+    "reason": "Номер должен быть положительным"
+  },
+  {
+    "id": "gtopdb.family:863\n",
+    "valid": false,
+    "reason": "Недопустимый перевод строки"
+  },
+  {
+    "id": "gtopdb.family:٨٦٣",
+    "valid": false,
+    "reason": "Нужны цифры ASCII"
+  },
+  {
+    "id": "gtopdb.family:863@2026.3.1",
+    "valid": false,
+    "reason": "Версия хранится вне ключа"
+  },
+  {
+    "id": "iuphar.family.aux:863",
+    "valid": false,
+    "reason": "Официальный номер выдан за дополнительный"
+  },
+  {
+    "id": "iuphar.family.composite:690-1",
+    "valid": false,
+    "reason": "Потерян ведущий ноль"
+  },
+  {
+    "id": "iuphar.family.composite:0690-7",
+    "valid": false,
+    "reason": "Ключ отсутствует в закреплённом источнике"
+  },
+  {
+    "id": "gtopdb.family:0690-1",
+    "valid": false,
+    "reason": "Составная запись не является официальным номером"
+  },
+  {
+    "id": "bioetl.local:863",
+    "valid": false,
+    "reason": "Локальный ключ копирует номер семейства"
+  },
+  {
+    "id": "bioetl.local:transferase",
+    "valid": false,
+    "reason": "Имя не может служить локальным идентификатором"
+  },
+  {
+    "id": "bioetl.local:caa19090-c281-57be-b888-c3ea91697861",
+    "valid": false,
+    "reason": "Именной UUIDv5 вместо независимого UUIDv4"
+  },
+  {
+    "id": "bioetl.local:caa19090-c281-47be-0888-c3ea91697861",
+    "valid": false,
+    "reason": "Некорректный вариант UUID"
+  },
+  {
+    "id": "other:863",
+    "valid": false,
+    "reason": "Неизвестное пространство имён"
+  },
+  {
+    "id": null,
+    "valid": false,
+    "reason": "Отсутствует ключ"
+  }
+]
