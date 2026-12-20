@@ -106953,6 +106953,34 @@
       "lifecycle": "active_quality_baseline",
       "outbound_links": 0,
       "owner": "BioETL Team",
+      "path": "reports/evidence/target-gold-v13/tc-rf-218-rule-inventory.json",
+      "recommended_action": "keep",
+      "root_doc_kind": null,
+      "section": "reports",
+      "status": "Working",
+      "surface_family": "working",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".json",
+      "freshness": "current",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 0,
+      "lifecycle": "active_quality_baseline",
+      "outbound_links": 0,
+      "owner": "BioETL Team",
       "path": "reports/governance/ci-baseline.json",
       "recommended_action": "keep",
       "root_doc_kind": null,
@@ -123586,7 +123614,7 @@
   "summary": {
     "by_lifecycle": {
       "active_backlog": 1,
-      "active_quality_baseline": 137,
+      "active_quality_baseline": 138,
       "closeout_evidence": 169,
       "docs_reports_curated_entrypoint": 2,
       "docs_reports_curated_or_historical_report": 56,
@@ -123605,7 +123633,7 @@
     "by_recommended_action": {
       "archive-after-migration": 555,
       "generate-automatically": 1078,
-      "keep": 2750
+      "keep": 2751
     },
     "by_section": {
       ".github": 6,
@@ -123630,7 +123658,7 @@
       "filters": 4,
       "mkdocs.yml": 1,
       "plans": 8,
-      "reports": 905,
+      "reports": 906,
       "security": 2
     },
     "by_status": {
@@ -123638,17 +123666,17 @@
       "Archived": 1554,
       "Canonical": 83,
       "Generated": 1078,
-      "Working": 861
+      "Working": 862
     },
     "by_surface_family": {
       "active": 807,
       "archive": 1554,
       "canonical": 83,
       "generated": 1078,
-      "working": 861
+      "working": 862
     },
     "by_tracking_state": {
-      "tracked": 4383
+      "tracked": 4384
     },
     "docs_reports_local_count": 95,
     "duplicate_group_count": 80,
@@ -123661,8 +123689,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4383,
+    "total_doc_like": 4384,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4383
+    "total_doc_like_tracked": 4384
   }
 }
