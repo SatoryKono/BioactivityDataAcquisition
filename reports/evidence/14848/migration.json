@@ -1,0 +1,161 @@
+{
+  "issue": 14848,
+  "parent": 14659,
+  "dictionary": "1.0.0",
+  "inputs": {
+    "manifest.json": "4ef47f99993aa781a6859cb05174fb52141744746366303e2d05db8a5b319fb1",
+    "dictionary.csv": "6cec3a6b0fa3000d4049e3df40f2f0a5575b505081308fdf9e197c10b5d22006",
+    "aliases.json": "5e95c8f8cc2b46cf65592ee25e0bc438147acc14abb0639e3aa805d326f51e75"
+  },
+  "baseline": {
+    "decision": "ACCEPTED_RESEARCH_BASELINE",
+    "source_git": "ef3a5a0b0fea8b7eb123c5a489e3737fbabf364d",
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "version": 13,
+    "denominator": 9142,
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "snapshot_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+    "silver_delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+    "silver_delta_version": 24,
+    "gold_parquet_sha256": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d",
+    "source_run": "905a18e0-c00d-5a04-af9b-6af60a6a8958",
+    "effective_class": {
+      "filled": 9099,
+      "missing": 43
+    },
+    "effective_subclasses": {
+      "empty": 2867,
+      "specific": 5525,
+      "unresolved": 478,
+      "generic": 272
+    },
+    "missing_concrete": 3617,
+    "target_coverage": 0.9,
+    "additional_needed": 2703,
+    "subgroup_required": false
+  },
+  "scope": "Replay only. Preserve every raw label and identity. Compare rather than mutate Gold, provider data or owner proposals. No new identities or eligibility for admission.",
+  "contexts": {
+    "spellings": 144,
+    "observed_keys": 376,
+    "observed_keys_sha256": "2c7bfacd5ae609c27cc9a0ca5c9d3dddb7f8701d6455454ed15096d4a94f4382",
+    "layers": {
+      "official": {
+        "labels": 9,
+        "pairs": 3846,
+        "targets": 3846,
+        "sets_sha256": "7d694ad2f52a6231674d41e70d275979abc91078e1a4b3e3db695e00ad2144be"
+      },
+      "local": {
+        "labels": 0,
+        "pairs": 0,
+        "targets": 0,
+        "sets_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "working": {
+        "labels": 25,
+        "pairs": 6033,
+        "targets": 6033,
+        "sets_sha256": "d8f9c806e98df1421548ca4b5004d04c3667ea35e4a380e6eaf06ab9cea14fee"
+      },
+      "effective": {
+        "labels": 26,
+        "pairs": 6275,
+        "targets": 6275,
+        "sets_sha256": "4c06846c0e60661f657fa4dabf5c378b2dd22ea55321e56fa2d94131c90163f8"
+      },
+      "operational_specific": {
+        "labels": 23,
+        "pairs": 5524,
+        "targets": 5524,
+        "sets_sha256": "3203490c114d14188e0d5987a660608e8fe8a5791c3071cd63f30885e6af2ec9"
+      },
+      "owner": {
+        "labels": 50,
+        "pairs": 979,
+        "targets": 979,
+        "sets_sha256": "5dd4b519e091280aa52e502d7a9612712bc7c7412677e20df29d43f08c094caf"
+      },
+      "owner_raw": {
+        "labels": 48,
+        "pairs": 636,
+        "targets": 636,
+        "sets_sha256": "c6aeb3f010878754239d083c810e253d20be012355182a2ac508a6b906602667"
+      },
+      "owner_ec": {
+        "labels": 8,
+        "pairs": 343,
+        "targets": 343,
+        "sets_sha256": "615fd1a8bdf020bfba818abd7fbb42e33d96f22db9444cf9280c1a643328e49b"
+      },
+      "owner_prior": {
+        "labels": 5,
+        "pairs": 7,
+        "targets": 7,
+        "sets_sha256": "86e0d3cbb611c2a24a38c913a0a5d2172bbff936f40477bca4d4ce549a1764a6"
+      },
+      "A_original": {
+        "labels": 22,
+        "pairs": 254,
+        "targets": 254,
+        "sets_sha256": "acf83ef1c4de0c230e2dd78b67c204a356e5d80850ad1e30f194bb4ab2d6046e"
+      },
+      "A_proposed": {
+        "labels": 72,
+        "pairs": 254,
+        "targets": 254,
+        "sets_sha256": "3d4a5bd025bdc416ba4ea5bb52a044694272648488ba66f6fdc8f8395f955e19"
+      },
+      "L2A": {
+        "labels": 26,
+        "pairs": 6275,
+        "targets": 6275,
+        "sets_sha256": "ac52cf66abb7b3d776bde2c0a96108e6467e4e2bbc4b0d0b3e196945fb762ef8"
+      },
+      "L2B": {
+        "labels": 31,
+        "pairs": 6280,
+        "targets": 6280,
+        "sets_sha256": "4d535f092f249db687120c0ddafdef783c77b29f175aa301ec34c8baadcd3c22"
+      },
+      "L2C": {
+        "labels": 31,
+        "pairs": 6280,
+        "targets": 6280,
+        "sets_sha256": "4e80691f091873defb99c5c300f3e1299d805a92ce41ceaafe23021c935e243b"
+      }
+    },
+    "subgroup_nulls": 8294
+  },
+  "migration": {
+    "rows": 150,
+    "target_ids_sha256": "55eb4a484bfa73f7639a1546b6bbd3cb704d1bba43aa0b34d71c473bcad581ba",
+    "raw_sha256": "17cb4b3d2e216e74487b76f4b4950d7530db0eb2a283e0b0857102fef7412d5b",
+    "raw_and_projected_sha256": "83d4e7a1bde09ea4d7e2f1bebbda76a4e549beba4f33e7a6443626648f8a12c9",
+    "changed_local_view": [
+      "CHEMBL2093",
+      "CHEMBL2412"
+    ],
+    "unchanged_raw": 150,
+    "unchanged_view": 148,
+    "approved_gain": 0,
+    "production_writes": 0
+  },
+  "decisions": {
+    "GPCR": "Preserve 42 HOLD rows. Use the typed counterpart only for a separate comparison.",
+    "Cyclins (CCN)": "Only the two verified RF-001b inputs project to the local name. No other Cyclins assertion creates official membership.",
+    "Nuclear hormone receptors": "Keep all 96 official strings. Nuclear receptor is an observed effective refinement. No migration alias."
+  },
+  "maintenance": "Pin the source, layer and version. Introduce a new version for changes. Reject duplicate keys, including conflicting mappings. Unknown or missing dimensions never trigger a replacement. Preserve the prior dictionary and render the original value to roll back.",
+  "checks": [
+    "same key sets on forward and reverse replay",
+    "idempotence",
+    "duplicate rows",
+    "null subgroup",
+    "six independent key edits per rule",
+    "cross-target swap with equal counts",
+    "full source recovery"
+  ],
+  "contract": "tests/contract/test_subclass_dictionary_migration.py"
+}

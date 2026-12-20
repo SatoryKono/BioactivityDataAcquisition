@@ -15,5 +15,20 @@ def test_rf212_dictionary_selects_context_checks(name: str) -> None:
         [f"reports/evidence/14846/{name}"],
         repo_root=Path(__file__).resolve().parents[5],
     )
-    assert report["selected"] == ["tests/contract/test_subclass_dictionary_v1.py"]
+    assert sorted(report["selected"]) == [
+        "tests/contract/test_subclass_dictionary_migration.py",
+        "tests/contract/test_subclass_dictionary_v1.py",
+    ]
+    assert report["covers_full_suite"] is False
+
+
+@pytest.mark.parametrize("packet", ["14847/aliases.json", "14848/migration.json"])
+def test_rf212_aliases_and_passport_select_replay(packet: str) -> None:
+    report = build_shadow_compare(
+        [f"reports/evidence/{packet}"],
+        repo_root=Path(__file__).resolve().parents[5],
+    )
+    assert report["selected"] == [
+        "tests/contract/test_subclass_dictionary_migration.py"
+    ]
     assert report["covers_full_suite"] is False

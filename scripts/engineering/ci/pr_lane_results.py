@@ -3888,6 +3888,7 @@ TAXONOMY_STABILITY_TESTS = (
     "tests/contract/test_taxonomy_node_stability.py",
     *TAXONOMY_IDENTITY_TESTS,
 )
+_RF212_MIGRATION_TEST = "tests/contract/test_subclass_dictionary_migration.py"
 
 # Directory-level edges for generated artifacts and diagrams where an exact
 # file mapping would need hundreds of entries. Each prefix still maps to real
@@ -4149,7 +4150,6 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14812/": (
         "tests/unit/iuphar_target_class/test_rf103_eligibility.py",
     ),
-    "reports/evidence/14846/": ("tests/contract/test_subclass_dictionary_v1.py",),
     "reports/evidence/14859/": ("tests/contract/test_taxonomy_profile_binding.py",),
     "reports/evidence/target-gold-v13/": (
         IUPHAR_RF005A_SUBCLASS_LOSSES_TEST,
@@ -4227,6 +4227,12 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     "reports/evidence/14852/": (PROTEIN_FAMILY_AXIS_TEST,),
     "reports/evidence/14853/": (MOLECULAR_FUNCTION_TEST,),
+    "reports/evidence/14846/": (
+        "tests/contract/test_subclass_dictionary_v1.py",
+        _RF212_MIGRATION_TEST,
+    ),
+    "reports/evidence/14847/": (_RF212_MIGRATION_TEST,),
+    "reports/evidence/14848/": (_RF212_MIGRATION_TEST,),
     "reports/evidence/14849/": TAXONOMY_IDENTITY_TESTS,
     "reports/evidence/14850/": TAXONOMY_STABILITY_TESTS,
     "reports/evidence/14851/": TAXONOMY_STABILITY_TESTS,
