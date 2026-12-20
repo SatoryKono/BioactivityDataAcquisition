@@ -1,0 +1,6968 @@
+{
+  "issue": 14803,
+  "parent": 14624,
+  "protocol": "RF-109-inputs-v1",
+  "base": "704b9218b8c5a55af41f7267588b90375d8df7df",
+  "scope": "pre-run inputs only",
+  "input_check": "PASS",
+  "qualification": "NOT_RUN",
+  "release_authorized": false,
+  "diagnostic_run": "l2-14615-14636-20261218T1051Z",
+  "diagnostic_base": "1b5892a6bbb7ede37789f89ab5b61458e965cbb9",
+  "revision": "revision-02",
+  "versions": {
+    "chembl": 37,
+    "target_contract": "3.7.0",
+    "composite_gold_contract": "1.7.0",
+    "silver": {
+      "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "rows": 10714,
+      "version": 24
+    },
+    "gold": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "excluded": {
+        "acellular": 245,
+        "multicomponent_target_id": "CHEMBL3390824",
+        "unicellular": 1326
+      },
+      "rows": 9142,
+      "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "version": 13
+    }
+  },
+  "repo_blob_sha256": {
+    "reports/evidence/target-gold-v13/rf100-readiness.json": "390b31dca1393316f9da830a90e0f30cb1c6a2052bb1099e3d07cb4cf0188855",
+    "reports/evidence/target-gold-v13/rf100-bronze-manifest.csv": "95062156e85dae995cc34d517af207da63dacc10ff78bc987d8cb2ba10016d51",
+    "reports/evidence/target-gold-v13/rf005b-qualification.json": "296bfe86ae2d9606ce35769c8385403b5af5dfffd5f12e4643419fd739f0955f",
+    "reports/evidence/target-gold-v13/rf004c-regression.json": "82ce77e72e578526285775e53cb575ffa0e58f7ab4b2fa5ecf5fb41067c12521",
+    "configs/entities/chembl/target.yaml": "fc44efe9e3556003ef3ba1f48f47a8a5cbb60f88e32cf3f96422363d0cb6c337",
+    "configs/composites/target.yaml": "803057210fa38f67f46dee0128b2003c48a6d93ef196a6bb99309a9d21ca6ec3",
+    "docs/05-operations/runbooks/iuphar-target-classification.md": "cc04323acb59d92db98ca28ba2da6536a46755a390ef137dd8612456183e8e2d",
+    "configs/reference/iuphar/v37-offline-005/profile-offline.template.json": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "configs/reference/iuphar/v37-offline-l2c/profile-offline.template.json": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+    "configs/reference/iuphar/reviewed-subclasses/v1/manifest.json": "3ed77b58d85d8af035add98847f49231ca3211aeae815f61344c4e742ce5e2ad",
+    "reports/evidence/14782/decisions-979.csv": "2af71ed6a4c0eee0921660d4ef927ac1d2bf48021c15aee90bc26409305098e4",
+    "reports/evidence/14782/summary.json": "c70809d603d4d3666ad07bfd01d8d5f2d6649a5f32039c63bf91978fbcea20ad",
+    "reports/evidence/target-gold-v13/rf005c-coverage.json": "ecdf961f74a4d45fcc0b5d9536bc9a3e3afd0df75866721d7108929517cb56f8",
+    "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py": "022d7ff2781802cdcc1edc614fc40d01394317a79e5c379271556b6f8f35d9b9",
+    "src/bioetl/infrastructure/adapters/iuphar/_receipt_validation.py": "80112cdd98442b0c67e7fd13cc9e690d469d28146343fded6a967e126023987a",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "a055c60d91d91e0c4b185dc342d0a7bb58b628d02de432e3dffec47f7e708985",
+    "src/bioetl/infrastructure/adapters/iuphar/admission_policy.py": "3b1d959d59fc49e42bd07336deb81ef50cb6d5a99c660ecb9efcbe6132c89a5c",
+    "configs/reference/iuphar/operational-admission.json": "9a174d707a658f29c61aeca72ab526b7dbc50104b4f158486c27759105306014",
+    "tests/unit/infrastructure/adapters/iuphar/test_admission_policy.py": "84ef34a57148f2bc4c067c2b665028a1c749095cfe266ae5a4472a2fe35d3093",
+    "tests/unit/infrastructure/adapters/iuphar/test_v37_l2a.py": "904cc69d357d4acf3412901e99a4190c411a119b0251d007d062596b071a416f",
+    "tests/unit/infrastructure/adapters/iuphar/test_v37_l2b.py": "0553acbe0c9cfec17b994e866e2280b8aae4e7869e871fe391309b20ec126448"
+  },
+  "local_sha256": {
+    "delivery.json": "7bc31a65e27a7459f30c153071448a7f192bc9c9effa78daf4b529e5687abc85",
+    "revision-02/delivery-v2.json": "49a27bf1f1994d53ae3eb172cdcd810b8ea45c8f51b26a3c94bc2bee95d4fee6",
+    "bronze-manifest.csv": "922bcb5a82408a09a6292dfc129bc448e38ed268bb31e225f6fdb60b51a6114f",
+    "sources.json": "18e5d380d7ba620555b8cbd3cea7147faff4e9792d5993dbd29dd697c5095e9a",
+    "revision-02/regression-cases-v2.csv": "9032a5ec8c3934aef8bf5a365e3a7f0faf92862a08475dd88667c0b9cd6619f5",
+    "history-9142.csv": "c6ed3636df09312b15083977f4a4d8c130d390e292210c5e070edd599fd58259",
+    "projected-probes-979.csv": "9452ad9313597910b53f18e84c54de95582117c7a75097f4dbf325284e93f85f",
+    "cohort.json": "7e6c426d9f767aef0636d0d160afab5b8c7e65f0d4f296b2a30605168fe897b8"
+  },
+  "bronze": {
+    "batches": 12,
+    "raw_rows": 11055,
+    "id_lf_sha256": "1bc7050fcbad0b2fdf6efa9fde81a569db7fca4ad0e039cfdc7422367dc8f1b4",
+    "verified": "all zstd and decompressed byte hashes, lengths, counts and unique target keys"
+  },
+  "cases": [
+    {
+      "target_id": "CHEMBL1075084",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1075104",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1075125",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1075127",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1075132",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1075142",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1075194",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1075198",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1075199",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1075219",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1075234",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1075237",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1075262",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1075263",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1075292",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1075306",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1075316",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1163101",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1163111",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1169600",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1250349",
+      "packet": "historic",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "L2C_ONLY_NO_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1250363",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1250366",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1250379",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1250405",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1250414",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1275217",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1275219",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1287622",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1287624",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1287625",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1287626",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1293224",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1293230",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1293235",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1293239",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1293249",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1293256",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1293286",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1293296",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1293302",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1293304",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1293317",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1293319",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1293321",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1641353",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1641359",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1649052",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1667666",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1671611",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1687679",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1687680",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1687681",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1741165",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1741176",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1741193",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1741209",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1741210",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1741305",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1743183",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1743185",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1743186",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1764938",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1764939",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1764945",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1764946",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1770041",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1781859",
+      "packet": "Transporter",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1781861",
+      "packet": "Transporter",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1781865",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1781866",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1795095",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1795102",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1795105",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1795119",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1795124",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1795129",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1795136",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1795147",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1795151",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1795189",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1795190",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1825",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1842",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1865",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1909043",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1909482",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1909483",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1909490",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1915",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1926495",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1932893",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1932900",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1938223",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1949489",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1955709",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL1958",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2010622",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2010624",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2016429",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2021749",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2029193",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2040701",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2040703",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2046260",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2046261",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2059",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2062357",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2070",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2073692",
+      "packet": "Transporter",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2073696",
+      "packet": "Transporter",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2073707",
+      "packet": "Transporter",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2073715",
+      "packet": "Transporter",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2079853",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2098",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2100",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2101",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2111",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2114",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2146304",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2146312",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2150843",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2159",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2161",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2169735",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2176772",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2176775",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2176788",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2176792",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2176797",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2176801",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2176803",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2176808",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2176813",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2176818",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2176822",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2176832",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2176848",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2189111",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2189151",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2189153",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2216742",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2221",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2224",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2231",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2259248",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL227",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2270",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2277",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2278",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2284",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2289",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2304406",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2304407",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2310",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2311228",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2311237",
+      "packet": "historic",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "L2C_ONLY_NO_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2320",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2321621",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2331053",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2344",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2346484",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2346490",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2358",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2362976",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2362981",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2364158",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2364162",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2364674",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2364679",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2366413",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2366425",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2366427",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2366456",
+      "packet": "Ion Channel",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2366467",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2366492",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2390",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2401607",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2422",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2424501",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2424508",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2424509",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2424510",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2466",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2490",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2502",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2518",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2541",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2544",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2603",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2604",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2605",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2665",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2683",
+      "packet": "Transporter",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2703",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2720",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2730",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2732",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2735",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2774",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2788",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2830",
+      "packet": "Ion Channel",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2861",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2862",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2865",
+      "packet": "Transporter",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2882",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2909",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2911",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2922",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2943",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2980",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2981",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL2986",
+      "packet": "Transporter",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3003",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3039",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3085616",
+      "packet": "Ion Channel",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3088",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3093",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3096",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3101",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3112378",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3120044",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3122",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3124737",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3124738",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3137",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3153",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3174",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3217391",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3217397",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3218",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3225",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3232",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3232685",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3232697",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3233",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3251",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3255",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3259497",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3286073",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3286074",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3286075",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3286076",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3286077",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL329",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3308913",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3308971",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3308972",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3308973",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3308974",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3308975",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3309000",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3309048",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3309049",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3309064",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3317338",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3329082",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3341575",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3341576",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3341579",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3341581",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3351207",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3351215",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3356",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3374",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3390822",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3394",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3396944",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3407312",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3407313",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3409",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3414407",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3414413",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3421524",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3421525",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3425388",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3453",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3469",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3491",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3494",
+      "packet": "Transporter",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3509590",
+      "packet": "Transporter",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3509595",
+      "packet": "Transporter",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3522",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3573",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3580486",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3580496",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3580527",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3596084",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3600278",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3600279",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3610",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3616355",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3616358",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3616359",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3617",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3621023",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3621031",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3621036",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3632453",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3638330",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3661",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3670",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3679",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3687",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3690",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3694",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3707466",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3708197",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3708585",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3710403",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3710408",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3712854",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3712894",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3712900",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3712913",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3712914",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3712915",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3712920",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3712931",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3712932",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3712954",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3712955",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3712964",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3713000",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3713023",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3713436",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3713449",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3714703",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3721301",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3721311",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3723",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3734643",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3761",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3763006",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3770",
+      "packet": "Transporter",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3774293",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3779754",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3779761",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3783",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3784904",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3797012",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3797018",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3799",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3801",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3817",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3826866",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3826867",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3826868",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3831182",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3831203",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3831204",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3831205",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3831206",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3831207",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3831208",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3831244",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3831324",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3832956",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3879841",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3879845",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3879848",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3879857",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3879858",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3879859",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3879869",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3880",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3925",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3930",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3942",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3944",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3947",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3952",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3962",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3972",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3988590",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3988600",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3988613",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3989382",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3997",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL3998",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4028",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4064",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4087",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4104",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105704",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105713",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105716",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105727",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105746",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105747",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105779",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105780",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105803",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105810",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105815",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105872",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105888",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105890",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105891",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105895",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105899",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105913",
+      "packet": "historic",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "L2C_ONLY_NO_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105918",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105924",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105932",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105961",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105963",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105991",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4105998",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4111",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4130",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4154",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4158",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4169",
+      "packet": "Ion Channel",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4178",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4189",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4197",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4198",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4221",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4261",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295539",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295610",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295663",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295673",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295698",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295704",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295707",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295721",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295726",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295741",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295751",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295759",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295761",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295762",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295767",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295771",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295784",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295791",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295792",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295803",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295821",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295825",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295826",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295837",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295851",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295865",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295870",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295871",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295873",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295877",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295881",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295897",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295915",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295918",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295925",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295928",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295929",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295935",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295942",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295951",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295979",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295980",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295986",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295990",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4295992",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4296000",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4296009",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4296012",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4296019",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4296261",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4296263",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4296264",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4296266",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4300",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4343",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4351",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4400",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4428",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4430",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4437",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4460",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4497",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523109",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523121",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523122",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523131",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523139",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523147",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523155",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523165",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523180",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523193",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523200",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523206",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523211",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523214",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523225",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523233",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523238",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523239",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523247",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523262",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523263",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523264",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523268",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523288",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523292",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523296",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523298",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523303",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523306",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523309",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523314",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523325",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523329",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523334",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523346",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523351",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523364",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523374",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523388",
+      "packet": "Transporter",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523396",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523413",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523425",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523426",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523434",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523440",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523446",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523450",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523454",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523458",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523460",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523466",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523477",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523497",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523504",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523514",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4523586",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4524025",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4565",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4612",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4630804",
+      "packet": "historic",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "L2C_ONLY_NO_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4630821",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4630822",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4630826",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4630850",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4630860",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4630861",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4630863",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4630864",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4630876",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4630880",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4630883",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4630890",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4662942",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4665586",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4680035",
+      "packet": "historic",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "L2C_ONLY_NO_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4680039",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4680041",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4723",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4724",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4739665",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4739666",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4739685",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4739691",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4739698",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4739701",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4739702",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4739705",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4739707",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4739849",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4739852",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4739863",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4781",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4820",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4845",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4848",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4879407",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4879409",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4879417",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4879421",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4879424",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4879429",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4879430",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4879438",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4879439",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4879442",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4879459",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4879476",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4879485",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4879526",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4879549",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4880",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4888438",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4892",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4919",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4931",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4949",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4963",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4965",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4984",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL4986",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5007",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5019",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5023",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5029",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5045",
+      "packet": "historic",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "L2C_ONLY_NO_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5067",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5069361",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5069363",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5069366",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5069370",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5069371",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5069372",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5069376",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5076",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5119",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5124",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5152",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5155",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5169098",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5169116",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5169151",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5169153",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5169170",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5169172",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5169175",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5169192",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5169201",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5169207",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5176",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5178",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5243",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5272",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5273",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5280",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5291523",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5291528",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5291530",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5291533",
+      "packet": "Transporter",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5291552",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5291556",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5291561",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5291563",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5291600",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5291604",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5294",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5303553",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5303565",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5312",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5318",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5333",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5335",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5367",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5369",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5385",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5386",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5414",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5453",
+      "packet": "Transporter",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5456",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5461",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5462",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5465181",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5465255",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5465258",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5465260",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5465263",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5465277",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5465278",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5465302",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5465305",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5465308",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5465310",
+      "packet": "Transporter",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5465311",
+      "packet": "Transporter",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5465318",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5465334",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5465335",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5465337",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5465346",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5465348",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5465368",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5465545",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5465546",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5483001",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5492",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5494",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5495",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5498502",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5525",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5575",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5587",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5609",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5614",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5635",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5636",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5658",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5696",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5714",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5720",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5723575",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5724605",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5724609",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5724621",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5724629",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5724631",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5724632",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5724638",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5724644",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5724645",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5724650",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5724651",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5724672",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5724686",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5724688",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5724735",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5724742",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5724757",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5724772",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5724780",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5724913",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725018",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725019",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725022",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725026",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725029",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725031",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725038",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725039",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725042",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725049",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725053",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725060",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725068",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725075",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725088",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725092",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725110",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725125",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725126",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725133",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725141",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725145",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725147",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725150",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725157",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725165",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725170",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725174",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725191",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725197",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5725198",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5739",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5743",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5745",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5777",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5778",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5781",
+      "packet": "Receptor",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5813",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5814",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5817",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5866",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5879",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5880",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5910",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5922",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5942",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5975",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5986",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL5988",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6011",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6023",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6025",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6039",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6044",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6046",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066157",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066159",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066168",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066178",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066203",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066217",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066242",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066243",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066245",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066254",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066261",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066270",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066274",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066282",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066294",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066296",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066310",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066313",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066324",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066336",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066337",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066351",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066355",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066363",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066379",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066392",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066414",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066440",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066443",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066461",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066462",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066464",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066470",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066477",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066512",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066528",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066529",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066582",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066827",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066849",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066850",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066851",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066854",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066877",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066881",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066882",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066885",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066891",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066892",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066893",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066894",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066895",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066896",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066897",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066900",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066904",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066905",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066907",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066908",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066909",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066910",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066919",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066923",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066925",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066928",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066931",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066932",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066936",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066944",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066948",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066949",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066950",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066954",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066962",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066968",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066971",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066972",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066974",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066976",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066977",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066978",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066987",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066989",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066996",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6066997",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067005",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067006",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067015",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067018",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067031",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067045",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067046",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067061",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067068",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067078",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067081",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067102",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067104",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067110",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067123",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067133",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067138",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067149",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067151",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067160",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067164",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067173",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067180",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067184",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067206",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067214",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067237",
+      "packet": "Transporter",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067246",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067257",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067263",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067264",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067274",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067282",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067296",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067305",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067308",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067323",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067332",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067335",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067338",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067351",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067357",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067375",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067377",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067383",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067387",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067412",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067428",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067431",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067433",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067438",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067441",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067442",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067444",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067452",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067460",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067463",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067527",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067532",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067533",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067534",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067535",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067540",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067541",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067542",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067545",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067546",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067547",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067548",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067549",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067550",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067551",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067552",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067553",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067554",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067555",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067556",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067557",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067558",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067559",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067560",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067561",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067563",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067564",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067565",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067566",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067567",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067568",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067569",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067570",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067571",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067572",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067573",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067574",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067575",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067576",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067596",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067597",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067598",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067602",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067621",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6067624",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6103",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6124",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6141",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6163",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6171",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6173",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6174",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6184",
+      "packet": "Transporter",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6195752",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6196060",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6196069",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6196073",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6196076",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6196123",
+      "packet": "Enzyme",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6196184",
+      "packet": "Other Protein Target",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    },
+    {
+      "target_id": "CHEMBL6197",
+      "packet": "Transporter",
+      "input": "accepted",
+      "release": "withheld",
+      "reason": "NO_QUALIFIED_L2D_READBACK"
+    }
+  ],
+  "unresolved_inputs": [],
+  "external_registry": {
+    "filename": "rf005c-user-approved-979.csv",
+    "sha256": "9090ae652c0ee8950650998779eeff53917bcafa35f12f26b73318c44952b76f",
+    "version": "1.0.0",
+    "source_snapshot": "e5216daa671b479349aac0f892b87ee135eced1d",
+    "key_hash": "8fe3d0204b0f295fcd13435465ad58807658b8b0c1a55d0317bf303d066a801b"
+  },
+  "batches": {
+    "RF005C_594": 594,
+    "EC_343": 343,
+    "GPCR_42": 42
+  },
+  "packets": {
+    "Other Protein Target": 496,
+    "Enzyme": 366,
+    "Receptor": 86,
+    "historic": 6,
+    "Transporter": 21,
+    "Ion Channel": 4
+  },
+  "checks_rejected": [
+    "foreign key",
+    "component",
+    "accession",
+    "taxon",
+    "approved label",
+    "production admission",
+    "batch",
+    "legacy membership"
+  ],
+  "accepted_as_inputs": 979,
+  "rejected_inputs": 0,
+  "production_admitted": 0,
+  "execution_prerequisites": [
+    "approved versioned rules",
+    "eligibility verdicts per entry",
+    "pinned dependencies",
+    "RF-008 receipt before release"
+  ]
+}
