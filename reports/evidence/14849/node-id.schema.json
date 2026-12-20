@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bioetl:taxonomy:node-id:1",
+  "title": "TC-RF-213 stable taxonomy node ID, version 1",
+  "description": "A single canonical identifier. Graph release, lifecycle, parents, display names and citations belong to the versioned record. This schema checks identity syntax, not the existence of a family or a classification decision.",
+  "type": "string",
+  "oneOf": [
+    {
+      "title": "GtoPdb family number",
+      "pattern": "^gtopdb\\.family:[1-9][0-9]*(?![\\s\\S])",
+      "not": {
+        "enum": [
+          "gtopdb.family:971",
+          "gtopdb.family:1032",
+          "gtopdb.family:1058",
+          "gtopdb.family:1084"
+        ]
+      }
+    },
+    {
+      "title": "Auxiliary key in the 2026.3.1 catalog only",
+      "enum": [
+        "iuphar.family.aux:971",
+        "iuphar.family.aux:1032",
+        "iuphar.family.aux:1058",
+        "iuphar.family.aux:1084"
+      ]
+    },
+    {
+      "title": "Composite key preserved literally in the 2026.3.1 family file",
+      "enum": [
+        "iuphar.family.composite:0690-1",
+        "iuphar.family.composite:0690-2",
+        "iuphar.family.composite:0690-3",
+        "iuphar.family.composite:0690-4",
+        "iuphar.family.composite:0690-5",
+        "iuphar.family.composite:0690-6",
+        "iuphar.family.composite:0864-1"
+      ]
+    },
+    {
+      "title": "Persistent, independently allocated local UUIDv4",
+      "pattern": "^bioetl\\.local:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    }
+  ]
+}

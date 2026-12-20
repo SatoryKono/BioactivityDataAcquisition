@@ -4210,6 +4210,10 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
+    "reports/evidence/14849/": (
+        "tests/contract/test_taxonomy_node_identity_schema.py",
+        "tests/contract/test_taxonomy_family_audit.py",
+    ),
 }
 
 FAST_GOVERNANCE = "fast-governance"

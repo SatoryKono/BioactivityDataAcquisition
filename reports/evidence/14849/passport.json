@@ -1,0 +1,16 @@
+{
+  "accepted": 15,
+  "cases": 36,
+  "issue": 14849,
+  "rejected": 21,
+  "release": "2026.3.1",
+  "schema": "urn:bioetl:taxonomy:node-id:1",
+  "sha256": {
+    "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_family.csv": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3",
+    "reports/evidence/14849/cases.json": "d26dc544b65a6cdb99fbd2ed353e8e4ac90550cabff711b83f42e0e23f64e350",
+    "reports/evidence/14849/node-id.schema.json": "06b59bba7f430c2b91e288ac63b71748fddad2dd8f3b358be97222946861a2a8",
+    "reports/quality/taxonomy_family_audit.csv": "fcd19385f41f27c20a8651f5a7c0c0f609fbc4b2190f48b8a53a53ac363fd038",
+    "src/iuphar_target_class/gtopdb_2026_3_1.py": "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef"
+  },
+  "unresolved": []
+}
