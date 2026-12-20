@@ -1,6 +1,6 @@
 """Read-only RF-211 inventory for ADR-068.
 
-The inventory records existing classification fields, the ten B.1 axes, four
+The inventory records existing classification fields, the ten B.1 axes, five
 worked examples, and the Gold v13 comparison status. It does not write Gold or
 Silver, add physical columns, or treat a missing live table as a row match.
 """
@@ -43,9 +43,6 @@ GOLD_PARQUET_SHA256 = "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940
 GOLD_PROFILE = "v37-offline-005"
 PRODUCTION_DECISION = "NO_GO"
 COMPARISON_BLOCKED = "BLOCKED"
-SEARCH_ROOTS = ("data", "reports")
-PARQUET_SUFFIX = ".parquet"
-DELTA_LOG = "_delta_log"
 
 YAML_FIELDS = (
     "target_type",
@@ -325,56 +322,57 @@ def _vocabulary_summary(path: Path) -> dict[str, Any]:
     }
 
 
-def _delta_log_has_gold_v13(delta_log: Path) -> bool:
-    """Return true only when a Delta log names the pinned Gold v13 table."""
-    for path in sorted(delta_log.glob("*.json")):
-        text = path.read_text(encoding="utf-8", errors="replace")
-        if GOLD_DELTA_ID in text:
-            return True
-    return False
-
-
-def _gold_v13_hits(root: Path, base: Path) -> tuple[list[str], list[str]]:
-    """Collect pinned Gold v13 parquet and Delta-log hits under one root."""
-    parquet_hits: list[str] = []
-    delta_hits: list[str] = []
-    for path in base.rglob("*"):
-        if path.is_dir() and path.name == DELTA_LOG and _delta_log_has_gold_v13(path):
-            delta_hits.append(path.parent.relative_to(root).as_posix())
-        elif (
-            path.is_file()
-            and path.suffix == PARQUET_SUFFIX
-            and sha256_file(path) == GOLD_PARQUET_SHA256
-        ):
-            parquet_hits.append(path.relative_to(root).as_posix())
-    return parquet_hits, delta_hits
-
-
-def locate_gold_v13(root: Path) -> dict[str, Any]:
-    """Find a local Gold v13 table. Absence stays BLOCKED."""
-    parquet_hits: list[str] = []
-    delta_hits: list[str] = []
-    for relative in SEARCH_ROOTS:
-        base = root / relative
-        if not base.exists():
-            continue
-        found_parquet, found_delta = _gold_v13_hits(root, base)
-        parquet_hits.extend(found_parquet)
-        delta_hits.extend(found_delta)
-    present = bool(parquet_hits or delta_hits)
+def _tracked_comparison() -> dict[str, Any]:
+    """Local Delta copies and exports are outside the tracked input set."""
     return {
-        "status": "FOUND" if present else COMPARISON_BLOCKED,
-        "live_table_present": present,
-        "parquet_matches": parquet_hits,
-        "delta_log_parents": sorted(delta_hits),
+        "status": COMPARISON_BLOCKED,
+        "live_table_present": None,
+        "parquet_matches": [],
+        "delta_log_parents": [],
         "compared_rows": 0,
         "stored_rows_rewritten": 0,
         "row_for_row_equal": None,
-        "reason": (
-            "live Gold v13 table is present; this slice still performs no rewrite"
-            if present
-            else "Gold v13 Delta/parquet is absent; row-for-row equality is not claimed"
-        ),
+        "reason": "Tracked inventory only. A separate live comparison is required.",
+    }
+
+
+def _validate_population(rows: list[dict[str, Any]]) -> None:
+    ids = [row["target_id"] for row in rows]
+    if len(ids) != GOLD_ROWS or len(set(ids)) != GOLD_ROWS:
+        raise ValueError("unexpected or duplicate Gold target IDs")
+    encoded = ("\n".join(sorted(ids)) + "\n").encode()
+    if hashlib.sha256(encoded).hexdigest() != GOLD_IDS_SHA256:
+        raise ValueError("Gold target ID digest mismatch")
+    if not all(row["_is_current"] is True for row in rows):
+        raise ValueError("unexpected historical rows in Gold v13")
+    if {row["target_class_profile_sha256"] for row in rows} != {GOLD_PROFILE_SHA256}:
+        raise ValueError("Gold profile mismatch")
+
+
+def inspect_delta(path: Path) -> dict[str, Any]:
+    """Read an explicit local Delta version independently of published evidence."""
+    from deltalake import DeltaTable
+
+    table = DeltaTable(str(path.resolve(strict=True)), version=GOLD_VERSION)
+    if table.metadata().id != GOLD_DELTA_ID or table.version() != GOLD_VERSION:
+        raise ValueError("unexpected Gold Delta identity or version")
+    columns = [
+        "target_id",
+        "_is_current",
+        "target_class_profile_sha256",
+        "effective_class",
+        "target_subgroup",
+    ]
+    rows = table.to_pyarrow_dataset().to_table(columns=columns).to_pylist()
+    _validate_population(rows)
+    return {
+        "delta_id": table.metadata().id,
+        "version": table.version(),
+        "verified_target_ids": len(rows),
+        "unassigned_parents": sum(row["effective_class"] is None for row in rows),
+        "populated_subgroups": sum(bool(row["target_subgroup"]) for row in rows),
+        "row_for_row_equal": None,
+        "stored_rows_rewritten": 0,
     }
 
 
@@ -465,7 +463,7 @@ def build_inventory(root: Path | None = None) -> dict[str, Any]:
         "fields": _field_inventory(checkout),
         "gold_v13": {
             **_qualification_pins(checkout / QUALIFICATION),
-            "comparison": locate_gold_v13(checkout),
+            "comparison": _tracked_comparison(),
         },
         "handoff": {
             "issues": list(HANDOFF_ISSUES),
@@ -576,13 +574,22 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--check", action="store_true")
+    parser.add_argument(
+        "--gold-delta", type=Path, help="Read a local Gold v13 table with --check"
+    )
     args = parser.parse_args(argv)
+    if args.gold_delta is not None and not args.check:
+        parser.error("--gold-delta requires --check")
     root = repo_root()
     payload = build_inventory(root)
     if args.write:
         write_inventory(root, payload)
     else:
         check_inventory(root, payload)
+        if args.gold_delta is not None:
+            sys.stdout.write(
+                json.dumps(inspect_delta(args.gold_delta), sort_keys=True) + "\n"
+            )
     comparison = payload["gold_v13"]["comparison"]["status"]
     sys.stdout.write(
         f"RF-211 inventory: {GOLD_ROWS} pinned Gold rows, comparison {comparison}, writes 0\n"
