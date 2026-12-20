@@ -134,3 +134,37 @@ def test_candidate_requires_explicit_nulls_in_the_reference(contract, replay) ->
     assert incomplete.pop("target_subgroup") is None
     candidate = build_candidate_decision_model(base, {**accepted, _NO_GO: incomplete})
     _reject(candidate, frame)
+
+
+def test_rf105_official_gpcr_keeps_canonical_label_and_ligand_rename_stays_empty(
+    contract, replay
+) -> None:
+    _, _, frame = contract
+    rows, accepted = replay
+    observed = frame.set_index("target_id")
+    gpcr = observed.loc["CHEMBL1785"]
+    assert gpcr["target_working_subclass"] == "G protein-coupled receptors"
+    assert json.loads(gpcr["effective_subclasses"]) == ["G protein-coupled receptors"]
+    assert json.loads(gpcr["iuphar_subclasses"]) == ["G protein-coupled receptors"]
+    assert accepted[_NO_GO]["effective_subclasses"] == "[]"
+    renamed = {
+        **rows[_NO_GO],
+        "pref_name": "G protein-coupled receptor ligand",
+        "target_description": "G protein-coupled receptor ligand",
+    }
+    adapter = IupharTargetClassificationAdapter(
+        load_review_profile(), table_contract="3.7.0"
+    )
+    projection = (
+        adapter.classify_batch(
+            (TargetClassificationInput(_NO_GO, renamed),),
+            run_id="rf105",
+            run_started_at="2026-12-14T06:24:39+00:00",
+        )
+        .results[0]
+        .projection
+    )
+    assert projection["effective_subclasses"] == "[]"
+    assert projection["target_working_subclass"] is None
+    assert "GPCR" not in str(projection["effective_subclasses"])
+    assert "Nuclear receptor" not in str(projection["effective_subclasses"])

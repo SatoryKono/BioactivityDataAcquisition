@@ -11,3 +11,15 @@ The canonical digest covers the imported events before binding. Use
 `bind_gold(decision, current_gold_v13_row)` to check identity and capture form
 and prior state separately. Imported decisions remain pending scientific
 review. Neither import nor binding admits a production profile.
+
+## RF-105 GPCR inventory (#14620)
+
+`verify_rf105_inventory` rebuilds the 44 research Receptor IDs from
+`reports/evidence/target-gold-v13/rf005c-remaining.csv` and the rf001a/rf003b
+ledgers. The 42 `GPCR` abbreviations load only from the owner CSV above.
+A missing owner file keeps the inventory `BLOCKED` and does not reconstruct
+those 42 IDs from aggregates. `CHEMBL4892` stays `REVIEW_DISAGREEMENT`.
+New assignments remain 0. The current ordinary and Composite readers still
+accept an unproven GPCR label on an unassigned Receptor; the independent
+`accepted` path rejects that substitution. The five-parent route in #14635
+must land before this set is loaded.

@@ -1124,6 +1124,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/enzyme_activity_cases.py": (
         "tests/unit/iuphar_target_class/test_enzyme_activity_audit.py",
     ),
+    "src/iuphar_target_class/rf105_gpcr_inventory.py": (
+        "tests/unit/iuphar_target_class/test_rf105_gpcr_inventory.py",
+        _TARGET_EFFECTIVE_SUBCLASS_TEST,
+        "tests/contract/test_target_candidate_decision.py",
+    ),
     "src/bioetl/domain/schemas/chembl/_target_model_factories.py": (
         GOLD_SCHEMA_SNAPSHOT_TEST,
         _TARGET_EC_CONTRACT_TEST,
@@ -4134,6 +4139,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         IUPHAR_RF005A_SUBCLASS_LOSSES_TEST,
         IUPHAR_RF100_READINESS_TEST,
         _RF211_TAXONOMY_INVENTORY_TEST,
+        "tests/unit/iuphar_target_class/test_rf105_gpcr_inventory.py",
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
     "reports/evidence/12461/": (

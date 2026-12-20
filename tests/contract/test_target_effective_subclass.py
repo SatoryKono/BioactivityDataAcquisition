@@ -859,3 +859,52 @@ def test_rf107_registry_covers_twenty_five_unique_decisions():
     assert set(ION_CHANNEL_REVIEWS) == {
         row["target_id"] for row in rows if row["parent"] == "Ion Channel"
     }
+
+
+def _unassigned_receptor_row(schema):
+    frame, ec = _synthetic_partial_ec_row(schema, 2)
+    return (
+        frame.assign(
+            effective_class="Receptor",
+            iuphar_subclasses="[]",
+            effective_subclasses="[]",
+            target_subclass_status="unassigned",
+            target_subclass_evidence=_subclass_evidence(
+                ec, reason="source_unavailable"
+            ),
+            effective_subclass_projection_version=EFFECTIVE_SUBCLASS_VERSION,
+            target_working_subclass=None,
+            target_subgroup=None,
+            pref_name="G protein-coupled receptor kinase ligand",
+        )
+        .iloc[0]
+        .to_dict()
+    )
+
+
+@pytest.mark.parametrize("schema", SCHEMAS)
+@pytest.mark.parametrize(
+    "label",
+    [
+        '["G protein-coupled receptors"]',
+        '["GPCR"]',
+        '["Hydrolase"]',
+        '["G protein-coupled receptor ligand"]',
+    ],
+)
+def test_rf105_unproven_receptor_label_is_rejected_with_independent_accepted(
+    schema, label
+):
+    from bioetl.domain.normalization.target_effective_subclass import (
+        valid_effective_subclasses,
+    )
+
+    row = _unassigned_receptor_row(schema)
+    accepted = {**row, **project_effective_subclass(row)}
+    assert valid_effective_subclasses(row)
+    assert accepted["effective_subclasses"] == "[]"
+    swapped = {**row, "effective_subclasses": label}
+    assert not valid_effective_subclasses(swapped, accepted=accepted)
+    nuclear = {**row, "effective_subclasses": '["Nuclear receptor"]'}
+    assert not valid_effective_subclasses(nuclear)
+    assert project_effective_subclass(row).get("effective_subclasses") is None
