@@ -1,10 +1,71 @@
 {
   "issue": 14904,
+  "parent_issue": 14824,
   "packet": "3/4",
-  "base_main": "332eda388e4",
+  "base_main": "f1fe6668d6a4b0a23f46356b8136be5444ceeaf5",
   "cohort_total": 496,
   "packet_total": 124,
-  "ids_sha256": "010b5ee83a2b67206a692baa446edf5d4aa0bc35a200149ffe6d0c6f31421639",
+  "revision": 2,
+  "parent": "Other Protein Target",
+  "filter": "parent matches exactly and in_l2c = 0",
+  "order": "target_id ascending, lexical",
+  "start_index": 248,
   "first_id": "CHEMBL4739863",
-  "last_id": "CHEMBL6066512"
+  "last_id": "CHEMBL6066512",
+  "ids_sha256": "4a55a8af4f53b8080ef55acd8b0d7eae4394907c479bf442c085b8e431bdace6",
+  "cohort_sha256": "cf69c959d8f4d33c5da5004c6932d6bd812b5ada5e647685abd9639c3b8b614a",
+  "csv_sha256": "3db167364e4f5fe1f0b45dfe9d93380ecc515740833d46349a9b98813a4a6b85",
+  "source_sha256": {
+    "decisions-979.csv": "2af71ed6a4c0eee0921660d4ef927ac1d2bf48021c15aee90bc26409305098e4",
+    "review-key-979.csv": "3540a12887742c5fbc1f8505cdd32e39509aaf7d335bb17621d999f5def76413",
+    "review-key-979-v2.csv": "b002964db637dfd02bd42bb2f81eb4ca3ea70113d535007145d61456a2753e22"
+  },
+  "gold": {
+    "version": 13,
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "part_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477"
+  },
+  "correction": {
+    "previous_csv_sha256": "5e817cfd592beda20b4a07cd0dee3469cc4f15331cb7b52606210a8942d76837",
+    "removed_from_this_packet": [],
+    "added_to_this_packet": [],
+    "changed_reason_among_retained": 124
+  },
+  "results": {
+    "accepted": 0,
+    "hold": 124,
+    "reason_counts": {
+      "direct_provider_family_type": 5,
+      "source_unavailable": 119
+    },
+    "production_admitted": 0,
+    "data_writes": 0
+  },
+  "remaining": {
+    "outside_this_packet": 372,
+    "packet_issues": [
+      14902,
+      14903,
+      14905
+    ],
+    "independent_review_required": 124
+  },
+  "negative_controls": [
+    "missing",
+    "duplicate",
+    "foreign_id",
+    "changed_component_id",
+    "changed_accession",
+    "changed_taxon",
+    "changed_form_sha256",
+    "changed_parent",
+    "changed_approved_label",
+    "changed_reason",
+    "changed_gold_v13_reason",
+    "changed_gold_evidence_sha256",
+    "changed_verdict",
+    "changed_gate",
+    "changed_production_admitted"
+  ]
 }
