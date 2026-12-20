@@ -178,3 +178,17 @@ def test_runtime_guidance_doc_routes_stay_fail_closed(unknown: str) -> None:
         build_shadow_compare([unknown], repo_root=ROOT)
     with pytest.raises(ValueError, match="unmapped paths"):
         build_shadow_compare([*reviewed, unknown], repo_root=ROOT)
+
+
+def test_stream_c_protocol_runbook_selects_audit_owners() -> None:
+    report = build_shadow_compare(
+        ["docs/05-operations/runbooks/iuphar-stream-c-audit-protocols.md"],
+        repo_root=ROOT,
+    )
+    selected = set(report["selected"])
+    assert "tests/unit/infrastructure/audit/test_stream_c_class_audit.py" in selected
+    assert "tests/unit/infrastructure/audit/test_stream_c_14669.py" in selected
+    assert (
+        "tests/unit/iuphar_target_class/test_target_classification_correction.py"
+        in selected
+    )
