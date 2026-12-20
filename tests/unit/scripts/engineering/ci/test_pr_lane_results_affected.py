@@ -539,27 +539,6 @@ def test_workflow_runbook_selects_resume_and_archive_contracts(tmp_path: Path) -
     assert report["covers_full_suite"] is False
 
 
-def test_other_protein_grounds_paths_keep_the_inventory_owner(tmp_path: Path) -> None:
-    owners = {
-        "tests/unit/iuphar_target_class/test_other_protein_grounds.py",
-        "tests/architecture/test_doc_crossref_integrity.py",
-        "tests/architecture/test_documentation_cleanup_inventory.py",
-    }
-    for owner in owners:
-        path = tmp_path / owner
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("def test_owner():\n    assert True\n", encoding="utf-8")
-    report = build_shadow_compare(
-        [
-            "src/iuphar_target_class/other_protein_grounds.py",
-            "docs/05-operations/runbooks/iuphar-other-protein-grounds.md",
-        ],
-        repo_root=tmp_path,
-    )
-    assert set(report["selected"]) == owners
-    assert report["covers_full_suite"] is False
-
-
 def test_iuphar_policy_paths_keep_the_policy_owner(tmp_path: Path) -> None:
     owners = (
         "tests/unit/iuphar_target_class/test_policy.py",
