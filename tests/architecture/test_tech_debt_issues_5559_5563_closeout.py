@@ -179,6 +179,8 @@ def test_issue_5562_skip_inventory_entries_are_individually_accountable() -> Non
         # EX-014 (#13527) Windows symlink traversal skip for V33 rehearsal lock root.
         "#13527": 1,
         "#13983": 1,
+        # RF-214 physical replay requires the external Gold v13 Delta table.
+        "#14855": 1,
     }
 
 

@@ -241,6 +241,19 @@ entries:
     vcr_related: false
     review_date: "2026-09-30"
     rationale: OpenAlex live contract tests skip closed only when the endpoint is unreachable or rate-limited (HTTP 429); a received HTTP 5xx fails closed via pytest.fail (#11772).
+  - path: tests/contract/test_protein_axes.py
+    suite: contract
+    category: optional_local_fixture_absence
+    owner: "@bioetl-platform"
+    linked_issue: "#14855"
+    lifecycle: permanent_policy
+    reviewed_skip_calls: 1
+    vcr_related: false
+    review_date: "2026-12-21"
+    rationale: >
+      Only the three physical Delta readbacks require the archived Gold v13
+      table at BIOETL_RF214_GOLD. Packet replay, cross-axis checks and
+      negative controls run unconditionally from the committed inputs.
   - path: tests/contract/test_pubchem_contract.py
     suite: contract
     category: live_endpoint_unavailability
