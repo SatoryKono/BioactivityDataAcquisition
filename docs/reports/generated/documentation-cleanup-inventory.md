@@ -54,7 +54,7 @@
 | --- | --- |
 | Active | 807 |
 | Archived | 1554 |
-| Canonical | 83 |
+| Canonical | 84 |
 | Generated | 1078 |
 | Working | 865 |
 
@@ -64,7 +64,7 @@
 | --- | --- |
 | active | 807 |
 | archive | 1554 |
-| canonical | 83 |
+| canonical | 84 |
 | generated | 1078 |
 | working | 865 |
 
@@ -74,7 +74,7 @@
 | --- | --- |
 | archive-after-migration | 559 |
 | generate-automatically | 1078 |
-| keep | 2750 |
+| keep | 2751 |
 
 ## Cleanup Candidates
 
