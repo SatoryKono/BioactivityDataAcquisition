@@ -1686,6 +1686,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_enzyme_activity_profile.py",
     ),
     "src/iuphar_target_class/protein_axes.py": ("tests/contract/test_protein_axes.py",),
+    "src/iuphar_target_class/taxonomy_cohort_profile.py": (
+        "tests/unit/iuphar_target_class/test_taxonomy_cohort_profile.py",
+    ),
     "src/iuphar_target_class/reference_coverage.py": (
         "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
     ),
@@ -4193,6 +4196,9 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14855/": ("tests/contract/test_protein_axes.py",),
     "reports/evidence/14821/": (
         "tests/unit/iuphar_target_class/test_taxonomy_eligibility.py",
+    ),
+    "reports/evidence/14822/": (
+        "tests/unit/iuphar_target_class/test_taxonomy_cohort_profile.py",
     ),
     "reports/evidence/target-gold-v13/": (
         IUPHAR_RF005A_SUBCLASS_LOSSES_TEST,

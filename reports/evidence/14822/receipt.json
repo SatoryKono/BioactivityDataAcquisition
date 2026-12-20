@@ -1,0 +1,27 @@
+{
+  "admitted_operations": [],
+  "release_authorized": false,
+  "research_sha256": "7935e1180495acbc8908ef4f0a281030ac6b48bb30948726475fb84ffc190c3a",
+  "target": {
+    "gold": {
+      "after": "19ff6593b2e7f4878b5f31c200d80038d27307b1124b6d7fe0ecb1af5bfe9d05",
+      "before": "19ff6593b2e7f4878b5f31c200d80038d27307b1124b6d7fe0ecb1af5bfe9d05",
+      "dispositions": {
+        "DENY_L2D": 979,
+        "PRESERVE_BASELINE": 8163
+      },
+      "rows": 9142
+    },
+    "silver": {
+      "after": "1518d466ecae0dc5594d7344a5a86392c90ac417085485d16262d6ca1f67f342",
+      "before": "1518d466ecae0dc5594d7344a5a86392c90ac417085485d16262d6ca1f67f342",
+      "dispositions": {
+        "DENY_L2D": 979,
+        "PRESERVE_BASELINE": 8163,
+        "SILVER_ONLY": 1572
+      },
+      "rows": 10714
+    }
+  },
+  "version": "TC-RF-220-research-v1"
+}

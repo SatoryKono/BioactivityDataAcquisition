@@ -1,0 +1,12 @@
+{
+  "admitted_operations": [],
+  "base": "551b9201f738cf067efa3c685e5aad5d07ee8629",
+  "cohort": "TC-RF-220-cohort-v1",
+  "controls_sha256": "7387b4563dedab40e2f3f9e86f06272b4c1df7894cbefeb828e0b592827edb3f",
+  "receipt_sha256": "23cd0b10b9b81e15f823a20a9f4930c9e724f084dd18b64d62f0686fdb45cf98",
+  "release_authorized": false,
+  "release_sha256": null,
+  "research_sha256": "7935e1180495acbc8908ef4f0a281030ac6b48bb30948726475fb84ffc190c3a",
+  "selection_sha256": "1ef0b426a4d5ab2944bbdddc53ab347cbeacdfe3dd67862efe528ba0e8b5a619",
+  "version": "TC-RF-220-research-v1"
+}
