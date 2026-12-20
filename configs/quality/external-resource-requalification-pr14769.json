@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "6ec4ea887a77d299276e14ad52ce0289f307adb7",
+  "source_ref": "fa1e2605f5d398ea3eff813ae09969cac6d41368",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_composite_gold_validation.py": "PR #14769 recovers Composite component fields for Receptor before the ordinary subclass validator. The module parses already loaded evidence and acquires no files, sockets, threads, or other external resources.",
+    "src/bioetl/domain/normalization/target_effective_subclass.py": "PR #14769 dispatches receptor and ion-channel projection through the parent subclass guard. The module selects labels from in-memory rows and acquires no files, sockets, threads, or other external resources.",
+    "src/bioetl/domain/normalization/target_parent_subclass_guard.py": "PR #14769 adds a resource-free five-parent subclass guard for #14635. The module compares in-memory labels and review tables and acquires no files, sockets, threads, or other external resources.",
+    "src/bioetl/domain/normalization/target_subclass_decision.py": "PR #14769 rejects unprojected subclass substitutions against the official label set. The module validates in-memory decision fields and acquires no files, sockets, threads, or other external resources."
+  },
+  "line_updates": {},
+  "new_resources": []
+}
