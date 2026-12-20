@@ -1,0 +1,79 @@
+{
+  "issue": 14854,
+  "version": "1.0.0",
+  "base": "26559568f97e4c2b5c83fb704a6bf17d0af6810a",
+  "gold": {
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "version": 13,
+    "rows": 9142,
+    "file": "part-00001-45cc172d-d7f9-4d1b-8164-3b7275a2f8c9-c000.snappy.parquet",
+    "file_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+    "sorted_ids_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477"
+  },
+  "chembl": 37,
+  "history": "iubmb-ec-transfer-2026-12-18",
+  "inputs": {
+    "reports/evidence/14827/manifest.json": "b8d5c1c44419f5f6a5e3488b4750c01ab1cc0855f2a9b102aaed2ae8baa0d2f6",
+    "src/iuphar_target_class/enzyme_activity_audit.py": "1687a019a3d1b40d352c93437246d3c220c58ba1a63b076356fc16224002bf2d",
+    "src/iuphar_target_class/ec_carryover_audit.py": "fc223c9c63175b5b41b69793899a3ca48dbdd09de2fb155dd018acbcefb25937",
+    "src/iuphar_target_class/normalization.py": "12090ee46adac0318437b2a4bb7bee0828b77b49e0c545dc0f6d865dedb9b1cb"
+  },
+  "original_14827": {
+    "manifest_sha256": "b8d5c1c44419f5f6a5e3488b4750c01ab1cc0855f2a9b102aaed2ae8baa0d2f6",
+    "audit_sha256": "1884e59d4b4e6198dfdac2efdb95a60cdc90e461f7a9a96a5dff64eb16ea35be",
+    "predicate": [
+      "    mismatches = [\n",
+      "        field\n",
+      "        for field in (\"accession\", \"taxon\", \"component_id\", \"target_id\")\n",
+      "        if publication.get(field)\n",
+      "        and publication.get(field)\n",
+      "        != str(\n",
+      "            {\n",
+      "                \"accession\": evidence.get(\"accession\"),\n",
+      "                \"taxon\": evidence.get(\"taxon\"),\n",
+      "                \"component_id\": evidence.get(\"component_id\"),\n",
+      "                \"target_id\": evidence.get(\"target_id\"),\n",
+      "            }[field]\n",
+      "        )\n",
+      "    ]\n",
+      "    return {\n",
+      "        \"scope_ok\": observed[\"scope_ok\"],\n",
+      "        \"publication_mismatches\": mismatches,\n",
+      "        \"complex_only\": observed[\"complex_only\"],\n",
+      "        \"proves_subunit_catalysis\": bool(\n",
+      "            observed[\"scope_ok\"] and not mismatches and not observed[\"complex_only\"]\n",
+      "        ),\n",
+      "    }\n",
+      "\n",
+      "\n"
+    ]
+  },
+  "selection": {
+    "chembl_present": 137,
+    "chain_transfer_control": 1,
+    "total": 138,
+    "outside": 839
+  },
+  "tokens": {
+    "complete": 71,
+    "partial": 19,
+    "transferred": 64
+  },
+  "additional_transfers": [
+    "CHEMBL1275223",
+    "CHEMBL3880",
+    "CHEMBL5169139"
+  ],
+  "technical_replay": {
+    "ids": 977,
+    "observations": 1954,
+    "empty_publication_before": 977,
+    "empty_publication_after": 0,
+    "key_only_before": 977,
+    "key_only_after": 0
+  },
+  "rows_sha256": "151c5895134ab658c20d0f7120a0033d3d139734679a79bb22eac17136841243",
+  "accepted_for_14661": [],
+  "production_admitted": false
+}
