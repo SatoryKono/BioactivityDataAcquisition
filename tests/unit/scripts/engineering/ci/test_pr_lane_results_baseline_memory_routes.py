@@ -186,6 +186,10 @@ def test_stream_c_protocol_runbook_selects_audit_owners() -> None:
         repo_root=ROOT,
     )
     selected = set(report["selected"])
+    assert (
+        "tests/unit/scripts/engineering/qa/test_report_target_class_stream_c_audit.py"
+        in selected
+    )
     assert "tests/unit/infrastructure/audit/test_stream_c_class_audit.py" in selected
     assert "tests/unit/infrastructure/audit/test_stream_c_14669.py" in selected
     assert (

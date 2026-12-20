@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import sys
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -61,7 +62,7 @@ def _write_csv(
 def _write_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True)
-    path.write_text(text + "\n", encoding="utf-8")
+    path.write_text(text + "\n", encoding="utf-8", newline="\n")
 
 
 def _snapshot_paths(gold_root: Path | None) -> tuple[Path | None, Path | None]:
@@ -342,6 +343,24 @@ def _role_only_sensitivity(gold_root: Path | None) -> dict[str, Any]:
     }
 
 
+def _approval_registry(path: Path) -> tuple[set[str], str]:
+    """Bind the selected IDs and their checksum to a single input snapshot."""
+    data = path.read_bytes()
+    seen: set[str] = set()
+    approved: set[str] = set()
+    with io.StringIO(data.decode("utf-8-sig"), newline="") as stream:
+        for row in csv.DictReader(stream, strict=True):
+            target = (row.get("target_id") or "").strip()
+            if not target or target in seen:
+                raise ValueError("missing or duplicate target_id in approval registry")
+            seen.add(target)
+            if (row.get("approved") or "").strip():
+                approved.add(target)
+    if not approved:
+        raise ValueError("empty approval registry")
+    return approved, hashlib.sha256(data).hexdigest()
+
+
 def build_coverage_registry(
     evidence_dir: Path,
     *,
@@ -349,6 +368,12 @@ def build_coverage_registry(
     gold_root: Path | None = None,
 ) -> dict[str, Any]:
     """Build the #14669 residual ledger and the coverage arithmetic."""
+    if approvals is None or not approvals.is_file():
+        return {"status": "BLOCKED", "reason": "coverage requires --approvals"}
+    try:
+        approval_ids, approval_sha = _approval_registry(approvals)
+    except (ValueError, csv.Error, OSError) as exc:
+        return {"status": "BLOCKED", "reason": str(exc)}
     report = json.loads((evidence_dir / RF005C_COVERAGE_JSON).read_bytes())
     gaps = _read_csv(evidence_dir / RF005C_REMAINING_CSV)
     total = int(report["totals"]["n"])
@@ -368,15 +393,8 @@ def build_coverage_registry(
         reasons[row.get("reason_id", "")] = reasons.get(row.get("reason_id", ""), 0) + 1
         parent = row.get("parent", "")
         parents[parent] = parents.get(parent, 0) + 1
-    approval_ids: set[str] = set()
-    approval_sha = ""
-    if approvals is not None and approvals.exists():
-        approval_ids = {
-            row.get("target_id", "")
-            for row in _read_csv(approvals)
-            if row.get("approved", "").strip()
-        }
-        approval_sha = _sha256_file(approvals)
+    if not approval_ids.issubset({row["target_id"] for row in gaps}):
+        return {"status": "BLOCKED", "reason": "approval outside the residual cohort"}
     proposed_ids = {
         row.get("target_id", "") for row in gaps if row.get("proposed_only")
     }
@@ -398,7 +416,7 @@ def build_coverage_registry(
     methods = {
         "approval_registry": {
             "candidates": len(approval_ids),
-            "source": approvals.name if approvals is not None else "",
+            "source": approvals.name,
             "source_sha256": approval_sha,
             "protocol": "#14615, #14617, #14626",
             "status": "QUALIFICATION_PENDING",
@@ -539,9 +557,16 @@ def main(argv: Sequence[str] | None = None) -> int:
             ),
         ),
     }
+    # A blocked scope must leave every previously published registry intact.
+    prepared = []
     for scope in scopes:
         name, builder = builders[scope]
         payload = builder()
+        if payload["status"] == "BLOCKED":
+            print(f"{scope}: BLOCKED: {payload['reason']}", file=sys.stderr)
+            return 1
+        prepared.append((scope, name, payload))
+    for scope, name, payload in prepared:
         rows = payload.pop("rows", [])
         if rows:
             _write_csv(

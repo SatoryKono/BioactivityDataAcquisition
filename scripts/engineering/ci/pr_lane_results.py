@@ -1747,6 +1747,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ROOT_GOVERNANCE_DOCS_TEST,
         "tests/unit/infrastructure/audit/test_stream_c_class_audit.py",
         "tests/unit/infrastructure/audit/test_stream_c_14669.py",
+        "tests/unit/scripts/engineering/qa/test_report_target_class_stream_c_audit.py",
         "tests/unit/iuphar_target_class/test_target_classification_correction.py",
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),

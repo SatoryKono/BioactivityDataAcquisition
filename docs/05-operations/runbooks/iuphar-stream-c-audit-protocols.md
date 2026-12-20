@@ -70,11 +70,15 @@ python -m scripts.engineering.qa report-target-class-stream-c-audit --scope c1 \
   --gold-root <path holding gold/chembl/target and silver/chembl/target>
 ```
 
-The `c2`, `c3` and `coverage` scopes read only tracked evidence and therefore
-reproduce in CI without a machine-local snapshot. The `c1` scope needs the
-pinned Gold v13 snapshot because the residual ledger alone cannot express the
-conflict membership; without it the generator reports `BLOCKED` instead of
-writing a partial registry.
+The `c2` and `c3` scopes use tracked evidence. For `coverage`, supply
+`--approvals <path-to-review-key-979.csv>`. The published registry records the
+input SHA-256. Supply `--gold-root` to reproduce the role-only sensitivity
+analysis. The `c1` scope requires the pinned Gold v13 snapshot to establish
+conflict membership.
+
+Use `--out-dir <fresh-directory>` for a local replay. The generator validates
+all requested scopes before writing. A blocked scope returns a nonzero exit
+code and leaves existing reports unchanged. CSV and JSON use UTF-8 and LF.
 
 ### TC-RF-207A - #14681 disputed filled assignments and parent switches
 
