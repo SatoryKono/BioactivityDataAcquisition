@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "6ca94d9627cf6ac6b3ac44753d6fba72bb4cac5a",
-  "source_ref": "e7cd07db94da84e1175cd8bb56fa42a37750aed1",
+  "source_ref": "b7ec72247fb0d88e8fc9e00817d1b06ef5892ca9",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_values.py": "Hierarchy key case handling only searches text values in the provided mapping. No external access or new resource lifetime.",
     "src/bioetl/application/pipelines/chembl/target_protein_classification_summary.py": "A deterministic per-leaf tie break sorts JSON keys in memory. No files, clients or resource handles are opened.",
@@ -15,7 +15,7 @@
     "src/bioetl/domain/entities/bioactivity/_entity.py": "In-memory dataclass keyword argument merge uses an annotation instead of an identity cast. No I/O.",
     "src/bioetl/infrastructure/control_plane/artifact_byte_comparison.py": "Existing YAML parsing now uses a local annotated variable. File reads, handle and comparison semantics are unchanged.",
     "src/bioetl/infrastructure/storage/silver/operations/metadata_write_facade.py": "Self annotations describe existing finalization dependencies. No change to the metadata writer, storage lifecycle or delegation.",
-    "src/bioetl/application/composite/runner_pkg/runner_stage_mixin.py": "Type-only imports and declarations for dependencies assigned on construction, no runtime resource access."
+    "src/bioetl/application/composite/runner_pkg/runner_stage_mixin.py": "Declarations reuse imports from existing stage modules to describe coordinator, runner factory and merger dependencies. No instances, connections or locks created."
   },
   "new_resources": []
 }
