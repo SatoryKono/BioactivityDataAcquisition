@@ -1,0 +1,79 @@
+{
+ "issue": 14869,
+ "parent": 14681,
+ "subtask": "2/3 per-ID verdicts on disputed filled assignments",
+ "status": "VERDICTS_ISSUED",
+ "cohort": {
+  "source_pr": 14914,
+  "source_branch": "manual/14868",
+  "source_head": "cae73e551f7cad16d5561778919dbbf14e73326b",
+  "csv": "reports/evidence/14868/filled-conflicts-149.csv",
+  "csv_sha256": "f2f8e1c33cac5518783c1a8551a071c6cb138825ef8f65218a7171c417e91ecf",
+  "ids": 149,
+  "ids_sha256": "0d198d974226ef901412635c0da1e4ee07751603d93ddd490b1c26c379e07d5a"
+ },
+ "primary_source": {
+  "name": "UniProtKB reviewed",
+  "release": "2026_04",
+  "release_date": "2026-11-04",
+  "queried": "2026-12-20",
+  "fields": "accession,id,reviewed,protein_name,gene_primary,ec,organism_id,cc_function,go_f,keyword",
+  "response_tsv_sha256": "7be488323858c73015d7c2f198ce445a28f5230794afa6691aee8d3e00704b1e",
+  "entries": 149
+ },
+ "contract": {
+  "path": "src/iuphar_target_class/resolution.py",
+  "rule": "row 6: matched IUPHAR + supported different local -> takes iuphar, requires_review, direct_local_conflict",
+  "note": "local Enzyme derives solely from ec-class rule; EC is catalytic-activity axis, does not override IUPHAR class"
+ },
+ "result": {
+  "verdicts_csv": "reports/evidence/14869/verdicts-149.csv",
+  "verdicts_csv_sha256": "f34878452814b2a8083e3a3709603c14126c1ead92eb8f23d6ea1d8ac72f813c",
+  "KEEP": 147,
+  "HOLD": 2,
+  "CHANGE": 0,
+  "keep_by_class": {
+   "Receptor": 140,
+   "Transporter": 5,
+   "Ion Channel": 2
+  },
+  "hold": [
+   {
+    "target_id": "CHEMBL4523432",
+    "accession": "Q96Q04",
+    "gene": "LMTK3",
+    "reason": "UniProt kinase-only, no receptor name/GO/function"
+   },
+   {
+    "target_id": "CHEMBL6067300",
+    "accession": "Q8IWU2",
+    "gene": "LMTK2",
+    "reason": "UniProt kinase-only, no receptor name/GO/function"
+   }
+  ]
+ },
+ "checks": {
+  "all_149_named": true,
+  "ids_hash_equals_pinned_0d198d97": true,
+  "uniprot_entries_149_of_149": true,
+  "taxonomy_match_149_of_149": true,
+  "ec_class_matches_local_rule_149_of_149": true,
+  "reviewed_149_of_149": true,
+  "duplicate_target_ids": 0
+ },
+ "negative_cases": {
+  "ec_alone_does_not_override_iuphar": "row 6 contract; CFTR EC 5.6.1.6 stays Ion Channel, SLC27 EC 6.2.1 stays Transporter",
+  "kinase_without_receptor_evidence_is_hold": "LMTK2/LMTK3 named HOLD, not KEEP by IUPHAR label alone",
+  "sensor_receptors_kept_on_function_text": "NLRP1/NLRP3/IFIH1/sGC alpha-1 kept via UniProt function text, not name alone"
+ },
+ "dispositions": {
+  "accepted_keep": 147,
+  "hold_named": 2,
+  "refused_change": 0,
+  "remainder": "connection of KEEP assignments and closing passport are #14870; HOLD LMTK2/LMTK3 require independent review there; parent #14681 closes after all subtasks"
+ },
+ "limitations": [
+  "Verdicts are primary-source (UniProt) + contract reconciliation by one reviewer; independent review was not fabricated. HOLD pair is the named remainder for independent review.",
+  "Delta table not re-read; cohort taken from #14868 artifact whose balances/hashes were verified against main and Gold Delta v13 comment on #14681."
+ ]
+}
