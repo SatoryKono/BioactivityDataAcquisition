@@ -14,6 +14,7 @@ from bioetl.application.composite.runner_pkg.runner_control_plane_mixin import (
 )
 from bioetl.application.composite.runner_pkg.runner_execution_orchestrator import (
     CompositeLockedExecutionContext,
+    _CompositeLockedExecutionHostProtocol,
     execute_locked_run_phases,
 )
 from bioetl.application.composite.runner_pkg.runner_key_flow import (
@@ -63,11 +64,7 @@ if TYPE_CHECKING:
         CompositeRunReportService,
     )
     from bioetl.domain.composite import CompositeConfig
-    from bioetl.domain.ports import (
-        ClockPort,
-        LockPort,
-        TracingPort,
-    )
+    from bioetl.domain.ports import ClockPort, LockPort, TracingPort
 
 __all__ = ["CompositePipelineRunner"]
 
@@ -223,8 +220,10 @@ class CompositePipelineRunner(
         state: CompositeCheckpointState,
     ) -> tuple[CompositeCheckpointState, CompositeExecutionContext]:
         """Execute composite phases in the canonical lock-held order."""
+        # The stage mixins require distinct host protocols on their self parameters.
+        # Dependencies are bound in __init__ before the phase dispatcher runs.
         locked_phase_result = await execute_locked_run_phases(
-            self,
+            cast(_CompositeLockedExecutionHostProtocol, self),
             CompositeLockedExecutionContext(state=state),
         )
         return locked_phase_result.state, locked_phase_result.execution_context

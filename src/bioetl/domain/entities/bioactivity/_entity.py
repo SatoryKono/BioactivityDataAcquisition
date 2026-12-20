@@ -5,7 +5,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
-from typing import Any
 from uuid import UUID
 
 from bioetl.domain.entities.base import BaseEntity
@@ -197,10 +196,7 @@ class Bioactivity(BaseEntity):
         }
         entity_fields = _extract_bioactivity_fields(raw_data)
 
-        merged: dict[str, Any] = {  # Any: heterogeneous dataclass fields.
-            **base_fields,
-            **entity_fields,
-        }
+        merged: JsonDict = {**base_fields, **entity_fields}
         return cls(**merged)
 
     def with_state(self, new_state: BioactivityState) -> Bioactivity:

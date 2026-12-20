@@ -130,7 +130,7 @@ def test_resolver_publishes_path_fields_and_legacy_projection() -> None:
     assert row["canonical_l1"] == "enzyme"
     assert row["l1_counts_for_target_type"] is True
     assert row["l1_mapping_version"] == "protein_class_l1_map_v1"
-    assert row["target_type_rule_version"] == "target_type_rule_v1"
+    assert row["target_type_rule_version"] == "target_type_rule_v2"
     assert row["l2_id"] == 2
     assert row["l3_id"] is None
 

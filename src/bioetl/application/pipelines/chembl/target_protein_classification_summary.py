@@ -217,19 +217,21 @@ def _deduplicate_resolved_rows(
         component_id = _positive_int_or_none(row.get("component_id"))
         priority = component_id if component_id is not None else 10**12
         previous = best_by_leaf.get(leaf_id)
-        # For equal component IDs, break ties independently of input order.
-        if (
-            previous is None
-            or priority < previous[0]
-            or (
-                priority == previous[0]
-                and json.dumps(row, sort_keys=True, default=str)
-                < json.dumps(previous[1], sort_keys=True, default=str)
-            )
-        ):
+        if previous is None or _precedes(row, priority, previous):
             best_by_leaf[leaf_id] = (priority, row)
 
     return [best_by_leaf[leaf_id][1] for leaf_id in sorted(best_by_leaf)]
+
+
+def _precedes(
+    row: dict[str, object], priority: int, previous: tuple[int, dict[str, object]]
+) -> bool:
+    """Break equal priorities independently of input and field order."""
+    if priority != previous[0]:
+        return priority < previous[0]
+    return json.dumps(row, sort_keys=True, default=str) < json.dumps(
+        previous[1], sort_keys=True, default=str
+    )
 
 
 def _is_resolved(row: Mapping[str, object]) -> bool:

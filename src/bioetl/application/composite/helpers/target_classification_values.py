@@ -111,16 +111,15 @@ def source_hashes(
     return index
 
 
-def _mixed_case_value(
-    row: Mapping[str, object], qualified: str
-) -> tuple[str | None, object | None]:
-    """Preserve input order when neither qualified nor short spelling matched."""
-    names = {qualified.lower(), qualified.rsplit(".", 1)[-1].lower()}
-    for key, value in row.items():
-        if not isinstance(key, str) or key.lower() not in names:
+def _mixed_case_column(
+    row: Mapping[str, object], qualified: str, short: str
+) -> tuple[str | None, object]:
+    """Preserve the first nonblank mixed-case match and its original name."""
+    for name, value in row.items():
+        if not isinstance(name, str) or name.lower() not in (qualified, short):
             continue
         if value is not None and str(value).strip():
-            return key, value
+            return name, value
     return None, None
 
 
@@ -139,7 +138,7 @@ def _hierarchy_level(
         # ColumnQualifier lowercases the field, so joined rows may carry _l{level}
         # variants. Check both capital and lower forms for robustness, plus
         # short unqualified names in both casings.
-        value: object | None
+        value: object
         column, value = first_text(
             row,
             (
@@ -150,7 +149,9 @@ def _hierarchy_level(
             ),
         )
         if value is None:
-            column, value = _mixed_case_value(row, qualified)
+            column, value = _mixed_case_column(
+                row, qualified_lower, f"target_protein_class_{part}_l{level}"
+            )
         if value is None:
             continue
         entry[part] = value

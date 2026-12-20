@@ -25,7 +25,6 @@ from bioetl.application.composite.runner_pkg.runner_stage_execution_mixin import
 from bioetl.application.composite.runner_pkg.runner_stage_support_mixin import (
     _CompositeRunnerStageSupportMixin,
 )
-from bioetl.application.composite.runtime_models import CompositeMergerProtocol
 from bioetl.domain.ports import ExecutionMetricsRunnerPort
 
 __all__ = ["CompositeRunnerStageMixin"]
@@ -40,11 +39,10 @@ class CompositeRunnerStageMixin(
 ):
     """Stage orchestration composed with merge helpers (ARCH-REF-R2 / #7729)."""
 
-    # Stage dependencies assigned by bind_runner_dependencies.
+    # Injected by bind_runner_dependencies before stage execution.
     _coordinator: EnrichmentCoordinatorService
     _dependency_coordinator: DependencyCoordinatorService | None
     _enricher_runner_factory: Callable[[str, pl.DataFrame], ExecutionMetricsRunnerPort]
     _dependencies_runner_factory: (
         Callable[[str, pl.DataFrame], ExecutionMetricsRunnerPort] | None
     )
-    _merger: CompositeMergerProtocol

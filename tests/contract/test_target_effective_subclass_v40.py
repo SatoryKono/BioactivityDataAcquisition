@@ -319,11 +319,8 @@ def test_graph_independently_verifies_slc_corrections():
     # Spot-check families 163 and 176 per issue, then all 110 unambiguous paths
     for fid in ("163", "176"):
         path = path_to_root(fid)
-        assert (
-            path == ["691", "863", "139", "163"]
-            if fid == "163"
-            else ["691", "863", "144", "176"]
-        )
+        expected_parent = "139" if fid == "163" else "144"
+        assert path == ["691", "863", expected_parent, fid]
         assert FAMILY_SUBCLASS_BY_ID[fid] == "SLC"
 
     # Verify all 33 corrected families are SLC via graph
