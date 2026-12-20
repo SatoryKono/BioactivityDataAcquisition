@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import replace
 from pathlib import Path
@@ -9,6 +10,19 @@ from pathlib import Path
 import pytest
 from openpyxl import Workbook
 
+from bioetl.domain.composite.enriched_target_features import (
+    composite_classification_fields_for_version,
+)
+from bioetl.domain.composite.target_classification_hash import (
+    SOURCE_HASH_FIELD,
+    composite_target_classification_hash,
+)
+from bioetl.domain.config.composite_classification_features import (
+    COMPOSITE_CLASSIFICATION_BATCH_ID,
+    COMPOSITE_CLASSIFICATION_OWNER,
+    composite_classification_row_id,
+    composite_classification_run_id,
+)
 from bioetl.domain.config.target_classification import TARGET_CLASSIFICATION_FIELDS
 from bioetl.infrastructure.storage.target_migration_physical import (
     V31_REFRESH_PHYSICAL_POLICY,
@@ -27,6 +41,7 @@ from scripts.ops.target_classification_contour import (
     file_sha256,
     inspect_repository,
     logical_projection_sha256,
+    observe_composite_readback,
     observe_target_readback,
     parse_evidence,
     status_distributions,
@@ -1064,6 +1079,8 @@ def _publish_target(
     run: str,
     silver_rows: list[dict[str, object]],
     gold_rows: list[dict[str, object]],
+    *,
+    composite: bool = False,
 ) -> TargetReadback:
     import pyarrow as pa
     from deltalake import DeltaTable, write_deltalake
@@ -1082,6 +1099,9 @@ def _publish_target(
     )
     from tests.helpers.iuphar_snapshot import synthetic_snapshot_bundle
 
+    if composite:
+        run = composite_classification_run_id(run)
+    batch = COMPOSITE_CLASSIFICATION_BATCH_ID if composite else "b"
     snapshot, bundle = synthetic_snapshot_bundle(root / run)
     classifier = IupharTargetClassificationAdapter(
         load_profile(
@@ -1099,11 +1119,17 @@ def _publish_target(
     targets = MergedTransactionTargets(
         str((root / "silver").resolve()),
         str((root / "gold").resolve()),
-        "silver/chembl/target",
-        "gold/chembl/target",
+        "composite/target" if composite else "silver/chembl/target",
+        "composite/target" if composite else "gold/chembl/target",
     )
     ids = []
-    for target in sorted({str(r["target_id"]) for r in silver_rows}):
+    for target in sorted(
+        {
+            str(r.get("target_id") or r["chembl.target.target_id"])
+            for r in silver_rows
+            if not composite or r.get("_is_current", True)
+        }
+    ):
         result = classifier.classify_record(
             {
                 "target_id": target,
@@ -1112,12 +1138,14 @@ def _publish_target(
                 "organism": "Homo sapiens",
                 "component_accessions": '["P12345"]',
             },
-            input_row_id=f"chembl.target:{target}",
+            input_row_id=composite_classification_row_id(target)
+            if composite
+            else f"chembl.target:{target}",
             run_id=run,
             run_started_at="2026-11-16T00:01:00Z",
         )
-        store.prepare_result(result, run_id=run, attempt_id=attempt, batch_id="b")
-        ids.append(("b", result.input_row_id))
+        store.prepare_result(result, run_id=run, attempt_id=attempt, batch_id=batch)
+        ids.append((batch, result.input_row_id))
     seal = store.seal_attempt(
         run_id=run, attempt_id=attempt, rows=tuple(ids), targets=targets
     )
@@ -1136,12 +1164,15 @@ def _publish_target(
             gold_rows,
         ),
     ):
-        data = pa.Table.from_pylist(
-            [
-                r | {"target_class_profile_sha256": classifier.profile_sha256}
-                for r in rows
-            ]
-        )
+        payload = [
+            r | {"target_class_profile_sha256": classifier.profile_sha256} for r in rows
+        ]
+        if composite and metadata.layer == "silver":
+            for row in payload:
+                row.setdefault(
+                    "content_hash", composite_target_classification_hash(row)
+                )
+        data = pa.Table.from_pylist(payload)
         write_deltalake(
             path,
             data,
@@ -1194,8 +1225,6 @@ def test_target_requires_one_commit_in_the_pinned_log(
 def test_target_observation_reads_the_published_version_after_another_write(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import hashlib
-
     from deltalake import DeltaTable
 
     original = _target_rows()
@@ -1342,3 +1371,238 @@ def test_target_incomplete_publication_and_missing_table_are_unavailable(
     (tmp_path / "silver").rename(tmp_path / "archived-silver")
     with pytest.raises(ContourEvidenceError, match="silver: table_missing"):
         observe_target_readback(baseline=receipt, attempt=receipt)
+
+
+def _composite_rows() -> list[dict[str, object]]:
+    """Synthetic joined Silver 3.7.0 rows before the writer binds the profile."""
+    return [
+        row
+        | {
+            "entity_id": f"joined-{row['target_id']}",
+            "target_classification_owner": COMPOSITE_CLASSIFICATION_OWNER,
+            "effective_subclass_projection_version": "1.1.0",
+            SOURCE_HASH_FIELD: hashlib.sha256(
+                json.dumps(row, sort_keys=True, separators=(",", ":")).encode()
+            ).hexdigest(),
+        }
+        for row in _target_rows()
+    ]
+
+
+def _composite_gold(rows: list[dict[str, object]]) -> list[dict[str, object]]:
+    fields = {
+        *composite_classification_fields_for_version("1.7.0"),
+        "entity_id",
+        "target_id",
+        "taxonomy_id",
+        "_is_current",
+    }
+    return [{k: v for k, v in row.items() if k in fields} for row in rows]
+
+
+def _composite_baseline(root: Path) -> tuple[TargetReadback, TargetReadback]:
+    target = _publish_target(root / "target", "seed", _target_rows(), _target_rows())
+    rows = _composite_rows()
+    original = _publish_target(
+        root, "original", rows, _composite_gold(rows), composite=True
+    )
+    return target, original
+
+
+def test_composite_pinned_readback_and_shared_target_fields(tmp_path: Path) -> None:
+    target, baseline = _composite_baseline(tmp_path)
+    original = _composite_rows()
+    for rows, expected in (
+        (
+            original,
+            "72444e3996d601c1e73c94456277eee5968e228c4b0efa336dae405909210fc8",  # pragma: allowlist secret
+        ),
+        (
+            _composite_gold(original),
+            "ae2968cdf40abdc3e9bb469b14adb480820a9218842efe1b9f7eec21f0a5d10a",  # pragma: allowlist secret
+        ),
+    ):
+        encoded = json.dumps(rows, sort_keys=True, separators=(",", ":")).encode()
+        assert hashlib.sha256(encoded).hexdigest() == expected
+    a, b = original
+    current = [
+        b
+        | {
+            "effective_class": "Enzyme",
+            "effective_source": "iuphar",
+            "classification_evidence_refs": None,
+            "target_subclass_evidence": None,
+        },
+        a | {"effective_class": "Receptor", "effective_subclasses": '["Kinase"]'},
+        a | {"_is_current": False},
+    ]
+    changed = _publish_target(
+        tmp_path, "changed", current, _composite_gold(current), composite=True
+    )
+    report = observe_composite_readback(
+        baseline=baseline, attempt=changed, target=target
+    )
+    later = _publish_target(
+        tmp_path, "later", original, _composite_gold(original), composite=True
+    )
+    assert report == observe_composite_readback(
+        baseline=baseline, attempt=changed, target=target
+    )
+    assert report["process"] == "composite_target"
+    old, new, seed = report["baseline"], report["attempt"], report["target"]
+    assert isinstance(old, dict) and isinstance(new, dict) and isinstance(seed, dict)
+    assert old["input_ids_sha256"] == new["input_ids_sha256"]
+    assert seed["publication_sha256"] == target.reference.sha256
+    assert new["published_rows"] == 2
+    assert new["current_rows"] == {"silver": 2, "gold": 2}
+    for layer in ("silver", "gold"):
+        assert old[layer]["version"] == 0 and new[layer]["version"] == 1
+        assert old[layer]["table_id"] == new[layer]["table_id"]
+        assert old["projection_sha256"][layer] != new["projection_sha256"][layer]
+    changes = report["changes"]
+    assert isinstance(changes, dict)
+    assert changes["silver_to_gold"] == []
+    for layer in ("silver", "gold"):
+        reasons = [
+            ("CHEMBL1", ["effective_class", "effective_subclasses"]),
+            (
+                "CHEMBL2",
+                ["effective_class", "effective_source", "target_subclass_evidence"],
+            ),
+        ]
+        if layer == "silver":
+            reasons[1][1].append("classification_evidence_refs")
+        for key in (layer, f"target_to_composite_{layer}"):
+            assert [(r["target_id"], r["reasons"]) for r in changes[key]] == reasons
+    restored = observe_composite_readback(
+        baseline=baseline, attempt=later, target=target
+    )
+    assert isinstance(restored["changes"], dict)
+    assert not any(restored["changes"].values())
+    with pytest.raises(ContourEvidenceError, match="gold: commit_mismatch"):
+        observe_composite_readback(
+            baseline=baseline, attempt=replace(changed, gold=later.gold), target=target
+        )
+
+
+@pytest.mark.parametrize("layer", ["silver", "gold"])
+def test_composite_pins_never_fall_back_to_latest(tmp_path: Path, layer: str) -> None:
+    target, baseline = _composite_baseline(tmp_path)
+    rows = _composite_rows()
+    (part,) = (tmp_path / layer).glob("*.parquet")
+    latest = _publish_target(
+        tmp_path, "latest", rows, _composite_gold(rows), composite=True
+    )
+    wrong_table = replace(baseline, **{layer: getattr(target, layer)})
+    with pytest.raises(ContourEvidenceError, match=f"{layer}: table_id_mismatch"):
+        observe_composite_readback(
+            baseline=baseline, attempt=wrong_table, target=target
+        )
+    part.rename(tmp_path / "archived.parquet")
+    with pytest.raises(ContourEvidenceError, match=f"{layer}: version_unavailable"):
+        observe_composite_readback(baseline=baseline, attempt=latest, target=target)
+    observe_composite_readback(baseline=latest, attempt=latest, target=target)
+
+
+def test_composite_readback_context_and_full_outer_join(tmp_path: Path) -> None:
+    target, baseline = _composite_baseline(tmp_path)
+    a, b = _composite_rows()
+    silver = [
+        b | {"primary_component_id": 99},
+        a | {"effective_subclasses": '["Transferase","Kinase"]'},
+    ]
+    current = _publish_target(
+        tmp_path, "context", silver, _composite_gold([a]), composite=True
+    )
+    changes = observe_composite_readback(
+        baseline=baseline, attempt=current, target=target
+    )["changes"]
+    assert isinstance(changes, dict)
+    for key in ("silver", "target_to_composite_silver"):
+        assert [(r["target_id"], r["reasons"]) for r in changes[key]] == [
+            ("CHEMBL2", ["component_context"])
+        ]
+    for key in ("gold", "silver_to_gold", "target_to_composite_gold"):
+        assert [(r["target_id"], r["reasons"]) for r in changes[key]] == [
+            ("CHEMBL2", ["removed"])
+        ]
+    reverse = observe_composite_readback(
+        baseline=current, attempt=baseline, target=target
+    )["changes"]
+    assert isinstance(reverse, dict)
+    assert reverse["gold"][0]["reasons"] == ["added"]
+
+
+def test_composite_no_incomplete_attempt_or_process_substitution(
+    tmp_path: Path,
+) -> None:
+    target, baseline = _composite_baseline(tmp_path)
+    for wrong, reason in (
+        (target, "process_mismatch"),
+        (replace(baseline, gold=None), "gold: source_missing"),
+        (replace(baseline, seal_digest="a" * 64), "invalid_seal_digest"),
+    ):
+        with pytest.raises(ContourEvidenceError, match=reason):
+            observe_composite_readback(baseline=baseline, attempt=wrong, target=target)
+    with pytest.raises(ContourEvidenceError, match="process_mismatch"):
+        observe_composite_readback(baseline=baseline, attempt=baseline, target=baseline)
+    manifest = tmp_path / "evidence" / baseline.run_id / "manifest.json"
+    before = observe_composite_readback(
+        baseline=baseline, attempt=baseline, target=target
+    )
+    archived = manifest.rename(tmp_path / "interrupted.json")
+    with pytest.raises(ContourEvidenceError, match="publication_incomplete"):
+        observe_composite_readback(baseline=baseline, attempt=baseline, target=target)
+    archived.rename(manifest)
+    assert before == observe_composite_readback(
+        baseline=baseline, attempt=baseline, target=target
+    )
+    (tmp_path / "gold").rename(tmp_path / "unavailable")
+    with pytest.raises(ContourEvidenceError, match="gold: table_missing"):
+        observe_composite_readback(baseline=baseline, attempt=baseline, target=target)
+
+
+def test_composite_confirmed_empty_set_and_duplicate_keys(tmp_path: Path) -> None:
+    target, baseline = _composite_baseline(tmp_path)
+    a, b = _composite_rows()
+    closed = [a | {"_is_current": False}]
+    empty = _publish_target(
+        tmp_path, "closed", closed, _composite_gold(closed), composite=True
+    )
+    report = observe_composite_readback(baseline=baseline, attempt=empty, target=target)
+    assert isinstance(report["attempt"], dict)
+    assert report["attempt"]["published_rows"] == 0
+    assert report["attempt"]["current_rows"] == {"silver": 0, "gold": 0}
+    duplicate = _publish_target(
+        tmp_path, "duplicate", [a, b], _composite_gold([a, a]), composite=True
+    )
+    with pytest.raises(ContourEvidenceError, match="gold: duplicate_current_target_id"):
+        observe_composite_readback(baseline=baseline, attempt=duplicate, target=target)
+
+
+def test_composite_silver_requires_verified_source_and_agreed_aliases() -> None:
+    from scripts.ops.target_classification_contour import _target_index
+
+    row = _composite_rows()[0] | {"target_class_profile_sha256": _PROFILE}
+    row["content_hash"] = composite_target_classification_hash(row)
+    for patch, reason in (
+        ({"target_classification_owner": "seed"}, "owner_mismatch"),
+        ({SOURCE_HASH_FIELD: None}, "missing_source_hash"),
+        ({SOURCE_HASH_FIELD: "b" * 64}, "content_hash_mismatch"),
+        (
+            {"effective_subclass_projection_version": "1.0.0"},
+            "projection_version_mismatch",
+        ),
+    ):
+        with pytest.raises(ContourEvidenceError, match=f"silver: {reason}"):
+            _target_index([row | patch], "silver", _PROFILE, composite=True)
+    qualified = row.copy()
+    qualified["chembl.target.target_id"] = qualified.pop("target_id")
+    qualified["content_hash"] = composite_target_classification_hash(qualified)
+    assert _target_index(
+        [qualified], "silver", _PROFILE, composite=True
+    ) == _target_index([row], "silver", _PROFILE, composite=True)
+    qualified["target_id"] = "CHEMBL2"
+    qualified["content_hash"] = composite_target_classification_hash(qualified)
+    with pytest.raises(ContourEvidenceError, match="silver: conflicting_target_id"):
+        _target_index([qualified], "silver", _PROFILE, composite=True)
