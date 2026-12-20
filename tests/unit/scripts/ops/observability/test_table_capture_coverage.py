@@ -540,6 +540,80 @@ async function fetchThrough(request, refId) {
     }
 
 
+def test_run_catalog_pins_valid_empty_catalog_label_frame() -> None:
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is unavailable")
+    program = r"""
+const {pinRunCatalog}=require(process.argv[1]);
+const base='http://grafana.test';
+let handler;
+const page={route:async(pattern,callback)=>{handler=callback;}};
+const requestFor=runId=>({
+  url:()=>base+'/api/ds/query',
+  method:()=>'POST',
+  postDataJSON:()=>({
+    queries:[{datasource:{uid:'bioetl-ops-http'},refId:'A',
+      url:'/ops/observability/pipeline-run-reports?limit=20&view=recent&run_id='+runId}],
+  }),
+});
+(async()=>{
+  const snapshot=await pinRunCatalog(page,base,5000);
+  const serve=async(runId,fields,values)=>{
+    await handler({
+      request:()=>requestFor(runId),
+      continue:async()=>{},
+      fetch:async()=>({
+        ok:()=>true,
+        body:async()=>Buffer.from(JSON.stringify({
+          results:{A:{status:200,frames:[{schema:{fields},data:{values}}]}},
+        })),
+      }),
+      fulfill:async()=>{},
+    });
+    return snapshot();
+  };
+  const shipped=await serve('empty-shipped',[{name:'catalog_label'}],[['VALID EMPTY']]);
+  const legacy=await serve('empty-legacy',[{name:'pipeline'}],[['VALID EMPTY']]);
+  const populated=await serve(
+    'ready',
+    [{name:'catalog_label'},{name:'run_id'}],
+    [['chembl_assay'],['aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa']],
+  );
+  console.log(JSON.stringify({
+    shippedStatus:shipped?.status ?? null,
+    shippedIds:shipped?.runIds ?? null,
+    legacyStatus:legacy?.status ?? null,
+    populatedStatus:populated?.status ?? null,
+    populatedIds:populated?.runIds ?? null,
+  }));
+})().catch(error=>{console.error(error);process.exitCode=1;});
+"""
+    result = subprocess.run(
+        [
+            node,
+            "-e",
+            program,
+            str(
+                Path(
+                    "scripts/ops/observability/grafana/capture_table_pages.cjs"
+                ).resolve()
+            ),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    assert json.loads(result.stdout) == {
+        "shippedStatus": "VALID_EMPTY",
+        "shippedIds": [],
+        "legacyStatus": "VALID_EMPTY",
+        "populatedStatus": "READY",
+        "populatedIds": ["aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"],
+    }
+
+
 def test_audit_disables_refresh_via_picker_and_validates_runtime_state() -> None:
     node = shutil.which("node")
     if node is None:
@@ -833,6 +907,22 @@ const page={locator:selector=>selector==='[data-viz-panel-key]'?{evaluateAll:asy
             "value",
         ),
         ("12.5", "12.5 s", "VERIFIED_UNIT_FORMAT", "unit"),
+        (
+            "<table><tr><td><strong>Trust</strong><br>SELECT RUN</td></tr></table>",
+            "TrustSELECT RUN",
+            "VERIFIED_MARKUP_TEXT",
+            None,
+        ),
+        (
+            "<table width=100%><tbody><tr><td colspan=2>A &amp;lt; B</td></tr></tbody></table>",
+            "A &lt; B",
+            "VERIFIED_MARKUP_TEXT",
+            None,
+        ),
+        ("<table>A&nbsp;B</table>", "A\u00a0B", "VERIFIED_MARKUP_TEXT", None),
+        ("left<missing>right", "leftright", None, None),
+        ("<table>&amp;lt;</table>", "<", None, None),
+        ("<table><unexpected>lost</unexpected></table>", "lost", None, None),
         ("unexpected", "value", None, None),
     ],
 )
