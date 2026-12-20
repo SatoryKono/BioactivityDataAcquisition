@@ -1,0 +1,101 @@
+"""RF-211 inventory stays read-only and does not claim a live Gold match."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from iuphar_target_class.rf211_taxonomy_inventory import (
+    AXES,
+    COMPARISON_BLOCKED,
+    GOLD_ROWS,
+    HANDOFF_ISSUES,
+    PARENTS,
+    PLAN_FEATURES,
+    build_inventory,
+    check_inventory,
+    render_markdown,
+)
+
+pytestmark = pytest.mark.unit
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def test_inventory_keeps_parents_axes_and_zero_writes() -> None:
+    payload = build_inventory(ROOT)
+    assert payload["parents"] == list(PARENTS)
+    assert payload["plan_features"] == list(PLAN_FEATURES)
+    assert [axis["axis"] for axis in payload["axes"]] == [axis["axis"] for axis in AXES]
+    assert len(payload["axes"]) == 10
+    assert payload["new_physical_columns"] == 0
+    assert payload["data_writes"] == 0
+    assert payload["accepted_gain"] == 0
+    assert payload["handoff"]["issues"] == list(HANDOFF_ISSUES)
+    assert payload["handoff"]["new_physical_columns"] == []
+    assert payload["other_protein_vocabulary"]["approved_gold"] is False
+    assert payload["other_protein_vocabulary"]["human_approval_filled"] == 0
+
+
+def test_gold_comparison_does_not_claim_row_equality() -> None:
+    payload = build_inventory(ROOT)
+    comparison = payload["gold_v13"]["comparison"]
+    assert payload["gold_v13"]["denominator"] == GOLD_ROWS
+    assert comparison["stored_rows_rewritten"] == 0
+    assert comparison["compared_rows"] == 0
+    assert comparison["row_for_row_equal"] is None
+    if not comparison["live_table_present"]:
+        assert comparison["status"] == COMPARISON_BLOCKED
+
+
+def test_examples_keep_observed_parents() -> None:
+    payload = build_inventory(ROOT)
+    by_case = {item["case"]: item for item in payload["examples"]}
+    trpm7 = by_case["trpm7"]["observed"]
+    assert trpm7["target_id"] == "CHEMBL1250412"
+    assert trpm7["target_class"] == "Ion Channel"
+    assert payload["trpm7_snapshot"]["iuphar_target_id"] == "499"
+    assert {item["family_type"] for item in payload["trpm7_snapshot"]["families"]} == {
+        "vgic",
+        "enzyme",
+    }
+    regulatory = by_case["regulatory_subunit"]["observed"]
+    assert regulatory["gene"] == "PPP1R10"
+    assert regulatory["decision"] == "HOLD_SCREEN"
+    ligand = by_case["endogenous_ligand"]["observed"]
+    assert ligand["parent"] == "Other Protein Target"
+    assert ligand["gene"] == "IL5"
+    multi = by_case["multifunction_protein"]["observed"]
+    assert multi["parent"] == "Enzyme"
+    assert multi["gene"] == "HSD3B1"
+    receptor = by_case["catalytic_receptor"]["observed"]
+    assert receptor["target_class"] == "Receptor"
+    assert all(item["approved_gold"] is False for item in payload["examples"])
+
+
+def test_committed_evidence_matches_rebuild() -> None:
+    payload = build_inventory(ROOT)
+    check_inventory(ROOT, payload)
+    markdown = render_markdown(payload)
+    assert "row_for_row_equal: None" in markdown
+    stored = json.loads(
+        (
+            ROOT / "reports/evidence/target-gold-v13/rf211-taxonomy-inventory.json"
+        ).read_text(encoding="utf-8")
+    )
+    assert (
+        stored["gold_v13"]["comparison"]["status"]
+        == payload["gold_v13"]["comparison"]["status"]
+    )
+
+
+def test_provider_axis_does_not_invent_a_gold_column() -> None:
+    provider = next(axis for axis in AXES if axis["axis"] == "provider")
+    assert "no Gold column named provider" in provider["existing_field"]
+    field_names = {item["name"] for item in build_inventory(ROOT)["fields"]}
+    assert "provider" not in field_names
+    assert "effective_class" in field_names
+    assert "target_xref_go_function" in field_names
+    assert "target_ec_numbers" in field_names
