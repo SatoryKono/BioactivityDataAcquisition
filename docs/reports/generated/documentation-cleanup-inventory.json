@@ -10897,6 +10897,34 @@
       "canonical_successor": null,
       "catalog_lifecycle": null,
       "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".md",
+      "freshness": "current",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 0,
+      "lifecycle": null,
+      "outbound_links": 0,
+      "owner": "BioETL Team",
+      "path": "docs/02-architecture/decisions/notes/TC-RF-211-axes-correspondence-table.md",
+      "recommended_action": "keep",
+      "root_doc_kind": null,
+      "section": "02-architecture",
+      "status": "Canonical",
+      "surface_family": "canonical",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
       "declared_class": "published",
       "declared_status": "active",
       "diagram_kind": "diagram_governance",
@@ -123381,13 +123409,13 @@
     "by_recommended_action": {
       "archive-after-migration": 547,
       "generate-automatically": 1078,
-      "keep": 2750
+      "keep": 2751
     },
     "by_section": {
       ".github": 6,
       "00-project": 282,
       "01-requirements": 6,
-      "02-architecture": 1008,
+      "02-architecture": 1009,
       "03-data-model": 2,
       "03-guides": 132,
       "04-reference": 353,
@@ -123412,19 +123440,19 @@
     "by_status": {
       "Active": 807,
       "Archived": 1554,
-      "Canonical": 83,
+      "Canonical": 84,
       "Generated": 1078,
       "Working": 853
     },
     "by_surface_family": {
       "active": 807,
       "archive": 1554,
-      "canonical": 83,
+      "canonical": 84,
       "generated": 1078,
       "working": 853
     },
     "by_tracking_state": {
-      "tracked": 4375
+      "tracked": 4376
     },
     "docs_reports_local_count": 95,
     "duplicate_group_count": 80,
@@ -123437,8 +123465,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4375,
+    "total_doc_like": 4376,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4375
+    "total_doc_like_tracked": 4376
   }
 }
