@@ -28,13 +28,15 @@ _OFFICIAL_FIELDS = (
 )
 
 
-# CHEMBL5742 component 4097 is stated by the issue and is absent from
-# pinned repository extracts. Accession and taxon are pinned separately.
+# Component 4097 is absent from pinned repository extracts. It is taken
+# from the live ChEMBL target record CHEMBL5742, retrieved 2026-12-20.
+# Shared HGNC:1158 still does not merge the two components.
 class _TspoIdentity(TypedDict):
     taxon: str
-    component_id: str | None
+    component_id: str
     accession: str
     component_status: str
+    source: str
 
 
 TSPO_PINNED: dict[str, _TspoIdentity] = {
@@ -43,12 +45,14 @@ TSPO_PINNED: dict[str, _TspoIdentity] = {
         "component_id": "3443",
         "accession": "B1AH88",
         "component_status": "pinned",
+        "source": "identity-check+chembl-api",
     },
     "CHEMBL5742": {
         "taxon": "9606",
-        "component_id": None,
+        "component_id": "4097",
         "accession": "P30536",
-        "component_status": NOT_VERIFIABLE,
+        "component_status": "pinned",
+        "source": "chembl-api",
     },
 }
 RELATED_ABSENT = (
@@ -86,8 +90,7 @@ def tspo_assignment_confirmed(
     pinned = TSPO_PINNED.get(target_id)
     if pinned is None or taxon != pinned["taxon"] or accession != pinned["accession"]:
         return False
-    expected_component = pinned["component_id"]
-    return expected_component is None or component_id == expected_component
+    return component_id == pinned["component_id"]
 
 
 def chembl3875_axes() -> dict[str, object]:

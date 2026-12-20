@@ -111,8 +111,11 @@ def test_pinned_tspo_pair_rejects_accession_swaps_both_ways() -> None:
     assert "B1AH88" not in raw["Human SwissProt"].split("|")
     assert tspo_assignment_confirmed("CHEMBL5139", "9606", "3443", "B1AH88")
     assert not tspo_assignment_confirmed("CHEMBL5139", "9606", "3443", "P30536")
-    assert tspo_assignment_confirmed("CHEMBL5742", "9606", "unverified", "P30536")
-    assert not tspo_assignment_confirmed("CHEMBL5742", "9606", "unverified", "B1AH88")
+    assert not tspo_assignment_confirmed("CHEMBL5139", "9606", "4097", "B1AH88")
+    assert tspo_assignment_confirmed("CHEMBL5742", "9606", "4097", "P30536")
+    assert not tspo_assignment_confirmed("CHEMBL5742", "9606", "4097", "B1AH88")
+    assert not tspo_assignment_confirmed("CHEMBL5742", "9606", "3443", "P30536")
+    assert not tspo_assignment_confirmed("CHEMBL5742", "9606", "unverified", "P30536")
     remaining = {row["target_id"]: row for row in _csv(_GOLD / "rf005c-remaining.csv")}
     assert remaining["CHEMBL5139"]["parent"] == "Other Protein Target"
     assert remaining["CHEMBL5742"]["parent"] == "Other Protein Target"
