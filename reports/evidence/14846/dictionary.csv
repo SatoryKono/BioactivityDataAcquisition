@@ -1,0 +1,145 @@
+label,parent,axis,decision,reason,official,local,working,effective,operational_specific,owner,owner_raw,owner_ec,owner_prior,A_original,A_proposed,L2A,L2B,L2C
+ATP-dependent chaperones,Enzyme,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,15,0,0,0
+Chromatin-remodeling ATPases,Enzyme,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,2,0,0,0
+Enzyme cofactor,Enzyme,role,KEEP_EXACT,SUBCLASS,0,0,0,1,1,0,0,0,0,0,0,1,1,1
+Enzyme inhibitor,Enzyme,role,KEEP_EXACT,SUBCLASS,0,0,0,1,1,0,0,0,0,0,0,1,1,1
+Enzyme-associated protein,Enzyme,role,KEEP_EXACT,SUBCLASS,0,0,0,1,1,0,0,0,0,0,0,1,1,1
+Enzymes,Enzyme,pharmacology,KEEP_EXACT,GENERIC,1806,0,68,0,0,0,0,0,0,0,0,0,0,0
+Hydrolase,Enzyme,catalysis,KEEP_EXACT,SUBCLASS,0,0,1443,1443,1442,90,5,85,1,0,0,1444,1443,1444
+Isomerase,Enzyme,catalysis,KEEP_EXACT,SUBCLASS,0,0,88,88,88,48,2,46,0,0,0,88,88,88
+Ligase,Enzyme,catalysis,KEEP_EXACT,SUBCLASS,0,0,93,93,93,8,0,8,1,0,0,93,93,93
+Lyase,Enzyme,catalysis,KEEP_EXACT,SUBCLASS,0,0,113,114,114,9,0,9,1,0,0,114,114,114
+Multifunctional,Enzyme,catalysis,KEEP_EXACT,SUBCLASS,0,0,178,6,6,55,6,49,0,0,0,6,6,6
+Oxidoreductase,Enzyme,catalysis,KEEP_EXACT,SUBCLASS,0,0,624,624,625,37,4,33,1,0,0,624,624,624
+Regulatory enzyme subunit,Enzyme,role,KEEP_EXACT,SUBCLASS,0,0,0,6,6,6,6,0,0,0,0,6,6,6
+Transferase,Enzyme,catalysis,KEEP_EXACT,SUBCLASS,0,0,1364,1364,1363,103,1,102,3,0,0,1364,1364,1364
+Translation factor GTPases,Enzyme,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,2,0,0,0
+Translocase,Enzyme,catalysis,KEEP_EXACT,SUBCLASS,0,0,14,14,14,11,0,11,0,0,0,14,14,14
+Unresolved enzyme subclass,Enzyme,pharmacology,KEEP_EXACT,UNRESOLVED,0,0,0,429,0,0,0,0,0,0,0,428,429,428
+5-HT3 receptor channels,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+APOL1 pore-forming proteins,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+BK channels,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+Calcium-activated chloride channels,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,2,0,0,0
+ClC channels,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,2,0,0,0
+Cyclic nucleotide-gated channels,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+DEG/ENaC channels,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+Glutamate-gated chloride channels,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+IP3 receptor channels,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+Inward rectifier potassium channels,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,2,0,0,0
+K2P channels,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,3,0,0,0
+LGIC,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,17,0,0,0,0
+Ligand-gated ion channels,Ion Channel,family,KEEP_EXACT,SUBCLASS,124,0,124,124,124,0,0,0,0,0,0,124,124,124
+NaX sodium sensors,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+Nicotinic acetylcholine receptor channels,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,9,0,0,0
+Other ion channels,Ion Channel,family,KEEP_EXACT,SUBCLASS,31,0,31,31,31,0,0,0,0,0,0,31,31,31
+OtherIC,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,12,1,0,0,0
+P2X receptor channels,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,4,0,0,0
+Polycystin channel complex subunits,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,2,0,0,0
+Ryanodine receptor channels,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,5,0,0,0
+TMBIM family proteins,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+TMEM109 channels,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+TMEM63/OSCA channels,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+TRP channels,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,13,0,0,0
+VDAC channels,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,3,0,0,0
+VGIC,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,54,0,0,0,0
+Voltage-gated calcium channels,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,2,0,0,0
+Voltage-gated ion channels,Ion Channel,family,KEEP_EXACT,SUBCLASS,189,0,189,189,189,4,4,0,0,0,0,189,189,189
+Voltage-gated potassium channels,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,3,0,0,0
+Voltage-gated sodium channels,Ion Channel,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,3,0,0,0
+14-3-3 proteins,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,8,8,0,0,0,0,0,0,0
+Acylated lysine reader proteins,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,3,3,0,0,0,0,0,0,0
+Annexins,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,14,14,0,0,0,0,0,0,0
+Ataxin proteins,Other Protein Target,family,KEEP_EXACT,SUBCLASS,0,0,0,0,0,2,2,0,0,0,0,0,1,1
+B-cell lymphoma 2 (Bcl-2) protein family,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,11,11,0,0,0,0,0,0,0
+BTB (POZ) domain containing TFs,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,8,8,0,0,0,0,0,0,0
+Basic helix-loop-helix (BHLH) TFs,Other Protein Target,family,KEEP_EXACT,SUBCLASS,0,0,0,0,0,13,13,0,0,0,0,0,1,1
+Basic leucine zipper domain TFs,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,22,22,0,0,0,0,0,0,0
+Butyrophilin and butyrophilin-like proteins,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,1,1,0,0,0,0,0,0,0
+CD33-related SIGLECs,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,1,1,0,0,0,0,0,0,0
+Calcium-binding proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+Cell adhesion and extracellular matrix proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,5,4,0,0,0
+Chaperones,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,16,4,0,0,0
+Chemokines,Other Protein Target,family,KEEP_EXACT,SUBCLASS,0,0,1,0,0,10,10,0,0,0,0,0,0,0
+Chromatin-associated proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,3,3,0,0,0
+Cyclins,Other Protein Target,family,KEEP_EXACT,SUBCLASS,0,0,3,0,0,10,10,0,0,0,0,0,0,0
+Cytokines,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,48,48,0,0,0,0,0,0,0
+Cytolytic pore-forming proteins,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,1,1,0,0,0,0,0,0,0
+Cytoskeletal proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,15,5,0,0,0
+ER glycoprotein quality control proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+Endogenous ligands,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,14,5,0,0,0
+Enzyme regulatory proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,5,7,0,0,0
+Extracellular signaling modulators,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,8,0,0,0
+Forkhead box TFs,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,5,5,0,0,0,0,0,0,0
+Gasdermins (GSDM),Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,2,2,0,0,0,0,0,0,0
+Genome maintenance proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+Growth factor-binding proteins,Other Protein Target,family,KEEP_EXACT,SUBCLASS,0,0,1,0,0,5,5,0,0,0,0,0,0,0
+Growth factors,Other Protein Target,family,KEEP_EXACT,SUBCLASS,0,0,1,0,0,0,0,0,0,0,0,0,0,0
+Heat shock proteins,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,4,4,0,0,0,0,0,0,0
+High Mobility Group (HMG) proteins,Other Protein Target,family,KEEP_EXACT,SUBCLASS,0,0,0,0,0,2,2,0,0,0,0,0,1,1
+Homeobox TFs,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,15,15,0,0,0,0,0,0,0
+Hypoxia-inducible factors,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,2,2,0,0,0,0,0,0,0
+Immune receptor-associated proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,6,0,0,0
+Immune-associated proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,33,1,0,0,0
+Inhibitors of apoptosis (IAP) protein family,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,5,5,0,0,0,0,0,0,0
+Intermediate filament proteins,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,14,14,0,0,0,0,0,0,0
+Intracellular trafficking proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,10,9,0,0,0
+Ion channel auxiliary proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,18,0,0,0
+Lipid-binding and transfer proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+MACPF pore-forming proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,4,0,0,0
+MAPR heme-binding proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,2,0,0,0
+Membrane protein insertion complex subunits,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,4,0,0,0
+Membrane-associated proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,19,1,0,0,0
+Methyllysine reader proteins,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,30,30,0,0,0,0,0,0,0
+N6-methyladenosine readers,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,6,6,0,0,0,0,0,0,0
+NF-kappa B TF proteins,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,4,4,0,0,0,0,0,0,0
+Other protein targets,Other Protein Target,pharmacology,KEEP_EXACT,GENERIC,272,0,272,272,0,0,0,0,0,0,0,272,272,272
+Protein translocation complex subunits,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,8,0,0,0
+RNA polymerase complex subunits,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,6,0,0,0
+RNA-associated proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,9,8,0,0,0
+RNA-binding proteins (RBPs),Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,98,98,0,0,0,0,0,0,0
+Receptor-associated proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+Rho GEFs,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,14,14,0,0,0,0,0,0,0
+Ribosomal proteins,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,85,85,0,0,0,0,0,0,0
+S100 proteins,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,9,9,0,0,0,0,0,0,0
+SIGLECs (conserved),Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,1,1,0,0,0,0,0,0,0
+STAT transcription factors,Other Protein Target,family,KEEP_EXACT,SUBCLASS,0,0,0,0,0,5,5,0,0,0,0,0,1,1
+Sigma receptors,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,7,0,0,0
+Signaling and adaptor proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,3,0,0,0
+Soluble carrier proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,4,0,0,0,0
+Soluble ligand-binding proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,3,0,0,0
+T-box transcription factors,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,1,1,0,0,0,0,0,0,0
+TEAD (transcriptional enhanced associate domain) transcription factors,Other Protein Target,family,KEEP_EXACT,SUBCLASS,0,0,0,0,0,1,1,0,0,0,0,0,1,1
+TSPO proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,5,0,0,0
+Transcription regulators,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,6,0,0,0,0
+Translation-associated proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,4,2,0,0,0
+Transthyretin,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,1,1,0,0,0,0,0,0,0
+Tubulins,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,10,10,0,0,0,0,0,0,0
+Ubiquitin system proteins,Other Protein Target,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,2,2,0,0,0
+Zinc finger TFs,Other Protein Target,family,KEEP_EXACT,OWNER_ONLY,0,0,0,0,0,30,30,0,0,0,0,0,0,0
+Adhesion receptors,Receptor,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,4,4,0,0,0
+Catalytic receptors,Receptor,family,KEEP_EXACT,SUBCLASS,252,0,252,252,252,0,0,0,0,0,0,252,252,252
+ER retrieval receptors,Receptor,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,2,0,0,0
+Endocytic receptors,Receptor,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+G protein-coupled receptors,Receptor,family,KEEP_EXACT,SUBCLASS,710,0,711,710,710,86,44,0,0,0,0,710,710,710
+GPCR,Receptor,undetermined,HOLD,RAW_ABBREVIATION,0,0,0,0,0,0,42,0,0,0,0,0,0,0
+Hedgehog receptors,Receptor,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+Immune receptors,Receptor,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,4,10,0,0,0
+Intracellular innate immune receptors,Receptor,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,7,0,0,0
+Ligand-activated transcription factors,Receptor,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,2,0,0,0
+Nuclear hormone receptors,Receptor,family,KEEP_EXACT,SUBCLASS,96,0,96,0,0,0,0,0,0,0,0,0,0,0
+Nuclear receptor,Receptor,family,KEEP_EXACT,SUBCLASS,0,0,0,96,96,0,0,0,0,0,0,96,96,96
+Other receptors,Receptor,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,12,2,0,0,0
+Platelet adhesion receptors,Receptor,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,3,0,0,0
+Scavenger receptors,Receptor,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+Wnt co-receptors,Receptor,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,2,0,0,0
+ABC,Transporter,family,KEEP_EXACT,SUBCLASS,0,0,38,38,38,0,0,0,0,0,0,38,38,38
+F-type ATPases,Transporter,family,KEEP_EXACT,SUBCLASS,0,0,12,12,12,0,0,0,0,0,0,12,12,12
+Glycolipid translocators,Transporter,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+Membrane protein insertases,Transporter,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+Other transporters,Transporter,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,2,1,0,0,0
+P-type ATPases,Transporter,family,KEEP_EXACT,SUBCLASS,0,0,18,18,18,0,0,0,0,0,0,18,18,18
+Protein translocators,Transporter,undetermined,HOLD,APPENDIX_UNVERIFIED,0,0,0,0,0,0,0,0,0,4,2,0,0,0
+SLC,Transporter,family,KEEP_EXACT,SUBCLASS,0,0,291,292,292,20,20,0,0,0,0,292,292,292
+Transporters,Transporter,pharmacology,KEEP_EXACT,GENERIC,366,0,0,0,0,0,0,0,0,0,0,0,0,0
+Unresolved transporter subclass,Transporter,pharmacology,KEEP_EXACT,UNRESOLVED,0,0,0,49,0,0,0,0,0,0,0,49,49,49
+V-type ATPases,Transporter,family,KEEP_EXACT,SUBCLASS,0,0,8,8,8,1,1,0,0,0,0,8,8,8
