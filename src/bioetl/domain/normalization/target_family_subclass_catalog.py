@@ -31,9 +31,7 @@ OTHER_PROTEIN = "Other Protein"
 # Integer-like native family IDs are represented by their canonical strings.
 # Pathway types such as Enzyme.Multifunctional are not concrete members.
 _FAMILY_IDS_BY_LABEL = {
-    "ABC": (
-        "136 151 152 153 154 155 691 708 750 866 874 1076 1082"
-    ),
+    "ABC": ("136 151 152 153 154 155 691 708 750 866 874 1076 1082"),
     "Hydrolase": (
         "241 244 248 250 252 260 272 273 274 275 276 277 281 282 448 544 565 709 710 "
         "711 712 713 714 715 716 717 718 719 720 721 722 723 724 725 726 727 728 729 "
