@@ -1084,12 +1084,16 @@ def test_attempt_distinguishes_wrong_table_from_unavailable_version(
     with pytest.raises(ContourEvidenceError, match=f"{name}: table_id_mismatch"):
         read_attempt_projections(attempt_pins)
     attempt_pins[name] = pin
-    _write_snapshot(pin.path, ["A"], "Receptor")
-    # Simulate retention removing the old data file from this temporary fixture.
-    from deltalake import DeltaTable
-
-    old = DeltaTable(str(pin.path), version=pin.version)
-    (pin.path / old.files()[0]).unlink()
+    # Capture the only data file before committing the second version.
+    (old_part,) = pin.path.glob("*.parquet")
+    later = _write_snapshot(pin.path, ["A"], "Receptor")
+    old_part.rename(tmp_path / "archived.parquet")
+    attempt_pins[name] = later
+    assert (
+        read_attempt_projections(attempt_pins)[name]["A"]["effective_class"]
+        == "Receptor"
+    )
+    attempt_pins[name] = pin
     with pytest.raises(ContourEvidenceError, match=f"{name}: version_unavailable"):
         read_attempt_projections(attempt_pins)
 
