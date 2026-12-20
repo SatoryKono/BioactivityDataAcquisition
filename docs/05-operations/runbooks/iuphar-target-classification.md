@@ -3618,3 +3618,10 @@ chembl/composite) к предыдущему корню. Для `3.6.0` / `1.6.0`
 
 Тесты: `tests/unit/scripts/ops/test_rf117_contract_matrix.py`,
 `tests/unit/scripts/ops/test_target_subclass_qualification.py`.
+
+### Стабильные ID узлов (#14660)
+
+Официальный ID: `gtopdb.family:<id>`. `AUX_ONLY` 971/1032/1058/1084 —
+`iuphar.family.aux`. Имена 1132 и 1134 не выдумываются.
+Проверка: `python -m scripts.iuphar.generate_taxonomy_node_registry --check`.
+Контракт: `tests/contract/test_taxonomy_node_registry.py`.

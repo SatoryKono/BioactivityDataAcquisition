@@ -1,0 +1,321 @@
+{
+  "events": [
+    {
+      "decision": "KEEP",
+      "event": "baseline",
+      "graph_version": "2026.3.1",
+      "reason": "pinned snapshot 2026.3.1; no rename, merge or split applied",
+      "stable_id": "gtopdb.family:863"
+    },
+    {
+      "decision": "BLOCK",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "catalog Transferase on grouping node 139 remains incompatible",
+      "stable_id": "gtopdb.family:139"
+    },
+    {
+      "decision": "BLOCK",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "catalog Transferase on grouping node 140 remains incompatible",
+      "stable_id": "gtopdb.family:140"
+    },
+    {
+      "decision": "BLOCK",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "catalog Transferase on grouping node 141 remains incompatible",
+      "stable_id": "gtopdb.family:141"
+    },
+    {
+      "decision": "BLOCK",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "catalog Transferase on grouping node 142 remains incompatible",
+      "stable_id": "gtopdb.family:142"
+    },
+    {
+      "decision": "BLOCK",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "catalog Transferase on grouping node 143 remains incompatible",
+      "stable_id": "gtopdb.family:143"
+    },
+    {
+      "decision": "BLOCK",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "catalog Transferase on grouping node 144 remains incompatible",
+      "stable_id": "gtopdb.family:144"
+    },
+    {
+      "decision": "HOLD",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "grouping node 145 cannot vote; catalog label is recorded without a vote",
+      "stable_id": "gtopdb.family:145"
+    },
+    {
+      "decision": "BLOCK",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "catalog Transferase on grouping node 148 remains incompatible",
+      "stable_id": "gtopdb.family:148"
+    },
+    {
+      "decision": "BLOCK",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "catalog Transferase on grouping node 149 remains incompatible",
+      "stable_id": "gtopdb.family:149"
+    },
+    {
+      "decision": "BLOCK",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "catalog Transferase on grouping node 150 remains incompatible",
+      "stable_id": "gtopdb.family:150"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:163"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:164"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:165"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:166"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:167"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:170"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:171"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:172"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:173"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:174"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:175"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:176"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:177"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:178"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:179"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "control family already labeled SLC on the #14686 snapshot; #14678 remains the owner of the 33-family handoff",
+      "stable_id": "gtopdb.family:180"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "control family already labeled SLC on the #14686 snapshot; #14678 remains the owner of the 33-family handoff",
+      "stable_id": "gtopdb.family:181"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "control family already labeled SLC on the #14686 snapshot; #14678 remains the owner of the 33-family handoff",
+      "stable_id": "gtopdb.family:182"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "control family already labeled SLC on the #14686 snapshot; #14678 remains the owner of the 33-family handoff",
+      "stable_id": "gtopdb.family:183"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "control family already labeled SLC on the #14686 snapshot; #14678 remains the owner of the 33-family handoff",
+      "stable_id": "gtopdb.family:184"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "control family already labeled SLC on the #14686 snapshot; #14678 remains the owner of the 33-family handoff",
+      "stable_id": "gtopdb.family:185"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "control family already labeled SLC on the #14686 snapshot; #14678 remains the owner of the 33-family handoff",
+      "stable_id": "gtopdb.family:186"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "control family already labeled SLC on the #14686 snapshot; #14678 remains the owner of the 33-family handoff",
+      "stable_id": "gtopdb.family:187"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "control family already labeled SLC on the #14686 snapshot; #14678 remains the owner of the 33-family handoff",
+      "stable_id": "gtopdb.family:188"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:189"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:190"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:191"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:192"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:196"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:197"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:198"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:199"
+    },
+    {
+      "decision": "RESOLVED",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:203"
+    },
+    {
+      "decision": "BLOCK",
+      "event": "catalog_path_review",
+      "graph_version": "2026.3.1",
+      "reason": "catalog Transferase on grouping node 863 remains incompatible",
+      "stable_id": "gtopdb.family:863"
+    }
+  ],
+  "graph_sha256": "8d59286c8ac4670281bcf3029100f08da35329a76f3c428922b4dac9579ad654",
+  "graph_version": "2026.3.1"
+}

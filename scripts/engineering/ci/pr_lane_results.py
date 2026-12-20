@@ -292,6 +292,7 @@ EXPLICIT_SCRIPT_FALLBACK_PATHS = frozenset(
         "scripts/ai/mcp/support/public_fetch_runtime.py",
         "scripts/engineering/repo/process_supervisor.py",
         "scripts/iuphar/generate_taxonomy_audit.py",
+        "scripts/iuphar/generate_taxonomy_node_registry.py",
     }
 )
 
@@ -326,6 +327,7 @@ IUPHAR_IDENTIFIER_ROLES_RF002_TEST = (
 )
 IUPHAR_POLICY_TEST = "tests/unit/iuphar_target_class/test_policy.py"
 TAXONOMY_FAMILY_AUDIT_TEST = "tests/contract/test_taxonomy_family_audit.py"
+TAXONOMY_NODE_REGISTRY_TEST = "tests/contract/test_taxonomy_node_registry.py"
 IUPHAR_PIPELINE_TEST = "tests/unit/iuphar_target_class/test_pipeline.py"
 IUPHAR_INTEGRATION_ACCEPTANCE_TEST = (
     "tests/unit/iuphar_target_class/test_integration_acceptance.py"
@@ -1780,6 +1782,24 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "reports/quality/taxonomy_family_exposure.csv",
         ),
         (TAXONOMY_FAMILY_AUDIT_TEST,),
+    ),
+    **dict.fromkeys(
+        (
+            "src/iuphar_target_class/taxonomy_node_identity.py",
+            "src/iuphar_target_class/taxonomy_node_graph.py",
+            "src/iuphar_target_class/taxonomy_node_lifecycle.py",
+            "src/iuphar_target_class/taxonomy_node_sources.py",
+            "src/iuphar_target_class/taxonomy_node_conflicts.py",
+            "src/iuphar_target_class/taxonomy_node_serialize.py",
+            "src/iuphar_target_class/taxonomy_node_registry.py",
+            "scripts/iuphar/generate_taxonomy_node_registry.py",
+            "reports/quality/taxonomy_node_registry.json",
+            "reports/quality/taxonomy_node_paths.csv",
+            "reports/quality/taxonomy_catalog_bindings.csv",
+            "reports/quality/taxonomy_migration_journal.json",
+            "reports/quality/taxonomy_collision_report.json",
+        ),
+        (TAXONOMY_NODE_REGISTRY_TEST,),
     ),
     "data/iuphar_target_class/delivery/example-input.csv": (
         "tests/unit/iuphar_target_class/test_delivery.py",

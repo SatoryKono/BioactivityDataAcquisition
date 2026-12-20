@@ -1,0 +1,627 @@
+catalog_key,stable_id,catalog_label,status,path_count,vote_eligible
+104,gtopdb.family:104,Isomerase,MAPPED,1,false
+106,gtopdb.family:106,Other Protein,MAPPED,1,false
+136,gtopdb.family:136,ABC,MAPPED,1,false
+139,gtopdb.family:139,Transferase,MAPPED,1,false
+140,gtopdb.family:140,Transferase,MAPPED,1,false
+141,gtopdb.family:141,Transferase,MAPPED,1,false
+142,gtopdb.family:142,Transferase,MAPPED,1,false
+143,gtopdb.family:143,Transferase,MAPPED,1,false
+144,gtopdb.family:144,Transferase,MAPPED,1,false
+145,gtopdb.family:145,SLC,MAPPED,1,false
+146,gtopdb.family:146,SLC,MAPPED,1,false
+147,gtopdb.family:147,SLC,MAPPED,1,false
+148,gtopdb.family:148,Transferase,MAPPED,1,false
+149,gtopdb.family:149,Transferase,MAPPED,1,false
+150,gtopdb.family:150,Transferase,MAPPED,1,false
+151,gtopdb.family:151,ABC,MAPPED,1,false
+152,gtopdb.family:152,ABC,MAPPED,1,false
+153,gtopdb.family:153,ABC,MAPPED,1,false
+154,gtopdb.family:154,ABC,MAPPED,1,false
+155,gtopdb.family:155,ABC,MAPPED,1,false
+163,gtopdb.family:163,SLC,MAPPED,1,false
+164,gtopdb.family:164,SLC,MAPPED,1,false
+165,gtopdb.family:165,SLC,MAPPED,1,false
+166,gtopdb.family:166,SLC,MAPPED,1,false
+167,gtopdb.family:167,SLC,MAPPED,1,false
+168,gtopdb.family:168,SLC,MAPPED,1,false
+169,gtopdb.family:169,SLC,MAPPED,1,false
+170,gtopdb.family:170,SLC,MAPPED,1,false
+171,gtopdb.family:171,SLC,MAPPED,1,false
+172,gtopdb.family:172,SLC,MAPPED,1,false
+173,gtopdb.family:173,SLC,MAPPED,1,false
+174,gtopdb.family:174,SLC,MAPPED,1,false
+175,gtopdb.family:175,SLC,MAPPED,1,false
+176,gtopdb.family:176,SLC,MAPPED,1,false
+177,gtopdb.family:177,SLC,MAPPED,1,false
+178,gtopdb.family:178,SLC,MAPPED,1,false
+179,gtopdb.family:179,SLC,MAPPED,1,false
+180,gtopdb.family:180,SLC,MAPPED,1,false
+181,gtopdb.family:181,SLC,MAPPED,1,false
+182,gtopdb.family:182,SLC,MAPPED,1,false
+183,gtopdb.family:183,SLC,MAPPED,1,false
+184,gtopdb.family:184,SLC,MAPPED,1,false
+185,gtopdb.family:185,SLC,MAPPED,1,false
+186,gtopdb.family:186,SLC,MAPPED,1,false
+187,gtopdb.family:187,SLC,MAPPED,1,false
+188,gtopdb.family:188,SLC,MAPPED,1,false
+189,gtopdb.family:189,SLC,MAPPED,1,false
+190,gtopdb.family:190,SLC,MAPPED,1,false
+191,gtopdb.family:191,SLC,MAPPED,1,false
+192,gtopdb.family:192,SLC,MAPPED,1,false
+193,gtopdb.family:193,SLC,MAPPED,1,false
+194,gtopdb.family:194,SLC,MAPPED,1,false
+195,gtopdb.family:195,SLC,MAPPED,1,false
+196,gtopdb.family:196,SLC,MAPPED,1,false
+197,gtopdb.family:197,SLC,MAPPED,1,false
+198,gtopdb.family:198,SLC,MAPPED,1,false
+199,gtopdb.family:199,SLC,MAPPED,1,false
+200,gtopdb.family:200,SLC,MAPPED,1,false
+201,gtopdb.family:201,SLC,MAPPED,1,false
+202,gtopdb.family:202,SLC,MAPPED,1,false
+203,gtopdb.family:203,SLC,MAPPED,1,false
+204,gtopdb.family:204,SLC,MAPPED,1,false
+205,gtopdb.family:205,SLC,MAPPED,1,false
+206,gtopdb.family:206,SLC,MAPPED,1,false
+207,gtopdb.family:207,SLC,MAPPED,1,false
+209,gtopdb.family:209,SLC,MAPPED,1,false
+210,gtopdb.family:210,SLC,MAPPED,1,false
+211,gtopdb.family:211,SLC,MAPPED,1,false
+212,gtopdb.family:212,SLC,MAPPED,1,false
+213,gtopdb.family:213,SLC,MAPPED,1,false
+214,gtopdb.family:214,SLC,MAPPED,1,false
+215,gtopdb.family:215,SLC,MAPPED,1,false
+216,gtopdb.family:216,SLC,MAPPED,1,false
+217,gtopdb.family:217,SLC,MAPPED,1,false
+218,gtopdb.family:218,SLC,MAPPED,1,false
+219,gtopdb.family:219,SLC,MAPPED,1,false
+220,gtopdb.family:220,SLC,MAPPED,1,false
+221,gtopdb.family:221,SLC,MAPPED,1,false
+222,gtopdb.family:222,SLC,MAPPED,1,false
+223,gtopdb.family:223,SLC,MAPPED,1,false
+224,gtopdb.family:224,SLC,MAPPED,1,false
+225,gtopdb.family:225,SLC,MAPPED,1,false
+226,gtopdb.family:226,SLC,MAPPED,1,false
+227,gtopdb.family:227,SLC,MAPPED,1,false
+228,gtopdb.family:228,SLC,MAPPED,1,false
+229,gtopdb.family:229,SLC,MAPPED,1,false
+230,gtopdb.family:230,SLC,MAPPED,1,false
+231,gtopdb.family:231,SLC,MAPPED,1,false
+232,gtopdb.family:232,SLC,MAPPED,1,false
+233,gtopdb.family:233,SLC,MAPPED,1,false
+234,gtopdb.family:234,SLC,MAPPED,1,false
+235,gtopdb.family:235,SLC,MAPPED,1,false
+236,gtopdb.family:236,SLC,MAPPED,1,false
+237,gtopdb.family:237,SLC,MAPPED,1,false
+238,gtopdb.family:238,SLC,MAPPED,1,false
+239,gtopdb.family:239,Transferase,MAPPED,1,false
+240,gtopdb.family:240,Ligase,MAPPED,1,false
+241,gtopdb.family:241,Hydrolase,MAPPED,1,false
+242,gtopdb.family:242,Oxidoreductase,MAPPED,1,false
+243,gtopdb.family:243,Oxidoreductase,MAPPED,1,false
+244,gtopdb.family:244,Hydrolase,MAPPED,1,false
+245,gtopdb.family:245,Transferase,MAPPED,1,false
+248,gtopdb.family:248,Hydrolase,MAPPED,1,false
+249,gtopdb.family:249,Oxidoreductase,MAPPED,1,false
+250,gtopdb.family:250,Hydrolase,MAPPED,1,false
+251,gtopdb.family:251,Transferase,MAPPED,1,false
+252,gtopdb.family:252,Hydrolase,MAPPED,1,false
+253,gtopdb.family:253,Oxidoreductase,MAPPED,1,false
+254,gtopdb.family:254,Transferase,MAPPED,2,false
+255,gtopdb.family:255,Ligase,MAPPED,1,false
+256,gtopdb.family:256,Lyase,MAPPED,1,false
+257,gtopdb.family:257,Lyase,MAPPED,1,false
+259,gtopdb.family:259,Transferase,MAPPED,1,false
+260,gtopdb.family:260,Hydrolase,MAPPED,1,false
+262,gtopdb.family:262,Oxidoreductase,MAPPED,1,false
+263,gtopdb.family:263,Oxidoreductase,MAPPED,1,false
+264,gtopdb.family:264,Oxidoreductase,MAPPED,1,false
+266,gtopdb.family:266,Oxidoreductase,MAPPED,1,false
+267,gtopdb.family:267,Oxidoreductase,MAPPED,1,false
+268,gtopdb.family:268,Oxidoreductase,MAPPED,1,false
+269,gtopdb.family:269,Oxidoreductase,MAPPED,1,false
+271,gtopdb.family:271,Oxidoreductase,MAPPED,1,false
+272,gtopdb.family:272,Hydrolase,MAPPED,1,false
+273,gtopdb.family:273,Hydrolase,MAPPED,1,false
+274,gtopdb.family:274,Hydrolase,MAPPED,1,false
+275,gtopdb.family:275,Hydrolase,MAPPED,1,false
+276,gtopdb.family:276,Hydrolase,MAPPED,1,false
+277,gtopdb.family:277,Hydrolase,MAPPED,1,false
+278,gtopdb.family:278,Oxidoreductase,MAPPED,1,false
+280,gtopdb.family:280,Transferase,MAPPED,1,false
+281,gtopdb.family:281,Hydrolase,MAPPED,1,false
+282,gtopdb.family:282,Hydrolase,MAPPED,1,false
+283,gtopdb.family:283,Transferase,MAPPED,1,false
+284,gtopdb.family:284,Transferase,MAPPED,1,false
+285,gtopdb.family:285,Transferase,MAPPED,1,false
+286,gtopdb.family:286,Transferase,MAPPED,1,false
+287,gtopdb.family:287,Transferase,MAPPED,1,false
+288,gtopdb.family:288,Transferase,MAPPED,1,false
+289,gtopdb.family:289,Transferase,MAPPED,1,false
+301,gtopdb.family:301,Other Protein,MAPPED,1,false
+302,gtopdb.family:302,Other Protein,MAPPED,1,false
+303,gtopdb.family:303,Transferase,MAPPED,2,false
+304,gtopdb.family:304,Transferase,MAPPED,2,false
+335,gtopdb.family:335,SLC,MAPPED,1,false
+336,gtopdb.family:336,SLC,MAPPED,1,false
+337,gtopdb.family:337,SLC,MAPPED,1,false
+448,gtopdb.family:448,Hydrolase,MAPPED,1,false
+449,gtopdb.family:449,Other Protein,MAPPED,1,false
+450,gtopdb.family:450,Transferase,MAPPED,1,false
+451,gtopdb.family:451,Other Protein,MAPPED,2,false
+452,gtopdb.family:452,Transferase,MAPPED,1,false
+453,gtopdb.family:453,Transferase,MAPPED,1,false
+454,gtopdb.family:454,Transferase,MAPPED,1,false
+455,gtopdb.family:455,Transferase,MAPPED,1,false
+457,gtopdb.family:457,Transferase,MAPPED,1,false
+458,gtopdb.family:458,Transferase,MAPPED,2,false
+459,gtopdb.family:459,Transferase,MAPPED,1,false
+461,gtopdb.family:461,Transferase,MAPPED,2,false
+462,gtopdb.family:462,Transferase,MAPPED,2,false
+463,gtopdb.family:463,Transferase,MAPPED,1,false
+465,gtopdb.family:465,Transferase,MAPPED,1,false
+466,gtopdb.family:466,Transferase,MAPPED,1,false
+467,gtopdb.family:467,Transferase,MAPPED,1,false
+468,gtopdb.family:468,Transferase,MAPPED,1,false
+469,gtopdb.family:469,Transferase,MAPPED,1,false
+470,gtopdb.family:470,Transferase,MAPPED,1,false
+472,gtopdb.family:472,Transferase,MAPPED,1,false
+473,gtopdb.family:473,Transferase,MAPPED,2,false
+474,gtopdb.family:474,Transferase,MAPPED,1,false
+475,gtopdb.family:475,Transferase,MAPPED,1,false
+476,gtopdb.family:476,Transferase,MAPPED,1,false
+477,gtopdb.family:477,Transferase,MAPPED,1,false
+478,gtopdb.family:478,Transferase,MAPPED,1,false
+479,gtopdb.family:479,Transferase,MAPPED,1,false
+480,gtopdb.family:480,Transferase,MAPPED,1,false
+481,gtopdb.family:481,Transferase,MAPPED,1,false
+482,gtopdb.family:482,Transferase,MAPPED,1,false
+483,gtopdb.family:483,Transferase,MAPPED,1,false
+484,gtopdb.family:484,Transferase,MAPPED,1,false
+485,gtopdb.family:485,Transferase,MAPPED,1,false
+488,gtopdb.family:488,Transferase,MAPPED,1,false
+489,gtopdb.family:489,Transferase,MAPPED,1,false
+490,gtopdb.family:490,Transferase,MAPPED,1,false
+491,gtopdb.family:491,Transferase,MAPPED,1,false
+492,gtopdb.family:492,Transferase,MAPPED,1,false
+494,gtopdb.family:494,Transferase,MAPPED,1,false
+495,gtopdb.family:495,Transferase,MAPPED,1,false
+496,gtopdb.family:496,Transferase,MAPPED,1,false
+497,gtopdb.family:497,Transferase,MAPPED,1,false
+498,gtopdb.family:498,Transferase,MAPPED,1,false
+500,gtopdb.family:500,Transferase,MAPPED,1,false
+503,gtopdb.family:503,Transferase,MAPPED,1,false
+504,gtopdb.family:504,Transferase,MAPPED,1,false
+505,gtopdb.family:505,Transferase,MAPPED,1,false
+506,gtopdb.family:506,Transferase,MAPPED,1,false
+507,gtopdb.family:507,Transferase,MAPPED,1,false
+508,gtopdb.family:508,Transferase,MAPPED,1,false
+509,gtopdb.family:509,Transferase,MAPPED,1,false
+510,gtopdb.family:510,Transferase,MAPPED,2,false
+511,gtopdb.family:511,Transferase,MAPPED,2,false
+512,gtopdb.family:512,Transferase,MAPPED,1,false
+513,gtopdb.family:513,Transferase,MAPPED,1,false
+514,gtopdb.family:514,Transferase,MAPPED,1,false
+515,gtopdb.family:515,Transferase,MAPPED,1,false
+518,gtopdb.family:518,Transferase,MAPPED,1,false
+519,gtopdb.family:519,Transferase,MAPPED,1,false
+520,gtopdb.family:520,Transferase,MAPPED,1,false
+521,gtopdb.family:521,Transferase,MAPPED,2,false
+522,gtopdb.family:522,Transferase,MAPPED,2,false
+523,gtopdb.family:523,Transferase,MAPPED,2,false
+524,gtopdb.family:524,Transferase,MAPPED,2,false
+525,gtopdb.family:525,Transferase,MAPPED,2,false
+526,gtopdb.family:526,Transferase,MAPPED,2,false
+527,gtopdb.family:527,Transferase,MAPPED,2,false
+528,gtopdb.family:528,Transferase,MAPPED,1,false
+529,gtopdb.family:529,Transferase,MAPPED,1,false
+530,gtopdb.family:530,Transferase,MAPPED,1,false
+531,gtopdb.family:531,Transferase,MAPPED,1,false
+532,gtopdb.family:532,Transferase,MAPPED,1,false
+533,gtopdb.family:533,Transferase,MAPPED,1,false
+534,gtopdb.family:534,Transferase,MAPPED,1,false
+535,gtopdb.family:535,Transferase,MAPPED,1,false
+536,gtopdb.family:536,Transferase,MAPPED,1,false
+537,gtopdb.family:537,Transferase,MAPPED,1,false
+538,gtopdb.family:538,Transferase,MAPPED,1,false
+539,gtopdb.family:539,Transferase,MAPPED,1,false
+540,gtopdb.family:540,Transferase,MAPPED,1,false
+541,gtopdb.family:541,Transferase,MAPPED,1,false
+542,gtopdb.family:542,Transferase,MAPPED,1,false
+543,gtopdb.family:543,Transferase,MAPPED,1,false
+544,gtopdb.family:544,Hydrolase,MAPPED,1,false
+545,gtopdb.family:545,Transferase,MAPPED,1,false
+546,gtopdb.family:546,Transferase,MAPPED,1,false
+547,gtopdb.family:547,Transferase,MAPPED,1,false
+548,gtopdb.family:548,Transferase,MAPPED,1,false
+549,gtopdb.family:549,Transferase,MAPPED,1,false
+550,gtopdb.family:550,Transferase,MAPPED,1,false
+551,gtopdb.family:551,Transferase,MAPPED,1,false
+552,gtopdb.family:552,Transferase,MAPPED,1,false
+553,gtopdb.family:553,Transferase,MAPPED,2,false
+554,gtopdb.family:554,Transferase,MAPPED,2,false
+556,gtopdb.family:556,Transferase,MAPPED,1,false
+557,gtopdb.family:557,Transferase,MAPPED,2,false
+558,gtopdb.family:558,Transferase,MAPPED,3,false
+559,gtopdb.family:559,Transferase,MAPPED,2,false
+560,gtopdb.family:560,Transferase,MAPPED,2,false
+561,gtopdb.family:561,Transferase,MAPPED,1,false
+562,gtopdb.family:562,Transferase,MAPPED,1,false
+563,gtopdb.family:563,Transferase,MAPPED,1,false
+564,gtopdb.family:564,Transferase,MAPPED,1,false
+565,gtopdb.family:565,Hydrolase,MAPPED,2,false
+566,gtopdb.family:566,Transferase,MAPPED,1,false
+567,gtopdb.family:567,Transferase,MAPPED,2,false
+568,gtopdb.family:568,Transferase,MAPPED,1,false
+569,gtopdb.family:569,Transferase,MAPPED,2,false
+570,gtopdb.family:570,Transferase,MAPPED,1,false
+571,gtopdb.family:571,Transferase,MAPPED,1,false
+572,gtopdb.family:572,Transferase,MAPPED,1,false
+573,gtopdb.family:573,Transferase,MAPPED,1,false
+574,gtopdb.family:574,Transferase,MAPPED,2,false
+575,gtopdb.family:575,Transferase,MAPPED,2,false
+576,gtopdb.family:576,Transferase,MAPPED,1,false
+577,gtopdb.family:577,Transferase,MAPPED,2,false
+578,gtopdb.family:578,Transferase,MAPPED,2,false
+579,gtopdb.family:579,Transferase,MAPPED,2,false
+580,gtopdb.family:580,Transferase,MAPPED,2,false
+581,gtopdb.family:581,Transferase,MAPPED,2,false
+583,gtopdb.family:583,Transferase,MAPPED,1,false
+584,gtopdb.family:584,Transferase,MAPPED,2,false
+585,gtopdb.family:585,Transferase,MAPPED,1,false
+586,gtopdb.family:586,Transferase,MAPPED,2,false
+587,gtopdb.family:587,Transferase,MAPPED,1,false
+588,gtopdb.family:588,Transferase,MAPPED,2,false
+589,gtopdb.family:589,Transferase,MAPPED,2,false
+590,gtopdb.family:590,Transferase,MAPPED,2,false
+591,gtopdb.family:591,Transferase,MAPPED,2,false
+592,gtopdb.family:592,Other Protein,MAPPED,2,false
+593,gtopdb.family:593,Transferase,MAPPED,2,false
+594,gtopdb.family:594,Transferase,MAPPED,2,false
+595,gtopdb.family:595,Transferase,MAPPED,2,false
+596,gtopdb.family:596,Transferase,MAPPED,1,false
+597,gtopdb.family:597,Transferase,MAPPED,2,false
+598,gtopdb.family:598,Transferase,MAPPED,1,false
+599,gtopdb.family:599,Transferase,MAPPED,1,false
+600,gtopdb.family:600,Transferase,MAPPED,1,false
+601,gtopdb.family:601,Transferase,MAPPED,1,false
+602,gtopdb.family:602,Transferase,MAPPED,2,false
+604,gtopdb.family:604,Transferase,MAPPED,1,false
+605,gtopdb.family:605,Transferase,MAPPED,1,false
+607,gtopdb.family:607,Transferase,MAPPED,1,false
+608,gtopdb.family:608,Transferase,MAPPED,1,false
+609,gtopdb.family:609,Transferase,MAPPED,1,false
+610,gtopdb.family:610,Transferase,MAPPED,2,false
+612,gtopdb.family:612,Transferase,MAPPED,1,false
+613,gtopdb.family:613,Transferase,MAPPED,2,false
+614,gtopdb.family:614,Transferase,MAPPED,1,false
+615,gtopdb.family:615,Transferase,MAPPED,1,false
+616,gtopdb.family:616,Transferase,MAPPED,1,false
+617,gtopdb.family:617,Transferase,MAPPED,2,false
+618,gtopdb.family:618,Transferase,MAPPED,2,false
+619,gtopdb.family:619,Transferase,MAPPED,2,false
+620,gtopdb.family:620,Transferase,MAPPED,1,false
+621,gtopdb.family:621,Transferase,MAPPED,1,false
+622,gtopdb.family:622,Transferase,MAPPED,1,false
+623,gtopdb.family:623,Transferase,MAPPED,1,false
+624,gtopdb.family:624,Transferase,MAPPED,1,false
+625,gtopdb.family:625,Transferase,MAPPED,2,false
+626,gtopdb.family:626,Transferase,MAPPED,3,false
+627,gtopdb.family:627,Transferase,MAPPED,1,false
+628,gtopdb.family:628,Transferase,MAPPED,2,false
+629,gtopdb.family:629,Transferase,MAPPED,2,false
+630,gtopdb.family:630,Transferase,MAPPED,1,false
+631,gtopdb.family:631,Transferase,MAPPED,3,false
+632,gtopdb.family:632,Transferase,MAPPED,2,false
+633,gtopdb.family:633,Transferase,MAPPED,2,false
+634,gtopdb.family:634,Transferase,MAPPED,2,false
+635,gtopdb.family:635,Transferase,MAPPED,1,false
+636,gtopdb.family:636,Transferase,MAPPED,1,false
+637,gtopdb.family:637,Transferase,MAPPED,2,false
+638,gtopdb.family:638,Transferase,MAPPED,1,false
+639,gtopdb.family:639,Transferase,MAPPED,2,false
+640,gtopdb.family:640,Transferase,MAPPED,1,false
+641,gtopdb.family:641,Transferase,MAPPED,2,false
+642,gtopdb.family:642,Transferase,MAPPED,2,false
+643,gtopdb.family:643,Transferase,MAPPED,2,false
+644,gtopdb.family:644,Transferase,MAPPED,1,false
+671,gtopdb.family:671,Transferase,MAPPED,1,false
+672,gtopdb.family:672,Transferase,MAPPED,1,false
+673,gtopdb.family:673,Transferase,MAPPED,1,false
+674,gtopdb.family:674,Transferase,MAPPED,1,false
+675,gtopdb.family:675,Transferase,MAPPED,1,false
+677,gtopdb.family:677,Transferase,MAPPED,1,false
+678,gtopdb.family:678,Transferase,MAPPED,1,false
+679,gtopdb.family:679,Transferase,MAPPED,1,false
+680,gtopdb.family:680,Transferase,MAPPED,1,false
+681,gtopdb.family:681,Transferase,MAPPED,1,false
+682,gtopdb.family:682,Transferase,MAPPED,1,false
+683,gtopdb.family:683,Other Protein,MAPPED,2,false
+684,gtopdb.family:684,Transferase,MAPPED,1,false
+685,gtopdb.family:685,Transferase,MAPPED,1,false
+686,gtopdb.family:686,Transferase,MAPPED,2,false
+687,gtopdb.family:687,Transferase,MAPPED,2,false
+691,gtopdb.family:691,ABC,MAPPED,1,false
+698,gtopdb.family:698,Transferase,MAPPED,1,false
+699,gtopdb.family:699,Transferase,MAPPED,1,false
+700,gtopdb.family:700,Transferase,MAPPED,1,false
+705,gtopdb.family:705,Transferase,MAPPED,1,false
+707,gtopdb.family:707,Transferase,MAPPED,1,false
+708,gtopdb.family:708,ABC,MAPPED,1,false
+709,gtopdb.family:709,Hydrolase,MAPPED,1,false
+710,gtopdb.family:710,Hydrolase,MAPPED,1,false
+711,gtopdb.family:711,Hydrolase,MAPPED,1,false
+712,gtopdb.family:712,Hydrolase,MAPPED,1,false
+713,gtopdb.family:713,Hydrolase,MAPPED,1,false
+714,gtopdb.family:714,Hydrolase,MAPPED,1,false
+715,gtopdb.family:715,Hydrolase,MAPPED,1,false
+716,gtopdb.family:716,Hydrolase,MAPPED,1,false
+717,gtopdb.family:717,Hydrolase,MAPPED,1,false
+718,gtopdb.family:718,Hydrolase,MAPPED,1,false
+719,gtopdb.family:719,Hydrolase,MAPPED,1,false
+720,gtopdb.family:720,Hydrolase,MAPPED,1,false
+721,gtopdb.family:721,Hydrolase,MAPPED,1,false
+722,gtopdb.family:722,Hydrolase,MAPPED,1,false
+723,gtopdb.family:723,Hydrolase,MAPPED,1,false
+724,gtopdb.family:724,Hydrolase,MAPPED,1,false
+725,gtopdb.family:725,Hydrolase,MAPPED,1,false
+726,gtopdb.family:726,Hydrolase,MAPPED,1,false
+727,gtopdb.family:727,Hydrolase,MAPPED,1,false
+728,gtopdb.family:728,Hydrolase,MAPPED,1,false
+729,gtopdb.family:729,Hydrolase,MAPPED,1,false
+730,gtopdb.family:730,Hydrolase,MAPPED,1,false
+731,gtopdb.family:731,Hydrolase,MAPPED,1,false
+732,gtopdb.family:732,Hydrolase,MAPPED,1,false
+733,gtopdb.family:733,Hydrolase,MAPPED,1,false
+734,gtopdb.family:734,Hydrolase,MAPPED,1,false
+735,gtopdb.family:735,Hydrolase,MAPPED,1,false
+736,gtopdb.family:736,Hydrolase,MAPPED,1,false
+737,gtopdb.family:737,Hydrolase,MAPPED,1,false
+738,gtopdb.family:738,Hydrolase,MAPPED,1,false
+739,gtopdb.family:739,Hydrolase,MAPPED,1,false
+740,gtopdb.family:740,Hydrolase,MAPPED,1,false
+741,gtopdb.family:741,Hydrolase,MAPPED,1,false
+742,gtopdb.family:742,Hydrolase,MAPPED,1,false
+743,gtopdb.family:743,Hydrolase,MAPPED,1,false
+744,gtopdb.family:744,Hydrolase,MAPPED,1,false
+745,gtopdb.family:745,Hydrolase,MAPPED,1,false
+746,gtopdb.family:746,Hydrolase,MAPPED,1,false
+747,gtopdb.family:747,Hydrolase,MAPPED,1,false
+748,gtopdb.family:748,Hydrolase,MAPPED,1,false
+749,gtopdb.family:749,Hydrolase,MAPPED,1,false
+750,gtopdb.family:750,ABC,MAPPED,1,false
+751,gtopdb.family:751,Hydrolase,MAPPED,1,false
+752,gtopdb.family:752,Hydrolase,MAPPED,1,false
+753,gtopdb.family:753,Transferase,MAPPED,1,false
+754,gtopdb.family:754,Hydrolase,MAPPED,1,false
+755,gtopdb.family:755,Hydrolase,MAPPED,1,false
+756,gtopdb.family:756,Hydrolase,MAPPED,1,false
+757,gtopdb.family:757,Hydrolase,MAPPED,1,false
+758,gtopdb.family:758,Hydrolase,MAPPED,1,false
+759,gtopdb.family:759,Hydrolase,MAPPED,1,false
+764,gtopdb.family:764,Lyase,MAPPED,1,false
+765,gtopdb.family:765,Hydrolase,MAPPED,1,false
+767,gtopdb.family:767,Hydrolase,MAPPED,1,false
+768,gtopdb.family:768,Hydrolase,MAPPED,1,false
+769,gtopdb.family:769,Hydrolase,MAPPED,1,false
+770,gtopdb.family:770,Hydrolase,MAPPED,1,false
+771,gtopdb.family:771,Transferase,MAPPED,1,false
+772,gtopdb.family:772,Hydrolase,MAPPED,1,false
+773,gtopdb.family:773,Hydrolase,MAPPED,1,false
+774,gtopdb.family:774,Transferase,MAPPED,1,false
+775,gtopdb.family:775,Transferase,MAPPED,1,false
+776,gtopdb.family:776,Transferase,MAPPED,1,false
+777,gtopdb.family:777,Lyase,MAPPED,1,false
+778,gtopdb.family:778,Hydrolase,MAPPED,1,false
+779,gtopdb.family:779,Oxidoreductase,MAPPED,1,false
+781,gtopdb.family:781,Transferase,MAPPED,1,false
+782,gtopdb.family:782,Transferase,MAPPED,1,false
+783,gtopdb.family:783,Other Protein,MAPPED,1,false
+784,gtopdb.family:784,Other Protein,MAPPED,1,false
+785,gtopdb.family:785,Other Protein,MAPPED,1,false
+786,gtopdb.family:786,SLC,MAPPED,1,false
+787,gtopdb.family:787,Transferase,MAPPED,2,false
+788,gtopdb.family:788,Transferase,MAPPED,1,false
+789,gtopdb.family:789,Transferase,MAPPED,1,false
+790,gtopdb.family:790,Oxidoreductase,MAPPED,1,false
+791,gtopdb.family:791,Oxidoreductase,MAPPED,1,false
+797,gtopdb.family:797,Transferase,MAPPED,2,false
+799,gtopdb.family:799,Hydrolase,MAPPED,1,false
+840,gtopdb.family:840,Oxidoreductase,MAPPED,1,false
+841,gtopdb.family:841,Hydrolase,MAPPED,1,false
+842,gtopdb.family:842,Lyase,MAPPED,1,false
+843,gtopdb.family:843,Transferase,MAPPED,1,false
+845,gtopdb.family:845,Isomerase,MAPPED,1,false
+846,gtopdb.family:846,Transferase,MAPPED,1,false
+847,gtopdb.family:847,Transferase,MAPPED,1,false
+848,gtopdb.family:848,Hydrolase,MAPPED,2,false
+849,gtopdb.family:849,Isomerase,MAPPED,1,false
+850,gtopdb.family:850,Hydrolase,MAPPED,1,false
+851,gtopdb.family:851,Isomerase,MAPPED,1,false
+852,gtopdb.family:852,Other Protein,MAPPED,1,false
+853,gtopdb.family:853,Hydrolase,MAPPED,1,false
+858,gtopdb.family:858,Other Protein,MAPPED,1,false
+859,gtopdb.family:859,SLC,MAPPED,1,false
+860,gtopdb.family:860,Hydrolase,MAPPED,1,false
+862,gtopdb.family:862,Other Protein,MAPPED,1,false
+863,gtopdb.family:863,Transferase,MAPPED,1,false
+864,gtopdb.family:864,Other Protein,MAPPED,1,false
+865,gtopdb.family:865,Oxidoreductase,MAPPED,1,false
+866,gtopdb.family:866,ABC,MAPPED,1,false
+867,gtopdb.family:867,Other Protein,MAPPED,1,false
+868,gtopdb.family:868,Other Protein,MAPPED,1,false
+869,gtopdb.family:869,Oxidoreductase,MAPPED,1,false
+871,gtopdb.family:871,Transferase,MAPPED,1,false
+872,gtopdb.family:872,Transferase,MAPPED,1,false
+874,gtopdb.family:874,ABC,MAPPED,1,false
+875,gtopdb.family:875,Other Protein,MAPPED,1,false
+876,gtopdb.family:876,Other Protein,MAPPED,1,false
+877,gtopdb.family:877,Oxidoreductase,MAPPED,1,false
+878,gtopdb.family:878,Transferase,MAPPED,1,false
+880,gtopdb.family:880,Hydrolase,MAPPED,1,false
+883,gtopdb.family:883,Transferase,MAPPED,1,false
+884,gtopdb.family:884,Other Protein,MAPPED,2,false
+888,gtopdb.family:888,Other Protein,MAPPED,1,false
+889,gtopdb.family:889,Other Protein,MAPPED,1,false
+890,gtopdb.family:890,Transferase,MAPPED,1,false
+891,gtopdb.family:891,Other Protein,MAPPED,1,false
+892,gtopdb.family:892,Other Protein,MAPPED,1,false
+893,gtopdb.family:893,Other Protein,MAPPED,1,false
+894,gtopdb.family:894,Other Protein,MAPPED,1,false
+895,gtopdb.family:895,Other Protein,MAPPED,1,false
+896,gtopdb.family:896,Hydrolase,MAPPED,1,false
+897,gtopdb.family:897,Hydrolase,MAPPED,1,false
+898,gtopdb.family:898,Transferase,MAPPED,1,false
+899,gtopdb.family:899,Oxidoreductase,MAPPED,1,false
+900,gtopdb.family:900,Oxidoreductase,MAPPED,1,false
+901,gtopdb.family:901,Other Protein,MAPPED,1,false
+902,gtopdb.family:902,Other Protein,MAPPED,1,false
+903,gtopdb.family:903,Other Protein,MAPPED,1,false
+904,gtopdb.family:904,Other Protein,MAPPED,1,false
+905,gtopdb.family:905,Other Protein,MAPPED,1,false
+906,gtopdb.family:906,Other Protein,MAPPED,1,false
+907,gtopdb.family:907,Other Protein,MAPPED,1,false
+908,gtopdb.family:908,Transferase,MAPPED,1,false
+909,gtopdb.family:909,Hydrolase,MAPPED,1,false
+910,gtopdb.family:910,Other Protein,MAPPED,1,false
+911,gtopdb.family:911,Other Protein,MAPPED,1,false
+912,gtopdb.family:912,Oxidoreductase,MAPPED,1,false
+913,gtopdb.family:913,Transferase,MAPPED,1,false
+914,gtopdb.family:914,Other Protein,MAPPED,1,false
+915,gtopdb.family:915,Other Protein,MAPPED,1,false
+916,gtopdb.family:916,Other Protein,MAPPED,1,false
+917,gtopdb.family:917,Hydrolase,MAPPED,1,false
+918,gtopdb.family:918,Hydrolase,MAPPED,1,false
+919,gtopdb.family:919,Other Protein,MAPPED,1,false
+921,gtopdb.family:921,Other Protein,MAPPED,1,false
+922,gtopdb.family:922,Oxidoreductase,MAPPED,1,false
+923,gtopdb.family:923,Oxidoreductase,MAPPED,1,false
+924,gtopdb.family:924,Other Protein,MAPPED,1,false
+925,gtopdb.family:925,Hydrolase,MAPPED,1,false
+926,gtopdb.family:926,Transferase,MAPPED,1,false
+928,gtopdb.family:928,Hydrolase,MAPPED,1,false
+929,gtopdb.family:929,Other Protein,MAPPED,1,false
+930,gtopdb.family:930,Other Protein,MAPPED,1,false
+931,gtopdb.family:931,Hydrolase,MAPPED,1,false
+932,gtopdb.family:932,Other Protein,MAPPED,1,false
+933,gtopdb.family:933,Hydrolase,MAPPED,1,false
+934,gtopdb.family:934,Other Protein,MAPPED,1,false
+935,gtopdb.family:935,Transferase,MAPPED,1,false
+936,gtopdb.family:936,Transferase,MAPPED,2,false
+937,gtopdb.family:937,Transferase,MAPPED,1,false
+938,gtopdb.family:938,Hydrolase,MAPPED,1,false
+941,gtopdb.family:941,Other Protein,MAPPED,1,false
+942,gtopdb.family:942,Other Protein,MAPPED,1,false
+943,gtopdb.family:943,Hydrolase,MAPPED,1,false
+944,gtopdb.family:944,Hydrolase,MAPPED,1,false
+945,gtopdb.family:945,Other Protein,MAPPED,1,false
+947,gtopdb.family:947,Hydrolase,MAPPED,1,false
+949,gtopdb.family:949,Other Protein,MAPPED,1,false
+954,gtopdb.family:954,Other Protein,MAPPED,1,false
+966,gtopdb.family:966,Other Protein,MAPPED,1,false
+971,iuphar.family.aux:971,Other Protein,AUX_ONLY,0,false
+972,gtopdb.family:972,Other Protein,MAPPED,1,false
+973,gtopdb.family:973,Other Protein,MAPPED,1,false
+974,gtopdb.family:974,Other Protein,MAPPED,1,false
+978,gtopdb.family:978,Transferase,MAPPED,1,false
+979,gtopdb.family:979,Transferase,MAPPED,1,false
+980,gtopdb.family:980,Hydrolase,MAPPED,1,false
+981,gtopdb.family:981,Hydrolase,MAPPED,1,false
+982,gtopdb.family:982,Other Protein,MAPPED,1,false
+984,gtopdb.family:984,Other Protein,MAPPED,1,false
+985,gtopdb.family:985,Other Protein,MAPPED,1,false
+986,gtopdb.family:986,Other Protein,MAPPED,1,false
+987,gtopdb.family:987,Other Protein,MAPPED,1,false
+988,gtopdb.family:988,Transferase,MAPPED,1,false
+989,gtopdb.family:989,Other Protein,MAPPED,1,false
+990,gtopdb.family:990,Other Protein,MAPPED,1,false
+991,gtopdb.family:991,Other Protein,MAPPED,1,false
+993,gtopdb.family:993,Oxidoreductase,MAPPED,1,false
+994,gtopdb.family:994,Transferase,MAPPED,1,false
+995,gtopdb.family:995,Other Protein,MAPPED,1,false
+996,gtopdb.family:996,Other Protein,MAPPED,1,false
+997,gtopdb.family:997,Other Protein,MAPPED,1,false
+998,gtopdb.family:998,Other Protein,MAPPED,1,false
+1000,gtopdb.family:1000,Other Protein,MAPPED,1,false
+1001,gtopdb.family:1001,Other Protein,MAPPED,1,false
+1004,gtopdb.family:1004,Oxidoreductase,MAPPED,1,false
+1005,gtopdb.family:1005,SLC,MAPPED,1,false
+1006,gtopdb.family:1006,SLC,MAPPED,1,false
+1007,gtopdb.family:1007,SLC,MAPPED,1,false
+1008,gtopdb.family:1008,SLC,MAPPED,1,false
+1009,gtopdb.family:1009,SLC,MAPPED,1,false
+1010,gtopdb.family:1010,SLC,MAPPED,1,false
+1011,gtopdb.family:1011,SLC,MAPPED,1,false
+1012,gtopdb.family:1012,SLC,MAPPED,1,false
+1013,gtopdb.family:1013,SLC,MAPPED,1,false
+1014,gtopdb.family:1014,SLC,MAPPED,1,false
+1015,gtopdb.family:1015,SLC,MAPPED,1,false
+1016,gtopdb.family:1016,SLC,MAPPED,1,false
+1017,gtopdb.family:1017,SLC,MAPPED,1,false
+1018,gtopdb.family:1018,Hydrolase,MAPPED,1,false
+1019,gtopdb.family:1019,Other Protein,MAPPED,1,false
+1020,gtopdb.family:1020,Transferase,MAPPED,1,false
+1021,gtopdb.family:1021,Other Protein,MAPPED,1,false
+1023,gtopdb.family:1023,Transferase,MAPPED,1,false
+1024,gtopdb.family:1024,Other Protein,MAPPED,1,false
+1025,gtopdb.family:1025,Other Protein,MAPPED,1,false
+1026,gtopdb.family:1026,Hydrolase,MAPPED,1,false
+1027,gtopdb.family:1027,Transferase,MAPPED,1,false
+1028,gtopdb.family:1028,Other Protein,MAPPED,1,false
+1029,gtopdb.family:1029,Transferase,MAPPED,1,false
+1032,iuphar.family.aux:1032,Other Protein,AUX_ONLY,0,false
+1033,gtopdb.family:1033,Other Protein,MAPPED,1,false
+1034,gtopdb.family:1034,Other Protein,MAPPED,1,false
+1035,gtopdb.family:1035,Other Protein,MAPPED,1,false
+1036,gtopdb.family:1036,Transferase,MAPPED,1,false
+1037,gtopdb.family:1037,Transferase,MAPPED,1,false
+1038,gtopdb.family:1038,Transferase,MAPPED,1,false
+1039,gtopdb.family:1039,Oxidoreductase,MAPPED,1,false
+1040,gtopdb.family:1040,Oxidoreductase,MAPPED,1,false
+1041,gtopdb.family:1041,Hydrolase,MAPPED,1,false
+1042,gtopdb.family:1042,Transferase,MAPPED,1,false
+1043,gtopdb.family:1043,Other Protein,MAPPED,1,false
+1047,gtopdb.family:1047,Other Protein,MAPPED,1,false
+1048,gtopdb.family:1048,SLC,MAPPED,1,false
+1049,gtopdb.family:1049,Transferase,MAPPED,1,false
+1050,gtopdb.family:1050,Hydrolase,MAPPED,1,false
+1053,gtopdb.family:1053,Oxidoreductase,MAPPED,1,false
+1058,iuphar.family.aux:1058,Other Protein,AUX_ONLY,0,false
+1062,gtopdb.family:1062,Oxidoreductase,MAPPED,1,false
+1066,gtopdb.family:1066,Other Protein,MAPPED,1,false
+1067,gtopdb.family:1067,Other Protein,MAPPED,1,false
+1068,gtopdb.family:1068,Oxidoreductase,MAPPED,1,false
+1069,gtopdb.family:1069,Other Protein,MAPPED,1,false
+1070,gtopdb.family:1070,Hydrolase,MAPPED,1,false
+1071,gtopdb.family:1071,Hydrolase,MAPPED,1,false
+1073,gtopdb.family:1073,Other Protein,MAPPED,1,false
+1074,gtopdb.family:1074,Other Protein,MAPPED,1,false
+1076,gtopdb.family:1076,ABC,MAPPED,1,false
+1077,gtopdb.family:1077,Hydrolase,MAPPED,1,false
+1078,gtopdb.family:1078,Transferase,MAPPED,1,false
+1080,gtopdb.family:1080,Transferase,MAPPED,1,false
+1081,gtopdb.family:1081,Other Protein,MAPPED,1,false
+1082,gtopdb.family:1082,ABC,MAPPED,1,false
+1083,gtopdb.family:1083,Oxidoreductase,MAPPED,1,false
+1084,iuphar.family.aux:1084,Other Protein,AUX_ONLY,0,false
+1085,gtopdb.family:1085,Other Protein,MAPPED,1,false
+1087,gtopdb.family:1087,Other Protein,MAPPED,1,false
+1088,gtopdb.family:1088,Other Protein,MAPPED,1,false
+1089,gtopdb.family:1089,Transferase,MAPPED,1,false
+1090,gtopdb.family:1090,Transferase,MAPPED,1,false
+1091,gtopdb.family:1091,Isomerase,MAPPED,1,false
+1092,gtopdb.family:1092,Hydrolase,MAPPED,1,false
+1093,gtopdb.family:1093,Other Protein,MAPPED,1,false
+1094,gtopdb.family:1094,Other Protein,MAPPED,1,false
+1095,gtopdb.family:1095,Transferase,MAPPED,1,false
+1096,gtopdb.family:1096,Transferase,MAPPED,1,false
+1097,gtopdb.family:1097,Other Protein,MAPPED,1,false
+1098,gtopdb.family:1098,Other Protein,MAPPED,1,false
+1099,gtopdb.family:1099,Other Protein,MAPPED,1,false
+1100,gtopdb.family:1100,Other Protein,MAPPED,1,false
+1101,gtopdb.family:1101,Other Protein,MAPPED,1,false
+1102,gtopdb.family:1102,Other Protein,MAPPED,1,false
+1103,gtopdb.family:1103,Oxidoreductase,MAPPED,1,false
+1104,gtopdb.family:1104,Other Protein,MAPPED,1,false
+1105,gtopdb.family:1105,Oxidoreductase,MAPPED,1,false
+1106,gtopdb.family:1106,Other Protein,MAPPED,1,false

@@ -1,0 +1,792 @@
+{
+  "branch_863_conflicts": [
+    {
+      "current_label": "Transferase",
+      "decision": "BLOCK",
+      "family_id": "139",
+      "historical_label": "Transferase",
+      "node_type": "grouping",
+      "owner": "#14686",
+      "reason": "catalog Transferase on grouping node 139 remains incompatible",
+      "stable_id": "gtopdb.family:139"
+    },
+    {
+      "current_label": "Transferase",
+      "decision": "BLOCK",
+      "family_id": "140",
+      "historical_label": "Transferase",
+      "node_type": "grouping",
+      "owner": "#14686",
+      "reason": "catalog Transferase on grouping node 140 remains incompatible",
+      "stable_id": "gtopdb.family:140"
+    },
+    {
+      "current_label": "Transferase",
+      "decision": "BLOCK",
+      "family_id": "141",
+      "historical_label": "Transferase",
+      "node_type": "grouping",
+      "owner": "#14686",
+      "reason": "catalog Transferase on grouping node 141 remains incompatible",
+      "stable_id": "gtopdb.family:141"
+    },
+    {
+      "current_label": "Transferase",
+      "decision": "BLOCK",
+      "family_id": "142",
+      "historical_label": "Transferase",
+      "node_type": "grouping",
+      "owner": "#14686",
+      "reason": "catalog Transferase on grouping node 142 remains incompatible",
+      "stable_id": "gtopdb.family:142"
+    },
+    {
+      "current_label": "Transferase",
+      "decision": "BLOCK",
+      "family_id": "143",
+      "historical_label": "Transferase",
+      "node_type": "grouping",
+      "owner": "#14686",
+      "reason": "catalog Transferase on grouping node 143 remains incompatible",
+      "stable_id": "gtopdb.family:143"
+    },
+    {
+      "current_label": "Transferase",
+      "decision": "BLOCK",
+      "family_id": "144",
+      "historical_label": "Transferase",
+      "node_type": "grouping",
+      "owner": "#14686",
+      "reason": "catalog Transferase on grouping node 144 remains incompatible",
+      "stable_id": "gtopdb.family:144"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "HOLD",
+      "family_id": "145",
+      "historical_label": "ABC",
+      "node_type": "grouping",
+      "owner": "#14686",
+      "reason": "grouping node 145 cannot vote; catalog label is recorded without a vote",
+      "stable_id": "gtopdb.family:145"
+    },
+    {
+      "current_label": "Transferase",
+      "decision": "BLOCK",
+      "family_id": "148",
+      "historical_label": "Transferase",
+      "node_type": "grouping",
+      "owner": "#14686",
+      "reason": "catalog Transferase on grouping node 148 remains incompatible",
+      "stable_id": "gtopdb.family:148"
+    },
+    {
+      "current_label": "Transferase",
+      "decision": "BLOCK",
+      "family_id": "149",
+      "historical_label": "Transferase",
+      "node_type": "grouping",
+      "owner": "#14686",
+      "reason": "catalog Transferase on grouping node 149 remains incompatible",
+      "stable_id": "gtopdb.family:149"
+    },
+    {
+      "current_label": "Transferase",
+      "decision": "BLOCK",
+      "family_id": "150",
+      "historical_label": "Transferase",
+      "node_type": "grouping",
+      "owner": "#14686",
+      "reason": "catalog Transferase on grouping node 150 remains incompatible",
+      "stable_id": "gtopdb.family:150"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "163",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:163"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "164",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:164"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "165",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:165"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "166",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:166"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "167",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:167"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "170",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:170"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "171",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:171"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "172",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:172"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "173",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:173"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "174",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:174"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "175",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:175"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "176",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:176"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "177",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:177"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "178",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:178"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "179",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:179"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "180",
+      "historical_label": "SLC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "control family already labeled SLC on the #14686 snapshot; #14678 remains the owner of the 33-family handoff",
+      "stable_id": "gtopdb.family:180"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "181",
+      "historical_label": "SLC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "control family already labeled SLC on the #14686 snapshot; #14678 remains the owner of the 33-family handoff",
+      "stable_id": "gtopdb.family:181"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "182",
+      "historical_label": "SLC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "control family already labeled SLC on the #14686 snapshot; #14678 remains the owner of the 33-family handoff",
+      "stable_id": "gtopdb.family:182"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "183",
+      "historical_label": "SLC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "control family already labeled SLC on the #14686 snapshot; #14678 remains the owner of the 33-family handoff",
+      "stable_id": "gtopdb.family:183"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "184",
+      "historical_label": "SLC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "control family already labeled SLC on the #14686 snapshot; #14678 remains the owner of the 33-family handoff",
+      "stable_id": "gtopdb.family:184"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "185",
+      "historical_label": "SLC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "control family already labeled SLC on the #14686 snapshot; #14678 remains the owner of the 33-family handoff",
+      "stable_id": "gtopdb.family:185"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "186",
+      "historical_label": "SLC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "control family already labeled SLC on the #14686 snapshot; #14678 remains the owner of the 33-family handoff",
+      "stable_id": "gtopdb.family:186"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "187",
+      "historical_label": "SLC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "control family already labeled SLC on the #14686 snapshot; #14678 remains the owner of the 33-family handoff",
+      "stable_id": "gtopdb.family:187"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "188",
+      "historical_label": "SLC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "control family already labeled SLC on the #14686 snapshot; #14678 remains the owner of the 33-family handoff",
+      "stable_id": "gtopdb.family:188"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "189",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:189"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "190",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:190"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "191",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:191"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "192",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:192"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "196",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:196"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "197",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:197"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "198",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:198"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "199",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:199"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "203",
+      "historical_label": "ABC",
+      "node_type": "transporter",
+      "owner": "#14678",
+      "reason": "historical catalog ABC conflicted with branch 863; current label SLC after #14678; official id unchanged",
+      "stable_id": "gtopdb.family:203"
+    },
+    {
+      "current_label": "Transferase",
+      "decision": "BLOCK",
+      "family_id": "863",
+      "historical_label": "Transferase",
+      "node_type": "grouping",
+      "owner": "#14686",
+      "reason": "catalog Transferase on grouping node 863 remains incompatible",
+      "stable_id": "gtopdb.family:863"
+    }
+  ],
+  "branch_863_unlabeled": [
+    {
+      "catalog_label": "",
+      "decision": "NO_MEMBERSHIP",
+      "family_id": "1118",
+      "reason": "catalog has no label; membership is not simulated",
+      "stable_id": "gtopdb.family:1118"
+    },
+    {
+      "catalog_label": "",
+      "decision": "NO_MEMBERSHIP",
+      "family_id": "1119",
+      "reason": "catalog has no label; membership is not simulated",
+      "stable_id": "gtopdb.family:1119"
+    }
+  ],
+  "collisions": {
+    "aux_official_overlap": [],
+    "catalog_duplicate_keys": 0,
+    "duplicate_official_native_ids": 0,
+    "duplicate_stable_ids": 0,
+    "name_derived_ids": 0,
+    "silent_branch_863_conflicts": 0
+  },
+  "graph_sha256": "8d59286c8ac4670281bcf3029100f08da35329a76f3c428922b4dac9579ad654",
+  "graph_version": "2026.3.1",
+  "handoff_14678": [
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "163",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:163"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "164",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:164"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "165",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:165"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "166",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:166"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "167",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:167"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "170",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:170"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "171",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:171"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "172",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:172"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "173",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:173"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "174",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:174"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "175",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:175"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "176",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:176"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "177",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:177"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "178",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:178"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "179",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:179"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "180",
+      "historical_label": "SLC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:180"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "181",
+      "historical_label": "SLC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:181"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "182",
+      "historical_label": "SLC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:182"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "183",
+      "historical_label": "SLC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:183"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "184",
+      "historical_label": "SLC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:184"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "185",
+      "historical_label": "SLC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:185"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "186",
+      "historical_label": "SLC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:186"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "187",
+      "historical_label": "SLC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:187"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "188",
+      "historical_label": "SLC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:188"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "189",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:189"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "190",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:190"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "191",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:191"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "192",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:192"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "196",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:196"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "197",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:197"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "198",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:198"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "199",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:199"
+    },
+    {
+      "current_label": "SLC",
+      "decision": "RESOLVED",
+      "family_id": "203",
+      "historical_label": "ABC",
+      "owner": "#14678",
+      "stable_id": "gtopdb.family:203"
+    }
+  ],
+  "readback_examples": [
+    {
+      "display_name": "SLC superfamily of solute carrier",
+      "native_id": "863",
+      "paths": [
+        "691->863"
+      ],
+      "stable_id": "gtopdb.family:863",
+      "status": "active"
+    },
+    {
+      "display_name": "Immune checkpoint catalytic receptor",
+      "native_id": "953",
+      "paths": [
+        "688->862->953",
+        "864->954->953"
+      ],
+      "stable_id": "gtopdb.family:953",
+      "status": "active"
+    },
+    {
+      "display_name": "NKF5 family",
+      "native_id": "592",
+      "paths": [
+        "688->862->699->683->592",
+        "690->698->683->592"
+      ],
+      "stable_id": "gtopdb.family:592",
+      "status": "active"
+    },
+    {
+      "display_name": null,
+      "native_id": "971",
+      "paths": [],
+      "stable_id": "iuphar.family.aux:971",
+      "status": "AUX_ONLY"
+    },
+    {
+      "display_name": null,
+      "native_id": "1132",
+      "paths": [
+        "690->1132"
+      ],
+      "stable_id": "gtopdb.family:1132",
+      "status": "active"
+    },
+    {
+      "display_name": null,
+      "native_id": "1134",
+      "paths": [
+        "864->1134"
+      ],
+      "stable_id": "gtopdb.family:1134",
+      "status": "active"
+    }
+  ]
+}
