@@ -1,0 +1,151 @@
+stable_id,release,kind,provider_key,parent_ids,catalog_label,link_status,decision,owner,reason,slc_path_review
+gtopdb.family:126,2026.3.1,other_ic,0126,gtopdb.family:861,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:128,2026.3.1,other_ic,0128,gtopdb.family:120,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:129,2026.3.1,other_ic,0129,gtopdb.family:120,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:13,2026.3.1,gpcr,0013,gtopdb.family:694,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:130,2026.3.1,other_ic,0130,gtopdb.family:120,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:131,2026.3.1,other_ic,0131,gtopdb.family:120,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:132,2026.3.1,other_ic,0132,gtopdb.family:120,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:133,2026.3.1,grouping,0133,gtopdb.family:696,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:135,2026.3.1,gpcr,0135,gtopdb.family:694,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:136,2026.3.1,grouping,0136,gtopdb.family:691,ABC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:137,2026.3.1,grouping,0137,gtopdb.family:691,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:138,2026.3.1,grouping,0138,gtopdb.family:691,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:139,2026.3.1,grouping,0139,gtopdb.family:863,Transferase,MAPPED_DIVERGENCE,BLOCK,#14686,type_branch_mismatch: catalog Transferase on grouping 139,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:14,2026.3.1,gpcr,0014,gtopdb.family:694,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:140,2026.3.1,grouping,0140,gtopdb.family:863,Transferase,MAPPED_DIVERGENCE,BLOCK,#14686,type_branch_mismatch: catalog Transferase on grouping 140,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:141,2026.3.1,grouping,0141,gtopdb.family:863,Transferase,MAPPED_DIVERGENCE,BLOCK,#14686,type_branch_mismatch: catalog Transferase on grouping 141,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:142,2026.3.1,grouping,0142,gtopdb.family:863,Transferase,MAPPED_DIVERGENCE,BLOCK,#14686,type_branch_mismatch: catalog Transferase on grouping 142,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:143,2026.3.1,grouping,0143,gtopdb.family:863,Transferase,MAPPED_DIVERGENCE,BLOCK,#14686,type_branch_mismatch: catalog Transferase on grouping 143,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:144,2026.3.1,grouping,0144,gtopdb.family:863,Transferase,MAPPED_DIVERGENCE,BLOCK,#14686,type_branch_mismatch: catalog Transferase on grouping 144,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:145,2026.3.1,grouping,0145,gtopdb.family:863,ABC,MAPPED_DIVERGENCE,HOLD,#14686,grouping_node_cannot_vote: catalog ABC on grouping 145,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:146,2026.3.1,grouping,0146,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:147,2026.3.1,grouping,0147,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:148,2026.3.1,grouping,0148,gtopdb.family:863,Transferase,MAPPED_DIVERGENCE,BLOCK,#14686,type_branch_mismatch: catalog Transferase on grouping 148,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:149,2026.3.1,grouping,0149,gtopdb.family:863,Transferase,MAPPED_DIVERGENCE,BLOCK,#14686,type_branch_mismatch: catalog Transferase on grouping 149,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:15,2026.3.1,gpcr,0015,gtopdb.family:694,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:150,2026.3.1,grouping,0150,gtopdb.family:863,Transferase,MAPPED_DIVERGENCE,BLOCK,#14686,type_branch_mismatch: catalog Transferase on grouping 150,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:151,2026.3.1,transporter,0151,gtopdb.family:136,ABC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:152,2026.3.1,transporter,0152,gtopdb.family:136,ABC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:153,2026.3.1,transporter,0153,gtopdb.family:136,ABC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:154,2026.3.1,transporter,0154,gtopdb.family:136,ABC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:155,2026.3.1,transporter,0155,gtopdb.family:136,ABC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:156,2026.3.1,transporter,0156,gtopdb.family:137,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:157,2026.3.1,transporter,0157,gtopdb.family:137,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:158,2026.3.1,transporter,0158,gtopdb.family:1044,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:159,2026.3.1,transporter,0159,gtopdb.family:138,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:16,2026.3.1,grouping,0016,gtopdb.family:694,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:160,2026.3.1,transporter,0160,gtopdb.family:1044,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:161,2026.3.1,transporter,0161,gtopdb.family:138,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:162,2026.3.1,transporter,0162,gtopdb.family:138,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:163,2026.3.1,transporter,0163,gtopdb.family:139,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:164,2026.3.1,transporter,0164,gtopdb.family:139,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:165,2026.3.1,transporter,0165,gtopdb.family:140,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:166,2026.3.1,transporter,0166,gtopdb.family:140,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:167,2026.3.1,transporter,0167,gtopdb.family:140,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:168,2026.3.1,transporter,0168,gtopdb.family:141,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:169,2026.3.1,transporter,0169,gtopdb.family:141,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:17,2026.3.1,gpcr,0017,gtopdb.family:694,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:170,2026.3.1,transporter,0170,gtopdb.family:142,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:171,2026.3.1,transporter,0171,gtopdb.family:142,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:172,2026.3.1,transporter,0172,gtopdb.family:143,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:173,2026.3.1,transporter,0173,gtopdb.family:143,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:174,2026.3.1,transporter,0174,gtopdb.family:143,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:175,2026.3.1,transporter,0175,gtopdb.family:143,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:176,2026.3.1,transporter,0176,gtopdb.family:144,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:177,2026.3.1,transporter,0177,gtopdb.family:144,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:178,2026.3.1,transporter,0178,gtopdb.family:144,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:179,2026.3.1,transporter,0179,gtopdb.family:144,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:18,2026.3.1,gpcr,0018,gtopdb.family:694,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:180,2026.3.1,transporter,0180,gtopdb.family:863,SLC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_EXISTING_CONTROL
+gtopdb.family:181,2026.3.1,transporter,0181,gtopdb.family:863,SLC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_EXISTING_CONTROL
+gtopdb.family:182,2026.3.1,transporter,0182,gtopdb.family:863,SLC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_EXISTING_CONTROL
+gtopdb.family:183,2026.3.1,transporter,0183,gtopdb.family:863,SLC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_EXISTING_CONTROL
+gtopdb.family:184,2026.3.1,transporter,0184,gtopdb.family:863,SLC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_EXISTING_CONTROL
+gtopdb.family:185,2026.3.1,transporter,0185,gtopdb.family:863,SLC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_EXISTING_CONTROL
+gtopdb.family:186,2026.3.1,transporter,0186,gtopdb.family:863,SLC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_EXISTING_CONTROL
+gtopdb.family:187,2026.3.1,transporter,0187,gtopdb.family:863,SLC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_EXISTING_CONTROL
+gtopdb.family:188,2026.3.1,transporter,0188,gtopdb.family:863,SLC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_EXISTING_CONTROL
+gtopdb.family:189,2026.3.1,transporter,0189,gtopdb.family:145,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:19,2026.3.1,gpcr,0019,gtopdb.family:694,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:190,2026.3.1,transporter,0190,gtopdb.family:145,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:191,2026.3.1,transporter,0191,gtopdb.family:145,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:192,2026.3.1,transporter,0192,gtopdb.family:145,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:193,2026.3.1,transporter,0193,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:194,2026.3.1,transporter,0194,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:195,2026.3.1,transporter,0195,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:196,2026.3.1,transporter,0196,gtopdb.family:146,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:197,2026.3.1,transporter,0197,gtopdb.family:146,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:198,2026.3.1,transporter,0198,gtopdb.family:146,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:199,2026.3.1,transporter,0199,gtopdb.family:146,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:2,2026.3.1,gpcr,0002,gtopdb.family:694,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:20,2026.3.1,gpcr,0020,gtopdb.family:694,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:200,2026.3.1,transporter,0200,gtopdb.family:146,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:201,2026.3.1,transporter,0201,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:202,2026.3.1,transporter,0202,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:203,2026.3.1,transporter,0203,gtopdb.family:147,ABC,MAPPED_CONTROL,HOLD (owner #14678),#14678,SLC→ABC mislabel under 863 – correction owned by #14678,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:204,2026.3.1,transporter,0204,gtopdb.family:147,ABC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:205,2026.3.1,transporter,0205,gtopdb.family:147,ABC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:206,2026.3.1,transporter,0206,gtopdb.family:147,ABC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:207,2026.3.1,transporter,0207,gtopdb.family:147,ABC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:209,2026.3.1,transporter,0209,gtopdb.family:147,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:21,2026.3.1,gpcr,0021,gtopdb.family:694,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:210,2026.3.1,transporter,0210,gtopdb.family:148,ABC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:211,2026.3.1,transporter,0211,gtopdb.family:148,ABC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:212,2026.3.1,transporter,0212,gtopdb.family:148,ABC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:213,2026.3.1,transporter,0213,gtopdb.family:148,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:214,2026.3.1,transporter,0214,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:215,2026.3.1,transporter,0215,gtopdb.family:149,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:216,2026.3.1,transporter,0216,gtopdb.family:149,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:217,2026.3.1,transporter,0217,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:218,2026.3.1,transporter,0218,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:219,2026.3.1,transporter,0219,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:22,2026.3.1,gpcr,0022,gtopdb.family:694,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:220,2026.3.1,transporter,0220,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:221,2026.3.1,transporter,0221,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:222,2026.3.1,transporter,0222,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:223,2026.3.1,transporter,0223,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:224,2026.3.1,transporter,0224,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:225,2026.3.1,transporter,0225,gtopdb.family:150,ABC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:226,2026.3.1,transporter,0226,gtopdb.family:150,ABC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,HOLD_PATH_LABEL_CONFLICT
+gtopdb.family:227,2026.3.1,transporter,0227,gtopdb.family:150,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:228,2026.3.1,transporter,0228,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:229,2026.3.1,transporter,0229,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:23,2026.3.1,gpcr,0023,gtopdb.family:694,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:230,2026.3.1,transporter,0230,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:231,2026.3.1,transporter,0231,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:232,2026.3.1,transporter,0232,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:233,2026.3.1,transporter,0233,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:234,2026.3.1,transporter,0234,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:235,2026.3.1,transporter,0235,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:236,2026.3.1,transporter,0236,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:237,2026.3.1,transporter,0237,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:238,2026.3.1,transporter,0238,gtopdb.family:863,SLC,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:239,2026.3.1,grouping,0239,gtopdb.family:690,Transferase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:24,2026.3.1,gpcr,0024,gtopdb.family:694,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:240,2026.3.1,grouping,0240,gtopdb.family:690,Ligase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:241,2026.3.1,grouping,0241,gtopdb.family:690,Hydrolase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:242,2026.3.1,grouping,0242,gtopdb.family:690,Oxidoreductase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:243,2026.3.1,grouping,0243,gtopdb.family:690,Oxidoreductase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:244,2026.3.1,grouping,0244,gtopdb.family:690,Hydrolase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:245,2026.3.1,grouping,0245,gtopdb.family:690,Transferase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:248,2026.3.1,enzyme,0248,gtopdb.family:690,Hydrolase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:249,2026.3.1,enzyme,0249,gtopdb.family:690,Oxidoreductase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:25,2026.3.1,gpcr,0025,gtopdb.family:694,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:250,2026.3.1,enzyme,0250,gtopdb.family:239,Hydrolase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:251,2026.3.1,enzyme,0251,gtopdb.family:239,Transferase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:252,2026.3.1,enzyme,0252,gtopdb.family:239,Hydrolase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:253,2026.3.1,enzyme,0253,gtopdb.family:239,Oxidoreductase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:254,2026.3.1,enzyme,0254,gtopdb.family:239|gtopdb.family:865,Transferase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:255,2026.3.1,enzyme,0255,gtopdb.family:240,Ligase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:256,2026.3.1,enzyme,0256,gtopdb.family:240,Lyase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:257,2026.3.1,enzyme,0257,gtopdb.family:241,Lyase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:259,2026.3.1,enzyme,0259,gtopdb.family:241,Transferase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:26,2026.3.1,gpcr,0026,gtopdb.family:694,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:260,2026.3.1,enzyme,0260,gtopdb.family:241,Hydrolase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:261,2026.3.1,enzyme,0261,gtopdb.family:242,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:262,2026.3.1,enzyme,0262,gtopdb.family:242,Oxidoreductase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:263,2026.3.1,enzyme,0263,gtopdb.family:242,Oxidoreductase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:264,2026.3.1,enzyme,0264,gtopdb.family:242,Oxidoreductase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
+gtopdb.family:265,2026.3.1,enzyme,0265,gtopdb.family:242,,UNCATALOGUED,NO_VOTE,,no catalog entry,
+gtopdb.family:266,2026.3.1,enzyme,0266,gtopdb.family:242,Oxidoreductase,MAPPED_OK,ALLOW,,catalog label compatible with graph type and branch,
