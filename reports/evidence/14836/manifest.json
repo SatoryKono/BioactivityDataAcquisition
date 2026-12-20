@@ -1,0 +1,118 @@
+{
+  "issue": 14836,
+  "parent": 14655,
+  "revision": 1,
+  "base": "ebdc33102eacb2d3c4ff2f63e742248dbd006b3d",
+  "scope": "family_evidence_only",
+  "human_review": false,
+  "parent_changes": 0,
+  "effective_subclass_changes": 0,
+  "activation": "OUT_OF_SCOPE_14837",
+  "pore_role": "OUT_OF_SCOPE_14838",
+  "regression": "OUT_OF_SCOPE_14839",
+  "rf116_qualification": "NOT_RUN",
+  "environment": {
+    "python": "3.13.17",
+    "pyarrow": "25.0.1",
+    "deltalake": "0.25.5"
+  },
+  "repo_sha256": {
+    "reports/evidence/14794/input-manifest.json": "1e3373969d60610c06d2cc16bd335bd6faa9589a7060255f8acb9007aa6bed0d",
+    "reports/evidence/target-gold-v13/rf003b-review.json": "71428088f9ba9de0def70fce879c47cad5bbf0d1e256f5e78b69be8a1707397a",
+    "reports/evidence/target-gold-v13/rf003b-review.csv": "bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768",
+    "reports/evidence/target-gold-v13/rf005c-remaining.csv": "b3501210932cb87052b4f086ad3fe5c49e17f4bf86584382c6b0011baf6e9521",
+    "reports/evidence/target-gold-v13/rf211-compatibility.json": "3c84e2c80f224a955af3cbf404dc83caf948b9120e6a369170d8fa64a17074be",
+    "configs/reference/iuphar/2026.3.1/targets.json": "7ae2abf8b7f5fc1047512c112076d08bd3c9c10e94b8e058ba8573e925c0fcb2",
+    "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_family.csv": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3",
+    "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+    "src/bioetl/domain/normalization/target_effective_subclass.py": "a8a60a5067d340410434aef5784918925e0f731ffbbbbc1d0b9b25ac2e696235",
+    "src/bioetl/domain/normalization/target_subclass_decision.py": "76ecec52d97d9987dd208c00825ffda638dbf747cc8a5b193ba234363a1b1163"
+  },
+  "inputs": {
+    "gold": {
+      "path": "reports/local/gold13-0025-a58d6f14/a2/full/data/output/gold/chembl/target",
+      "table_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "version": 13,
+      "profile": "v37-offline-005",
+      "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+      "ids_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "part_sha256": [
+        "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d"
+      ],
+      "log_sha256": "b723db94cc672c55cbed0fd30b2d7676b91d216db49f15a9f39227ede627cc60"
+    },
+    "appendix": {
+      "path": "reports/audit-runs/closeout-14706-14724-20261219/14721/source-check",
+      "status": "LABELS_AND_KEYS_CHECKED_NOT_SIGNED",
+      "allow_qualification": false,
+      "ids_sha256": "6a4df5ffd2b51a0d0bb6c9438038ff41063f369443fc76dce3f9037a070d1390",
+      "sha256": {
+        "A-transcription-normalized.csv": "543a68304fb653ebec4edd642e7df67568c9e077cb37267d996147541232ca4c",
+        "ids-Ion-Channel.csv": "243a0cf12a5c0ab50c04d2c03ca575dbe47887d40318b569de1f6febf0590411"
+      }
+    },
+    "uniprot": {
+      "path": "reports/audit-runs/l2-14531",
+      "release": "2026_04",
+      "sha256": {
+        "full-0000.json": "859bfd020e118d8288ad9bff0b0f696d6e4186e0c3c6f9d051b02d804af7eeee",
+        "full-0060.json": "f129fe3c78c62c7a810d0aeaa971dcf21551b7480875f0743d24bbd28a13121e",
+        "full-0120.json": "861a0895ac8439347614db9286b9167af463cd9dba368d23f1bb82f7f9e70de2",
+        "full-0180.json": "3133b815ad3292558987cfd4f57de9a1dc27bbf3e4be0abbec650669deaa3da8",
+        "full-0240.json": "1faaf8bb751480fb86ed3d4d5297a48d70bc0b025f276b56288ea608430fdf10",
+        "full-0300.json": "5f33720530607dda0625a48f70adf3462cabfeb8e03b246578bce1d87d56ca61",
+        "full-0360.json": "878e7a60dab87d437cabffadbe94e366ecee01ac00eb82da9a6a80a96733f08c"
+      }
+    },
+    "gtopdb": {
+      "release": "2026.3.1",
+      "raw_sha256": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "hierarchy_sha256": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3"
+    },
+    "interpro_snapshot": {
+      "accessed": "2026-12-17T14:49:44.768363+00:00",
+      "modified": "Wed, 04 Nov 2026 19:17:01 GMT",
+      "sha256": "5b01a29076944d7f56565951e27c70a15c8d623b67b5c21c5d10d70d9e5b70a0",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/interpro/current_release/entry.list"
+    }
+  },
+  "cohort_ids_sha256": "9055139c2ca1519806ae528c7bfb4e71217c15f06f90023ea6f68a11fb4f9351",
+  "counts": {
+    "route": {
+      "subclass": 64,
+      "parent": 18,
+      "review_required": 1
+    },
+    "official_verdict": {
+      "HOLD_NO_MATCH": 76,
+      "PRESERVE_BOTH": 4,
+      "HOLD_AMBIGUOUS": 3
+    },
+    "kb_verdict": {
+      "HOLD_UNREVIEWED": 14,
+      "ACCEPT_KB_METADATA": 55,
+      "HOLD_FRAGMENT": 9,
+      "HOLD_XREF_ONLY": 5
+    },
+    "flag": {
+      "": 55,
+      "Fragment": 9,
+      "Precursor": 19
+    },
+    "original_subclass": {
+      "VGIC": 54,
+      "OtherIC": 12,
+      "LGIC": 17
+    },
+    "gold_status": {
+      "resolved": 76,
+      "requires_review": 7
+    },
+    "effective_source": {
+      "keyword_rule": 46,
+      "channel_priority": 4,
+      "local_rule": 33
+    }
+  },
+  "families_csv_sha256": "b7dea52e24a35506b70c5bf1c8cea701d3c689733ec32819cf4a9bf5aced4ee8"
+}

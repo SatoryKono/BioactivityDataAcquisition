@@ -1,0 +1,497 @@
+{
+  "acceptance": null,
+  "binding": {
+    "alias_key": [
+      "source",
+      "field",
+      "parent",
+      "version",
+      "dimension",
+      "raw_label"
+    ],
+    "base": "ebdc33102eacb2d3c4ff2f63e742248dbd006b3d",
+    "bound_registry_sha256": "86b018913f73efb7676cc9395971d72880e5e6a44c3b7c7fa666162c3ad52ee0",
+    "catalog": "gtopdb:2026.3.1:48825b4fb54b0051d4eb01fd045fc448f14e44cc2ada4fd3ffe620d932a249f7",
+    "catalog_application": "DISABLED",
+    "component_policy": "TC-RF-215-component-eligibility-v1",
+    "decisions": [
+      {
+        "alias": [
+          "rf005c-user-approved-979.csv",
+          "approved_subclass",
+          "Other Protein Target",
+          "1.0.0",
+          "family",
+          "Basic helix-loop-helix (BHLH) TFs"
+        ],
+        "axis": "family",
+        "component_role": {
+          "file": "batch-09.csv",
+          "kind": "position",
+          "position": 105,
+          "reason": "NO_ROLE_REVIEW",
+          "value": "unknown"
+        },
+        "decision_id": "RF101:1.0.0:CHEMBL1250349",
+        "decision_sha256": "40a16839ddc06b172f2717dc3c1755f0b9effc3a23b922994ad187d2a776f52b",
+        "effective": "preserve",
+        "input": {
+          "file": "decisions-979.csv",
+          "kind": "position",
+          "value": 21
+        },
+        "key": {
+          "accession": "P01109",
+          "component_id": "5176",
+          "entity_id": "chembl:CHEMBL1250349",
+          "form_sha256": "55c3048abde2fc200b7dccdcab541aaad0923ec41ec29d0b0e0e8cfe63ccbb9b",
+          "parent": "Other Protein Target",
+          "target_id": "CHEMBL1250349",
+          "taxon": "9031"
+        },
+        "l2d": "DENIED",
+        "local_label": "Basic helix-loop-helix (BHLH) TFs",
+        "official": "preserve",
+        "operation": "historical_replay",
+        "previous_labels": [],
+        "reason": "RF102_PARENT_HOLD"
+      },
+      {
+        "alias": [
+          "rf005c-user-approved-979.csv",
+          "approved_subclass",
+          "Other Protein Target",
+          "1.0.0",
+          "family",
+          "High Mobility Group (HMG) proteins"
+        ],
+        "axis": "family",
+        "component_role": {
+          "file": "batch-10.csv",
+          "kind": "position",
+          "position": 687,
+          "reason": "NO_ROLE_REVIEW",
+          "value": "unknown"
+        },
+        "decision_id": "RF101:1.0.0:CHEMBL2311237",
+        "decision_sha256": "2651d058e578a75cba0a8461bf3850352bb1f7e37ba32e73ef9d29cffa6593dd",
+        "effective": "preserve",
+        "input": {
+          "file": "decisions-979.csv",
+          "kind": "position",
+          "value": 157
+        },
+        "key": {
+          "accession": "P63158",
+          "component_id": "7223",
+          "entity_id": "chembl:CHEMBL2311237",
+          "form_sha256": "bfd91a937a94977698f62e3406fc4c507ae1bb56e53bd7e27286ca018436d4ea",
+          "parent": "Other Protein Target",
+          "target_id": "CHEMBL2311237",
+          "taxon": "10090"
+        },
+        "l2d": "DENIED",
+        "local_label": "High Mobility Group (HMG) proteins",
+        "official": "preserve",
+        "operation": "historical_replay",
+        "previous_labels": [],
+        "reason": "RF102_PARENT_HOLD"
+      },
+      {
+        "alias": [
+          "rf005c-user-approved-979.csv",
+          "approved_subclass",
+          "Enzyme",
+          "1.0.0",
+          "catalysis",
+          "Hydrolase"
+        ],
+        "axis": "catalysis",
+        "component_role": {
+          "file": "batch-12.csv",
+          "kind": "position",
+          "position": 920,
+          "reason": "NO_ROLE_REVIEW",
+          "value": "unknown"
+        },
+        "decision_id": "RF101:1.0.0:CHEMBL4105913",
+        "decision_sha256": "d7bbd7a8e0a3e848752844ec866a2162e34f6d0fb28e2e273ade9be5c3bcf46b",
+        "effective": "preserve",
+        "input": {
+          "file": "decisions-979.csv",
+          "kind": "position",
+          "value": 403
+        },
+        "key": {
+          "accession": "D3ZNG3",
+          "component_id": "17765",
+          "entity_id": "chembl:CHEMBL4105913",
+          "form_sha256": "3b8a14f291cebc4bb296fa195837d0e5642cd05b8d786c00a1fa3cc1e0721cc8",
+          "parent": "Enzyme",
+          "target_id": "CHEMBL4105913",
+          "taxon": "10116"
+        },
+        "l2d": "DENIED",
+        "local_label": "Hydrolase",
+        "official": "preserve",
+        "operation": "historical_replay",
+        "previous_labels": [
+          "Unresolved enzyme subclass"
+        ],
+        "reason": "RF102_PARENT_HOLD"
+      },
+      {
+        "alias": [
+          "rf005c-user-approved-979.csv",
+          "approved_subclass",
+          "Other Protein Target",
+          "1.0.0",
+          "family",
+          "Ataxin proteins"
+        ],
+        "axis": "family",
+        "component_role": {
+          "file": "batch-06.csv",
+          "kind": "position",
+          "position": 800,
+          "reason": "NO_ROLE_REVIEW",
+          "value": "unknown"
+        },
+        "decision_id": "RF101:1.0.0:CHEMBL4630804",
+        "decision_sha256": "c1e9f47a11f75f22fb718e1e77895c7e30b86781f90dc75c90db8f6014e31474",
+        "effective": "preserve",
+        "input": {
+          "file": "decisions-979.csv",
+          "kind": "position",
+          "value": 543
+        },
+        "key": {
+          "accession": "O70305",
+          "component_id": "19419",
+          "entity_id": "chembl:CHEMBL4630804",
+          "form_sha256": "2ac6e3274021137330de83877ab6515d3fc3e5fee6b8f6a5c30146ba41775ef6",
+          "parent": "Other Protein Target",
+          "target_id": "CHEMBL4630804",
+          "taxon": "10090"
+        },
+        "l2d": "DENIED",
+        "local_label": "Ataxin proteins",
+        "official": "preserve",
+        "operation": "historical_replay",
+        "previous_labels": [],
+        "reason": "RF102_PARENT_HOLD"
+      },
+      {
+        "alias": [
+          "rf005c-user-approved-979.csv",
+          "approved_subclass",
+          "Other Protein Target",
+          "1.0.0",
+          "family",
+          "TEAD (transcriptional enhanced associate domain) transcription factors"
+        ],
+        "axis": "family",
+        "component_role": {
+          "file": "batch-06.csv",
+          "kind": "position",
+          "position": 922,
+          "reason": "NO_ROLE_REVIEW",
+          "value": "unknown"
+        },
+        "decision_id": "RF101:1.0.0:CHEMBL4680035",
+        "decision_sha256": "982f7755a97f35e6e62cbdd8f432241804598875fdfacd1412f6a4b2b05e95ba",
+        "effective": "preserve",
+        "input": {
+          "file": "decisions-979.csv",
+          "kind": "position",
+          "value": 558
+        },
+        "key": {
+          "accession": "Q62296",
+          "component_id": "19627",
+          "entity_id": "chembl:CHEMBL4680035",
+          "form_sha256": "82cb03a9e4ffe948a4fc0e50db446461527cc70b21ec0c5efb949319e7e7ea1a",
+          "parent": "Other Protein Target",
+          "target_id": "CHEMBL4680035",
+          "taxon": "10090"
+        },
+        "l2d": "DENIED",
+        "local_label": "TEAD (transcriptional enhanced associate domain) transcription factors",
+        "official": "preserve",
+        "operation": "historical_replay",
+        "previous_labels": [],
+        "reason": "NO_L2D_REAUTHORIZATION"
+      },
+      {
+        "alias": [
+          "rf005c-user-approved-979.csv",
+          "approved_subclass",
+          "Other Protein Target",
+          "1.0.0",
+          "family",
+          "STAT transcription factors"
+        ],
+        "axis": "family",
+        "component_role": {
+          "file": "batch-03.csv",
+          "kind": "position",
+          "position": 890,
+          "reason": "NO_ROLE_REVIEW",
+          "value": "unknown"
+        },
+        "decision_id": "RF101:1.0.0:CHEMBL5045",
+        "decision_sha256": "82075d9a2aa6da0b1b0997704677db08d3d5ad1921d53698d8beed8304a1d292",
+        "effective": "preserve",
+        "input": {
+          "file": "decisions-979.csv",
+          "kind": "position",
+          "value": 608
+        },
+        "key": {
+          "accession": "Q6P6Q7",
+          "component_id": "3356",
+          "entity_id": "chembl:CHEMBL5045",
+          "form_sha256": "0c4dc3c5aa039a62dda111375f21d64c92d831f09efdbdb75667a5f6343a3c28",
+          "parent": "Other Protein Target",
+          "target_id": "CHEMBL5045",
+          "taxon": "10116"
+        },
+        "l2d": "DENIED",
+        "local_label": "STAT transcription factors",
+        "official": "preserve",
+        "operation": "historical_replay",
+        "previous_labels": [],
+        "reason": "NO_L2D_REAUTHORIZATION"
+      }
+    ],
+    "dictionary": "1.0.0",
+    "exceptions_sha256": "bc98150d4bc8e8293e85cf10ebf10ddf356a85f7ca6ab2c58c92fffcc57b6f66",
+    "family_positions_sha256": "a294515b268dffda56e86b5ae3cdfc3960880345c6f2d5a1378ca3316fc6b177",
+    "gating": {
+      "enabled": false
+    },
+    "identity": "urn:bioetl:taxonomy:node-id:1",
+    "inputs": {
+      "chembl": 37,
+      "composite_gold_contract": "1.7.0",
+      "gold": {
+        "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+        "excluded": {
+          "acellular": 245,
+          "multicomponent_target_id": "CHEMBL3390824",
+          "unicellular": 1326
+        },
+        "rows": 9142,
+        "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+        "version": 13
+      },
+      "silver": {
+        "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+        "rows": 10714,
+        "version": 24
+      },
+      "target_contract": "3.7.0"
+    },
+    "label_conflicts_hold": {
+      "0145": [
+        "ABC",
+        "SLC"
+      ],
+      "0163": [
+        "ABC",
+        "SLC"
+      ],
+      "0164": [
+        "ABC",
+        "SLC"
+      ],
+      "0165": [
+        "ABC",
+        "SLC"
+      ],
+      "0166": [
+        "ABC",
+        "SLC"
+      ],
+      "0167": [
+        "ABC",
+        "SLC"
+      ],
+      "0170": [
+        "ABC",
+        "SLC"
+      ],
+      "0171": [
+        "ABC",
+        "SLC"
+      ],
+      "0172": [
+        "ABC",
+        "SLC"
+      ],
+      "0173": [
+        "ABC",
+        "SLC"
+      ],
+      "0174": [
+        "ABC",
+        "SLC"
+      ],
+      "0175": [
+        "ABC",
+        "SLC"
+      ],
+      "0176": [
+        "ABC",
+        "SLC"
+      ],
+      "0177": [
+        "ABC",
+        "SLC"
+      ],
+      "0178": [
+        "ABC",
+        "SLC"
+      ],
+      "0179": [
+        "ABC",
+        "SLC"
+      ],
+      "0189": [
+        "ABC",
+        "SLC"
+      ],
+      "0190": [
+        "ABC",
+        "SLC"
+      ],
+      "0191": [
+        "ABC",
+        "SLC"
+      ],
+      "0192": [
+        "ABC",
+        "SLC"
+      ],
+      "0196": [
+        "ABC",
+        "SLC"
+      ],
+      "0197": [
+        "ABC",
+        "SLC"
+      ],
+      "0198": [
+        "ABC",
+        "SLC"
+      ],
+      "0199": [
+        "ABC",
+        "SLC"
+      ],
+      "0203": [
+        "ABC",
+        "SLC"
+      ],
+      "0204": [
+        "ABC",
+        "SLC"
+      ],
+      "0205": [
+        "ABC",
+        "SLC"
+      ],
+      "0206": [
+        "ABC",
+        "SLC"
+      ],
+      "0207": [
+        "ABC",
+        "SLC"
+      ],
+      "0210": [
+        "ABC",
+        "SLC"
+      ],
+      "0211": [
+        "ABC",
+        "SLC"
+      ],
+      "0212": [
+        "ABC",
+        "SLC"
+      ],
+      "0225": [
+        "ABC",
+        "SLC"
+      ],
+      "0226": [
+        "ABC",
+        "SLC"
+      ]
+    },
+    "legacy": {
+      "acceptance": null,
+      "artifact": "bioetl_iuphar_profile",
+      "classification_schema_version": "3.1.0",
+      "gold_family_approvals": {
+        "path": "gold-family-approvals-v3.1.json",
+        "sha256": "516f38b34f1817cc513a90ffa87f60cc2f2d15fbcac4e712cb638723bfa836ce"
+      },
+      "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v3",
+      "normalization_version": "bioetl-iuphar-input-v1",
+      "rules_version": "local-rules-2026.12.18-l2c-candidate",
+      "schema_version": 2,
+      "snapshot": {
+        "path": "snapshot.json",
+        "sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5"
+      }
+    },
+    "node_labels_sha256": "20c0393a2d2e1cdaa5654b7dc4c838424d7acf74fcaf9e8119272e98192a15d4",
+    "node_release": "2026.3.1",
+    "registry": "1.0.0",
+    "registry_sha256": "9b526d9dd9225f9774bad499aab798d7c31d20f1763308f84733f6eb827e432d",
+    "rules_sha256": "24077fab7dcb27aae9b5e640ad408ae2ad108c9319288d74c1f350940c183935",
+    "runtime_labels_sha256": "c5a695b26c1275168ef49999345df3b57c2d06a7caa254f50b1d001e2dbeea24",
+    "schema": "TC-RF-217/research-binding/1",
+    "sha256": {
+      "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_family.csv": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3",
+      "configs/reference/iuphar/reviewed-subclasses/v1/manifest.json": "3ed77b58d85d8af035add98847f49231ca3211aeae815f61344c4e742ce5e2ad",
+      "configs/reference/iuphar/v37-offline-l2c/profile-offline.template.json": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+      "reports/evidence/14782/decisions-979.csv": "2af71ed6a4c0eee0921660d4ef927ac1d2bf48021c15aee90bc26409305098e4",
+      "reports/evidence/14803/input-manifest.json": "8c012ff2bca93ed1ec9c43ce49bc6ee45818b08d94ee7234f9501fc5256a250f",
+      "reports/evidence/14812/eligibility.csv": "8aae23e5990c1c980f7ec3a6c6f672047ed00d735813381fba37babedfa5d571",
+      "reports/evidence/14812/summary.json": "091d2d5319ab42ffc3581990ace09b4c92725709bb2ebaf1762f36b27d0c5273",
+      "reports/evidence/14830/batch-01.csv": "31b829914f596d7f0caf46f767e727a321402920f85b426ec645ca71535625b1",
+      "reports/evidence/14830/batch-02.csv": "27ca93bf695e495aa3c2a8d297d9920623cf7e9f655c9a0fd685c5faebc515a2",
+      "reports/evidence/14830/batch-03.csv": "b8ca4e16fc8a74ee7cb31681ccb78fae4b912c8dac735161d30a2ed76ec7d8a9",
+      "reports/evidence/14830/batch-04.csv": "685e9e0dbe032fe35658c48a87dae6729e1ddcebd56ab9e01dde8a594130276b",
+      "reports/evidence/14830/batch-05.csv": "f63b3b2650b8e631529ddb6973e3b483d76afa0df2e8db6d1216ebd7417cce50",
+      "reports/evidence/14830/batch-06.csv": "92aa122f7130e1f450d43643640b6fa8d80e9d73a5a45e900f75208a5727087f",
+      "reports/evidence/14830/batch-07.csv": "9ef6a3568302a7e66066faf10105096dd4ae27a5a070a11fe2c0d1a026f92efb",
+      "reports/evidence/14830/batch-08.csv": "a04796be8551dbeef1148888c1d770cf4a7d436ab23c427dc7d6b909a1f60f86",
+      "reports/evidence/14830/batch-09.csv": "8d83c7389d45ab39fd83a4d733b15b1844712e86d1e209e6450a32eaa8ac63ba",
+      "reports/evidence/14830/batch-10.csv": "9a24f4f957d9a953348e9bd76a3b56c0f2d78d25ceea00e35a2c29e1b5827cfa",
+      "reports/evidence/14830/batch-11.csv": "9b069554dfc6ba18864cfa5cffd36cd38f7a2792b46932477933ccffd3570d2e",
+      "reports/evidence/14830/batch-12.csv": "c0414b5ad549582f74ca6000a4ba2b618b21b79033ba5ccec6f4269672d4828f",
+      "reports/evidence/14830/manifest.json": "80016e1272fd9f144e5f086f9daf2403c23a46967f0560d855ca6915160972ce",
+      "reports/evidence/14846/dictionary.csv": "6cec3a6b0fa3000d4049e3df40f2f0a5575b505081308fdf9e197c10b5d22006",
+      "reports/evidence/14846/manifest.json": "4ef47f99993aa781a6859cb05174fb52141744746366303e2d05db8a5b319fb1",
+      "reports/evidence/14847/aliases.json": "5e95c8f8cc2b46cf65592ee25e0bc438147acc14abb0639e3aa805d326f51e75",
+      "reports/evidence/14849/node-id.schema.json": "06b59bba7f430c2b91e288ac63b71748fddad2dd8f3b358be97222946861a2a8",
+      "reports/evidence/14849/passport.json": "3ea547ce66121cb5dfa9ba6a39850909cc902ad9d3cf6e3e9a7000c719185034",
+      "reports/evidence/14850/manifest.json": "acc4adca77e376b3063e3b41ecf3df2e2ad7b5ba52338db231c2db32d2b8dfe6",
+      "reports/evidence/14850/nodes-01.csv": "3372b63fb5f8ef03cb0387c4fae40fa0f193f9615beca38d550bc66cd2a34119",
+      "reports/evidence/14850/nodes-02.csv": "8bb924383faaeb8b3a165943c2df59577ea386fa81d1fb13c362636e1cae30bd",
+      "reports/evidence/14850/nodes-03.csv": "b5afd3c0f5fd21059a5d339677c81f8e22c8c76f3eb6b1e23592fb5c10f9cca1",
+      "reports/evidence/14850/nodes-04.csv": "a796e154e8118fbca1180a6d08830bad95fa02bba3d04ba1f335f6ee28093749",
+      "reports/evidence/14850/nodes-05.csv": "ca495df510764effcdc18d7720463e05ca32c284aff8e03fcc2a18b459966354",
+      "reports/evidence/14850/nodes-06.csv": "745f6d1ee7b322baffa445b936812d7b8f7dfd27aaf37c8565156fd0270eb2af",
+      "reports/evidence/14851/passport.json": "b82bec183991ba12a81a3ab18346cae3c0a2ddeb76e0c420cb9fbee8d9d2190f"
+    }
+  },
+  "qualification": "NOT_RUN",
+  "release_authorized": false,
+  "release_sha256": null,
+  "research_sha256": "7935e1180495acbc8908ef4f0a281030ac6b48bb30948726475fb84ffc190c3a"
+}
