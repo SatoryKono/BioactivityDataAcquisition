@@ -100,6 +100,36 @@ const source = readFileSync(process.argv[1], 'utf8');
     await menu.evaluate(element => element.remove());
     assert.equal((await answer.boundingBox()).width, 640);
 
+    // Grafana gives panel 9603 a single 36px row even for the nested status table.
+    const readback = await page.evaluate(() => {
+      const rows = [
+        [["Processing", "SELECT RUN"], ["Parent workflow", "UNKNOWN"]],
+        [["Trust", "SELECT RUN"], ["Overall verdict", "SELECT RUN"]],
+        [["Reason", "Choose a Run ID"]],
+      ];
+      const panel = document.createElement("div");
+      panel.dataset.vizPanelKey = "panel-9603";
+      const body = rows.map(row => "<tr>" + row.map(([label, value]) =>
+        '<td colspan="' + (row.length === 1 ? 2 : 1) + '"><strong>' + label +
+        '</strong><br>' + value + '</td>').join("") + "</tr>").join("");
+      panel.innerHTML = '<div role="grid" style="display:grid;grid-template-rows:0 36px;width:482px;height:94px;font:14px/22px Arial">' +
+        '<div role="gridcell" style="grid-row:2;display:flex;align-items:center;overflow:clip">' +
+        '<a><div class="markdown-container"><table><tbody>' + body + '</tbody></table></div></a></div></div>';
+      document.body.append(panel);
+      const box = panel.querySelector('[role="gridcell"]');
+      const bounds = box.getBoundingClientRect();
+      const visible = [...panel.querySelectorAll('td')].filter(td => {
+        const r = td.getBoundingClientRect();
+        return r.top >= bounds.top && r.bottom <= bounds.bottom &&
+          r.left >= bounds.left && r.right <= bounds.right;
+      }).length;
+      panel.dataset.vizPanelKey = "panel-9602";
+      const unrelatedHeight = box.getBoundingClientRect().height;
+      panel.remove();
+      return {visible, unrelatedHeight};
+    });
+    assert.deepEqual(readback, {visible: 5, unrelatedHeight: 36});
+
     await page.evaluate(() => window.navigate({pathname: '/d/bioetl-overview-v2-copy'}));
     assert.equal(await page.locator('html.bioetl-compact-dashboard').count(), 0);
     await redraw();

@@ -141,7 +141,7 @@ def test_architecture_selector_includes_ordinary_tests_and_excludes_heavy_ones(
 
     steps = _workflow("pr-required.yml")["jobs"]["architecture-lane"]["steps"]
     command = next(step["run"] for step in steps if step.get("id") == "arch-pytest")
-    args = shlex.split(command)
+    args = shlex.split(command, comments=True)
     selector = args[args.index("--parallel-marker") + 1]
     assert (
         Expression.compile(selector).evaluate(lambda name, **kwargs: name in markers)

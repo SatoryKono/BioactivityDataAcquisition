@@ -31,7 +31,7 @@ The coordinator's jobs run in GitHub Actions.
 | --- | --- | --- |
 | `classify-changes` | Classify changes (decision matrix) | Marks each catalog gate `required` or `not_applicable` |
 | `fast-governance` | Fast governance | Root hygiene, commit lint, documentation checks, required-check prose consistency, zizmor, dependency review |
-| `architecture-lane` | Architecture tests | The architecture pytest slice when `lint-arch` is required |
+| `architecture-lane` | Architecture tests; Architecture tests (shard 1) | Two duration-balanced shards of the architecture pytest slice when `lint-arch` is required |
 | `class-lane` | Class lane | Lint and import checks for `lint-arch`, affected tests, type checking, security, generated artifacts, and duplication |
 | `docs-lane` | Docs lane | Reusable documentation workflow |
 | `docker-lane` | Docker lane | Reusable Docker workflow when required |
@@ -39,8 +39,9 @@ The coordinator's jobs run in GitHub Actions.
 | `pr-gate-evidence` | PR gate evidence (advisory) | Publishes the evidence artifact after a successful PR aggregate |
 
 `architecture-lane` and `class-lane` can start in parallel after classification.
-For required `lint-arch`, the aggregate requires success from the architecture job
-and its pytest step as well as the lint and import checks in `class-lane`.
+Shard 0 also runs the full serial slice. For required `lint-arch`, the aggregate
+requires both Architecture pytest outcomes as well as the lint and import
+checks in `class-lane`.
 
 ## Acceptance
 
