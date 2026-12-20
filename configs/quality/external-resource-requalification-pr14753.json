@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "catalog_ref": "5ca6f4eb7f7e4107bb7375729ef289769896f684",
-  "source_ref": "e878858f344ffd0b55d46849b767ea66f2c6332d",
+  "source_ref": "e43b49b8a8418a556a47e72246bac6fc252f7b85",
   "source_reviews": {
     "src/bioetl/application/composite/runner_pkg/runner.py": "Bind the existing phase dispatcher to its host protocol. No new I/O or lifetime changes.",
-    "src/bioetl/application/composite/runner_pkg/runner_stage_mixin.py": "Declare the existing stage dependency attributes with type-only imports. No acquisition or lifecycle changes.",
+    "src/bioetl/application/composite/runner_pkg/runner_stage_mixin.py": "Declare the existing stage dependency attributes with the same runtime imports as the existing execution and enrichment protocols. No acquisition or lifecycle changes.",
     "src/bioetl/application/core/batch_executor.py": "Name the existing debug finalization result before caching it. The worker call and lifetime are unchanged.",
     "src/bioetl/domain/entities/bioactivity/_entity.py": "Type the in-memory dataclass keyword mapping without a redundant cast.",
     "src/bioetl/infrastructure/control_plane/artifact_byte_comparison.py": "Keep the decoded YAML payload separate from JSON. File reads, paths and decoding are unchanged.",
