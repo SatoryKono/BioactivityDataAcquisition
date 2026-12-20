@@ -189,3 +189,82 @@ def test_role_uses_a_separate_review_reference_without_reinterpreting_subgroups(
     mapping = next(line for line in adr.splitlines() if line.startswith("| `role` |"))
     assert f"`{role['target_key']}`" in mapping
     assert "target_subgroup" not in mapping
+
+
+_DECISIONS = ROOT / "docs/02-architecture/decisions"
+_ADR = _DECISIONS / "ADR-068-multidimensional-target-taxonomy.md"
+_TABLE = _DECISIONS / "notes/TC-RF-211-axes-correspondence-table.md"
+
+
+def _axis_rows(text: str, heading: str, columns: int) -> dict[str, list[str]]:
+    table = text.split(heading, 1)[1].split("\n\n", 1)[0]
+    rows = {}
+    for line in table.splitlines()[2:]:
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        assert len(cells) == columns and all(cells)
+        name = cells[0].strip("`")
+        assert name not in rows
+        rows[name] = cells
+    return rows
+
+
+def _check_accepted_axes(adr: str, appendix: str) -> None:
+    assert "Status: Accepted" in adr.splitlines()[:7]
+    assert "The owner approved a separate logical `component_role_ref`" in adr
+    definitions = _axis_rows(adr, "| Source axis |", 9)
+    mapping = _axis_rows(appendix, "| Ось B.1 |", 8)
+    assert set(definitions) == set(mapping) == {item["axis"] for item in AXES}
+    assert len(definitions) == 10
+    for item in AXES:
+        axis = item["axis"]
+        decision, correspondence = definitions[axis], mapping[axis]
+        assert decision[2].split()[0] == item["decision"]
+        assert (
+            correspondence[1].split()[0].rstrip(",")
+            == {"keep": "сохранение", "split": "разделение"}[item["decision"]]
+        )
+        assert (
+            decision[4:6]
+            == correspondence[3:5]
+            == [item["entity_level"], item["cardinality"]]
+        )
+        # Three composite or descriptive labels differ from their machine keys.
+        key = {
+            "provider": "provider dump",
+            "catalysis": "`ec_assignment_status`",
+            "provenance": "evidence envelope",
+        }.get(axis, f"`{item['target_key']}`")
+        assert key in decision[3] and key in correspondence[2]
+    assert "target_subgroup" not in definitions["role"][3]
+    assert "target_subgroup" not in mapping["role"][2]
+    assert "`target_ec_numbers`" in definitions["catalysis"][-1]
+    assert "`target_ec_numbers`" in mapping["catalysis"][-1]
+
+
+def test_accepted_adr_and_correspondence_cover_the_same_ten_axes() -> None:
+    _check_accepted_axes(
+        _ADR.read_text(encoding="utf-8"), _TABLE.read_text(encoding="utf-8")
+    )
+
+
+@pytest.mark.parametrize(
+    ("document", "old", "new"),
+    [
+        ("adr", "Status: Accepted", "Status: Proposed"),
+        ("adr", "| `family` |", "| `function` |"),
+        ("adr", "| split from catalysis |", "| keep |"),
+        ("adr", "logical `component_role_ref` |", "`target_subgroup` |"),
+        ("appendix", "| `location` |", "| `process` |"),
+        ("appendix", "| component | 0..1 |", "| target | 0..1 |"),
+        ("appendix", "| component | 0..1 |", "| component | 0..n |"),
+    ],
+)
+def test_accepted_axes_reject_drift(document: str, old: str, new: str) -> None:
+    inputs = {
+        "adr": _ADR.read_text(encoding="utf-8"),
+        "appendix": _TABLE.read_text(encoding="utf-8"),
+    }
+    assert old in inputs[document]
+    inputs[document] = inputs[document].replace(old, new, 1)
+    with pytest.raises(AssertionError):
+        _check_accepted_axes(**inputs)
