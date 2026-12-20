@@ -1,10 +1,105 @@
 {
   "issue": 14906,
+  "parent_issue": 14815,
   "packet": "1/3",
-  "base_main": "861f209ef01a7a048072d30a83439f7be9aad691",
+  "base_main": "40ccd6c071a5a54fd15a5bcab88057e4c019c3bb",
   "cohort_total": 366,
   "packet_total": 122,
-  "ids_sha256": "e1b45323cefad2a195ca0bacf6d282aa1bfc8d1b86346c8d2bf3f92cfd8794c4",
+  "revision": 2,
+  "parent": "Enzyme",
+  "filter": "parent matches exactly and in_l2c = 0",
+  "order": "target_id ascending, lexical",
+  "start_index": 0,
   "first_id": "CHEMBL1075104",
-  "last_id": "CHEMBL3425388"
+  "last_id": "CHEMBL3687",
+  "ids_sha256": "e48dd5a34e7455679abf138c04e5093d4cb397532c33ca8475cdefa176c19356",
+  "cohort_sha256": "0ad854d3e7d5d258ff9ee1ecc597c5796aee81426d58670744501dddee87dd52",
+  "csv_sha256": "39544dd35367024f40d262692d52204b962c5599ab374c932fb926e751a28d73",
+  "source_sha256": {
+    "decisions-979.csv": "2af71ed6a4c0eee0921660d4ef927ac1d2bf48021c15aee90bc26409305098e4",
+    "review-key-979.csv": "3540a12887742c5fbc1f8505cdd32e39509aaf7d335bb17621d999f5def76413",
+    "review-key-979-v2.csv": "b002964db637dfd02bd42bb2f81eb4ca3ea70113d535007145d61456a2753e22"
+  },
+  "gold": {
+    "version": 13,
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "part_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477"
+  },
+  "correction": {
+    "previous_csv_sha256": "baf98bd308fe817f8bdbf9f669bc68379adc65999b76c16a76b61de0a625b290",
+    "removed_from_this_packet": [
+      "CHEMBL1163125",
+      "CHEMBL1293289",
+      "CHEMBL1795186",
+      "CHEMBL1795198",
+      "CHEMBL1938217",
+      "CHEMBL2029197",
+      "CHEMBL2029198",
+      "CHEMBL2169721",
+      "CHEMBL2176774",
+      "CHEMBL2176805",
+      "CHEMBL2189117",
+      "CHEMBL3085619",
+      "CHEMBL3085622",
+      "CHEMBL3108640",
+      "CHEMBL3108641",
+      "CHEMBL3108660"
+    ],
+    "added_to_this_packet": [
+      "CHEMBL1958",
+      "CHEMBL2010624",
+      "CHEMBL2518",
+      "CHEMBL2541",
+      "CHEMBL2544",
+      "CHEMBL3309049",
+      "CHEMBL3491",
+      "CHEMBL3522",
+      "CHEMBL3600278",
+      "CHEMBL3600279",
+      "CHEMBL3621023",
+      "CHEMBL3621031",
+      "CHEMBL3621036",
+      "CHEMBL3670",
+      "CHEMBL3679",
+      "CHEMBL3687"
+    ],
+    "changed_reason_among_retained": 71
+  },
+  "results": {
+    "accepted": 0,
+    "hold": 122,
+    "reason_counts": {
+      "ec_activity_conflict": 10,
+      "no_bound_ec": 37,
+      "unverified_multifunctional_form": 75
+    },
+    "production_admitted": 0,
+    "data_writes": 0
+  },
+  "remaining": {
+    "outside_this_packet": 244,
+    "packet_issues": [
+      14907,
+      14908
+    ],
+    "independent_review_required": 122
+  },
+  "negative_controls": [
+    "missing",
+    "duplicate",
+    "foreign_id",
+    "changed_component_id",
+    "changed_accession",
+    "changed_taxon",
+    "changed_form_sha256",
+    "changed_parent",
+    "changed_approved_label",
+    "changed_reason",
+    "changed_gold_v13_reason",
+    "changed_gold_evidence_sha256",
+    "changed_verdict",
+    "changed_gate",
+    "changed_production_admitted"
+  ]
 }
