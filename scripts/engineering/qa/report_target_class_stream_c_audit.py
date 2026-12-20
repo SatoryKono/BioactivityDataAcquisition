@@ -31,6 +31,9 @@ SILVER_VERSION = 24
 EVIDENCE_RELATIVE = Path("reports/evidence/target-gold-v13")
 PINNED_GOLD_V13_UNAVAILABLE = "pinned Gold v13 snapshot is not available"
 RF003B_PAIRS_CSV = "rf003b-pairs.csv"
+RF005A_OPERATIONAL_CSV = "rf005a-operational.csv"
+RF005C_REMAINING_CSV = "rf005c-remaining.csv"
+RF005C_COVERAGE_JSON = "rf005c-coverage.json"
 
 
 def _sha256_file(path: Path) -> str:
@@ -95,8 +98,8 @@ def build_conflict_registry(
     """Build the #14681 conflict and parent-switch registries."""
     from bioetl.infrastructure.audit.gold_v13_audit import load_snapshot
 
-    operational = _read_csv(evidence_dir / "rf005a-operational.csv")
-    gaps = _read_csv(evidence_dir / "rf005c-remaining.csv")
+    operational = _read_csv(evidence_dir / RF005A_OPERATIONAL_CSV)
+    gaps = _read_csv(evidence_dir / RF005C_REMAINING_CSV)
     switches = audit.parent_switch_cohort(operational)
     gold_path, _ = _snapshot_paths(gold_root)
     if gold_path is None or not gold_path.exists():
@@ -151,10 +154,8 @@ def build_conflict_registry(
             "silver_version": SILVER_VERSION,
         },
         "inputs_sha256": {
-            "rf005a-operational.csv": _sha256_file(
-                evidence_dir / "rf005a-operational.csv"
-            ),
-            "rf005c-remaining.csv": _sha256_file(evidence_dir / "rf005c-remaining.csv"),
+            RF005A_OPERATIONAL_CSV: _sha256_file(evidence_dir / RF005A_OPERATIONAL_CSV),
+            RF005C_REMAINING_CSV: _sha256_file(evidence_dir / RF005C_REMAINING_CSV),
         },
         "parent_switches": switches,
         "conflicts": {
@@ -172,7 +173,7 @@ def build_conflict_registry(
 
 def build_other_protein_registry(evidence_dir: Path) -> dict[str, Any]:
     """Build the #14682 Other Protein Target evidence cohorts."""
-    gaps = _read_csv(evidence_dir / "rf005c-remaining.csv")
+    gaps = _read_csv(evidence_dir / RF005C_REMAINING_CSV)
     cohort = audit.other_protein_subclass_cohort(gaps)
     membership = {key: set(values) for key, values in cohort["groups"].items()}
     rows: list[dict[str, Any]] = []
@@ -203,7 +204,7 @@ def build_other_protein_registry(evidence_dir: Path) -> dict[str, Any]:
         "issue": 14682,
         "status": "INVENTORIED",
         "inputs_sha256": {
-            "rf005c-remaining.csv": _sha256_file(evidence_dir / "rf005c-remaining.csv"),
+            RF005C_REMAINING_CSV: _sha256_file(evidence_dir / RF005C_REMAINING_CSV),
         },
         "groups": {name: len(values) for name, values in cohort["groups"].items()},
         "groups_sha256": cohort["groups_sha256"],
@@ -219,7 +220,7 @@ def build_other_protein_registry(evidence_dir: Path) -> dict[str, Any]:
 def build_orthology_registry(evidence_dir: Path) -> dict[str, Any]:
     """Build the #14684 donor, pair and recipient cohorts."""
     pairs = _read_csv(evidence_dir / RF003B_PAIRS_CSV)
-    gaps = _read_csv(evidence_dir / "rf005c-remaining.csv")
+    gaps = _read_csv(evidence_dir / RF005C_REMAINING_CSV)
     cohort = audit.orthology_cohort(pairs, gaps)
     outcomes = {row.get("target_id", ""): row.get("outcome", "") for row in gaps}
     rows = [
@@ -257,7 +258,7 @@ def build_orthology_registry(evidence_dir: Path) -> dict[str, Any]:
         "status": "INVENTORIED",
         "inputs_sha256": {
             RF003B_PAIRS_CSV: _sha256_file(evidence_dir / RF003B_PAIRS_CSV),
-            "rf005c-remaining.csv": _sha256_file(evidence_dir / "rf005c-remaining.csv"),
+            RF005C_REMAINING_CSV: _sha256_file(evidence_dir / RF005C_REMAINING_CSV),
         },
         "pairs": cohort["pairs"],
         "donors": cohort["donors"],
@@ -348,8 +349,8 @@ def build_coverage_registry(
     gold_root: Path | None = None,
 ) -> dict[str, Any]:
     """Build the #14669 residual ledger and the coverage arithmetic."""
-    report = json.loads((evidence_dir / "rf005c-coverage.json").read_bytes())
-    gaps = _read_csv(evidence_dir / "rf005c-remaining.csv")
+    report = json.loads((evidence_dir / RF005C_COVERAGE_JSON).read_bytes())
+    gaps = _read_csv(evidence_dir / RF005C_REMAINING_CSV)
     total = int(report["totals"]["n"])
     current = int(report["totals"]["current"])
     coverage = audit.concrete_coverage(
@@ -460,8 +461,8 @@ def build_coverage_registry(
         "issue": 14669,
         "status": "MEASURED",
         "inputs_sha256": {
-            "rf005c-coverage.json": _sha256_file(evidence_dir / "rf005c-coverage.json"),
-            "rf005c-remaining.csv": _sha256_file(evidence_dir / "rf005c-remaining.csv"),
+            RF005C_COVERAGE_JSON: _sha256_file(evidence_dir / RF005C_COVERAGE_JSON),
+            RF005C_REMAINING_CSV: _sha256_file(evidence_dir / RF005C_REMAINING_CSV),
         },
         "coverage": coverage,
         "residual_total": len(gaps),

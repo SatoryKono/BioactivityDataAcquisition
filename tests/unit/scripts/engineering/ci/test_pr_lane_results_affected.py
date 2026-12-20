@@ -521,6 +521,21 @@ def test_iuphar_shadow_paths_keep_explicit_owners(tmp_path: Path) -> None:
             build_shadow_compare([unowned], repo_root=tmp_path)
 
 
+def test_stream_c_protocol_runbook_selects_audit_owners() -> None:
+    repo_root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare(
+        ["docs/05-operations/runbooks/iuphar-stream-c-audit-protocols.md"],
+        repo_root=repo_root,
+    )
+    selected = set(report["selected"])
+    assert "tests/unit/infrastructure/audit/test_stream_c_class_audit.py" in selected
+    assert "tests/unit/infrastructure/audit/test_stream_c_14669.py" in selected
+    assert (
+        "tests/unit/iuphar_target_class/test_target_classification_correction.py"
+        in selected
+    )
+
+
 def test_workflow_runbook_selects_resume_and_archive_contracts(tmp_path: Path) -> None:
     owners = {
         "tests/unit/application/services/test_selected_snapshot_resume_contracts.py",

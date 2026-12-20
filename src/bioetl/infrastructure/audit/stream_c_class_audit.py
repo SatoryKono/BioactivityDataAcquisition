@@ -34,15 +34,17 @@ EXPECTED_SHA_67 = "a98316035a89501b9cc5c970030d7db7c10315986c958509540a928ea5fb8
 EXPECTED_SHA_536 = "5fdee1afd0e0d67160b5474b2ba193b7628c2b1962f4af17fe8ffba0919964b6"
 
 EXPECTED_PARENT_SWITCHES = 31
+ION_CHANNEL = "Ion Channel"
+OTHER_PROTEIN_TARGET = "Other Protein Target"
 EXPECTED_PARENT_SWITCH_GROUPS = {
-    ("Receptor", "Ion Channel"): 15,
-    ("Enzyme", "Other Protein Target"): 8,
-    ("Receptor", "Other Protein Target"): 5,
-    ("Ion Channel", "Other Protein Target"): 3,
+    ("Receptor", ION_CHANNEL): 15,
+    ("Enzyme", OTHER_PROTEIN_TARGET): 8,
+    ("Receptor", OTHER_PROTEIN_TARGET): 5,
+    (ION_CHANNEL, OTHER_PROTEIN_TARGET): 3,
 }
 EXPECTED_FILLED_CONFLICTS = 149
 EXPECTED_RESIDUAL_CONFLICTS = 98
-EXPECTED_FILLED_CONFLICT_PARENTS = {"Receptor": 142, "Transporter": 5, "Ion Channel": 2}
+EXPECTED_FILLED_CONFLICT_PARENTS = {"Receptor": 142, "Transporter": 5, ION_CHANNEL: 2}
 EXPECTED_OTHER_PROTEIN_GROUPS = {
     "FAMILY_ONLY": 233,
     "FUNCTION_ONLY": 195,
@@ -250,7 +252,7 @@ def _other_protein_selection_rows(gap_rows: Iterable[Row]) -> list[Row]:
     return [
         row
         for row in gap_rows
-        if _text(row.get("parent")) == "Other Protein Target"
+        if _text(row.get("parent")) == OTHER_PROTEIN_TARGET
         and _text(row.get("outcome")) == "HOLD"
     ]
 
