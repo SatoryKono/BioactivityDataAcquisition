@@ -137,6 +137,9 @@ GRAFANA_METRIC_SEMANTICS_TEST = (
 PROMETHEUS_RULES_CONFIG_TEST = "tests/integration/test_prometheus_rules_config.py"
 PROMETHEUS_RETENTION_TEST = "tests/integration/test_prometheus_rules_config_status.py"
 STAGE0_EVIDENCE_TEST = "tests/unit/scripts/engineering/ci/test_stage0_evidence.py"
+OTHER_PROTEIN_GROUNDS_ROUTE_TEST = (
+    "tests/unit/scripts/engineering/ci/test_pr_lane_results_other_protein_grounds.py"
+)
 MANIFEST_VALIDATION_CATALOG_TEST = (
     "tests/unit/interfaces/http/test_manifest_validation_catalog.py"
 )
@@ -1065,7 +1068,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/other_protein_grounds.py": (
         "tests/unit/iuphar_target_class/test_other_protein_grounds.py",
-        "tests/unit/scripts/engineering/ci/test_pr_lane_results_other_protein_grounds.py",
+        OTHER_PROTEIN_GROUNDS_ROUTE_TEST,
     ),
     **dict.fromkeys(
         (
@@ -1749,7 +1752,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "docs/05-operations/runbooks/iuphar-other-protein-grounds.md": (
         DOC_CROSSREF_INTEGRITY_TEST,
         "tests/unit/iuphar_target_class/test_other_protein_grounds.py",
-        "tests/unit/scripts/engineering/ci/test_pr_lane_results_other_protein_grounds.py",
+        OTHER_PROTEIN_GROUNDS_ROUTE_TEST,
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
     "docs/05-operations/runbooks/schema-evolution.md": (
@@ -3623,7 +3626,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
         "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
         "tests/unit/scripts/engineering/ci/test_pr_lane_results_baseline_memory_routes.py",
-        "tests/unit/scripts/engineering/ci/test_pr_lane_results_other_protein_grounds.py",
+        OTHER_PROTEIN_GROUNDS_ROUTE_TEST,
     ),
     PYPROJECT_TOML: ("tests/architecture/qm_07/test_distribution_isolation.py",),
     "configs/quality/integration_vcr_policy.yaml": (
