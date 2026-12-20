@@ -1058,6 +1058,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         ("tests/integration/composite/test_other_protein_group_readback.py",),
     ),
+    "src/iuphar_target_class/other_protein_grounds.py": (
+        "tests/unit/iuphar_target_class/test_other_protein_grounds.py",
+    ),
     **dict.fromkeys(
         (
             "src/iuphar_target_class/subclass_review.py",
@@ -1735,6 +1738,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "docs/05-operations/runbooks/iuphar-target-classification.md": (
         DOC_CROSSREF_INTEGRITY_TEST,
         IUPHAR_IDENTIFIER_ROLES_RF002_TEST,
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    "docs/05-operations/runbooks/iuphar-other-protein-grounds.md": (
+        DOC_CROSSREF_INTEGRITY_TEST,
+        "tests/unit/iuphar_target_class/test_other_protein_grounds.py",
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
     "docs/05-operations/runbooks/schema-evolution.md": (

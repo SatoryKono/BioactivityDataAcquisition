@@ -1,0 +1,54 @@
+{
+  "accepted_gain": 0,
+  "accepted_subclass": 0,
+  "appendix_a": "BLOCKED",
+  "cohort": 536,
+  "family_only": 233,
+  "function_only": 195,
+  "historical_reviewed_other_family": [
+    "CHEMBL1250349",
+    "CHEMBL2311237",
+    "CHEMBL4630804",
+    "CHEMBL4680035",
+    "CHEMBL5045"
+  ],
+  "ids_sha256": "5fdee1afd0e0d67160b5474b2ba193b7628c2b1962f4af17fe8ffba0919964b6",
+  "input_sha256": {
+    "other-proteins.csv": "70ce824c40a621107d83a4da98280eaba38ef2db3457635ecbe06a2d0f623f4a",
+    "rf001b-review.csv": "da3c3afaaf96ad065a22a4a5372e1f7b9fb51b8d7fa9bd2c787fc45298eb99d5",
+    "rf001b-vocabulary.csv": "6297c4f37918991d4d05eaadcc7b62e25af6a5f712ac295386789f2cc6456cab",
+    "rf002d-review.csv": "25c00fa6d9411cd85858cbe577279d665c27ab2a6794d679920afdd50e21598d",
+    "rf002e-review.csv": "895edb286c2a37ac56366e3be7d2fa7ee389c5b99c98970979373443481dcbf2",
+    "rf005a-independent.csv": "c43c977e70f3076d43259996355fff4a6466ff731be23f8e7fad560efe6ebf2c",
+    "rf005a-operational.csv": "dbb9e1ea644ff794389e9e345a4d6532edab2aae59416c3d98da6afc4f062ac0",
+    "rf005c-remaining.csv": "b3501210932cb87052b4f086ad3fe5c49e17f4bf86584382c6b0011baf6e9521"
+  },
+  "intersection_496": 0,
+  "issue": 14682,
+  "membership_only": 108,
+  "missing_component_ids": [
+    "CHEMBL5291576"
+  ],
+  "named_controls": {
+    "CHEMBL1075053": "RETINOL_BINDING_NOT_TRANSPORT",
+    "CHEMBL1075094": "NODE_1019_NOT_ANCESTOR_972",
+    "CHEMBL1163110": "IRS1_ADAPTER_NOT_PARTNER_CATALYSIS",
+    "CHEMBL2388": "PARENT_CLASS_UNCONFIRMED",
+    "CHEMBL5291576": "PARENT_PROFILE_CONFLICT_WAIT_14681"
+  },
+  "owners": {
+    "14616": 86,
+    "14681": 1,
+    "14682": 449
+  },
+  "parent_or_conflict_87": 87,
+  "parent_verdicts_14616": {
+    "HOLD": 69,
+    "NOT_IN_685": 450,
+    "SUPPORTED": 17
+  },
+  "pending_496": 496,
+  "primary_449": 449,
+  "production_writes": 0,
+  "rule_version": "other-protein-grounds-1.0.0"
+}
