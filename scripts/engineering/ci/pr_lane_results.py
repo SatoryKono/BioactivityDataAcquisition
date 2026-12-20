@@ -326,6 +326,7 @@ IUPHAR_IDENTIFIER_ROLES_RF002_TEST = (
     "tests/unit/iuphar_target_class/test_identifier_roles_rf002.py"
 )
 IUPHAR_POLICY_TEST = "tests/unit/iuphar_target_class/test_policy.py"
+PROTEIN_FAMILY_AXIS_TEST = "tests/contract/test_protein_family_axis.py"
 TAXONOMY_FAMILY_AUDIT_TEST = "tests/contract/test_taxonomy_family_audit.py"
 IUPHAR_PIPELINE_TEST = "tests/unit/iuphar_target_class/test_pipeline.py"
 IUPHAR_INTEGRATION_ACCEPTANCE_TEST = (
@@ -1213,6 +1214,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "docs/04-reference/contracts/gold/chembl_target_v3.4.json": (
         COMPOSITE_TARGET_POST_JOIN_TEST,
     ),
+    "src/iuphar_target_class/protein_family_axis.py": (PROTEIN_FAMILY_AXIS_TEST,),
     "src/iuphar_target_class/family_candidates.py": (
         "tests/unit/iuphar_target_class/test_family_candidates.py",
     ),
@@ -4226,6 +4228,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
+    "reports/evidence/14852/": (PROTEIN_FAMILY_AXIS_TEST,),
     "reports/evidence/14849/": TAXONOMY_IDENTITY_TESTS,
     "reports/evidence/14850/": TAXONOMY_STABILITY_TESTS,
     "reports/evidence/14851/": TAXONOMY_STABILITY_TESTS,
