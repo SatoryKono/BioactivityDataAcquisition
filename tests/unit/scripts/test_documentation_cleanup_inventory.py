@@ -407,3 +407,11 @@ def test_run_git_ls_files_keeps_non_ascii_paths_under_c_locale(
     assert captured["kwargs"].get("text") is not True
     assert "docs/99-archive/plans/наблюдаемость.md" in paths
     assert "docs/00-project/RULES.md" in paths
+
+
+def test_is_doc_like_excludes_reports_evidence() -> None:
+    """Evidence artifacts stay out of the cleanup inventory (#14927)."""
+    assert not inventory._is_doc_like("reports/evidence/14927/passport.json")
+    assert not inventory._is_doc_like("reports/evidence/target-gold-v13/x.csv")
+    assert inventory._is_doc_like("reports/quality/audit-closeout.md")
+    assert inventory._is_doc_like("docs/reports/evidence/project/SUMMARY.md")
