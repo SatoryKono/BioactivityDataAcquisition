@@ -26,6 +26,7 @@ from bioetl.infrastructure.storage.silver.operations.metadata_context_facade imp
     _SilverMetadataContextFacade,
 )
 from bioetl.infrastructure.storage.silver.operations.metadata_finalization_operations import (
+    _SilverMetadataFinalizationOps,
     finalize_silver_write_result_operation,
     prepare_silver_write_finalization_context_operation,
 )
@@ -162,7 +163,7 @@ class _SilverMetadataWriteFacade(_SilverMetadataContextFacade):
         )
 
     async def _prepare_silver_write_finalization_context(
-        self,
+        self: _SilverMetadataFinalizationOps,
         request: _SilverWriteFinalizationPreparationRequest,
     ) -> _PreparedSilverWriteFinalizationContext:
         """Prepare DQ/version/timing context before Silver metadata persistence."""
@@ -172,7 +173,7 @@ class _SilverMetadataWriteFacade(_SilverMetadataContextFacade):
         )
 
     async def _finalize_silver_write_result(
-        self,
+        self: _SilverMetadataFinalizationOps,
         request: _SilverWriteResultFinalizationRequest,
     ) -> SilverWriteResult | None:
         """Compute DQ metrics, write metadata, and build final result."""

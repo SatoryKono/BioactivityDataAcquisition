@@ -19,56 +19,57 @@ def _aggregate_counts(rows):
     return {"filled": filled, "subclass_total": subclass_total}
 
 
+def _by_identity(rows):
+    indexed = {}
+    for row in rows:
+        key = (
+            row["target_id"],
+            row.get("entity_id"),
+            row.get("taxon"),
+            row.get("component_id"),
+        )
+        if key in indexed:
+            raise ValueError(f"Duplicate key {key!r}")
+        indexed[key] = row
+    return indexed
+
+
 def _full_key_compare(expected, actual):
-    """Контроль по полному ключу — как требует 14679."""
-    exp_map = {r["target_id"]: r for r in expected}
-    act_map = {r["target_id"]: r for r in actual}
+    """Сопоставить полные ключи и проверить атрибуты каждой записи."""
+    exp_map = _by_identity(expected)
+    act_map = _by_identity(actual)
     diffs = []
-    for tid in sorted(set(exp_map) | set(act_map)):
-        e = exp_map.get(tid)
-        a = act_map.get(tid)
-        if e is None or a is None:
-            diffs.append((tid, "missing_key", e, a))
+    checks = (
+        ("effective_class", "class_mismatch"),
+        ("effective_subclasses", "subclass_mismatch"),
+        ("effective_source", "source_mismatch"),
+        ("decision_status", "status_mismatch"),
+        ("evidence", "evidence_mismatch"),
+    )
+    for key in dict.fromkeys((*exp_map, *act_map)):
+        left = exp_map.get(key)
+        right = act_map.get(key)
+        if left is None or right is None:
+            diffs.append((key, "missing_key", left, right))
             continue
-        if e.get("effective_class") != a.get("effective_class"):
-            diffs.append(
-                (
-                    tid,
-                    "class_mismatch",
-                    e.get("effective_class"),
-                    a.get("effective_class"),
-                )
-            )
-        if sorted(e.get("effective_subclasses") or []) != sorted(
-            a.get("effective_subclasses") or []
-        ):
-            diffs.append(
-                (
-                    tid,
-                    "subclass_mismatch",
-                    e.get("effective_subclasses"),
-                    a.get("effective_subclasses"),
-                )
-            )
-        if e.get("effective_source") != a.get("effective_source"):
-            diffs.append(
-                (
-                    tid,
-                    "source_mismatch",
-                    e.get("effective_source"),
-                    a.get("effective_source"),
-                )
-            )
-        if e.get("decision_status") != a.get("decision_status"):
-            diffs.append(
-                (
-                    tid,
-                    "status_mismatch",
-                    e.get("decision_status"),
-                    a.get("decision_status"),
-                )
-            )
+        for field, reason in checks:
+            before, after = left.get(field), right.get(field)
+            if field == "effective_subclasses":
+                before, after = sorted(before or []), sorted(after or [])
+            if before != after:
+                diffs.append((key, reason, before, after))
     return diffs
+
+
+def test_full_key_compare_preserves_multiple_components():
+    """Одноимённые мишени с разными компонентами проверяются отдельно."""
+    first = {"target_id": "A", "entity_id": "E", "taxon": "9606", "component_id": "1"}
+    second = {**first, "component_id": "2"}
+    assert not _full_key_compare([first, second], [second, first])
+    changes = _full_key_compare([first, second], [{**first, "taxon": "10090"}, second])
+    assert [change[1] for change in changes] == ["missing_key", "missing_key"]
+    with pytest.raises(ValueError, match="Duplicate key"):
+        _full_key_compare([first], [first, first])
 
 
 def test_aggregate_counts_miss_swapped_classes():
@@ -194,5 +195,5 @@ def test_full_key_compare_detects_evidence_loss():
             "evidence": [],
         }
     ]
-    # простая проверка наличия evidence
-    assert expected[0]["evidence"] != actual[0]["evidence"]
+    diffs = _full_key_compare(expected, actual)
+    assert [change[1] for change in diffs] == ["evidence_mismatch"]
