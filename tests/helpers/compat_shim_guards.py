@@ -73,13 +73,13 @@ def build_import_node_cache_from_text(
     return result
 
 
-def build_import_records(
-    ast_cache: Mapping[Path, ast.Module],
+def build_import_records_from_nodes(
+    imports: ImportNodeCache,
 ) -> tuple[ImportRecord, ...]:
-    """Build a reusable import index from an already parsed AST cache."""
+    """Normalize the shared import index in path and AST walk order."""
     records: list[ImportRecord] = []
-    for py_file, tree in sorted(ast_cache.items()):
-        for node in ast.walk(tree):
+    for py_file, nodes in sorted(imports.items()):
+        for node in nodes:
             if isinstance(node, ast.Import):
                 records.extend(
                     ImportRecord(
@@ -103,24 +103,6 @@ def build_import_records(
     return tuple(records)
 
 
-def iter_compat_import_violations(
-    *,
-    ast_cache: Mapping[Path, ast.Module],
-    root: Path,
-    compat_modules: frozenset[str],
-    compat_parent_imports: Mapping[str, frozenset[str]],
-    allowed_files: frozenset[Path] = frozenset(),
-) -> list[str]:
-    """Return import violations for removed compatibility modules."""
-    return iter_compat_import_violations_from_records(
-        import_records=build_import_records(ast_cache),
-        root=root,
-        compat_modules=compat_modules,
-        compat_parent_imports=compat_parent_imports,
-        allowed_files=allowed_files,
-    )
-
-
 def iter_compat_import_violations_from_records(
     *,
     import_records: Iterable[ImportRecord],
@@ -130,9 +112,14 @@ def iter_compat_import_violations_from_records(
     allowed_files: frozenset[Path] = frozenset(),
 ) -> list[str]:
     """Return import violations from a shared import-record snapshot."""
+    candidates = (
+        record
+        for record in import_records
+        if record.module in compat_modules or record.module in compat_parent_imports
+    )
     violations: list[str] = []
     for record in sorted(
-        import_records,
+        candidates,
         key=lambda item: (
             item.path.as_posix(),
             item.line_number,
