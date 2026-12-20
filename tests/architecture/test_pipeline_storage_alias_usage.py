@@ -12,13 +12,13 @@
 
 from __future__ import annotations
 
-import ast
 from pathlib import Path
 
 import pytest
 from tests.helpers.compat_shim_guards import (
+    ImportRecord,
     find_lingering_files,
-    iter_compat_import_violations,
+    iter_compat_import_violations_from_records,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -73,11 +73,11 @@ def test_removed_pipeline_storage_compat_files_have_been_removed() -> None:
 
 @pytest.mark.architecture
 def test_removed_pipeline_storage_compat_shims_are_not_used_in_src(
-    source_ast_cache: dict[Path, ast.Module],
+    source_import_records: tuple[ImportRecord, ...],
 ) -> None:
     """First-party source code must use canonical pipeline/storage modules directly."""
-    violations = iter_compat_import_violations(
-        ast_cache=source_ast_cache,
+    violations = iter_compat_import_violations_from_records(
+        import_records=source_import_records,
         root=ROOT,
         compat_modules=REMOVED_PIPELINE_STORAGE_COMPAT_MODULES,
         compat_parent_imports=REMOVED_PIPELINE_STORAGE_PARENT_IMPORTS,
@@ -90,11 +90,11 @@ def test_removed_pipeline_storage_compat_shims_are_not_used_in_src(
 
 @pytest.mark.architecture
 def test_removed_pipeline_storage_compat_shims_are_not_used_in_tests(
-    test_ast_cache: dict[Path, ast.Module],
+    test_import_records: tuple[ImportRecord, ...],
 ) -> None:
     """Tests must not keep importing removed pipeline/storage compatibility modules."""
-    violations = iter_compat_import_violations(
-        ast_cache=test_ast_cache,
+    violations = iter_compat_import_violations_from_records(
+        import_records=test_import_records,
         root=ROOT,
         compat_modules=REMOVED_PIPELINE_STORAGE_COMPAT_MODULES,
         compat_parent_imports=REMOVED_PIPELINE_STORAGE_PARENT_IMPORTS,
