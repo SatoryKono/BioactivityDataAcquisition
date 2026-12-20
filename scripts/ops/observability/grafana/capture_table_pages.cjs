@@ -247,11 +247,38 @@ function matchUnitFormat(observed, displayed, fieldFormats) {
   return null;
 }
 
+function looksLikeMarkup(text) {
+  for (let index = 0; index < text.length - 1; index += 1) {
+    if (text[index] !== '<') continue;
+    const next = text[index + 1];
+    if (next === '/' || next === '!' ||
+        (next >= 'A' && next <= 'Z') || (next >= 'a' && next <= 'z')) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function stripMarkupTags(text) {
+  let stripped = '';
+  let index = 0;
+  while (index < text.length) {
+    if (text[index] !== '<') {
+      stripped += text[index];
+      index += 1;
+      continue;
+    }
+    const end = text.indexOf('>', index + 1);
+    if (end === -1) return stripped + text.slice(index);
+    index = end + 1;
+  }
+  return stripped;
+}
+
 function inspectMarkupText(value) {
   const text = String(value);
-  if (!/<[a-zA-Z/!]/.test(text)) return null;
-  return text
-    .replace(/<[^>]+>/g, '')
+  if (!looksLikeMarkup(text)) return null;
+  return stripMarkupTags(text)
     .replace(/&nbsp;/gi, ' ')
     .replace(/&amp;/gi, '&')
     .replace(/&lt;/gi, '<')
