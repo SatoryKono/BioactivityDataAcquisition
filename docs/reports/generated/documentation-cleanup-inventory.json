@@ -105161,6 +105161,62 @@
       "lifecycle": "working_report",
       "outbound_links": 0,
       "owner": "BioETL Team",
+      "path": "reports/evidence/14780/registry.csv",
+      "recommended_action": "archive-after-migration",
+      "root_doc_kind": null,
+      "section": "reports",
+      "status": "Working",
+      "surface_family": "working",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".md",
+      "freshness": "review-required",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 0,
+      "lifecycle": "working_report",
+      "outbound_links": 0,
+      "owner": "BioETL Team",
+      "path": "reports/evidence/14780/registry.md",
+      "recommended_action": "archive-after-migration",
+      "root_doc_kind": null,
+      "section": "reports",
+      "status": "Working",
+      "surface_family": "working",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".csv",
+      "freshness": "review-required",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 0,
+      "lifecycle": "working_report",
+      "outbound_links": 0,
+      "owner": "BioETL Team",
       "path": "reports/evidence/target-gold-v13/ec-candidates-14884.csv",
       "recommended_action": "archive-after-migration",
       "root_doc_kind": null,
@@ -123460,10 +123516,10 @@
       "published_skill_reference_redirect": 26,
       "reports_workspace_entrypoint": 1,
       "supporting_context": 6,
-      "working_report": 492
+      "working_report": 494
     },
     "by_recommended_action": {
-      "archive-after-migration": 550,
+      "archive-after-migration": 552,
       "generate-automatically": 1078,
       "keep": 2750
     },
@@ -123490,7 +123546,7 @@
       "filters": 4,
       "mkdocs.yml": 1,
       "plans": 8,
-      "reports": 900,
+      "reports": 902,
       "security": 2
     },
     "by_status": {
@@ -123498,17 +123554,17 @@
       "Archived": 1554,
       "Canonical": 83,
       "Generated": 1078,
-      "Working": 856
+      "Working": 858
     },
     "by_surface_family": {
       "active": 807,
       "archive": 1554,
       "canonical": 83,
       "generated": 1078,
-      "working": 856
+      "working": 858
     },
     "by_tracking_state": {
-      "tracked": 4378
+      "tracked": 4380
     },
     "docs_reports_local_count": 95,
     "duplicate_group_count": 80,
@@ -123521,8 +123577,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4378,
+    "total_doc_like": 4380,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4378
+    "total_doc_like_tracked": 4380
   }
 }
