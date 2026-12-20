@@ -1,0 +1,40 @@
+{
+  "columns": [
+    "target_id",
+    "entity_id",
+    "taxonomy_id",
+    "target_components",
+    "effective_class",
+    "effective_subclasses",
+    "primary_component_id",
+    "iuphar_class",
+    "iuphar_subclasses",
+    "target_class_profile_sha256"
+  ],
+  "decision": "NO_GO",
+  "evaluation": "NOT_RUN",
+  "exclusions": [
+    "NO_CANDIDATE",
+    "NO_INDEPENDENT_REFERENCE",
+    "NO_COMPLETE_COMPOSITE_REPLAY",
+    "NO_RECOVERY_RECEIPT"
+  ],
+  "packets": {
+    "batch-01.csv": "c084f06c241fbd7745d512556d7a4dfa1b93330c909911436753c46bfba10e22",
+    "batch-02.csv": "e9a10aa9e78a0ddb280fdb5be8563f33ef68df725b5287f8f3cbd29cb0d96e5b",
+    "batch-03.csv": "c9b7252480856f76ed879dc5cc9229feba55572e4587122c7f5a06e49d53e17d",
+    "batch-04.csv": "3b2abc4467585619b75af8d5d0c739e7b21f2a3259da69f270ff4c98499d554f",
+    "batch-05.csv": "9fd5f1fe2fee887ffdf7d2185b2f318ea2b5fe98584a0f026c38eb30771e9acb",
+    "batch-06.csv": "cf123d5efb6b936d2ad13b54a89acee4c3ae96a869e4d63e46c390eab4fd75b6",
+    "batch-07.csv": "b62af528889d6aaa4404a7331cb1d5ebc8cc7cf454e2deb12e7d0abc41034ac9",
+    "batch-08.csv": "26aafd9b221e4c8101d161d07e5edffc401433e1451f753599ee64bef08930a1",
+    "batch-09.csv": "df43ac8d81661396f58eb6a7adb13b476c4f2a145775a2f09d732fcd2e2e358a",
+    "batch-10.csv": "c7c7fe6a4a6554a1181b4c144cc6de0cc1eaa3359c5fb2a29fb745e8c1bbf773",
+    "batch-11.csv": "998385561803112ae8d30ade537033550b29c61025cae3b49cfc9e43937dc4ae",
+    "batch-12.csv": "f6db1939296844b5618c69140713af0211dc70f11bccc87a47ac76f17c1b4c0f"
+  },
+  "selection_sha256": "1ef0b426a4d5ab2944bbdddc53ab347cbeacdfe3dd67862efe528ba0e8b5a619",
+  "technical": "MATCHED_HISTORICAL_TARGET_ONLY",
+  "unexamined_ids": [],
+  "version": "TC-RF-220-cohort-v1"
+}
