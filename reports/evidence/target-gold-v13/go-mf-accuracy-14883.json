@@ -1,0 +1,91 @@
+{
+  "issue": 14883,
+  "parent_issue": 14783,
+  "evaluates_issue": 14882,
+  "evaluates_pr": 14915,
+  "evaluates_branch": "manual/14882-go-mapping",
+  "evaluates_head": "838a7d269446aca073e37afe4c940fd862f80714",
+  "method": "Independent precision audit: each of 62 proposed labels adjudicated against primary UniProtKB entry (protein name, gene, SIMILARITY family, EC numbers, keywords, GO MF cross-references) retrieved live from rest.uniprot.org, plus dictionary intent in rf001b-vocabulary.csv for Other Protein Target labels. Developer triggering terms/files were NOT used as proof; they only define the label under test. NO_LABEL 88 not scored (recall not claimed).",
+  "retrieved_utc": "2026-12-20T16:28:09.884073+00:00",
+  "inputs": {
+    "go-mf-mapping-14882.csv_sha256": "da6c6bceb61682ab328460b3669c56937c2595fbf96ccc197e109eeb9a990c1a",
+    "go-mf-mapping-14882.json_sha256": "25837cf6632cb26a4231d8fe847a73534b027503e6bf202b87f2ef3c36cb6895",
+    "rf001b-vocabulary.csv_sha256": "6297c4f37918991d4d05eaadcc7b62e25af6a5f712ac295386789f2cc6456cab",
+    "uniprot_entries_retrieved": 62
+  },
+  "counts": {
+    "cohort": 150,
+    "labeled": 62,
+    "no_label_not_scored": 88,
+    "correct": 56,
+    "incorrect": 5,
+    "partial_incomplete": 1,
+    "strict_accuracy_fully_correct": "56/62 = 90.3%",
+    "label_not_false_incl_partial": "57/62 = 91.9%",
+    "supported_subset": {
+      "n": 46,
+      "correct": 40,
+      "accuracy": "40/46 = 87.0%"
+    },
+    "iea_only_subset": {
+      "n": 16,
+      "correct": 16,
+      "accuracy": "16/16 = 100%"
+    }
+  },
+  "errors_named": [
+    {
+      "target_id": "CHEMBL1075183",
+      "uniprot": "Q8HY88_BOVIN",
+      "proposed": "Voltage-gated ion channels",
+      "verdict": "INCORRECT",
+      "reason": "KCNK2/TREK-1 is a two-pore-domain potassium leak channel (UniProt family: two pore domain potassium channel TC 1.A.1.8; GO:0022841 potassium ion leak channel activity ISS), not a voltage-gated channel. GO:0015271 outward rectifier potassium channel activity is_a voltage-gated ancestor overgeneralizes for K2P leak channels."
+    },
+    {
+      "target_id": "CHEMBL1163101",
+      "uniprot": "ERN1_HUMAN",
+      "proposed": "Transferase",
+      "verdict": "PARTIAL_INCOMPLETE",
+      "reason": "Transferase is true (kinase, IDA) but incomplete: ERN1/IRE1 is also an endoribonuclease (GO:0004521 RNA endonuclease activity IDA; UniProt keywords Hydrolase, Multifunctional enzyme). By ADR-065/066 (>=2 non-IEA EC classes) expected Multifunctional (Transferase; Hydrolase)."
+    },
+    {
+      "target_id": "CHEMBL1255129",
+      "uniprot": "WNT1_HUMAN",
+      "proposed": "Cytokines",
+      "verdict": "INCORRECT",
+      "reason": "WNT1 is a Wnt-family morphogen/developmental ligand (UniProt: Wnt family, keywords Developmental protein/Wnt signaling, no Cytokine keyword). Dictionary Cytokines requires proven cytokine-ligand role; GO:0005125 cytokine activity annotation (IDA) is broader than dictionary intent."
+    },
+    {
+      "target_id": "CHEMBL1255132",
+      "uniprot": "WNT2_HUMAN",
+      "proposed": "Cytokines",
+      "verdict": "INCORRECT",
+      "reason": "WNT2 is a Wnt-family morphogen/developmental ligand (UniProt: Wnt family, no Cytokine keyword); GO:0005125 broader than dictionary Cytokines intent."
+    },
+    {
+      "target_id": "CHEMBL1255137",
+      "uniprot": "WNT3A_HUMAN",
+      "proposed": "Cytokines",
+      "verdict": "INCORRECT",
+      "reason": "WNT3A is a Wnt-family morphogen/developmental ligand (UniProt: Wnt family, no Cytokine keyword); GO:0005125 broader than dictionary Cytokines intent."
+    },
+    {
+      "target_id": "CHEMBL1255148",
+      "uniprot": "Q6IYD9_DANRE",
+      "proposed": "Cytokines",
+      "verdict": "INCORRECT",
+      "reason": "Danio rerio Wnt protein, Wnt family morphogen (no Cytokine keyword); GO:0005125 broader than dictionary Cytokines intent."
+    }
+  ],
+  "error_patterns": [
+    "R-CYTOKINE overreach: GO:0005125 cytokine activity maps Wnt morphogens (4/7 Cytokines labels) into dictionary Cytokines; fix requires Wnt-family exclusion or Cytokine-keyword/family gate.",
+    "R-VG overreach: GO:0015271 outward rectifier potassium channel activity is_a voltage-gated ancestor mislabels K2P leak channel KCNK2; fix requires leak/two-pore exclusion.",
+    "Multifunctional under-detection: ERN1 kinase+endoribonuclease labeled Transferase only (1 partial); secondary EC class from GO:0004521 not combined."
+  ],
+  "negative_cases_checked": [
+    "IEA-only labels are not automatically wrong: 16/16 confirmed by UniProt family/name (incl. Q7TT78 ClC Pfam PF00654 voltage-gated chloride channel, Q39829 lipoxygenase fragment).",
+    "Multifunctional 6/6 confirmed (LRRK2, GAPDH, HSD17B4, PCK1, SRR, GBA1: second class supported by UniProt keywords/EC/GO non-IEA).",
+    "Borderline kept CORRECT: CCNT2 RBP (GO:0097322 7SK snRNA binding IDA = direct RNA binding per vocabulary criterion); BRD2/BRD4 Transferase (kinase GO IDA/IMP in UniProt, no Kinase keyword); SF3B3/PRPF4 RBP (spliceosomal snRNA binding IBA)."
+  ],
+  "remainder": "88 NO_LABEL IDs named in CSV as NO_LABEL_NOT_SCORED; false-negative/recall audit and coverage increment are out of scope for #14883. Fixes to R-CYTOKINE/R-VG/multifunctional detection belong to integration step, not this evaluation."
+}
