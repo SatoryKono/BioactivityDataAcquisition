@@ -17,6 +17,13 @@ import importlib.util
 import pickle
 from pathlib import Path
 
+from tests.helpers.compat_shim_guards import (
+    ImportRecord,
+    build_import_node_cache_from_text,
+    build_import_records_from_nodes,
+    iter_compat_import_violations_from_records,
+)
+
 
 pytestmark = pytest.mark.architecture
 
@@ -118,6 +125,44 @@ def test_build_ast_cache_ignores_persisted_tree_when_disk_reuse_is_disabled(
     assert isinstance(result[source].body[0], ast.Import)
     assert result[source].body[0].names[0].name == "redis"
     assert persisted.read_bytes() == original
+
+
+def test_import_records_preserve_walk_order_and_violation_locations(
+    tmp_path: Path,
+) -> None:
+    first = tmp_path / "a.py"
+    allowed = tmp_path / "b.py"
+    nodes = build_import_node_cache_from_text(
+        {
+            allowed: "import retired",
+            first: (
+                "if enabled:\n"
+                "    from .parent import retired as other, safe\n"
+                "import retired, retired as alias\n"
+                "from . import local\n"
+            ),
+            tmp_path / "broken.py": "def :",
+        }
+    )
+    records = build_import_records_from_nodes(nodes)
+    assert records == (
+        ImportRecord(first, 3, "retired"),
+        ImportRecord(first, 3, "retired"),
+        ImportRecord(first, 2, "parent", "retired", 1),
+        ImportRecord(first, 2, "parent", "safe", 1),
+        ImportRecord(allowed, 1, "retired"),
+    )
+    assert iter_compat_import_violations_from_records(
+        import_records=records,
+        root=tmp_path,
+        compat_modules=frozenset({"retired"}),
+        compat_parent_imports={"parent": frozenset({"retired"})},
+        allowed_files=frozenset({allowed}),
+    ) == [
+        "a.py:2 imports parent.retired",
+        "a.py:3 imports retired",
+        "a.py:3 imports retired",
+    ]
 
 
 def test_build_yaml_cache_skips_invalid_documents(tmp_path: Path) -> None:
