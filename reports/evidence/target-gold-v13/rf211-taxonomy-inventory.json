@@ -1,6 +1,7 @@
 {
   "accepted_gain": 0,
   "adr": "ADR-068",
+  "adr_version": "1.2.0",
   "axes": [
     {
       "absence": "NOT_NULL",
@@ -58,15 +59,15 @@
       "target_key": "ec_assignment_status+target_ec_numbers"
     },
     {
-      "absence": "NULL; target_subgroup remains optional",
+      "absence": "unknown without an applicable reviewed reference",
       "axis": "role",
       "cardinality": "0..1",
       "decision": "keep",
       "entity_level": "component",
-      "existing_field": "target_subgroup",
+      "existing_field": "logical component_role_ref only, preserve historical target_subgroup",
       "plan_feature": "component_role",
-      "source": "complex composition when reviewed",
-      "target_key": "target_subgroup"
+      "source": "versioned review of the component and form in this target",
+      "target_key": "component_role_ref"
     },
     {
       "absence": "NULL when not an ion channel",
