@@ -1,0 +1,212 @@
+{
+  "issue": 14782,
+  "parent_issue": 14629,
+  "revision": 4,
+  "source_commit": "861f209ef01a7a048072d30a83439f7be9aad691",
+  "github_snapshot_at_main": "071f9c145053b006f34ba913a071f97a9d89323f",
+  "issue_counts": {
+    "CLOSED": 20,
+    "OPEN": 29
+  },
+  "priorities": {
+    "P0": 20,
+    "P1": 27,
+    "P2": 2
+  },
+  "links": {
+    "required": 181,
+    "intermediate": 5,
+    "conditional": 18
+  },
+  "direct_inputs": [
+    14633,
+    14615,
+    14616,
+    14634,
+    14617,
+    14618,
+    14635,
+    14636,
+    14619,
+    14620,
+    14621,
+    14622,
+    14624,
+    14625,
+    14626,
+    14627,
+    14628
+  ],
+  "inputs": {
+    "reports/evidence/14780/registry.csv": "b31d5dc46a14feb5c597da51a476ea1ce43dcaca8ab1659c3ab58282ed201333",
+    "docs/05-operations/runbooks/iuphar-target-classification.md": "482da5b8cc6536165f0db65c0a39bcaf3bf80d3ddad5a3f345040772f38742b5",
+    "configs/reference/iuphar/operational-admission.json": "9a174d707a658f29c61aeca72ab526b7dbc50104b4f158486c27759105306014",
+    "reports/evidence/target-gold-v13/rf005c-coverage.json": "ecdf961f74a4d45fcc0b5d9536bc9a3e3afd0df75866721d7108929517cb56f8",
+    "reports/evidence/target-gold-v13/rf005c-remaining.csv": "b3501210932cb87052b4f086ad3fe5c49e17f4bf86584382c6b0011baf6e9521",
+    "reports/evidence/target-gold-v13/rf100-readiness.json": "390b31dca1393316f9da830a90e0f30cb1c6a2052bb1099e3d07cb4cf0188855",
+    "reports/evidence/target-gold-v13/rf117-contract-compatibility.json": "12eab4e510891b1997fff61eb4750e7ca383842993802b33a9b94d04ea193ae4",
+    "reports/evidence/target-gold-v13/rf005b-qualification.json": "296bfe86ae2d9606ce35769c8385403b5af5dfffd5f12e4643419fd739f0955f",
+    "reports/evidence/14628/SHA256SUMS": "d79c5b300a989e566d847c7e057a1159e888c1d1d5457c52096b3780c4c9d1c5",
+    "reports/evidence/14628/admission-matrix.json": "cb4c36348ae565c56a63acf717b9a8d6e2045634b87940fee752ec00d6bb1abe",
+    "reports/evidence/14628/owner-decision-draft.json": "53ce4178df548b24b9f7fe89e726f5f2896a13c7ad195ddd863253ae822b7faf"
+  },
+  "local_inputs": {
+    "rf005c-user-approved-979.csv": "9090ae652c0ee8950650998779eeff53917bcafa35f12f26b73318c44952b76f",
+    "A-transcription-normalized.csv": "543a68304fb653ebec4edd642e7df67568c9e077cb37267d996147541232ca4c",
+    "parents-685.csv": "1cb8822edc825d35dfc52619ae9d5aef1de667848c59b8028b313fb65510955e",
+    "delivery-v2.json": "49a27bf1f1994d53ae3eb172cdcd810b8ea45c8f51b26a3c94bc2bee95d4fee6",
+    "regression-cases-v2.csv": "9032a5ec8c3934aef8bf5a365e3a7f0faf92862a08475dd88667c0b9cd6619f5",
+    "gate-checks-v2.csv": "ee1bfeec5b2e71cbd8ed6d7d08dc381f4158ea43e797d56ce0fd68ada92dccff",
+    "blind-review-v2.csv": "f47ca21d72e1afdc8b656fde8b049520fcbdde839d60a01103d4188160872a4c",
+    "class-references.csv": "c55f3bfb8424269ebed4ac07a6b94f288bbfa90c3d9b6179fb3e9be82991369b"
+  },
+  "delta": {
+    "id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "version": 13,
+    "sorted_ids_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "active_files_sha256": [
+      "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d"
+    ]
+  },
+  "coverage": {
+    "denominator": 9142,
+    "gold_v13": 5525,
+    "remaining": 3617,
+    "residual_tiers": {
+      "empty": 2867,
+      "generic": 272,
+      "unresolved": 478
+    },
+    "historical_005": 5525,
+    "L2C_projection": 5531,
+    "historical_matches": 6,
+    "conditional_additions": {
+      "Other Protein Target": 496,
+      "Receptor": 86,
+      "Enzyme": 366,
+      "Transporter": 21,
+      "Ion Channel": 4
+    },
+    "conditional_ceiling": 6504,
+    "minimum_90_percent": 8228,
+    "gap_from_delta": 2703,
+    "gap_from_ceiling": 1724,
+    "operational_result": null,
+    "confirmed_gain_from_this_review": 0
+  },
+  "owner_ledger": {
+    "id_count": 979,
+    "id_digest": "8fe3d0204b0f295fcd13435465ad58807658b8b0c1a55d0317bf303d066a801b",
+    "by_reason": {
+      "NO_QUALIFIED_L2D_READBACK": 973,
+      "L2C_ONLY_NO_L2D_READBACK": 6
+    },
+    "matched_against_gold": 979,
+    "extension_overlap": 228,
+    "production_admissions": 0,
+    "candidate_writes": null,
+    "review_writes": 0
+  },
+  "scenario_plan": {
+    "paths": [
+      "valid_effective_subclasses",
+      "valid_effective_subclasses_with_independent_accepted",
+      "verify_candidate_decision",
+      "valid_projected_effective_subclasses",
+      "target_run_1_readback",
+      "target_run_2_readback",
+      "composite_run_1_readback",
+      "composite_run_2_readback"
+    ],
+    "required_per_path": 193,
+    "cohorts": [
+      90,
+      103
+    ],
+    "positive_controls_required": true,
+    "execution_status": "NOT_RUN",
+    "false_admissions": null,
+    "legacy_groups": {
+      "GENE_AMBIGUOUS": 17,
+      "EC_STRICT": 9,
+      "IDENTITY": 42,
+      "LABEL_DENIED": 883,
+      "LABEL_BYPASS": 90,
+      "REDUCED_FIELDS": 6
+    }
+  },
+  "rf115": {
+    "blind_rows": 1536,
+    "signed": 0,
+    "status": "PENDING",
+    "reconstructed_a_count": 254,
+    "a_overlaps": {
+      "blind": 39,
+      "external": 7,
+      "parents_685": 32,
+      "rf008": 16,
+      "owners_979": 0
+    }
+  },
+  "cache": {
+    "chembl": "READY",
+    "composite": "BLOCKED",
+    "target": "READY"
+  },
+  "contract_pair": {
+    "target_physical": "3.7.0",
+    "composite_gold": "1.7.0"
+  },
+  "contract_result": "BLOCKED",
+  "lab": {
+    "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+    "laboratory_verdict": "GO",
+    "recovery": {
+      "recovery-interrupt-switching_config.json": {
+        "sha256": "d0568e28d3a26b0611307a0a5052e64980cb84b6eae008c1faf001c900e80ccc",
+        "scenario": "interrupt_after_switching_config",
+        "readback_equal": true,
+        "scope": "laboratory_profile_only"
+      },
+      "recovery-switch-tables-rollback.json": {
+        "sha256": "008f7db84f264cbdb7aa427059075067a1014c9672e4214747e24e2456154db4",
+        "scenario": "switch_tables_then_rollback",
+        "readback_equal": true,
+        "scope": "laboratory_profile_only"
+      }
+    }
+  },
+  "L2D": {
+    "qualification": "BLOCKED",
+    "extension": "BLOCKED",
+    "complete_readback": false,
+    "chembl_target": "NOT_PROVEN",
+    "composite_target": "NOT_PROVEN",
+    "release": "NO-GO",
+    "production_cutover": "NOT_ENABLED"
+  },
+  "checks": {
+    "rejected_mutations": [
+      "target_id",
+      "component_id",
+      "uniprot_accession",
+      "taxon",
+      "parent",
+      "approved_subclass",
+      "production_admitted",
+      "in_l2c",
+      "duplicate_decision",
+      "lost_scenario",
+      "duplicate_scenario",
+      "count_unexecuted",
+      "missing_cache",
+      "missing_reference",
+      "missing_qualified",
+      "missing_passes",
+      "missing_runs",
+      "missing_admissions",
+      "missing_recoveries"
+    ],
+    "reversed_owners_identical": true
+  }
+}
