@@ -2398,6 +2398,25 @@
       "owner": "SatoryKono / BioETL Team",
       "status": "enforced",
       "title": "Controlled correction of target class and subclass"
+    },
+    {
+      "adr_id": "ADR-068",
+      "category": "Data Quality",
+      "decision_date": "2026-12-20",
+      "decision_path": "docs/02-architecture/decisions/ADR-068-multidimensional-target-taxonomy.md",
+      "enforcement_owner_paths": [
+        "tests/architecture/test_adr_registry_governance_sync.py"
+      ],
+      "gap_reasons": [],
+      "implementation_owner_paths": [
+        "docs/00-project/RULES.md",
+        "docs/05-operations/runbooks/iuphar-target-classification.md",
+        "tests/architecture/test_adr_registry_governance_sync.py"
+      ],
+      "manual_exception": null,
+      "owner": "SatoryKono / BioETL Team",
+      "status": "enforced",
+      "title": "Multidimensional taxonomy for pharmacological targets"
     }
   ],
   "schema_version": 1,
@@ -2407,9 +2426,9 @@
     "tracked_file_discovery": "tracked_files(root)"
   },
   "summary": {
-    "accepted_adr_count": 64,
+    "accepted_adr_count": 65,
     "blocking_gap_count": 0,
-    "enforced_adr_count": 64,
+    "enforced_adr_count": 65,
     "manual_exception_count": 0,
     "missing_enforcement_owner_count": 0,
     "missing_implementation_owner_count": 0
