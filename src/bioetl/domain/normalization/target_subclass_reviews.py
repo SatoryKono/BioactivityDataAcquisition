@@ -295,8 +295,11 @@ def confirmed_nuclear_receptor(row: Mapping[str, object]) -> bool:
 
 
 def projects_effective_subclass(row: Mapping[str, object]) -> bool:
-    from bioetl.domain.normalization.target_parent_subclass_guard import (
-        parent_projects_effective_subclass,
+    parent = row.get("effective_class")
+    return (
+        parent in ("Enzyme", "Transporter")
+        or (parent == "Receptor" and confirmed_nuclear_receptor(row))
+        or (
+            parent == "Ion Channel" and str(row.get("target_id")) in ION_CHANNEL_REVIEWS
+        )
     )
-
-    return parent_projects_effective_subclass(row)

@@ -14,10 +14,8 @@ from bioetl.domain.normalization.reference_ids import (
     normalize_target_taxon_id,
     target_scope_taxon_id,
 )
-from bioetl.domain.normalization.target_effective_subclass_scope import (
-    scoped_subclass_review,
-)
 from bioetl.domain.normalization.target_parent_subclass_guard import (
+    parent_projects_effective_subclass,
     unprojected_labels_match,
 )
 from bioetl.domain.normalization.target_subclass_candidate import matches_candidate
@@ -26,7 +24,7 @@ ION_CHANNEL_REVIEWS = subclass_reviews.ION_CHANNEL_REVIEWS
 NUCLEAR_RECEPTOR_MEMBERSHIP = subclass_reviews.NUCLEAR_RECEPTOR_MEMBERSHIP
 NUCLEAR_RECEPTOR_SUBCLASS = subclass_reviews.NUCLEAR_RECEPTOR_SUBCLASS
 confirmed_nuclear_receptor = subclass_reviews.confirmed_nuclear_receptor
-projects_effective_subclass = subclass_reviews.projects_effective_subclass
+projects_effective_subclass = parent_projects_effective_subclass
 
 LEGACY_EFFECTIVE_CLASS_PATTERN = r"^(?:Enzyme|Receptor|Transporters?)\."
 _ION_CHANNEL = "Ion Channel"
@@ -60,32 +58,6 @@ _EVIDENCE_FIELDS = {
     "rule_version",
     "reason",
 }
-
-
-def ion_channel_decision(
-    row: Mapping[str, object], evidence: Mapping[str, object]
-) -> tuple[str, str, str, tuple[str, ...], str | None, str | None]:
-    """Return the reviewed pore-forming channel decision or an unresolved abstention."""
-    review = None
-    if evidence.get("reason") in {"source_unavailable", "not_found"}:
-        review = scoped_subclass_review(row, evidence, ION_CHANNEL_REVIEWS)
-    if review is not None:
-        return (
-            review.label,
-            "family",
-            "reviewed_component_family",
-            review.references,
-            review.subgroup,
-            "pore-forming alpha subunit",
-        )
-    return (
-        "Unresolved ion channel subclass",
-        "unresolved",
-        str(evidence["reason"]),
-        (),
-        None,
-        None,
-    )
 
 
 def matches_effective_projection(
