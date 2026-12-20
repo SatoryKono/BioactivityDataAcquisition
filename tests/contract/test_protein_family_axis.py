@@ -194,3 +194,17 @@ def test_row_preserves_class_and_does_not_consume_function_or_subgroup():
     ]:
         assert FamilyScope.from_row({**row, key: value}) is None
     assert _load().lookup(None, payload={}) is None
+
+
+def test_review_preserves_the_published_family_label() -> None:
+    dictionary = _csv(ROOT / "reports/evidence/14846/dictionary.csv")
+    rows = [
+        row
+        for row in dictionary
+        if (row["parent"], row["label"]) == ("Transporter", "ABC")
+    ]
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["axis"] == "family" and row["decision"] == "KEEP_EXACT"
+    for layer in ("working", "effective", "L2A", "L2B", "L2C"):
+        assert int(row[layer]) == len(MEMBERS)
