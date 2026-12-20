@@ -62,3 +62,18 @@ def test_node_registry_and_history_route_to_stability_contract(number: int) -> N
             "tests/contract/test_taxonomy_node_stability.py",
         }
         assert report["covers_full_suite"] is False
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "src/iuphar_target_class/protein_family_axis.py",
+        "reports/evidence/14852/family-memberships.json",
+        "reports/evidence/14852/README.md",
+    ],
+)
+def test_protein_family_reader_and_evidence_select_the_same_contract(path: str) -> None:
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare([path], repo_root=root)
+    assert report["selected"] == ["tests/contract/test_protein_family_axis.py"]
+    assert report["covers_full_suite"] is False
