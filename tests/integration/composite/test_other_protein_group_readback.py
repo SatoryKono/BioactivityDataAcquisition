@@ -21,6 +21,11 @@ from bioetl.application.services.target_runtime.classification import (
 from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV34,
 )
+from bioetl.domain.normalization.target_component_roles import (
+    ROLE_VOCABULARY_VERSION,
+    project_role_assertions,
+    restore_role_triples,
+)
 from bioetl.domain.normalization.target_subclass_decision import valid_subclass_decision
 from bioetl.infrastructure.adapters.iuphar import (
     IupharTargetClassificationAdapter,
@@ -210,3 +215,252 @@ async def test_reviewed_other_group_gold_and_exports(tmp_path):
         assert (
             _decision(adapter, {**cyclin, **delta})["target_subclass_status"] != "local"
         )
+
+
+def _role_component(component_id: int, accession: str, form: str) -> dict[str, object]:
+    return {
+        "component_id": component_id,
+        "accession": accession,
+        "tax_id": 9606,
+        "component_description": form,
+        "component_type": "PROTEIN",
+        "relationship": "PROTEIN SUBUNIT",
+    }
+
+
+def _role_review(
+    component_id: int,
+    accession: str,
+    form: str,
+    role_id: str,
+    reference: str,
+) -> dict[str, object]:
+    return {
+        "subject_type": "component",
+        "component_id": str(component_id),
+        "accession": accession,
+        "taxon": "9606",
+        "form": form,
+        "role_id": role_id,
+        "references": [reference],
+    }
+
+
+@pytest.mark.asyncio
+async def test_composite_readback_restores_four_role_assertions(tmp_path):
+    raw_controls = json.loads(_FIXTURE.read_bytes())
+    raw = raw_controls["CHEMBL4860"]
+    profile = load_profile(
+        Path("configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"),
+        _DIGEST,
+        require_acceptance=True,
+    )
+    adapter = IupharTargetClassificationAdapter(profile, table_contract="3.4.0")
+    components = [
+        _role_component(11, "P11111", "First subunit"),
+        _role_component(22, "P22222", "Second subunit"),
+    ]
+    reviews = [
+        {
+            "subject_type": "component",
+            "component_id": "11",
+            "accession": "P11111",
+            "taxon": "9606",
+            "form": "First subunit",
+            "role_id": "catalytic_subunit",
+            "references": ["PMID:C1"],
+        },
+        {
+            "subject_type": "component",
+            "component_id": "11",
+            "accession": "P11111",
+            "taxon": "9606",
+            "form": "First subunit",
+            "role_id": "ligand_binding_subunit",
+            "references": ["PMID:L1"],
+        },
+        {
+            "subject_type": "component",
+            "component_id": "22",
+            "accession": "P22222",
+            "taxon": "9606",
+            "form": "Second subunit",
+            "role_id": "regulatory_subunit",
+            "references": ["PMID:R2"],
+        },
+        {
+            "subject_type": "complex",
+            "complex_id": "CHEMBL4860",
+            "role_id": "scaffold",
+            "references": ["PMID:CX"],
+        },
+    ]
+    joined = {
+        **{"chembl.target." + key: value for key, value in raw.items()},
+        "chembl.target.target_id": "CHEMBL4860",
+        "chembl.target.target_type": "PROTEIN COMPLEX",
+        "chembl.target.taxonomy_id": 9606,
+        "chembl.target.complex_id": "CHEMBL4860",
+        "chembl.target.target_components": json.dumps(components),
+        "uniprot.idmapping.uniprot_accession": json.loads(raw["component_accessions"])[
+            0
+        ],
+        "entity_id": "chembl:CHEMBL4860",
+        "_source_providers": '["chembl"]',
+        "_enrichment_status": "complete",
+        "content_hash": _SOURCE_HASH,
+    }
+    session = TargetClassificationRunState(
+        classifier=adapter,
+        evidence=_Evidence(),
+        mode="enrich",
+        normalization_version=profile.normalization_version,
+        rules_version=profile.rules_version,
+        classification_schema_version=profile.classification_schema_version,
+        matching_policy_version=profile.matching_policy_version,
+        occurrence_id_factory=lambda: "role-readback",
+    )
+    stage = CompositeTargetClassification(
+        session, table_contract="3.4.0", gold_contract_version="1.4.0"
+    )
+    classified = stage.apply(
+        pl.DataFrame([joined]), run_id="role-readback", started_at=_STARTED
+    )
+    classified_row = classified.to_dicts()[0]
+    restored = project_role_assertions(
+        {
+            "target_id": classified_row["chembl.target.target_id"],
+            "target_type": classified_row["chembl.target.target_type"],
+            "taxonomy_id": classified_row["chembl.target.taxonomy_id"],
+            "complex_id": classified_row["chembl.target.complex_id"],
+            "target_components": classified_row["chembl.target.target_components"],
+        },
+        reviews,
+        version=ROLE_VOCABULARY_VERSION,
+    )
+    assert restore_role_triples(restored) == (
+        ("CHEMBL4860", "scaffold", ("PMID:CX",)),
+        ("11", "catalytic_subunit", ("PMID:C1",)),
+        ("11", "ligand_binding_subunit", ("PMID:L1",)),
+        ("22", "regulatory_subunit", ("PMID:R2",)),
+    )
+    sealed = stage.refresh_content_hash(stage.seal_decision(classified))
+    schema = resolve_composite_target_gold_schema("1.4.0").to_schema()
+    writer = GoldWriter(base_path=tmp_path / "gold", logger=NoOpLogger())
+    await writer.write_gold_merged(
+        "composite/target",
+        project_gold_classification_frame(sealed, schema).to_dicts(),
+        schema=schema,
+    )
+    gold = DeltaTable(tmp_path / "gold/composite/target").to_pyarrow_table()
+    assert "target_components" not in gold.column_names
+    assert "component_role" not in gold.column_names
+    reread = project_role_assertions(
+        {
+            "target_id": "CHEMBL4860",
+            "target_type": "PROTEIN COMPLEX",
+            "taxonomy_id": 9606,
+            "complex_id": "CHEMBL4860",
+            "target_components": joined["chembl.target.target_components"],
+        },
+        reviews,
+        version=ROLE_VOCABULARY_VERSION,
+    )
+    assert restore_role_triples(reread) == restore_role_triples(restored)
+    historical = _decision(adapter, raw)
+    assert "component_role_assertions" not in historical
+    assert historical["target_working_subclass"] == "Other protein targets"
+
+
+@pytest.mark.asyncio
+async def test_composite_compares_duplicate_accession_form_and_fold_links() -> None:
+    raw_controls = json.loads(_FIXTURE.read_bytes())
+    raw = raw_controls["CHEMBL4860"]
+    profile = load_profile(
+        Path("configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"),
+        _DIGEST,
+        require_acceptance=True,
+    )
+    adapter = IupharTargetClassificationAdapter(profile, table_contract="3.4.0")
+    components = [
+        _role_component(1, "P99999", "Catalytic chain"),
+        _role_component(2, "P99999", "Regulatory chain"),
+        _role_component(3, "P3", "Isoform 2"),
+        _role_component(4, "P4", "Fragment"),
+        _role_component(5, "P5", "Processed chain"),
+    ]
+    reviews = [
+        _role_review(1, "P99999", "Catalytic chain", "catalytic_subunit", "PMID:A"),
+        _role_review(2, "P99999", "Regulatory chain", "regulatory_subunit", "PMID:B"),
+        _role_review(3, "P3", "Isoform 2", "adapter", "PMID:I"),
+        _role_review(4, "P4", "Fragment", "scaffold", "PMID:F"),
+        _role_review(5, "P5", "Processed chain", "auxiliary_subunit", "PMID:P"),
+    ]
+    row = {
+        "target_id": "CHEMBL4860",
+        "target_type": "PROTEIN COMPLEX",
+        "taxonomy_id": 9606,
+        "complex_id": "CHEMBL4860",
+        "target_components": json.dumps(components),
+    }
+    before = project_role_assertions(row, reviews, version=ROLE_VOCABULARY_VERSION)
+    joined = {
+        **{"chembl.target." + key: value for key, value in raw.items()},
+        "chembl.target.target_id": "CHEMBL4860",
+        "chembl.target.target_type": "PROTEIN COMPLEX",
+        "chembl.target.taxonomy_id": 9606,
+        "chembl.target.complex_id": "CHEMBL4860",
+        "chembl.target.target_components": json.dumps(components),
+        "uniprot.idmapping.uniprot_accession": json.loads(raw["component_accessions"])[
+            0
+        ],
+        "entity_id": "chembl:CHEMBL4860",
+        "_source_providers": '["chembl"]',
+        "_enrichment_status": "complete",
+        "content_hash": _SOURCE_HASH,
+    }
+    session = TargetClassificationRunState(
+        classifier=adapter,
+        evidence=_Evidence(),
+        mode="enrich",
+        normalization_version=profile.normalization_version,
+        rules_version=profile.rules_version,
+        classification_schema_version=profile.classification_schema_version,
+        matching_policy_version=profile.matching_policy_version,
+        occurrence_id_factory=lambda: "role-form-readback",
+    )
+    stage = CompositeTargetClassification(
+        session, table_contract="3.4.0", gold_contract_version="1.4.0"
+    )
+    classified = stage.apply(
+        pl.DataFrame([joined]), run_id="role-form-readback", started_at=_STARTED
+    )
+    classified_row = classified.to_dicts()[0]
+    folded = project_role_assertions(
+        row, list(reversed(reviews)), version=ROLE_VOCABULARY_VERSION
+    )
+    after = project_role_assertions(
+        {
+            "target_id": classified_row["chembl.target.target_id"],
+            "target_type": classified_row["chembl.target.target_type"],
+            "taxonomy_id": classified_row["chembl.target.taxonomy_id"],
+            "complex_id": classified_row["chembl.target.complex_id"],
+            "target_components": classified_row["chembl.target.target_components"],
+        },
+        reviews,
+        version=ROLE_VOCABULARY_VERSION,
+    )
+    assert len(before.assertions) == 2
+    assert len(folded.assertions) == 2
+    assert len(after.assertions) == 2
+    assert [item.assertion_key for item in before.assertions] == [
+        item.assertion_key for item in folded.assertions
+    ]
+    assert [item.assertion_key for item in before.assertions] == [
+        item.assertion_key for item in after.assertions
+    ]
+    assert {item.subject.component_id: item.role_id for item in after.assertions} == {
+        "1": "catalytic_subunit",
+        "2": "regulatory_subunit",
+    }
+    assert "form_blocks_automatic_transfer" in after.uncertainty

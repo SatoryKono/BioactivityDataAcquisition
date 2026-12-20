@@ -6,6 +6,11 @@ from collections.abc import Mapping
 from typing import TYPE_CHECKING, ClassVar
 
 from bioetl.application.core.dict_transformers import aggregate_nested_lists
+from bioetl.domain.normalization.target_component_roles import (
+    RoleSubject,
+    bind_component_subjects,
+    decode_target_components,
+)
 from bioetl.domain.types import JsonDict
 
 if TYPE_CHECKING:
@@ -312,6 +317,24 @@ class ComponentHelper:
             components,
             extract_list_field,
         )
+
+    @staticmethod
+    def bind_original_component_subjects(
+        row: Mapping[str, object],
+        *,
+        version: str,
+    ) -> tuple[RoleSubject, ...]:
+        """Keep role identity on original objects before flatten drops empties."""
+        subjects = bind_component_subjects(row, version=version)
+        originals = decode_target_components(row.get("target_components"))
+        original_ids = {
+            str(item.get("component_id")).strip()
+            for item in originals
+            if item.get("component_id") is not None
+        }
+        if any(subject.component_id not in original_ids for subject in subjects):
+            raise ValueError("role subject lost the original component object")
+        return subjects
 
     @staticmethod
     def empty_component_result() -> dict[str, list[object] | None]:

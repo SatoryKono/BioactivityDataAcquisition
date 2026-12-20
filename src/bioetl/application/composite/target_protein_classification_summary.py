@@ -8,6 +8,7 @@ from bioetl.application.pipelines.chembl.target_protein_classification_summary i
     agreed_chembl_release,
     empty_target_protein_classification_summary,
     summarize_target_protein_classification_dependency,
+    summarize_target_protein_classification_role_links,
     summarize_target_protein_classification_rows,
 )
 
@@ -17,5 +18,6 @@ __all__ = [
     "agreed_chembl_release",
     "empty_target_protein_classification_summary",
     "summarize_target_protein_classification_dependency",
+    "summarize_target_protein_classification_role_links",
     "summarize_target_protein_classification_rows",
 ]

@@ -158,6 +158,17 @@ from transmembrane transport. Preserve a reason for abstention when the
 review cannot establish the group. A gene name, GO term or parent class
 alone is insufficient.
 
+## Component and complex biological roles (TC-RF-215)
+
+Roles bind to original `target_components`, not flattened arrays.
+Component key: target, component id, accession, taxon, form, version.
+Complex key: complex id, target, version. Missing component is not the
+complex. Vocabulary `rf215-component-roles-1.0.0` covers catalytic,
+regulatory, pore-forming, auxiliary, ligand-binding, adapter, scaffold
+and unknown. Complex roles stay on the complex. Incomplete identity
+keeps a reason. Roles are not a new subclass. No new Gold column.
+Composite Gold 1.4.0 drops `target_components`.
+
 Repeat the comparison by target ID. Keep the original missing rows, the
 newly missing rows and the control Silver and Gold rows in distinct reports.
 Record the rule, provider identity, component scope and source for each

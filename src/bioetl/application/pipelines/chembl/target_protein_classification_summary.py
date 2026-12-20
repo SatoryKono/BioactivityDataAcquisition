@@ -15,6 +15,10 @@ from bioetl.domain.mapping.protein_class_target_type import (
     derive_major_families,
     derive_protein_class_target_type,
 )
+from bioetl.domain.normalization.target_component_roles import (
+    RoleAssertion,
+    collect_role_links_before_fold,
+)
 
 __all__ = [
     "MULTIFUNCTIONAL_TARGET_NAME",
@@ -22,6 +26,7 @@ __all__ = [
     "agreed_chembl_release",
     "empty_target_protein_classification_summary",
     "summarize_target_protein_classification_dependency",
+    "summarize_target_protein_classification_role_links",
     "summarize_target_protein_classification_rows",
 ]
 
@@ -93,7 +98,10 @@ def summarize_target_protein_classification_rows(
 ) -> dict[str, object]:
     """Summarize relation-like classification rows for one target."""
     summary = empty_target_protein_classification_summary(target_id)
-    resolved_rows = _deduplicate_resolved_rows([dict(row) for row in rows])
+    source_rows = [dict(row) for row in rows]
+    # Role links are bound before leaf_id collapse; hierarchy uses the fold.
+    summarize_target_protein_classification_role_links(source_rows)
+    resolved_rows = _deduplicate_resolved_rows(source_rows)
     mapping_data = target_type_mapping_data
     _populate_target_type_summary(summary, resolved_rows, mapping_data)
     if not resolved_rows:
@@ -113,6 +121,13 @@ def summarize_target_protein_classification_rows(
     if summary.get("target_protein_class_type") == "multifunctional":
         _mark_multifunctional(summary)
     return summary
+
+
+def summarize_target_protein_classification_role_links(
+    rows: Iterable[Mapping[str, object]],
+) -> tuple[RoleAssertion, ...]:
+    """Preserve component and complex role links across leaf_id folding."""
+    return collect_role_links_before_fold([dict(row) for row in rows])
 
 
 def agreed_chembl_release(values: Iterable[object]) -> tuple[str | None, str]:

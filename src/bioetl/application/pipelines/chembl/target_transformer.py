@@ -28,6 +28,9 @@ from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
 )
 from bioetl.domain.entities import Target
+from bioetl.domain.normalization.target_component_roles import (
+    ROLE_VOCABULARY_VERSION,
+)
 from bioetl.domain.types import GoldRecord, JsonDict
 from bioetl.domain.value_objects.taxonomy_id import TaxonomyId
 
@@ -155,6 +158,16 @@ class TargetTransformer(BaseChemblTransformer):
             cast("str | int | None", raw_tax_id) if raw_tax_id is not None else None
         )
         taxonomy_id = taxonomy_id_vo.value if taxonomy_id_vo else None
+        # Bind roles to original component objects before flatten drops empties.
+        ComponentHelper.bind_original_component_subjects(
+            {
+                "target_id": str(primary_id),
+                "target_type": record.get("target_type"),
+                "taxonomy_id": taxonomy_id,
+                "target_components": target_components,
+            },
+            version=ROLE_VOCABULARY_VERSION,
+        )
 
         organism_name = cast("str | None", record.get("organism"))
 
