@@ -1,0 +1,270 @@
+{
+  "issue": 14668,
+  "rf": "TC-RF-218",
+  "title": "Duplicate-rule inventory without deletion",
+  "decision": "BLOCKED",
+  "base_sha": "0af9b567c5774729de2da4b61a4691e328c2093b",
+  "production_switch": false,
+  "deleted": [],
+  "dependencies": {
+    "14664": {
+      "rf": "TC-RF-217",
+      "state": "open",
+      "required_for_completion": true
+    },
+    "14666": {
+      "rf": "TC-RF-219",
+      "state": "closed",
+      "required_for_completion": true,
+      "closing_pr": 14731,
+      "merge_sha": "2b522a75e440a9b65270481cc8c78f594127cccf"
+    },
+    "14667": {
+      "rf": "TC-RF-220",
+      "state": "open",
+      "required_for_completion": true,
+      "deletion_gate": "Deletion is allowed only after #14667 qualification of the verified version set."
+    }
+  },
+  "already_on_main": {
+    "14668_prs": [],
+    "note": "No merged or open pull request referenced #14668 or TC-RF-218 before this inventory."
+  },
+  "layer_balance": {
+    "source": "reports/evidence/target-gold-v13/rf100-layer-diff.csv",
+    "silver_current": 10714,
+    "gold_v13": 9142,
+    "silver_delta": "74b18345-f598-419c-8141-e64b8d434076",
+    "silver_version": 24,
+    "gold_delta": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "gold_version": 13,
+    "gold_sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "excluded_from_gold": {
+      "unicellular": 1326,
+      "acellular": 245,
+      "multicomponent": 1,
+      "multicomponent_id": "CHEMBL3390824"
+    }
+  },
+  "kept": [
+    {
+      "id": "HASH-ROW",
+      "kind": "candidate_duplicate",
+      "decision": "KEEP",
+      "left": {
+        "owner": "application",
+        "symbol": "row_hash",
+        "path": "src/bioetl/application/composite/helpers/target_classification_features.py",
+        "callers": [
+          "src/bioetl/application/composite/helpers/target_classification_stage.py"
+        ],
+        "layers": ["Silver", "Gold"],
+        "versions": ["composite classification hash after post-join seal"]
+      },
+      "right": {
+        "owner": "domain",
+        "symbol": "composite_target_classification_hash",
+        "path": "src/bioetl/domain/composite/target_classification_hash.py",
+        "callers": [
+          "src/bioetl/infrastructure/config/_composite_runtime_policy.py",
+          "src/bioetl/infrastructure/storage/target_migration_composite.py"
+        ],
+        "layers": ["Silver"],
+        "versions": ["Composite Silver hash verification"]
+      },
+      "why_kept": "Control cases match, including empty and missing content_hash, owner switch, source-hash substitution, technical fields, refusal text and recomputation. This is not identity on all row types. Full 10714 Silver and 9142 Gold comparison was not run because the pinned tables are absent from the checkout. #14667 qualification is open. Infrastructure cannot import Application, so the Domain copy remains the storage verifier until a qualified consolidation.",
+      "rollback": "No deletion. Revert of this inventory commit restores the previous documentation and evidence set. Runtime implementations stay in place."
+    },
+    {
+      "id": "FIELDS-TARGET-COMPOSITE",
+      "kind": "mandatory_contract_copy",
+      "decision": "KEEP",
+      "left": {
+        "owner": "domain",
+        "symbol": "target_classification_fields_for_version",
+        "path": "src/bioetl/domain/config/target_classification.py",
+        "layers": ["Silver", "Gold"],
+        "versions": ["3.3.0", "3.4.0", "3.5.0", "3.6.0", "3.7.0", "4.0.0"]
+      },
+      "right": {
+        "owner": "domain",
+        "symbol": "composite_classification_fields_for_version",
+        "path": "src/bioetl/domain/composite/enriched_target_features.py",
+        "layers": ["Gold"],
+        "versions": ["1.2.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "2.0.0"]
+      },
+      "field_counts": {
+        "3.7.0": 32,
+        "1.7.0": 25,
+        "4.0.0": 33,
+        "2.0.0": 26
+      },
+      "why_kept": "The Target and Composite field lists are paired physical contracts, not duplicate rules. On 3.7.0/1.7.0 seven DETAIL fields stay Target-only: classification_evidence_refs, conflict_codes, iuphar_source_completeness, iuphar_type_raw, local_rule_ids, local_status, local_subclasses.",
+      "rollback": "No deletion."
+    },
+    {
+      "id": "PROFILE-PINS",
+      "kind": "historical_obligation",
+      "decision": "KEEP",
+      "pins": {
+        "005": {
+          "path": "configs/reference/iuphar/v37-offline-005/profile-offline.template.json",
+          "sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477"
+        },
+        "L2A": {
+          "path": "configs/reference/iuphar/v37-offline-l2a/profile-offline.template.json",
+          "sha256": "7a64a7b0b00fd4923d7d845603fc1c58a53cc34cfaf620b3b2b7c0fd6b486db4",
+          "constant": "L2A_PROFILE"
+        },
+        "L2B": {
+          "path": "configs/reference/iuphar/v37-offline-l2b/profile-offline.template.json",
+          "sha256": "e964bae9ccf4c782f94163031183b1195beba013194c13839ce86677a592fd44",
+          "constant": "L2B_PROFILE"
+        },
+        "L2C": {
+          "path": "configs/reference/iuphar/v37-offline-l2c/profile-offline.template.json",
+          "sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+          "constant": "L2C_PROFILE"
+        }
+      },
+      "why_kept": "Exact profile hashes support historical replay. A shared name is not evidence of duplication.",
+      "rollback": "No deletion."
+    },
+    {
+      "id": "WORKING-VS-EFFECTIVE",
+      "kind": "not_duplicate",
+      "decision": "KEEP",
+      "left": {
+        "owner": "domain",
+        "symbol": "valid_reviewed_working_subclass",
+        "path": "src/bioetl/domain/normalization/target_subclass_reviews.py"
+      },
+      "right": {
+        "owner": "domain",
+        "symbol": "valid_effective_subclasses",
+        "path": "src/bioetl/domain/normalization/target_effective_subclass.py"
+      },
+      "why_kept": "Working-subclass review and effective projection are sequential checks with different accepted fields. Matching vocabulary does not make them interchangeable.",
+      "rollback": "No deletion."
+    },
+    {
+      "id": "PROJECTION-VERSIONS",
+      "kind": "historical_obligation",
+      "decision": "KEEP",
+      "left": {
+        "owner": "domain",
+        "symbol": "EFFECTIVE_SUBCLASS_VERSION",
+        "value": "1.1.0",
+        "path": "src/bioetl/domain/normalization/target_effective_subclass.py"
+      },
+      "right": {
+        "owner": "domain",
+        "symbol": "EFFECTIVE_SUBCLASS_V4_VERSION",
+        "value": "1.2.0",
+        "path": "src/bioetl/domain/normalization/target_effective_subclass_v4.py"
+      },
+      "why_kept": "V4 is a later projection version. Historical profiles still read the earlier marker. Catalog SHA FAMILY_SUBCLASS_SOURCE_SHA256 is an input pin, not a second catalog.",
+      "rollback": "No deletion."
+    },
+    {
+      "id": "SCOPE-AND-CATALOG",
+      "kind": "not_duplicate",
+      "decision": "KEEP",
+      "paths": [
+        "src/bioetl/domain/normalization/target_effective_subclass_scope.py",
+        "src/bioetl/domain/normalization/target_subclass_reviews.py",
+        "src/bioetl/domain/normalization/target_family_subclass_catalog.py"
+      ],
+      "why_kept": "Scope matching, reviewed assertions and the family catalog have separate owners. Exact identity checks in the scope module support previous profiles.",
+      "rollback": "No deletion."
+    },
+    {
+      "id": "CLASSIFY-RECORD-BATCH",
+      "kind": "not_duplicate",
+      "decision": "KEEP",
+      "path": "src/bioetl/infrastructure/adapters/iuphar/adapter.py",
+      "why_kept": "classify_record delegates to classify_batch. Equivalence of the two call shapes for a new multidimensional profile belongs to #14664 and is not a deletion candidate here.",
+      "rollback": "No deletion."
+    }
+  ],
+  "hash_pair_controls": {
+    "status": "CONTROL_MATCH_ONLY",
+    "cases": 24,
+    "mismatches": 0,
+    "checked": [
+      "missing content_hash",
+      "empty content_hash",
+      "whitespace content_hash",
+      "non-string content_hash",
+      "owner switch",
+      "missing source hash field",
+      "null source hash value",
+      "empty source hash value",
+      "source hash substitution",
+      "technical underscore fields",
+      "content_hash exclusion",
+      "business field change",
+      "recomputation"
+    ],
+    "observed_limit": "A missing _target_classification_source_hash raises the same ValueError in both implementations. A present null or empty source hash is currently hashed by both functions; storage later requires a digest. Agreement on these controls is not a deletion proof."
+  },
+  "common_path": {
+    "silver_expected": 10714,
+    "gold_expected": 9142,
+    "status": "NOT_RUN",
+    "reason": "Pinned Silver v24 and Gold v13 tables are not present in this checkout or under BIOETL_DATA_DIR. Published layer counts come from rf100-layer-diff.csv and are not a substitute for row-level comparison of two implementations."
+  },
+  "excluded_silver_keys": {
+    "status": "NOT_RUN",
+    "reason": "The Silver keys excluded from Gold cannot be enumerated without the pinned Silver table. The published balance 10714 - 1326 - 245 - 1 = 9142 is recorded only as the expected identity of that later comparison."
+  },
+  "historical_ec_refusals": {
+    "status": "NOT_RUN",
+    "profiles": ["005", "L2A", "L2B", "L2C"],
+    "ids_in_gold": ["CHEMBL3879864", "CHEMBL4523281", "CHEMBL6066961"],
+    "ids_silver_only": [
+      "CHEMBL1641338",
+      "CHEMBL2065",
+      "CHEMBL3885665",
+      "CHEMBL4008",
+      "CHEMBL4295568",
+      "CHEMBL5012"
+    ],
+    "published_membership": "reports/evidence/target-gold-v13/rf100-sample-control.csv",
+    "reason": "The nine enzymatic-activity refusals were not replayed on the pinned Silver and Gold rows. Profile template pins and existing L2A/L2B unit tests do not replace that replay."
+  },
+  "negative_control": {
+    "target_id": "CHEMBL1641338",
+    "rule": "A Silver refusal-reason change with an unchanged Gold result forbids deletion.",
+    "status": "PROTOCOL_ONLY",
+    "reason": "The physical CHEMBL1641338 Silver row is absent. The protocol detector is locked by test on a synthetic pair and must be repeated on the pinned row before any deletion."
+  },
+  "old_schema_read": {
+    "status": "PARTIAL",
+    "evidence": [
+      "profile template SHA-256 pins for 005, L2A, L2B and L2C",
+      "tests/unit/infrastructure/adapters/iuphar/test_v37_l2a.py",
+      "tests/unit/infrastructure/adapters/iuphar/test_v37_l2b.py",
+      "tests/unit/infrastructure/adapters/iuphar/test_v37_offline_profile.py"
+    ],
+    "reason": "Historical profile bytes remain readable. Full old-schema table readback on 10714/9142 was not run."
+  },
+  "before_after": {
+    "runtime_implementations_removed": 0,
+    "business_decisions_changed": false,
+    "note": "No rule implementation was removed, so supported-profile decisions, statuses, evidence and invalid-input errors are unchanged by this change set."
+  },
+  "rollback": {
+    "runtime_change": false,
+    "procedure": "Revert the inventory commit. No classifier, catalog, hash implementation or historical profile was removed.",
+    "production_tables": "untouched"
+  },
+  "close_requirements": [
+    "Close or otherwise deliver #14664.",
+    "Complete #14667 qualification for the verified version set.",
+    "Compare every kept candidate pair on all 10714 Silver and 9142 Gold rows, including Silver keys excluded from Gold.",
+    "Replay the nine enzymatic-activity refusals separately for profiles 005, L2A, L2B and L2C.",
+    "Repeat the CHEMBL1641338 refusal-reason substitution on the pinned Silver row.",
+    "Delete only pairs with a zero-difference equivalence protocol and a separate rollback path."
+  ]
+}
