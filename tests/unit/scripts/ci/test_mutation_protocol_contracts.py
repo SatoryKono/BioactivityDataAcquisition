@@ -10,16 +10,19 @@ from types import ModuleType
 
 import pytest
 from mutmut.mutation.file_mutation import mutate_file_contents
-from mutmut.mutation.trampoline import set_mutant_under_test
+from mutmut.mutation.trampoline import get_mutant_under_test, set_mutant_under_test
 from mutmut.configuration import reset_config
 
 from scripts.engineering.ci import mutation_protocol_contracts as harness
 
 pytestmark = pytest.mark.unit
 
+# mutmut 3.10 skips direct Protocol bases. An indirect base still generates
+# real trampolines, so the normalization and provenance controls stay exercised.
 SOURCE = """from typing import Protocol, runtime_checkable
+ProtocolBase = Protocol
 @runtime_checkable
-class P(Protocol):
+class P(ProtocolBase):
     def accept(self, value: int = 0) -> bool:
         return value > 0
 """
@@ -41,15 +44,30 @@ def isolated_mutmut_configuration(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
         '[tool.mutmut]\nsource_paths = ["src"]\n', encoding="utf-8"
     )
     monkeypatch.chdir(tmp_path)
+    previous = get_mutant_under_test()
+    monkeypatch.setenv("MUTANT_UNDER_TEST", "")
+    set_mutant_under_test("")
     reset_config()
-    yield
-    reset_config()
+    try:
+        yield
+    finally:
+        set_mutant_under_test(previous)
+        reset_config()
+
+
+def test_direct_protocol_keeps_only_declared_members():
+    source = SOURCE.replace("class P(ProtocolBase):", "class P(Protocol):")
+    transformed = mutate_file_contents("direct.py", source)
+    module = ModuleType("direct_protocol_fixture")
+    exec(transformed.code, module.__dict__)
+    assert not transformed.mutant_names
+    assert module.P.__protocol_attrs__ == {"accept"}
+    assert isinstance(Good(), module.P)
+    assert not isinstance(Missing(), module.P)
 
 
 @pytest.fixture
 def instrumented(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("MUTANT_UNDER_TEST", "")
-    set_mutant_under_test(None)
     original = ModuleType("mutation_contract_fixture")
     exec(SOURCE, original.__dict__)
     pristine = original.P
@@ -67,8 +85,7 @@ def instrumented(monkeypatch: pytest.MonkeyPatch):
         if not hasattr(pristine, "__non_callable_proto_members__")
         else frozenset(pristine.__non_callable_proto_members__),
     )
-    yield module, contract, transformed.mutant_names
-    set_mutant_under_test(None)
+    return module, contract, transformed.mutant_names
 
 
 def test_real_instrumentation_restores_membership_without_removing_mutants(
@@ -180,10 +197,7 @@ def sandbox(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv(harness.MANIFEST_ENV, str(output))
     monkeypatch.setenv(harness.ROOT_ENV, str(root))
     monkeypatch.chdir(root / "mutants")
-    monkeypatch.setenv("MUTANT_UNDER_TEST", "")
-    set_mutant_under_test(None)
     yield root, output, source
-    set_mutant_under_test(None)
     monkeypatch.delitem(sys.modules, "mutation_manifest_fixture", raising=False)
 
 

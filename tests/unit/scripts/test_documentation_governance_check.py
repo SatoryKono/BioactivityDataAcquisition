@@ -12,6 +12,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from scripts.documentation_governance_check import DocumentationGovernanceChecker
@@ -27,4 +29,7 @@ def test_adr_registry_sync_check_passes_on_current_repository() -> None:
 
     assert passed, results
     assert warnings == []
-    assert results == ["ADR registry mirrors are synchronized through ADR-067"]
+    registry = checker.docs_dir / "02-architecture" / "adr-registry" / "registry.json"
+    entries = json.loads(registry.read_text(encoding="utf-8"))["adrs"]
+    latest = max((entry["adr_number"] for entry in entries), key=int)
+    assert results == [f"ADR registry mirrors are synchronized through ADR-{latest}"]
