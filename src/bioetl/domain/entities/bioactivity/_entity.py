@@ -197,8 +197,10 @@ class Bioactivity(BaseEntity):
         }
         entity_fields = _extract_bioactivity_fields(raw_data)
 
-        # Any: dataclass kwargs contain heterogeneous field values.
-        merged: dict[str, Any] = {**base_fields, **entity_fields}
+        merged: dict[str, Any] = {  # Any: heterogeneous dataclass fields.
+            **base_fields,
+            **entity_fields,
+        }
         return cls(**merged)
 
     def with_state(self, new_state: BioactivityState) -> Bioactivity:
