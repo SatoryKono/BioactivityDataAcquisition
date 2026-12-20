@@ -280,6 +280,10 @@ nav:
           - "ADR-062 Immutable Composite Parent Merge Replay": 02-architecture/decisions/ADR-062-assay-parent-exact-replay.md
           - "ADR-063 Exclude Generated Artifact Tests from GitHub Actions": 02-architecture/decisions/ADR-063-exclude-generated-artifact-tests-from-actions.md
           - "ADR-064 Engineering Toolkit Extraction": 02-architecture/decisions/ADR-064-engineering-toolkit-extraction.md
+          - "ADR-065 Target Effective Subclass Projection": 02-architecture/decisions/ADR-065-target-effective-subclass-projection.md
+          - "ADR-066 Enzyme Working Subclass for Multiple EC Classes": 02-architecture/decisions/ADR-066-enzyme-working-subclass-for-multiple-ec-classes.md
+          - "ADR-067 Controlled Target Class Correction": 02-architecture/decisions/ADR-067-controlled-target-class-correction.md
+          - "ADR-068 Multidimensional Target Taxonomy": 02-architecture/decisions/ADR-068-multidimensional-target-taxonomy.md
           - "Infrastructure Config Package Root Sunset": 02-architecture/compatibility/infrastructure-config-package-root-sunset.md
           - "Public API Freeze": 00-project/ai/agents/guides/PUBLIC_API_FREEZE.md
   - Guides:
