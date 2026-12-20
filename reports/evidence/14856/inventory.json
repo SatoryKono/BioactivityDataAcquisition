@@ -1,0 +1,1367 @@
+{
+  "version": "TC-RF-216-inventory-v1",
+  "issue": 14856,
+  "checked_utc": "2026-12-20",
+  "base": "1c1557ffad174e8189f4e5b5b20d01ae92f81651",
+  "source_sha256_lf": {
+    "14836/families.csv": "b7dea52e24a35506b70c5bf1c8cea701d3c689733ec32819cf4a9bf5aced4ee8",
+    "14836/manifest.json": "a86eba582656fc4d567384bd4f488468e4dfc0b38d056cf6ae31b6e72838c79c",
+    "14837/activation.csv": "d67478b0162ce6b2eac543a6ae061bb06c4516002f67018846c60ff23f3b3d9c",
+    "14837/observations.csv": "ae4349e73d227748fc396c113ea74f51a552d8caa5a27211393bb14daad7942c",
+    "14837/manifest.json": "0ab9d87f61bfce5e2ca9b9985973fad56990d9e002ca3aeb1c3ab0b08d042773",
+    "14837/sources.csv": "13ec2b8dd0cb471ff5e2cf9c5be30b7258c3e3b5c8731f08317873e6bf6f6169",
+    "14838/roles.csv": "66d461971f92d14deabeef3acff5236572a76e34fc8272bcf2179bccdec26fe5",
+    "14838/manifest.json": "8e6913f8ca1e4c36c29232cb5b3c4cf0fdd01358cd08c6cc0efc7881d553b48c",
+    "14838/sources.csv": "5d0f712b1df9bf7cf94156f4934e88051abbbe99ba6a769df0a06b89a039b795"
+  },
+  "counts": {
+    "NO_APPLICABLE_MEASUREMENT": 70,
+    "CONTEXT_ONLY": 6,
+    "RESPONSE_IN_SYSTEM": 7
+  },
+  "observations": {
+    "LOGIC_UNKNOWN": 1,
+    "STRUCTURAL": 1,
+    "NO_DILATION": 2,
+    "NEGATIVE": 1,
+    "RESPONSE": 8,
+    "ASSOCIATION": 1,
+    "FORM_UNKNOWN": 1,
+    "INDIRECT": 3
+  },
+  "axis_enabled": false,
+  "profile_writes": 0,
+  "independent_review": "NOT_RUN",
+  "unexamined": [],
+  "subjects": [
+    {
+      "decision_id": "RF208-F1-CHEMBL1075183",
+      "target_id": "CHEMBL1075183",
+      "component_id": "4303",
+      "taxon": "9913",
+      "accession": "Q8HY88",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "4c29a069bc4fac129e71612edc38b9938bce86dfe583ab1ed4dcef891e7222b6",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Stretch in rat cardiomyocytes does not resolve bovine KCNK2.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL1075200",
+      "target_id": "CHEMBL1075200",
+      "component_id": "4398",
+      "taxon": "9986",
+      "accession": "Q28705",
+      "role": "AUX_CANDIDATE",
+      "sequence_sha256": "9929e69e9f9d29c130ef255234fc6c0f392a1472a91c1cadea3a491dcc48a48c",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "KCNE1 changes the behaviour of a partner channel. No independent voltage gate was established.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL1075236",
+      "target_id": "CHEMBL1075236",
+      "component_id": "4511",
+      "taxon": "10116",
+      "accession": "Q7TT78",
+      "role": "FRAGMENT_UNKNOWN",
+      "sequence_sha256": "947549c377921721a168f588d6663c290ff773b51e18759c3554ba4e4bcefba9",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "A partial chloride-channel record does not separate exchange from gating.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL1250412",
+      "target_id": "CHEMBL1250412",
+      "component_id": "5286",
+      "taxon": "9606",
+      "accession": "Q96QT4",
+      "role": "HETERO_COMPONENT",
+      "sequence_sha256": "c300462ebd85d823dcea950b04a2a121225b9cf27e693d9d0b12307c4a683404",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Mg-nucleotide regulation and osmotic modulation cannot be converted into one obligatory opening stimulus.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL1293245",
+      "target_id": "CHEMBL1293245",
+      "component_id": "4922",
+      "taxon": "7955",
+      "accession": "Q7T1G6",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "16b8c2732218d4d1571b6792f8917b3752444be0daa5efee04dd135550d99ddb",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "No stimulus-response observation on this fish construct in the pinned annotation.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL1628470",
+      "target_id": "CHEMBL1628470",
+      "component_id": "5531",
+      "taxon": "9606",
+      "accession": "Q9BX84",
+      "role": "MULTIPLE_ASSEMBLIES",
+      "sequence_sha256": "d23797c07dbcdf6a249530a79c1c08e7d2affcd6805fd14856eb3b4227b97e2f",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Separate recombinant TRPM6 from TRPM6/TRPM7 mixtures and S141L. Permeability and pH sensitivity alone do not decide gating.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL1687686",
+      "target_id": "CHEMBL1687686",
+      "component_id": "5239",
+      "taxon": "10116",
+      "accession": "Q9ERV0",
+      "role": "FRAGMENT_UNKNOWN",
+      "sequence_sha256": "b0b1ceb44b7d61cb7357e88b449b2d1e2f36e4e712198dc8d34f67ae9fa92437",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "PKD1/TRPP2-dependent currents cannot be assigned to this partial rat PKD1.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL1770040",
+      "target_id": "CHEMBL1770040",
+      "component_id": "5420",
+      "taxon": "9986",
+      "accession": "Q2MZF0",
+      "role": "FRAGMENT_UNKNOWN",
+      "sequence_sha256": "7edf9c7fa489161b24771844ac87d56d0037afb1f010cb2137026a8fa18d3151",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "The rabbit SCN5A segment lacks a segment-specific voltage response.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL1884",
+      "target_id": "CHEMBL1884",
+      "component_id": "198",
+      "taxon": "6253",
+      "accession": "O96760",
+      "role": "FRAGMENT_UNKNOWN",
+      "sequence_sha256": "64a7e924b84d587604132faccb83ebd339616a058cb37c29210718b08ae98df6",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "No channel-level acetylcholine response tied to this partial nematode receptor.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL1919",
+      "target_id": "CHEMBL1919",
+      "component_id": "236",
+      "taxon": "9606",
+      "accession": "P54289",
+      "role": "AUXILIARY",
+      "sequence_sha256": "e03d2e2ed78aa1bafd41b89899496ec841b53734dee0bf878a1743bb56279654",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Calcium channel alpha2delta can affect trafficking. A current through the alpha1 pore does not show alpha2delta activation.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL2150833",
+      "target_id": "CHEMBL2150833",
+      "component_id": "6823",
+      "taxon": "9544",
+      "accession": "Q866A2",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "6b13ffeddb11654228bf71768425fe19204eb81e55ff2509ef6766bfdaed88e1",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "The alpha7 expression study cannot establish the macaque form.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL2189164",
+      "target_id": "CHEMBL2189164",
+      "component_id": "7133",
+      "taxon": "9606",
+      "accession": "Q9NS61",
+      "role": "AUXILIARY",
+      "sequence_sha256": "7b542f2ebca1c68c661aa0ed5470489a8c6ce52fa272eb81b4ddc84f812cc08a",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "KChIP2 modulation of Kv4 current does not assign a pore stimulus to the calcium-binding partner.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL2216746",
+      "target_id": "CHEMBL2216746",
+      "component_id": "7141",
+      "taxon": "9986",
+      "accession": "Q8WNY2",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "d3d79991dbb4a0edf61acbc6fac7f8f87d6be056b615624062ce3db60258c26f",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Rectification of an annotated potassium channel does not identify its opening condition.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL2268011",
+      "target_id": "CHEMBL2268011",
+      "component_id": "7186",
+      "taxon": "6239",
+      "accession": "Q9BMK9",
+      "role": "CURRENT_ASSOCIATED",
+      "sequence_sha256": "053c25c4c44f81223a851b74077f6906a3168b2bc09081c8803ed2d363915d09",
+      "isoform_match": "UNVERIFIED",
+      "finding": "CONTEXT_ONLY",
+      "limit": "Native oocyte chloride current depends on clh-3. This does not classify every ClC as a channel rather than an exchanger.",
+      "observations": [
+        {
+          "key": "RF208-F1-CHEMBL2268011",
+          "pmid": "11231150",
+          "system": "native C. elegans oocyte",
+          "assembly": "native_oocyte",
+          "stimuli": [
+            "hyperpolarization",
+            "swelling"
+          ],
+          "logic": "logic_unresolved",
+          "readout": "chloride current with RNA interference control",
+          "scope": "LOGIC_UNKNOWN",
+          "limitation": "splice form not resolved"
+        }
+      ]
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL2363051",
+      "target_id": "CHEMBL2363051",
+      "component_id": "7383",
+      "taxon": "6282",
+      "accession": "Q25634",
+      "role": "FRAGMENT_UNKNOWN",
+      "sequence_sha256": "3093dfbaee31867671af664646e73fb193f16100812adb70e8f900dbc5864506",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "No response of this GluClX fragment alone to ligand.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL2363079",
+      "target_id": "CHEMBL2363079",
+      "component_id": "7423",
+      "taxon": "6183",
+      "accession": "Q95US7",
+      "role": "AUX_CANDIDATE",
+      "sequence_sha256": "f1777fac68145914c57135a3f8734bf25dca9d452f07fe6dcc65ea32fdc7b34b",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "A calcium channel beta subunit may modify gating of alpha1. No independent beta channel response was resolved.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL2363080",
+      "target_id": "CHEMBL2363080",
+      "component_id": "7424",
+      "taxon": "6183",
+      "accession": "Q962H3",
+      "role": "AUX_CANDIDATE",
+      "sequence_sha256": "7d44172e98867ad92d5b15d8698819fccfe2b14226ede7de049de9dc0589e69f",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "A calcium channel beta subunit may modify gating of alpha1. No independent beta channel response was resolved.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL2365",
+      "target_id": "CHEMBL2365",
+      "component_id": "707",
+      "taxon": "10090",
+      "accession": "A2AGL3",
+      "role": "CURRENT_ASSOCIATED",
+      "sequence_sha256": "65ac0f43033f00a1fe26fa489041b6767b52f230029fe9d3e55bc2262287c07c",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "An extra channel population linked to RyR3 by knockout does not identify this construct's gating.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL2366470",
+      "target_id": "CHEMBL2366470",
+      "component_id": "8025",
+      "taxon": "7227",
+      "accession": "P25162",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "fb712c55c2a6c6c41ae3fc76aba75fbb1996e20cb8997628fca6501c27944326",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Pentamer response cannot be attributed to fly beta2 alone.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL2853",
+      "target_id": "CHEMBL2853",
+      "component_id": "1183",
+      "taxon": "9913",
+      "accession": "Q8WN95",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "89c8986b35803cd1406f53b239aa193c4e9bd0000e898ed30e28a0d4336d2177",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Bovine IP3 receptor structure and ligand binding do not isolate opening of type 3.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL3085614",
+      "target_id": "CHEMBL3085614",
+      "component_id": "8248",
+      "taxon": "6239",
+      "accession": "Q95V25",
+      "role": "CURRENT_ASSOCIATED",
+      "sequence_sha256": "3ea66e3b186f0ac5f1794070c781f919361adbe421b102b3880de38148829319",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Separate calcium and voltage sensitivity from behavioural effects, ethanol and auxiliary proteins. Stimulus logic for this splice form is unresolved.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL3097",
+      "target_id": "CHEMBL3097",
+      "component_id": "1424",
+      "taxon": "7787",
+      "accession": "P02710",
+      "role": "HETERO_COMPONENT",
+      "sequence_sha256": "93fb47bbeca6be18bc40dfe8c9fdbadf8aa34f0dc50dd7286e8211fb659bb402",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Ligand recognition by alpha1 is insufficient for independent opening outside the receptor.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL3288",
+      "target_id": "CHEMBL3288",
+      "component_id": "5787",
+      "taxon": "9986",
+      "accession": "P11716",
+      "role": "PORE_EVIDENCE",
+      "sequence_sha256": "71ef29c9464af2e72e0fb1135d3cf93bf4fce7cdc482eda9ebc30ae8afcaaa70",
+      "isoform_match": "UNVERIFIED",
+      "finding": "CONTEXT_ONLY",
+      "limit": "Rabbit RyR1 has structurally resolved pore dilation in the assembly. This evidence is paralog-specific.",
+      "observations": [
+        {
+          "key": "RF208-F1-CHEMBL3288",
+          "pmid": "27662087",
+          "system": "skeletal RyR1 cryo-EM",
+          "assembly": "RyR1_assembly",
+          "stimuli": [
+            "ATP",
+            "caffeine",
+            "calcium"
+          ],
+          "logic": "coapplied",
+          "readout": "both open and closed states in one sample",
+          "scope": "STRUCTURAL",
+          "limitation": "co-exposure cannot establish necessity"
+        },
+        {
+          "key": "RF208-F1-CHEMBL3288",
+          "pmid": "27662087",
+          "system": "skeletal RyR1 cryo-EM",
+          "assembly": "RyR1_assembly",
+          "stimuli": [
+            "ATP"
+          ],
+          "logic": "priming_only",
+          "readout": "no pore dilation with ATP alone",
+          "scope": "NO_DILATION",
+          "limitation": "co-exposure cannot establish necessity"
+        },
+        {
+          "key": "RF208-F1-CHEMBL3288",
+          "pmid": "27662087",
+          "system": "skeletal RyR1 cryo-EM",
+          "assembly": "RyR1_assembly",
+          "stimuli": [
+            "calcium"
+          ],
+          "logic": "priming_only",
+          "readout": "no pore dilation with calcium alone",
+          "scope": "NO_DILATION",
+          "limitation": "co-exposure cannot establish necessity"
+        }
+      ]
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL3317336",
+      "target_id": "CHEMBL3317336",
+      "component_id": "7367",
+      "taxon": "9606",
+      "accession": "Q08289",
+      "role": "AUX_CANDIDATE",
+      "sequence_sha256": "319368ffb62953db7071205daba9d323cc88e2068e2bd10101ddf98308075ed8",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "A calcium channel beta subunit may modify gating of alpha1. No independent beta channel response was resolved.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL3351206",
+      "target_id": "CHEMBL3351206",
+      "component_id": "7369",
+      "taxon": "9606",
+      "accession": "P54284",
+      "role": "AUXILIARY",
+      "sequence_sha256": "b07e66ce76fa109a0e003a0541a8296b62c88a77e8b8dcc0ebea501b127cda94",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "A calcium channel beta subunit may modify gating of alpha1. No independent beta channel response was resolved.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL3420",
+      "target_id": "CHEMBL3420",
+      "component_id": "1742",
+      "taxon": "10116",
+      "accession": "P54290",
+      "role": "AUX_CANDIDATE",
+      "sequence_sha256": "269d6d7e2a844864c414f2234acdd58aeeec0321356e67181273d4bdb90cce92",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Calcium channel alpha2delta can affect trafficking. A current through the alpha1 pore does not show alpha2delta activation.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL3585",
+      "target_id": "CHEMBL3585",
+      "component_id": "1905",
+      "taxon": "9606",
+      "accession": "Q01118",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "f23a15b1b63e623d327c125c20358347b8f73475da572ca2e26e32731fa45e1f",
+      "isoform_match": "UNVERIFIED",
+      "finding": "CONTEXT_ONLY",
+      "limit": "The engineered conducting NaX pore cannot establish current of native NaX under the same conditions.",
+      "observations": [
+        {
+          "key": "RF208-F1-CHEMBL3585",
+          "pmid": "35301303",
+          "system": "human NaX in HEK293T cells and oocytes",
+          "assembly": "human_NaX",
+          "stimuli": [
+            "voltage_change"
+          ],
+          "logic": "negative_control",
+          "readout": "no conventional voltage response",
+          "scope": "NEGATIVE",
+          "limitation": "native response unresolved outside tested conditions"
+        }
+      ]
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL3600276",
+      "target_id": "CHEMBL3600276",
+      "component_id": "10021",
+      "taxon": "10141",
+      "accession": "A9QW74",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "1af816382bec2a0edfcaaa9d7b8006ddc0822dad52e3bf17caff1fad6ace5a00",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "ATP receptor annotation lacks a direct opening measurement for this guinea pig sequence.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL3600277",
+      "target_id": "CHEMBL3600277",
+      "component_id": "10022",
+      "taxon": "9615",
+      "accession": "Q64F92",
+      "role": "FRAGMENT_UNKNOWN",
+      "sequence_sha256": "72f09419ddd3cbfcf62b8b91966eb93f2747e635ed43c92ef83445ec65080d2c",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "No activation measurement on the dog P2X7 fragment in isolation.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL3621030",
+      "target_id": "CHEMBL3621030",
+      "component_id": "10063",
+      "taxon": "10116",
+      "accession": "Q9R0W5",
+      "role": "CURRENT_ASSOCIATED",
+      "sequence_sha256": "050bc8956ec98d8769d510dbde0615fe6ec1df90c01e2fe29401055c20178feb",
+      "isoform_match": "UNVERIFIED",
+      "finding": "RESPONSE_IN_SYSTEM",
+      "limit": "Rat BLINaC expression supports a channel response without specifying subunit stoichiometry.",
+      "observations": [
+        {
+          "key": "RF208-F1-CHEMBL3621030",
+          "pmid": "22735174",
+          "system": "rat BLINaC",
+          "assembly": "rat_BLINaC",
+          "stimuli": [
+            "bile_acids"
+          ],
+          "logic": "class_response",
+          "readout": "channel activation by bile acids",
+          "scope": "RESPONSE",
+          "limitation": "bile acid response only"
+        }
+      ]
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL3666",
+      "target_id": "CHEMBL3666",
+      "component_id": "1981",
+      "taxon": "10141",
+      "accession": "O70212",
+      "role": "HOMOMER",
+      "sequence_sha256": "e98632744dfa55d3f579c5dd37c3c39fcf32b08e3e8265fe4e96ee16c307e577",
+      "isoform_match": "UNVERIFIED",
+      "finding": "RESPONSE_IN_SYSTEM",
+      "limit": "Cloned guinea pig 5-HT3 forms functional homo-oligomers. Splice choice limits attribution.",
+      "observations": [
+        {
+          "key": "RF208-F1-CHEMBL3666",
+          "pmid": "9463477",
+          "system": "guinea pig 5-HT3 homomers in HEK293",
+          "assembly": "5HT3_homomer",
+          "stimuli": [
+            "5-HT3_agonist"
+          ],
+          "logic": "class_response",
+          "readout": "patch clamp agonist response",
+          "scope": "RESPONSE",
+          "limitation": "construct-specific agonist response"
+        }
+      ]
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL3714706",
+      "target_id": "CHEMBL3714706",
+      "component_id": "16859",
+      "taxon": "10090",
+      "accession": "Q923J1",
+      "role": "PORE_EVIDENCE",
+      "sequence_sha256": "b76e535a03d0d83bdd565a448d56c7fd12a2405c16b2cecab4ccce335933ea40",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Rectification, permeability and kinase activity do not distinguish an obligatory activator.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL3721309",
+      "target_id": "CHEMBL3721309",
+      "component_id": "16870",
+      "taxon": "10116",
+      "accession": "Q925B3",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "e2a1a8342449664916d1be582969d0534012983f92041b4f892fc003b61b5aeb",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "TRP-PLIK expression data have no demonstrated sequence match to this rat chain.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL3808271",
+      "target_id": "CHEMBL3808271",
+      "component_id": "16988",
+      "taxon": "9615",
+      "accession": "Q5YLN7",
+      "role": "FRAGMENT_UNKNOWN",
+      "sequence_sha256": "5d0517bc5c2fc81e0d557fe1ee656dfc0f43dce5e5673b83849061af9514554d",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "No voltage response of this isolated dog SCN5A segment.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL3817718",
+      "target_id": "CHEMBL3817718",
+      "component_id": "16994",
+      "taxon": "10116",
+      "accession": "Q920B6",
+      "role": "CURRENT_ASSOCIATED",
+      "sequence_sha256": "30f2773bd3b28521fd27b6234edd688428c5856bb5fd1e457d47d578df47dce6",
+      "isoform_match": "UNVERIFIED",
+      "finding": "CONTEXT_ONLY",
+      "limit": "Rat cardiac TREK-1 splice evidence does not establish the composition of every native current.",
+      "observations": [
+        {
+          "key": "RF208-F1-CHEMBL3817718",
+          "pmid": "16248991",
+          "system": "native rat cardiomyocytes",
+          "assembly": "native_myocyte",
+          "stimuli": [
+            "mechanical_stretch"
+          ],
+          "logic": "single",
+          "readout": "outwardly rectifying potassium current",
+          "scope": "ASSOCIATION",
+          "limitation": "mixed endogenous currents possible"
+        }
+      ]
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL3879847",
+      "target_id": "CHEMBL3879847",
+      "component_id": "17155",
+      "taxon": "10116",
+      "accession": "Q4QYD9",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "89e7b929dff1e599b30dfd47e9f5907a753bed5f851123fabf625b2aff5b59d3",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "No experiment uniquely distinguishing this rat TRPV3 record from E9PU00.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL3896",
+      "target_id": "CHEMBL3896",
+      "component_id": "2216",
+      "taxon": "9606",
+      "accession": "Q9NY47",
+      "role": "AUXILIARY",
+      "sequence_sha256": "d6d8452f76cc3f6139b4f8a26fda368bf45c8a247218abf27402397b08b56943",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Calcium channel alpha2delta can affect trafficking. A current through the alpha1 pore does not show alpha2delta activation.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL3916",
+      "target_id": "CHEMBL3916",
+      "component_id": "2237",
+      "taxon": "7787",
+      "accession": "P02718",
+      "role": "HETERO_COMPONENT",
+      "sequence_sha256": "7e112cc07ef44229da0e02527776d014635bb875ff6b1203220cac712172f7d7",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Acetylcholine activation of a receptor does not establish a delta-only pore.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL3985",
+      "target_id": "CHEMBL3985",
+      "component_id": "2304",
+      "taxon": "9823",
+      "accession": "O77773",
+      "role": "AUX_CANDIDATE",
+      "sequence_sha256": "97ec86519f7b7bbff05d427d2a2ab595be7804e432d7ecee057cd0629cdc6ddf",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Calcium channel alpha2delta can affect trafficking. A current through the alpha1 pore does not show alpha2delta activation.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL3988624",
+      "target_id": "CHEMBL3988624",
+      "component_id": "17433",
+      "taxon": "10116",
+      "accession": "A0A8I6AG64",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "6ae1a365afb243458fc2991039ecfa61799d859ac235caa64152342cc9a19683",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "No direct gating study tied to this rat Trpm5 sequence in the source.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4020",
+      "target_id": "CHEMBL4020",
+      "component_id": "2339",
+      "taxon": "9615",
+      "accession": "Q8WN72",
+      "role": "FRAGMENT_UNKNOWN",
+      "sequence_sha256": "41c0927a006be69b82565da583742ed6a8dda74ff686a8e9d25ed2912ddaabd4",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Dog cardiac membrane channel experiments do not measure residues 3100-3271 in isolation.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4105767",
+      "target_id": "CHEMBL4105767",
+      "component_id": "17621",
+      "taxon": "9606",
+      "accession": "Q9NQ90",
+      "role": "CURRENT_ASSOCIATED",
+      "sequence_sha256": "67d3c7e16e4b6e08ea1dd03bf02e4bd12488ffde71e154664ecfa6399de53081",
+      "isoform_match": "UNVERIFIED",
+      "finding": "CONTEXT_ONLY",
+      "limit": "Expression of TMEM16B supports chloride current. A homodimer by similarity is insufficient here.",
+      "observations": [
+        {
+          "key": "RF208-F1-CHEMBL4105767",
+          "pmid": "19474308",
+          "system": "heterologous TMEM16B, human and mouse study",
+          "assembly": "expression_system",
+          "stimuli": [
+            "intracellular_calcium"
+          ],
+          "logic": "mixed_constructs",
+          "readout": "calcium-dependent chloride current",
+          "scope": "FORM_UNKNOWN",
+          "limitation": "human and mouse constructs"
+        }
+      ]
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4105925",
+      "target_id": "CHEMBL4105925",
+      "component_id": "17777",
+      "taxon": "9544",
+      "accession": "G7N604",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "921038dbd967260d549b2ebd3e7f1175708d7ceec8922cde692c315ee9b4bd1b",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "No exact macaque ATP-evoked opening experiment in the source.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4129",
+      "target_id": "CHEMBL4129",
+      "component_id": "2447",
+      "taxon": "10116",
+      "accession": "Q6P6R0",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "ae08311480495b3cd3f797d96ebaa424c88a7ee58cd3c602c9fcf7b777cdc4fc",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "The apoptotic regulator annotation cannot establish ligand gating or an ion pore.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4295541",
+      "target_id": "CHEMBL4295541",
+      "component_id": "17963",
+      "taxon": "10116",
+      "accession": "E9PU00",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "2d51e1c49ee1cc79c748169ad07fc4888eabf86118a6a7a69e70de8494420bfb",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Heat inference cannot distinguish this rat TRPV3 record from Q4QYD9.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4295549",
+      "target_id": "CHEMBL4295549",
+      "component_id": "17971",
+      "taxon": "9913",
+      "accession": "G3X7Z2",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "c28121d0833935429965820a055734dc76061373191c148c58e64d156025e8f5",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "No bovine CaV2.2 construct with specified auxiliary chains and gating protocol.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4295638",
+      "target_id": "CHEMBL4295638",
+      "component_id": "18059",
+      "taxon": "10116",
+      "accession": "E9PTA2",
+      "role": "CURRENT_ASSOCIATED",
+      "sequence_sha256": "2dcc0259aaac795804563db4577d5899b6110222431d648f03d6b902b947b67a",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Oxidant-evoked influx does not establish direct peroxide gating of this rat form.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4295729",
+      "target_id": "CHEMBL4295729",
+      "component_id": "18149",
+      "taxon": "9606",
+      "accession": "P21796",
+      "role": "PORE_EVIDENCE",
+      "sequence_sha256": "b060d1e3f4265f39bdf7cab951c766564c19881a2ae379e7ca845772f01bae5e",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "VDAC conductance in bilayers requires the tested isoform, state and voltage protocol.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4295836",
+      "target_id": "CHEMBL4295836",
+      "component_id": "18255",
+      "taxon": "10090",
+      "accession": "Q27YN9",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "66372548db88cda36a1a489b674e0f9be262377178e0b89ff3bf99b46dacaf4c",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "No direct low-threshold activation curve for this mouse sequence.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4523103",
+      "target_id": "CHEMBL4523103",
+      "component_id": "18601",
+      "taxon": "10090",
+      "accession": "A2APX8",
+      "role": "CURRENT_ASSOCIATED",
+      "sequence_sha256": "1e37033591504895b3c3e0664a9a8da3332c32b5b92718c941a66e1f5ad3d097",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Reduced current after loss of Scn1a identifies a contribution, not the stimulus for an isolated form.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4523310",
+      "target_id": "CHEMBL4523310",
+      "component_id": "18814",
+      "taxon": "10090",
+      "accession": "Q3LS20",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "3e08389d1900712710748a902ce070039aa28ddf3caa86c92556bba45975c192",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "TREK-1 stretch data cannot be used for mouse TREK-2.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4523376",
+      "target_id": "CHEMBL4523376",
+      "component_id": "18880",
+      "taxon": "9606",
+      "accession": "Q86W47",
+      "role": "AUXILIARY",
+      "sequence_sha256": "4181a0f588afd94f471a12ccb44732b35f2d655e0a5a6c6bc65016d206f66311",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Do not transfer calcium or voltage sensing of the BK complex to a beta chain.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4523409",
+      "target_id": "CHEMBL4523409",
+      "component_id": "18913",
+      "taxon": "10116",
+      "accession": "Q8VD38",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "210756ba0f5be1e236738b537af0f2e2aef0b6d0341f67dc88843190b246732f",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "The rat TRPC5 label does not specify a stimulus or composition.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4523505",
+      "target_id": "CHEMBL4523505",
+      "component_id": "19009",
+      "taxon": "9606",
+      "accession": "Q9Y277",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "ec897c77a3a46b9ca2108bd977ee661e6e27a0a480798a07033c0e3cb604dfb4",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Sensitivity to cytosolic proteins does not define a unique opening trigger for VDAC3.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4524026",
+      "target_id": "CHEMBL4524026",
+      "component_id": "19310",
+      "taxon": "10036",
+      "accession": "A0A1U8CU73",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "1602d1beb5d1b84d7bc657bfe5ed9b0ab7659c8b88d410929a71030c9718432b",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Do not equate inward rectification with activation. ROMK pH dependence needs a matching hamster construct.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4524028",
+      "target_id": "CHEMBL4524028",
+      "component_id": "19312",
+      "taxon": "10029",
+      "accession": "A0A3L7HHE1",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "639a95c15e431f7e6aa9e755e3035dc8bbdb65a1d559253a1768344ec94accb3",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "ATP inhibition of Kir6.2 and SUR1-dependent nucleotide effects differ. No isolated hamster activation follows.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4524029",
+      "target_id": "CHEMBL4524029",
+      "component_id": "19313",
+      "taxon": "9986",
+      "accession": "G1U3D6",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "c6361bd189c0230314e05c75b80eacddb334504c491bb8b0b5dad9dbf302ab0a",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "The ATP annotation lacks rabbit P2RX1 form-specific measurements in the source.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4524040",
+      "target_id": "CHEMBL4524040",
+      "component_id": "19324",
+      "taxon": "10116",
+      "accession": "Q00954",
+      "role": "AUXILIARY",
+      "sequence_sha256": "ad4fb443ce55ebb6d1102bd3c62dc9dd9e95d2609f7aeb007fb565470e5d17f7",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Altered sodium channel kinetics in coexpression does not demonstrate voltage activation of the beta chain.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4676",
+      "target_id": "CHEMBL4676",
+      "component_id": "2994",
+      "taxon": "10090",
+      "accession": "O08532",
+      "role": "AUX_CANDIDATE",
+      "sequence_sha256": "760a5a8ad25d425de1dfdee2a87af033a281410ea94b8572a32c93de709c95d7",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Calcium channel alpha2delta can affect trafficking. A current through the alpha1 pore does not show alpha2delta activation.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4680021",
+      "target_id": "CHEMBL4680021",
+      "component_id": "19613",
+      "taxon": "9606",
+      "accession": "O14791",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "000b7b3616020dbd156035113176c1598b8c3d55243b9998e22c4bbf8997a5f0",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Pore-forming domain and membrane targeting do not define opening of the full precursor.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4739697",
+      "target_id": "CHEMBL4739697",
+      "component_id": "19667",
+      "taxon": "10090",
+      "accession": "Q8CFW1",
+      "role": "CURRENT_ASSOCIATED",
+      "sequence_sha256": "4c44842e92804d1df4efcab1765e01014fe9dc81ace2e8e8b16e744af3912cf4",
+      "isoform_match": "UNVERIFIED",
+      "finding": "RESPONSE_IN_SYSTEM",
+      "limit": "Mouse TMEM16B expression supports chloride current. Do not infer stoichiometry from a TMEM16A domain.",
+      "observations": [
+        {
+          "key": "RF208-F1-CHEMBL4739697",
+          "pmid": "19475416",
+          "system": "mouse TMEM16B whole cell and excised patches",
+          "assembly": "mouse_TMEM16B",
+          "stimuli": [
+            "intracellular_calcium"
+          ],
+          "logic": "single",
+          "readout": "chloride current",
+          "scope": "RESPONSE",
+          "limitation": "intracellular calcium in electrophysiology"
+        }
+      ]
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4745",
+      "target_id": "CHEMBL4745",
+      "component_id": "5789",
+      "taxon": "10090",
+      "accession": "E9Q401",
+      "role": "PORE_EVIDENCE",
+      "sequence_sha256": "44625cd51c0d224a31ce5e1803e2425ab0146f2d6cd9a3e92e8c98809c0eaa90",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Pore mutants address conductance. Do not infer opening from conductance or substitute RyR1.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4872",
+      "target_id": "CHEMBL4872",
+      "component_id": "3188",
+      "taxon": "9606",
+      "accession": "P15382",
+      "role": "AUXILIARY",
+      "sequence_sha256": "07505bc0d400eb52c0f69a9efdfea1944fb17a7261c3008f1842f3eac5714f18",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "KCNE1 changes the behaviour of a partner channel. No independent voltage gate was established.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL4907",
+      "target_id": "CHEMBL4907",
+      "component_id": "3221",
+      "taxon": "9913",
+      "accession": "Q00194",
+      "role": "MULTIPLE_ASSEMBLIES",
+      "sequence_sha256": "be1f0e68b4cbc91197ab271c127c02a5b96fa1b1e9532ea744b93b785bb89f9d",
+      "isoform_match": "UNVERIFIED",
+      "finding": "RESPONSE_IN_SYSTEM",
+      "limit": "Recombinant CNGA1 homomers conduct. The native bovine rod channel instead contains three CNGA1 and one CNGB1.",
+      "observations": [
+        {
+          "key": "RF208-F1-CHEMBL4907",
+          "pmid": "9675183",
+          "system": "bovine retinal alpha homomers in Xenopus oocytes",
+          "assembly": "CNGA1_homomer",
+          "stimuli": [
+            "cGMP"
+          ],
+          "logic": "single",
+          "readout": "cGMP activation",
+          "scope": "RESPONSE",
+          "limitation": "exclude native CNGA1/CNGB1 complex"
+        }
+      ]
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL5078",
+      "target_id": "CHEMBL5078",
+      "component_id": "3387",
+      "taxon": "9606",
+      "accession": "Q16558",
+      "role": "AUXILIARY",
+      "sequence_sha256": "d8291d4a13ddbcc665f191cd899e780d4f26487e9522538c61bd57b142578337",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Do not transfer calcium or voltage sensing of the BK complex to a beta chain.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL5132",
+      "target_id": "CHEMBL5132",
+      "component_id": "3436",
+      "taxon": "10141",
+      "accession": "Q6R5A3",
+      "role": "CURRENT_ASSOCIATED",
+      "sequence_sha256": "3d3d0ee13eccdbdfb67de18626faf2df1901d113c12717002ef1768407f0fc66",
+      "isoform_match": "UNVERIFIED",
+      "finding": "CONTEXT_ONLY",
+      "limit": "Expressed guinea pig VR1 changes intracellular calcium. The readout does not establish isolated-chain conduction.",
+      "observations": [
+        {
+          "key": "RF208-F1-CHEMBL5132",
+          "pmid": "12243775",
+          "system": "guinea pig VR1 in CHO cells",
+          "assembly": "VR1_CHO",
+          "stimuli": [
+            "capsaicin"
+          ],
+          "logic": "separate",
+          "readout": "rise in intracellular calcium",
+          "scope": "INDIRECT",
+          "limitation": "calcium response does not isolate pore opening"
+        },
+        {
+          "key": "RF208-F1-CHEMBL5132",
+          "pmid": "12243775",
+          "system": "guinea pig VR1 in CHO cells",
+          "assembly": "VR1_CHO",
+          "stimuli": [
+            "heat"
+          ],
+          "logic": "separate",
+          "readout": "calcium influx",
+          "scope": "INDIRECT",
+          "limitation": "calcium response does not isolate pore opening"
+        },
+        {
+          "key": "RF208-F1-CHEMBL5132",
+          "pmid": "12243775",
+          "system": "guinea pig VR1 in CHO cells",
+          "assembly": "VR1_CHO",
+          "stimuli": [
+            "low_pH"
+          ],
+          "logic": "separate",
+          "readout": "calcium influx at pH 5.5",
+          "scope": "INDIRECT",
+          "limitation": "calcium response does not isolate pore opening"
+        }
+      ]
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL5135",
+      "target_id": "CHEMBL5135",
+      "component_id": "3439",
+      "taxon": "10141",
+      "accession": "O70344",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "0ac4946d34c4ed14cbcdd9fa8a4978b4d47b4c504672d41f9ef1c660639fa6ad",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "The guinea pig KCNQ1 composition and voltage dependence were not resolved by the metadata.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL5169123",
+      "target_id": "CHEMBL5169123",
+      "component_id": "20170",
+      "taxon": "9031",
+      "accession": "P22770",
+      "role": "HOMOMER",
+      "sequence_sha256": "1b0ae74b63c401834ff45fa9857234c03ae51cbac8c9bd244ff20ef85753a702",
+      "isoform_match": "UNVERIFIED",
+      "finding": "RESPONSE_IN_SYSTEM",
+      "limit": "Expressed alpha7 homomers respond in oocytes. A binding fragment cannot inherit the pentamer current.",
+      "observations": [
+        {
+          "key": "RF208-F1-CHEMBL5169123",
+          "pmid": "1702646",
+          "system": "alpha7 homomers expressed in Xenopus oocytes",
+          "assembly": "alpha7_homomer",
+          "stimuli": [
+            "acetylcholine"
+          ],
+          "logic": "separate",
+          "readout": "agonist response",
+          "scope": "RESPONSE",
+          "limitation": "two separate agonists"
+        },
+        {
+          "key": "RF208-F1-CHEMBL5169123",
+          "pmid": "1702646",
+          "system": "alpha7 homomers expressed in Xenopus oocytes",
+          "assembly": "alpha7_homomer",
+          "stimuli": [
+            "nicotine"
+          ],
+          "logic": "separate",
+          "readout": "agonist response",
+          "scope": "RESPONSE",
+          "limitation": "two separate agonists"
+        }
+      ]
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL5241",
+      "target_id": "CHEMBL5241",
+      "component_id": "3540",
+      "taxon": "10141",
+      "accession": "Q60409",
+      "role": "AUX_CANDIDATE",
+      "sequence_sha256": "f6f608f03ea0e4d8706d2f238680e4724ee9074f8afc2ff19880569a3143fd92",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "KCNE1 changes the behaviour of a partner channel. No independent voltage gate was established.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL5254",
+      "target_id": "CHEMBL5254",
+      "component_id": "3552",
+      "taxon": "9615",
+      "accession": "Q697L1",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "0ce7b1a57dce273619bc0e5041065da35318840a3d74c0eb7b32533b3f5b18d3",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "The guinea pig VR1 agonist response is insufficient for canine TRPV1.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL5317",
+      "target_id": "CHEMBL5317",
+      "component_id": "3614",
+      "taxon": "9913",
+      "accession": "Q07263",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "318f453bb43697fe1f27f8beb288718fa712658f8ac20c8856a8eaa527dd276f",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "A bovine alpha3 chain needs defined pentamer partners for attribution.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL5446",
+      "target_id": "CHEMBL5446",
+      "component_id": "3739",
+      "taxon": "9606",
+      "accession": "O60939",
+      "role": "AUXILIARY",
+      "sequence_sha256": "3a66d7df82471181400477b2b51c49d4a147514ac8229e72346336537c4a4a4b",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Altered sodium channel kinetics in coexpression does not demonstrate voltage activation of the beta chain.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL5487",
+      "target_id": "CHEMBL5487",
+      "component_id": "3779",
+      "taxon": "9606",
+      "accession": "Q07699",
+      "role": "AUX_CANDIDATE",
+      "sequence_sha256": "4ae53380337033c7826f7b5631660982682d16497df5d8bb480d0e4ba2e349f8",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Altered sodium channel kinetics in coexpression does not demonstrate voltage activation of the beta chain.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL5557",
+      "target_id": "CHEMBL5557",
+      "component_id": "3848",
+      "taxon": "10141",
+      "accession": "O08703",
+      "role": "FRAGMENT_UNKNOWN",
+      "sequence_sha256": "aea71b418a1c6d729fa0b32aa6ed0f6d1a9b59f421e10b938fc1e97285606019",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "The fragment flag precludes assuming intact voltage gates even for a long sequence.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL5569",
+      "target_id": "CHEMBL5569",
+      "component_id": "3860",
+      "taxon": "9031",
+      "accession": "P09482",
+      "role": "HETERO_COMPONENT",
+      "sequence_sha256": "2bb911fc5dfa1d61a64a99f4b32653ea2b54a88e4c0f246dce81d276a315e9d2",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Alpha7 homomers cannot establish activation for chicken alpha4-containing receptors.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL5724791",
+      "target_id": "CHEMBL5724791",
+      "component_id": "23145",
+      "taxon": "9606",
+      "accession": "P55061",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "09a42c462cbc7bcf6075806df223dc50973cfb6241867ab956def2a4f117b366",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "ER stress or IRE1 regulation does not establish an opening stimulus.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL5725036",
+      "target_id": "CHEMBL5725036",
+      "component_id": "23183",
+      "taxon": "9606",
+      "accession": "Q9BVC6",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "3685e29a3dd1b6819a500e8d6af815e3bc56cb87ee6bffae392ac3a6e9bc9e4e",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "MG23 bilayer currents involve concerted openings. No match to the isolated human precursor is established.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL5772",
+      "target_id": "CHEMBL5772",
+      "component_id": "4156",
+      "taxon": "9606",
+      "accession": "P98161",
+      "role": "HETERO_COMPONENT",
+      "sequence_sha256": "c449031f7e6e633d0659c996a44b91a910cae88b1546e3b437bb8eac971d120b",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "WNT-evoked current requires TRPP2. PKD1 binding does not prove independent pore activation.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL5934",
+      "target_id": "CHEMBL5934",
+      "component_id": "4429",
+      "taxon": "9913",
+      "accession": "P54131",
+      "role": "HOMOMER",
+      "sequence_sha256": "1aad03a9e0415f9b5620d6aa6c1876fcdcd439ab14b9f28fefdba1cc521155e2",
+      "isoform_match": "UNVERIFIED",
+      "finding": "RESPONSE_IN_SYSTEM",
+      "limit": "Bovine alpha7 cDNA yields a functional homomer. The deletion transcript does not. Preserve the splice distinction.",
+      "observations": [
+        {
+          "key": "RF208-F1-CHEMBL5934",
+          "pmid": "7620615",
+          "system": "bovine alpha7 cDNA in Xenopus oocytes",
+          "assembly": "bovine_alpha7_homomer",
+          "stimuli": [
+            "nicotinic_agonists"
+          ],
+          "logic": "class_response",
+          "readout": "rapidly desensitizing cation currents",
+          "scope": "RESPONSE",
+          "limitation": "full-length cDNA only, exclude deletion"
+        }
+      ]
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL6045",
+      "target_id": "CHEMBL6045",
+      "component_id": "4579",
+      "taxon": "7227",
+      "accession": "Q24498",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "e6f4c24f762b2c1c85fef7b11fe7fc912377682250a46362a7f19915fa04046e",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Muscle phenotype does not resolve activation of this Drosophila RyR.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL6066437",
+      "target_id": "CHEMBL6066437",
+      "component_id": "23628",
+      "taxon": "9606",
+      "accession": "O94886",
+      "role": "MONOMER",
+      "sequence_sha256": "cefa09d0001fe0b8d2de5f52df596c5118abd90db7537b6a4e3200ad41342b15",
+      "isoform_match": "UNVERIFIED",
+      "finding": "RESPONSE_IN_SYSTEM",
+      "limit": "Human TMEM63A structure and functional expression support a monomeric channel. Do not import OSCA dimer stoichiometry.",
+      "observations": [
+        {
+          "key": "RF208-F1-CHEMBL6066437",
+          "pmid": "38189136",
+          "system": "human TMEM63A in Piezo1-knockout HEK293T patches",
+          "assembly": "human_TMEM63A",
+          "stimuli": [
+            "patch_suction"
+          ],
+          "logic": "single",
+          "readout": "pressure clamp current",
+          "scope": "RESPONSE",
+          "limitation": "pressure clamp in Piezo1-deficient cells"
+        }
+      ]
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL6066835",
+      "target_id": "CHEMBL6066835",
+      "component_id": "23745",
+      "taxon": "9544",
+      "accession": "A0A1D5QMT1",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "bfae82d106b90aa1ab734cd7abb0b686f1bdac4c87f5743c1b8cd8e62b0e162e",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "No stimulation experiment matched to this macaque TRPA1 form.",
+      "observations": []
+    },
+    {
+      "decision_id": "RF208-F1-CHEMBL6190",
+      "target_id": "CHEMBL6190",
+      "component_id": "4769",
+      "taxon": "9606",
+      "accession": "P45880",
+      "role": "UNRESOLVED",
+      "sequence_sha256": "3e534c2af9e7fc7d07d33114592fafe9dbb52639cddfaa2141f987eaa181a4de",
+      "isoform_match": "UNVERIFIED",
+      "finding": "NO_APPLICABLE_MEASUREMENT",
+      "limit": "Protein binding, permeability and conductance require separate evidence for VDAC2 opening.",
+      "observations": []
+    }
+  ]
+}
