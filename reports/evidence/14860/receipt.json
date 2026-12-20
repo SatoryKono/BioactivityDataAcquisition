@@ -1,0 +1,76 @@
+{
+  "issue": 14860,
+  "controls_sha256": "672fed612a7a3ec29883f0b6d474bf1edc36ca0962b42ba091112e9df4432cf2",
+  "binding_sha256": "4f1e4c0eaf64b1d272107ee29a760a6789fc39283a9f7ab210ecf227a8e553bf",
+  "gold_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+  "version": 13,
+  "table_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+  "research_sha256": "7935e1180495acbc8908ef4f0a281030ac6b48bb30948726475fb84ffc190c3a",
+  "release_sha256": null,
+  "release_authorized": false,
+  "decisions": [
+    {
+      "decision_id": "RF101:1.0.0:CHEMBL1250349",
+      "decision_sha256": "40a16839ddc06b172f2717dc3c1755f0b9effc3a23b922994ad187d2a776f52b",
+      "row_sha256": "e8d53e1f1b32e78435047b99d02e8281f7e1ad806243ce4ff38dbec8880140a2",
+      "component_role": "unknown",
+      "axis": "family",
+      "operation": "historical_replay",
+      "l2d": "DENIED",
+      "reason": "RF102_PARENT_HOLD"
+    },
+    {
+      "decision_id": "RF101:1.0.0:CHEMBL2311237",
+      "decision_sha256": "2651d058e578a75cba0a8461bf3850352bb1f7e37ba32e73ef9d29cffa6593dd",
+      "row_sha256": "95b0a280c15fa30b7ce3f93fe9890204c2ee0744e28e3f8bf43f66584462827b",
+      "component_role": "unknown",
+      "axis": "family",
+      "operation": "historical_replay",
+      "l2d": "DENIED",
+      "reason": "RF102_PARENT_HOLD"
+    },
+    {
+      "decision_id": "RF101:1.0.0:CHEMBL4105913",
+      "decision_sha256": "d7bbd7a8e0a3e848752844ec866a2162e34f6d0fb28e2e273ade9be5c3bcf46b",
+      "row_sha256": "6176eb40dbf62b48cf97b4f1f65f444a95e5f6e18e4aceb20142f8d566a3ab41",
+      "component_role": "unknown",
+      "axis": "catalysis",
+      "operation": "historical_replay",
+      "l2d": "DENIED",
+      "reason": "RF102_PARENT_HOLD"
+    },
+    {
+      "decision_id": "RF101:1.0.0:CHEMBL4630804",
+      "decision_sha256": "c1e9f47a11f75f22fb718e1e77895c7e30b86781f90dc75c90db8f6014e31474",
+      "row_sha256": "6d3f6bfc041a81817a6fd837db5bae5e95b91e37da8b35a4063e3f6578439898",
+      "component_role": "unknown",
+      "axis": "family",
+      "operation": "historical_replay",
+      "l2d": "DENIED",
+      "reason": "RF102_PARENT_HOLD"
+    },
+    {
+      "decision_id": "RF101:1.0.0:CHEMBL4680035",
+      "decision_sha256": "982f7755a97f35e6e62cbdd8f432241804598875fdfacd1412f6a4b2b05e95ba",
+      "row_sha256": "94404a191e39633d19ba94cf6de70d17e6f20ec3d6e9f3c4aa76604fc7a0e254",
+      "component_role": "unknown",
+      "axis": "family",
+      "operation": "historical_replay",
+      "l2d": "DENIED",
+      "reason": "NO_L2D_REAUTHORIZATION"
+    },
+    {
+      "decision_id": "RF101:1.0.0:CHEMBL5045",
+      "decision_sha256": "82075d9a2aa6da0b1b0997704677db08d3d5ad1921d53698d8beed8304a1d292",
+      "row_sha256": "e45b5a05f4ef1ff2efbcb01ed1b247fcbf6e5990392ac091507565eaa8793896",
+      "component_role": "unknown",
+      "axis": "family",
+      "operation": "historical_replay",
+      "l2d": "DENIED",
+      "reason": "NO_L2D_REAUTHORIZATION"
+    }
+  ],
+  "unexamined": [],
+  "gating_enabled": false,
+  "catalog_application": "DISABLED"
+}
