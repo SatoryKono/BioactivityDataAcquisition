@@ -1,0 +1,192 @@
+{
+  "issue": 14839,
+  "parent": 14655,
+  "protocol": "RF208-integration-1",
+  "date_utc": "2026-12-20",
+  "base": "d171167656c317fbc581599fee356c9efa921e5b",
+  "evidence_commits": {
+    "14836": "920ef04066c00b41010f4dd08d51d0babb2d2cd5",
+    "14837": "25859823ec060e1cb71ea5d4d5586951848fe361",
+    "14838": "1c1557ffad174e8189f4e5b5b20d01ae92f81651"
+  },
+  "source_sha256_lf": {
+    "reports/evidence/14836/README.md": "96b43c3e5de97d05c51ed3420715246d3d6ab8fd52e68a0f7ed0d3de98010329",
+    "reports/evidence/14836/manifest.json": "a86eba582656fc4d567384bd4f488468e4dfc0b38d056cf6ae31b6e72838c79c",
+    "reports/evidence/14836/families.csv": "b7dea52e24a35506b70c5bf1c8cea701d3c689733ec32819cf4a9bf5aced4ee8",
+    "reports/evidence/14837/README.md": "883342fb9cb0419a64ceb2803ac9c0e4dd4b9272a56a903f2138fa7a3388ac40",
+    "reports/evidence/14837/manifest.json": "0ab9d87f61bfce5e2ca9b9985973fad56990d9e002ca3aeb1c3ab0b08d042773",
+    "reports/evidence/14837/activation.csv": "d67478b0162ce6b2eac543a6ae061bb06c4516002f67018846c60ff23f3b3d9c",
+    "reports/evidence/14837/observations.csv": "ae4349e73d227748fc396c113ea74f51a552d8caa5a27211393bb14daad7942c",
+    "reports/evidence/14837/sources.csv": "13ec2b8dd0cb471ff5e2cf9c5be30b7258c3e3b5c8731f08317873e6bf6f6169",
+    "reports/evidence/14838/README.md": "e04ac0e667299a40cd4cc279d6448027270c77e17905a4e037f9ffa54d12fed3",
+    "reports/evidence/14838/manifest.json": "8e6913f8ca1e4c36c29232cb5b3c4cf0fdd01358cd08c6cc0efc7881d553b48c",
+    "reports/evidence/14838/roles.csv": "66d461971f92d14deabeef3acff5236572a76e34fc8272bcf2179bccdec26fe5",
+    "reports/evidence/14838/sources.csv": "5d0f712b1df9bf7cf94156f4934e88051abbbe99ba6a769df0a06b89a039b795",
+    "reports/evidence/14794/input-manifest.json": "1e3373969d60610c06d2cc16bd335bd6faa9589a7060255f8acb9007aa6bed0d",
+    "docs/02-architecture/decisions/ADR-067-controlled-target-class-correction.md": "32a8d35d7e82016e3e3029438c7511ff4af4dc5e157155e8cc76158257b18ac4",
+    "docs/02-architecture/decisions/ADR-068-multidimensional-target-taxonomy.md": "a4ec67b9b4d0c4758d5dd85390942ec2867426e26b4356e80f50534a675ab7ff",
+    "src/bioetl/domain/normalization/target_effective_subclass.py": "a8a60a5067d340410434aef5784918925e0f731ffbbbbc1d0b9b25ac2e696235",
+    "src/bioetl/domain/normalization/target_subclass_decision.py": "76ecec52d97d9987dd208c00825ffda638dbf747cc8a5b193ba234363a1b1163"
+  },
+  "channels_csv_sha256_lf": "c3e25bf22ec38c088073a734f37fe9ee9ee8aeb6ac2185a913a880f38dc8ae81",
+  "cohort_ids_sha256": "9055139c2ca1519806ae528c7bfb4e71217c15f06f90023ea6f68a11fb4f9351",
+  "delta": {
+    "path": "reports/local/gold13-0025-a58d6f14/a2/full/data/output/gold/chembl/target",
+    "table_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "version": 13,
+    "profile": "v37-offline-005",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "ids_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "part_sha256": [
+      "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d"
+    ],
+    "log_sha256": "b723db94cc672c55cbed0fd30b2d7676b91d216db49f15a9f39227ede627cc60"
+  },
+  "uniprot": "2026_04",
+  "gtopdb": "2026.3.1",
+  "appendix": {
+    "path": "reports/audit-runs/closeout-14706-14724-20261219/14721/source-check",
+    "status": "LABELS_AND_KEYS_CHECKED_NOT_SIGNED",
+    "allow_qualification": false,
+    "ids_sha256": "6a4df5ffd2b51a0d0bb6c9438038ff41063f369443fc76dce3f9037a070d1390",
+    "sha256": {
+      "A-transcription-normalized.csv": "543a68304fb653ebec4edd642e7df67568c9e077cb37267d996147541232ca4c",
+      "ids-Ion-Channel.csv": "243a0cf12a5c0ab50c04d2c03ca575dbe47887d40318b569de1f6febf0590411"
+    }
+  },
+  "additional_control": {
+    "query": "(gene_exact:RYR2) AND (organism_id:9615)",
+    "fields": "accession,gene_primary,organism_id,length,protein_name,version,sequence",
+    "release": "2026_04",
+    "tsv_sha256": "c6f0967e35ce6903925af1528484353de33c210eafea0c89039f9ef756558797",
+    "accession": "A0A8I3MT21",
+    "entry_version": "23",
+    "length": 4967,
+    "sequence_sha256": "81e163563be7b36ffacc6bf3e9b208fd7cb1655de8c5219a04c15ff7fc6e2e28",
+    "fragment": "Q8WN72",
+    "start_inclusive": 3100,
+    "end_inclusive": 3271,
+    "occurrences": 1,
+    "extends_cohort": false
+  },
+  "integration": {
+    "rows": 83,
+    "counts": {
+      "review_route": {
+        "TC-RF-206": 64,
+        "TC-RF-205": 18,
+        "TC-RF-208": 1
+      },
+      "official_verdict": {
+        "HOLD_NO_MATCH": 76,
+        "PRESERVE_BOTH": 4,
+        "HOLD_AMBIGUOUS": 3
+      },
+      "kb_verdict": {
+        "HOLD_UNREVIEWED": 14,
+        "ACCEPT_KB_METADATA": 55,
+        "HOLD_FRAGMENT": 9,
+        "HOLD_XREF_ONLY": 5
+      },
+      "activation_basis": {
+        "OTHER_FORM": 9,
+        "PARTNER": 18,
+        "FRAGMENT": 9,
+        "MODULATION": 10,
+        "NO_ASSAY": 10,
+        "ASSEMBLY": 15,
+        "OBSERVED": 11,
+        "NEGATIVE_TEST": 1
+      },
+      "role": {
+        "UNRESOLVED": 31,
+        "AUX_CANDIDATE": 9,
+        "FRAGMENT_UNKNOWN": 9,
+        "HETERO_COMPONENT": 5,
+        "MULTIPLE_ASSEMBLIES": 2,
+        "AUXILIARY": 9,
+        "CURRENT_ASSOCIATED": 10,
+        "PORE_EVIDENCE": 4,
+        "HOMOMER": 3,
+        "MONOMER": 1
+      },
+      "finding": {
+        "WITHHOLD": 49,
+        "EXPERIMENT_ONLY": 34
+      },
+      "functional_scope": {
+        "WITHHOLD_FUNCTION": 49,
+        "ROLE_CONTEXT": 23,
+        "BOTH_CONTEXTS": 11
+      },
+      "rf216": {
+        "WITHHOLD": 72,
+        "CONTEXT_ONLY": 11
+      }
+    },
+    "observations": 16,
+    "unique_pmids": 73,
+    "shared_pmids": 44,
+    "unexamined": []
+  },
+  "controls": {
+    "order_invariant": true,
+    "originals": 83,
+    "rejected": {
+      "validate": 341,
+      "integrate": 12
+    },
+    "mutations": 353
+  },
+  "handoff": {
+    "decision_key": "decision_id",
+    "tc_rf_205": {
+      "issue": 14652,
+      "route": "parent",
+      "rows": 18
+    },
+    "tc_rf_206": {
+      "issue": 14653,
+      "route": "subclass",
+      "rows": 64
+    },
+    "tc_rf_208": {
+      "issue": 14655,
+      "route": "review_required",
+      "target_id": "CHEMBL4129"
+    },
+    "tc_rf_216": {
+      "issue": 14663,
+      "contexts": 16,
+      "targets": 11,
+      "admitted_mechanisms": 0,
+      "profile_axis_enabled": false
+    }
+  },
+  "source_replays": {
+    "appendix_composition": true,
+    "uniprot_batches": 7,
+    "dog_control": true,
+    "delta_read_only": true
+  },
+  "rf116": {
+    "issue": 14635,
+    "probe": "Hydrolase",
+    "rows": 83,
+    "accepted_argument": "OMITTED",
+    "diagnostic": {
+      "registry_originals": 83,
+      "registry_false_accepts": 0,
+      "plain_originals": 83,
+      "plain_false_accepts": 83
+    },
+    "qualification": "NOT_RUN",
+    "zero_false_accepts": false
+  },
+  "result": "REGISTRY_CHECKED",
+  "independent_review": "NOT_RUN",
+  "profile_writes": 0,
+  "parent_changes": 0,
+  "production_admitted": false,
+  "parent_ready": false
+}
