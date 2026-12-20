@@ -2543,6 +2543,8 @@ Target 3.7.0. Рабочего допуска нет. Словарь #14521 оп
 Исторический файл RF-001b отражает состояние до этого решения.
 Утверждение названий не даёт разрешения на отдельные назначения.
 
+Словарь подклассов версии `1.0.0` описан в [отдельном регламенте](iuphar-subclass-dictionary.md).
+
 В `remaining-if-accepted.csv` выберите `Other Protein Target`, пустой
 `packet` и `family_plus_function`. В `reports/evidence/target-gold-v13`
 сверьте хеши из `rf002a-review.json` с `rf002a-review.csv` и

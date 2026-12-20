@@ -58,6 +58,7 @@ ______________________________________________________________________
 | [Backfill/Rebuild](backfill-rebuild.md)                 | Data backfill and rebuild procedures               | P2       |
 | [Schema Evolution](schema-evolution.md)                 | Handling schema changes                            | P2       |
 | [IUPHAR Target Classification](iuphar-target-classification.md) | Pinned shadow acceptance and paired target V31 promotion/rollback | P2 |
+| [IUPHAR Subclass Dictionary](iuphar-subclass-dictionary.md) | Versioned subclass labels, scoped aliases and exception registry | P1 |
 | [Canonical Semantic Field Unification](canonical-semantic-field-unification.md) | Registry-driven canonical field rename/drift prevention runbook | P2 |
 | [Retention-Sensitive Cleanup](retention-sensitive-cleanup.md) | Bounded cleanup gate for protected data, fixtures, reports, archives, and control-plane artifacts | P1 |
 | [ChEMBL Molecule Phase Recovery](molecule-phase-recovery.md) | Restore processed chembl_molecule snapshots from preserved Bronze after max_phase / Gold-filter fixes | P1 |
