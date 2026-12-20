@@ -7,8 +7,8 @@
 
 | Metric | Value |
 | --- | --- |
-| Doc-like files | 4366 |
-| Tracked doc-like files | 4366 |
+| Doc-like files | 4369 |
+| Tracked doc-like files | 4369 |
 | Ignored local docs/reports files | 0 |
 | Duplicate groups | 80 |
 | Generated without route or exception | 0 |
@@ -18,7 +18,7 @@
 
 | Tracking State | Count |
 | --- | --- |
-| tracked | 4366 |
+| tracked | 4369 |
 
 ## Lifecycle Counts
 
@@ -26,7 +26,7 @@
 | --- | --- |
 | active_backlog | 1 |
 | active_quality_baseline | 135 |
-| closeout_evidence | 168 |
+| closeout_evidence | 169 |
 | docs_reports_curated_entrypoint | 2 |
 | docs_reports_curated_or_historical_report | 56 |
 | docs_reports_generated_or_route_owned | 8 |
@@ -38,7 +38,7 @@
 | plans_governance_entrypoint | 1 |
 | published_skill_reference_redirect | 26 |
 | reports_workspace_entrypoint | 1 |
-| supporting_context | 2 |
+| supporting_context | 3 |
 | working_report | 488 |
 
 ## GitHub Issue Drafts And Packs
@@ -54,9 +54,9 @@
 | --- | --- |
 | Active | 807 |
 | Archived | 1554 |
-| Canonical | 82 |
+| Canonical | 83 |
 | Generated | 1078 |
-| Working | 845 |
+| Working | 847 |
 
 ## Surface Families
 
@@ -64,17 +64,17 @@
 | --- | --- |
 | active | 807 |
 | archive | 1554 |
-| canonical | 82 |
+| canonical | 83 |
 | generated | 1078 |
-| working | 845 |
+| working | 847 |
 
 ## Recommended Actions
 
 | Action | Count |
 | --- | --- |
-| archive-after-migration | 542 |
+| archive-after-migration | 543 |
 | generate-automatically | 1078 |
-| keep | 2746 |
+| keep | 2748 |
 
 ## Cleanup Candidates
 
@@ -93,6 +93,7 @@
 | `docs/03-guides/dashboards/archive/audit-protocols/dux5-screenshot-regression-protocol.md` | Working | 4 | archive-after-migration |
 | `docs/03-guides/dashboards/archive/audit-protocols/dux6-residual-readability.md` | Working | 3 | archive-after-migration |
 | `docs/03-guides/dashboards/migration-map-v2.md` | Working | 3 | archive-after-migration |
+| `docs/plans/14626-RF111-independent-review-plan.md` | Working | 0 | archive-after-migration |
 | `docs/plans/dashboard-design-audit-2026-12-14.md` | Working | 1 | archive-after-migration |
 | `docs/plans/memory-recovery-2026-11-17.md` | Working | 1 | archive-after-migration |
 | `docs/reports/audit/N1_SHADOW_STATUS.md` | Working | 0 | archive-after-migration |
@@ -159,7 +160,6 @@
 | `reports/NAMED_BLOCKER_12464.md` | Working | 0 | archive-after-migration |
 | `reports/acceptance/P04-REM-R10-acceptance-matrix.json` | Working | 0 | archive-after-migration |
 | `reports/acceptance/P04-REM-R10-acceptance-matrix.md` | Working | 0 | archive-after-migration |
-| `reports/acceptance/receipt-12069.md` | Working | 0 | archive-after-migration |
 
 ## Generated Artifact Examples
 

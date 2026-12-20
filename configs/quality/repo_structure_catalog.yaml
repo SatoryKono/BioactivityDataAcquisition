@@ -17,6 +17,8 @@ plans:
       lifecycle: supporting_context
     - path: docs/plans/dashboard-design-audit-2026-12-14.md
       lifecycle: supporting_context
+    - path: docs/plans/14626-RF111-independent-review-plan.md
+      lifecycle: supporting_context
   # DOC-GOV-08 (2026-07-28): supporting context plans archived to
   # docs/99-archive/plans/. Do not reintroduce without catalog update.
 

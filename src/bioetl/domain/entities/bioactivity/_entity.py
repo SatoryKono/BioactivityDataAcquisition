@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
-from typing import Any, cast
+from typing import Any
 from uuid import UUID
 
 from bioetl.domain.entities.base import BaseEntity
@@ -197,10 +197,8 @@ class Bioactivity(BaseEntity):
         }
         entity_fields = _extract_bioactivity_fields(raw_data)
 
-        merged = cast(
-            dict[str, Any],  # Any: dataclass kwargs contain heterogeneous field values.
-            {**base_fields, **entity_fields},
-        )
+        # Any: dataclass kwargs contain heterogeneous field values.
+        merged: dict[str, Any] = {**base_fields, **entity_fields}
         return cls(**merged)
 
     def with_state(self, new_state: BioactivityState) -> Bioactivity:

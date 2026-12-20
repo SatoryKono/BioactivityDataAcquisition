@@ -227,7 +227,7 @@ class BatchExecutor(BatchExecutorRuntimeStateMixin, _BatchExecutorDQMixin):  # p
             status=status,
             manifest_id=manifest_id,
         )
-        return self._debug_export_result
+        return self.debug_export_result
 
     @property
     def execution_diagnostics(self) -> JsonDict:

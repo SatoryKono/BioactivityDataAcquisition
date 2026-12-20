@@ -55,7 +55,7 @@ class _CompositeRunnerStageSupportFlowMixin:
         *,
         stage: str,
         validate: bool = True,
-        recovery_reason: str | None = None,
+        recovery_reason: object = None,
         **transition_kwargs: object,
     ) -> CompositeCheckpointState:
         """Transition immutable state and emit FSM log entry.
@@ -63,6 +63,8 @@ class _CompositeRunnerStageSupportFlowMixin:
         Keeps the validate -> with_state -> log choreography in one place while
         leaving checkpoint persistence order to the caller.
         """
+        if recovery_reason is not None and not isinstance(recovery_reason, str):
+            raise TypeError("recovery_reason must be a string or None")
         return transition_state_with_fsm_log(
             self,
             state,

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "6ca94d9627cf6ac6b3ac44753d6fba72bb4cac5a",
+  "source_ref": "e7cd07db94da84e1175cd8bb56fa42a37750aed1",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_values.py": "Hierarchy key case handling only searches text values in the provided mapping. No external access or new resource lifetime.",
+    "src/bioetl/application/pipelines/chembl/target_protein_classification_summary.py": "A deterministic per-leaf tie break sorts JSON keys in memory. No files, clients or resource handles are opened.",
+    "src/bioetl/domain/mapping/protein_class_target_type.py": "Version constants for the two classification rules only. No resource acquisition.",
+    "src/bioetl/domain/mapping/protein_class_target_type_helpers.py": "Materialized L2 to L5 names and aliases feed an in-memory label set. No external lookups.",
+    "src/bioetl/domain/normalization/target_family_subclass_catalog.py": "In-memory local family taxonomy lookup and formatting. No resource ownership change.",
+    "src/bioetl/application/composite/runner_pkg/runner.py": "Reuses typed stage dependencies bound by bind_runner_dependencies when calling execute_locked_run_phases. Existing lock lifetime unchanged.",
+    "src/bioetl/application/composite/runner_pkg/runner_observability_helpers.py": "Read-only runtime protocol describes existing attribute use. No new handles or dependency ownership changes.",
+    "src/bioetl/application/composite/runner_pkg/runner_stage_support_flow_mixin.py": "Checks the recovery reason before passing it through to the existing transition. No external operations added.",
+    "src/bioetl/application/core/batch_executor.py": "Reads the cached debug result through the existing typed property immediately after the same thread invocation. No new thread, export or handle ownership.",
+    "src/bioetl/domain/entities/bioactivity/_entity.py": "In-memory dataclass keyword argument merge uses an annotation instead of an identity cast. No I/O.",
+    "src/bioetl/infrastructure/control_plane/artifact_byte_comparison.py": "Existing YAML parsing now uses a local annotated variable. File reads, handle and comparison semantics are unchanged.",
+    "src/bioetl/infrastructure/storage/silver/operations/metadata_write_facade.py": "Self annotations describe existing finalization dependencies. No change to the metadata writer, storage lifecycle or delegation.",
+    "src/bioetl/application/composite/runner_pkg/runner_stage_mixin.py": "Type-only imports and declarations for dependencies assigned on construction, no runtime resource access."
+  },
+  "new_resources": []
+}

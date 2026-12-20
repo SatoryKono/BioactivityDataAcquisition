@@ -39,7 +39,6 @@ class CompositeRunnerObservabilityHostProtocol(Protocol):
     _logger: LoggerPort = cast(Any, None)  # Any: host attr default (PD3)
     _run_id_str: str = cast(Any, None)  # Any: host attr default (PD3)
     _run_id: RunID = cast(Any, None)  # Any: host attr default (PD3)
-    _runtime: object = cast(Any, None)  # Any: host attr default (PD3)
     _started_at: datetime | None = cast(Any, None)  # Any: host attr default (PD3)
     _dq_report_service: DQReportService | None = cast(
         Any, None
@@ -51,6 +50,9 @@ class CompositeRunnerObservabilityHostProtocol(Protocol):
     _run_ledger_service: RunLedgerService | None = cast(
         Any, None
     )  # Any: host attr default (PD3)
+
+    @property
+    def _runtime(self) -> object: ...
 
     def _record_with_ledger_service(
         self,

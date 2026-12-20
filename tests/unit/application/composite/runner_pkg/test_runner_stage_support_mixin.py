@@ -274,6 +274,24 @@ def test_transition_state_with_fsm_log_when_validate_false_then_skips_fsm_valida
 
 
 @pytest.mark.unit
+def test_invalid_recovery_reason_fails_before_transition() -> None:
+    harness = _StageSupportHarness()
+    state = make_runner_state(state=CompositePipelineState.NOT_STARTED)
+
+    with pytest.raises(TypeError, match="recovery_reason"):
+        harness._transition_state_with_fsm_log(
+            state,
+            CompositePipelineState.FAILED,
+            stage="error",
+            validate=False,
+            recovery_reason=42,
+        )
+
+    harness._fsm.log_fsm_transition.assert_not_called()
+    assert state.state == CompositePipelineState.NOT_STARTED
+
+
+@pytest.mark.unit
 def test_transition_state_with_fsm_log_when_called_then_logs_transition() -> None:
     harness = _StageSupportHarness()
     state = make_runner_state(state=CompositePipelineState.NOT_STARTED)
