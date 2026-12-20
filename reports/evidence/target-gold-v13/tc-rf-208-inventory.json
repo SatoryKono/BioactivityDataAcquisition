@@ -1,0 +1,75 @@
+{
+  "appendix_sha_254": "6a4df5ffd2b51a0d0bb6c9438038ff41063f369443fc76dce3f9037a070d1390",
+  "auxiliary_transfers_pore": false,
+  "blockers": [
+    "signed protocol A and the 83 Ion Channel list are absent",
+    "Gold v13 parquet is absent, so effective_class 83 cannot be rebuilt",
+    "#14635 is open, so the 83 Hydrolase substitutions are NOT_RUN",
+    "independent reviewer markup is NOT_RUN"
+  ],
+  "class_preserving_proposals": 65,
+  "expected_registry_size": 83,
+  "family_membership_changes_class": false,
+  "gold_cohort_sha": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+  "handoff_allowed": false,
+  "hydrolase_substitutions": {
+    "expected": 83,
+    "false_admits": null,
+    "status": "NOT_RUN"
+  },
+  "independent_review": "NOT_RUN",
+  "issue": 14655,
+  "negative_control": "auxiliary membership does not transfer pore or gates",
+  "parent_change_proposals": 18,
+  "positive_control": "official VGIC label may stay with other activation",
+  "production_cutover": "owner_decision_required",
+  "registry_rows": [],
+  "remaining_ion_channel": {
+    "count": 93,
+    "is_not_the_83": true,
+    "sha256": "3c56db5797513445258a11f8e8129c1231d52e46c3abb111d71c8a5b95e36313"
+  },
+  "rule": "TC-RF-208",
+  "ryr_controls": {
+    "CHEMBL3288": {
+      "accession": "P11716",
+      "component_id": 5787,
+      "conclusion": "full-length rabbit RyR1 identity only",
+      "effective_class": "Ion Channel",
+      "form": "full_length",
+      "length": 5037,
+      "paralog": "RYR1",
+      "sequence_sha256": "71ef29c9464af2e72e0fb1135d3cf93bf4fce7cdc482eda9ebc30ae8afcaaa70",
+      "source": "PMID:27662087",
+      "source_object": "RyR1",
+      "target_id": "CHEMBL3288",
+      "taxon": "9986"
+    },
+    "CHEMBL4020": {
+      "accession": "Q8WN72",
+      "component_id": 2339,
+      "conclusion": "fragment conductivity undetermined",
+      "conductivity": "UNDETERMINED",
+      "effective_class": "Ion Channel",
+      "form": "fragment",
+      "fragment_end": 3271,
+      "fragment_start": 3100,
+      "full_dog_length": 4967,
+      "full_dog_ryr2": "A0A8I3MT21",
+      "full_dog_sha256": "81e163563be7b36ffacc6bf3e9b208fd7cb1655de8c5219a04c15ff7fc6e2e28",
+      "length": 172,
+      "overlaps_predicted_tm": false,
+      "paralog": "RYR2",
+      "sequence_sha256": "41c0927a006be69b82565da583742ed6a8dda74ff686a8e9d25ed2912ddaabd4",
+      "source": "UniProt:Q8WN72",
+      "source_object": "172-residue dog RyR2 fragment",
+      "target_id": "CHEMBL4020",
+      "taxon": "9615"
+    },
+    "expands_original_83": false,
+    "group_size": 2
+  },
+  "status": "BLOCKED",
+  "target_subgroup": "optional",
+  "vgic_mandatory_voltage": false
+}
