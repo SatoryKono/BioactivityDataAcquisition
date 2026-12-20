@@ -14,6 +14,7 @@ from bioetl.application.composite.runner_pkg.runner_control_plane_mixin import (
 )
 from bioetl.application.composite.runner_pkg.runner_execution_orchestrator import (
     CompositeLockedExecutionContext,
+    _CompositeLockedExecutionHostProtocol,
     execute_locked_run_phases,
 )
 from bioetl.application.composite.runner_pkg.runner_key_flow import (
@@ -220,7 +221,7 @@ class CompositePipelineRunner(
     ) -> tuple[CompositeCheckpointState, CompositeExecutionContext]:
         """Execute composite phases in the canonical lock-held order."""
         locked_phase_result = await execute_locked_run_phases(
-            self,  # pyright: ignore[reportArgumentType]
+            cast(_CompositeLockedExecutionHostProtocol, self),
             CompositeLockedExecutionContext(state=state),
         )
         return locked_phase_result.state, locked_phase_result.execution_context

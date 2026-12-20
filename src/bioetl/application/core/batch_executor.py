@@ -222,12 +222,13 @@ class BatchExecutor(BatchExecutorRuntimeStateMixin, _BatchExecutorDQMixin):  # p
             return None
         if self._debug_export_result is not None:
             return self._debug_export_result
-        self._debug_export_result = await asyncio.to_thread(
+        finalized: object | None = await asyncio.to_thread(
             self._debug_export_service.finalize,
             status=status,
             manifest_id=manifest_id,
         )
-        return self._debug_export_result
+        self._debug_export_result = finalized
+        return finalized
 
     @property
     def execution_diagnostics(self) -> JsonDict:

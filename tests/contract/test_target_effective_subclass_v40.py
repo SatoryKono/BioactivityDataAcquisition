@@ -277,7 +277,9 @@ def test_graph_independently_verifies_slc_corrections():
     """Independent graph verification: paths 691/863/... => SLC, not ABC."""
     from iuphar_target_class.gtopdb_2026_3_1 import FAMILY_ROWS
 
-    parent_map = {str(fid): tuple(str(p) for p in parents) for fid, _, parents in FAMILY_ROWS}
+    parent_map = {
+        str(fid): tuple(str(p) for p in parents) for fid, _, parents in FAMILY_ROWS
+    }
 
     def path_to_root(fid: str) -> list[str]:
         path = [fid]
@@ -296,7 +298,20 @@ def test_graph_independently_verifies_slc_corrections():
             visited.add(nxt)
             path.append(nxt)
             cur = nxt
-            if cur in ("691", "692", "693", "694", "695", "696", "697", "862", "861", "690", "684", "678"):
+            if cur in (
+                "691",
+                "692",
+                "693",
+                "694",
+                "695",
+                "696",
+                "697",
+                "862",
+                "861",
+                "690",
+                "684",
+                "678",
+            ):
                 break
         path.reverse()
         return path
@@ -304,7 +319,11 @@ def test_graph_independently_verifies_slc_corrections():
     # Spot-check families 163 and 176 per issue, then all 110 unambiguous paths
     for fid in ("163", "176"):
         path = path_to_root(fid)
-        assert path == ["691", "863", "139", "163"] if fid == "163" else ["691", "863", "144", "176"]
+        assert (
+            path == ["691", "863", "139", "163"]
+            if fid == "163"
+            else ["691", "863", "144", "176"]
+        )
         assert FAMILY_SUBCLASS_BY_ID[fid] == "SLC"
 
     # Verify all 33 corrected families are SLC via graph

@@ -202,6 +202,32 @@ def _multifunctional_origin(rows: list[dict[str, object]]) -> str:
     return "multiple_informative_top_levels"
 
 
+def _resolved_row_priority(row: Mapping[str, object]) -> int:
+    component_id = _positive_int_or_none(row.get("component_id"))
+    return component_id if component_id is not None else 10**12
+
+
+def _resolved_row_sort_key(row: Mapping[str, object]) -> str:
+    return json.dumps(
+        {key: row.get(key) for key in sorted(row.keys())},
+        sort_keys=True,
+        default=str,
+    )
+
+
+def _should_replace_resolved_row(
+    previous: tuple[int, dict[str, object]],
+    row: dict[str, object],
+    priority: int,
+) -> bool:
+    if priority != previous[0]:
+        return priority < previous[0]
+    # Deterministic tie-breaker: do not depend on input order.
+    # Use lexicographically smallest JSON-serialized payload for stability.
+    # Identical rows remain idempotent.
+    return _resolved_row_sort_key(row) < _resolved_row_sort_key(previous[1])
+
+
 def _deduplicate_resolved_rows(
     rows: list[dict[str, object]],
 ) -> list[dict[str, object]]:
@@ -214,29 +240,10 @@ def _deduplicate_resolved_rows(
         if leaf_id is None:
             continue
 
-        component_id = _positive_int_or_none(row.get("component_id"))
-        priority = component_id if component_id is not None else 10**12
+        priority = _resolved_row_priority(row)
         previous = best_by_leaf.get(leaf_id)
-        if previous is None or priority < previous[0]:
+        if previous is None or _should_replace_resolved_row(previous, row, priority):
             best_by_leaf[leaf_id] = (priority, row)
-        elif priority == previous[0]:
-            # Deterministic tie-breaker: do not depend on input order.
-            # Use lexicographically smallest JSON-serialized payload for stability.
-            # Identical rows remain idempotent.
-            existing_row = previous[1]
-            # Compare by serialized hierarchy to keep deterministic choice
-            candidate_key = json.dumps(
-                {k: row.get(k) for k in sorted(row.keys())},
-                sort_keys=True,
-                default=str,
-            )
-            existing_key = json.dumps(
-                {k: existing_row.get(k) for k in sorted(existing_row.keys())},
-                sort_keys=True,
-                default=str,
-            )
-            if candidate_key < existing_key:
-                best_by_leaf[leaf_id] = (priority, row)
 
     return [best_by_leaf[leaf_id][1] for leaf_id in sorted(best_by_leaf)]
 

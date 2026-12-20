@@ -111,6 +111,17 @@ def source_hashes(
     return index
 
 
+def _casefold_hierarchy_value(
+    row: Mapping[str, object], names: tuple[str, ...]
+) -> tuple[str | None, object | None]:
+    """Return the first mixed-case column whose name matches ``names``."""
+    wanted = {name.lower() for name in names}
+    for key, value in row.items():
+        if key.lower() in wanted and value is not None and str(value).strip():
+            return key, value
+    return None, None
+
+
 def _hierarchy_level(
     row: Mapping[str, object], level: int
 ) -> tuple[dict[str, object], list[str]]:
@@ -126,32 +137,17 @@ def _hierarchy_level(
         # ColumnQualifier lowercases the field, so joined rows may carry _l{level}
         # variants. Check both capital and lower forms for robustness, plus
         # short unqualified names in both casings.
-        column, value = first_text(
-            row,
-            (
-                qualified,
-                qualified_lower,
-                f"target_protein_class_{part}_L{level}",
-                f"target_protein_class_{part}_l{level}",
-            ),
+        candidates = (
+            qualified,
+            qualified_lower,
+            f"target_protein_class_{part}_L{level}",
+            f"target_protein_class_{part}_l{level}",
         )
+        column, text = first_text(row, candidates)
+        value: object | None = text
         # Case-insensitive fallback for rows where qualifier preserved mixed case
         if value is None:
-            lower_qualified = qualified.lower()
-            lower_qualified_l = qualified_lower.lower()
-            lower_short = f"target_protein_class_{part}_l{level}"
-            short_cap_lower = f"target_protein_class_{part}_L{level}".lower()
-            for k, v in row.items():
-                if not isinstance(k, str):
-                    continue
-                lk = k.lower()
-                if (
-                    lk in (lower_qualified, lower_qualified_l, lower_short.lower(), short_cap_lower)
-                    and v is not None
-                    and str(v).strip()
-                ):
-                    column, value = k, v
-                    break
+            column, value = _casefold_hierarchy_value(row, candidates)
         if value is None:
             continue
         entry[part] = value
