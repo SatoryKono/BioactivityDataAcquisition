@@ -1,0 +1,5290 @@
+{
+  "issue": 14893,
+  "parent": 14788,
+  "baseline": {
+    "version": 13,
+    "id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "size": 9142
+  },
+  "inputs": {
+    "go-mf-candidates-14881.json": "88e08766900abca30205e3d8e53ed1afde278d7910ba7ae8ada825e9271dd15d",
+    "rf005c-remaining.csv": "b3501210932cb87052b4f086ad3fe5c49e17f4bf86584382c6b0011baf6e9521",
+    "rf005c-user-approved-979.csv": "9090ae652c0ee8950650998779eeff53917bcafa35f12f26b73318c44952b76f"
+  },
+  "cohort": "The first 150 target_id in lexical order within the pinned RF-005c remainder, identical to the GO-MF packet. Join to one current Gold v13 row and its primary component. Check UniProt accession, reverse ChEMBL reference, taxonomy and sequence version. Do not infer isoform equivalence.",
+  "sources": {
+    "endpoint": "https://rest.uniprot.org/uniprotkb/search",
+    "retrieved": "2026-12-20",
+    "release": "2026_04",
+    "raw_responses": [
+      {
+        "release": "2026_04",
+        "release_date": "04-November-2026",
+        "query": {
+          "query": "(accession:O54968 OR accession:O76021 OR accession:P01012 OR accession:P02754 OR accession:P04117 OR accession:P04799 OR accession:P18870 OR accession:P19332 OR accession:P23528 OR accession:P41134 OR accession:Q08874 OR accession:Q12931 OR accession:Q14397 OR accession:Q16236 OR accession:Q4VQ11 OR accession:Q56D28 OR accession:Q5S007 OR accession:Q60795 OR accession:Q7TNH1 OR accession:Q8VH25 OR accession:Q8VH27 OR accession:Q96CA5 OR accession:Q9BT73 OR accession:Q9BVG8 OR accession:Q9HC35)",
+          "size": "100",
+          "format": "json"
+        },
+        "sha256": "34383bcb777f32007af713c351c56a8c2ee6bbeca3a95f1619dbb7739e1539e7",
+        "size": 1421323
+      },
+      {
+        "release": "2026_04",
+        "release_date": "04-November-2026",
+        "query": {
+          "query": "(accession:A6I415 OR accession:B8PY99 OR accession:O08553 OR accession:O14782 OR accession:P07379 OR accession:P07724 OR accession:P14206 OR accession:P15196 OR accession:P35329 OR accession:P35344 OR accession:P35428 OR accession:P46406 OR accession:P53563 OR accession:P60033 OR accession:P60881 OR accession:P61814 OR accession:P97852 OR accession:Q28705 OR accession:Q5KSK8 OR accession:Q7TT78 OR accession:Q8C4U3 OR accession:Q8HY88 OR accession:Q9BDS8 OR accession:Q9QZX7 OR accession:Q9R168)",
+          "size": "100",
+          "format": "json"
+        },
+        "sha256": "5808ee86c8729a77e519809cfaac684a9242458c2c059b9dee0d4aeae65f8c85",
+        "size": 952782
+      },
+      {
+        "release": "2026_04",
+        "release_date": "04-November-2026",
+        "query": {
+          "query": "(accession:O43172 OR accession:O60885 OR accession:O75460 OR accession:O75533 OR accession:O78750 OR accession:P01106 OR accession:P01109 OR accession:P04004 OR accession:P04401 OR accession:P05113 OR accession:P14625 OR accession:P19324 OR accession:P22687 OR accession:P35384 OR accession:P35570 OR accession:P42859 OR accession:P61244 OR accession:P61964 OR accession:P79394 OR accession:Q13435 OR accession:Q15393 OR accession:Q15717 OR accession:Q2XUH7 OR accession:Q8HZP2 OR accession:Q9H0E3)",
+          "size": "100",
+          "format": "json"
+        },
+        "sha256": "e78b7525115d8d328e688b92973f10de533621d6cea4d2e3667acccd11d5084c",
+        "size": 1661790
+      },
+      {
+        "release": "2026_04",
+        "release_date": "04-November-2026",
+        "query": {
+          "query": "(accession:O14641 OR accession:O15151 OR accession:O15169 OR accession:O88566 OR accession:P01160 OR accession:P04628 OR accession:P05198 OR accession:P09544 OR accession:P11142 OR accession:P11308 OR accession:P13501 OR accession:P20917 OR accession:P55957 OR accession:P56704 OR accession:Q05BQ5 OR accession:Q0VC81 OR accession:Q2KHZ8 OR accession:Q6IYD9 OR accession:Q8NA19 OR accession:Q91ZY3 OR accession:Q96B36 OR accession:Q96JM7 OR accession:Q96QT4 OR accession:Q9Y2T1 OR accession:Q9Y468)",
+          "size": "100",
+          "format": "json"
+        },
+        "sha256": "b57af63601a37b25e9fa33fbbe74fd71afbb5a70ee958e61d888d960e3c4f7a3",
+        "size": 1413979
+      },
+      {
+        "release": "2026_04",
+        "release_date": "04-November-2026",
+        "query": {
+          "query": "(accession:G5EF15 OR accession:O14924 OR accession:O70424 OR accession:O75496 OR accession:P02545 OR accession:P02791 OR accession:P04273 OR accession:P10636 OR accession:P11940 OR accession:P25440 OR accession:P26599 OR accession:P40225 OR accession:P61981 OR accession:P84022 OR accession:Q01453 OR accession:Q05BA5 OR accession:Q07440 OR accession:Q13887 OR accession:Q15056 OR accession:Q15149 OR accession:Q16637 OR accession:Q17339 OR accession:Q6Y3N0 OR accession:Q7T1G6 OR accession:Q9NR56)",
+          "size": "100",
+          "format": "json"
+        },
+        "sha256": "fce7e4e272386c0ebf8f1f4488d80407b70add007feab753052bf0ba310319d0",
+        "size": 2061184
+      },
+      {
+        "release": "2026_04",
+        "release_date": "04-November-2026",
+        "query": {
+          "query": "(accession:A0A8I3N355 OR accession:B5THE3 OR accession:O00255 OR accession:O60583 OR accession:P00186 OR accession:P01138 OR accession:P05046 OR accession:P06307 OR accession:P11500 OR accession:P13498 OR accession:P13500 OR accession:P14598 OR accession:P15813 OR accession:P24928 OR accession:P42225 OR accession:P56470 OR accession:Q01196 OR accession:Q13951 OR accession:Q14451 OR accession:Q1A7N1 OR accession:Q39829 OR accession:Q39830 OR accession:Q9BX84 OR accession:Q9UBE0 OR accession:Q9XUB2)",
+          "size": "100",
+          "format": "json"
+        },
+        "sha256": "cef48cf720a86907f5863f66de717242337950bd676f8f4bcad3d25208b33261",
+        "size": 1387277
+      }
+    ],
+    "attribution": "UniProt Consortium, CC BY 4.0. Cross-references are as represented in this UniProt snapshot. No separately versioned release of an external database is inferred."
+  },
+  "scope": "Retrieve UniProtKB SIMILARITY and FUNCTION text objects and molecular function keywords. Require a known parent and a reviewed entry with all three fields and one or more FUNCTION ECO:0000269 PubMed references for screening. The first failed criterion is reported.",
+  "canonicalization": "SHA-256 over compact UTF-8 JSON (sorted keys, source list order, literal Unicode). SIMILARITY uses the text value list. FUNCTION uses the complete text object list including evidence.",
+  "summary": {
+    "decisions": {
+      "UNREVIEWED": 20,
+      "NO_EXPERIMENTAL_PMID": 24,
+      "NO_MF_KEYWORD": 21,
+      "CANDIDATE": 53,
+      "NO_SIMILARITY": 31,
+      "NO_PARENT": 1
+    },
+    "with_family": 114,
+    "with_mf": 117,
+    "with_experimental_references": 90,
+    "accepted": 0,
+    "gain": 0
+  },
+  "limits": [
+    "Family annotation can be inferred. Experimental evidence can refer to another function of the same protein. Confirm the specific function before mapping. No transfer or production decision."
+  ],
+  "checks": {
+    "rejected": [
+      "duplicate_id",
+      "omission",
+      "taxon",
+      "accession",
+      "component_id",
+      "form",
+      "decision",
+      "applied",
+      "gain",
+      "similarity_sha256",
+      "function_record_sha256",
+      "molecular_function_keywords",
+      "experimental_pmids",
+      "reviewed",
+      "swap_same_aggregate"
+    ],
+    "order_invariant": true
+  },
+  "rows": [
+    {
+      "target_id": "CHEMBL1075029",
+      "entity_id": "chembl:CHEMBL1075029",
+      "component_id": 4044,
+      "accession": "Q4VQ11",
+      "taxon": 9823,
+      "form": [
+        "Adenosine receptor A1"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 90,
+      "sequence_version": 1,
+      "sequence_sha256": "a4410a3801b8dbaf9d3f6e037edd13efbc7f3354047a751180632bec0958022c",
+      "reviewed": false,
+      "packet": "rf003b",
+      "reason_id": "R0001",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "8b161c2b103c7828b84abf75d799c053cc05d97989853d965b479ba6dfc326b5",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0297": "G protein-coupled receptor",
+        "KW-0675": "Receptor",
+        "KW-0807": "Transducer"
+      },
+      "function_record_sha256": "9cf976d4a8246aa264e8391e57330e9087321b76e345d483807b59921f4b4294",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "UNREVIEWED",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075053",
+      "entity_id": "chembl:CHEMBL1075053",
+      "component_id": 4116,
+      "accession": "P02754",
+      "taxon": 9913,
+      "form": [
+        "Beta-lactoglobulin"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 201,
+      "sequence_version": 3,
+      "sequence_sha256": "55568c85375d447e0bc8481cb3eedd5108f842acc25b8922d48d937a13bac273",
+      "reviewed": true,
+      "packet": "rf002d",
+      "reason_id": "R0002",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "167dc026c4589cb3218f3cbfed1f78ba6bfd28b5151fa1c1ab13d8e73b4082bf",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0494": "Milk protein"
+      },
+      "function_record_sha256": "9ddb500ea66dc99c1099bf1da1a8eacf84de4a838f4c681932a083807d2afbee",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075058",
+      "entity_id": "chembl:CHEMBL1075058",
+      "component_id": 4157,
+      "accession": "Q56D28",
+      "taxon": 10141,
+      "form": [
+        "Chemoattractant receptor-homologous molecule expressed on Th2 cells"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 119,
+      "sequence_version": 1,
+      "sequence_sha256": "66c127cc819440a6c3e74d6d6cbf28004a43a0170a66cee5a2cb93174ef10891",
+      "reviewed": false,
+      "packet": "rf003b",
+      "reason_id": "R0001",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "8e4b74af2927d61b4cb03209ca6fc3656bf4235bbd2de800e35c3b0bed6bc43e",
+      "family_count": 2,
+      "molecular_function_keywords": {
+        "KW-0297": "G protein-coupled receptor",
+        "KW-0675": "Receptor",
+        "KW-0807": "Transducer"
+      },
+      "function_record_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "function_count": 0,
+      "experimental_pmids": [],
+      "decision": "UNREVIEWED",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075061",
+      "entity_id": "chembl:CHEMBL1075061",
+      "component_id": 4160,
+      "accession": "Q8VH27",
+      "taxon": 10141,
+      "form": [
+        "Muscarinic acetylcholine receptor"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 154,
+      "sequence_version": 1,
+      "sequence_sha256": "81084084c60739a829c4a71a39bc3a9a8f43f36d6277b5cc69125b8cc5ed4962",
+      "reviewed": false,
+      "packet": "rf003b",
+      "reason_id": "R0001",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4c96909672521962d50578774dcaf6758b841e5e1ef4de4624a1028cb824d657",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0297": "G protein-coupled receptor",
+        "KW-0675": "Receptor",
+        "KW-0807": "Transducer"
+      },
+      "function_record_sha256": "ee958e2cbead2ce69f62ea513776a86e6998ea04e1cf6d583853fa5da1c5c671",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "UNREVIEWED",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075071",
+      "entity_id": "chembl:CHEMBL1075071",
+      "component_id": 4170,
+      "accession": "Q8VH25",
+      "taxon": 10141,
+      "form": [
+        "Muscarinic acetylcholine receptor"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 116,
+      "sequence_version": 1,
+      "sequence_sha256": "5f36bc0d889de7af9236dfe5c940b53f95aad28a931a01b0705680754a0a11f7",
+      "reviewed": false,
+      "packet": "rf003b",
+      "reason_id": "R0001",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4c96909672521962d50578774dcaf6758b841e5e1ef4de4624a1028cb824d657",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0297": "G protein-coupled receptor",
+        "KW-0675": "Receptor",
+        "KW-0807": "Transducer"
+      },
+      "function_record_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "function_count": 0,
+      "experimental_pmids": [],
+      "decision": "UNREVIEWED",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075084",
+      "entity_id": "chembl:CHEMBL1075084",
+      "component_id": 4230,
+      "accession": "P18870",
+      "taxon": 9031,
+      "form": [
+        "Transcription factor Jun"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 171,
+      "sequence_version": 2,
+      "sequence_sha256": "a271ad31c7a501eaa563fc52a2e0ffec466528e68dcae781fb0cca801505bd7c",
+      "reviewed": true,
+      "packet": "rf002d",
+      "reason_id": "R0003",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "018369c741c21b78a4a39ee795d24dc2c7c24bf5d7187456609c4bf0b07478d3",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0010": "Activator",
+        "KW-0238": "DNA-binding"
+      },
+      "function_record_sha256": "c956856654192f252d626a046968e851e9ebfd42af57c2cab260193a0b420fd1",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075085",
+      "entity_id": "chembl:CHEMBL1075085",
+      "component_id": 4231,
+      "accession": "P01012",
+      "taxon": 9031,
+      "form": [
+        "Ovalbumin"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 211,
+      "sequence_version": 2,
+      "sequence_sha256": "5bfa51fde97d63adfadd573fc73d59e0115ad4ae7d54838cd433abd65ec4d0c9",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0004",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "1d4c687862f35240423524dfd654da601753921430423cf68ef42d7817e882bb",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "ae141f4a89121a8c048d4ca2e0dfe3d8014ab8ba7ea39a427b5aae2401d761f7",
+      "function_count": 1,
+      "experimental_pmids": [
+        "3732511",
+        "6749856"
+      ],
+      "decision": "NO_MF_KEYWORD",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075094",
+      "entity_id": "chembl:CHEMBL1075094",
+      "component_id": 3947,
+      "accession": "Q16236",
+      "taxon": 9606,
+      "form": [
+        "Nuclear factor erythroid 2-related factor 2"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 230,
+      "sequence_version": 3,
+      "sequence_sha256": "850aba8ba2a5e1681e7e3dbc08958a52248c816c95be57b749d282e591253998",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0005",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "954c523acd7f6e3d721093477def45acd465467186a0d5d6bf5a4c17581f5924",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0010": "Activator",
+        "KW-0238": "DNA-binding"
+      },
+      "function_record_sha256": "29e0f6a250cd5307ecff86d29d37dd0adfbcc32ffaccbae3539c99254180f3ab",
+      "function_count": 1,
+      "experimental_pmids": [
+        "11035812",
+        "15601839",
+        "19489739",
+        "20452972",
+        "29018201",
+        "29590092",
+        "30158636",
+        "31398338",
+        "33009401",
+        "7937919"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075104",
+      "entity_id": "chembl:CHEMBL1075104",
+      "component_id": 3994,
+      "accession": "Q5S007",
+      "taxon": 9606,
+      "form": [
+        "Leucine-rich repeat serine/threonine-protein kinase 2"
+      ],
+      "parent": "Enzyme",
+      "uniprot_entry_version": 203,
+      "sequence_version": 2,
+      "sequence_sha256": "f6fea4a0ecf23ce4fe6deaf1145f7085b09640114bfa8d09ccfef82af66d534a",
+      "reviewed": true,
+      "packet": "rf003a",
+      "reason_id": "R0006",
+      "prior_outcome": "HOLD",
+      "overlap_979": true,
+      "similarity_sha256": "fab3f02e6e2eaeacb57fe8672d678be1edb19f04bebee62200a09a68c50f8a1a",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0343": "GTPase activation",
+        "KW-0378": "Hydrolase",
+        "KW-0418": "Kinase",
+        "KW-0723": "Serine/threonine-protein kinase",
+        "KW-0808": "Transferase"
+      },
+      "function_record_sha256": "b66bd199ed73ee623278eae7b29c2b3816b370dbe3863d0ddbfdd71fd877d69c",
+      "function_count": 1,
+      "experimental_pmids": [
+        "17114044",
+        "18230735",
+        "20949042",
+        "21850687",
+        "22012985",
+        "23395371",
+        "24687852",
+        "25201882",
+        "26014385",
+        "26824392",
+        "27830463",
+        "28720718",
+        "29125462",
+        "29127255",
+        "29212815",
+        "30209220",
+        "30398148",
+        "30635421",
+        "38127736",
+        "38227290"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075114",
+      "entity_id": "chembl:CHEMBL1075114",
+      "component_id": 4004,
+      "accession": "Q9HC35",
+      "taxon": 9606,
+      "form": [
+        "Echinoderm microtubule-associated protein-like 4"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 212,
+      "sequence_version": 3,
+      "sequence_sha256": "0af5430cc3a0160f705d58794171e5ceccbb64eb3d634df67dedb6d409e90ffb",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0007",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "30a0635ec4d6d032602ac19ca874ad84abd59cedb5b77e5ca6f7794c40acf06b",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "0def960810919eed7d606964ad416ba3b9ab41b632c3aa9c2c9dad1167a04ac6",
+      "function_count": 1,
+      "experimental_pmids": [
+        "16890222",
+        "25789526",
+        "31409757"
+      ],
+      "decision": "NO_MF_KEYWORD",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075116",
+      "entity_id": "chembl:CHEMBL1075116",
+      "component_id": 4055,
+      "accession": "P41134",
+      "taxon": 9606,
+      "form": [
+        "DNA-binding protein inhibitor ID-1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 235,
+      "sequence_version": 3,
+      "sequence_sha256": "47b6091c242a29270b9088dff398ee1c6fc4884b13eaba31b49ec774694745bc",
+      "reviewed": true,
+      "packet": "rf002g",
+      "reason_id": "R0008",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0217": "Developmental protein",
+        "KW-0678": "Repressor"
+      },
+      "function_record_sha256": "0b7c5e92fba18f0ea67e77ad53feebbbfed96e7342a7270ffaf98fab2127b3e6",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075117",
+      "entity_id": "chembl:CHEMBL1075117",
+      "component_id": 4056,
+      "accession": "P19332",
+      "taxon": 10116,
+      "form": [
+        "Microtubule-associated protein tau"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 200,
+      "sequence_version": 3,
+      "sequence_sha256": "b86d540cd40bb76ccd4fc97ef35a11b07014e0ba1384781a9a6a89c304e47b3e",
+      "reviewed": true,
+      "packet": "rf002f",
+      "reason_id": "R0009",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "0d3502552410fa9af172406d85b45cc5315c5d4ba55b68ab517ddd438646bac3",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075118",
+      "entity_id": "chembl:CHEMBL1075118",
+      "component_id": 4057,
+      "accession": "P04117",
+      "taxon": 10090,
+      "form": [
+        "Fatty acid-binding protein, adipocyte"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 227,
+      "sequence_version": 3,
+      "sequence_sha256": "bc3cc2f8e0397edccdfcfe9d59838d1c1322d76064182ec35d0af9cc798d7cf9",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0010",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "2a2413fd0a60c050f55c12b485bc1b9434277fdd913ba00f343606caf6375ebf",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "9350d75b890895282f89c132338b036a4ac684d22cc953c3057d1d15847e68c2",
+      "function_count": 1,
+      "experimental_pmids": [
+        "12077340",
+        "16574478",
+        "17516629"
+      ],
+      "decision": "NO_MF_KEYWORD",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075119",
+      "entity_id": "chembl:CHEMBL1075119",
+      "component_id": 4058,
+      "accession": "Q9BVG8",
+      "taxon": 9606,
+      "form": [
+        "Kinesin-like protein KIFC3"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 205,
+      "sequence_version": 4,
+      "sequence_sha256": "7c21fcd640709c07a94f2a084e79169592e0579b08769cfbf91ad1de9f1d4c8e",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0011",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "46266572165d8c977123b5c6afeddaa45176d76a420378929a45d97f12c5a273",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0505": "Motor protein"
+      },
+      "function_record_sha256": "6266f5eb80717f67e747dfa3b826f441722ece2a31edade6831d81f53796cbeb",
+      "function_count": 1,
+      "experimental_pmids": [
+        "19041755"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075125",
+      "entity_id": "chembl:CHEMBL1075125",
+      "component_id": 4064,
+      "accession": "P04799",
+      "taxon": 10116,
+      "form": [
+        "Cytochrome P450 1A2"
+      ],
+      "parent": "Enzyme",
+      "uniprot_entry_version": 200,
+      "sequence_version": 2,
+      "sequence_sha256": "3e88a93c72bd387d403708649cf3ef56f19d38b174e7de590bd9141451829666",
+      "reviewed": true,
+      "packet": "rf003a",
+      "reason_id": "R0012",
+      "prior_outcome": "HOLD",
+      "overlap_979": true,
+      "similarity_sha256": "13509954e6067ad7689e7f04b3b2c1f15a8d8cd90cb8aa8847c8a9a8e8fc5ab6",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0456": "Lyase",
+        "KW-0503": "Monooxygenase",
+        "KW-0560": "Oxidoreductase"
+      },
+      "function_record_sha256": "199bd64550cb405c863e8211180ffab83867602005d8cb5d146976d843fa7b90",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075127",
+      "entity_id": "chembl:CHEMBL1075127",
+      "component_id": 4066,
+      "accession": "Q96CA5",
+      "taxon": 9606,
+      "form": [
+        "Baculoviral IAP repeat-containing protein 7"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 217,
+      "sequence_version": 2,
+      "sequence_sha256": "2c687a2168b82ea10be9b8cd7d2fc0a27f02c58562c65bc3940d2c090cf9acdb",
+      "reviewed": true,
+      "packet": "rf002b",
+      "reason_id": "R0013",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "0f0ae35b8333e74ceb3aac33a30ee492a7a26b69d6903426bdc9c71ace192d94",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0646": "Protease inhibitor",
+        "KW-0789": "Thiol protease inhibitor",
+        "KW-0808": "Transferase"
+      },
+      "function_record_sha256": "cabf87d358c6e9ac5f753d40a8dab946afcf9b42c3621917c25ccbd68308c127",
+      "function_count": 3,
+      "experimental_pmids": [
+        "11024045",
+        "11084335",
+        "11162435",
+        "11322947",
+        "11865055",
+        "16729033",
+        "17294084",
+        "18034418"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075129",
+      "entity_id": "chembl:CHEMBL1075129",
+      "component_id": 4068,
+      "accession": "P23528",
+      "taxon": 9606,
+      "form": [
+        "Cofilin-1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 258,
+      "sequence_version": 3,
+      "sequence_sha256": "22bd7110002e52ef523dbcc619ec5ea36fca42dea18f94cae1b10eca69a71c23",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0014",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "b2a09cb42a702e05dba2c541c1644b98f6fd5890d5e318c7101b345fd180051e",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0009": "Actin-binding"
+      },
+      "function_record_sha256": "7a633fd6cda06a13a199a563432a718c7eaa75d68ef28141e8f94c3d577eaab8",
+      "function_count": 1,
+      "experimental_pmids": [
+        "11812157",
+        "15580268",
+        "21834987",
+        "23633677",
+        "33670794"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075132",
+      "entity_id": "chembl:CHEMBL1075132",
+      "component_id": 4122,
+      "accession": "Q12931",
+      "taxon": 9606,
+      "form": [
+        "Heat shock protein 75 kDa, mitochondrial"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 233,
+      "sequence_version": 3,
+      "sequence_sha256": "b2721ad16dac1f7766710eec17b071ca9b7c39fe5f8eab14d43b26c83b43e3e0",
+      "reviewed": true,
+      "packet": "rf002b",
+      "reason_id": "R0015",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "3445e279db17a089aadaee9bbaf2bc389984195e8719c1d76275d651963026b8",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0143": "Chaperone"
+      },
+      "function_record_sha256": "ea8ba92b717799a2bc59c27e8b9c77c8b6e0a0a67510beb0945da14763348240",
+      "function_count": 1,
+      "experimental_pmids": [
+        "23525905",
+        "23564345",
+        "23747254"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075137",
+      "entity_id": "chembl:CHEMBL1075137",
+      "component_id": 4127,
+      "accession": "Q9BT73",
+      "taxon": 9606,
+      "form": [
+        "Proteasome assembly chaperone 3"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 161,
+      "sequence_version": 1,
+      "sequence_sha256": "79d2463c8acf45633d510db5e7e97e62956456a45077c80daec252c1dd5b3e37",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0016",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "9961e71fed0db676b5bc46013ebfe74df9014b407175737ef4b094bbf94f8a83",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0143": "Chaperone"
+      },
+      "function_record_sha256": "ff9a334d8ca1a166f0e07249d154bbfd31c147ca60f14914ac354fca9e687783",
+      "function_count": 1,
+      "experimental_pmids": [
+        "17189198"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075139",
+      "entity_id": "chembl:CHEMBL1075139",
+      "component_id": 4129,
+      "accession": "O76021",
+      "taxon": 9606,
+      "form": [
+        "Ribosomal L1 domain-containing protein 1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 210,
+      "sequence_version": 3,
+      "sequence_sha256": "f1f8d12cde512705217f61ce14121b393845e41c8cc462c34bf94a54c209433f",
+      "reviewed": true,
+      "packet": "rf002c",
+      "reason_id": "R0017",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "c431c77e1d7e133c8a99ec5fcf698b53d1de4d9da0d0ff49a86b9500196d316d",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "ad97897919801937b68859b200dc44d8707a09d89cf8db352972d6abe7944ced",
+      "function_count": 1,
+      "experimental_pmids": [
+        "18678645",
+        "22419112"
+      ],
+      "decision": "NO_MF_KEYWORD",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075141",
+      "entity_id": "chembl:CHEMBL1075141",
+      "component_id": 4172,
+      "accession": "O54968",
+      "taxon": 10116,
+      "form": [
+        "Nuclear factor erythroid 2-related factor 2"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 183,
+      "sequence_version": 2,
+      "sequence_sha256": "56a36694aa40e5c82ced88c7aa289ce657c56d5e1e978661bba38e57284f2f51",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0005",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "954c523acd7f6e3d721093477def45acd465467186a0d5d6bf5a4c17581f5924",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0010": "Activator",
+        "KW-0238": "DNA-binding"
+      },
+      "function_record_sha256": "b5e1f467c74410f016936d6c306c8fc8dde249db52bbc4f6fe93c13ff190ffc6",
+      "function_count": 1,
+      "experimental_pmids": [
+        "16314513"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075142",
+      "entity_id": "chembl:CHEMBL1075142",
+      "component_id": 4173,
+      "accession": "Q08874",
+      "taxon": 10090,
+      "form": [
+        "Microphthalmia-associated transcription factor"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 222,
+      "sequence_version": 4,
+      "sequence_sha256": "e2fb8dfd88f0cb7e40c6f590a9a6623ef860ba21c1e62663a1a9b9f01ceefce2",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0018",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "0661a69c19264d3b864e0b58fa50d832875f6ead6eb84e4d47440e985775918a",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0010": "Activator",
+        "KW-0217": "Developmental protein",
+        "KW-0238": "DNA-binding"
+      },
+      "function_record_sha256": "b453f7a83a794b3dff9df69a7adc513e6045d2abd970030a9637d038e39d716f",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075148",
+      "entity_id": "chembl:CHEMBL1075148",
+      "component_id": 4179,
+      "accession": "Q60795",
+      "taxon": 10090,
+      "form": [
+        "Nuclear factor erythroid 2-related factor 2"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 206,
+      "sequence_version": 2,
+      "sequence_sha256": "ef2ecaee961cda44828ee9144844c80066acc9576e6a151eea65a9dd88a83041",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0005",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "954c523acd7f6e3d721093477def45acd465467186a0d5d6bf5a4c17581f5924",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0010": "Activator",
+        "KW-0238": "DNA-binding"
+      },
+      "function_record_sha256": "5a55b0e0827c666a0e0856740dbc9357ccc2e671bb72515b2737836b351fc9a8",
+      "function_count": 1,
+      "experimental_pmids": [
+        "12032331",
+        "14517290",
+        "14517554",
+        "14978030",
+        "15282312",
+        "15367669",
+        "15581590",
+        "16585964",
+        "20173742",
+        "20421418",
+        "27211851",
+        "31398338",
+        "9240432",
+        "9887101"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075150",
+      "entity_id": "chembl:CHEMBL1075150",
+      "component_id": 4181,
+      "accession": "Q7TNH1",
+      "taxon": 10036,
+      "form": [
+        "Peroxisome proliferator-activated receptor alpha"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 131,
+      "sequence_version": 1,
+      "sequence_sha256": "53acf7e67d44ecb36b70a2c43a666c1dad0de3751d922bd2fb2d281cb72c53ec",
+      "reviewed": false,
+      "packet": "rf003b",
+      "reason_id": "R0001",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "c09eafaad66ed87e93f26f677133a6babf2cc7d7c2e2e771bd577385ea33d1c3",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0010": "Activator",
+        "KW-0238": "DNA-binding",
+        "KW-0675": "Receptor"
+      },
+      "function_record_sha256": "e5b29e0dff05cda2082658d234f54293f9ef584524b38138796013d4d56c20c2",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "UNREVIEWED",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075152",
+      "entity_id": "chembl:CHEMBL1075152",
+      "component_id": 4183,
+      "accession": "Q14397",
+      "taxon": 9606,
+      "form": [
+        "Glucokinase regulatory protein"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 185,
+      "sequence_version": 6,
+      "sequence_sha256": "5e525b04a445bed7c8800f82c7b2524652b674d7863f3a9767c71879cdc9f8fe",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0007",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "25be13726bf8c93889d1eb9592ea16705fbced194bca5d0039cca13467b920c7",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "ba49dc8e8cd3b84b3d59361636861592d300eea39b7f38124669bbf597a6de3d",
+      "function_count": 1,
+      "experimental_pmids": [
+        "10456334",
+        "23621087",
+        "23733961"
+      ],
+      "decision": "NO_MF_KEYWORD",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075160",
+      "entity_id": "chembl:CHEMBL1075160",
+      "component_id": 4242,
+      "accession": "O08553",
+      "taxon": 10090,
+      "form": [
+        "Dihydropyrimidinase-related protein 2"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 214,
+      "sequence_version": 2,
+      "sequence_sha256": "0e11854976a2c0f98c04d17e68f0563dde851bf0eca20914dd5eeca9694627c0",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0019",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "09264980f1e52e3655c3fd4cb84ded352917dfb5e17fd042caaefe7795d30fe7",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0217": "Developmental protein"
+      },
+      "function_record_sha256": "e30cc65ebc331801723c53f46e4f3047aea07c008e11b9c58e62f944effc8942",
+      "function_count": 1,
+      "experimental_pmids": [
+        "22057101"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075180",
+      "entity_id": "chembl:CHEMBL1075180",
+      "component_id": 4300,
+      "accession": "P60033",
+      "taxon": 9606,
+      "form": [
+        "CD81 antigen"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 195,
+      "sequence_version": 1,
+      "sequence_sha256": "2d48a92016393745de0b5c90fb8dd160380eabaef360b817649cf8451c9511ee",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0020",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "dbdcc918b95e3bbcc547b676a5934ad797f7b0bcbce458af77815f0ba8647801",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-1183": "Host cell receptor for virus entry",
+        "KW-0675": "Receptor"
+      },
+      "function_record_sha256": "0a69235cd1f96991adde5d302c09937018b159b0314f53ac3ec6695c2383acdb",
+      "function_count": 4,
+      "experimental_pmids": [
+        "12483205",
+        "12796480",
+        "15161911",
+        "16449649",
+        "20237408",
+        "20375010",
+        "21516087",
+        "22307619",
+        "23858057",
+        "26116703",
+        "26354436",
+        "27881302",
+        "28871089",
+        "8409388",
+        "8766544"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075182",
+      "entity_id": "chembl:CHEMBL1075182",
+      "component_id": 4302,
+      "accession": "P53563",
+      "taxon": 10116,
+      "form": [
+        "Bcl-2-like protein 1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 216,
+      "sequence_version": 2,
+      "sequence_sha256": "fdbcb7636b2ac5ef27f0ba68e7a7a45f3943941334bf602cae3a0694c1ad557d",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0021",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "f49626b81cf3a8d4423a9a1afe9e04f1b2b9ea84f10b5b3020c26ddafc9c5edf",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "62fea5be0742f84a3fa8484e14c1f30fa86a1d51be996d3a901eb1794301eeb4",
+      "function_count": 3,
+      "experimental_pmids": [
+        "18250306",
+        "21926988",
+        "23792689",
+        "7828536",
+        "8662675"
+      ],
+      "decision": "NO_MF_KEYWORD",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075183",
+      "entity_id": "chembl:CHEMBL1075183",
+      "component_id": 4303,
+      "accession": "Q8HY88",
+      "taxon": 9913,
+      "form": [
+        "Potassium channel subfamily K member 2"
+      ],
+      "parent": "Ion Channel",
+      "uniprot_entry_version": 151,
+      "sequence_version": 1,
+      "sequence_sha256": "4c29a069bc4fac129e71612edc38b9938bce86dfe583ab1ed4dcef891e7222b6",
+      "reviewed": false,
+      "packet": "rf003b",
+      "reason_id": "R0022",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "ba784040f5d55b812de24aaf59b9d7f96c07c27d5869177258de2ac11ac0e3dc",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0407": "Ion channel"
+      },
+      "function_record_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "function_count": 0,
+      "experimental_pmids": [],
+      "decision": "UNREVIEWED",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075186",
+      "entity_id": "chembl:CHEMBL1075186",
+      "component_id": 4346,
+      "accession": "B8PY99",
+      "taxon": 9544,
+      "form": [
+        "C-X-C chemokine receptor type 3"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 78,
+      "sequence_version": 1,
+      "sequence_sha256": "bafc911db07abd51dd0df0c5a08ae00c7f3445c930a80793c291da2ca96cf8d3",
+      "reviewed": false,
+      "packet": "rf003b",
+      "reason_id": "R0001",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "8b161c2b103c7828b84abf75d799c053cc05d97989853d965b479ba6dfc326b5",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0297": "G protein-coupled receptor",
+        "KW-0675": "Receptor",
+        "KW-0807": "Transducer"
+      },
+      "function_record_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "function_count": 0,
+      "experimental_pmids": [],
+      "decision": "UNREVIEWED",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075194",
+      "entity_id": "chembl:CHEMBL1075194",
+      "component_id": 4354,
+      "accession": "Q5KSK8",
+      "taxon": 9615,
+      "form": [
+        "C-X-C chemokine receptor type 3"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 114,
+      "sequence_version": 1,
+      "sequence_sha256": "6caac9b6de8f575a6ed4477abc3eb5ea2f0cdfbd4ec021109f8d8e535bb32ccc",
+      "reviewed": true,
+      "packet": "rf003b",
+      "reason_id": "R0023",
+      "prior_outcome": "HOLD",
+      "overlap_979": true,
+      "similarity_sha256": "8b161c2b103c7828b84abf75d799c053cc05d97989853d965b479ba6dfc326b5",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0297": "G protein-coupled receptor",
+        "KW-0675": "Receptor",
+        "KW-0807": "Transducer"
+      },
+      "function_record_sha256": "31c7b36faf1bc462c026214d7456c068cae8ec159197280c4790fe304b110883",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075196",
+      "entity_id": "chembl:CHEMBL1075196",
+      "component_id": 4356,
+      "accession": "O14782",
+      "taxon": 9606,
+      "form": [
+        "Kinesin-like protein KIF3C"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 190,
+      "sequence_version": 4,
+      "sequence_sha256": "e05b7d0602cfa87d27647d77b07a3f4d019d15d6ff7ee91c74c8bb440368d9b3",
+      "reviewed": true,
+      "packet": "rf002d",
+      "reason_id": "R0024",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "6e6cb3243cdde661709068a3c7b76594f799f3ac1442c250b0c6c3246c459db0",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0505": "Motor protein"
+      },
+      "function_record_sha256": "4db7da816601b33b1919f40abc68c06d8f7a186e07e586a5272f83fababd32d5",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075198",
+      "entity_id": "chembl:CHEMBL1075198",
+      "component_id": 4358,
+      "accession": "P35344",
+      "taxon": 9986,
+      "form": [
+        "C-X-C chemokine receptor type 2"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 119,
+      "sequence_version": 1,
+      "sequence_sha256": "a2e9761ee69462c8c4d2c4b7ed21150137a2ed7db8aa8a2d0bb344428e015397",
+      "reviewed": true,
+      "packet": "rf003b",
+      "reason_id": "R0023",
+      "prior_outcome": "HOLD",
+      "overlap_979": true,
+      "similarity_sha256": "8b161c2b103c7828b84abf75d799c053cc05d97989853d965b479ba6dfc326b5",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0297": "G protein-coupled receptor",
+        "KW-0675": "Receptor",
+        "KW-0807": "Transducer"
+      },
+      "function_record_sha256": "7117acfbfd0ee66045088a163e712feba72901f4c274f1d105d89b2a739f501a",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075199",
+      "entity_id": "chembl:CHEMBL1075199",
+      "component_id": 4359,
+      "accession": "P46406",
+      "taxon": 9986,
+      "form": [
+        "Glyceraldehyde-3-phosphate dehydrogenase"
+      ],
+      "parent": "Enzyme",
+      "uniprot_entry_version": 173,
+      "sequence_version": 3,
+      "sequence_sha256": "106beaa60aa9d44341cdf0f1a14343e6980b7075ae64ee55811e9691400b2d29",
+      "reviewed": true,
+      "packet": "rf003a",
+      "reason_id": "R0012",
+      "prior_outcome": "HOLD",
+      "overlap_979": true,
+      "similarity_sha256": "7e205a658b2896ccd6e34362737b3ad93182046696cd3ff67eefc7155fdddb3f",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0560": "Oxidoreductase",
+        "KW-0808": "Transferase"
+      },
+      "function_record_sha256": "adf28091226cdbcf1794a97d3fdd5d276f821cd0f4a1a9889cc6e812cd3da06e",
+      "function_count": 1,
+      "experimental_pmids": [
+        "27294321"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075200",
+      "entity_id": "chembl:CHEMBL1075200",
+      "component_id": 4398,
+      "accession": "Q28705",
+      "taxon": 9986,
+      "form": [
+        "Potassium voltage-gated channel subfamily E member 1"
+      ],
+      "parent": "Ion Channel",
+      "uniprot_entry_version": 114,
+      "sequence_version": 1,
+      "sequence_sha256": "9929e69e9f9d29c130ef255234fc6c0f392a1472a91c1cadea3a491dcc48a48c",
+      "reviewed": true,
+      "packet": "rf003b",
+      "reason_id": "R0025",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "95957591cf9434ecb342a1f76620c9f5dfad08e67ec62794efdc093e2c6506e3",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0407": "Ion channel",
+        "KW-0631": "Potassium channel",
+        "KW-0851": "Voltage-gated channel"
+      },
+      "function_record_sha256": "09d9af0ef49cdd1da7e24bfe75bd70e9f240286439d7145f3877c4632bdf3e1d",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075202",
+      "entity_id": "chembl:CHEMBL1075202",
+      "component_id": 4400,
+      "accession": "P15196",
+      "taxon": 9986,
+      "form": [
+        "Sex hormone-binding globulin"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 122,
+      "sequence_version": 2,
+      "sequence_sha256": "6db43a214aa66392e2367585e2e6a330f2feebd8ee4d9e0186ea52b3595ba27b",
+      "reviewed": true,
+      "packet": "rf002g",
+      "reason_id": "R0026",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "089839dec64fa79f806eacb94d03d9921b222d09a6f585818478c384c1b7aab6",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075219",
+      "entity_id": "chembl:CHEMBL1075219",
+      "component_id": 4456,
+      "accession": "P97852",
+      "taxon": 10116,
+      "form": [
+        "Peroxisomal multifunctional enzyme type 2"
+      ],
+      "parent": "Enzyme",
+      "uniprot_entry_version": 189,
+      "sequence_version": 3,
+      "sequence_sha256": "9becf2a8fe0eaa406b93aa540fd971d27a9fe5252281488eb99b9e6685cbb325",
+      "reviewed": true,
+      "packet": "rf003a",
+      "reason_id": "R0012",
+      "prior_outcome": "HOLD",
+      "overlap_979": true,
+      "similarity_sha256": "16cf083827a625aafe015530303b6a0a17d2731fd975cd5d97d8725b8c13c0d3",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0413": "Isomerase",
+        "KW-0456": "Lyase",
+        "KW-0560": "Oxidoreductase"
+      },
+      "function_record_sha256": "2b4f0792f44d9febd9edb5b0d092f36707619bae30531f21fa77aff253a8246a",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075234",
+      "entity_id": "chembl:CHEMBL1075234",
+      "component_id": 4509,
+      "accession": "P07379",
+      "taxon": 10116,
+      "form": [
+        "Phosphoenolpyruvate carboxykinase, cytosolic [GTP]"
+      ],
+      "parent": "Enzyme",
+      "uniprot_entry_version": 198,
+      "sequence_version": 1,
+      "sequence_sha256": "6b3420a567f4f505a5ed31e91901b10097a011ed1e336d613a2c73913349d24b",
+      "reviewed": true,
+      "packet": "rf003a",
+      "reason_id": "R0012",
+      "prior_outcome": "HOLD",
+      "overlap_979": true,
+      "similarity_sha256": "b5cbc3666ec39cfef3499508df7a067c742127a146d69513bb32457a16682ee2",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0210": "Decarboxylase",
+        "KW-0418": "Kinase",
+        "KW-0456": "Lyase",
+        "KW-0808": "Transferase"
+      },
+      "function_record_sha256": "c93f510a86c7f7d18a5c00dabf840bc5a80849104d0d8a9657d9d26ee1705f6f",
+      "function_count": 1,
+      "experimental_pmids": [
+        "26322521",
+        "26709450",
+        "28345895",
+        "30193097",
+        "31461616",
+        "4186849"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075236",
+      "entity_id": "chembl:CHEMBL1075236",
+      "component_id": 4511,
+      "accession": "Q7TT78",
+      "taxon": 10116,
+      "form": [
+        "Chloride channel isoform 1"
+      ],
+      "parent": "Ion Channel",
+      "uniprot_entry_version": 84,
+      "sequence_version": 1,
+      "sequence_sha256": "947549c377921721a168f588d6663c290ff773b51e18759c3554ba4e4bcefba9",
+      "reviewed": false,
+      "packet": "rf003b",
+      "reason_id": "R0025",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0407": "Ion channel"
+      },
+      "function_record_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "function_count": 0,
+      "experimental_pmids": [],
+      "decision": "UNREVIEWED",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075237",
+      "entity_id": "chembl:CHEMBL1075237",
+      "component_id": 4512,
+      "accession": "A6I415",
+      "taxon": 10116,
+      "form": [
+        "Nucleoside triphosphate diphosphohydrolase 3"
+      ],
+      "parent": "Enzyme",
+      "uniprot_entry_version": 17,
+      "sequence_version": 1,
+      "sequence_sha256": "ca8defc34919b905a8c542ff6a4639a3e7ad8cee17dedc228a329f54fdc85813",
+      "reviewed": false,
+      "packet": "rf003a",
+      "reason_id": "R0027",
+      "prior_outcome": "HOLD",
+      "overlap_979": true,
+      "similarity_sha256": "9fa785554e588cd7452fb3af40ca3a77149569ba9c456adcd6a54f4ba2f12fb0",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0378": "Hydrolase"
+      },
+      "function_record_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "function_count": 0,
+      "experimental_pmids": [],
+      "decision": "UNREVIEWED",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075241",
+      "entity_id": "chembl:CHEMBL1075241",
+      "component_id": 4516,
+      "accession": "Q9R168",
+      "taxon": 10116,
+      "form": [
+        "Secreted frizzled-related protein 1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 135,
+      "sequence_version": 1,
+      "sequence_sha256": "f9be205c44b3c55457d4ef1ff58335f0ea38fa7e56b764fb2e09ce4523e5ff49",
+      "reviewed": true,
+      "packet": "rf002d",
+      "reason_id": "R0028",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "8d3192b66b50f54bb6be0b31c6ae19844e45eb2030b88d5e51e348c393909ee6",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0217": "Developmental protein"
+      },
+      "function_record_sha256": "acea19a1782115366065b817730e1591918c608b1d6b386e75e2e4f739fb51c2",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075243",
+      "entity_id": "chembl:CHEMBL1075243",
+      "component_id": 4518,
+      "accession": "P60881",
+      "taxon": 10116,
+      "form": [
+        "Synaptosomal-associated protein 25"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 196,
+      "sequence_version": 1,
+      "sequence_sha256": "91a6e9a883600e47c7dc751635104ce2810e0a55cc45f218d2dca06fc0027f47",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0007",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "a945122fbeb351a59c490ad90b9e7df18b48a005edf75b5f75bfdeddf01cb6ec",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "13639db4403e43b14b945acf1b6c557265229897be98b84d87008f0a48059a3c",
+      "function_count": 1,
+      "experimental_pmids": [
+        "12403834"
+      ],
+      "decision": "NO_MF_KEYWORD",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075262",
+      "entity_id": "chembl:CHEMBL1075262",
+      "component_id": 4612,
+      "accession": "Q9BDS8",
+      "taxon": 9541,
+      "form": [
+        "C-C chemokine receptor type 3"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 88,
+      "sequence_version": 1,
+      "sequence_sha256": "93826f6e441f2f764fd61515fd70e65b61e450fa97cc9a8cb798ea79b215d8ba",
+      "reviewed": true,
+      "packet": "rf003b",
+      "reason_id": "R0023",
+      "prior_outcome": "HOLD",
+      "overlap_979": true,
+      "similarity_sha256": "8b161c2b103c7828b84abf75d799c053cc05d97989853d965b479ba6dfc326b5",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0297": "G protein-coupled receptor",
+        "KW-0675": "Receptor",
+        "KW-0807": "Transducer"
+      },
+      "function_record_sha256": "b5761f3c81156562e0b953268b0392f163e7976e5017d10f007eee3f3f9cd1da",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075263",
+      "entity_id": "chembl:CHEMBL1075263",
+      "component_id": 4613,
+      "accession": "P61814",
+      "taxon": 9541,
+      "form": [
+        "C-C chemokine receptor type 5"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 103,
+      "sequence_version": 1,
+      "sequence_sha256": "6d4f6260b7a47125e2992755f07b57850ad8dd796d75692cf7f7d477bdc4e8cd",
+      "reviewed": true,
+      "packet": "rf003b",
+      "reason_id": "R0023",
+      "prior_outcome": "HOLD",
+      "overlap_979": true,
+      "similarity_sha256": "8b161c2b103c7828b84abf75d799c053cc05d97989853d965b479ba6dfc326b5",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0297": "G protein-coupled receptor",
+        "KW-0675": "Receptor",
+        "KW-0807": "Transducer"
+      },
+      "function_record_sha256": "38beffead9430edeff5ecc4f54edc79fcd2173688184288dd7277e6196e714d5",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075271",
+      "entity_id": "chembl:CHEMBL1075271",
+      "component_id": 4621,
+      "accession": "P07724",
+      "taxon": 10090,
+      "form": [
+        "Albumin"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 228,
+      "sequence_version": 3,
+      "sequence_sha256": "c9d7a554e8989c5fb2154325fdd23b77a1b84a7a752b91201bc2666399557855",
+      "reviewed": true,
+      "packet": "rf002d",
+      "reason_id": "R0029",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "9f7dc3e2c0b01ff3835d056944c412c16764431ede6bb9ca9432f1d6803de98b",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "99dc3c929adac6ff0d7374c599cc968f921603bf441462e744c5a499277a0498",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_MF_KEYWORD",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075279",
+      "entity_id": "chembl:CHEMBL1075279",
+      "component_id": 4672,
+      "accession": "P35329",
+      "taxon": 10090,
+      "form": [
+        "B-cell receptor CD22"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 208,
+      "sequence_version": 2,
+      "sequence_sha256": "54be3499a58317703d8bea62e66408d154cf34e3f185e803805b0c1b0fb3796a",
+      "reviewed": true,
+      "packet": "rf003b",
+      "reason_id": "R0001",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "f0ddaba963b9909be84d3745e837736a9af40d19ba4c71692dd80159563d3aab",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "6b9ae2b3a83238248910d3b8e268d506b8be9fa1fdf6bc3b6430301fa3dffbe7",
+      "function_count": 1,
+      "experimental_pmids": [
+        "7533044",
+        "9016707"
+      ],
+      "decision": "NO_MF_KEYWORD",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075292",
+      "entity_id": "chembl:CHEMBL1075292",
+      "component_id": 4685,
+      "accession": "P35428",
+      "taxon": 10090,
+      "form": [
+        "Transcription factor HES-1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 206,
+      "sequence_version": 1,
+      "sequence_sha256": "6ee30fbf90f29c7a5fdd18b2b3b79dcda408681faa30aff3267fd1f479fbabdd",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0018",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0238": "DNA-binding",
+        "KW-0678": "Repressor"
+      },
+      "function_record_sha256": "db1a125f56a0e6806006e37a4ded23fc2c60b6c2940e51f1f333809372cba18c",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075301",
+      "entity_id": "chembl:CHEMBL1075301",
+      "component_id": 4735,
+      "accession": "P14206",
+      "taxon": 10090,
+      "form": [
+        "Small ribosomal subunit protein uS2"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 220,
+      "sequence_version": 4,
+      "sequence_sha256": "7fa716b051bc5ef9ac44dd141b0c88e0f7bcecd0ce1e6a06ffd7c4bef970814d",
+      "reviewed": true,
+      "packet": "rf002h",
+      "reason_id": "R0030",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "0d9629e5495e3420bdae32274e0554cf833377bffe72b9ce55f76a751a1734c7",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0675": "Receptor",
+        "KW-0687": "Ribonucleoprotein",
+        "KW-0689": "Ribosomal protein"
+      },
+      "function_record_sha256": "35c271aa20cb3e92440dccb2d3a0ea55a6921ace8fdb4f319a5c936df5a5465b",
+      "function_count": 1,
+      "experimental_pmids": [
+        "10697612",
+        "1374897",
+        "16453457",
+        "6301485",
+        "6302102"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075304",
+      "entity_id": "chembl:CHEMBL1075304",
+      "component_id": 4738,
+      "accession": "Q8C4U3",
+      "taxon": 10090,
+      "form": [
+        "Secreted frizzled-related protein 1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 176,
+      "sequence_version": 3,
+      "sequence_sha256": "231f57f6e4b395abb37804831eb40ddbfc4b2f602207fca1579e5fa266191a63",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0020",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "8d3192b66b50f54bb6be0b31c6ae19844e45eb2030b88d5e51e348c393909ee6",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0217": "Developmental protein"
+      },
+      "function_record_sha256": "5c1afd29b6793b1061097bc8a28eccb5a731fcc25e98ec8efc698f9e573eeb94",
+      "function_count": 1,
+      "experimental_pmids": [
+        "15306229"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075306",
+      "entity_id": "chembl:CHEMBL1075306",
+      "component_id": 4740,
+      "accession": "Q9QZX7",
+      "taxon": 10090,
+      "form": [
+        "Serine racemase"
+      ],
+      "parent": "Enzyme",
+      "uniprot_entry_version": 181,
+      "sequence_version": 1,
+      "sequence_sha256": "9a331e466ebf64a8826309acb2ab541407bd5db0b185ca9eece288c0896bf39d",
+      "reviewed": true,
+      "packet": "rf003a",
+      "reason_id": "R0031",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "eb0d1a7e0b5f06bbd077da2e813b16bd5f3545d41e5f8db78fd9b191840da8ea",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0021": "Allosteric enzyme",
+        "KW-0413": "Isomerase",
+        "KW-0456": "Lyase"
+      },
+      "function_record_sha256": "c90f84e887c7eb3c5d8684059eb0cab55f6de5fa3d01d4f3d2aa837135ba3299",
+      "function_count": 1,
+      "experimental_pmids": [
+        "10557334",
+        "12393813",
+        "12515328",
+        "15536068",
+        "17293453",
+        "40259883"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075314",
+      "entity_id": "chembl:CHEMBL1075314",
+      "component_id": 3912,
+      "accession": "P04004",
+      "taxon": 9606,
+      "form": [
+        "Vitronectin"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 266,
+      "sequence_version": 1,
+      "sequence_sha256": "fa82c2431840af63c35c9c394606b0bfac8fd97301adfde8ea7ca4c5f9a1a2a5",
+      "reviewed": true,
+      "packet": "rf002g",
+      "reason_id": "R0032",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0358": "Heparin-binding"
+      },
+      "function_record_sha256": "ac1dcbc43e4475c574d9da7382695517bb4ae6340fca707beb32ef27b37d92bc",
+      "function_count": 2,
+      "experimental_pmids": [],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075316",
+      "entity_id": "chembl:CHEMBL1075316",
+      "component_id": 3914,
+      "accession": "P35384",
+      "taxon": 9913,
+      "form": [
+        "Extracellular calcium-sensing receptor"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 153,
+      "sequence_version": 1,
+      "sequence_sha256": "cbe8955b82ebaf69769421e447337345629da0aab539b648a94dd049d3c50b7f",
+      "reviewed": true,
+      "packet": "rf001a",
+      "reason_id": "R0033",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "ad77a6c6a96a6723887ad9b84397f0957fb76c6da362347f16de53d58b5ffd6e",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0297": "G protein-coupled receptor",
+        "KW-0675": "Receptor",
+        "KW-0807": "Transducer"
+      },
+      "function_record_sha256": "b737caee12b0744d82003b88da5188998b3da29070034376a7812ba624e33ddc",
+      "function_count": 1,
+      "experimental_pmids": [
+        "8255296"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075317",
+      "entity_id": "chembl:CHEMBL1075317",
+      "component_id": 3915,
+      "accession": "P61964",
+      "taxon": 9606,
+      "form": [
+        "WD repeat-containing protein 5"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 214,
+      "sequence_version": 1,
+      "sequence_sha256": "90075634f6e58f794e31bf42343ef834835c81871f3ddca6fb99a05750b8c507",
+      "reviewed": true,
+      "packet": "rf002b",
+      "reason_id": "R0034",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "c7028cd83705bfa761783632977d8e7935780b5e836d02367aec4e224b697b47",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0156": "Chromatin regulator"
+      },
+      "function_record_sha256": "d9fabb09f3f163d64e7e762ea878bbb32cafd5ccb65a158efa81bb9799ae8487",
+      "function_count": 1,
+      "experimental_pmids": [
+        "16600877",
+        "16829960",
+        "18840606",
+        "19103755",
+        "19131338",
+        "19556245",
+        "20018852",
+        "21220120",
+        "22266653"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075323",
+      "entity_id": "chembl:CHEMBL1075323",
+      "component_id": 5468,
+      "accession": "P14625",
+      "taxon": 9606,
+      "form": [
+        "Endoplasmin"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 265,
+      "sequence_version": 1,
+      "sequence_sha256": "b4dde59d09a72762757501a659d62a606d41edfe4669447bd0f8030fd7f8497e",
+      "reviewed": true,
+      "packet": "rf002h",
+      "reason_id": "R0035",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "3445e279db17a089aadaee9bbaf2bc389984195e8719c1d76275d651963026b8",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0143": "Chaperone",
+        "KW-0378": "Hydrolase"
+      },
+      "function_record_sha256": "041dc824246097ca49b875149d28a17ec52fa81827e97643876ad3e14c315adf",
+      "function_count": 1,
+      "experimental_pmids": [
+        "11584270",
+        "23572575",
+        "32272059",
+        "39509507"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1163101",
+      "entity_id": "chembl:CHEMBL1163101",
+      "component_id": 5489,
+      "accession": "O75460",
+      "taxon": 9606,
+      "form": [
+        "Serine/threonine-protein kinase/endoribonuclease IRE1"
+      ],
+      "parent": "Enzyme",
+      "uniprot_entry_version": 229,
+      "sequence_version": 2,
+      "sequence_sha256": "22c28aa52b53dd8141c2770fa4a08a2acda67e6a17447dc5281cf52e0528390f",
+      "reviewed": true,
+      "packet": "rf003a",
+      "reason_id": "R0012",
+      "prior_outcome": "HOLD",
+      "overlap_979": true,
+      "similarity_sha256": "ef789ef77aa14357d7675cf8bf1ee135fad88fbeee2a64c1a8ad85beed22bde0",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0378": "Hydrolase",
+        "KW-0418": "Kinase",
+        "KW-0511": "Multifunctional enzyme",
+        "KW-0723": "Serine/threonine-protein kinase",
+        "KW-0808": "Transferase"
+      },
+      "function_record_sha256": "3a4a06a16d494b5913d11417fb96728ebe67813c19832bbd77209213d2b45143",
+      "function_count": 1,
+      "experimental_pmids": [
+        "11175748",
+        "11779464",
+        "12637535",
+        "19328063",
+        "21317875",
+        "21884936",
+        "28067262",
+        "28128204",
+        "30118681",
+        "36739529",
+        "9637683"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1163110",
+      "entity_id": "chembl:CHEMBL1163110",
+      "component_id": 5498,
+      "accession": "P35570",
+      "taxon": 10116,
+      "form": [
+        "Insulin receptor substrate 1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 194,
+      "sequence_version": 1,
+      "sequence_sha256": "ab1a43aca4bcc58806202605915e1b817ac449b41bc99497f163b2d6d3495e80",
+      "reviewed": true,
+      "packet": "rf002e",
+      "reason_id": "R0036",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0807": "Transducer"
+      },
+      "function_record_sha256": "52479b380b77888841ab187501da84f5322c71a984513c0471f80c4610e3e0ee",
+      "function_count": 1,
+      "experimental_pmids": [
+        "12399410",
+        "1380456",
+        "8491186"
+      ],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1163111",
+      "entity_id": "chembl:CHEMBL1163111",
+      "component_id": 5499,
+      "accession": "P04401",
+      "taxon": 10090,
+      "form": [
+        "Interleukin-5"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 194,
+      "sequence_version": 1,
+      "sequence_sha256": "467dd459f11a06a62709c00679e1e227948580d8adb23e5f40141de07ed82919",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0037",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "137e53ca8199c859ea83263a2b4ba95f14236c4d14ab5897b5d71a6dbfc4efed",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0202": "Cytokine",
+        "KW-0339": "Growth factor"
+      },
+      "function_record_sha256": "147d85195fc0ccc9c97f44c4206d857e66106e5c4a02a349e70ed13163aa5298",
+      "function_count": 1,
+      "experimental_pmids": [
+        "10444455",
+        "1873482",
+        "3128631"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1163113",
+      "entity_id": "chembl:CHEMBL1163113",
+      "component_id": 4778,
+      "accession": "P19324",
+      "taxon": 10090,
+      "form": [
+        "Serpin H1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 208,
+      "sequence_version": 3,
+      "sequence_sha256": "9fd41d2c02b8ee5315bed0b369bf8c0b6d5cd931ad5ba666b1fbba41f2eab15d",
+      "reviewed": true,
+      "packet": "rf002d",
+      "reason_id": "R0038",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "48993174681a18d0fdc066f18f148df5eb354dc0dc61c3816258f0080df5e440",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0143": "Chaperone"
+      },
+      "function_record_sha256": "6c80695f4af902d674e4203bd3f17d182004416e1e949258ee92cd8e1cb62c06",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1163116",
+      "entity_id": "chembl:CHEMBL1163116",
+      "component_id": 4781,
+      "accession": "P22687",
+      "taxon": 9986,
+      "form": [
+        "Cholesteryl ester transfer protein"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 103,
+      "sequence_version": 1,
+      "sequence_sha256": "791e0f998658f64d91165978a3ac47cd6a0b1b45954af818fa984f3be6b2e52b",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0039",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "0a2b96ad2949674a27745eb8adad21c1ff39b1c0f3285e6ba9d6bfcb40ca33bb",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "c58813e3ccaa8d658b3d37e30761bfc63641a03ec3b34efe5621ce1fc67b99cb",
+      "function_count": 1,
+      "experimental_pmids": [
+        "24293641"
+      ],
+      "decision": "NO_MF_KEYWORD",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1163119",
+      "entity_id": "chembl:CHEMBL1163119",
+      "component_id": 4784,
+      "accession": "O43172",
+      "taxon": 9606,
+      "form": [
+        "U4/U6 small nuclear ribonucleoprotein Prp4"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 230,
+      "sequence_version": 2,
+      "sequence_sha256": "f5bb74725288a680e01c88d87d9983ad70cd8203b42fb16858cd5d41563e70cf",
+      "reviewed": true,
+      "packet": "rf002g",
+      "reason_id": "R0040",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "c67f7250986e0b655a50d892811511e7a0517acdebe889383dab67f1918e7699",
+      "function_count": 1,
+      "experimental_pmids": [
+        "25383878",
+        "28781166"
+      ],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1163122",
+      "entity_id": "chembl:CHEMBL1163122",
+      "component_id": 4787,
+      "accession": "Q2XUH7",
+      "taxon": 9823,
+      "form": [
+        "Type-2 angiotensin II receptor"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 76,
+      "sequence_version": 1,
+      "sequence_sha256": "d51891630c49b99f972143ba91213bfe5712fc670e8dfe34d7882c6b26326c27",
+      "reviewed": false,
+      "packet": "rf003b",
+      "reason_id": "R0001",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "8b161c2b103c7828b84abf75d799c053cc05d97989853d965b479ba6dfc326b5",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0297": "G protein-coupled receptor",
+        "KW-0675": "Receptor",
+        "KW-0807": "Transducer"
+      },
+      "function_record_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "function_count": 0,
+      "experimental_pmids": [],
+      "decision": "UNREVIEWED",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1163125",
+      "entity_id": "chembl:CHEMBL1163125",
+      "component_id": 5501,
+      "accession": "O60885",
+      "taxon": 9606,
+      "form": [
+        "Bromodomain-containing protein 4"
+      ],
+      "parent": "Enzyme",
+      "uniprot_entry_version": 223,
+      "sequence_version": 2,
+      "sequence_sha256": "3c818ee2c080f534eaf3cb422f25c94f2f49241f958d47673d7c8575ec18a73e",
+      "reviewed": true,
+      "packet": "rf003a",
+      "reason_id": "R0027",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "e273fa48648dcb341bd389196ea9d8a2c53d2127514cbe57b5657255f499d536",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0156": "Chromatin regulator"
+      },
+      "function_record_sha256": "2b15b60db8cd2747c41e227ef1c574609f91fa4e5cb95c54e547052f65c3e1fa",
+      "function_count": 2,
+      "experimental_pmids": [
+        "16109376",
+        "16109377",
+        "19103749",
+        "19596240",
+        "22334664",
+        "22509028",
+        "23086925",
+        "23317504",
+        "23589332",
+        "23728299",
+        "24360279",
+        "29176719"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1169600",
+      "entity_id": "chembl:CHEMBL1169600",
+      "component_id": 5130,
+      "accession": "P05113",
+      "taxon": 9606,
+      "form": [
+        "Interleukin-5"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 232,
+      "sequence_version": 1,
+      "sequence_sha256": "b536d3a02bc7e2f29dab0bfcbc26b7f040787562db36559fd93ca839c513102e",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0037",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "137e53ca8199c859ea83263a2b4ba95f14236c4d14ab5897b5d71a6dbfc4efed",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0202": "Cytokine",
+        "KW-0339": "Growth factor"
+      },
+      "function_record_sha256": "5d20b490ef31804f6e2794bd1227895aaa5c37578178e332a029531beb8f4edb",
+      "function_count": 1,
+      "experimental_pmids": [
+        "1495999",
+        "22528658",
+        "2653458",
+        "7613138",
+        "9010276"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1229011",
+      "entity_id": "chembl:CHEMBL1229011",
+      "component_id": 5451,
+      "accession": "Q13435",
+      "taxon": 9606,
+      "form": [
+        "Splicing factor 3B subunit 2"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 223,
+      "sequence_version": 2,
+      "sequence_sha256": "6393cb68dbede1293820a95483c36a1f194cf91591b35568f715683a60c219b3",
+      "reviewed": true,
+      "packet": "rf002c",
+      "reason_id": "R0041",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "5541e8a229ebc6b2efcdb250c5140b421b9762fb83ec92b4de574774b5507780",
+      "function_count": 1,
+      "experimental_pmids": [
+        "10882114",
+        "12234937",
+        "15146077",
+        "27720643",
+        "32494006",
+        "33509932",
+        "34822310"
+      ],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1229012",
+      "entity_id": "chembl:CHEMBL1229012",
+      "component_id": 5452,
+      "accession": "Q9H0E3",
+      "taxon": 9606,
+      "form": [
+        "Histone deacetylase complex subunit SAP130"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 174,
+      "sequence_version": 1,
+      "sequence_sha256": "1b546d10381c8972afaca7728a53709cb1fbffcc55325e8a8ce6c4700c8bd6e8",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0007",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "150a8baba5b79163ed07ca77399b525129b8d7fe8dc9236781586a35e8fef3d3",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0678": "Repressor"
+      },
+      "function_record_sha256": "8aa21b4c558c6fa9285b01ba5be56f59e193389dc2e5508a673bb0c1d3b57ec1",
+      "function_count": 1,
+      "experimental_pmids": [
+        "12724404"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1229013",
+      "entity_id": "chembl:CHEMBL1229013",
+      "component_id": 5453,
+      "accession": "O75533",
+      "taxon": 9606,
+      "form": [
+        "Splicing factor 3B subunit 1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 228,
+      "sequence_version": 3,
+      "sequence_sha256": "ba2d4198daa42ed48e2c4956798aff7ad04e9ee1e7eda7ba3a08a7fb081c74f6",
+      "reviewed": true,
+      "packet": "rf002c",
+      "reason_id": "R0042",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "13414b10c2f7e954e3d557da941daad9d5d28e677627a09b8736b35efd13485e",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0694": "RNA-binding"
+      },
+      "function_record_sha256": "ec75f0ea049d729b214bff7f6558f227aef7b57b62e32fec7387037d301a8142",
+      "function_count": 1,
+      "experimental_pmids": [
+        "10882114",
+        "12234937",
+        "15146077",
+        "27720643",
+        "32494006",
+        "33509932",
+        "34822310",
+        "36104565"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250348",
+      "entity_id": "chembl:CHEMBL1250348",
+      "component_id": 5175,
+      "accession": "P01106",
+      "taxon": 9606,
+      "form": [
+        "Myc proto-oncogene protein"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 283,
+      "sequence_version": 2,
+      "sequence_sha256": "655b0e233155e540ef48affcb42464bb12cc38b193cd9ef302606592bd7f7b73",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0043",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0010": "Activator",
+        "KW-0238": "DNA-binding"
+      },
+      "function_record_sha256": "e036eb8acdb8734bd88242dd0cb302061d61d1260c09f57cdad23e3da0dfb3a9",
+      "function_count": 1,
+      "experimental_pmids": [
+        "20010808",
+        "24940000",
+        "25956029"
+      ],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250349",
+      "entity_id": "chembl:CHEMBL1250349",
+      "component_id": 5176,
+      "accession": "P01109",
+      "taxon": 9031,
+      "form": [
+        "Myc proto-oncogene protein"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 189,
+      "sequence_version": 2,
+      "sequence_sha256": "4067df68ada3872f991270aec94e87f11e90fd1d67db802709393d96a8efa2dc",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0044",
+      "prior_outcome": "RESEARCH_ONLY",
+      "overlap_979": true,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0010": "Activator",
+        "KW-0238": "DNA-binding"
+      },
+      "function_record_sha256": "2a9a3b1529283d6f1bedce0f087123e970b4668a587df187130c8ec5c252c7ed",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250362",
+      "entity_id": "chembl:CHEMBL1250362",
+      "component_id": 5222,
+      "accession": "P42859",
+      "taxon": 10090,
+      "form": [
+        "Huntingtin"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 207,
+      "sequence_version": 2,
+      "sequence_sha256": "af11f1d9e5600b8e50a087cef60030c21df08e7ce7753da1850f71881e7b70c7",
+      "reviewed": true,
+      "packet": "rf002d",
+      "reason_id": "R0045",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "ab0cd7f0689a17a5bf78651827c4ea9fadd4a31d5d29946e656aa343abd73be9",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "d3cbbc34f173db3e8ee6a25db79ea51188cbc9260c7b49e7800d9d7e7b9df2a8",
+      "function_count": 2,
+      "experimental_pmids": [],
+      "decision": "NO_MF_KEYWORD",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250363",
+      "entity_id": "chembl:CHEMBL1250363",
+      "component_id": 5223,
+      "accession": "P61244",
+      "taxon": 9606,
+      "form": [
+        "Protein max"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 217,
+      "sequence_version": 1,
+      "sequence_sha256": "bc2cd4b18dbe185103cb538eaaddc12455a080ae526cdcba87a5fb80a2e9ab99",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0018",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "4601c32add03a9ef8d9fc8b1da4ac22a8616a79f2b74b97d46ad4e330961b8d8",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0010": "Activator",
+        "KW-0238": "DNA-binding",
+        "KW-0678": "Repressor"
+      },
+      "function_record_sha256": "fbfc815efd13461df9b8a4ca2d132a03b7fdf872b90a03ea88229f52a7a48e1c",
+      "function_count": 1,
+      "experimental_pmids": [
+        "26070438"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250366",
+      "entity_id": "chembl:CHEMBL1250366",
+      "component_id": 5225,
+      "accession": "P79394",
+      "taxon": 9544,
+      "form": [
+        "C-X-C chemokine receptor type 4"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 139,
+      "sequence_version": 1,
+      "sequence_sha256": "82cc34d0f37ffa125242d3b90e0b8cc89bee69cbc9fdc1c349670be7a7599ef2",
+      "reviewed": true,
+      "packet": "rf003b",
+      "reason_id": "R0023",
+      "prior_outcome": "HOLD",
+      "overlap_979": true,
+      "similarity_sha256": "8b161c2b103c7828b84abf75d799c053cc05d97989853d965b479ba6dfc326b5",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0297": "G protein-coupled receptor",
+        "KW-0675": "Receptor",
+        "KW-0807": "Transducer"
+      },
+      "function_record_sha256": "da065d42ed233da78b9834b96c2af8c41b37387b29e59d037fc093ee2c0800f0",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250378",
+      "entity_id": "chembl:CHEMBL1250378",
+      "component_id": 5282,
+      "accession": "Q15393",
+      "taxon": 9606,
+      "form": [
+        "Splicing factor 3B subunit 3"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 228,
+      "sequence_version": 4,
+      "sequence_sha256": "212bb58911e1cdef1d6335a67929a6d91d31ac4895bf9f80086b7cb46b4f2afc",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0046",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "c16f1b4e7e72cd3f837c2df46b95d89004c85a5fdb543f18080090817f0ef304",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "d182769bb1d7ca7c921925c1ff0be68401ac9107c4af27b929fb95701af44263",
+      "function_count": 1,
+      "experimental_pmids": [
+        "10490618",
+        "10882114",
+        "12234937",
+        "15146077",
+        "27720643",
+        "28781166",
+        "32494006",
+        "33509932",
+        "34822310"
+      ],
+      "decision": "NO_MF_KEYWORD",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250379",
+      "entity_id": "chembl:CHEMBL1250379",
+      "component_id": 5366,
+      "accession": "Q15717",
+      "taxon": 9606,
+      "form": [
+        "ELAV-like protein 1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 235,
+      "sequence_version": 2,
+      "sequence_sha256": "48ec5dbc44e863b8928808b544bb07b3a96a248a8044ce385e6645a8075b7e15",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0047",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "e3b4097d6e1ff466388d04fcd2216b7de967e901d915df2b1c9fd60a91ab055f",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0694": "RNA-binding"
+      },
+      "function_record_sha256": "f602fb3a920205b7d2c374c803cfd8e81c1ef67117275ee229d7d885676d3d34",
+      "function_count": 1,
+      "experimental_pmids": [
+        "14517288",
+        "14731398",
+        "17632515",
+        "18285462",
+        "19029303",
+        "23519412",
+        "29180010",
+        "31358969",
+        "32245947",
+        "8626503"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250404",
+      "entity_id": "chembl:CHEMBL1250404",
+      "component_id": 5472,
+      "accession": "O78750",
+      "taxon": 9940,
+      "form": [
+        "Cytochrome c oxidase subunit 2"
+      ],
+      "parent": null,
+      "uniprot_entry_version": 143,
+      "sequence_version": 1,
+      "sequence_sha256": "8a6fc846a5faf4d80cddabc05f1f9b29e6b494e6e5232f290a9a7249340d90b2",
+      "reviewed": true,
+      "packet": "rf003c",
+      "reason_id": "R0048",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "239770e8c2d0fec85e7ed757bd6793f770331f8680ef3f3e365be716a0b3c2f2",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-1278": "Translocase"
+      },
+      "function_record_sha256": "b22a92ba436746671a4c5ef04fdd181b6ba4cdc8321dffc58d1278990959bf97",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_PARENT",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250405",
+      "entity_id": "chembl:CHEMBL1250405",
+      "component_id": 5473,
+      "accession": "Q8HZP2",
+      "taxon": 9544,
+      "form": [
+        "B1 bradykinin receptor"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 97,
+      "sequence_version": 1,
+      "sequence_sha256": "07bb95316c0c285e057cc2da91df5ed925c0c79287a1ddde649f9d0200b74d2a",
+      "reviewed": true,
+      "packet": "rf003b",
+      "reason_id": "R0023",
+      "prior_outcome": "HOLD",
+      "overlap_979": true,
+      "similarity_sha256": "595b8130f3db437cf2f1c34eecd25b7566cd5c9cd6feb53e9b9ba621baa39297",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0297": "G protein-coupled receptor",
+        "KW-0675": "Receptor",
+        "KW-0807": "Transducer"
+      },
+      "function_record_sha256": "fdce82fcc9a800bb4d0293c40bc69ae95c3b1fbe6917095a0523380a12e20f1a",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250412",
+      "entity_id": "chembl:CHEMBL1250412",
+      "component_id": 5286,
+      "accession": "Q96QT4",
+      "taxon": 9606,
+      "form": [
+        "Transient receptor potential cation channel subfamily M member 7"
+      ],
+      "parent": "Ion Channel",
+      "uniprot_entry_version": 191,
+      "sequence_version": 1,
+      "sequence_sha256": "c300462ebd85d823dcea950b04a2a121225b9cf27e693d9d0b12307c4a683404",
+      "reviewed": true,
+      "packet": "rf003b",
+      "reason_id": "R0025",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "8c62b014c9ea7c15ae9e93cc9b5863c89cd5ef2ce7a4c44d0e411d318c426baa",
+      "family_count": 2,
+      "molecular_function_keywords": {
+        "KW-0107": "Calcium channel",
+        "KW-0407": "Ion channel",
+        "KW-0418": "Kinase",
+        "KW-0723": "Serine/threonine-protein kinase",
+        "KW-0808": "Transferase"
+      },
+      "function_record_sha256": "1a6a347545a5e9780f5a10e169e9d9bcd34f645e362f35319e3719090ba1fc0f",
+      "function_count": 3,
+      "experimental_pmids": [
+        "11385574",
+        "12887921",
+        "15485879",
+        "18365021",
+        "18394644",
+        "24316671",
+        "35561741",
+        "36027648"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250414",
+      "entity_id": "chembl:CHEMBL1250414",
+      "component_id": 5287,
+      "accession": "P55957",
+      "taxon": 9606,
+      "form": [
+        "BH3-interacting domain death agonist"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 232,
+      "sequence_version": 1,
+      "sequence_sha256": "32e2c6d7cd6e14c644699ae29f0f63d557dc59d5027e915fb78b740236409298",
+      "reviewed": true,
+      "packet": "rf002e",
+      "reason_id": "R0049",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "711434aa4c4d6c0efeb1cf7a7608caf9e2e86b2ae68a4021d7926fd5a1172990",
+      "function_count": 6,
+      "experimental_pmids": [
+        "10480954",
+        "14583606",
+        "15661737",
+        "32029622",
+        "9727491"
+      ],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250416",
+      "entity_id": "chembl:CHEMBL1250416",
+      "component_id": 5289,
+      "accession": "P20917",
+      "taxon": 10090,
+      "form": [
+        "Myelin-associated glycoprotein"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 219,
+      "sequence_version": 3,
+      "sequence_sha256": "4f82267b47e9a3dc9935d07e33e891ec34a8d93749865563728543dc8d31febf",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0050",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "f0ddaba963b9909be84d3745e837736a9af40d19ba4c71692dd80159563d3aab",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "5668a63d85c32c54e977a19b149a99cc6638efb9b7877ed5e24ed00555e2af8e",
+      "function_count": 1,
+      "experimental_pmids": [
+        "10625334",
+        "12089450",
+        "15953602",
+        "17640868",
+        "19158290",
+        "26335717",
+        "27922006",
+        "7516497",
+        "7533044",
+        "9262180",
+        "9469574",
+        "9482781",
+        "9482783"
+      ],
+      "decision": "NO_MF_KEYWORD",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255125",
+      "entity_id": "chembl:CHEMBL1255125",
+      "component_id": 4807,
+      "accession": "O14641",
+      "taxon": 9606,
+      "form": [
+        "Segment polarity protein dishevelled homolog DVL-2"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 234,
+      "sequence_version": 1,
+      "sequence_sha256": "90587a8e00cab6c11929a3d317c68c9411e81aed6a27a8be8b5e607f373bb7c7",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0051",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "bc25f4e4cb954507d2f7f0e2b5edc86e214746b94647cb42a72c20b37835accc",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0217": "Developmental protein"
+      },
+      "function_record_sha256": "4fc3ba20ecffa60f7ed6be0b4598933f565ab6e8365cf656eb6f02d0a69b952a",
+      "function_count": 1,
+      "experimental_pmids": [
+        "19252499",
+        "24616100"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255126",
+      "entity_id": "chembl:CHEMBL1255126",
+      "component_id": 4808,
+      "accession": "O15151",
+      "taxon": 9606,
+      "form": [
+        "Protein Mdm4"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 232,
+      "sequence_version": 2,
+      "sequence_sha256": "fb619a5b2a22bab98d1ec43db4cd85b129d53b99bbc0c2ca00a44fdd421828ab",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0007",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "118aecc33a22af47d85cc85b3a72ecf897b2f154983488f1dabdfaaa59a7d9a7",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "9b5e25924cb57c20a1d47ba4cb34921b64fa50e43436e280a30ceeeb49b93ff6",
+      "function_count": 1,
+      "experimental_pmids": [
+        "16163388",
+        "16511572",
+        "32300648"
+      ],
+      "decision": "NO_MF_KEYWORD",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255127",
+      "entity_id": "chembl:CHEMBL1255127",
+      "component_id": 4809,
+      "accession": "O15169",
+      "taxon": 9606,
+      "form": [
+        "Axin-1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 251,
+      "sequence_version": 2,
+      "sequence_sha256": "069166ab9b23c133633cd79a3de9265e79dbd00be1041856180f350bfaad8ee0",
+      "reviewed": true,
+      "packet": "rf002e",
+      "reason_id": "R0052",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0217": "Developmental protein"
+      },
+      "function_record_sha256": "26a3dd6d9d8a022e2676164079011a15e5988f22b0b4b0fa2e00ac41eaedd948",
+      "function_count": 1,
+      "experimental_pmids": [
+        "12192039",
+        "16601693",
+        "17210684",
+        "27098453",
+        "28546513"
+      ],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255128",
+      "entity_id": "chembl:CHEMBL1255128",
+      "component_id": 4810,
+      "accession": "O88566",
+      "taxon": 10090,
+      "form": [
+        "Axin-2"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 199,
+      "sequence_version": 2,
+      "sequence_sha256": "fe3c48a77c3801a52605b8df96a41951218e36914cf9d1eeb56e129252617123",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0053",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "435fb7bb908fb6c137f9e481a515b9d43ce16c50a3bc172ac6cd388ad0fdbce1",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255129",
+      "entity_id": "chembl:CHEMBL1255129",
+      "component_id": 4811,
+      "accession": "P04628",
+      "taxon": 9606,
+      "form": [
+        "Proto-oncogene Wnt-1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 216,
+      "sequence_version": 1,
+      "sequence_sha256": "1f7437c80e556649737e2e4c8c978891be4f136b327aefd39da0f11afca22149",
+      "reviewed": true,
+      "packet": "rf002h",
+      "reason_id": "R0054",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "f3b51934d9cb243ffbd3df79c81871e4a7ea8a7bf9dcd28237453fc46a8a216a",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0217": "Developmental protein"
+      },
+      "function_record_sha256": "282a0a5bcd406d6070e51938b26709902bdddcc2582eb1453455b225fd0ffe64",
+      "function_count": 1,
+      "experimental_pmids": [
+        "23499309",
+        "23656646",
+        "26902720",
+        "28528193"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255131",
+      "entity_id": "chembl:CHEMBL1255131",
+      "component_id": 5110,
+      "accession": "P05198",
+      "taxon": 9606,
+      "form": [
+        "Eukaryotic translation initiation factor 2 subunit 1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 241,
+      "sequence_version": 3,
+      "sequence_sha256": "5828f4dd34e60e2c75dca4e5a8354c1a28173216fd2e477cb5e1673dc8551e3a",
+      "reviewed": true,
+      "packet": "rf002c",
+      "reason_id": "R0055",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "aeddfdcbcd6e97bc1c77722ad4127b0fd8013019d07852cdc17861c76574f0a8",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0396": "Initiation factor",
+        "KW-0694": "RNA-binding"
+      },
+      "function_record_sha256": "daab2dcb9d53b62d99857f979df9c7fb29eaeb27aec5af195e535918c9e072bc",
+      "function_count": 1,
+      "experimental_pmids": [
+        "16289705",
+        "19131336",
+        "33384352",
+        "38340717"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255132",
+      "entity_id": "chembl:CHEMBL1255132",
+      "component_id": 5043,
+      "accession": "P09544",
+      "taxon": 9606,
+      "form": [
+        "Protein Wnt-2"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 213,
+      "sequence_version": 1,
+      "sequence_sha256": "149fec326b7ecc20fb4b443f707ee7886768dce372b9a499d6cd69ff8b9c6e8d",
+      "reviewed": true,
+      "packet": "rf002g",
+      "reason_id": "R0056",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "f3b51934d9cb243ffbd3df79c81871e4a7ea8a7bf9dcd28237453fc46a8a216a",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0217": "Developmental protein"
+      },
+      "function_record_sha256": "a57735e79a74527b9b4420668e9ae4ddfc951a4fbb10d19306f63f94e7d9fd82",
+      "function_count": 1,
+      "experimental_pmids": [
+        "20018874"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255137",
+      "entity_id": "chembl:CHEMBL1255137",
+      "component_id": 4817,
+      "accession": "P56704",
+      "taxon": 9606,
+      "form": [
+        "Protein Wnt-3a"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 212,
+      "sequence_version": 2,
+      "sequence_sha256": "b40a366ad43d78aa63409188cc8a327fcfb410491d2665c05dd9642159f9d3d7",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0020",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "f3b51934d9cb243ffbd3df79c81871e4a7ea8a7bf9dcd28237453fc46a8a216a",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0217": "Developmental protein"
+      },
+      "function_record_sha256": "d339b83e2ca68ac91fd1c4d6985191ef2dd6de9f067a8d6e4654a7996bd64627",
+      "function_count": 1,
+      "experimental_pmids": [
+        "20093360",
+        "21244856",
+        "24841207",
+        "26902720"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255148",
+      "entity_id": "chembl:CHEMBL1255148",
+      "component_id": 5350,
+      "accession": "Q6IYD9",
+      "taxon": 7955,
+      "form": [
+        "Protein Wnt"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 133,
+      "sequence_version": 1,
+      "sequence_sha256": "089bae0c3188dc557a501ba462f735299812c8f16a9f4e88776b4e73d669aeee",
+      "reviewed": false,
+      "packet": "rf002g",
+      "reason_id": "R0057",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "f3b51934d9cb243ffbd3df79c81871e4a7ea8a7bf9dcd28237453fc46a8a216a",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0217": "Developmental protein"
+      },
+      "function_record_sha256": "9e886f61daffa743ee4b08b2784e710874a529b48396bb3e24a8250ccb7b94a9",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "UNREVIEWED",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255160",
+      "entity_id": "chembl:CHEMBL1255160",
+      "component_id": 5398,
+      "accession": "Q91ZY3",
+      "taxon": 10141,
+      "form": [
+        "Histamine H4 receptor"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 142,
+      "sequence_version": 1,
+      "sequence_sha256": "344459668493e356db72339c4d30d66795562038f7b1d2df64ebab38f89b89eb",
+      "reviewed": false,
+      "packet": "rf003b",
+      "reason_id": "R0058",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "8b161c2b103c7828b84abf75d799c053cc05d97989853d965b479ba6dfc326b5",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0297": "G protein-coupled receptor",
+        "KW-0675": "Receptor",
+        "KW-0807": "Transducer"
+      },
+      "function_record_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "function_count": 0,
+      "experimental_pmids": [],
+      "decision": "UNREVIEWED",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255161",
+      "entity_id": "chembl:CHEMBL1255161",
+      "component_id": 5399,
+      "accession": "Q96B36",
+      "taxon": 9606,
+      "form": [
+        "Proline-rich AKT1 substrate 1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 179,
+      "sequence_version": 1,
+      "sequence_sha256": "7b90710c39ee27950b1d6ef6cafa809276609e1e4e87f612c6c94e62660fbdb6",
+      "reviewed": true,
+      "packet": "rf002e",
+      "reason_id": "R0059",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "0cab9b027668a708a4dda62e80da67dc389a9c76fce36f765f3e79e0604aea14",
+      "function_count": 1,
+      "experimental_pmids": [
+        "16174443",
+        "17277771",
+        "17386266",
+        "17510057",
+        "18372248",
+        "29236692"
+      ],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255167",
+      "entity_id": "chembl:CHEMBL1255167",
+      "component_id": 5404,
+      "accession": "Q9Y2T1",
+      "taxon": 9606,
+      "form": [
+        "Axin-2"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 218,
+      "sequence_version": 2,
+      "sequence_sha256": "650fec5af4f34003242adfdfb837a864d9b23944c7440631c0e78457b4293b71",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0053",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0217": "Developmental protein"
+      },
+      "function_record_sha256": "435fb7bb908fb6c137f9e481a515b9d43ce16c50a3bc172ac6cd388ad0fdbce1",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1275217",
+      "entity_id": "chembl:CHEMBL1275217",
+      "component_id": 5166,
+      "accession": "P13501",
+      "taxon": 9606,
+      "form": [
+        "C-C motif chemokine 5"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 236,
+      "sequence_version": 3,
+      "sequence_sha256": "6de3f9d0413b171af2894444297f21f47e4964f4cb37810f868858745d4ce66e",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0060",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "3fb9807336b0022cc56c563d6afc702aa6e8680b64693fe91eeeeb476ae9feaa",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0202": "Cytokine"
+      },
+      "function_record_sha256": "5ae5d83b77739afea981d50ad83a2f8b66c4016feab1ab3c03feb7c58c17171b",
+      "function_count": 1,
+      "experimental_pmids": [
+        "1380064",
+        "15923218",
+        "16791620",
+        "17001303",
+        "23979485",
+        "8525373",
+        "9516414"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1275219",
+      "entity_id": "chembl:CHEMBL1275219",
+      "component_id": 5168,
+      "accession": "Q2KHZ8",
+      "taxon": 9913,
+      "form": [
+        "Lysosomal acid glucosylceramidase"
+      ],
+      "parent": "Enzyme",
+      "uniprot_entry_version": 105,
+      "sequence_version": 1,
+      "sequence_sha256": "03800bb583d90792d26311c362a04a4c74a5f2fc17dda3c809b78098490f2e25",
+      "reviewed": true,
+      "packet": "rf003a",
+      "reason_id": "R0012",
+      "prior_outcome": "HOLD",
+      "overlap_979": true,
+      "similarity_sha256": "37bc1f5252e58a0b95b18ea63b2ceb679c29711d8292adfb7cf6105bbebda600",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0326": "Glycosidase",
+        "KW-0328": "Glycosyltransferase",
+        "KW-0378": "Hydrolase",
+        "KW-0808": "Transferase"
+      },
+      "function_record_sha256": "c2633a7a629de457b12ae33ced8062ac02551e31feff32a0c17827f8b3158671",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1275223",
+      "entity_id": "chembl:CHEMBL1275223",
+      "component_id": 5172,
+      "accession": "P11142",
+      "taxon": 9606,
+      "form": [
+        "Heat shock cognate 71 kDa protein"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 272,
+      "sequence_version": 1,
+      "sequence_sha256": "fb7792982e9928f0036d5d090309c0bab5a98e8285d14fe380913b5ff2fffb8c",
+      "reviewed": true,
+      "packet": "rf002h",
+      "reason_id": "R0061",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "44b07c138ff578e52d4a61749f53e446d47dd8a107bada7ec445e82d9ad519e9",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0143": "Chaperone",
+        "KW-0378": "Hydrolase",
+        "KW-0678": "Repressor"
+      },
+      "function_record_sha256": "83d036d7a0177eb0b2e210e8f2375a9c6bacb03c95d790b756c43725dcef9128",
+      "function_count": 1,
+      "experimental_pmids": [
+        "10722728",
+        "11276205",
+        "11559757",
+        "12526792",
+        "15894275",
+        "21148293",
+        "21150129",
+        "23018488",
+        "23990462",
+        "24318877",
+        "24732912",
+        "27474739",
+        "27916661",
+        "2799391",
+        "36586411"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1287622",
+      "entity_id": "chembl:CHEMBL1287622",
+      "component_id": 5446,
+      "accession": "Q9Y468",
+      "taxon": 9606,
+      "form": [
+        "Lethal(3)malignant brain tumor-like protein 1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 230,
+      "sequence_version": 4,
+      "sequence_sha256": "6c2472dd5fb9edafef532a5e770defc892e2b0a3c9e764f7291472c7ae0c8c85",
+      "reviewed": true,
+      "packet": "rf002e",
+      "reason_id": "R0062",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0156": "Chromatin regulator",
+        "KW-0678": "Repressor"
+      },
+      "function_record_sha256": "8cf8013bac07a7b0caddae9564047707f2b695be1491f209be2066da3eac6e91",
+      "function_count": 1,
+      "experimental_pmids": [
+        "17540172",
+        "18408754",
+        "20870719",
+        "20870725"
+      ],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1287623",
+      "entity_id": "chembl:CHEMBL1287623",
+      "component_id": 5447,
+      "accession": "Q96JM7",
+      "taxon": 9606,
+      "form": [
+        "Lethal(3)malignant brain tumor-like protein 3"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 200,
+      "sequence_version": 2,
+      "sequence_sha256": "f1abca78483b429cc1240887e33597665acc95204d7e8994adc997e3859402e4",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0063",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0156": "Chromatin regulator"
+      },
+      "function_record_sha256": "eba02a0f4897f5287e85dfde562bbe26ba98a556bf5a419c724d34fef10cae43",
+      "function_count": 1,
+      "experimental_pmids": [
+        "29030483",
+        "29691401",
+        "30442713"
+      ],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1287624",
+      "entity_id": "chembl:CHEMBL1287624",
+      "component_id": 5448,
+      "accession": "Q8NA19",
+      "taxon": 9606,
+      "form": [
+        "Lethal(3)malignant brain tumor-like protein 4"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 166,
+      "sequence_version": 2,
+      "sequence_sha256": "bb33838746304ee99d9da10c6d223620cebd58fdd1f9fb028b2a0a72db217a67",
+      "reviewed": true,
+      "packet": "rf002g",
+      "reason_id": "R0064",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0156": "Chromatin regulator"
+      },
+      "function_record_sha256": "ac4a1d1a2c014483b0d4cac767010b61c9e140848cae0d8d59e1387b0d1dd320",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1287625",
+      "entity_id": "chembl:CHEMBL1287625",
+      "component_id": 5449,
+      "accession": "Q05BQ5",
+      "taxon": 9606,
+      "form": [
+        "MBT domain-containing protein 1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 146,
+      "sequence_version": 2,
+      "sequence_sha256": "82c58d87161972ba577e709f9bef021a19b5938bc98f8a1566f45e80279b7f1c",
+      "reviewed": true,
+      "packet": "rf002e",
+      "reason_id": "R0065",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0156": "Chromatin regulator"
+      },
+      "function_record_sha256": "3e29ed7a6584633070b8c9e467c0f52a27bdbcc09d1ffff4baeba48fe387a2e8",
+      "function_count": 1,
+      "experimental_pmids": [
+        "19841675",
+        "27153538",
+        "32209463"
+      ],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1287626",
+      "entity_id": "chembl:CHEMBL1287626",
+      "component_id": 5450,
+      "accession": "Q0VC81",
+      "taxon": 9913,
+      "form": [
+        "Adenosine receptor A3"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 113,
+      "sequence_version": 1,
+      "sequence_sha256": "09c23d5cd803926888c8efe2233dd96da56b2476bbc404d7fe4f6751f44ce866",
+      "reviewed": true,
+      "packet": "rf003b",
+      "reason_id": "R0023",
+      "prior_outcome": "HOLD",
+      "overlap_979": true,
+      "similarity_sha256": "8b161c2b103c7828b84abf75d799c053cc05d97989853d965b479ba6dfc326b5",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0297": "G protein-coupled receptor",
+        "KW-0675": "Receptor",
+        "KW-0807": "Transducer"
+      },
+      "function_record_sha256": "dca81b5d4ad998eb39a5896f68f62130080e65bcb781189503389ccde9d815c1",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293191",
+      "entity_id": "chembl:CHEMBL1293191",
+      "component_id": 4841,
+      "accession": "P11308",
+      "taxon": 9606,
+      "form": [
+        "Transcriptional regulator ERG"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 239,
+      "sequence_version": 3,
+      "sequence_sha256": "8c8140181f6eaea4fe2e47a66dd6963b9557f3a823a8de7d38301d55a5299398",
+      "reviewed": true,
+      "packet": "rf002h",
+      "reason_id": "R0066",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "db8a13a4570f7dec373bb3698aa95ffed156b4c86ec8392bc76fe9269618c690",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0238": "DNA-binding"
+      },
+      "function_record_sha256": "5916868f55a0b85a723c52fd3f98ca5b2964ca1d3ca656fc8ee94c04eeedd403",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293193",
+      "entity_id": "chembl:CHEMBL1293193",
+      "component_id": 4842,
+      "accession": "P01160",
+      "taxon": 9606,
+      "form": [
+        "Natriuretic peptides A"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 238,
+      "sequence_version": 2,
+      "sequence_sha256": "6b07a75cfcf8fda0dd556e8fbb273e3aad06817e4fe4f66a4f14443e6b47bbff",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0067",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "76b805793025c4c319c95b38ed151ce8e5c94e13886f1cac5ec3acf2c2dd76ae",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0372": "Hormone",
+        "KW-0838": "Vasoactive",
+        "KW-0840": "Vasodilator"
+      },
+      "function_record_sha256": "2aba315e4eaafa6b695f89f462389a28af6f9b8dc2199e2ce8cc4d65bd8d4f3a",
+      "function_count": 10,
+      "experimental_pmids": [
+        "11145122",
+        "15741263",
+        "1660465",
+        "1672777",
+        "16875975",
+        "18835931",
+        "21098034",
+        "2162527",
+        "21672517",
+        "22307324",
+        "2528951",
+        "2532366",
+        "2825692",
+        "7595132",
+        "7720651",
+        "7831500",
+        "7955907",
+        "8087923",
+        "8351194",
+        "8384600",
+        "8653797",
+        "8779891",
+        "8853410",
+        "9893117"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293203",
+      "entity_id": "chembl:CHEMBL1293203",
+      "component_id": 4885,
+      "accession": "P04273",
+      "taxon": 10036,
+      "form": [
+        "Major prion protein"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 189,
+      "sequence_version": 1,
+      "sequence_sha256": "5fbc4f5466412f6f99fbb2aeedb3b94074c4a1c60907c4afec2b73d21f04fd3d",
+      "reviewed": true,
+      "packet": "rf002d",
+      "reason_id": "R0002",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "f247e6c3bbf5db60fb3f78943dad0f79c578bac0e2a06d53e0d08bfae745ea7c",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0640": "Prion"
+      },
+      "function_record_sha256": "1d3b73335e1b71402fb2b4ca54dece060da6bb3a73edbd07e6eeb4ce9e5012a9",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293205",
+      "entity_id": "chembl:CHEMBL1293205",
+      "component_id": 5368,
+      "accession": "Q6Y3N0",
+      "taxon": 9541,
+      "form": [
+        "CCR2 protein"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 91,
+      "sequence_version": 1,
+      "sequence_sha256": "403503adf9c614a6bdb4bab0b25c836f2169e38b55e3b6fa17cc8e8c9e691eb8",
+      "reviewed": false,
+      "packet": "rf003b",
+      "reason_id": "R0001",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "8b161c2b103c7828b84abf75d799c053cc05d97989853d965b479ba6dfc326b5",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0297": "G protein-coupled receptor",
+        "KW-0675": "Receptor",
+        "KW-0807": "Transducer"
+      },
+      "function_record_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "function_count": 0,
+      "experimental_pmids": [],
+      "decision": "UNREVIEWED",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293206",
+      "entity_id": "chembl:CHEMBL1293206",
+      "component_id": 4887,
+      "accession": "O70424",
+      "taxon": 10116,
+      "form": [
+        "Neuropeptide Y-Y2 receptor"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 103,
+      "sequence_version": 1,
+      "sequence_sha256": "94c214cfaea87efa78802c913f549d6ca0d15168c5b5e0c81346acba90abb811",
+      "reviewed": false,
+      "packet": "rf003b",
+      "reason_id": "R0001",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0297": "G protein-coupled receptor",
+        "KW-0527": "Neuropeptide",
+        "KW-0675": "Receptor",
+        "KW-0807": "Transducer"
+      },
+      "function_record_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "function_count": 0,
+      "experimental_pmids": [],
+      "decision": "UNREVIEWED",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293224",
+      "entity_id": "chembl:CHEMBL1293224",
+      "component_id": 5140,
+      "accession": "P10636",
+      "taxon": 9606,
+      "form": [
+        "Microtubule-associated protein tau"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 296,
+      "sequence_version": 5,
+      "sequence_sha256": "9ad5ef9ba35def920a684e5d92e22b0a2e05baefcec3c9f173e2773ca8cc0646",
+      "reviewed": true,
+      "packet": "rf002f",
+      "reason_id": "R0068",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "d737032f645664394a223654e65c51eb9bb282c9ba1ae5ed5a01ba24f75819d5",
+      "function_count": 1,
+      "experimental_pmids": [
+        "21985311",
+        "32961270"
+      ],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293230",
+      "entity_id": "chembl:CHEMBL1293230",
+      "component_id": 5146,
+      "accession": "P26599",
+      "taxon": 9606,
+      "form": [
+        "Polypyrimidine tract-binding protein 1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 258,
+      "sequence_version": 2,
+      "sequence_sha256": "aab0c76ff7fdae28f6d15b03443a997f6fbc7bc2c273a07a5fef73bf60c1910f",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0069",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0010": "Activator",
+        "KW-0678": "Repressor",
+        "KW-0694": "RNA-binding"
+      },
+      "function_record_sha256": "0db214591f8129e501eb3f608ee64b1f18c8500f30550e9d605a41265e8a9f31",
+      "function_count": 1,
+      "experimental_pmids": [
+        "11003644",
+        "14966131",
+        "15009664",
+        "16179478",
+        "16260624",
+        "20010808",
+        "21518792",
+        "21518806"
+      ],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293232",
+      "entity_id": "chembl:CHEMBL1293232",
+      "component_id": 5147,
+      "accession": "Q16637",
+      "taxon": 9606,
+      "form": [
+        "Survival motor neuron protein"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 254,
+      "sequence_version": 1,
+      "sequence_sha256": "7c46d381ed1556456f96faaf5db2eeb523ff96957d0839542aafaa89266ac479",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0070",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "67cf4952e55402870becd8ed1cb952181653ec2746cbd8a32efaa3072dc2243e",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0694": "RNA-binding"
+      },
+      "function_record_sha256": "8295578d56bba6bf8d48d8048b8801c3bd3bcd63b1ded1bccee3566505430627",
+      "function_count": 1,
+      "experimental_pmids": [
+        "17178713",
+        "18984161",
+        "21816274",
+        "22101937",
+        "23063131",
+        "26700805",
+        "31799625",
+        "9845364"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293235",
+      "entity_id": "chembl:CHEMBL1293235",
+      "component_id": 4891,
+      "accession": "P02545",
+      "taxon": 9606,
+      "form": [
+        "Prelamin-A/C"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 287,
+      "sequence_version": 1,
+      "sequence_sha256": "d1ba9877ad6626a2d6d1bf77fdadf06d0bb8fbc1aeeddf52b5da196b22b3ad45",
+      "reviewed": true,
+      "packet": "rf002f",
+      "reason_id": "R0071",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "573bdad02e9b8f0e347d7d9ff59f5693488b97542027bcefbdbc6cafa9afe614",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "709db0d88478dbbf82bc0395e9cbced0295ff24a728e9e8fae69fad03df09c6b",
+      "function_count": 2,
+      "experimental_pmids": [
+        "10080180",
+        "10580070",
+        "10587585",
+        "10814726",
+        "11799477",
+        "12075506",
+        "12927431",
+        "15317753",
+        "18551513",
+        "18611980",
+        "20458013",
+        "2188730",
+        "22431096",
+        "2344612",
+        "23666920",
+        "23990565",
+        "24741066",
+        "25127216",
+        "31434876",
+        "31548606",
+        "37788673",
+        "37832547"
+      ],
+      "decision": "NO_MF_KEYWORD",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293239",
+      "entity_id": "chembl:CHEMBL1293239",
+      "component_id": 5148,
+      "accession": "Q07440",
+      "taxon": 10090,
+      "form": [
+        "Bcl-2-related protein A1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 177,
+      "sequence_version": 1,
+      "sequence_sha256": "1cdbbb6fbc239533ef0703022045a28ccb098c3bb3f2cc556cfd4cb1a186dbc7",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0072",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "f49626b81cf3a8d4423a9a1afe9e04f1b2b9ea84f10b5b3020c26ddafc9c5edf",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "c416eafc1709ebdad15eaf3f0aef0352083edce59d6f9837e1be7f35fc2e8aa4",
+      "function_count": 1,
+      "experimental_pmids": [
+        "11888890"
+      ],
+      "decision": "NO_MF_KEYWORD",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293240",
+      "entity_id": "chembl:CHEMBL1293240",
+      "component_id": 4919,
+      "accession": "Q15149",
+      "taxon": 9606,
+      "form": [
+        "Plectin"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 260,
+      "sequence_version": 3,
+      "sequence_sha256": "1f96b8396865bcd599b40acd20ba34d637cc6623c459189abdcc1f54b2953dd0",
+      "reviewed": true,
+      "packet": "rf002c",
+      "reason_id": "R0073",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "bfaeac87fddf0c358f8b6be07a3077f609d6ce4bc8a0777b62ab6fc56976e65a",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0009": "Actin-binding"
+      },
+      "function_record_sha256": "dde6d37febc5523a80a75a86162ea9c04a3d52793b8f89533b0d6472d10ddbfd",
+      "function_count": 1,
+      "experimental_pmids": [
+        "12482924",
+        "21109228"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293245",
+      "entity_id": "chembl:CHEMBL1293245",
+      "component_id": 4922,
+      "accession": "Q7T1G6",
+      "taxon": 7955,
+      "form": [
+        "Ion channel NompC"
+      ],
+      "parent": "Ion Channel",
+      "uniprot_entry_version": 135,
+      "sequence_version": 1,
+      "sequence_sha256": "16b8c2732218d4d1571b6792f8917b3752444be0daa5efee04dd135550d99ddb",
+      "reviewed": false,
+      "packet": "rf003b",
+      "reason_id": "R0025",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0407": "Ion channel"
+      },
+      "function_record_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "function_count": 0,
+      "experimental_pmids": [],
+      "decision": "UNREVIEWED",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293249",
+      "entity_id": "chembl:CHEMBL1293249",
+      "component_id": 4925,
+      "accession": "Q13887",
+      "taxon": 9606,
+      "form": [
+        "Krueppel-like factor 5"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 217,
+      "sequence_version": 2,
+      "sequence_sha256": "a84b10021350800c5e3bdf3d72a3ba756e62310fa7ae77b34eeb01a7c1961252",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0074",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "1ce1be8f35b28d3e3fa18e0647c181b10bc85ba37494f45475ae646a41007790",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0010": "Activator",
+        "KW-0238": "DNA-binding"
+      },
+      "function_record_sha256": "fdf56d047ca998ee9b7b7da40a4a8d45b04bb13800ab2104735852f6fa571e7c",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293254",
+      "entity_id": "chembl:CHEMBL1293254",
+      "component_id": 4928,
+      "accession": "P02791",
+      "taxon": 9796,
+      "form": [
+        "Ferritin light chain"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 182,
+      "sequence_version": 4,
+      "sequence_sha256": "6b165953c3d0efad27372bc9f0b81267dcc426d79a468c359d08c14be31c452e",
+      "reviewed": true,
+      "packet": "rf002d",
+      "reason_id": "R0028",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "5fec4a66fe48d3a3e73dccbfc345014277fee10172cca50decef04bf4a6a4d5c",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "d1b2dd09690a0e761120141744322a9e01c16ce194f40e989c01bba04742bdfc",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_MF_KEYWORD",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293256",
+      "entity_id": "chembl:CHEMBL1293256",
+      "component_id": 4929,
+      "accession": "P40225",
+      "taxon": 9606,
+      "form": [
+        "Thrombopoietin"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 214,
+      "sequence_version": 1,
+      "sequence_sha256": "0f8a0b0300371e22f0bac6d70def70719f091b9a62ee35a45e7c904d8fdf29d0",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0037",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "2860c934cff25931caaf80d34f1123b7ee85d277d7de6e2e2135fec1425835f7",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0202": "Cytokine",
+        "KW-0372": "Hormone"
+      },
+      "function_record_sha256": "07f095718581420e07d4ecc8b88c16150bea6344f1cc21e6e94c5a75d3d85491",
+      "function_count": 1,
+      "experimental_pmids": [
+        "24085763",
+        "29191945"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293258",
+      "entity_id": "chembl:CHEMBL1293258",
+      "component_id": 4931,
+      "accession": "P84022",
+      "taxon": 9606,
+      "form": [
+        "SMAD family member 3"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 219,
+      "sequence_version": 1,
+      "sequence_sha256": "1921d93ebf190fd685a8ec2b89d8c4f945408ef66d0c226eff736a99677bfc4f",
+      "reviewed": true,
+      "packet": "rf002h",
+      "reason_id": "R0075",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "fd7d92bc5839c3e9bf1713de4b5fb0dd25fecabeab782ba10af144645a0ae9fd",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0238": "DNA-binding"
+      },
+      "function_record_sha256": "7cb9dbb4538293b7a7bab02b85b0c8b873dad701761e627883bde047e042d185",
+      "function_count": 1,
+      "experimental_pmids": [
+        "10995748",
+        "15241418",
+        "15588252",
+        "16156666",
+        "16751101",
+        "16862174",
+        "17327236",
+        "19218245",
+        "19289081",
+        "9732876",
+        "9892009"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293274",
+      "entity_id": "chembl:CHEMBL1293274",
+      "component_id": 5195,
+      "accession": "Q15056",
+      "taxon": 9606,
+      "form": [
+        "Eukaryotic translation initiation factor 4H"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 228,
+      "sequence_version": 5,
+      "sequence_sha256": "f35de76e2d8b6968825e9d0c972481b1784043516c6fedf20255ab8cdd506ed1",
+      "reviewed": true,
+      "packet": "rf002h",
+      "reason_id": "R0076",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0396": "Initiation factor",
+        "KW-0694": "RNA-binding"
+      },
+      "function_record_sha256": "6184ea8e80d4d1e5cb2d07801b87a79b9d0b9b3f075f4b083c7b574aac248dcf",
+      "function_count": 1,
+      "experimental_pmids": [
+        "10585411",
+        "11418588"
+      ],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293276",
+      "entity_id": "chembl:CHEMBL1293276",
+      "component_id": 5002,
+      "accession": "O14924",
+      "taxon": 9606,
+      "form": [
+        "Regulator of G-protein signaling 12"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 213,
+      "sequence_version": 1,
+      "sequence_sha256": "b87dfc22fa6b9648000e001eeba4eff2b163c3f6dda19e5b46367c02a1e1a96a",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0077",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0343": "GTPase activation",
+        "KW-0678": "Repressor",
+        "KW-0734": "Signal transduction inhibitor"
+      },
+      "function_record_sha256": "cc541c28f0c664d9a622847466643e56881496f9d18b21077f05e6bd2aa90bdc",
+      "function_count": 2,
+      "experimental_pmids": [
+        "12024043"
+      ],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293278",
+      "entity_id": "chembl:CHEMBL1293278",
+      "component_id": 5152,
+      "accession": "O75496",
+      "taxon": 9606,
+      "form": [
+        "Geminin"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 200,
+      "sequence_version": 1,
+      "sequence_sha256": "1a4b14a8bef377bea070f6704227ae043550872dd2cb59477382e55bab946ee0",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0007",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "7b4cab9b9ff7733ed53e4467b109f765ec4fbc76961b99e4d5260eb12b07e08b",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0236": "DNA replication inhibitor"
+      },
+      "function_record_sha256": "0dfc91b6ce0337ec3cf8dbe89be24f63be47e0f5d693aa9828239702274a3937",
+      "function_count": 1,
+      "experimental_pmids": [
+        "14993212",
+        "20129055",
+        "22615398",
+        "24064211",
+        "9635433"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293286",
+      "entity_id": "chembl:CHEMBL1293286",
+      "component_id": 5010,
+      "accession": "P11940",
+      "taxon": 9606,
+      "form": [
+        "Polyadenylate-binding protein 1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 274,
+      "sequence_version": 2,
+      "sequence_sha256": "6b402a1892373e6a463901be5105db1b94dc15e5dda544de1f347f4844f15ae3",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0078",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "5876c4f57d5e7fcdfa3b80474cc63caa6651e46fc03613d9bf789220fabb044a",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0694": "RNA-binding"
+      },
+      "function_record_sha256": "6279ffd46061772a6775193678aaec4273fce266368274990a80bbd1cb58dcf1",
+      "function_count": 2,
+      "experimental_pmids": [
+        "11051545",
+        "17212783",
+        "18447585",
+        "20573744",
+        "25480299",
+        "26735137",
+        "32245947"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293289",
+      "entity_id": "chembl:CHEMBL1293289",
+      "component_id": 5013,
+      "accession": "P25440",
+      "taxon": 9606,
+      "form": [
+        "Bromodomain-containing protein 2"
+      ],
+      "parent": "Enzyme",
+      "uniprot_entry_version": 231,
+      "sequence_version": 2,
+      "sequence_sha256": "8f2e0977834e932b19f9a7b8f8e5b9ed6eb97c7c2aaedddbead55aa8e21898bc",
+      "reviewed": true,
+      "packet": "rf003a",
+      "reason_id": "R0027",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "e273fa48648dcb341bd389196ea9d8a2c53d2127514cbe57b5657255f499d536",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0156": "Chromatin regulator"
+      },
+      "function_record_sha256": "8b8d8347b77dc28956182dc83f38ac7477557f3e92791e11becf026c3a7369d1",
+      "function_count": 1,
+      "experimental_pmids": [
+        "17148447",
+        "17848202",
+        "18406326",
+        "20048151",
+        "20709061",
+        "20871596",
+        "28262505",
+        "35410381",
+        "37731000"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293296",
+      "entity_id": "chembl:CHEMBL1293296",
+      "component_id": 5075,
+      "accession": "P61981",
+      "taxon": 9606,
+      "form": [
+        "14-3-3 protein gamma"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 207,
+      "sequence_version": 2,
+      "sequence_sha256": "0472f1c5d0009e840b47541564d7889ed2461d4f06ea85258ecc0e027c476537",
+      "reviewed": true,
+      "packet": "rf002c",
+      "reason_id": "R0079",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "46b3ec50325e14c03f8a025f25a61ea1f4e99db5d443abe7e742678551725a19",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "fa60da685bfdcdc896dadc95c23bdaf5be83b049e0a9394f709da649d5097dcf",
+      "function_count": 1,
+      "experimental_pmids": [
+        "15696159",
+        "16511572",
+        "22532927",
+        "29121962",
+        "29678907",
+        "36732624"
+      ],
+      "decision": "NO_MF_KEYWORD",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293298",
+      "entity_id": "chembl:CHEMBL1293298",
+      "component_id": 5128,
+      "accession": "Q01453",
+      "taxon": 9606,
+      "form": [
+        "Peripheral myelin protein 22"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 235,
+      "sequence_version": 1,
+      "sequence_sha256": "ee94995b827178fca16d1229d0d31460dcb47aba059fe1bbc3bcad028f8f8827",
+      "reviewed": true,
+      "packet": "rf002d",
+      "reason_id": "R0002",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "108115fa9a7737c867a201268df3e714ed60af16bb9838bb5daba67a85c958c9",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "2c4712fa352dfb8a86ab37df847462fc243ed9e4c9bbeb27c5e47667d4c2ba41",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_MF_KEYWORD",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293301",
+      "entity_id": "chembl:CHEMBL1293301",
+      "component_id": 5133,
+      "accession": "Q05BA5",
+      "taxon": 10090,
+      "form": [
+        "Nuclear receptor coactivator"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 155,
+      "sequence_version": 1,
+      "sequence_sha256": "5d018ad579bd5124727b5bbafe913d6e336b998249875367194b79f5ccc9080f",
+      "reviewed": false,
+      "packet": "rf003b",
+      "reason_id": "R0080",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "86ef417dee8c855f2a84af4ad682910b5c38dd9d256a16befbcf0d645126476d",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0010": "Activator",
+        "KW-0012": "Acyltransferase",
+        "KW-0675": "Receptor",
+        "KW-0808": "Transferase"
+      },
+      "function_record_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "function_count": 0,
+      "experimental_pmids": [],
+      "decision": "UNREVIEWED",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293302",
+      "entity_id": "chembl:CHEMBL1293302",
+      "component_id": 5134,
+      "accession": "Q17339",
+      "taxon": 6239,
+      "form": [
+        "Female germline-specific tumor suppressor gld-1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 184,
+      "sequence_version": 1,
+      "sequence_sha256": "c8c1e1c62d74545d91a8f4ff2c29768eab232987d39fb952cddce37673184db1",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0047",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0217": "Developmental protein",
+        "KW-0694": "RNA-binding"
+      },
+      "function_record_sha256": "d8309c5e128f01e363baec7312076635dea7b1f5d74f1793f5f978e62501a285",
+      "function_count": 1,
+      "experimental_pmids": [
+        "11562350",
+        "19758560",
+        "21455289",
+        "24838563",
+        "29168500",
+        "7601353"
+      ],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293304",
+      "entity_id": "chembl:CHEMBL1293304",
+      "component_id": 5135,
+      "accession": "G5EF15",
+      "taxon": 6239,
+      "form": [
+        "RNA-binding protein pos-1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 115,
+      "sequence_version": 1,
+      "sequence_sha256": "30e90d0b6e4fb78e64c9bd833707752f92a237c0d538047bd61eba39477cf2ff",
+      "reviewed": true,
+      "packet": "rf002f",
+      "reason_id": "R0081",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0217": "Developmental protein",
+        "KW-0694": "RNA-binding"
+      },
+      "function_record_sha256": "77db26f5b705d8335f9eba79dfe98ef7d01485fcfaf00bb6106076f83a09b194",
+      "function_count": 1,
+      "experimental_pmids": [
+        "12702662",
+        "18952820",
+        "23034181",
+        "26096734",
+        "9834181"
+      ],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293317",
+      "entity_id": "chembl:CHEMBL1293317",
+      "component_id": 5192,
+      "accession": "Q9NR56",
+      "taxon": 9606,
+      "form": [
+        "Muscleblind-like protein 1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 199,
+      "sequence_version": 2,
+      "sequence_sha256": "6fdec3aedc32df88d86652f68d7b24686798a1a125fa891016b19baf3e339176",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0047",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "8fc621c44c370de8744b5dcabf465f0295e68420679e59e4616c7dddfe59745a",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0694": "RNA-binding"
+      },
+      "function_record_sha256": "544ca0e86fcfe25a1106f07aa83e55ad26111f4991b1c6222dc84ca3b1f4792c",
+      "function_count": 1,
+      "experimental_pmids": [
+        "10970838",
+        "15257297",
+        "16946708",
+        "18335541",
+        "19470458",
+        "37548402"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293319",
+      "entity_id": "chembl:CHEMBL1293319",
+      "component_id": 5193,
+      "accession": "Q9XUB2",
+      "taxon": 6239,
+      "form": [
+        "Zinc finger protein mex-5"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 151,
+      "sequence_version": 1,
+      "sequence_sha256": "c7adde103d02e563cc9cf3a95eed733006efd4c8d7c8315aff31705364bb16da",
+      "reviewed": true,
+      "packet": "rf002e",
+      "reason_id": "R0082",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0217": "Developmental protein",
+        "KW-0238": "DNA-binding",
+        "KW-0694": "RNA-binding"
+      },
+      "function_record_sha256": "58e8948ae1f74d1a060d234569b25837749347e11aaca97fb2bf5ba00dc7b1c6",
+      "function_count": 1,
+      "experimental_pmids": [
+        "10882103",
+        "18199581",
+        "18842813",
+        "26096734",
+        "27594427",
+        "30279189"
+      ],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293321",
+      "entity_id": "chembl:CHEMBL1293321",
+      "component_id": 5327,
+      "accession": "O60583",
+      "taxon": 9606,
+      "form": [
+        "Cyclin-T2"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 213,
+      "sequence_version": 2,
+      "sequence_sha256": "8a8be6b0927fe0dd4f3ead411ea71938dfab6c6c430f85cc81ef2aff0b8239cb",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0083",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "87c950a978e2989a95924ae6fe6a3214e518dad694a7692a5c4a8af027f06dfa",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0195": "Cyclin"
+      },
+      "function_record_sha256": "fd71615e780ca05dfd742e019a40bf06425b46e0f8523bd84650bd1199cbcd38",
+      "function_count": 2,
+      "experimental_pmids": [
+        "11713533",
+        "15563843",
+        "16331689",
+        "21509660",
+        "9499409"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1613743",
+      "entity_id": "chembl:CHEMBL1613743",
+      "component_id": 5060,
+      "accession": "P14598",
+      "taxon": 9606,
+      "form": [
+        "Neutrophil cytosol factor 1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 266,
+      "sequence_version": 4,
+      "sequence_sha256": "14dbf9627717fe4d45d5ceb37a1a4b43c26c0640762cc7dd1d277f076aa7d738",
+      "reviewed": true,
+      "packet": "rf002e",
+      "reason_id": "R0084",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "64a2cf3ee710a6f7d603edc489702380557565ba56f6b6e158e8c1e1f583bdf5",
+      "function_count": 1,
+      "experimental_pmids": [
+        "12732142",
+        "19801500",
+        "2547247",
+        "2550933",
+        "38355798"
+      ],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1613744",
+      "entity_id": "chembl:CHEMBL1613744",
+      "component_id": 5061,
+      "accession": "P13498",
+      "taxon": 9606,
+      "form": [
+        "Cytochrome b-245 light chain"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 232,
+      "sequence_version": 3,
+      "sequence_sha256": "928ccbd7cbbfc119d8ba7775d1093978032796836e86f47a5d0a392de6f28d5c",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0007",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "2b643a77e015bfc8a5e6572d9154d314e8c7c4644473ca89eca52df9014f4231",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0560": "Oxidoreductase"
+      },
+      "function_record_sha256": "0dc9a13207dcd6560abdc46cfca31ff2cf4612790276a02bae41000428c7272a",
+      "function_count": 1,
+      "experimental_pmids": [
+        "15824103",
+        "17140397",
+        "19948736",
+        "38355798"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1615381",
+      "entity_id": "chembl:CHEMBL1615381",
+      "component_id": 3034,
+      "accession": "O00255",
+      "taxon": 9606,
+      "form": [
+        "Menin"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 232,
+      "sequence_version": 5,
+      "sequence_sha256": "7810003b5817178cf1f0238a337d954f732e3387da5080f93df679003054f5a6",
+      "reviewed": true,
+      "packet": "rf002e",
+      "reason_id": "R0085",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0156": "Chromatin regulator",
+        "KW-0238": "DNA-binding",
+        "KW-0678": "Repressor"
+      },
+      "function_record_sha256": "daba1698540c8f3e710a1f56209d626d5ecbce358ed573642381862ec1541fbf",
+      "function_count": 1,
+      "experimental_pmids": [
+        "11274402",
+        "11526476",
+        "12837246",
+        "12874027",
+        "14992727",
+        "22327296"
+      ],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1615385",
+      "entity_id": "chembl:CHEMBL1615385",
+      "component_id": 1014,
+      "accession": "Q01196",
+      "taxon": 9606,
+      "form": [
+        "Runt-related transcription factor 1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 269,
+      "sequence_version": 3,
+      "sequence_sha256": "866a89daa4ca4d69a1edda9735374df54f71fb8cfd986414a1e5122452396f92",
+      "reviewed": true,
+      "packet": "rf002h",
+      "reason_id": "R0075",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0010": "Activator",
+        "KW-0238": "DNA-binding",
+        "KW-0678": "Repressor"
+      },
+      "function_record_sha256": "d8d7d76d8aace135a3a6e62acc4e8a7f1d76901c692d58131842d775c6760b7e",
+      "function_count": 3,
+      "experimental_pmids": [
+        "10207087",
+        "11965546",
+        "14970218",
+        "17377532",
+        "17431401",
+        "9199349"
+      ],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1615386",
+      "entity_id": "chembl:CHEMBL1615386",
+      "component_id": 5234,
+      "accession": "Q13951",
+      "taxon": 9606,
+      "form": [
+        "Core-binding factor subunit beta"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 214,
+      "sequence_version": 2,
+      "sequence_sha256": "f44381ccbfe8635ec21f7510e88fdbc2ab4d70eeb5c4539695c5cff384ab5f27",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0014",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "79bc3bdae8658c82ccbbc14fda733e8a06741aa4af01d44d02b7fe4270750434",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "9a9140a453412e110200e34bc8f0e660ce5576c0c0994df8cbec504ab47e64eb",
+      "function_count": 2,
+      "experimental_pmids": [
+        "22190037",
+        "31792451",
+        "36598981",
+        "36754086",
+        "37419875",
+        "37640699"
+      ],
+      "decision": "NO_MF_KEYWORD",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1615388",
+      "entity_id": "chembl:CHEMBL1615388",
+      "component_id": 4933,
+      "accession": "Q9UBE0",
+      "taxon": 9606,
+      "form": [
+        "SUMO-activating enzyme subunit 1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 212,
+      "sequence_version": 1,
+      "sequence_sha256": "f14afd8bafd60a1e747c823074221e2b9de07a6854eb1f82e8489db88b9f7d0e",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0007",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "1f10af385b804eeefceb4974596a1ed66af5819d59ea071ae3f6873564912965",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0436": "Ligase"
+      },
+      "function_record_sha256": "2b443bfda0bed1aad7c5ed4b01398cd13a000fc1b818335b7281e43edb0278bd",
+      "function_count": 1,
+      "experimental_pmids": [
+        "10187858",
+        "10217437",
+        "11451954",
+        "11481243",
+        "15660128",
+        "20164921",
+        "9920803"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1628470",
+      "entity_id": "chembl:CHEMBL1628470",
+      "component_id": 5531,
+      "accession": "Q9BX84",
+      "taxon": 9606,
+      "form": [
+        "Transient receptor potential cation channel subfamily M member 6"
+      ],
+      "parent": "Ion Channel",
+      "uniprot_entry_version": 187,
+      "sequence_version": 2,
+      "sequence_sha256": "d23797c07dbcdf6a249530a79c1c08e7d2affcd6805fd14856eb3b4227b97e2f",
+      "reviewed": true,
+      "packet": "rf003b",
+      "reason_id": "R0025",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "e96f446260e9544b684e25266fe882262ba2d2e8a2cef1d2d3ff8f9a4230f838",
+      "family_count": 2,
+      "molecular_function_keywords": {
+        "KW-0107": "Calcium channel",
+        "KW-0407": "Ion channel",
+        "KW-0418": "Kinase",
+        "KW-0723": "Serine/threonine-protein kinase",
+        "KW-0808": "Transferase"
+      },
+      "function_record_sha256": "a3c6dd083593f602753e4166467bb7176f249d7c7f304282b6918b5abff6b871",
+      "function_count": 2,
+      "experimental_pmids": [
+        "14576148",
+        "16636202",
+        "18258429",
+        "18365021",
+        "24385424",
+        "28784805"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1641353",
+      "entity_id": "chembl:CHEMBL1641353",
+      "component_id": 5242,
+      "accession": "P24928",
+      "taxon": 9606,
+      "form": [
+        "DNA-directed RNA polymerase II subunit RPB1"
+      ],
+      "parent": "Enzyme",
+      "uniprot_entry_version": 251,
+      "sequence_version": 3,
+      "sequence_sha256": "dc25ac2b0eb8f5eac638c8128dfef110ceadb388faef1e8dc0f705bd85f11995",
+      "reviewed": true,
+      "packet": "rf003a",
+      "reason_id": "R0012",
+      "prior_outcome": "HOLD",
+      "overlap_979": true,
+      "similarity_sha256": "e4970747bd136b38e1e2d6e7ab6b58922d15cb700877cac6347490054b3f82a3",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0238": "DNA-binding",
+        "KW-0378": "Hydrolase",
+        "KW-0548": "Nucleotidyltransferase",
+        "KW-0696": "RNA-directed RNA polymerase",
+        "KW-0808": "Transferase"
+      },
+      "function_record_sha256": "d9974ae3ba1d1a5f72fb5a6f8766c610c6cce88997a19282e7d4025f2a53c842",
+      "function_count": 3,
+      "experimental_pmids": [
+        "18032511",
+        "23395899",
+        "23748380",
+        "24207025",
+        "26124092",
+        "27193682",
+        "28108474",
+        "30190596",
+        "8381534",
+        "9852112"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1641359",
+      "entity_id": "chembl:CHEMBL1641359",
+      "component_id": 5276,
+      "accession": "Q39829",
+      "taxon": 3847,
+      "form": [
+        "Lipoxygenase"
+      ],
+      "parent": "Enzyme",
+      "uniprot_entry_version": 57,
+      "sequence_version": 1,
+      "sequence_sha256": "40d8e4493cdf70968d3b7a7180f5c9bd81e0c2778cbe0e3742bc4af41667deb0",
+      "reviewed": false,
+      "packet": "rf003a",
+      "reason_id": "R0027",
+      "prior_outcome": "HOLD",
+      "overlap_979": true,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0223": "Dioxygenase",
+        "KW-0560": "Oxidoreductase"
+      },
+      "function_record_sha256": "e1955fa499356d3eae2d439e4ab51ca1182765d9ca5fdcb634eca6819521b914",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "UNREVIEWED",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1641360",
+      "entity_id": "chembl:CHEMBL1641360",
+      "component_id": 5361,
+      "accession": "Q39830",
+      "taxon": 3847,
+      "form": [
+        "BiP isoform A"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 133,
+      "sequence_version": 1,
+      "sequence_sha256": "70dde67403e64a05911d0fab796cc70e3cb1bbe52c9110c8bca7493012a133fe",
+      "reviewed": false,
+      "packet": "rf002g",
+      "reason_id": "R0086",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "44b07c138ff578e52d4a61749f53e446d47dd8a107bada7ec445e82d9ad519e9",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "function_count": 0,
+      "experimental_pmids": [],
+      "decision": "UNREVIEWED",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1649050",
+      "entity_id": "chembl:CHEMBL1649050",
+      "component_id": 5097,
+      "accession": "P06307",
+      "taxon": 9606,
+      "form": [
+        "Cholecystokinin"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 202,
+      "sequence_version": 1,
+      "sequence_sha256": "f984341b39601606a54f21a02e73298a468168e04d4463b5cef8c7d9ca3e5e79",
+      "reviewed": true,
+      "packet": "rf002g",
+      "reason_id": "R0087",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "0c7bbcbd76b778b2eeb1314ec3dc70183ae0a2ab399575d225bbdd17dab992ed",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0372": "Hormone"
+      },
+      "function_record_sha256": "744e24095bc0039a48d5bab4395b5d60f697eae9dbc09d98168e48d253fb2d2a",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1649051",
+      "entity_id": "chembl:CHEMBL1649051",
+      "component_id": 5098,
+      "accession": "Q14451",
+      "taxon": 9606,
+      "form": [
+        "Growth factor receptor-bound protein 7"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 226,
+      "sequence_version": 2,
+      "sequence_sha256": "b516638cd93b583c14ab05b88b29f477f8ff13bcf7a2b1cf2047419ded65cbbd",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0088",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "1632fa17892098d8a43fdb0d9c96ac8dba094a336ab67ab408fcc0db354c9c6f",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0678": "Repressor",
+        "KW-0694": "RNA-binding"
+      },
+      "function_record_sha256": "901d5a136dcd87cc169ea9220545cbfef18201c97bee9882ed527a93c8dbc9be",
+      "function_count": 1,
+      "experimental_pmids": [
+        "10893408",
+        "12021278",
+        "12223469",
+        "20622016"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1649052",
+      "entity_id": "chembl:CHEMBL1649052",
+      "component_id": 5099,
+      "accession": "P13500",
+      "taxon": 9606,
+      "form": [
+        "C-C motif chemokine 2"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 264,
+      "sequence_version": 1,
+      "sequence_sha256": "3812ea62049d89f00803ff2754ba5bec5cfce74fac5689379e293376b1bf27d3",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0060",
+      "prior_outcome": "PROPOSAL_PENDING",
+      "overlap_979": true,
+      "similarity_sha256": "3fb9807336b0022cc56c563d6afc702aa6e8680b64693fe91eeeeb476ae9feaa",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0202": "Cytokine"
+      },
+      "function_record_sha256": "134fd5ad96b167123de5db015c383f9b1ef91694498da0ea8197f6cdc3cacce2",
+      "function_count": 1,
+      "experimental_pmids": [
+        "10529171",
+        "10587439",
+        "8107690",
+        "8195247",
+        "8627182",
+        "9792674",
+        "9837883"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1649053",
+      "entity_id": "chembl:CHEMBL1649053",
+      "component_id": 5100,
+      "accession": "P15813",
+      "taxon": 9606,
+      "form": [
+        "Antigen-presenting glycoprotein CD1d"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 225,
+      "sequence_version": 1,
+      "sequence_sha256": "f62af45f3796de0812168cfd6d1f14c06ec0c3a9d0dd8a844e8554110a275681",
+      "reviewed": true,
+      "packet": "rf002e",
+      "reason_id": "R0089",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "fbf735b88ccc803fbd3b4517b9329723f2b4ddcfbd165dac118ee118bb74190c",
+      "function_count": 1,
+      "experimental_pmids": [
+        "17475845"
+      ],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1649056",
+      "entity_id": "chembl:CHEMBL1649056",
+      "component_id": 5103,
+      "accession": "P05046",
+      "taxon": 3847,
+      "form": [
+        "Lectin"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 154,
+      "sequence_version": 1,
+      "sequence_sha256": "d2a23ff8fecfdde2f846f7e61cb9418d2ca68210d7d30e1aa2985f197dd02ebc",
+      "reviewed": true,
+      "packet": "rf002d",
+      "reason_id": "R0028",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "da531c0bc5252a1bf39265e723b6b7034e6ca4df17e075a8524c7a90dea5a751",
+      "family_count": 1,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "c668bf7d3f7b0d73ff89eaa751579a2e00e5d70f2b1cc555eedadd4c6895614e",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_MF_KEYWORD",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1649058",
+      "entity_id": "chembl:CHEMBL1649058",
+      "component_id": 5105,
+      "accession": "P01138",
+      "taxon": 9606,
+      "form": [
+        "Beta-nerve growth factor"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 243,
+      "sequence_version": 3,
+      "sequence_sha256": "18790819ce711a8f61a2f25fdd0492030951e4c8d1ac71e40a3d279313bb186a",
+      "reviewed": true,
+      "packet": "rf002a",
+      "reason_id": "R0090",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "92b682f2678130bd460dbe06a368ee2927a97aece4b0a6ad9ab118a0c31f0c38",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0339": "Growth factor",
+        "KW-0481": "Metalloenzyme inhibitor",
+        "KW-0483": "Metalloprotease inhibitor",
+        "KW-0646": "Protease inhibitor"
+      },
+      "function_record_sha256": "02676f5f0a9bb17e68b6b7b2c15e98907da0ee64ba64cd86e784bb141099eeb6",
+      "function_count": 1,
+      "experimental_pmids": [
+        "14976160",
+        "20164177",
+        "20978020"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1649060",
+      "entity_id": "chembl:CHEMBL1649060",
+      "component_id": 5107,
+      "accession": "A0A8I3N355",
+      "taxon": 9615,
+      "form": [
+        "Glucagon receptor"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 23,
+      "sequence_version": 1,
+      "sequence_sha256": "12b10af2bd6ae9ca67c2b929ddec0ecfa554702971241f9f1b7635c4707a75c1",
+      "reviewed": false,
+      "packet": "rf003b",
+      "reason_id": "R0091",
+      "prior_outcome": "NAME_EXCLUDED",
+      "overlap_979": false,
+      "similarity_sha256": "c30e4da79e67ef8d0582c46641aa9dc43f8979c666d693c4df817a2462305980",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0297": "G protein-coupled receptor",
+        "KW-0675": "Receptor",
+        "KW-0807": "Transducer"
+      },
+      "function_record_sha256": "e9bf204c678b055c065233eb9885ec10b540d168294aca0c39d53c91a944498f",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "UNREVIEWED",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1667665",
+      "entity_id": "chembl:CHEMBL1667665",
+      "component_id": 5407,
+      "accession": "Q1A7N1",
+      "taxon": 9615,
+      "form": [
+        "Transient receptor potential M8 protein"
+      ],
+      "parent": "Receptor",
+      "uniprot_entry_version": 94,
+      "sequence_version": 1,
+      "sequence_sha256": "4dbc9a79516a11fc4ef33aaed1bc59151a26fc1119a6db96383c43ed2fbecae5",
+      "reviewed": false,
+      "packet": "rf003b",
+      "reason_id": "R0001",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {
+        "KW-0407": "Ion channel",
+        "KW-0675": "Receptor"
+      },
+      "function_record_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "function_count": 0,
+      "experimental_pmids": [],
+      "decision": "UNREVIEWED",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1667666",
+      "entity_id": "chembl:CHEMBL1667666",
+      "component_id": 5408,
+      "accession": "B5THE3",
+      "taxon": 10090,
+      "form": [
+        "Sucrase-isomaltase, intestinal"
+      ],
+      "parent": "Enzyme",
+      "uniprot_entry_version": 97,
+      "sequence_version": 2,
+      "sequence_sha256": "a4b1e84617a088e4b3544b7c37dccaa415e9268b770a968871b3c55e0c419cd5",
+      "reviewed": true,
+      "packet": "rf003a",
+      "reason_id": "R0027",
+      "prior_outcome": "HOLD",
+      "overlap_979": true,
+      "similarity_sha256": "0b1f235d110099b102c535be867f27a1836129204a88c3c3cb15356c61a9368b",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0326": "Glycosidase",
+        "KW-0378": "Hydrolase",
+        "KW-0511": "Multifunctional enzyme"
+      },
+      "function_record_sha256": "cec005a7fb4727b2ccaa54d67d86f43a966a0935801ff16e08b28d8cda379d12",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1667670",
+      "entity_id": "chembl:CHEMBL1667670",
+      "component_id": 5411,
+      "accession": "P42225",
+      "taxon": 10090,
+      "form": [
+        "Signal transducer and activator of transcription 1"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 198,
+      "sequence_version": 1,
+      "sequence_sha256": "b78c8b0a61b61fa1ec6ed3d14c24acbb124779cc65c0041615740fccabb4052c",
+      "reviewed": true,
+      "packet": "rf001b",
+      "reason_id": "R0092",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "9189b1a65c43c203b8941b625c8ca384c6ef666dcd41b94c4f5415e376326a5c",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0010": "Activator",
+        "KW-0238": "DNA-binding"
+      },
+      "function_record_sha256": "07a699d759265f7724f09da0fb5582ede706cc7919c9d1cdac7167237421fe85",
+      "function_count": 1,
+      "experimental_pmids": [
+        "11294897",
+        "11972023",
+        "19088846",
+        "22065572",
+        "37327784",
+        "9344858"
+      ],
+      "decision": "CANDIDATE",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1667702",
+      "entity_id": "chembl:CHEMBL1667702",
+      "component_id": 5093,
+      "accession": "P11500",
+      "taxon": 9986,
+      "form": [
+        "Heat shock protein HSP 90"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 83,
+      "sequence_version": 2,
+      "sequence_sha256": "922510f65099139b91f0e9380445e4b0084a9a4ba6c8942b04eacbd376891548",
+      "reviewed": true,
+      "packet": "rf002d",
+      "reason_id": "R0093",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "3445e279db17a089aadaee9bbaf2bc389984195e8719c1d76275d651963026b8",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0143": "Chaperone"
+      },
+      "function_record_sha256": "5f48e3ea3595f647581fbb940cbe96382aa5bd52f23bd6d315abcab4773c67d3",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1671608",
+      "entity_id": "chembl:CHEMBL1671608",
+      "component_id": 5510,
+      "accession": "P56470",
+      "taxon": 9606,
+      "form": [
+        "Galectin-4"
+      ],
+      "parent": "Other Protein Target",
+      "uniprot_entry_version": 204,
+      "sequence_version": 1,
+      "sequence_sha256": "6051f5713b16576cafe50057ee6d408facfcfb921e3e7705732717b9e4c13d76",
+      "reviewed": true,
+      "packet": "rf002g",
+      "reason_id": "R0094",
+      "prior_outcome": "HOLD",
+      "overlap_979": false,
+      "similarity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "family_count": 0,
+      "molecular_function_keywords": {},
+      "function_record_sha256": "9a48fbfdf4395e2c27e98b1db11435c87e66c43cdba05dda52b9d08086aa2135",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_SIMILARITY",
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1671611",
+      "entity_id": "chembl:CHEMBL1671611",
+      "component_id": 5513,
+      "accession": "P00186",
+      "taxon": 10090,
+      "form": [
+        "Cytochrome P450 1A2"
+      ],
+      "parent": "Enzyme",
+      "uniprot_entry_version": 209,
+      "sequence_version": 1,
+      "sequence_sha256": "f5f463a0066d4b8725d37af5cb6cb5716ec0f63cf978faaee6cb96ec9b25c460",
+      "reviewed": true,
+      "packet": "rf003a",
+      "reason_id": "R0012",
+      "prior_outcome": "HOLD",
+      "overlap_979": true,
+      "similarity_sha256": "13509954e6067ad7689e7f04b3b2c1f15a8d8cd90cb8aa8847c8a9a8e8fc5ab6",
+      "family_count": 1,
+      "molecular_function_keywords": {
+        "KW-0456": "Lyase",
+        "KW-0503": "Monooxygenase",
+        "KW-0560": "Oxidoreductase"
+      },
+      "function_record_sha256": "199bd64550cb405c863e8211180ffab83867602005d8cb5d146976d843fa7b90",
+      "function_count": 1,
+      "experimental_pmids": [],
+      "decision": "NO_EXPERIMENTAL_PMID",
+      "applied": false,
+      "gain": 0
+    }
+  ]
+}
