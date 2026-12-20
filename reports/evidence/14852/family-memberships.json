@@ -1,0 +1,1060 @@
+{
+  "issue": 14852,
+  "version": "1.0.0",
+  "release": "2026.3.1",
+  "catalog": "gtopdb:2026.3.1:48825b4fb54b0051d4eb01fd045fc448f14e44cc2ada4fd3ffe620d932a249f7",
+  "source_sha256": {
+    "configs/reference/iuphar/2026.3.1/snapshot.json": "2dcfde4b7790845383781b79e540b52ede0abf01def04a53cf952fd2c7bc0f1e",
+    "configs/reference/iuphar/2026.3.1/targets.json": "7ae2abf8b7f5fc1047512c112076d08bd3c9c10e94b8e058ba8573e925c0fcb2",
+    "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+    "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_family.csv": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3",
+    "reports/evidence/14850/manifest.json": "acc4adca77e376b3063e3b41ecf3df2e2ad7b5ba52338db231c2db32d2b8dfe6",
+    "reports/quality/taxonomy_family_exposure.csv": "a06fe289cf0b1509235d511357212cdd9b532fe64d9a2f3e525e4687855beae9",
+    "src/iuphar_target_class/gtopdb_2026_3_1.py": "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef"
+  },
+  "base": "ea893f357a5a409258d7fbfdd69067ed0c98ec89",
+  "gold": {
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "version": 13,
+    "profile": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "snapshot": "gtopdb:2026.3.1:ee3a416be9f9484a90db32576a9887b8e5cfb4794604abaddd3d383f72e0c926",
+    "part_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+    "rows": 9142
+  },
+  "cohort": {
+    "branch": "gtopdb.family:136",
+    "ids_sha256": "3b70b8c32dd1733d6e5fb58ad4883dd246509fc132f1282a268ef468b78d6e08",
+    "accepted": 38,
+    "rejected": 0,
+    "unresolved": 0,
+    "production_writes": 0
+  },
+  "memberships": [
+    {
+      "target_id": "CHEMBL1293189",
+      "entity_id": "chembl:CHEMBL1293189",
+      "component_id": "4839",
+      "accession": "Q9NP78",
+      "taxon": "9606",
+      "form": "ABC-type oligopeptide transporter ABCB9",
+      "component_sha256": "f88d94e9ac2bbf0b1da119ac0683fe032913aab455117b40341b2c5f606b5303",
+      "provider_target_id": "776",
+      "provider_payload_sha256": "4942900edb616662b4ef19bf9a7eea2fd7b03007b92876eed4435edccac4b2d5",
+      "source_record": 2487,
+      "subclass_evidence_sha256": "3109a1d860f789908d7828b10c0c5a3a80c0594cf2d09dcefb6a09e06100ea03",
+      "paths": [
+        [
+          "691",
+          "136",
+          "152"
+        ]
+      ],
+      "historical_subgroup": "ABCB",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:152"
+      ]
+    },
+    {
+      "target_id": "CHEMBL1641361",
+      "entity_id": "chembl:CHEMBL1641361",
+      "component_id": "5406",
+      "accession": "P41233",
+      "taxon": "10090",
+      "form": "Phospholipid-transporting ATPase ABCA1",
+      "component_sha256": "e9b842f2ff5d0231f78227aec16ee2c51f95bd800f791ca93d5958e19aa1d6ea",
+      "provider_target_id": "756",
+      "provider_payload_sha256": "ab92938aa3a27e674050ac696527ad6fa26033b6f9dc73783363476a0092ab62",
+      "source_record": 2467,
+      "subclass_evidence_sha256": "5250c7523f440edf9285f07c3ec507a48eeba2a4f6393cc0fd3dfcfda3f4e3d9",
+      "paths": [
+        [
+          "691",
+          "136",
+          "151"
+        ]
+      ],
+      "historical_subgroup": null,
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:151"
+      ]
+    },
+    {
+      "target_id": "CHEMBL1743128",
+      "entity_id": "chembl:CHEMBL1743128",
+      "component_id": "4863",
+      "accession": "O15439",
+      "taxon": "9606",
+      "form": "ATP-binding cassette sub-family C member 4",
+      "component_sha256": "e2019c5ec24eef9bc668c4e837b99b4b2b25d56c7f4c5f06bba9afd017bd155a",
+      "provider_target_id": "782",
+      "provider_payload_sha256": "a325df075a724837ed90d8d9631649ef605c98f633e7ff5e249940b13b968d02",
+      "source_record": 2493,
+      "subclass_evidence_sha256": "51bcb480f62ddd95e1796298f3c4df58c1fc76cbc2753aab181d2abd36498c17",
+      "paths": [
+        [
+          "691",
+          "136",
+          "153"
+        ]
+      ],
+      "historical_subgroup": "ABCC",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:153"
+      ]
+    },
+    {
+      "target_id": "CHEMBL1743129",
+      "entity_id": "chembl:CHEMBL1743129",
+      "component_id": "4864",
+      "accession": "P21439",
+      "taxon": "9606",
+      "form": "Phosphatidylcholine translocator ABCB4",
+      "component_sha256": "e20223c28e15ef8cab8c4a70ee0e42ee15c06db07f2df4629eeaf25a71c031e2",
+      "provider_target_id": "771",
+      "provider_payload_sha256": "ee47bc33077812b7541f9b7b16c9eb82207ecb19c83d3aff7a462219c0515ef1",
+      "source_record": 2482,
+      "subclass_evidence_sha256": "501e9c50d6f3ff338a3a4b807a0f7a718387ea07c0ce28ba2e47bb53a8b1d74a",
+      "paths": [
+        [
+          "691",
+          "136",
+          "152"
+        ]
+      ],
+      "historical_subgroup": "ABCB",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:152"
+      ]
+    },
+    {
+      "target_id": "CHEMBL1772928",
+      "entity_id": "chembl:CHEMBL1772928",
+      "component_id": "4866",
+      "accession": "Q2M3G0",
+      "taxon": "9606",
+      "form": "ATP-binding cassette sub-family B member 5",
+      "component_sha256": "779b30da3d536636a7d5fed9bf4e3d9897d29fd1ad30941527e93f4a8fc18618",
+      "provider_target_id": "772",
+      "provider_payload_sha256": "bdc624830e6d5c2118c352de2e6686bf96782f68625f94bb28f7c66aa6284df8",
+      "source_record": 2483,
+      "subclass_evidence_sha256": "3129fe6d21511699f21d51f63cdba4ebd96b6caa7a5e996b966c7569c04c3a30",
+      "paths": [
+        [
+          "691",
+          "136",
+          "152"
+        ]
+      ],
+      "historical_subgroup": "ABCB",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:152"
+      ]
+    },
+    {
+      "target_id": "CHEMBL1944490",
+      "entity_id": "chembl:CHEMBL1944490",
+      "component_id": "5584",
+      "accession": "Q09429",
+      "taxon": "10116",
+      "form": "ATP-binding cassette sub-family C member 8",
+      "component_sha256": "2086dca7b47d022ab011e7efd830781633d99820efd66f83a35f6a616f955e32",
+      "provider_target_id": "2594",
+      "provider_payload_sha256": "2f20e4a308652a15381861e8287eff4f05b017a4bcfee5d3e5b0eae08625a819",
+      "source_record": 2496,
+      "subclass_evidence_sha256": "80cc7a7a5a8ed94bfa1f97b867db398e4a1ccaeaf03d8706e33cf24f9ab42a06",
+      "paths": [
+        [
+          "691",
+          "136",
+          "153"
+        ]
+      ],
+      "historical_subgroup": "ABCC",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:153"
+      ]
+    },
+    {
+      "target_id": "CHEMBL1971",
+      "entity_id": "chembl:CHEMBL1971",
+      "component_id": "294",
+      "accession": "O60706",
+      "taxon": "9606",
+      "form": "ATP-binding cassette sub-family C member 9",
+      "component_sha256": "d7aa7489ea53c6eb4bfa68974f6296bee1adc05d8ef0f991eba2ab09cb746049",
+      "provider_target_id": "2746",
+      "provider_payload_sha256": "7ad387a8d699f414456655ec10e715010547cc47ee618bfe90ea9dd3d920ce11",
+      "source_record": 2497,
+      "subclass_evidence_sha256": "91c6a053a9be9e56427975c47abd572577c622b805d7339b78533c62e62aff6c",
+      "paths": [
+        [
+          "691",
+          "136",
+          "153"
+        ]
+      ],
+      "historical_subgroup": "ABCC",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:153"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2007630",
+      "entity_id": "chembl:CHEMBL2007630",
+      "component_id": "5801",
+      "accession": "Q9NP58",
+      "taxon": "9606",
+      "form": "ATP-binding cassette sub-family B member 6",
+      "component_sha256": "7146d6954aa97d7f40b0d402f31684488f0336fd385a2a124dacbfa39d71ba60",
+      "provider_target_id": "773",
+      "provider_payload_sha256": "bc0832b65127f9cd3a161cba83f0cd17faeaed7fc47dac78131b206e51011f6a",
+      "source_record": 2484,
+      "subclass_evidence_sha256": "c96fdb442e2d74a6f99592daf7128484ac271a0a84cf31be8e7182cd073b10cc",
+      "paths": [
+        [
+          "691",
+          "136",
+          "152"
+        ]
+      ],
+      "historical_subgroup": "ABCB",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:152"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2046258",
+      "entity_id": "chembl:CHEMBL2046258",
+      "component_id": "5980",
+      "accession": "O15440",
+      "taxon": "9606",
+      "form": "ATP-binding cassette sub-family C member 5",
+      "component_sha256": "d80dd18fe181303a222ec3b1697911cdbe65d2f5a775ef5fc2f2b2cce1f43ad7",
+      "provider_target_id": "783",
+      "provider_payload_sha256": "314ebff4d87be193d4e3b4d7db308508896aecaeea3a76e88cb91e0c107416e5",
+      "source_record": 2494,
+      "subclass_evidence_sha256": "80d16a3b684eec27bf1441eace21ad73f34ee315101c9872f39a1c69f10936c0",
+      "paths": [
+        [
+          "691",
+          "136",
+          "153"
+        ]
+      ],
+      "historical_subgroup": "ABCC",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:153"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2071",
+      "entity_id": "chembl:CHEMBL2071",
+      "component_id": "412",
+      "accession": "Q09428",
+      "taxon": "9606",
+      "form": "ATP-binding cassette sub-family C member 8",
+      "component_sha256": "c54b6fbd7632fd0ea9d456c843578f3d276d7838efad0f89baf701465490ff1e",
+      "provider_target_id": "2594",
+      "provider_payload_sha256": "44a2bce30d530a88b6e32e7e94a3c71ff8677cf52d22fd9e308802a15eccea02",
+      "source_record": 2496,
+      "subclass_evidence_sha256": "3ce6b3af07d5675678ea82b7036faf9fa0dc2c23d1ac21407597a1c9d43f0108",
+      "paths": [
+        [
+          "691",
+          "136",
+          "153"
+        ]
+      ],
+      "historical_subgroup": "ABCC",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:153"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2073661",
+      "entity_id": "chembl:CHEMBL2073661",
+      "component_id": "5836",
+      "accession": "O95255",
+      "taxon": "9606",
+      "form": "ATP-binding cassette sub-family C member 6",
+      "component_sha256": "8d6fa0c460382a66d191b788865556d2c5f3f01e333dac797be2664ca86dfc71",
+      "provider_target_id": "784",
+      "provider_payload_sha256": "a3ce43cce09c0d50ccfd738828118e5967292e0c7c612d9dd4810563db8ecdf8",
+      "source_record": 2495,
+      "subclass_evidence_sha256": "59c1cda0506649fa7ab41b0e1817dfcd04a879dc8ac15122cc8c852cbdabf0ad",
+      "paths": [
+        [
+          "691",
+          "136",
+          "153"
+        ]
+      ],
+      "historical_subgroup": "ABCC",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:153"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2073674",
+      "entity_id": "chembl:CHEMBL2073674",
+      "component_id": "5895",
+      "accession": "O70127",
+      "taxon": "10116",
+      "form": "Bile salt export pump",
+      "component_sha256": "e7d10704b124c5a52e4224e3e762aa9c5c27f165bdebc46f5f59a5e50eca6fa9",
+      "provider_target_id": "778",
+      "provider_payload_sha256": "9bad95d188b19c1b607db0d15345bac7746f74bae361f6e79452f7105a7f548e",
+      "source_record": 2489,
+      "subclass_evidence_sha256": "7b23295f5d75f30208522161b8b891e41941c6b9cb357c348ae87fc1193ab663",
+      "paths": [
+        [
+          "691",
+          "136",
+          "152"
+        ]
+      ],
+      "historical_subgroup": "ABCB",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:152"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2073676",
+      "entity_id": "chembl:CHEMBL2073676",
+      "component_id": "5897",
+      "accession": "Q63120",
+      "taxon": "10116",
+      "form": "ATP-binding cassette sub-family C member 2",
+      "component_sha256": "06e247bd9991638212716d31ddc23afa6ba1bf8321f6d2c28457dd50571d67ce",
+      "provider_target_id": "780",
+      "provider_payload_sha256": "f508186b45a7b34728f505ae5a0e1147853919482f9bce0dd8e3ee747d073d47",
+      "source_record": 2491,
+      "subclass_evidence_sha256": "43333841b6450c1418c63395d5be011bca7e44219c974777ef8edc3bc8cefd68",
+      "paths": [
+        [
+          "691",
+          "136",
+          "153"
+        ]
+      ],
+      "historical_subgroup": "ABCC",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:153"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2073681",
+      "entity_id": "chembl:CHEMBL2073681",
+      "component_id": "5902",
+      "accession": "Q8VI47",
+      "taxon": "10090",
+      "form": "ATP-binding cassette sub-family C member 2",
+      "component_sha256": "ae52da3a5b3a3208ac20992edaaa38ef7b3772f3e02e05c233f67b40349eec80",
+      "provider_target_id": "780",
+      "provider_payload_sha256": "f69a24dd7b6535d7f33314ffee5dad171fab88847e101db876950342cf80ddd7",
+      "source_record": 2491,
+      "subclass_evidence_sha256": "1fb48ba58b091af56136c40bb725c354c1c785a4a88d048ebaf945bfbbea2ade",
+      "paths": [
+        [
+          "691",
+          "136",
+          "153"
+        ]
+      ],
+      "historical_subgroup": "ABCC",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:153"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2073682",
+      "entity_id": "chembl:CHEMBL2073682",
+      "component_id": "5903",
+      "accession": "O88563",
+      "taxon": "10116",
+      "form": "ATP-binding cassette sub-family C member 3",
+      "component_sha256": "09e6ac1c7dc91732d1ad6ea1eecb64a15217de6459f441c2724ba431b6f30f4f",
+      "provider_target_id": "781",
+      "provider_payload_sha256": "270635c008a37ef4d1aef9aba38fcee15f78af4de0bbf19a7bef46aed812d0f3",
+      "source_record": 2492,
+      "subclass_evidence_sha256": "889ad781724e1b2a5710e8f58a44c0d600014026981baac39a272ba48f80ad66",
+      "paths": [
+        [
+          "691",
+          "136",
+          "153"
+        ]
+      ],
+      "historical_subgroup": "ABCC",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:153"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2073683",
+      "entity_id": "chembl:CHEMBL2073683",
+      "component_id": "5904",
+      "accession": "B2RX12",
+      "taxon": "10090",
+      "form": "ATP-binding cassette sub-family C member 3",
+      "component_sha256": "38b1b4a5af9086b4a5ba7306e6c162ffd5a535ecba6ff9f995fb8197750dda5b",
+      "provider_target_id": "781",
+      "provider_payload_sha256": "733906396fb4411bc19127ee2cd91068db15844b7ab67a0ec17d6fb9b97f5aca",
+      "source_record": 2492,
+      "subclass_evidence_sha256": "e094844f5c7d5f10983daa1dae945d81f36bb22075ba964a9101fa7e0845ecfe",
+      "paths": [
+        [
+          "691",
+          "136",
+          "153"
+        ]
+      ],
+      "historical_subgroup": "ABCC",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:153"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2073687",
+      "entity_id": "chembl:CHEMBL2073687",
+      "component_id": "5908",
+      "accession": "Q5T3U5",
+      "taxon": "9606",
+      "form": "ATP-binding cassette sub-family C member 10",
+      "component_sha256": "2810312e5b78e6d7cf4ed49b26d231fefe0df98b99c894b41f13e3c5236f2193",
+      "provider_target_id": "785",
+      "provider_payload_sha256": "eb83295985f465e8d52c0adbad644267b0b0d5deabe4f12343191514f9fa0897",
+      "source_record": 2498,
+      "subclass_evidence_sha256": "a3d6b40f8ba1f3be2540658036f67e4ad3824d9c559a24b6dd6db79f6cde1441",
+      "paths": [
+        [
+          "691",
+          "136",
+          "153"
+        ]
+      ],
+      "historical_subgroup": "ABCC",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:153"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2073695",
+      "entity_id": "chembl:CHEMBL2073695",
+      "component_id": "5916",
+      "accession": "Q9QY30",
+      "taxon": "10090",
+      "form": "Bile salt export pump",
+      "component_sha256": "aa99a91fdbc745ad2fe7d601034fc0ff7d478bfbf87ff31af679351d94afd845",
+      "provider_target_id": "778",
+      "provider_payload_sha256": "02b5f1e49bccf9377a7c7f6e8d4f7e4ae2f2c92d41a26fdbef1ca0373adddf5f",
+      "source_record": 2489,
+      "subclass_evidence_sha256": "64a73e64e4707771ac6af11a77bfb335f56acd3925ec252a3b282719aeee4b4d",
+      "paths": [
+        [
+          "691",
+          "136",
+          "152"
+        ]
+      ],
+      "historical_subgroup": "ABCB",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:152"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2073702",
+      "entity_id": "chembl:CHEMBL2073702",
+      "component_id": "5923",
+      "accession": "Q96J66",
+      "taxon": "9606",
+      "form": "ATP-binding cassette sub-family C member 11",
+      "component_sha256": "622a039d0f125f211c1c123f274a4ef6ff0437dac25ff4615f30aad957011284",
+      "provider_target_id": "786",
+      "provider_payload_sha256": "a2cc8af4d2c739a194beda5ba141341af29e7b42066efbc6a612940d4a1cb2de",
+      "source_record": 2499,
+      "subclass_evidence_sha256": "0892dd4c14c33f5e0c993934f453d412e5adf5124bc7c37006dbc7751c3a30c2",
+      "paths": [
+        [
+          "691",
+          "136",
+          "153"
+        ]
+      ],
+      "historical_subgroup": "ABCC",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:153"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2073705",
+      "entity_id": "chembl:CHEMBL2073705",
+      "component_id": "5926",
+      "accession": "Q7TMS5",
+      "taxon": "10090",
+      "form": "Broad substrate specificity ATP-binding cassette transporter ABCG2",
+      "component_sha256": "4767ee291161a1f8b0535bc39aa7a68dc7d4d460e2ac0fcebf15ff130fddf77e",
+      "provider_target_id": "792",
+      "provider_payload_sha256": "4009bb6141064c26fc265bcefee5c5dbfec7427e038e1a02a3d26b6f9ce08e5f",
+      "source_record": 2505,
+      "subclass_evidence_sha256": "dfce319122a3b845317ccba3cbc88dfcd785f8245c4dd659044f9a4090acabbc",
+      "paths": [
+        [
+          "691",
+          "136",
+          "155"
+        ]
+      ],
+      "historical_subgroup": null,
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:155"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2073706",
+      "entity_id": "chembl:CHEMBL2073706",
+      "component_id": "5927",
+      "accession": "Q08201",
+      "taxon": "10116",
+      "form": "Phosphatidylcholine translocator ABCB4",
+      "component_sha256": "7225ad54f2b3f1ad16d72a4dcb318cd126a6f4df94ff87aed6dad5eab6b381df",
+      "provider_target_id": "771",
+      "provider_payload_sha256": "c29b24e6f78bc75ffa479a1b0b34b980b7ef7d170bd12feff0226d3f4ca38e08",
+      "source_record": 2482,
+      "subclass_evidence_sha256": "b53ad4cb5bcec4b24f0c5e04623d52e54c949578888efea197a26e96ad17cd4c",
+      "paths": [
+        [
+          "691",
+          "136",
+          "152"
+        ]
+      ],
+      "historical_subgroup": "ABCB",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:152"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2073712",
+      "entity_id": "chembl:CHEMBL2073712",
+      "component_id": "5933",
+      "accession": "O88269",
+      "taxon": "10116",
+      "form": "ATP-binding cassette sub-family C member 6",
+      "component_sha256": "1c10775faf9780e99d3292681aaab0ac3fc522314e45e7bc588cb22ef82cd3d8",
+      "provider_target_id": "784",
+      "provider_payload_sha256": "4db7ca64352fd891b8b0735ee5fa2029745e04461404c5f0e97778fea04a0d68",
+      "source_record": 2495,
+      "subclass_evidence_sha256": "8eed616464be446165461700412073636e94d55c063a9b47cb55b73e8bc628d7",
+      "paths": [
+        [
+          "691",
+          "136",
+          "153"
+        ]
+      ],
+      "historical_subgroup": "ABCC",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:153"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2362986",
+      "entity_id": "chembl:CHEMBL2362986",
+      "component_id": "7332",
+      "accession": "O95477",
+      "taxon": "9606",
+      "form": "Phospholipid-transporting ATPase ABCA1",
+      "component_sha256": "4b4d4a9c5923f409c5973abfc1b361ebb73dc345c5ba995d0d26f274b0421bc7",
+      "provider_target_id": "756",
+      "provider_payload_sha256": "800011e7de2f1b617a8d26c4b59e7aa2a93133672451440c46ead85e7095c00f",
+      "source_record": 2467,
+      "subclass_evidence_sha256": "cca0b8e27167c103a1bd41a1ba2e7699075a8aa26240452e34a3971af0c53857",
+      "paths": [
+        [
+          "691",
+          "136",
+          "151"
+        ]
+      ],
+      "historical_subgroup": null,
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:151"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2532",
+      "entity_id": "chembl:CHEMBL2532",
+      "component_id": "871",
+      "accession": "O35379",
+      "taxon": "10090",
+      "form": "Multidrug resistance-associated protein 1",
+      "component_sha256": "20520d3331a6ec7e1f644e9291c36707956f49b1ef574c6bbc7e07317ff990ce",
+      "provider_target_id": "779",
+      "provider_payload_sha256": "fa49fd3fe3f67e1c44dcb3143212fa8254de5abf6e808eb8277053b13ab53e35",
+      "source_record": 2490,
+      "subclass_evidence_sha256": "8a1dce41448279614904e7354ab8c2a40a8a83c07b6fc55a06695cba58a3ce03",
+      "paths": [
+        [
+          "691",
+          "136",
+          "153"
+        ]
+      ],
+      "historical_subgroup": "ABCC",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:153"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2573",
+      "entity_id": "chembl:CHEMBL2573",
+      "component_id": "910",
+      "accession": "P21447",
+      "taxon": "10090",
+      "form": "ATP-dependent translocase ABCB1",
+      "component_sha256": "400052db40d97f004fea24e1e4147752b64b16f1971310549b1e77dbe3473875",
+      "provider_target_id": "768",
+      "provider_payload_sha256": "56b84b87d7823c7acc963c7b282b2482514dc05570a7ddcd890ffc1176247d4b",
+      "source_record": 2479,
+      "subclass_evidence_sha256": "d19e5fbbe64bacc45c34264ef9c805eebc851d4b1a03679d1c2e7cb43e9c9946",
+      "paths": [
+        [
+          "691",
+          "136",
+          "152"
+        ]
+      ],
+      "historical_subgroup": "ABCB",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:152"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3004",
+      "entity_id": "chembl:CHEMBL3004",
+      "component_id": "1333",
+      "accession": "P33527",
+      "taxon": "9606",
+      "form": "Multidrug resistance-associated protein 1",
+      "component_sha256": "656a652fda195e6476ebcc587142e621825b1f5fde91bc578d2bd99b23dbd956",
+      "provider_target_id": "779",
+      "provider_payload_sha256": "1febc7079878cb9d5f0831e0cd253ad7ebf0ff04fe0053dc9151c13a92474fbb",
+      "source_record": 2490,
+      "subclass_evidence_sha256": "25b5b8dc6c8167ddf9ab55df09b2bd5118f3fd17de47fb16d142c6a04d252380",
+      "paths": [
+        [
+          "691",
+          "136",
+          "153"
+        ]
+      ],
+      "historical_subgroup": "ABCC",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:153"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3244",
+      "entity_id": "chembl:CHEMBL3244",
+      "component_id": "1565",
+      "accession": "Q63563",
+      "taxon": "10116",
+      "form": "ATP-binding cassette sub-family C member 9",
+      "component_sha256": "1cb68e6014c250769cd5c0cc2e64f7d61d142d87ae8ce894095b828170de4b31",
+      "provider_target_id": "2746",
+      "provider_payload_sha256": "ac63c15ee7f8105e3810cfad795d973d3274e7a8a046035e1c796874a595b1c6",
+      "source_record": 2497,
+      "subclass_evidence_sha256": "56db7de43792a9aeee8320496a14fd95436c95816112d6f778d9e13d9b844ac7",
+      "paths": [
+        [
+          "691",
+          "136",
+          "153"
+        ]
+      ],
+      "historical_subgroup": "ABCC",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:153"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3509585",
+      "entity_id": "chembl:CHEMBL3509585",
+      "component_id": "9820",
+      "accession": "Q80W57",
+      "taxon": "10116",
+      "form": "Broad substrate specificity ATP-binding cassette transporter ABCG2",
+      "component_sha256": "40f3f7d1e421b8bfe68fde2c00b8ed74bd8ab8cf67135e5a98a028b619fff5c9",
+      "provider_target_id": "792",
+      "provider_payload_sha256": "6b619e1993da17db5f08f0b983e6a936ca0db6e132c6dbe9afe631e715429bd6",
+      "source_record": 2505,
+      "subclass_evidence_sha256": "9b40010afbb538d429a057059759b39c1a4bd27204ce6c2700e28774080111c5",
+      "paths": [
+        [
+          "691",
+          "136",
+          "155"
+        ]
+      ],
+      "historical_subgroup": null,
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:155"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4302",
+      "entity_id": "chembl:CHEMBL4302",
+      "component_id": "2619",
+      "accession": "P08183",
+      "taxon": "9606",
+      "form": "ATP-dependent translocase ABCB1",
+      "component_sha256": "0e8d011a81b75cc9aaa2f8b6bc8cf63871598be5cbe6e3c361e3c6b0582105be",
+      "provider_target_id": "768",
+      "provider_payload_sha256": "05bad0aff42461ccce8fa851ba874d1733c0c3e73e20d7689dfce242860e5779",
+      "source_record": 2479,
+      "subclass_evidence_sha256": "109f60e3d63f4d5454ed5bb74d6b7bf8918de70cfbdaa36ae6c876a6d4307d84",
+      "paths": [
+        [
+          "691",
+          "136",
+          "152"
+        ]
+      ],
+      "historical_subgroup": "ABCB",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:152"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4523275",
+      "entity_id": "chembl:CHEMBL4523275",
+      "component_id": "18778",
+      "accession": "Q03518",
+      "taxon": "9606",
+      "form": "Antigen peptide transporter 1",
+      "component_sha256": "7513f9bc631c12ab2ad2bba08e6f84e7afe57e8cdb781440088803a530df8b59",
+      "provider_target_id": "769",
+      "provider_payload_sha256": "30af1b1358be58ea480e3b37bc1a09d7255b5c4cb44c482b1e8bdd87a19d824e",
+      "source_record": 2480,
+      "subclass_evidence_sha256": "43d9610cc159962f5e0ef6d95dbdc5e84f3182b4b0b57f83e1e29d41dfc2ea9a",
+      "paths": [
+        [
+          "691",
+          "136",
+          "152"
+        ]
+      ],
+      "historical_subgroup": "ABCB",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:152"
+      ]
+    },
+    {
+      "target_id": "CHEMBL5393",
+      "entity_id": "chembl:CHEMBL5393",
+      "component_id": "3688",
+      "accession": "Q9UNQ0",
+      "taxon": "9606",
+      "form": "Broad substrate specificity ATP-binding cassette transporter ABCG2",
+      "component_sha256": "9e22b0e8c56b6a13d02fe0e4cdad64ecd1ef17fb0c1db8b5816044d640141b74",
+      "provider_target_id": "792",
+      "provider_payload_sha256": "bea4b9dc774f90d4bb8c8f711d1dd14c8ba505460520bf96b8e9120e7911af04",
+      "source_record": 2505,
+      "subclass_evidence_sha256": "da31e2bf0583237d3c83a41e3572d89c1db0b9c6c0f8c53e9fea96a3b15adaed",
+      "paths": [
+        [
+          "691",
+          "136",
+          "155"
+        ]
+      ],
+      "historical_subgroup": null,
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:155"
+      ]
+    },
+    {
+      "target_id": "CHEMBL5680",
+      "entity_id": "chembl:CHEMBL5680",
+      "component_id": "3990",
+      "accession": "Q8CG09",
+      "taxon": "10116",
+      "form": "Multidrug resistance-associated protein 1",
+      "component_sha256": "bc5b27dc8db3c40c34facdfeb47b1e3188fe0ea969de608c5b2a0a8eacd5cf1b",
+      "provider_target_id": "779",
+      "provider_payload_sha256": "04cc960f7a77fb5c5a7b3da6a41a772f042ac766d78b4da0424a8be198502d09",
+      "source_record": 2490,
+      "subclass_evidence_sha256": "2eacd49d9afea6bb4ba49c87bb7a3cc37e90fa0ba32d2f0fcbaac7134137346a",
+      "paths": [
+        [
+          "691",
+          "136",
+          "153"
+        ]
+      ],
+      "historical_subgroup": "ABCC",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:153"
+      ]
+    },
+    {
+      "target_id": "CHEMBL5748",
+      "entity_id": "chembl:CHEMBL5748",
+      "component_id": "4132",
+      "accession": "Q92887",
+      "taxon": "9606",
+      "form": "ATP-binding cassette sub-family C member 2",
+      "component_sha256": "3bdcbbe0eeb8c29196a3b22c5a9ed12fc950c14afe62924ed2a1e3b8114f67d6",
+      "provider_target_id": "780",
+      "provider_payload_sha256": "1f97664ed26e1d482c865f1d517ae8339a56df14514f57acd2f5e7a5980416c2",
+      "source_record": 2491,
+      "subclass_evidence_sha256": "40ab5ba362e7f401313932e027c2645fc803c82c0c4b8f1fe9e24c06220ac6d2",
+      "paths": [
+        [
+          "691",
+          "136",
+          "153"
+        ]
+      ],
+      "historical_subgroup": "ABCC",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:153"
+      ]
+    },
+    {
+      "target_id": "CHEMBL5918",
+      "entity_id": "chembl:CHEMBL5918",
+      "component_id": "4392",
+      "accession": "O15438",
+      "taxon": "9606",
+      "form": "ATP-binding cassette sub-family C member 3",
+      "component_sha256": "5a0f7e230d9125b961c220ec892f87e9d29ca3a087ad06f7ecd1e2b0c627ffc1",
+      "provider_target_id": "781",
+      "provider_payload_sha256": "9b1f677661ba65403c699678368c1072879d5e7e80025dab25d6a1236b91e033",
+      "source_record": 2492,
+      "subclass_evidence_sha256": "182b28e6813cabf07546eea988a0cd605c8b2705b4d0aebebbfcf07b93561694",
+      "paths": [
+        [
+          "691",
+          "136",
+          "153"
+        ]
+      ],
+      "historical_subgroup": "ABCC",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:153"
+      ]
+    },
+    {
+      "target_id": "CHEMBL6020",
+      "entity_id": "chembl:CHEMBL6020",
+      "component_id": "4541",
+      "accession": "O95342",
+      "taxon": "9606",
+      "form": "Bile salt export pump",
+      "component_sha256": "ee3b1c2cae5103ffa66f310f40698a27a3a7d37c323fae40fb2db99af3494068",
+      "provider_target_id": "778",
+      "provider_payload_sha256": "8f3f880f42d8745442b55b924d4e5371f95bf7faba0778d73e40ab842d7d7dd6",
+      "source_record": 2489,
+      "subclass_evidence_sha256": "5246fbc01ddd35273ade06a7bd7fdf858e4dd755aec59e9f229d870f4d1039f6",
+      "paths": [
+        [
+          "691",
+          "136",
+          "152"
+        ]
+      ],
+      "historical_subgroup": "ABCB",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:152"
+      ]
+    },
+    {
+      "target_id": "CHEMBL6066926",
+      "entity_id": "chembl:CHEMBL6066926",
+      "component_id": "23808",
+      "accession": "P28288",
+      "taxon": "9606",
+      "form": "ATP-binding cassette sub-family D member 3",
+      "component_sha256": "b7b96ab20c1190f5e3123ac7f85edfc166326cde627e446e2eb86069156878e3",
+      "provider_target_id": "790",
+      "provider_payload_sha256": "caa7f83c210f6a4600dc8eb430496a90fe1cafe2e5bd7744e53aebc029665493",
+      "source_record": 2503,
+      "subclass_evidence_sha256": "25213d6a7b8b6a7222c6ce4e1066cdb6ba6548eb7ca863bc7a35450e955140b7",
+      "paths": [
+        [
+          "691",
+          "136",
+          "154"
+        ]
+      ],
+      "historical_subgroup": null,
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:154"
+      ]
+    },
+    {
+      "target_id": "CHEMBL6067020",
+      "entity_id": "chembl:CHEMBL6067020",
+      "component_id": "23878",
+      "accession": "O75027",
+      "taxon": "9606",
+      "form": "Iron-sulfur clusters transporter ABCB7, mitochondrial",
+      "component_sha256": "6a08ee774d20a5899b7eb1cae122dacdf4d8f353ccd886f8e7cc052306277ec5",
+      "provider_target_id": "774",
+      "provider_payload_sha256": "2f085dc8ab9b606ce558c270a992ce79a9af2b94e8cca43dd67f0822e2d8c691",
+      "source_record": 2485,
+      "subclass_evidence_sha256": "8b4faef040527c941af7bfd71841ed95daca091f4f3b14135fab6cfa21620600",
+      "paths": [
+        [
+          "691",
+          "136",
+          "152"
+        ]
+      ],
+      "historical_subgroup": "ABCB",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:152"
+      ]
+    },
+    {
+      "target_id": "CHEMBL6067543",
+      "entity_id": "chembl:CHEMBL6067543",
+      "component_id": "19046",
+      "accession": "Q03519",
+      "taxon": "9606",
+      "form": "Antigen peptide transporter 2",
+      "component_sha256": "b50e1ae0d19d06c9711fae9eb441b88f061f1095b9788d35de75d0f07552f64f",
+      "provider_target_id": "770",
+      "provider_payload_sha256": "15c3d9a5f7017167995180220e63ea55cfd74909d070d52e3df14b4ddd460afb",
+      "source_record": 2481,
+      "subclass_evidence_sha256": "6e19e906c81e2f1049e64c008ec630f613fdb5e1ac28b715421c9267d9aff806",
+      "paths": [
+        [
+          "691",
+          "136",
+          "152"
+        ]
+      ],
+      "historical_subgroup": "ABCB",
+      "protein_family_ids": [
+        "gtopdb.family:136"
+      ],
+      "protein_subfamily_ids": [
+        "gtopdb.family:152"
+      ]
+    }
+  ]
+}
