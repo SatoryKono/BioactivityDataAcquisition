@@ -904,17 +904,11 @@ def _control_squash_only(
     snapshot: dict[str, Any], policy: dict[str, Any]
 ) -> ControlResult:
     settings = snapshot["settings"]
-    value = (
-        settings["allow_squash_merge"] is True
-        and settings["allow_merge_commit"] is False
-        and settings["allow_rebase_merge"] is False
-    )
-    evidence = (
-        f"squash={settings['allow_squash_merge']}; "
-        f"merge_commit={settings['allow_merge_commit']}; "
-        f"rebase={settings['allow_rebase_merge']}"
-    )
-    if not value:
+    squash = settings.get("allow_squash_merge")
+    merge = settings.get("allow_merge_commit")
+    rebase = settings.get("allow_rebase_merge")
+    evidence = f"squash={squash}; merge_commit={merge}; rebase={rebase}"
+    if squash is False or merge is True or rebase is True:
         return False, evidence
     rules, reason = _default_branch_rules(snapshot)
     if rules is None:
@@ -928,10 +922,19 @@ def _control_squash_only(
     if len(pr_rules) != 1:
         return False, f"{evidence}; ruleset {ruleset_id}: {len(pr_rules)} PR rules"
     parameters = pr_rules[0].get("parameters")
-    if not isinstance(parameters, dict) or "allowed_merge_methods" not in parameters:
+    methods = (
+        parameters.get("allowed_merge_methods")
+        if isinstance(parameters, dict)
+        else None
+    )
+    if not isinstance(methods, list):
         return None, f"{evidence}; ruleset {ruleset_id}: merge methods unavailable"
-    methods = parameters["allowed_merge_methods"]
-    return methods == ["squash"], f"{evidence}; ruleset {ruleset_id}: {methods}"
+    evidence = f"{evidence}; ruleset {ruleset_id}: {methods}"
+    if methods != ["squash"]:
+        return False, evidence
+    if squash is not True or merge is not False or rebase is not False:
+        return None, f"{evidence}; repository merge settings unavailable"
+    return True, evidence
 
 
 def _control_wiki_disabled(

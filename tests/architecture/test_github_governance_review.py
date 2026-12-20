@@ -382,6 +382,21 @@ def test_branch_guardrails_cannot_come_from_another_ruleset(kind: str) -> None:
     assert item["status"] == "drift"
 
 
+def test_hidden_merge_flags_do_not_mask_known_drift() -> None:
+    snapshot = _passing_snapshot()
+    policy = _policy()
+    for key in ("allow_squash_merge", "allow_merge_commit", "allow_rebase_merge"):
+        snapshot["settings"][key] = None
+    assert TOOL._control_squash_only(snapshot, policy)[0] is None
+    snapshot["settings"]["allow_merge_commit"] = True
+    assert TOOL._control_squash_only(snapshot, policy)[0] is False
+    snapshot["settings"]["allow_merge_commit"] = None
+    snapshot["default_branch_rules"]["payload"][1]["parameters"][
+        "allowed_merge_methods"
+    ] = ["squash", "rebase"]
+    assert TOOL._control_squash_only(snapshot, policy)[0] is False
+
+
 def test_hidden_bypasses_and_token_policy_are_not_passes() -> None:
     snapshot = _passing_snapshot()
     del snapshot["governed_ruleset"]["payload"]["bypass_actors"]
@@ -525,6 +540,8 @@ def test_policy_and_workflow_preserve_read_only_contract() -> None:
     assert "needs.clock.outputs.month == '07'" in nightly
     assert "needs.clock.outputs.month == '10'" in nightly
     assert "--fail-on-drift" not in workflow
+    assert "::warning::Settings review:" in workflow
+    assert "if-no-files-found: error" in workflow
     job_header = workflow.split("    steps:", 1)[0]
     assert "runner.temp" not in job_header
     assert "$RUNNER_TEMP/github-settings-review.json" in workflow
