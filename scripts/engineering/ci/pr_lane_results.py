@@ -326,6 +326,7 @@ IUPHAR_IDENTIFIER_ROLES_RF002_TEST = (
 )
 IUPHAR_POLICY_TEST = "tests/unit/iuphar_target_class/test_policy.py"
 PROTEIN_FAMILY_AXIS_TEST = "tests/contract/test_protein_family_axis.py"
+PROTEIN_ACTIVITY_TEST = "tests/contract/test_protein_activity_axis.py"
 MOLECULAR_FUNCTION_TEST = "tests/contract/test_molecular_function_axis.py"
 TAXONOMY_FAMILY_AUDIT_TEST = "tests/contract/test_taxonomy_family_audit.py"
 TAXONOMY_COMPONENT_ROLE_REVIEW_TEST = (
@@ -1128,6 +1129,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_ec_carryover_audit.py",
     ),
     "src/iuphar_target_class/enzyme_activity_audit.py": (
+        PROTEIN_ACTIVITY_TEST,
+        "tests/contract/test_enzyme_activity_cohort.py",
         "tests/unit/iuphar_target_class/test_enzyme_activity_audit.py",
     ),
     "src/iuphar_target_class/enzyme_activity_cases.py": (
@@ -1222,6 +1225,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         COMPOSITE_TARGET_POST_JOIN_TEST,
     ),
     "src/iuphar_target_class/protein_family_axis.py": (PROTEIN_FAMILY_AXIS_TEST,),
+    "src/iuphar_target_class/protein_activity.py": (PROTEIN_ACTIVITY_TEST,),
     "src/iuphar_target_class/molecular_function.py": (MOLECULAR_FUNCTION_TEST,),
     "src/iuphar_target_class/family_candidates.py": (
         "tests/unit/iuphar_target_class/test_family_candidates.py",
@@ -4247,6 +4251,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
     "reports/evidence/14852/": (PROTEIN_FAMILY_AXIS_TEST,),
+    "reports/evidence/14854/": (PROTEIN_ACTIVITY_TEST,),
     "reports/evidence/14853/": (MOLECULAR_FUNCTION_TEST,),
     "reports/evidence/14846/": (
         "tests/contract/test_subclass_dictionary_v1.py",

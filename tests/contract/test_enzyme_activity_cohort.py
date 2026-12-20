@@ -49,6 +49,21 @@ def _digest(blob: bytes) -> str:
     return hashlib.sha256(blob).hexdigest()
 
 
+def _bytes_at_review(path: Path) -> bytes:
+    """Verify the updated check and reconstruct the exact predicate audited in #14827."""
+    current = path.read_bytes().replace(b"\r\n", b"\n")
+    if path != ROOT / "src/iuphar_target_class/enzyme_activity_audit.py":
+        return current
+    receipt = json.loads((EVIDENCE / "14854/manifest.json").read_bytes())
+    assert _digest(current) == receipt["inputs"][path.relative_to(ROOT).as_posix()]
+    start = current.index(
+        b"    keys = (", current.index(b"def compare_publication_scope(")
+    )
+    end = current.index(b"def reject_foreign_accession", start)
+    historical = "".join(receipt["original_14827"]["predicate"]).encode()
+    return current[:start] + historical + current[end:]
+
+
 def test_snapshot_and_no_write_boundary(cases: dict[str, Row]) -> None:
     assert META["write_allowed"] is False
     assert META["independent_review"] == "NOT_RUN"
@@ -67,10 +82,7 @@ def test_snapshot_and_no_write_boundary(cases: dict[str, Row]) -> None:
     assert set(META["files_sha256_lf"]) == {p.name for p in FOLDER.glob("*.csv")}
     for folder, field in ((ROOT, "source_sha256_lf"), (FOLDER, "files_sha256_lf")):
         for name, expected in META[field].items():
-            assert (
-                _digest((folder / name).read_bytes().replace(b"\r\n", b"\n"))
-                == expected
-            ), name
+            assert _digest(_bytes_at_review(folder / name)) == expected, name
     for field in ("scope", "affects"):
         assert Counter(r[field] for r in cases.values()) == META[field]
     assert (
@@ -274,6 +286,7 @@ def test_bound_complex_is_not_a_subunit_assay(cases: dict[str, Row]) -> None:
         "component_bound": True,
         "reaction_scope": "complex",
     }
+    identity["component_form"] = row["form"]
     result = compare_publication_scope(source, identity, identity)
     assert result["scope_ok"] and not result["proves_subunit_catalysis"]
     probe = {**source, "reaction_scope": "subunit"}
