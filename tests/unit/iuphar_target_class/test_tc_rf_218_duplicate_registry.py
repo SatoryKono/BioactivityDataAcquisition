@@ -341,3 +341,88 @@ def test_named_inventory_rejects_unsupported_claims(fault: str) -> None:
         doc["deletion_authorized"] = True
     with pytest.raises(AssertionError):
         _check_named_inventory(doc)
+
+
+_COMPAT = json.loads((_EVIDENCE / "tc-rf-218-rule-compatibility.json").read_bytes())
+
+
+def test_rf218_compares_full_inputs_and_the_excluded_keys() -> None:
+    assert _COMPAT["inventory_sha256"] == _sha256(
+        _EVIDENCE / "tc-rf-218-rule-inventory.json"
+    )
+    assert _COMPAT["removed"] == []
+    assert _COMPAT["authorization"] == "NO_GO"
+    assert "#14667" in _COMPAT["remaining"]
+    assert _COMPAT["inputs"]["silver"]["version"] == 24
+    assert _COMPAT["inputs"]["gold"]["version"] == 13
+    for name, size in (("silver", 10714), ("gold", 9142), ("excluded", 1572)):
+        result = _COMPAT["comparisons"][name]
+        assert result["rows"] == size
+        assert result["mismatches"] == 0
+        assert set(result["digests"]) == {
+            "ids",
+            "retained",
+            "business",
+            "material",
+            "evidence",
+        }
+        assert all(len(bytes.fromhex(d)) == 32 for d in result["digests"].values())
+    assert _COMPAT["exclusion_counts"] == {
+        "unicellular": 1326,
+        "acellular": 245,
+        "multicellular": 1,
+    }
+    for case, row in _hash_cases():
+        expected = tuple(_COMPAT["controls"][case][0])
+        assert _outcome(row_hash, row) == expected
+        assert _outcome(composite_target_classification_hash, row) == expected
+
+
+def test_rf218_profile_replay_preserves_all_nine_refusals() -> None:
+    historical = _REGISTRY["historical_ec_refusals"]
+    included = set(historical["ids_in_gold"])
+    excluded = set(historical["ids_silver_only"])
+    keys = {f"silver/{tid}" for tid in included | excluded}
+    keys.update(f"gold/{tid}" for tid in included)
+    profiles = set(historical["profiles"])
+    assert set(_COMPAT["profiles"]) == profiles
+    pins = next(
+        rule["pins"] for rule in _REGISTRY["kept"] if rule["id"] == "PROFILE-PINS"
+    )
+    for name, replay in _COMPAT["profiles"].items():
+        assert replay["profile_sha256"] == pins[name]["sha256"]
+        assert set(replay["refusals"]) == keys
+        for refusal in replay["refusals"].values():
+            assert refusal["component"] and refusal["accession"]
+            assert refusal["diagnostic"] == "missing_component_binding"
+    assert {item["profile"] for item in _COMPAT["negative"]} == profiles
+    for item in _COMPAT["negative"]:
+        assert item["id"] == "silver/CHEMBL1641338"
+        assert item["decision"] == "REJECT_DELETION"
+        records = _COMPAT["profiles"][item["profile"]]["refusals"]
+        changed = dict(records)
+        key = item["id"]
+        changed[key] = {**records[key], "diagnostic": "substituted_reason"}
+        for layer in ("silver", "gold"):
+            for suffix, rows in (("before", records), ("after", changed)):
+                selected = {k: v for k, v in rows.items() if k.startswith(layer + "/")}
+                content = json.dumps(selected, sort_keys=True, separators=(",", ":"))
+                assert (
+                    hashlib.sha256(content.encode()).hexdigest()
+                    == item[f"{layer}_{suffix}"]
+                )
+        assert item["silver_before"] != item["silver_after"]
+        assert item["gold_before"] == item["gold_after"]
+
+
+@pytest.mark.parametrize("pair", _COMPAT["schemas"])
+def test_rf218_supported_field_projections(pair: dict) -> None:
+    target = set(target_classification_fields_for_version(pair["target"]))
+    composite = set(composite_classification_fields_for_version(pair["composite"]))
+    assert composite <= target
+    assert len(target) == pair["target_columns"]
+    assert len(composite) == pair["composite_columns"]
+    assert pair["probes"] == 2 * (9 + 3)
+    assert set(pair["unavailable_in_v13"]) == target - set(
+        target_classification_fields_for_version("3.7.0")
+    )
