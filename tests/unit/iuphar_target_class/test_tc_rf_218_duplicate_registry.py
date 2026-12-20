@@ -1,0 +1,276 @@
+"""TC-RF-218 (#14668): keep unverified duplicate candidates and lock the inventory."""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+from collections.abc import Callable, Mapping
+from pathlib import Path
+
+import pytest
+
+from bioetl.application.composite.helpers import (
+    target_classification_features as features,
+)
+from bioetl.application.composite.helpers.target_classification_features import row_hash
+from bioetl.domain.composite import target_classification_hash as domain_hash
+from bioetl.domain.composite.enriched_target_features import (
+    composite_classification_fields_for_version,
+)
+from bioetl.domain.composite.target_classification_hash import (
+    SOURCE_HASH_FIELD,
+    composite_target_classification_hash,
+)
+from bioetl.domain.config.composite_classification_features import (
+    COMPOSITE_CLASSIFICATION_OWNER,
+)
+from bioetl.domain.config.target_classification import (
+    target_classification_fields_for_version,
+)
+from bioetl.domain.normalization.target_effective_subclass import (
+    EFFECTIVE_SUBCLASS_VERSION,
+    valid_effective_subclasses,
+)
+from bioetl.domain.normalization.target_effective_subclass_scope import (
+    L2A_PROFILE,
+    L2B_PROFILE,
+    L2C_PROFILE,
+)
+from bioetl.domain.normalization.target_effective_subclass_v4 import (
+    EFFECTIVE_SUBCLASS_V4_VERSION,
+)
+from bioetl.domain.normalization.target_subclass_reviews import (
+    valid_reviewed_working_subclass,
+)
+
+pytestmark = pytest.mark.unit
+
+_ROOT = Path(__file__).resolve().parents[3]
+_EVIDENCE = _ROOT / "reports/evidence/target-gold-v13"
+_REGISTRY = json.loads((_EVIDENCE / "tc-rf-218-duplicate-registry.json").read_bytes())
+_PROFILE_005 = "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477"
+
+
+def _outcome(
+    fn: Callable[[Mapping[str, object]], str | None], row: Mapping[str, object]
+):
+    try:
+        return ("ok", fn(row))
+    except Exception as exc:
+        return ("err", f"{type(exc).__name__}:{exc}")
+
+
+def _hash_cases() -> list[tuple[str, dict[str, object]]]:
+    classified = {
+        "target_classification_owner": COMPOSITE_CLASSIFICATION_OWNER,
+        "target_id": "CHEMBL1",
+        "content_hash": "old",
+        SOURCE_HASH_FIELD: "a" * 64,
+        "local_status": "resolved",
+        "_tech": "x",
+        "note": None,
+    }
+    missing_source = dict(classified)
+    del missing_source[SOURCE_HASH_FIELD]
+    return [
+        ("missing_owner_missing_hash", {}),
+        ("missing_owner_none_hash", {"content_hash": None}),
+        ("missing_owner_empty_hash", {"content_hash": ""}),
+        ("missing_owner_ws_hash", {"content_hash": "  "}),
+        ("missing_owner_padded_hash", {"content_hash": "  abc  "}),
+        ("missing_owner_int_hash", {"content_hash": 123}),
+        (
+            "other_owner_hash",
+            {"target_classification_owner": "other", "content_hash": "deadbeef"},
+        ),
+        ("owner_none", {"target_classification_owner": None, "content_hash": "abc"}),
+        ("classified_missing_source", missing_source),
+        ("classified_source_none", {**classified, SOURCE_HASH_FIELD: None}),
+        ("classified_source_empty", {**classified, SOURCE_HASH_FIELD: ""}),
+        ("tech_changed", {**classified, "_tech": "changed"}),
+        ("content_hash_changed", {**classified, "content_hash": "changed"}),
+        ("source_substituted", {**classified, SOURCE_HASH_FIELD: "f" * 64}),
+        ("owner_switched", {**classified, "target_classification_owner": "legacy"}),
+        ("business_changed", {**classified, "local_status": "rejected"}),
+        ("business_ws", {**classified, "local_status": "  resolved  "}),
+        ("list_value", {**classified, "local_subclasses": ["A", "B"]}),
+        ("bool_value", {**classified, "species_group_flag": False}),
+        ("float_value", {**classified, "score": 1.234567890123}),
+        ("nested_dict", {**classified, "payload": {"b": 1, "a": 2}}),
+        ("recompute_base", classified),
+        ("tech_stable_left", classified),
+        ("tech_stable_right", {**classified, "_tech": "changed"}),
+    ]
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_registry_blocks_deletion_until_dependencies_and_full_tables() -> None:
+    assert _REGISTRY["issue"] == 14668
+    assert _REGISTRY["decision"] == "BLOCKED"
+    assert _REGISTRY["deleted"] == []
+    assert _REGISTRY["dependencies"]["14664"]["state"] == "open"
+    assert _REGISTRY["dependencies"]["14667"]["state"] == "open"
+    assert _REGISTRY["dependencies"]["14666"]["merge_sha"] == (
+        "2b522a75e440a9b65270481cc8c78f594127cccf"
+    )
+    assert _REGISTRY["common_path"]["status"] == "NOT_RUN"
+    assert _REGISTRY["historical_ec_refusals"]["status"] == "NOT_RUN"
+    assert _REGISTRY["excluded_silver_keys"]["status"] == "NOT_RUN"
+    assert all(item["decision"] == "KEEP" for item in _REGISTRY["kept"])
+    assert {item["id"] for item in _REGISTRY["kept"]} >= {
+        "HASH-ROW",
+        "FIELDS-TARGET-COMPOSITE",
+        "PROFILE-PINS",
+        "WORKING-VS-EFFECTIVE",
+        "PROJECTION-VERSIONS",
+    }
+
+
+def test_hash_pair_matches_on_required_control_cases() -> None:
+    cases = _hash_cases()
+    assert len(cases) == _REGISTRY["hash_pair_controls"]["cases"] == 24
+    mismatches = [
+        name
+        for name, row in cases
+        if _outcome(row_hash, row)
+        != _outcome(composite_target_classification_hash, row)
+    ]
+    assert mismatches == []
+    assert _REGISTRY["hash_pair_controls"]["mismatches"] == 0
+    assert _REGISTRY["hash_pair_controls"]["status"] == "CONTROL_MATCH_ONLY"
+    base = cases[-3][1]
+    assert (
+        row_hash(base) == row_hash(base) == composite_target_classification_hash(base)
+    )
+    assert row_hash({**base, "_tech": "changed"}) == row_hash(base)
+    assert row_hash({**base, SOURCE_HASH_FIELD: "f" * 64}) != row_hash(base)
+    missing = dict(base)
+    del missing[SOURCE_HASH_FIELD]
+    assert _outcome(row_hash, missing) == (
+        "err",
+        "ValueError:classified target row lacks source hash provenance",
+    )
+
+
+def test_hash_pair_canonical_payload_bytes_match(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured: dict[str, list[object]] = {"application": [], "domain": []}
+
+    def _capture(bucket: str):
+        def _inner(
+            record: object, provider: str, *args: object, **kwargs: object
+        ) -> str:
+            captured[bucket].append((provider, record))
+            return "0" * 64
+
+        return _inner
+
+    monkeypatch.setattr(features, "generate_content_hash", _capture("application"))
+    monkeypatch.setattr(domain_hash, "generate_content_hash", _capture("domain"))
+    row = {
+        "target_classification_owner": COMPOSITE_CLASSIFICATION_OWNER,
+        "target_id": "CHEMBL1",
+        "content_hash": "old",
+        SOURCE_HASH_FIELD: "a" * 64,
+        "local_status": "resolved",
+        "_tech": "x",
+    }
+    assert row_hash(row) == composite_target_classification_hash(row) == "0" * 64
+    assert captured["application"] == captured["domain"]
+    assert captured["application"][0][0] == "composite_target"
+
+
+def test_target_and_composite_field_lists_are_paired_contracts() -> None:
+    target = set(target_classification_fields_for_version("3.7.0"))
+    composite = set(composite_classification_fields_for_version("1.7.0"))
+    assert len(target) == 32
+    assert len(composite) == 25
+    assert target - composite == {
+        "classification_evidence_refs",
+        "conflict_codes",
+        "iuphar_source_completeness",
+        "iuphar_type_raw",
+        "local_rule_ids",
+        "local_status",
+        "local_subclasses",
+    }
+    assert composite <= target
+    counts = next(
+        item["field_counts"]
+        for item in _REGISTRY["kept"]
+        if item["id"] == "FIELDS-TARGET-COMPOSITE"
+    )
+    assert counts["3.7.0"] == 32
+    assert counts["1.7.0"] == 25
+    assert len(target_classification_fields_for_version("4.0.0")) == 33
+    assert len(composite_classification_fields_for_version("2.0.0")) == 26
+
+
+def test_historical_profile_pins_match_template_bytes() -> None:
+    pins = {
+        "configs/reference/iuphar/v37-offline-005/profile-offline.template.json": _PROFILE_005,
+        "configs/reference/iuphar/v37-offline-l2a/profile-offline.template.json": L2A_PROFILE,
+        "configs/reference/iuphar/v37-offline-l2b/profile-offline.template.json": L2B_PROFILE,
+        "configs/reference/iuphar/v37-offline-l2c/profile-offline.template.json": L2C_PROFILE,
+    }
+    for relative, expected in pins.items():
+        assert _sha256(_ROOT / relative) == expected
+    registry_pins = next(
+        item for item in _REGISTRY["kept"] if item["id"] == "PROFILE-PINS"
+    )
+    assert registry_pins["pins"]["005"]["sha256"] == _PROFILE_005
+    assert registry_pins["pins"]["L2A"]["sha256"] == L2A_PROFILE
+    assert registry_pins["pins"]["L2B"]["sha256"] == L2B_PROFILE
+    assert registry_pins["pins"]["L2C"]["sha256"] == L2C_PROFILE
+
+
+def test_working_and_effective_checks_remain_distinct() -> None:
+    assert valid_reviewed_working_subclass is not valid_effective_subclasses
+    assert EFFECTIVE_SUBCLASS_VERSION == "1.1.0"
+    assert EFFECTIVE_SUBCLASS_V4_VERSION == "1.2.0"
+    assert EFFECTIVE_SUBCLASS_VERSION != EFFECTIVE_SUBCLASS_V4_VERSION
+
+
+def test_published_ec_refusal_membership_and_layer_balance() -> None:
+    with (_EVIDENCE / "rf100-sample-control.csv").open(
+        encoding="utf-8", newline=""
+    ) as handle:
+        rows = list(csv.DictReader(handle))
+    silver_only = {
+        row["target_id"] for row in rows if row["cohort"] == "ec_silver_out_of_gold"
+    }
+    in_gold = {row["target_id"] for row in rows if row["cohort"] == "ec_silver_in_gold"}
+    assert in_gold == set(_REGISTRY["historical_ec_refusals"]["ids_in_gold"])
+    assert silver_only == set(_REGISTRY["historical_ec_refusals"]["ids_silver_only"])
+    assert "CHEMBL1641338" in silver_only
+    assert len(in_gold) + len(silver_only) == 9
+    with (_EVIDENCE / "rf100-layer-diff.csv").open(
+        encoding="utf-8", newline=""
+    ) as handle:
+        layers = {row["step"]: row for row in csv.DictReader(handle)}
+    assert int(layers["silver_current"]["rows"]) == 10714
+    assert int(layers["gold_v13"]["rows"]) == 9142
+    assert 10714 - 1326 - 245 - 1 == 9142
+
+
+def test_silver_only_refusal_reason_change_forbids_deletion() -> None:
+    before = {
+        "target_id": "CHEMBL1641338",
+        "layer": "silver",
+        "ec_refusal_reason": "missing_component_binding",
+    }
+    after = {**before, "ec_refusal_reason": "substituted_reason"}
+    gold_before = {"target_id": "CHEMBL1641338", "present_in_gold": False}
+    gold_after = dict(gold_before)
+    silver_changed = before != after
+    gold_unchanged = gold_before == gold_after
+    assert silver_changed and gold_unchanged
+    assert _REGISTRY["negative_control"]["target_id"] == "CHEMBL1641338"
+    assert _REGISTRY["negative_control"]["status"] == "PROTOCOL_ONLY"
+    assert _REGISTRY["deleted"] == []
+    assert _REGISTRY["decision"] == "BLOCKED"
