@@ -2134,6 +2134,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ROOT_GOVERNANCE_DOCS_TEST,
         DOCUMENTATION_CLEANUP_INVENTORY_TEST,
     ),
+    "docs/plans/14626-RF111-independent-review-plan.md": (
+        ROOT_GOVERNANCE_DOCS_TEST,
+        "tests/unit/infrastructure/audit/test_gold_v13_audit.py",
+        DOCUMENTATION_CLEANUP_INVENTORY_TEST,
+    ),
     "docs/plans/README.md": (
         ROOT_GOVERNANCE_DOCS_TEST,
         DOCUMENTATION_CLEANUP_INVENTORY_TEST,

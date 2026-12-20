@@ -239,3 +239,17 @@ def test_l2b_routes_require_candidate_and_vocabulary_tests(path: str) -> None:
         "tests/unit/infrastructure/adapters/iuphar/test_v37_l2b.py",
         "tests/contract/test_target_other_protein_vocabulary.py",
     } <= set(report["selected"])
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "docs/plans/14626-RF111-independent-review-plan.md",
+    ],
+)
+def test_gold_review_plan_routes(path: str) -> None:
+    report = build_shadow_compare([path], repo_root=Path(__file__).resolve().parents[5])
+    assert {
+        "tests/unit/infrastructure/audit/test_gold_v13_audit.py",
+        "tests/architecture/test_documentation_cleanup_inventory.py",
+    } <= set(report["selected"])
