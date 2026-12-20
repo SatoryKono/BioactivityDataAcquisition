@@ -15619,6 +15619,46 @@
       "source_lines": 296
     },
     {
+      "coverage_percent": 91.73,
+      "coverage_status": "partially_covered",
+      "covered_lines": 122,
+      "executable_lines": 133,
+      "missing_lines": 11,
+      "module": "bioetl.domain.normalization.target_component_role_review",
+      "path": "src/bioetl/domain/normalization/target_component_role_review.py",
+      "source_lines": 271
+    },
+    {
+      "coverage_percent": 91.86,
+      "coverage_status": "partially_covered",
+      "covered_lines": 79,
+      "executable_lines": 86,
+      "missing_lines": 7,
+      "module": "bioetl.domain.normalization.target_component_role_subjects",
+      "path": "src/bioetl/domain/normalization/target_component_role_subjects.py",
+      "source_lines": 181
+    },
+    {
+      "coverage_percent": 94.44,
+      "coverage_status": "partially_covered",
+      "covered_lines": 17,
+      "executable_lines": 18,
+      "missing_lines": 1,
+      "module": "bioetl.domain.normalization.target_component_role_vocabulary",
+      "path": "src/bioetl/domain/normalization/target_component_role_vocabulary.py",
+      "source_lines": 73
+    },
+    {
+      "coverage_percent": 100.0,
+      "coverage_status": "fully_covered",
+      "covered_lines": 63,
+      "executable_lines": 63,
+      "missing_lines": 0,
+      "module": "bioetl.domain.normalization.target_component_roles",
+      "path": "src/bioetl/domain/normalization/target_component_roles.py",
+      "source_lines": 177
+    },
+    {
       "coverage_percent": 96.77,
       "coverage_status": "partially_covered",
       "covered_lines": 30,
@@ -44191,6 +44231,46 @@
       "source_lines": 296
     },
     {
+      "coverage_percent": 91.73,
+      "coverage_status": "partially_covered",
+      "covered_lines": 122,
+      "executable_lines": 133,
+      "missing_lines": 11,
+      "module": "bioetl.domain.normalization.target_component_role_review",
+      "path": "src/bioetl/domain/normalization/target_component_role_review.py",
+      "source_lines": 271
+    },
+    {
+      "coverage_percent": 91.86,
+      "coverage_status": "partially_covered",
+      "covered_lines": 79,
+      "executable_lines": 86,
+      "missing_lines": 7,
+      "module": "bioetl.domain.normalization.target_component_role_subjects",
+      "path": "src/bioetl/domain/normalization/target_component_role_subjects.py",
+      "source_lines": 181
+    },
+    {
+      "coverage_percent": 94.44,
+      "coverage_status": "partially_covered",
+      "covered_lines": 17,
+      "executable_lines": 18,
+      "missing_lines": 1,
+      "module": "bioetl.domain.normalization.target_component_role_vocabulary",
+      "path": "src/bioetl/domain/normalization/target_component_role_vocabulary.py",
+      "source_lines": 73
+    },
+    {
+      "coverage_percent": 100.0,
+      "coverage_status": "fully_covered",
+      "covered_lines": 63,
+      "executable_lines": 63,
+      "missing_lines": 0,
+      "module": "bioetl.domain.normalization.target_component_roles",
+      "path": "src/bioetl/domain/normalization/target_component_roles.py",
+      "source_lines": 177
+    },
+    {
       "coverage_percent": 96.77,
       "coverage_status": "partially_covered",
       "covered_lines": 30,
@@ -57308,12 +57388,12 @@
         "unmeasured_module_count": 0
       }
     },
-    "source_module_count": 2857,
+    "source_module_count": 2861,
     "status_counts": {
       "coverage_xml_missing": 0,
-      "fully_covered": 2584,
+      "fully_covered": 2585,
       "no_executable_lines": 1,
-      "partially_covered": 269,
+      "partially_covered": 272,
       "uncovered": 0,
       "unmeasured": 3
     },
