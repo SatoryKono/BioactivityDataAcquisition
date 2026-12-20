@@ -2126,6 +2126,18 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ROOT_GOVERNANCE_DOCS_TEST,
         DOCUMENTATION_CLEANUP_INVENTORY_TEST,
     ),
+    "docs/plans/14634-protocol-A-verification-BLOCKED.md": (
+        ROOT_GOVERNANCE_DOCS_TEST,
+        DOCUMENTATION_CLEANUP_INVENTORY_TEST,
+    ),
+    "docs/plans/14657-L3A-fixation-BLOCKED.md": (
+        ROOT_GOVERNANCE_DOCS_TEST,
+        DOCUMENTATION_CLEANUP_INVENTORY_TEST,
+    ),
+    "docs/plans/coordination-registry-stream-A-2026-12-20.md": (
+        ROOT_GOVERNANCE_DOCS_TEST,
+        DOCUMENTATION_CLEANUP_INVENTORY_TEST,
+    ),
     "docs/plans/README.md": (
         ROOT_GOVERNANCE_DOCS_TEST,
         DOCUMENTATION_CLEANUP_INVENTORY_TEST,
