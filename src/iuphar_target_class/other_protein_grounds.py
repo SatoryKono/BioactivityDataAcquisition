@@ -88,22 +88,28 @@ RF005A_OPERATIONAL = "rf005a-operational.csv"
 OTHER_PROTEINS = "other-proteins.csv"
 INPUT_SHA256 = {
     RF005C_REMAINING: (
-        "b3501210932cb87052b4f086ad3fe5c49e17f4bf86584382c6b0011baf6e9521"
+        "b3501210932cb87052b4f086ad3fe5c49e17f4bf86584382c6b0011baf6e9521"  # pragma: allowlist secret
     ),
-    RF002D_REVIEW: ("25c00fa6d9411cd85858cbe577279d665c27ab2a6794d679920afdd50e21598d"),
-    RF002E_REVIEW: ("895edb286c2a37ac56366e3be7d2fa7ee389c5b99c98970979373443481dcbf2"),
-    RF001B_REVIEW: ("da3c3afaaf96ad065a22a4a5372e1f7b9fb51b8d7fa9bd2c787fc45298eb99d5"),
+    RF002D_REVIEW: (
+        "25c00fa6d9411cd85858cbe577279d665c27ab2a6794d679920afdd50e21598d"  # pragma: allowlist secret
+    ),
+    RF002E_REVIEW: (
+        "895edb286c2a37ac56366e3be7d2fa7ee389c5b99c98970979373443481dcbf2"  # pragma: allowlist secret
+    ),
+    RF001B_REVIEW: (
+        "da3c3afaaf96ad065a22a4a5372e1f7b9fb51b8d7fa9bd2c787fc45298eb99d5"  # pragma: allowlist secret
+    ),
     RF001B_VOCABULARY: (
-        "6297c4f37918991d4d05eaadcc7b62e25af6a5f712ac295386789f2cc6456cab"
+        "6297c4f37918991d4d05eaadcc7b62e25af6a5f712ac295386789f2cc6456cab"  # pragma: allowlist secret
     ),
     RF005A_INDEPENDENT: (
-        "c43c977e70f3076d43259996355fff4a6466ff731be23f8e7fad560efe6ebf2c"
+        "c43c977e70f3076d43259996355fff4a6466ff731be23f8e7fad560efe6ebf2c"  # pragma: allowlist secret
     ),
     RF005A_OPERATIONAL: (
-        "dbb9e1ea644ff794389e9e345a4d6532edab2aae59416c3d98da6afc4f062ac0"
+        "dbb9e1ea644ff794389e9e345a4d6532edab2aae59416c3d98da6afc4f062ac0"  # pragma: allowlist secret
     ),
     OTHER_PROTEINS: (
-        "70ce824c40a621107d83a4da98280eaba38ef2db3457635ecbe06a2d0f623f4a"
+        "70ce824c40a621107d83a4da98280eaba38ef2db3457635ecbe06a2d0f623f4a"  # pragma: allowlist secret
     ),
 }
 LEDGER_NAMES = {
