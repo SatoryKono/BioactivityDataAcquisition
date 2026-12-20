@@ -43,3 +43,22 @@ def test_taxonomy_identity_evidence_selects_both_contracts() -> None:
             "tests/contract/test_taxonomy_node_identity_schema.py",
         }
         assert report["covers_full_suite"] is False
+
+
+@pytest.mark.parametrize("number", [14850, 14851])
+def test_node_registry_and_history_route_to_stability_contract(number: int) -> None:
+    root = Path(__file__).resolve().parents[5]
+    paths = sorted(
+        file.relative_to(root).as_posix()
+        for file in (root / "reports/evidence" / str(number)).iterdir()
+        if file.is_file()
+    )
+    assert paths
+    for path in paths:
+        report = build_shadow_compare([path], repo_root=root)
+        assert set(report["selected"]) == {
+            TAXONOMY_AUDIT_OWNER,
+            "tests/contract/test_taxonomy_node_identity_schema.py",
+            "tests/contract/test_taxonomy_node_stability.py",
+        }
+        assert report["covers_full_suite"] is False
