@@ -1,0 +1,10 @@
+{
+  "issue": 14907,
+  "packet": "2/3",
+  "base_main": "861f209ef01a7a048072d30a83439f7be9aad691",
+  "cohort_total": 366,
+  "packet_total": 122,
+  "ids_sha256": "e49d14839be16f7a28707ec6c8af327e475aea5cd98e2d1f829be0668498d503",
+  "first_id": "CHEMBL3491",
+  "last_id": "CHEMBL4523586"
+}

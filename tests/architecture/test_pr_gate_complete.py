@@ -102,6 +102,8 @@ def test_pr_test_lanes_retain_per_case_execution_evidence(
     assert f"steps.{pytest_step}.outcome != 'skipped'" in upload["if"]
     assert "github.event.pull_request.head.sha" in upload["with"]["name"]
     assert "github.sha" in upload["with"]["name"]
+    if job_id == "architecture-lane":
+        assert "matrix.shard" in upload["with"]["name"]
     assert "reports/quality/junit_parallel.xml" in upload["with"]["path"]
     assert "reports/quality/junit_serial.xml" in upload["with"]["path"]
 
@@ -170,6 +172,8 @@ def test_coordinator_has_classify_and_aggregate_jobs() -> None:
         "docs-lane",
         "docker-lane",
     }
+    # The docs owner runs in the first wave, but its result still gates the PR.
+    assert not {"needs", "if", "continue-on-error"} & jobs["docs-lane"].keys()
     classify = jobs["classify-changes"]
     assert "head_sha" in str(classify.get("outputs", {}))
     assert int(classify.get("timeout-minutes", 0)) >= 15
@@ -246,9 +250,11 @@ def test_architecture_runs_in_parallel_on_the_ci_sha() -> None:
     )
     assert architecture["steps"][0]["with"]["ref"] == "${{ github.sha }}"
     assert architecture["steps"][0]["with"]["fetch-depth"] == 0
-    assert (
-        architecture["outputs"]["pytest_outcome"] == "${{ steps.arch-pytest.outcome }}"
-    )
+    assert architecture["strategy"] == {"fail-fast": False, "matrix": {"shard": [0, 1]}}
+    assert architecture["outputs"] == {
+        f"pytest_shard_{i}": f"${{{{ matrix.shard == {i} && steps.arch-pytest.outcome || '' }}}}"
+        for i in range(2)
+    }
     assert (
         sum(
             step.get("id") == "arch-pytest"
@@ -315,20 +321,23 @@ def test_pr_gate_artifact_links_current_sha_and_run_attempt(
 
 
 @pytest.mark.parametrize(
-    ("decision", "job_status", "step_status", "accepted"),
+    ("decision", "job_status", "shard_0", "shard_1", "accepted"),
     [
-        ("required", "success", "success", True),
-        ("required", "failure", "failure", False),
-        ("required", "skipped", "", False),
-        ("required", "success", "skipped", False),
-        ("required", "cancelled", "", False),
-        ("required", "success", "", False),
-        ("not_applicable", "skipped", "", True),
-        ("", "skipped", "", False),
+        ("required", "success", "success", "success", True),
+        ("required", "failure", "failure", "success", False),
+        ("required", "skipped", "", "", False),
+        ("required", "success", "skipped", "success", False),
+        ("required", "success", "success", "skipped", False),
+        ("required", "cancelled", "success", "", False),
+        ("required", "success", "", "success", False),
+        ("required", "success", "success", "", False),
+        ("not_applicable", "skipped", "", "", True),
+        ("not_applicable", "skipped", "success", "", False),
+        ("", "skipped", "", "", False),
     ],
 )
 def test_pr_gate_requires_architecture_success(
-    decision: str, job_status: str, step_status: str, *, accepted: bool
+    decision: str, job_status: str, shard_0: str, shard_1: str, *, accepted: bool
 ) -> None:
     jobs = _load_yaml(COORDINATOR)["jobs"]
     steps = jobs["pr-gate-complete"]["steps"]
@@ -342,7 +351,8 @@ def test_pr_gate_requires_architecture_success(
     assert guard["env"] == {
         "ARCHITECTURE_DECISION": "${{ needs.classify-changes.outputs['lint-arch'] }}",
         "ARCHITECTURE_RESULT": "${{ needs.architecture-lane.result }}",
-        "ARCHITECTURE_PYTEST_OUTCOME": "${{ needs.architecture-lane.outputs.pytest_outcome }}",
+        "ARCHITECTURE_PYTEST_SHARD_0": "${{ needs.architecture-lane.outputs.pytest_shard_0 }}",
+        "ARCHITECTURE_PYTEST_SHARD_1": "${{ needs.architecture-lane.outputs.pytest_shard_1 }}",
     }
     assert (
         "needs.pr-gate-complete.result == 'success'" in jobs["pr-gate-evidence"]["if"]
@@ -352,7 +362,8 @@ def test_pr_gate_requires_architecture_success(
         env={
             "ARCHITECTURE_DECISION": decision,
             "ARCHITECTURE_RESULT": job_status,
-            "ARCHITECTURE_PYTEST_OUTCOME": step_status,
+            "ARCHITECTURE_PYTEST_SHARD_0": shard_0,
+            "ARCHITECTURE_PYTEST_SHARD_1": shard_1,
         },
         capture_output=True,
         check=False,

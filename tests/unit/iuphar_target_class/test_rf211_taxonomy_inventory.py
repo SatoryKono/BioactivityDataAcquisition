@@ -268,3 +268,107 @@ def test_accepted_axes_reject_drift(document: str, old: str, new: str) -> None:
     inputs[document] = inputs[document].replace(old, new, 1)
     with pytest.raises(AssertionError):
         _check_accepted_axes(**inputs)
+
+
+_COMPATIBILITY = ROOT / "reports/evidence/target-gold-v13/rf211-compatibility.json"
+_LEGACY_COLUMNS = {
+    "iuphar_target_id",
+    "iuphar_class",
+    "iuphar_subclasses",
+    "local_class",
+    "local_subclasses",
+    "effective_class",
+    "effective_subclasses",
+    "effective_source",
+    "decision_status",
+    "conflict_codes",
+    "classification_evidence_refs",
+    "target_working_subclass",
+    "target_subgroup",
+    "target_subclass_status",
+    "target_subclass_evidence",
+}
+
+
+def _check_compatibility(receipt: dict) -> None:
+    assert receipt["decision"] == "ADR-068 1.2.0"
+    assert receipt["target_contract"] == inventory.TARGET_CONTRACT
+    assert receipt["composite_contract"] == inventory.COMPOSITE_CONTRACT
+    assert receipt["keys"] == ["target_id", "entity_id", "primary_component_id"]
+    assert (
+        receipt["new_assignments"]
+        == receipt["data_writes"]
+        == receipt["new_columns"]
+        == 0
+    )
+    assert receipt["production"] == inventory.PRODUCTION_DECISION == "NO_GO"
+    delta = receipt["delta"]
+    assert delta["id"] == inventory.GOLD_DELTA_ID
+    assert delta["version"] == inventory.GOLD_VERSION
+    assert delta["profile_sha256"] == GOLD_PROFILE_SHA256
+    assert delta["ids_sha256"] == inventory.GOLD_IDS_SHA256
+    assert delta["rows"] == GOLD_ROWS
+    assert delta["inputs"]["full"] == delta["inputs"]["repeat"]
+    assert delta["export_sha256_from_inventory"] == inventory.GOLD_PARQUET_SHA256
+    assert inventory.GOLD_PARQUET_SHA256 not in delta["inputs"]["full"]["part_sha256"]
+    route = receipt["route"]
+    assert route["logical_reference"] == "component_role_ref"
+    assert route["review_key"] == ["target", "component", "form", "review_version"]
+    assert route["preserve"] == "target_subgroup"
+    assert route["no_review"] == "unknown"
+    assert route["conflict"] == "CONFLICT_HOLD"
+    assert route["cardinality"] == "0..1"
+    assert {item["name"] for item in receipt["fields"]} == _LEGACY_COLUMNS
+    assert len(receipt["fields"]) == len(_LEGACY_COLUMNS)
+    for field in receipt["fields"]:
+        assert field["differences"] == 0
+        assert field["before_sha256"] == field["after_sha256"]
+        assert len(bytes.fromhex(field["before_sha256"])) == 32
+        if field["name"] == "target_subgroup":
+            assert field["populated"] == 848
+
+
+def test_rf211_compatibility_preserves_the_historical_projection() -> None:
+    receipt = json.loads(_COMPATIBILITY.read_bytes())
+    _check_compatibility(receipt)
+    sources = receipt["sources"]
+    inputs = {
+        _ADR,
+        _TABLE,
+        ROOT / "reports/evidence/target-gold-v13/rf211-taxonomy-inventory.json",
+        ROOT / "src/iuphar_target_class/rf211_taxonomy_inventory.py",
+    }
+    assert set(sources) == {path.relative_to(ROOT).as_posix() for path in inputs}
+    for path in inputs:
+        content = path.read_bytes().replace(b"\r\n", b"\n")
+        assert (
+            hashlib.sha256(content).hexdigest()
+            == sources[path.relative_to(ROOT).as_posix()]
+        )
+
+
+@pytest.mark.parametrize(
+    ("section", "key", "changed"),
+    [
+        ("route", "logical_reference", "target_subgroup"),
+        ("route", "no_review", "absent"),
+        ("route", "review_key", ["target", "component", "review_version"]),
+        ("route", "review_key", ["target", "form", "review_version"]),
+        ("route", "cardinality", "0..n"),
+        ("delta", "ids_sha256", "0" * 64),
+        ("delta", "version", 14),
+        ("delta", "rows", GOLD_ROWS - 1),
+        ("fields", "after_sha256", "0" * 64),
+        ("fields", "differences", 1),
+    ],
+)
+def test_rf211_compatibility_rejects_drift(
+    section: str, key: str, changed: object
+) -> None:
+    receipt = json.loads(_COMPATIBILITY.read_bytes())
+    group = receipt[section]
+    if section == "fields":
+        group = next(item for item in group if item["name"] == "target_subgroup")
+    group[key] = changed
+    with pytest.raises(AssertionError):
+        _check_compatibility(receipt)
