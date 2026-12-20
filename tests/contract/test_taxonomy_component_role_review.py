@@ -121,6 +121,9 @@ def test_source_sets_and_withheld_decisions() -> None:
     flags = Counter(f for g in groups.values() for f in g[0]["flags"].split("|") if f)
     assert flags == META["flags"]
     assert flags["subgroup"] == 848
+    assert Counter(
+        g[0]["reason"] for g in groups.values() if "species_group" in g[0]["flags"]
+    ) == {"BRONZE_ONLY": 4, "MULTIPLE_COMPONENTS": 1, "TAXON_GROUP": 19}
     order = ("bronze", "silver", "gold")
     for index, stage in enumerate(order):
         ids = sorted(key for key, g in groups.items() if g[0]["stage"] in order[index:])
