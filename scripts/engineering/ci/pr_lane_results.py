@@ -327,6 +327,13 @@ IUPHAR_IDENTIFIER_ROLES_RF002_TEST = (
 IUPHAR_POLICY_TEST = "tests/unit/iuphar_target_class/test_policy.py"
 PROTEIN_FAMILY_AXIS_TEST = "tests/contract/test_protein_family_axis.py"
 TAXONOMY_FAMILY_AUDIT_TEST = "tests/contract/test_taxonomy_family_audit.py"
+TAXONOMY_COMPONENT_ROLE_REVIEW_TEST = (
+    "tests/contract/test_taxonomy_component_role_review.py"
+)
+TAXONOMY_COMPONENT_ROLE_PROFILE_TESTS = (
+    TAXONOMY_COMPONENT_ROLE_REVIEW_TEST,
+    "tests/unit/iuphar_target_class/test_component_role_profile.py",
+)
 IUPHAR_PIPELINE_TEST = "tests/unit/iuphar_target_class/test_pipeline.py"
 IUPHAR_INTEGRATION_ACCEPTANCE_TEST = (
     "tests/unit/iuphar_target_class/test_integration_acceptance.py"
@@ -1659,6 +1666,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/rf115_inputs.py": (
         "tests/unit/iuphar_target_class/test_rf115_inputs.py",
     ),
+    "src/iuphar_target_class/component_role_profile.py": TAXONOMY_COMPONENT_ROLE_PROFILE_TESTS,
     "src/iuphar_target_class/reference_coverage.py": (
         "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
     ),
@@ -3886,6 +3894,7 @@ TAXONOMY_STABILITY_TESTS = (
     "tests/contract/test_taxonomy_node_stability.py",
     *TAXONOMY_IDENTITY_TESTS,
 )
+_RF212_MIGRATION_TEST = "tests/contract/test_subclass_dictionary_migration.py"
 
 # Directory-level edges for generated artifacts and diagrams where an exact
 # file mapping would need hundreds of entries. Each prefix still maps to real
@@ -4150,7 +4159,6 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14812/": (
         "tests/unit/iuphar_target_class/test_rf103_eligibility.py",
     ),
-    "reports/evidence/14846/": ("tests/contract/test_subclass_dictionary_v1.py",),
     "reports/evidence/14859/": ("tests/contract/test_taxonomy_profile_binding.py",),
     "reports/evidence/target-gold-v13/": (
         IUPHAR_RF005A_SUBCLASS_LOSSES_TEST,
@@ -4227,13 +4235,21 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
     "reports/evidence/14852/": (PROTEIN_FAMILY_AXIS_TEST,),
+    "reports/evidence/14846/": (
+        "tests/contract/test_subclass_dictionary_v1.py",
+        _RF212_MIGRATION_TEST,
+    ),
+    "reports/evidence/14847/": (_RF212_MIGRATION_TEST,),
+    "reports/evidence/14848/": (_RF212_MIGRATION_TEST,),
     "reports/evidence/14849/": TAXONOMY_IDENTITY_TESTS,
     "reports/evidence/14850/": TAXONOMY_STABILITY_TESTS,
     "reports/evidence/14851/": TAXONOMY_STABILITY_TESTS,
+    "reports/evidence/14831/": TAXONOMY_COMPONENT_ROLE_PROFILE_TESTS,
     "reports/evidence/14830/": (
-        "tests/contract/test_taxonomy_component_role_review.py",
+        TAXONOMY_COMPONENT_ROLE_REVIEW_TEST,
         *TAXONOMY_STABILITY_TESTS,
     ),
+    "reports/evidence/14827/": ("tests/contract/test_enzyme_activity_cohort.py",),
 }
 
 FAST_GOVERNANCE = "fast-governance"

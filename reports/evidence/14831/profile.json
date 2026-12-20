@@ -1,0 +1,8 @@
+{
+  "version": "TC-RF-215-research-v1",
+  "review": "TC-RF-215-component-eligibility-v1",
+  "review_sha256": "80016e1272fd9f144e5f086f9daf2403c23a46967f0560d855ca6915160972ce",
+  "base_profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+  "production_admitted": false,
+  "component_role_refs": []
+}
