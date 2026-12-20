@@ -1,0 +1,70 @@
+{
+  "bound_sha256": "86b018913f73efb7676cc9395971d72880e5e6a44c3b7c7fa666162c3ad52ee0",
+  "counts": {
+    "checked": 979,
+    "denied": 979,
+    "historical": 6,
+    "new_gaps": 973,
+    "primary_reasons": {
+      "NO_L2D_REAUTHORIZATION": 2,
+      "RF102_FLAGS": 356,
+      "RF102_PARENT_HOLD": 123,
+      "RF107_FORM_MISMATCH": 1,
+      "RF115_NOT_FROZEN": 497
+    },
+    "rf102_flagged": 479,
+    "rf102_flags": 792,
+    "unexamined": 0
+  },
+  "credited_gain": 0,
+  "delta": {
+    "active_files_sha256": [
+      "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d"
+    ],
+    "id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "sorted_ids_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "version": 13
+  },
+  "gold_profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+  "inputs": {
+    "configs/reference/iuphar/reviewed-subclasses/v1/manifest.json": "3ed77b58d85d8af035add98847f49231ca3211aeae815f61344c4e742ce5e2ad",
+    "configs/reference/iuphar/rf107-transporter-ion-channel-decisions.csv": "77795bc298ff5ff6dab88ed94b894ee3ee4d1d370ebc16b30cb91ea8e8a06211",
+    "configs/reference/iuphar/v37-offline-l2c/profile-offline.template.json": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+    "reports/evidence/14782/decisions-979.csv": "2af71ed6a4c0eee0921660d4ef927ac1d2bf48021c15aee90bc26409305098e4",
+    "reports/evidence/14782/summary.json": "c70809d603d4d3666ad07bfd01d8d5f2d6649a5f32039c63bf91978fbcea20ad",
+    "reports/evidence/target-gold-v13/rf005a-independent.csv": "c43c977e70f3076d43259996355fff4a6466ff731be23f8e7fad560efe6ebf2c",
+    "reports/evidence/target-gold-v13/rf115-inputs.json": "fc98aa14edea04aa6d30f8144787ce12c83ee6bcc55b268be24196d388b7b838"
+  },
+  "issue": 14812,
+  "l2c_replay": {
+    "bound_rejections": 72,
+    "contract": "3.7.0",
+    "extra_mutations": 30,
+    "identity_mutations": 42,
+    "plain_rejections": 66,
+    "positive": {
+      "CHEMBL1250349": "[\"Basic helix-loop-helix (BHLH) TFs\"]",
+      "CHEMBL2311237": "[\"High Mobility Group (HMG) proteins\"]",
+      "CHEMBL4105913": "[\"Hydrolase\"]",
+      "CHEMBL4630804": "[\"Ataxin proteins\"]",
+      "CHEMBL4680035": "[\"TEAD (transcriptional enhanced associate domain) transcription factors\"]",
+      "CHEMBL5045": "[\"STAT transcription factors\"]"
+    }
+  },
+  "l2d_profile": "NOT_RUN",
+  "local_sources": {
+    "identity-probes.csv": "4121ed0c7064813ee5d4785a08af94cd95cc4b1616fd9338ac02ed88a7f8c754",
+    "regression-cases-v2.csv": "9032a5ec8c3934aef8bf5a365e3a7f0faf92862a08475dd88667c0b9cd6619f5",
+    "review-flags-v2.csv": "214b06bcbe5ea45ffa651eaec4c692b81bd6e5bda2addfdfdf353d4fa4784ba3",
+    "rf005c-user-approved-979.csv": "9090ae652c0ee8950650998779eeff53917bcafa35f12f26b73318c44952b76f"
+  },
+  "registry_version": "1.0.0",
+  "results": {
+    "eligibility.csv": "8aae23e5990c1c980f7ec3a6c6f672047ed00d735813381fba37babedfa5d571",
+    "l2c-probes.csv": "5ce6600141644ba94a4ae2fa51163a095bb88d30cce9e8e5fdb175e4d88f8b0b"
+  },
+  "rf115_handoff": false,
+  "scope": "RF-103 technical eligibility",
+  "source_commit": "90d3d460b0b6f01dfdf06bf08ef43e4062ac0c9c",
+  "writes": 0
+}
