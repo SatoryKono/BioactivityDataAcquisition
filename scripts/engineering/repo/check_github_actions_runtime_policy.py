@@ -58,6 +58,7 @@ ALLOWED_USES: dict[str, set[str]] = {
         "d7a408e10ffb71351c5cc65c84fdfe2089d620c8",  # trusted main Mermaid CLI compatibility
         "096b4063de05669cc51d6dbc286b0e35c3502e1f",  # trusted main SVG-only diagram drift
         "8594db000e1ceaf1727d7cfe0fda0b02d6865b38",  # trusted main docs lane
+        "179f5e92887b48ce5819d0630c196736b46072b9",  # #14931 parallel docs checks
     },
     "actions/attest-build-provenance": {
         "977bb373ede98d70efdf65b84cb5f73e068dcc2a",  # v3

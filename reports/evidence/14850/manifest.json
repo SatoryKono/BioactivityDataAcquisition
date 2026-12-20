@@ -1,0 +1,135 @@
+{
+  "issue": 14850,
+  "release": "2026.3.1",
+  "schema": "urn:bioetl:taxonomy:node-id:1",
+  "base": "9e369e37ed9666b3d6e986b7b7030ddab2b90643",
+  "input_sha256": {
+    "src/iuphar_target_class/taxonomy_audit.py": "94e3c218762106aa4fbf1b753a603363f912e91811117d96e7c756fde74c05db",
+    "src/bioetl/domain/normalization/target_effective_subclass_v4.py": "10133b9a8f1a7ab0d02345117e728f47a40563a308be93ff90cba6517f064a15",
+    "reports/evidence/14849/node-id.schema.json": "06b59bba7f430c2b91e288ac63b71748fddad2dd8f3b358be97222946861a2a8",
+    "reports/evidence/14849/passport.json": "3ea547ce66121cb5dfa9ba6a39850909cc902ad9d3cf6e3e9a7000c719185034",
+    "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_family.csv": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3",
+    "reports/quality/taxonomy_family_audit.csv": "fcd19385f41f27c20a8651f5a7c0c0f609fbc4b2190f48b8a53a53ac363fd038",
+    "reports/quality/taxonomy_family_exposure.csv": "a06fe289cf0b1509235d511357212cdd9b532fe64d9a2f3e525e4687855beae9",
+    "src/iuphar_target_class/gtopdb_2026_3_1.py": "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+    "src/bioetl/domain/normalization/target_family_subclass_catalog.py": "1b16749f4b2cd06dbf88f5dc9b5d9d94e3a40f8197d639e2a37173e035c137d4"
+  },
+  "catalog_version": "gtopdb:2026.3.1:48825b4fb54b0051d4eb01fd045fc448f14e44cc2ada4fd3ffe620d932a249f7",
+  "version_window": {
+    "from_release_inclusive": "2026.3.1",
+    "through_release_inclusive": "2026.3.1"
+  },
+  "axis": "family",
+  "relationship": "child_of",
+  "identity_source": "GtoPdb public.family or public.grouping for graph, IUPHAR reviewed family CSV for supplemental IDs",
+  "packets": [
+    {
+      "file": "nodes-01.csv",
+      "start": "gtopdb.family:1",
+      "end": "gtopdb.family:125",
+      "rows": 150,
+      "sha256": "3372b63fb5f8ef03cb0387c4fae40fa0f193f9615beca38d550bc66cd2a34119"
+    },
+    {
+      "file": "nodes-02.csv",
+      "start": "gtopdb.family:126",
+      "end": "gtopdb.family:266",
+      "rows": 150,
+      "sha256": "8bb924383faaeb8b3a165943c2df59577ea386fa81d1fb13c362636e1cae30bd"
+    },
+    {
+      "file": "nodes-03.csv",
+      "start": "gtopdb.family:267",
+      "end": "gtopdb.family:52",
+      "rows": 150,
+      "sha256": "b5afd3c0f5fd21059a5d339677c81f8e22c8c76f3eb6b1e23592fb5c10f9cca1"
+    },
+    {
+      "file": "nodes-04.csv",
+      "start": "gtopdb.family:520",
+      "end": "gtopdb.family:680",
+      "rows": 150,
+      "sha256": "a796e154e8118fbca1180a6d08830bad95fa02bba3d04ba1f335f6ee28093749"
+    },
+    {
+      "file": "nodes-05.csv",
+      "start": "gtopdb.family:681",
+      "end": "gtopdb.family:865",
+      "rows": 150,
+      "sha256": "ca495df510764effcdc18d7720463e05ca32c284aff8e03fcc2a18b459966354"
+    },
+    {
+      "file": "nodes-06.csv",
+      "start": "gtopdb.family:866",
+      "end": "iuphar.family.composite:0864-1",
+      "rows": 131,
+      "sha256": "745f6d1ee7b322baffa445b936812d7b8f7dfd27aaf37c8565156fd0270eb2af"
+    }
+  ],
+  "canonical_csv_sha256": "9870c7bb325db30f0f2ad0164e6a3bf6eef921634997686b727228fe4131e292",
+  "slc_review": {
+    "extra_hold_abc": [
+      "204",
+      "205",
+      "206",
+      "207",
+      "210",
+      "211",
+      "212",
+      "225",
+      "226"
+    ],
+    "retained_control_slc": [
+      "180",
+      "181",
+      "182",
+      "183",
+      "184",
+      "185",
+      "186",
+      "187",
+      "188"
+    ],
+    "conflicting_labels": 44,
+    "retained_controls_including_overlap": 33,
+    "no_catalog_label": [
+      "1118",
+      "1119"
+    ]
+  },
+  "official": 870,
+  "auxiliary": 4,
+  "composite": 7,
+  "full_paths": 969,
+  "catalog_keys": 626,
+  "catalog_mapped": 622,
+  "catalog_paths": 696,
+  "assigned": 881,
+  "rejected": [
+    {
+      "packet": 6,
+      "source_key": "0115",
+      "reason": "absent from official graph and not a catalogued auxiliary key"
+    },
+    {
+      "packet": 6,
+      "source_key": "0706",
+      "reason": "absent from official graph and not a catalogued auxiliary key"
+    },
+    {
+      "packet": 6,
+      "source_key": "0856",
+      "reason": "absent from official graph and not a catalogued auxiliary key"
+    }
+  ],
+  "unresolved_input_keys": [],
+  "negative_checks": [
+    "duplicate identity",
+    "wrong release",
+    "foreign edge",
+    "wrong kind",
+    "auxiliary vote",
+    "invented 1132 label",
+    "invented 1134 label"
+  ]
+}

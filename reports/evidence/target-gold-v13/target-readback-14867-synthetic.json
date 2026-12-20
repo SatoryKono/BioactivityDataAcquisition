@@ -1,0 +1,477 @@
+{
+  "contracts": {
+    "composite_gold": "1.7.0",
+    "subclass_projection": "1.1.0",
+    "target": "3.7.0"
+  },
+  "full_cycle_dependencies": [
+    14627,
+    14628
+  ],
+  "input_sha256": {
+    "composite_gold": "ae2968cdf40abdc3e9bb469b14adb480820a9218842efe1b9f7eec21f0a5d10a",
+    "composite_silver": "72444e3996d601c1e73c94456277eee5968e228c4b0efa336dae405909210fc8",
+    "target": "e3c4c2ba87d21e34fc7f1e9e2503da3e90b6f5661e40b7c68d71983566bb107f"
+  },
+  "input_versions": {
+    "composite": "704b9218b8c5a55af41f7267588b90375d8df7df",
+    "target": "9c9428c7a8d3b3072074ff9113b4605b39f6291a"
+  },
+  "issue": 14867,
+  "local_journal_only": [
+    "seal_sha256",
+    "silver.table_id",
+    "gold.table_id"
+  ],
+  "observation": {
+    "attempts": {
+      "composite_attempt": {
+        "attempt_id": "write-changed.composite-target-classification",
+        "core_classified": 2,
+        "current_rows": {
+          "gold": 2,
+          "silver": 2
+        },
+        "gold": {
+          "version": 1
+        },
+        "input_ids_sha256": "b3fac92c9030445fa83ff7bcb2680c23c5ddf7bd79789219e89ad3dc5baa85ad",
+        "input_sha256": "b21d24184b2d5daf4714ed1b4dcb6ace73fe81ac41beec378acc4f6e3981e163",
+        "profile_sha256": "89d81ca71e752f62a59ac9515d7adda6a261c70d5e3843fab77a8093080f96c7",
+        "projection_classified": 2,
+        "projection_sha256": {
+          "gold": "0dbfe1382b346fe3bde4fe5df905b47db83cc287e2baa0b59adff35ca743815b",
+          "silver": "1863443ca458ff6c3e748910709c8485195e68fb6f2fc84e1602555325bbf5f2"
+        },
+        "publication_sha256": "562bbbdc571d9011a6b306d1cadf91eec30f41f69cd7f06cb68e5ded9b896823",
+        "published_rows": 2,
+        "run_id": "changed.composite-target-classification",
+        "silver": {
+          "version": 1
+        },
+        "snapshot_manifest_sha256": "57e8cb682d7e69e1ce85976590b1a59c97065c8dd817cb9654b977135810213b"
+      },
+      "composite_baseline": {
+        "attempt_id": "write-original.composite-target-classification",
+        "core_classified": 2,
+        "current_rows": {
+          "gold": 2,
+          "silver": 2
+        },
+        "gold": {
+          "version": 0
+        },
+        "input_ids_sha256": "b3fac92c9030445fa83ff7bcb2680c23c5ddf7bd79789219e89ad3dc5baa85ad",
+        "input_sha256": "b21d24184b2d5daf4714ed1b4dcb6ace73fe81ac41beec378acc4f6e3981e163",
+        "profile_sha256": "89d81ca71e752f62a59ac9515d7adda6a261c70d5e3843fab77a8093080f96c7",
+        "projection_classified": 2,
+        "projection_sha256": {
+          "gold": "4bc1f7f9cedb2b46c800647f4a088ec93d1ba9e625da438da431dcbefdefd25b",
+          "silver": "097266d96255a53e4d6b9a959adb7e153549dd42424ced56cdb410a6a90c052e"
+        },
+        "publication_sha256": "0e53a859fed71297e455556545ca869c735e566975b57b17a36f428deb254917",
+        "published_rows": 2,
+        "run_id": "original.composite-target-classification",
+        "silver": {
+          "version": 0
+        },
+        "snapshot_manifest_sha256": "57e8cb682d7e69e1ce85976590b1a59c97065c8dd817cb9654b977135810213b"
+      },
+      "target_attempt": {
+        "attempt_id": "write-changed",
+        "core_classified": 2,
+        "current_rows": {
+          "gold": 2,
+          "silver": 2
+        },
+        "gold": {
+          "version": 1
+        },
+        "input_ids_sha256": "023fc7fc22c23df3734a4750fc4afbdfdc7c8d3fd7b1527db6b924a5f44e4c13",
+        "input_sha256": "d434280581c563ee2a591ed312c9325cb92d46b2aef229d941eab45b4651b2b7",
+        "profile_sha256": "89d81ca71e752f62a59ac9515d7adda6a261c70d5e3843fab77a8093080f96c7",
+        "projection_classified": 2,
+        "projection_sha256": {
+          "gold": "6f31408377160d78b3935a3b09f75d4aaf53c14dd5fee76b738039b7fbea89bc",
+          "silver": "6f31408377160d78b3935a3b09f75d4aaf53c14dd5fee76b738039b7fbea89bc"
+        },
+        "publication_sha256": "fe0c930fc47501120ebc387265c049e75cd4aa8bcfc6b851209c4e2e5ef42e21",
+        "published_rows": 2,
+        "run_id": "changed",
+        "silver": {
+          "version": 1
+        },
+        "snapshot_manifest_sha256": "57e8cb682d7e69e1ce85976590b1a59c97065c8dd817cb9654b977135810213b"
+      },
+      "target_baseline": {
+        "attempt_id": "write-seed",
+        "core_classified": 2,
+        "current_rows": {
+          "gold": 2,
+          "silver": 2
+        },
+        "gold": {
+          "version": 0
+        },
+        "input_ids_sha256": "023fc7fc22c23df3734a4750fc4afbdfdc7c8d3fd7b1527db6b924a5f44e4c13",
+        "input_sha256": "d434280581c563ee2a591ed312c9325cb92d46b2aef229d941eab45b4651b2b7",
+        "profile_sha256": "89d81ca71e752f62a59ac9515d7adda6a261c70d5e3843fab77a8093080f96c7",
+        "projection_classified": 2,
+        "projection_sha256": {
+          "gold": "cc8ea8c94dd3702721668fe59d454a92bd519176a8c096dec7ad39bd2e985425",
+          "silver": "cc8ea8c94dd3702721668fe59d454a92bd519176a8c096dec7ad39bd2e985425"
+        },
+        "publication_sha256": "7683b4d2d880e1955fcc897247235593829d9f3828fd30faab602c329845eef2",
+        "published_rows": 2,
+        "run_id": "seed",
+        "silver": {
+          "version": 0
+        },
+        "snapshot_manifest_sha256": "57e8cb682d7e69e1ce85976590b1a59c97065c8dd817cb9654b977135810213b"
+      }
+    },
+    "baseline_promoted": false,
+    "changes": {
+      "chembl_target": {
+        "gold": [
+          {
+            "after": {
+              "classification_evidence_refs": "{\"local_evidence_ids\":[\"a\"],\"match_evidence_ids\":[]}",
+              "decision_status": "resolved",
+              "effective_class": "Receptor",
+              "effective_source": "local",
+              "effective_subclasses": "[\"Kinase\"]",
+              "entity_id": "entity-1",
+              "primary_component_id": "10",
+              "target_subclass_evidence": "[\"a\"]",
+              "taxonomy_id": "9606"
+            },
+            "before": {
+              "classification_evidence_refs": "{\"local_evidence_ids\":[\"a\"],\"match_evidence_ids\":[]}",
+              "decision_status": "resolved",
+              "effective_class": "Enzyme",
+              "effective_source": "local",
+              "effective_subclasses": "[\"Kinase\",\"Transferase\"]",
+              "entity_id": "entity-1",
+              "primary_component_id": "10",
+              "target_subclass_evidence": "[\"a\"]",
+              "taxonomy_id": "9606"
+            },
+            "reasons": [
+              "effective_class",
+              "effective_subclasses"
+            ],
+            "target_id": "CHEMBL1"
+          },
+          {
+            "after": {
+              "classification_evidence_refs": null,
+              "decision_status": "resolved",
+              "effective_class": "Enzyme",
+              "effective_source": "iuphar",
+              "effective_subclasses": "[\"GPCR\"]",
+              "entity_id": "entity-2",
+              "primary_component_id": "20",
+              "target_subclass_evidence": "[\"a\"]",
+              "taxonomy_id": "9606"
+            },
+            "before": {
+              "classification_evidence_refs": "{\"local_evidence_ids\":[\"a\"],\"match_evidence_ids\":[]}",
+              "decision_status": "resolved",
+              "effective_class": "Receptor",
+              "effective_source": "local",
+              "effective_subclasses": "[\"GPCR\"]",
+              "entity_id": "entity-2",
+              "primary_component_id": "20",
+              "target_subclass_evidence": "[\"a\"]",
+              "taxonomy_id": "9606"
+            },
+            "reasons": [
+              "effective_class",
+              "effective_source",
+              "classification_evidence_refs"
+            ],
+            "target_id": "CHEMBL2"
+          }
+        ],
+        "silver": [
+          {
+            "after": {
+              "classification_evidence_refs": "{\"local_evidence_ids\":[\"a\"],\"match_evidence_ids\":[]}",
+              "decision_status": "resolved",
+              "effective_class": "Receptor",
+              "effective_source": "local",
+              "effective_subclasses": "[\"Kinase\"]",
+              "entity_id": "entity-1",
+              "primary_component_id": "10",
+              "target_subclass_evidence": "[\"a\"]",
+              "taxonomy_id": "9606"
+            },
+            "before": {
+              "classification_evidence_refs": "{\"local_evidence_ids\":[\"a\"],\"match_evidence_ids\":[]}",
+              "decision_status": "resolved",
+              "effective_class": "Enzyme",
+              "effective_source": "local",
+              "effective_subclasses": "[\"Kinase\",\"Transferase\"]",
+              "entity_id": "entity-1",
+              "primary_component_id": "10",
+              "target_subclass_evidence": "[\"a\"]",
+              "taxonomy_id": "9606"
+            },
+            "reasons": [
+              "effective_class",
+              "effective_subclasses"
+            ],
+            "target_id": "CHEMBL1"
+          },
+          {
+            "after": {
+              "classification_evidence_refs": null,
+              "decision_status": "resolved",
+              "effective_class": "Enzyme",
+              "effective_source": "iuphar",
+              "effective_subclasses": "[\"GPCR\"]",
+              "entity_id": "entity-2",
+              "primary_component_id": "20",
+              "target_subclass_evidence": "[\"a\"]",
+              "taxonomy_id": "9606"
+            },
+            "before": {
+              "classification_evidence_refs": "{\"local_evidence_ids\":[\"a\"],\"match_evidence_ids\":[]}",
+              "decision_status": "resolved",
+              "effective_class": "Receptor",
+              "effective_source": "local",
+              "effective_subclasses": "[\"GPCR\"]",
+              "entity_id": "entity-2",
+              "primary_component_id": "20",
+              "target_subclass_evidence": "[\"a\"]",
+              "taxonomy_id": "9606"
+            },
+            "reasons": [
+              "effective_class",
+              "effective_source",
+              "classification_evidence_refs"
+            ],
+            "target_id": "CHEMBL2"
+          }
+        ],
+        "silver_to_gold": []
+      },
+      "composite_target": {
+        "gold": [
+          {
+            "after": {
+              "decision_status": "resolved",
+              "effective_class": "Receptor",
+              "effective_source": "local",
+              "effective_subclasses": "[\"Kinase\"]",
+              "entity_id": "joined-CHEMBL1",
+              "target_subclass_evidence": "[\"a\"]",
+              "taxonomy_id": "9606"
+            },
+            "before": {
+              "decision_status": "resolved",
+              "effective_class": "Enzyme",
+              "effective_source": "local",
+              "effective_subclasses": "[\"Kinase\",\"Transferase\"]",
+              "entity_id": "joined-CHEMBL1",
+              "target_subclass_evidence": "[\"a\"]",
+              "taxonomy_id": "9606"
+            },
+            "reasons": [
+              "effective_class",
+              "effective_subclasses"
+            ],
+            "target_id": "CHEMBL1"
+          },
+          {
+            "after": {
+              "decision_status": "resolved",
+              "effective_class": "Enzyme",
+              "effective_source": "iuphar",
+              "effective_subclasses": "[\"GPCR\"]",
+              "entity_id": "joined-CHEMBL2",
+              "target_subclass_evidence": null,
+              "taxonomy_id": "9606"
+            },
+            "before": {
+              "decision_status": "resolved",
+              "effective_class": "Receptor",
+              "effective_source": "local",
+              "effective_subclasses": "[\"GPCR\"]",
+              "entity_id": "joined-CHEMBL2",
+              "target_subclass_evidence": "[\"a\"]",
+              "taxonomy_id": "9606"
+            },
+            "reasons": [
+              "effective_class",
+              "effective_source",
+              "target_subclass_evidence"
+            ],
+            "target_id": "CHEMBL2"
+          }
+        ],
+        "silver": [
+          {
+            "after": {
+              "_target_classification_source_hash": "7a481134f5cb5f6ca335f279ff8ea03ced32ce4751cfa935d8e107ec977b5818",
+              "classification_evidence_refs": "{\"local_evidence_ids\":[\"a\"],\"match_evidence_ids\":[]}",
+              "decision_status": "resolved",
+              "effective_class": "Receptor",
+              "effective_source": "local",
+              "effective_subclasses": "[\"Kinase\"]",
+              "entity_id": "joined-CHEMBL1",
+              "primary_component_id": "10",
+              "target_subclass_evidence": "[\"a\"]",
+              "taxonomy_id": "9606"
+            },
+            "before": {
+              "_target_classification_source_hash": "7a481134f5cb5f6ca335f279ff8ea03ced32ce4751cfa935d8e107ec977b5818",
+              "classification_evidence_refs": "{\"local_evidence_ids\":[\"a\"],\"match_evidence_ids\":[]}",
+              "decision_status": "resolved",
+              "effective_class": "Enzyme",
+              "effective_source": "local",
+              "effective_subclasses": "[\"Kinase\",\"Transferase\"]",
+              "entity_id": "joined-CHEMBL1",
+              "primary_component_id": "10",
+              "target_subclass_evidence": "[\"a\"]",
+              "taxonomy_id": "9606"
+            },
+            "reasons": [
+              "effective_class",
+              "effective_subclasses"
+            ],
+            "target_id": "CHEMBL1"
+          },
+          {
+            "after": {
+              "_target_classification_source_hash": "bff4700fe3505d5f13d8d98c62fe8eb75aef55a62f7b572b3a99b639ab5f5854",
+              "classification_evidence_refs": null,
+              "decision_status": "resolved",
+              "effective_class": "Enzyme",
+              "effective_source": "iuphar",
+              "effective_subclasses": "[\"GPCR\"]",
+              "entity_id": "joined-CHEMBL2",
+              "primary_component_id": "20",
+              "target_subclass_evidence": null,
+              "taxonomy_id": "9606"
+            },
+            "before": {
+              "_target_classification_source_hash": "bff4700fe3505d5f13d8d98c62fe8eb75aef55a62f7b572b3a99b639ab5f5854",
+              "classification_evidence_refs": "{\"local_evidence_ids\":[\"a\"],\"match_evidence_ids\":[]}",
+              "decision_status": "resolved",
+              "effective_class": "Receptor",
+              "effective_source": "local",
+              "effective_subclasses": "[\"GPCR\"]",
+              "entity_id": "joined-CHEMBL2",
+              "primary_component_id": "20",
+              "target_subclass_evidence": "[\"a\"]",
+              "taxonomy_id": "9606"
+            },
+            "reasons": [
+              "effective_class",
+              "effective_source",
+              "target_subclass_evidence",
+              "classification_evidence_refs"
+            ],
+            "target_id": "CHEMBL2"
+          }
+        ],
+        "silver_to_gold": [],
+        "target_to_composite_gold": [
+          {
+            "after": {
+              "decision_status": "resolved",
+              "effective_class": "Enzyme",
+              "effective_source": "iuphar",
+              "effective_subclasses": "[\"GPCR\"]",
+              "entity_id": "joined-CHEMBL2",
+              "target_subclass_evidence": null,
+              "taxonomy_id": "9606"
+            },
+            "before": {
+              "classification_evidence_refs": null,
+              "decision_status": "resolved",
+              "effective_class": "Enzyme",
+              "effective_source": "iuphar",
+              "effective_subclasses": "[\"GPCR\"]",
+              "entity_id": "entity-2",
+              "primary_component_id": "20",
+              "target_subclass_evidence": "[\"a\"]",
+              "taxonomy_id": "9606"
+            },
+            "reasons": [
+              "target_subclass_evidence"
+            ],
+            "target_id": "CHEMBL2"
+          }
+        ],
+        "target_to_composite_silver": [
+          {
+            "after": {
+              "_target_classification_source_hash": "bff4700fe3505d5f13d8d98c62fe8eb75aef55a62f7b572b3a99b639ab5f5854",
+              "classification_evidence_refs": null,
+              "decision_status": "resolved",
+              "effective_class": "Enzyme",
+              "effective_source": "iuphar",
+              "effective_subclasses": "[\"GPCR\"]",
+              "entity_id": "joined-CHEMBL2",
+              "primary_component_id": "20",
+              "target_subclass_evidence": null,
+              "taxonomy_id": "9606"
+            },
+            "before": {
+              "classification_evidence_refs": null,
+              "decision_status": "resolved",
+              "effective_class": "Enzyme",
+              "effective_source": "iuphar",
+              "effective_subclasses": "[\"GPCR\"]",
+              "entity_id": "entity-2",
+              "primary_component_id": "20",
+              "target_subclass_evidence": "[\"a\"]",
+              "taxonomy_id": "9606"
+            },
+            "reasons": [
+              "target_subclass_evidence"
+            ],
+            "target_id": "CHEMBL2"
+          }
+        ]
+      }
+    },
+    "mode": "observation",
+    "schema_version": "bioetl_target_classification_changes_v1",
+    "status": "observed",
+    "summary": {
+      "flagged": [
+        "CHEMBL1",
+        "CHEMBL2"
+      ],
+      "targets": 2,
+      "telemetry": {
+        "classification_evidence_refs": 3,
+        "effective_class": 8,
+        "effective_source": 4,
+        "effective_subclasses": 4,
+        "target_subclass_evidence": 4
+      },
+      "unchanged": []
+    }
+  },
+  "observation_sha256": "66b903ec70b2e4e81fab7719af16447ee1eefe74cfb33074b4b563800ced117c",
+  "parent": 14679,
+  "parent_acceptance": "NOT_RUN",
+  "production_admitted": false,
+  "restored_summary": {
+    "flagged": [],
+    "targets": 2,
+    "telemetry": {},
+    "unchanged": [
+      "CHEMBL1",
+      "CHEMBL2"
+    ]
+  },
+  "restored_version": 2,
+  "scope": "synthetic_only",
+  "unassessed_ids": []
+}
