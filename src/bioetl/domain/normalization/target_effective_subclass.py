@@ -30,9 +30,10 @@ from bioetl.domain.normalization.target_effective_subclass_v4 import (
     family_subclass,
     scoped_family_subclasses,
 )
+from bioetl.domain.normalization.target_parent_subclass_guard import (
+    select_projected_parent,
+)
 from bioetl.domain.normalization.target_subclass_decision import (
-    NUCLEAR_RECEPTOR_SUBCLASS,
-    ion_channel_decision,
     matches_effective_projection,
     projects_effective_subclass,
     valid_subclass_decision,
@@ -193,9 +194,7 @@ def _select_effective_subclass(
         return _enzyme_decision(row, evidence)
     if parent == "Transporter":
         return _transporter_decision(row, evidence)
-    if parent == "Ion Channel":
-        return _Decision(*ion_channel_decision(row, evidence))
-    return _Decision(NUCLEAR_RECEPTOR_SUBCLASS, "family", str(evidence["reason"]))
+    return _Decision(*select_projected_parent(row, evidence))
 
 
 def _candidate_family_decision(

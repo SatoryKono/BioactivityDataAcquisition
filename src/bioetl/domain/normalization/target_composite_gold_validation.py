@@ -64,6 +64,11 @@ def valid_projected_effective_subclasses(
     row: Mapping[str, object], *, projection_version: str = EFFECTIVE_SUBCLASS_VERSION
 ) -> bool:
     """Recover the component scope from the independently bound EC observation."""
-    if row.get("effective_class") in {"Enzyme", "Transporter", "Ion Channel"}:
+    if row.get("effective_class") in {
+        "Enzyme",
+        "Transporter",
+        "Ion Channel",
+        "Receptor",
+    }:
         row = {**row, **_projected_component_fields(row)}
     return valid_effective_subclasses(row, projection_version=projection_version)

@@ -17,6 +17,7 @@ MUTATIONS = (
     (_GPCR, "wrong_accession"),
     (_GPCR, "unknown_subgroup"),
     (_GPCR, "wrong_receptor_family"),
+    (_GPCR, "hydrolase_on_gpcr"),
     (_GPCR, "wrong_provider_target"),
     (_GPCR, "changed_paths"),
     (_GPCR, "changed_snapshot"),
@@ -41,6 +42,7 @@ MUTATIONS = (
 
 _FIELDS = {
     "unknown_subgroup": {"target_subgroup": "invented"},
+    "hydrolase_on_gpcr": {"effective_subclasses": '["Hydrolase"]'},
     "wrong_receptor_family": {
         "iuphar_subclasses": '["Catalytic receptors"]',
         "target_working_subclass": "Catalytic receptors",

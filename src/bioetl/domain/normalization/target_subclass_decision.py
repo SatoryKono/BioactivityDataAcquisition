@@ -17,6 +17,9 @@ from bioetl.domain.normalization.reference_ids import (
 from bioetl.domain.normalization.target_effective_subclass_scope import (
     scoped_subclass_review,
 )
+from bioetl.domain.normalization.target_parent_subclass_guard import (
+    unprojected_labels_match,
+)
 from bioetl.domain.normalization.target_subclass_candidate import matches_candidate
 
 ION_CHANNEL_REVIEWS = subclass_reviews.ION_CHANNEL_REVIEWS
@@ -85,18 +88,13 @@ def ion_channel_decision(
     )
 
 
-def _has_nuclear_subclass(row: Mapping[str, object]) -> bool:
-    labels = json.loads(str(row.get("effective_subclasses") or "[]"))
-    return NUCLEAR_RECEPTOR_SUBCLASS in labels
-
-
 def matches_effective_projection(
     row: Mapping[str, object], expected: Mapping[str, object]
 ) -> bool:
-    """Reject legacy class labels and unsupported nuclear-receptor labels."""
+    """Reject legacy labels and unprojected local subclass substitutions."""
     if re.match(LEGACY_EFFECTIVE_CLASS_PATTERN, str(row.get("effective_class"))):
         return False
-    if "effective_subclasses" not in expected and _has_nuclear_subclass(row):
+    if "effective_subclasses" not in expected and not unprojected_labels_match(row):
         return False
     return all(row.get(key) == value for key, value in expected.items())
 
