@@ -126,20 +126,28 @@ def test_retention_inventory_uses_metadata_only_and_classifies_age(
 ) -> None:
     home = _seed_home(tmp_path)
     sessions = home / "sessions"
-    old = sessions / "rollout-00000000-0000-0000-0000-000000000002.jsonl"
+    old = sessions / (
+        "rollout-2026-01-01T00-00-00-00000000-0000-0000-0000-000000000002.jsonl"
+    )
     old.write_text("old sample\n", encoding="utf-8")
+    unknown = sessions / "capture-00000000-0000-0000-0000-000000000003.jsonl"
+    unknown.write_text("unknown sample\n", encoding="utf-8")
     now = time.time()
-    os.utime(old, (now - 100 * 86_400, now - 100 * 86_400))
+    for path in (old, unknown):
+        os.utime(path, (now - 100 * 86_400, now - 100 * 86_400))
 
     report = local_state_audit.audit_retention(home, retention_days=90, now=now)
     rendered = json.dumps(report)
 
     assert report["groups"]["KEEP"]["count"] == 1
     assert report["groups"]["ARCHIVE"]["count"] == 1
+    assert report["groups"]["REVIEW_REQUIRED"]["count"] == 1
     assert report["session_content_read"] is False
     assert report["deletion_performed"] is False
     assert "old sample" not in rendered
     assert old.name not in rendered
+    assert "unknown sample" not in rendered
+    assert unknown.name not in rendered
 
 
 def test_backup_rejects_target_outside_private_codex_backup_root(
