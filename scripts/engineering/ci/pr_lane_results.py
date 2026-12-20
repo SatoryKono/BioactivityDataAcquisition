@@ -39,6 +39,7 @@ _TARGET_CLASSIFICATION_RUNTIME_TEST = (
     "tests/unit/composition/test_target_classification_runtime.py"
 )
 _TARGET_EFFECTIVE_SUBCLASS_TEST = "tests/contract/test_target_effective_subclass.py"
+_TARGET_CANDIDATE_DECISION_TEST = "tests/contract/test_target_candidate_decision.py"
 _TARGET_EC_CONTRACT_TEST = "tests/contract/test_target_ec_axis.py"
 _RF211_TAXONOMY_INVENTORY_TEST = (
     "tests/unit/iuphar_target_class/test_rf211_taxonomy_inventory.py"
@@ -307,7 +308,7 @@ ZED_WORKSPACE_CONFIG_TEST = (
 SCOPED_CHECKS_TEST = "tests/unit/scripts/repo/test_scoped_checks.py"
 HOOK_RECEIPTS_TEST = "tests/unit/scripts/repo/test_hook_receipts.py"
 IUPHAR_DECISION_TESTS = (
-    "tests/contract/test_target_candidate_decision.py",
+    _TARGET_CANDIDATE_DECISION_TEST,
     "tests/contract/test_target_candidate_reference.py",
     "tests/integration/composite/test_target_candidate_post_join.py",
 )
@@ -1127,7 +1128,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/rf105_gpcr_inventory.py": (
         "tests/unit/iuphar_target_class/test_rf105_gpcr_inventory.py",
         _TARGET_EFFECTIVE_SUBCLASS_TEST,
-        "tests/contract/test_target_candidate_decision.py",
+        _TARGET_CANDIDATE_DECISION_TEST,
     ),
     "src/bioetl/domain/schemas/chembl/_target_model_factories.py": (
         GOLD_SCHEMA_SNAPSHOT_TEST,
@@ -1472,7 +1473,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         (
             "tests/unit/infrastructure/adapters/iuphar/test_v37_l2a.py",
             "tests/unit/infrastructure/adapters/iuphar/test_v37_l2b.py",
-            "tests/contract/test_target_candidate_decision.py",
+            _TARGET_CANDIDATE_DECISION_TEST,
             _TARGET_EFFECTIVE_SUBCLASS_TEST,
             *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
         ),

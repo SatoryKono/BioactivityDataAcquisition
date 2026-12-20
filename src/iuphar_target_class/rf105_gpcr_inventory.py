@@ -29,18 +29,22 @@ REGISTRY = _ROOT / "configs/reference/iuphar/reviewed-subclasses/v1"
 GTOPDB = _ROOT / "configs/reference/iuphar/2026.3.1/targets.json"
 CANONICAL = "G protein-coupled receptors"
 ALIAS = "GPCR"
-BATCH44_SHA = "abb94bced21d92177f4ce7c8fd8d62e50adfa49cf8a2f146ee7d3cb022c8396f"
-REMAINING_SHA = "b3501210932cb87052b4f086ad3fe5c49e17f4bf86584382c6b0011baf6e9521"
-RF001A_SHA = "569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8"
-RF003B_SHA = "bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768"
+BATCH44_SHA = "abb94bced21d92177f4ce7c8fd8d62e50adfa49cf8a2f146ee7d3cb022c8396f"  # pragma: allowlist secret
+REMAINING_SHA = "b3501210932cb87052b4f086ad3fe5c49e17f4bf86584382c6b0011baf6e9521"  # pragma: allowlist secret
+RF001A_SHA = "569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8"  # pragma: allowlist secret
+RF003B_SHA = "bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768"  # pragma: allowlist secret
 CHEMBL4892 = "CHEMBL4892"
+REMAINING_CSV = "rf005c-remaining.csv"
+RF001A_CSV = "rf001a-review.csv"
+RF003B_CSV = "rf003b-review.csv"
+NUCLEAR_RECEPTOR_LABEL = '["Nuclear receptor"]'
 Row = Mapping[str, str]
 _SUBSTITUTIONS = (
     '["G protein-coupled receptors"]',
     '["GPCR"]',
     '["Hydrolase"]',
     '["G protein-coupled receptor ligand"]',
-    '["Nuclear receptor"]',
+    NUCLEAR_RECEPTOR_LABEL,
 )
 
 
@@ -96,9 +100,9 @@ def _identity(ledger: Row) -> dict[str, str]:
 
 def research_batch44(evidence: Path = EVIDENCE) -> list[dict[str, str]]:
     """Return the 44 remaining Receptor proposals with the canonical GPCR label."""
-    remaining = _index(_read(evidence / "rf005c-remaining.csv", REMAINING_SHA))
-    rf001a = _index(_read(evidence / "rf001a-review.csv", RF001A_SHA))
-    rf003b = _index(_read(evidence / "rf003b-review.csv", RF003B_SHA))
+    remaining = _index(_read(evidence / REMAINING_CSV, REMAINING_SHA))
+    rf001a = _index(_read(evidence / RF001A_CSV, RF001A_SHA))
+    rf003b = _index(_read(evidence / RF003B_CSV, RF003B_SHA))
     if any(row["proposed_only"] == ALIAS for row in remaining.values()):
         raise ValueError("remaining abbreviation drift")
     selected = [
@@ -167,8 +171,8 @@ def _gtopdb_facts(path: Path = GTOPDB) -> dict[str, Any]:
 
 def chembl4892_case(evidence: Path = EVIDENCE) -> dict[str, Any]:
     """Keep CHEMBL4892 on HOLD until a documented resolution of both reviews."""
-    remaining = _index(_read(evidence / "rf005c-remaining.csv", REMAINING_SHA))
-    rf003b = _index(_read(evidence / "rf003b-review.csv", RF003B_SHA))
+    remaining = _index(_read(evidence / REMAINING_CSV, REMAINING_SHA))
+    rf003b = _index(_read(evidence / RF003B_CSV, RF003B_SHA))
     row = remaining[CHEMBL4892]
     ledger = rf003b[CHEMBL4892]
     if (
@@ -268,7 +272,7 @@ def measure_unassigned_receptor_substitutions() -> dict[str, Any]:
     ordinary_leaks = [
         label
         for label, result in cases.items()
-        if label != '["Nuclear receptor"]' and result["ordinary"]
+        if label != NUCLEAR_RECEPTOR_LABEL and result["ordinary"]
     ]
     return {
         "fixture": "synthetic_unassigned_receptor",
@@ -280,7 +284,7 @@ def measure_unassigned_receptor_substitutions() -> dict[str, Any]:
         "substitutions": cases,
         "ordinary_unproven_accepted": ordinary_leaks,
         "criterion_86_of_86_rejected": False,
-        "selector_default_nuclear_unconfirmed": not cases['["Nuclear receptor"]'][
+        "selector_default_nuclear_unconfirmed": not cases[NUCLEAR_RECEPTOR_LABEL][
             "ordinary"
         ],
     }
@@ -338,9 +342,9 @@ def verify_rf105_inventory(
         "chembl4892": disagreement,
         "read_paths": measure_unassigned_receptor_substitutions(),
         "inputs_sha256": {
-            "rf005c-remaining.csv": REMAINING_SHA,
-            "rf001a-review.csv": RF001A_SHA,
-            "rf003b-review.csv": RF003B_SHA,
+            REMAINING_CSV: REMAINING_SHA,
+            RF001A_CSV: RF001A_SHA,
+            RF003B_CSV: RF003B_SHA,
         },
     }
     registry_state = load_reviewed_subclass_registry(registry, source=owner_csv)
