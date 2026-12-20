@@ -28,8 +28,8 @@ __all__ = [
     "scoped_protein_class_target_type_mapping",
 ]
 
-PROTEIN_CLASS_TARGET_TYPE_RULE_VERSION: Final = "target_type_rule_v1"
-MAJOR_FAMILY_RULE_VERSION: Final = "major_family_rule_v1"
+PROTEIN_CLASS_TARGET_TYPE_RULE_VERSION: Final = "target_type_rule_v2"
+MAJOR_FAMILY_RULE_VERSION: Final = "major_family_rule_v2"
 
 
 @dataclass(frozen=True, slots=True)

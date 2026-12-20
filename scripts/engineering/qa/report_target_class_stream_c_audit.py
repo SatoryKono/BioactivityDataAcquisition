@@ -18,7 +18,7 @@ import csv
 import hashlib
 import json
 import sys
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +29,8 @@ GOLD_VERSION = 13
 SILVER_TABLE_ID = "74b18345-f598-419c-8141-e64b8d434076"
 SILVER_VERSION = 24
 EVIDENCE_RELATIVE = Path("reports/evidence/target-gold-v13")
+PINNED_GOLD_V13_UNAVAILABLE = "pinned Gold v13 snapshot is not available"
+RF003B_PAIRS_CSV = "rf003b-pairs.csv"
 
 
 def _sha256_file(path: Path) -> str:
@@ -68,7 +70,7 @@ def _snapshot_paths(gold_root: Path | None) -> tuple[Path | None, Path | None]:
     )
 
 
-def _component_form(row: dict[str, Any]) -> str:
+def _component_form(row: Mapping[str, Any]) -> str:
     """Return the processed component form without duplicating the payload."""
     raw = row.get("target_components")
     if raw:
@@ -103,7 +105,7 @@ def build_conflict_registry(
             "version": "1.0.0",
             "issue": 14681,
             "status": "BLOCKED",
-            "reason": "pinned Gold v13 snapshot is not available",
+            "reason": PINNED_GOLD_V13_UNAVAILABLE,
             "parent_switches": switches,
         }
     gold = load_snapshot(gold_path, GOLD_VERSION, GOLD_TABLE_ID)
@@ -216,7 +218,7 @@ def build_other_protein_registry(evidence_dir: Path) -> dict[str, Any]:
 
 def build_orthology_registry(evidence_dir: Path) -> dict[str, Any]:
     """Build the #14684 donor, pair and recipient cohorts."""
-    pairs = _read_csv(evidence_dir / "rf003b-pairs.csv")
+    pairs = _read_csv(evidence_dir / RF003B_PAIRS_CSV)
     gaps = _read_csv(evidence_dir / "rf005c-remaining.csv")
     cohort = audit.orthology_cohort(pairs, gaps)
     outcomes = {row.get("target_id", ""): row.get("outcome", "") for row in gaps}
@@ -254,7 +256,7 @@ def build_orthology_registry(evidence_dir: Path) -> dict[str, Any]:
         "issue": 14684,
         "status": "INVENTORIED",
         "inputs_sha256": {
-            "rf003b-pairs.csv": _sha256_file(evidence_dir / "rf003b-pairs.csv"),
+            RF003B_PAIRS_CSV: _sha256_file(evidence_dir / RF003B_PAIRS_CSV),
             "rf005c-remaining.csv": _sha256_file(evidence_dir / "rf005c-remaining.csv"),
         },
         "pairs": cohort["pairs"],
@@ -305,7 +307,7 @@ def _role_only_sensitivity(gold_root: Path | None) -> dict[str, Any]:
     if gold_root is None:
         return {
             "status": "BLOCKED",
-            "reason": "pinned Gold v13 snapshot is not available",
+            "reason": PINNED_GOLD_V13_UNAVAILABLE,
         }
     from bioetl.infrastructure.audit.gold_v13_audit import load_snapshot, tier
     from bioetl.infrastructure.audit.stream_c_class_audit import labels_from_json
@@ -314,7 +316,7 @@ def _role_only_sensitivity(gold_root: Path | None) -> dict[str, Any]:
     if not gold_path.exists():
         return {
             "status": "BLOCKED",
-            "reason": "pinned Gold v13 snapshot is not available",
+            "reason": PINNED_GOLD_V13_UNAVAILABLE,
         }
     gold = load_snapshot(gold_path, GOLD_VERSION, GOLD_TABLE_ID)
     concrete = 0
@@ -390,7 +392,7 @@ def build_coverage_registry(
         and row.get("outcome") == "HOLD"
     }
     pair_ids = {
-        row.get("target_id", "") for row in _read_csv(evidence_dir / "rf003b-pairs.csv")
+        row.get("target_id", "") for row in _read_csv(evidence_dir / RF003B_PAIRS_CSV)
     }
     methods = {
         "approval_registry": {

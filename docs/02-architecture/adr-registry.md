@@ -7,20 +7,20 @@ Canonical live ADR index: `docs/02-architecture/decisions/README.md`.
 This page is a generated governance mirror and MUST be regenerated via
 `python3 scripts/generate_adr_registry.py` after ADR additions or metadata changes.
 
-**Total ADRs**: 67
-**Last Updated**: 2026-12-18
+**Total ADRs**: 68
+**Last Updated**: 1970-01-01
 
 ## 📊 Status Summary
 
 | Status | Count | Percentage |
 |--------|-------|------------|
-| `accepted` | 64 | 95.5% |
+| `accepted` | 65 | 95.6% |
 | `draft` | 1 | 1.5% |
-| `superseded` | 2 | 3.0% |
+| `superseded` | 2 | 2.9% |
 
 ## 🟢 Accepted ADRs
 
-### 64 decisions
+### 65 decisions
 
 ### ADR-001: Delta Lake vs Parquet
 
@@ -792,6 +792,18 @@ A classified row carries one effective subclass. The new policy changes the
 assigned parent or subclass. Appendix A of the 2026-12-18 audit carries ...
 
 [📄 View Full ADR](decisions/ADR-067-controlled-target-class-correction.md)
+
+---
+
+### ADR-068: multidimensional target taxonomy
+
+**Status**: `accepted` | **Category**: `architecture` | **Owner**: `SatoryKono / BioETL Team`
+
+**Relationships**: Related: ADR-065, ADR-066, ADR-067
+
+**Context**: Five pharmacological parents remain canonical: Enzyme, Receptor, Ion Channel, Transporter, Other Protein Target. Appendix A and the 2026-12-18 audit s...
+
+[📄 View Full ADR](decisions/ADR-068-multidimensional-target-taxonomy.md)
 
 ---
 

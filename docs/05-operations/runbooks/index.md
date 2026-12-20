@@ -98,6 +98,7 @@ ______________________________________________________________________
 | --- | --- | --- |
 | [Quarterly read-only GitHub settings review](github-settings-quarterly-review.md) | Evidence-only review of rulesets, merge/Actions/security settings, environments, CODEOWNERS, labels, Issue Forms, Wiki, and workflow health | P2 |
 | [GitHub Copilot coding agent](github-copilot-coding-agent.md) | Start/review hosted Copilot PRs; `copilot` is agent-runtime (`GH-ENV-003`), not a publish surface | P2 |
+| [IUPHAR Stream C audit protocols](iuphar-stream-c-audit-protocols.md) | Reproducible read-only protocols and evidence registries for the Stream C target-class audits | P1 |
 
 ### Control-Plane / Traceability Routing
 

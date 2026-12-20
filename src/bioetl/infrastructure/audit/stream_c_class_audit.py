@@ -245,27 +245,55 @@ def conflict_cohort(
     }
 
 
-def other_protein_subclass_cohort(gap_rows: Iterable[Row]) -> OtherProteinCohort:
-    """Select the three disjoint single-basis Other Protein Target groups."""
+def _other_protein_selection_rows(gap_rows: Iterable[Row]) -> list[Row]:
+    """Keep the held Other Protein Target rows of the residual ledger."""
+    return [
+        row
+        for row in gap_rows
+        if _text(row.get("parent")) == "Other Protein Target"
+        and _text(row.get("outcome")) == "HOLD"
+    ]
+
+
+def _other_protein_row_flags(row: Row) -> tuple[str, str, bool, bool, bool]:
+    """Return decision, target id and the three review flags of one row."""
+    return (
+        _text(row.get("decision")),
+        _text(row.get("target_id")),
+        _text(row.get("extension685")) == "1",
+        _text(row.get("owner_parent_conflict")) == "1",
+        bool(_text(row.get("proposed_only"))),
+    )
+
+
+def _other_protein_group_state(
+    gap_rows: Iterable[Row],
+) -> tuple[dict[str, list[str]], list[str], list[str], list[str]]:
+    """Collect the group members and the three review flags of the cohort."""
     groups: dict[str, list[str]] = {key: [] for key in EXPECTED_OTHER_PROTEIN_GROUPS}
     extension_685: list[str] = []
     owner_conflict: list[str] = []
     proposed: list[str] = []
-    for row in gap_rows:
-        if _text(row.get("parent")) != "Other Protein Target":
-            continue
-        if _text(row.get("outcome")) != "HOLD":
-            continue
-        decision = _text(row.get("decision"))
-        key = _text(row.get("target_id"))
+    for row in _other_protein_selection_rows(gap_rows):
+        decision, key, is_extension, is_conflict, is_proposed = (
+            _other_protein_row_flags(row)
+        )
         if decision in groups:
             groups[decision].append(key)
-        if _text(row.get("extension685")) == "1":
+        if is_extension:
             extension_685.append(key)
-        if _text(row.get("owner_parent_conflict")) == "1":
+        if is_conflict:
             owner_conflict.append(key)
-        if _text(row.get("proposed_only")):
+        if is_proposed:
             proposed.append(key)
+    return groups, extension_685, owner_conflict, proposed
+
+
+def other_protein_subclass_cohort(gap_rows: Iterable[Row]) -> OtherProteinCohort:
+    """Select the three disjoint single-basis Other Protein Target groups."""
+    groups, extension_685, owner_conflict, proposed = _other_protein_group_state(
+        gap_rows
+    )
     sizes = {name: len(values) for name, values in groups.items()}
     if sizes != EXPECTED_OTHER_PROTEIN_GROUPS:
         raise ValueError("Other Protein Target group sizes drift")
