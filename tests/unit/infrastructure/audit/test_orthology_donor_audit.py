@@ -173,3 +173,28 @@ def test_published_ledgers_match_the_rebuilt_report() -> None:
     assert all(row["transfer"] == "NO" for row in pairs)
     assert report["orthology_snapshots"]["missing"] == 472
     assert report["orthology_snapshots"]["status"] == "BLOCKED"
+    reread = report["source_reread"]
+    assert reread["ncbi_frozen_true_confirmed"] == 284
+    assert reread["compara_frozen_confirmed"] == 67
+    assert reread["recipient_deleted_ids"] == [
+        "CHEMBL1921663",
+        "CHEMBL3091260",
+        "CHEMBL3091261",
+        "CHEMBL3988604",
+        "CHEMBL3988609",
+        "CHEMBL3988612",
+        "CHEMBL3988626",
+        "CHEMBL4105966",
+        "CHEMBL5465182",
+        "CHEMBL5471",
+    ]
+    assert reread["recipient_taxon_mismatch_ids"] == ["CHEMBL2304408"]
+    assert reread["function_confirmation_for_transfer"] == "NOT_ESTABLISHED"
+    deleted = [
+        row
+        for row in report["ledgers"]["pairs"]
+        if row["target_id"] in set(reread["recipient_deleted_ids"])
+    ]
+    assert deleted
+    assert all("RECIPIENT_ACCESSION_DELETED" in row["hold_reasons"] for row in deleted)
+    assert all(row["transfer"] == "NO" for row in deleted)

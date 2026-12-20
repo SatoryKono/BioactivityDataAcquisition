@@ -88,7 +88,7 @@ EC_CASE = {
     "sequence_version": "2",
     "sequence_length": 1396,
     "sequence_sha256": (
-        "7521c5605e84e7992167c026ca8e455f9ead4d133d9a1c71c556c331cd7cf308"
+        "7521c5605e84e7992167c026ca8e455f9ead4d133d9a1c71c556c331cd7cf308"  # pragma: allowlist secret
     ),
     "uniprot_gene": "UBA6",
     "uniprot_protein": "Ubiquitin-like modifier-activating enzyme 6",
@@ -359,6 +359,8 @@ def pair_hold_reasons(
     row: Mapping[str, str],
     *,
     shared_14681: Iterable[str] = SHARED_14681,
+    deleted_recipients: Iterable[str] = (),
+    taxon_mismatch_recipients: Iterable[str] = (),
 ) -> list[str]:
     """Return stable hold reasons for one pair. Transfer stays forbidden."""
     reasons: list[str] = []
@@ -378,6 +380,10 @@ def pair_hold_reasons(
         reasons.append(function)
     if row["target_id"] in set(shared_14681):
         reasons.append("PARENT_VERDICT_14681_BLOCKED")
+    if row["target_id"] in set(deleted_recipients):
+        reasons.append("RECIPIENT_ACCESSION_DELETED")
+    if row["target_id"] in set(taxon_mismatch_recipients):
+        reasons.append("RECIPIENT_TAXON_MISMATCH")
     if "PARENT_MISMATCH" in row["constraints"] and "PARENT_MISMATCH" not in reasons:
         reasons.append("PARENT_MISMATCH")
     reasons.append("ORTHOLOGY_SNAPSHOT_UNAVAILABLE")
@@ -539,11 +545,20 @@ def build_donor_ledger(
     return ledger
 
 
-def build_pair_ledger(pairs: Sequence[Row]) -> list[dict[str, str]]:
+def build_pair_ledger(
+    pairs: Sequence[Row],
+    *,
+    deleted_recipients: Iterable[str] = (),
+    taxon_mismatch_recipients: Iterable[str] = (),
+) -> list[dict[str, str]]:
     """Build one decision row per frozen pair."""
     ledger: list[dict[str, str]] = []
     for row in sorted(pairs, key=pair_key):
-        reasons = pair_hold_reasons(row)
+        reasons = pair_hold_reasons(
+            row,
+            deleted_recipients=deleted_recipients,
+            taxon_mismatch_recipients=taxon_mismatch_recipients,
+        )
         ledger.append(
             {
                 "target_id": row["target_id"],
@@ -583,6 +598,9 @@ def build_recipient_ledger(
     review_rows: Sequence[Row],
     remaining_rows: Sequence[Row],
     operational_rows: Sequence[Row],
+    *,
+    deleted_recipients: Iterable[str] = (),
+    taxon_mismatch_recipients: Iterable[str] = (),
 ) -> list[dict[str, str]]:
     """Build one row per recipient and keep every candidate pair."""
     review = _index_unique(list(review_rows), "target_id")
@@ -596,7 +614,17 @@ def build_recipient_ledger(
     for target_id, rows in sorted(grouped.items()):
         classes = {row["matched_class"] for row in rows}
         subclasses = {row["matched_subclass"] for row in rows}
-        reasons = sorted({reason for row in rows for reason in pair_hold_reasons(row)})
+        reasons = sorted(
+            {
+                reason
+                for row in rows
+                for reason in pair_hold_reasons(
+                    row,
+                    deleted_recipients=deleted_recipients,
+                    taxon_mismatch_recipients=taxon_mismatch_recipients,
+                )
+            }
+        )
         arbitration = len(classes) > 1 or len(subclasses) > 1
         if arbitration:
             reasons.append("ARBITRATION_REQUIRED")
@@ -683,8 +711,22 @@ def build_report(root: Path | None = None) -> Report:
         family_types=load_family_types(family_path),
         species_targets=load_species_targets(targets_path),
     )
-    pair_ledger = build_pair_ledger(pairs)
-    recipients = build_recipient_ledger(pairs, review, remaining, operational)
+    reread_path = evidence / "rf006c-source-reread.json"
+    reread = json.loads(reread_path.read_text(encoding="utf-8"))
+    reread_summary = reread["summary"]
+    pair_ledger = build_pair_ledger(
+        pairs,
+        deleted_recipients=reread_summary["recipient_deleted_ids"],
+        taxon_mismatch_recipients=reread_summary["recipient_taxon_mismatch_ids"],
+    )
+    recipients = build_recipient_ledger(
+        pairs,
+        review,
+        remaining,
+        operational,
+        deleted_recipients=reread_summary["recipient_deleted_ids"],
+        taxon_mismatch_recipients=reread_summary["recipient_taxon_mismatch_ids"],
+    )
     enzymes_row = _enzymes_row(enzymes_path, EC_RULE_DONOR)
     balances = _balances(pairs, donors, recipients)
     _assert_expected_balances(balances, pairs, review, remaining)
@@ -727,7 +769,23 @@ def build_report(root: Path | None = None) -> Report:
             "LOCAL_RULE_PROVENANCE_ABSENT",
             "EXPERIMENTAL_CONSTRUCT_ABSENT",
             "NO_APPROVED_TRANSFER_FOR_14617",
+            "LIVE_SOURCE_REREAD_DOES_NOT_AUTHORIZE_TRANSFER",
         ],
+        "source_reread": {
+            "path": "rf006c-source-reread.json",
+            "sha256": sha256_file(reread_path),
+            "retrieved_on": reread["retrieved_on"],
+            "ncbi_frozen_true_confirmed": reread_summary["ncbi_frozen_true_confirmed"],
+            "compara_frozen_confirmed": reread_summary["compara_frozen_confirmed"],
+            "recipient_deleted_ids": reread_summary["recipient_deleted_ids"],
+            "recipient_taxon_mismatch_ids": reread_summary[
+                "recipient_taxon_mismatch_ids"
+            ],
+            "function_confirmation_for_transfer": reread_summary[
+                "function_confirmation_for_transfer"
+            ],
+            "pinned_hash_recovery": "NOT_RECOVERED",
+        },
         "orthology_snapshots": {
             "declared": len(snapshot_names),
             "missing": len(missing_snapshots),
@@ -742,6 +800,7 @@ def build_report(root: Path | None = None) -> Report:
             "_IUPHAR_family.csv": sha256_file(family_path),
             "targets.json": sha256_file(targets_path),
             "enzymes.csv": sha256_file(enzymes_path),
+            "rf006c-source-reread.json": sha256_file(reread_path),
         },
         "ledgers": {
             "donors": donors,

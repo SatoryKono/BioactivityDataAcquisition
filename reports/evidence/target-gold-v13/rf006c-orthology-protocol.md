@@ -73,14 +73,40 @@ description is UBA6. ChEMBL and UniProt sequences match
 The experimental construct is absent from the repository: BLOCKED.
 Transfer to CHEMBL3988612, CHEMBL5303550 and CHEMBL5647 stays NO.
 
+## Source re-read 2026-12-20
+
+Pinned snapshot files named by `rf003b-review.json` are still absent (472).
+Live responses do not recover those bytes: NCBI hash matches 0/369, Ensembl
+hash matches 1/103. The current re-read is recorded in
+`rf006c-source-reread.json`.
+
+- Frozen `ncbi_match=True` confirmed on 284 pairs. 53 pairs frozen as False
+  now return the recipient gene id. Frozen fields are not rewritten.
+- All 67 nonempty frozen `compara` values match the current Ensembl homology
+  type on the frozen recipient gene. All 18 frozen protein links hit the
+  current homology protein and are `ortholog_one2one`.
+- Donor UniProt taxon and entry version match the frozen ledger for 251/251.
+- 140 active recipients keep the frozen entry and sequence version. Ten
+  recipient accessions are deleted in current UniProtKB. CHEMBL2304408 is
+  taxon 9593 in the pair row and 9595 in current UniProtKB.
+- Recipient FUNCTION comments are not transfer confirmation. Experimental
+  evidence codes, similarity codes, text, and absence are separated in the
+  re-read file. Transfer confirmation remains `NOT_ESTABLISHED`.
+- CHEMBL5303564: UniSave v1 is 1258 aa named GnRH receptor with gene UBA6;
+  current entry is 1396 aa, gene UBA6, EC 6.2.1.45, and the FUNCTION comment
+  is still the GnRH receptor text. ChEMBL component sequence matches the
+  current UniProt sequence. ChEMBL activity count is 0. Experimental
+  construct: NOT_FOUND.
+- The 12 shared recipients are operational Receptor and Gold v13 Ion Channel.
+  #14681 has not returned a parent verdict.
+
 ## Limits
 
-- 472 Ensembl snapshot files named by `rf003b-review.json` are absent.
-  Source-version re-read of `ncbi_match`, `compara`, `one2one` and
-  `matched_gene_pair` is BLOCKED. Frozen fields are inventoried only.
-- Component sequence snapshots for the other 250 donors are absent.
+- Function conservation at the recipient is not established for transfer.
 - #14681 and #14661 are open. Independent arbitration and accuracy labels
   are absent.
+- Local rule id, version, and form/taxon scope for the nine local subclasses
+  were not found.
 - #14617 receives no approved transfer decision.
 - #14669 may read the three ledgers. Coverage credit remains 0 until an
   accepted concrete subclass exists for a unique recipient.
@@ -88,5 +114,6 @@ Transfer to CHEMBL3988612, CHEMBL5303550 and CHEMBL5647 stays NO.
 ## Ledgers
 
 - `rf006c-donor-ledger.csv` `278833dab913fff278f8085cf03f082b7724877e4ea4e10ed9d384e6f17502a6`
-- `rf006c-pair-ledger.csv` `6d3c1aec74d16efa4757bc884f1d5d78bd9fc18a1f4b12f87fc5b19c9edefb92`
-- `rf006c-recipient-ledger.csv` `135b42328911958324923380b0751d4775c9b9ad8ff5084ef13009e164d8135c`
+- `rf006c-pair-ledger.csv` `9f129d5663a5453216e8048a2b13aefc86d124acf4df43f6300a3724bc165a1b`
+- `rf006c-recipient-ledger.csv` `4f35ccfe69a8c9db8621913a4cdbf70c9b91831674bf3094b10869c38e2f7510`
+- `rf006c-source-reread.json` `fd73a11cc4f0723494cb4779a159d20c03d984e4909f4790334aa6e817cd215f`

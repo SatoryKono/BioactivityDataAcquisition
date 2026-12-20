@@ -42,7 +42,8 @@
     "COMPONENT_SEQUENCE_SNAPSHOT_ABSENT",
     "LOCAL_RULE_PROVENANCE_ABSENT",
     "EXPERIMENTAL_CONSTRUCT_ABSENT",
-    "NO_APPROVED_TRANSFER_FOR_14617"
+    "NO_APPROVED_TRANSFER_FOR_14617",
+    "LIVE_SOURCE_REREAD_DOES_NOT_AUTHORIZE_TRANSFER"
   ],
   "ec_rule_case": {
     "accession": "A0A287BRW8",
@@ -90,13 +91,14 @@
     "rf003b-review.csv": "bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768",
     "rf005a-operational.csv": "dbb9e1ea644ff794389e9e345a4d6532edab2aae59416c3d98da6afc4f062ac0",
     "rf005c-remaining.csv": "b3501210932cb87052b4f086ad3fe5c49e17f4bf86584382c6b0011baf6e9521",
+    "rf006c-source-reread.json": "fd73a11cc4f0723494cb4779a159d20c03d984e4909f4790334aa6e817cd215f",
     "targets.json": "7ae2abf8b7f5fc1047512c112076d08bd3c9c10e94b8e058ba8573e925c0fcb2"
   },
   "issue": 14684,
   "ledger_sha256": {
     "rf006c-donor-ledger.csv": "278833dab913fff278f8085cf03f082b7724877e4ea4e10ed9d384e6f17502a6",
-    "rf006c-pair-ledger.csv": "6d3c1aec74d16efa4757bc884f1d5d78bd9fc18a1f4b12f87fc5b19c9edefb92",
-    "rf006c-recipient-ledger.csv": "135b42328911958324923380b0751d4775c9b9ad8ff5084ef13009e164d8135c"
+    "rf006c-pair-ledger.csv": "9f129d5663a5453216e8048a2b13aefc86d124acf4df43f6300a3724bc165a1b",
+    "rf006c-recipient-ledger.csv": "4f35ccfe69a8c9db8621913a4cdbf70c9b91831674bf3094b10869c38e2f7510"
   },
   "local_subclass_recipients": [
     "CHEMBL1293301",
@@ -189,6 +191,30 @@
     "CHEMBL5569",
     "CHEMBL5934"
   ],
+  "source_reread": {
+    "compara_frozen_confirmed": 67,
+    "function_confirmation_for_transfer": "NOT_ESTABLISHED",
+    "ncbi_frozen_true_confirmed": 284,
+    "path": "rf006c-source-reread.json",
+    "pinned_hash_recovery": "NOT_RECOVERED",
+    "recipient_deleted_ids": [
+      "CHEMBL1921663",
+      "CHEMBL3091260",
+      "CHEMBL3091261",
+      "CHEMBL3988604",
+      "CHEMBL3988609",
+      "CHEMBL3988612",
+      "CHEMBL3988626",
+      "CHEMBL4105966",
+      "CHEMBL5465182",
+      "CHEMBL5471"
+    ],
+    "recipient_taxon_mismatch_ids": [
+      "CHEMBL2304408"
+    ],
+    "retrieved_on": "2026-12-20",
+    "sha256": "fd73a11cc4f0723494cb4779a159d20c03d984e4909f4790334aa6e817cd215f"
+  },
   "status": "BLOCKED",
   "transfer_allowed": 0,
   "version": "rf006c-orthology-1"
