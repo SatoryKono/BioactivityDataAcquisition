@@ -145,7 +145,7 @@ dev = [
     "beautifulsoup4>=4.11.0",
     # mypy exact pin: keeps the type gate reproducible across Linux/Windows CI
     # (same checker version everywhere; avoids per-platform drift). Reviewed 2026-09-18; re-review by 2027-03-18.
-    "mypy==2.4.1",
+    "mypy==2.5.0",
     "types-openpyxl>=3.1",
     "ruff>=0.4",
     "basedpyright>=1.0",
@@ -189,7 +189,7 @@ dev = [
     # Dead code detection
     "vulture>=2.11",
     # 3.10 skips Protocol bodies, including the concrete defaults we mutate.
-    "mutmut>=2.5,<3.10",
+    "mutmut>=2.5,<3.11",
     # Auto-cleanup
     "autoflake>=2.3.1",
     "pre-commit>=4.5.1",
