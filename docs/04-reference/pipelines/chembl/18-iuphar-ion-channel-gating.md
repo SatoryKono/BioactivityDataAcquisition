@@ -52,9 +52,25 @@ assertion with `simultaneous=true`. Independent stimuli stay separate
 assertions. An unknown mechanism stays `uncertain`. An auxiliary subunit does
 not inherit pore gating.
 
-Hierarchy checks use the IUPHAR/BPS channel guide DOI `10.1111/bph.16178`.
-Individual mechanisms still need primary sources. Those primary sources are
-not present in this repository for the required families.
+Hierarchy checks use the IUPHAR/BPS channel guide DOI `10.1111/bph.16178`
+(PMID `38123150`, PMCID `PMC11339754`). The open-access OAI record retrieved
+on 2026-12-20 has SHA-256
+`31207678f2ba3fcdd59855678df5dc7fbcde1ec50f3185c10782479bc04e3991`.
+That guide places Kir, K2P, RyR and TRP on the official voltage-gated path
+and states that those families are not voltage-gated. Official VGIC
+membership therefore does not create a mandatory voltage stimulus. The same
+guide text contains no `SCN7A`. `NaVi 2.1` in that guide is `NALCN`, which
+is not a substitute for NaX.
+
+The guide overviews are hierarchy and family context. They are not
+per-form mechanism assignments. Kir includes constitutively active,
+G-protein-activated and ATP-sensitive forms. TRP activation modes differ by
+member. BK, SK and sodium-activated forms are not one mechanism. Individual
+mechanisms still need primary observations with species, isoform, complex
+composition and component role. Those primary sources are not present in
+this repository for the required families. GtoPdb HTML and REST endpoints
+returned a login page or HTTP 401 without an API key. No key was requested
+or stored.
 
 ## Applicability on GtoPdb 2026.3.1
 
@@ -82,7 +98,10 @@ Pinned inputs:
 
 - A VGIC or LGIC label without functional data leaves the mechanism empty and
   `uncertain`.
-- Family membership alone does not assign a mechanism.
+- Placement of Kir, K2P, RyR or TRP under the official VGIC path does not
+  assign `voltage`.
+- Family membership alone does not assign a mechanism. The guide overview of
+  a family is not a per-form primary source.
 - `modulation`, `conductance` or `selectivity` cannot be stored as a gating
   stimulus.
 - A proven pore mechanism cannot transfer onto an auxiliary subunit.
