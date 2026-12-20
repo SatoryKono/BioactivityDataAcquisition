@@ -62,3 +62,18 @@ def test_node_registry_and_history_route_to_stability_contract(number: int) -> N
             "tests/contract/test_taxonomy_node_stability.py",
         }
         assert report["covers_full_suite"] is False
+
+
+def test_component_role_evidence_requires_review_and_graph_checks() -> None:
+    root = Path(__file__).resolve().parents[5]
+    for file in ("batch-01.csv", "batch-12.csv", "manifest.json", "README.md"):
+        path = f"reports/evidence/14830/{file}"
+        assert (root / path).is_file()
+        report = build_shadow_compare([path], repo_root=root)
+        assert set(report["selected"]) == {
+            TAXONOMY_AUDIT_OWNER,
+            "tests/contract/test_taxonomy_node_identity_schema.py",
+            "tests/contract/test_taxonomy_node_stability.py",
+            "tests/contract/test_taxonomy_component_role_review.py",
+        }
+        assert report["covers_full_suite"] is False
