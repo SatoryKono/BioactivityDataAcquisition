@@ -2736,6 +2736,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "reports/coverage/pr13902-merge-missing-modules.xml",
             "reports/coverage/grafana-followup-11-modules.xml",
             "reports/coverage/pr13972-postmerge-coverage.xml",
+            "reports/coverage/pr14663-ion-channel-gating-modules.xml",
             "reports/coverage/runtime-basics-targeted-5795.xml",
             "reports/quality/ex007-candidate-coverage.xml",
             "configs/quality/pr14173-parent-modules-coverage.xml",
