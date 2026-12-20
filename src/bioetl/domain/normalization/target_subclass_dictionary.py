@@ -21,6 +21,8 @@ from bioetl.domain.normalization.target_subclass_reviews import (
 
 DICTIONARY_VERSION = "1.0.0"
 GENERIC_SUBCLASS_LABEL = "Other protein targets"
+OTHER_PROTEIN_TARGET_CLASS = "Other Protein Target"
+GPCR_EFFECTIVE_LABEL = "G protein-coupled receptors"
 UPDATE_ORDER = (
     "validate_key",
     "require_dimension",
@@ -75,7 +77,7 @@ _PROVIDER_TYPE_NAMES = (
     "Ion Channel.Ligand-gated ion channel",
     "Ion Channel.Other ion channel",
     "Ion Channel.Voltage-gated ion channel",
-    "Other Protein Target",
+    OTHER_PROTEIN_TARGET_CLASS,
     "Receptor",
     "Receptor.Catalytic Receptor",
     "Receptor.G protein-coupled receptor",
@@ -341,8 +343,8 @@ def _identity_nodes() -> tuple[DictionaryNode, ...]:
             "effective",
             "Receptor",
             "pharmacology",
-            "G protein-coupled receptors",
-            "G protein-coupled receptors",
+            GPCR_EFFECTIVE_LABEL,
+            GPCR_EFFECTIVE_LABEL,
             "current",
             "identity",
             True,
@@ -368,7 +370,7 @@ def _identity_nodes() -> tuple[DictionaryNode, ...]:
             _node(
                 "rf001b",
                 "local",
-                "Other Protein Target",
+                OTHER_PROTEIN_TARGET_CLASS,
                 "family",
                 label,
                 label,
@@ -398,7 +400,7 @@ def _identity_nodes() -> tuple[DictionaryNode, ...]:
         _node(
             "bioetl",
             "effective",
-            "Other Protein Target",
+            OTHER_PROTEIN_TARGET_CLASS,
             "pharmacology",
             GENERIC_SUBCLASS_LABEL,
             GENERIC_SUBCLASS_LABEL,
@@ -412,7 +414,7 @@ def _identity_nodes() -> tuple[DictionaryNode, ...]:
         _node(
             "rf001b",
             "local",
-            "Other Protein Target",
+            OTHER_PROTEIN_TARGET_CLASS,
             "family",
             "Other immune checkpoint proteins",
             "Other immune checkpoint proteins",
@@ -430,7 +432,7 @@ def _alias_nodes() -> tuple[DictionaryNode, ...]:
         _node(
             "rf001b",
             "local",
-            "Other Protein Target",
+            OTHER_PROTEIN_TARGET_CLASS,
             "family",
             "Cyclins (CCN)",
             "Cyclins",
@@ -445,7 +447,7 @@ def _alias_nodes() -> tuple[DictionaryNode, ...]:
             "Receptor",
             "pharmacology",
             "GPCR",
-            "G protein-coupled receptors",
+            GPCR_EFFECTIVE_LABEL,
             "alias",
             "alias",
             True,
