@@ -1,0 +1,98 @@
+{
+  "version": "1.0.0",
+  "base": "920ef04066c00b41010f4dd08d51d0babb2d2cd5",
+  "inputs": {
+    "reports/evidence/target-gold-v13/rf002h-review.csv": "c342f43ee4613b3febd9f56a98e5249bd1e08da0e611fec64302eea72a5f99e1",
+    "reports/evidence/target-gold-v13/rf002h-review.json": "95f7f81794aa74c5a872689363294eba8133497663e5d09d9c459e92a55f3208",
+    "reports/evidence/14830/batch-01.csv": "31b829914f596d7f0caf46f767e727a321402920f85b426ec645ca71535625b1",
+    "reports/evidence/14830/batch-06.csv": "92aa122f7130e1f450d43643640b6fa8d80e9d73a5a45e900f75208a5727087f"
+  },
+  "source": {
+    "url": "https://www.ebi.ac.uk/QuickGO/services/annotation/search?geneProductId=P84103%2CQ15020&goId=GO%3A0036002%2CGO%3A0030621&goUsage=exact&limit=100",
+    "observed": "2026-12-17",
+    "sha256": "85ba305b59ff7f8493af741cb2465f625020eb441dd8bd0dc33bd5785ae46bf9"
+  },
+  "gold": {
+    "version": 13,
+    "table_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "part_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+    "profile": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477"
+  },
+  "cases": [
+    {
+      "scope": {
+        "target_id": "CHEMBL6066463",
+        "component_id": 23654,
+        "accession": "Q15020",
+        "taxon": 9606,
+        "description_sha256": "b38b1fb65ea70f34e63553956178f19a749a455d5b87269296caf5f0cf1fe22f",
+        "product": "Q15020"
+      },
+      "entity_id": "chembl:CHEMBL6066463",
+      "entry_version": "213",
+      "sequence_version": "1",
+      "unresolved_isoforms": [
+        "Q15020-1",
+        "Q15020-2",
+        "Q15020-3",
+        "Q15020-4"
+      ],
+      "term": "GO:0030621",
+      "statements": [
+        {
+          "annotation_id": "UniProtKB:Q15020!28912511",
+          "reference": "PMID:12032085",
+          "relation": "enables"
+        },
+        {
+          "annotation_id": "UniProtKB:Q15020!28912512",
+          "reference": "PMID:14749385",
+          "relation": "enables"
+        },
+        {
+          "annotation_id": "UniProtKB:Q15020!28912489",
+          "reference": "PMID:15314151",
+          "relation": "NOT|enables"
+        }
+      ],
+      "polarity": "conflict",
+      "hold": [
+        "isoform_unspecified",
+        "missing_14654",
+        "opposed_statements"
+      ]
+    },
+    {
+      "scope": {
+        "target_id": "CHEMBL6066169",
+        "component_id": 23375,
+        "accession": "P84103",
+        "taxon": 9606,
+        "description_sha256": "7b343ed852cea883791e5d709b119ac2534639f6f4ede2072b31e56787f31636",
+        "product": "P84103"
+      },
+      "entity_id": "chembl:CHEMBL6066169",
+      "entry_version": "197",
+      "sequence_version": "1",
+      "unresolved_isoforms": [
+        "P84103-1",
+        "P84103-2"
+      ],
+      "term": "GO:0036002",
+      "statements": [
+        {
+          "annotation_id": "UniProtKB:P84103!58749279",
+          "reference": "PMID:32440474",
+          "relation": "NOT|enables"
+        }
+      ],
+      "polarity": "NOT|enables",
+      "hold": [
+        "isoform_unspecified",
+        "missing_14654",
+        "negative_only"
+      ]
+    }
+  ],
+  "admitted": []
+}

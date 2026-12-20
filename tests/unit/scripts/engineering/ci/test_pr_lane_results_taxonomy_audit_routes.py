@@ -92,3 +92,18 @@ def test_component_role_evidence_requires_review_and_graph_checks() -> None:
             "tests/contract/test_taxonomy_component_role_review.py",
         }
         assert report["covers_full_suite"] is False
+
+
+def test_molecular_function_route() -> None:
+    root = Path(__file__).resolve().parents[5]
+    files = [
+        root / "src/iuphar_target_class/molecular_function.py",
+        *(root / "reports/evidence/14853").iterdir(),
+    ]
+    assert len(files) >= 3
+    for path in files:
+        report = build_shadow_compare(
+            [path.relative_to(root).as_posix()], repo_root=root
+        )
+        assert report["selected"] == ["tests/contract/test_molecular_function_axis.py"]
+        assert report["covers_full_suite"] is False
