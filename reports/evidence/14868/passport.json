@@ -1,0 +1,75 @@
+{
+ "issue": 14868,
+ "parent": 14681,
+ "subtask": "1/3 list of disputed filled assignments by name",
+ "status": "COHORT_LISTED",
+ "baseline": {
+  "gold_delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+  "gold_version": 13,
+  "silver_delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+  "silver_version": 24,
+  "main_tip_at_check": "114f0ba506d6fd81818bde5c24a1e78916890e2a"
+ },
+ "source_registry": {
+  "path": "reports/evidence/target-gold-v13/rf006a-class-conflict-registry.csv",
+  "branch": "audit/14681-class-conflicts",
+  "head": "2ec216671502de4e5cb3827ac804f89adf4a8a07",
+  "pr": 14751,
+  "pr_state": "closed without merge (owner decision p.351), branch preserved",
+  "csv_sha256": "3f6d5ec4224509c0e1918eb103a084ca38408795d68536ba22951af3cd2199d1",
+  "json_sha256": "a3f159798b917b655ff07b93d7e6ec02e2fd2c28390542e3e147d0e7ae43ae42",
+  "physical_delta_recheck": "comment on #14681 2026-12-20T15:15:10Z: 247 conflict IDs, 98 residual, 149 filled, hash matches"
+ },
+ "inputs_on_main_sha256": {
+  "reports/evidence/target-gold-v13/rf005a-operational.csv": "dbb9e1ea644ff794389e9e345a4d6532edab2aae59416c3d98da6afc4f062ac0",
+  "reports/evidence/target-gold-v13/rf005c-remaining.csv": "b3501210932cb87052b4f086ad3fe5c49e17f4bf86584382c6b0011baf6e9521",
+  "reports/evidence/target-gold-v13/rf005c-coverage.json": "ecdf961f74a4d45fcc0b5d9536bc9a3e3afd0df75866721d7108929517cb56f8"
+ },
+ "filter": {
+  "conflict_codes_any_of": [
+   "conflicting_activity_name",
+   "direct_class_conflict",
+   "direct_local_conflict"
+  ],
+  "filled_definition": "conflict AND concrete effective_subclasses (group=FILLED_CONFLICT in registry)"
+ },
+ "result": {
+  "filled": 149,
+  "filled_ids_sha256": "0d198d974226ef901412635c0da1e4ee07751603d93ddd490b1c26c379e07d5a",
+  "parents": {
+   "Receptor": 142,
+   "Transporter": 5,
+   "Ion Channel": 2
+  },
+  "subclasses": {
+   "Catalytic receptors": 142,
+   "SLC": 5,
+   "Other ion channels": 2
+  },
+  "conflict_codes": {
+   "direct_local_conflict": 149
+  },
+  "csv_sha256": "f2f8e1c33cac5518783c1a8551a071c6cb138825ef8f65218a7171c417e91ecf"
+ },
+ "checks": {
+  "247 = 98 residual + 149 filled": true,
+  "residual_98_equals_gold_conflict_1_in_rf005c_remaining": true,
+  "filled_149_hash_equals_pinned_0d198d97": true,
+  "intersection_filled_with_31_parent_switches_empty": true,
+  "intersection_residual_with_31_parent_switches_empty": true,
+  "duplicate_target_ids_in_registry": 0,
+  "filled_ids_absent_from_remaining_3617": true
+ },
+ "negative_cases": {
+  "partial_annotation_only_is_not_conflict": true,
+  "two_matching_codes_count_id_once": "filter is set intersection per ID; registry has one row per ID (0 duplicates)"
+ },
+ "dispositions": {
+  "accepted_into_cohort": 149,
+  "refused": 0,
+  "remainder": "per-ID verdicts keep/change/defer/transfer are subtask #14869; connection and closing passport are #14870; parent #14681 closes after all subtasks"
+ },
+ "limitations": [
+  "Registry was produced on branch of closed PR #14751 from physically read Gold Delta v13 and rechecked in #14681 comment; this subtask re-verified balances, hashes and intersections against artifacts on main, it did not re-read the Delta table."
+ ]
+}
