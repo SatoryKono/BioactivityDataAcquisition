@@ -2,20 +2,26 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import shutil
 from pathlib import Path
 
 import pytest
 
+from iuphar_target_class import rf211_taxonomy_inventory as inventory
 from iuphar_target_class.rf211_taxonomy_inventory import (
     AXES,
     COMPARISON_BLOCKED,
     GOLD_ROWS,
+    GOLD_PROFILE_SHA256,
     HANDOFF_ISSUES,
     PARENTS,
     PLAN_FEATURES,
     build_inventory,
     check_inventory,
+    inspect_delta,
+    main,
     render_markdown,
 )
 
@@ -99,3 +105,66 @@ def test_provider_axis_does_not_invent_a_gold_column() -> None:
     assert "effective_class" in field_names
     assert "target_xref_go_function" in field_names
     assert "target_ec_numbers" in field_names
+
+
+def test_inventory_is_independent_of_local_tables(tmp_path: Path) -> None:
+    expected = build_inventory(ROOT)
+    for relative in expected["source_sha256"]:
+        dest = tmp_path / relative
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / relative, dest)
+    delta = tmp_path / "reports/local/old-copy/_delta_log"
+    delta.mkdir(parents=True)
+    (delta / "00000000000000000000.json").write_text(
+        json.dumps({"metaData": {"id": expected["gold_v13"]["delta_id"]}}),
+        encoding="utf-8",
+    )
+    assert build_inventory(tmp_path) == expected
+
+
+def test_explicit_delta_check_cannot_rewrite_evidence(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit) as error:
+        main(["--write", "--gold-delta", str(tmp_path)])
+    assert error.value.code == 2
+
+
+def test_delta_identity_checked_before_scanning(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+
+    import deltalake
+
+    def foreign_table(path: str, *, version: int) -> object:
+        assert version == 13
+        return SimpleNamespace(metadata=lambda: SimpleNamespace(id="other"))
+
+    monkeypatch.setattr(deltalake, "DeltaTable", foreign_table)
+    with pytest.raises(ValueError, match="identity"):
+        inspect_delta(tmp_path)
+
+
+def test_delta_population_rejects_substitution_and_stale_rows(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(inventory, "GOLD_ROWS", 2)
+    monkeypatch.setattr(
+        inventory, "GOLD_IDS_SHA256", hashlib.sha256(b"A\nB\n").hexdigest()
+    )
+    rows = [
+        {
+            "target_id": target,
+            "_is_current": True,
+            "target_class_profile_sha256": GOLD_PROFILE_SHA256,
+        }
+        for target in ("B", "A")
+    ]
+    inventory._validate_population(rows)
+    for change, reason in (
+        ({"target_id": "A"}, "duplicate"),
+        ({"target_id": "C"}, "digest"),
+        ({"_is_current": False}, "historical"),
+        ({"target_class_profile_sha256": "other"}, "profile"),
+    ):
+        with pytest.raises(ValueError, match=reason):
+            inventory._validate_population([rows[0] | change, rows[1]])
