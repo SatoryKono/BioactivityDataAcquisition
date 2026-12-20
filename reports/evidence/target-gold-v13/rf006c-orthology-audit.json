@@ -1,0 +1,195 @@
+{
+  "accuracy": {
+    "development": 59,
+    "reason": "INDEPENDENT_LABELS_ABSENT",
+    "split_unit": "recipient",
+    "status": "NOT_VERIFIABLE",
+    "verification": 91
+  },
+  "artifact": "bioetl_rf003b_orthology_donor_audit",
+  "balances": {
+    "arbitration_recipients": 3,
+    "coverage_delta": 0,
+    "donor_sources": {
+      "ec_rule": 1,
+      "iuphar_normalized": 250
+    },
+    "donors": 251,
+    "local_subclass_pairs": 9,
+    "local_subclass_recipients": 5,
+    "new_concrete_subclass_recipients": 0,
+    "normalized_subclass": {
+      "local": 9,
+      "official": 241
+    },
+    "pairs": 380,
+    "recipient_outcomes": {
+      "HOLD": 133,
+      "HYPOTHESIS_REJECTED": 2,
+      "PROPOSAL_PENDING": 15
+    },
+    "recipients": 150,
+    "shared_with_14681": 12,
+    "transfer_allowed": 0,
+    "unique_pair_keys": 380
+  },
+  "blockers": [
+    "PARENT_VERDICT_14681_OPEN",
+    "FUNCTION_PROTOCOL_14661_OPEN",
+    "INDEPENDENT_ARBITRATION_ABSENT",
+    "INDEPENDENT_ACCURACY_LABELS_ABSENT",
+    "ORTHOLOGY_SNAPSHOT_FILES_ABSENT",
+    "COMPONENT_SEQUENCE_SNAPSHOT_ABSENT",
+    "LOCAL_RULE_PROVENANCE_ABSENT",
+    "EXPERIMENTAL_CONSTRUCT_ABSENT",
+    "NO_APPROVED_TRANSFER_FOR_14617"
+  ],
+  "ec_rule_case": {
+    "accession": "A0A287BRW8",
+    "chembl_component_description": "Ubiquitin-like modifier-activating enzyme 6",
+    "chembl_sequence_matches_uniprot": true,
+    "chembl_target_pref_name": "Gonadotropin-releasing hormone receptor",
+    "component_id": "20475",
+    "donor_id": "CHEMBL5303564",
+    "entry_version": "47",
+    "enzymes_ec": "6.2.1.45",
+    "enzymes_hold": "identity_or_record_hold",
+    "enzymes_row": {
+      "accession": "A0A287BRW8",
+      "component_id": "20475",
+      "ec": "6.2.1.45",
+      "hold": "identity_or_record_hold",
+      "subclass": "Ligase",
+      "target_id": "CHEMBL5303564",
+      "taxon": "9823"
+    },
+    "exact_prefix_with_pig_gnrhr": 247,
+    "experimental_construct": "BLOCKED",
+    "human_uba6_accession": "Q9UMX0",
+    "human_uba6_length": 589,
+    "pig_gnrhr_accession": "P49922",
+    "pig_gnrhr_length": 328,
+    "recipient_accession_status": {
+      "CHEMBL3988612": "G7P5Q7 DELETED",
+      "CHEMBL5303550": "Q9MZI6 reviewed length 327",
+      "CHEMBL5647": "Q8SPZ1 reviewed fragment length 59"
+    },
+    "retrieved_on": "2026-12-20",
+    "sequence_length": 1396,
+    "sequence_sha256": "7521c5605e84e7992167c026ca8e455f9ead4d133d9a1c71c556c331cd7cf308",
+    "sequence_version": "2",
+    "taxon": "9823",
+    "uniprot_function_source": "ARBA:ARBA00025015",
+    "uniprot_gene": "UBA6",
+    "uniprot_protein": "Ubiquitin-like modifier-activating enzyme 6"
+  },
+  "inputs_sha256": {
+    "_IUPHAR_family.csv": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3",
+    "enzymes.csv": "76c1d3360387a39ab3fbe80fafe0d4593fba38b258a1b5a7c894b03568326753",
+    "rf003b-pairs.csv": "8a3c32fd7afef286ef15835e3afb59308c2b684c797553602ff9d49af53453d0",
+    "rf003b-review.csv": "bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768",
+    "rf005a-operational.csv": "dbb9e1ea644ff794389e9e345a4d6532edab2aae59416c3d98da6afc4f062ac0",
+    "rf005c-remaining.csv": "b3501210932cb87052b4f086ad3fe5c49e17f4bf86584382c6b0011baf6e9521",
+    "targets.json": "7ae2abf8b7f5fc1047512c112076d08bd3c9c10e94b8e058ba8573e925c0fcb2"
+  },
+  "issue": 14684,
+  "ledger_sha256": {
+    "rf006c-donor-ledger.csv": "278833dab913fff278f8085cf03f082b7724877e4ea4e10ed9d384e6f17502a6",
+    "rf006c-pair-ledger.csv": "6d3c1aec74d16efa4757bc884f1d5d78bd9fc18a1f4b12f87fc5b19c9edefb92",
+    "rf006c-recipient-ledger.csv": "135b42328911958324923380b0751d4775c9b9ad8ff5084ef13009e164d8135c"
+  },
+  "local_subclass_recipients": [
+    "CHEMBL1293301",
+    "CHEMBL3509595",
+    "CHEMBL3638333",
+    "CHEMBL5291533",
+    "CHEMBL5465311"
+  ],
+  "local_withdrawal": [
+    {
+      "donor_id": "CHEMBL1075303",
+      "official_parent_authorizes_subclass": "NO",
+      "remaining_parent": "Transporter",
+      "transfer_after_withdrawal": "NO",
+      "withdrawn_subclass": "SLC"
+    },
+    {
+      "donor_id": "CHEMBL1615382",
+      "official_parent_authorizes_subclass": "NO",
+      "remaining_parent": "Enzyme",
+      "transfer_after_withdrawal": "NO",
+      "withdrawn_subclass": "Transferase"
+    },
+    {
+      "donor_id": "CHEMBL2052034",
+      "official_parent_authorizes_subclass": "NO",
+      "remaining_parent": "Transporter",
+      "transfer_after_withdrawal": "NO",
+      "withdrawn_subclass": "SLC"
+    },
+    {
+      "donor_id": "CHEMBL2073691",
+      "official_parent_authorizes_subclass": "NO",
+      "remaining_parent": "Transporter",
+      "transfer_after_withdrawal": "NO",
+      "withdrawn_subclass": "SLC"
+    },
+    {
+      "donor_id": "CHEMBL2073714",
+      "official_parent_authorizes_subclass": "NO",
+      "remaining_parent": "Transporter",
+      "transfer_after_withdrawal": "NO",
+      "withdrawn_subclass": "SLC"
+    },
+    {
+      "donor_id": "CHEMBL2337",
+      "official_parent_authorizes_subclass": "NO",
+      "remaining_parent": "Transporter",
+      "transfer_after_withdrawal": "NO",
+      "withdrawn_subclass": "SLC"
+    },
+    {
+      "donor_id": "CHEMBL3308921",
+      "official_parent_authorizes_subclass": "NO",
+      "remaining_parent": "Transporter",
+      "transfer_after_withdrawal": "NO",
+      "withdrawn_subclass": "SLC"
+    },
+    {
+      "donor_id": "CHEMBL4556",
+      "official_parent_authorizes_subclass": "NO",
+      "remaining_parent": "Transporter",
+      "transfer_after_withdrawal": "NO",
+      "withdrawn_subclass": "SLC"
+    },
+    {
+      "donor_id": "CHEMBL4605",
+      "official_parent_authorizes_subclass": "NO",
+      "remaining_parent": "Transporter",
+      "transfer_after_withdrawal": "NO",
+      "withdrawn_subclass": "SLC"
+    }
+  ],
+  "orthology_snapshots": {
+    "declared": 472,
+    "missing": 472,
+    "status": "BLOCKED"
+  },
+  "shared_with_14681": [
+    "CHEMBL2150833",
+    "CHEMBL2365",
+    "CHEMBL3097",
+    "CHEMBL3288",
+    "CHEMBL3666",
+    "CHEMBL3916",
+    "CHEMBL4020",
+    "CHEMBL4745",
+    "CHEMBL5169123",
+    "CHEMBL5317",
+    "CHEMBL5569",
+    "CHEMBL5934"
+  ],
+  "status": "BLOCKED",
+  "transfer_allowed": 0,
+  "version": "rf006c-orthology-1"
+}

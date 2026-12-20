@@ -231,3 +231,12 @@ def test_official_family_survives_candidate_and_conflicting_identity_abstains() 
     assert conflict["target_candidates"] == ["1", "2"]
     with pytest.raises(ValueError, match="snapshot differ"):
         render_family_candidate_companion(batch, _snapshot(), ())
+
+
+def test_family_agreement_does_not_authorize_orthology_transfer() -> None:
+    from bioetl.infrastructure.audit.orthology_donor_audit import build_report
+
+    report = build_report()
+    assert all(row["transfer"] == "NO" for row in report["ledgers"]["pairs"])
+    assert report["balances"]["coverage_delta"] == 0
+    assert report["balances"]["new_concrete_subclass_recipients"] == 0

@@ -189,3 +189,15 @@ def test_screen_intersections_are_diagnostic() -> None:
         for other, count in group["gap_intersection"].items():
             assert count == screens[other]["gap_intersection"][name]
             assert 0 <= count <= group["missing"]
+
+
+def test_rf003b_donor_audit_keeps_recipient_coverage_unchanged() -> None:
+    from bioetl.infrastructure.audit.orthology_donor_audit import build_report
+
+    report = build_report()
+    assert report["balances"]["pairs"] == 380
+    assert report["balances"]["donors"] == 251
+    assert report["balances"]["recipients"] == 150
+    assert report["balances"]["coverage_delta"] == 0
+    assert report["balances"]["transfer_allowed"] == 0
+    assert report["accuracy"]["status"] == "NOT_VERIFIABLE"

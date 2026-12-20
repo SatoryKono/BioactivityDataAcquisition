@@ -288,6 +288,19 @@ def test_legacy_policy_version_does_not_qualify_rf002() -> None:
     assert policy_document()["rf002_identifier_roles"] == document
 
 
+def test_donor_identity_is_checked_apart_from_the_recipient() -> None:
+    from bioetl.infrastructure.audit.orthology_donor_audit import build_report
+
+    report = build_report()
+    donors = report["ledgers"]["donors"]
+    assert len(donors) == 251
+    assert all(row["invariant_check"] == "OK" for row in donors)
+    assert all(row["transfer"] == "NO" for row in donors)
+    links = {row["iuphar_link_status"] for row in donors}
+    assert "SPECIES_ACCESSION_MATCH" in links
+    assert "NOT_IUPHAR" in links
+
+
 def test_committed_rf002_matching_policy_matches_document() -> None:
     from pathlib import Path
 
