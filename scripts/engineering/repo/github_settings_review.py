@@ -555,24 +555,28 @@ def _control_default_branch_required_checks(
             f"ruleset {ruleset_id}: expected one effective required-status rule, found {len(status_rules)}",
         )
     parameters = status_rules[0].get("parameters")
-    if not isinstance(parameters, dict) or not isinstance(
-        parameters.get("required_status_checks"), list
-    ):
+    if not isinstance(parameters, dict):
         return None, f"ruleset {ruleset_id}: required-status parameters unavailable"
-    checks = parameters["required_status_checks"]
+    strict = parameters.get("strict_required_status_checks_policy")
+    checks = parameters.get("required_status_checks")
+    if not isinstance(checks, list):
+        return (
+            False if strict is False else None,
+            f"ruleset {ruleset_id}: strict={strict}; required checks unavailable",
+        )
     publishers = {
         check["context"]: check.get("integration_id")
         for check in checks
         if isinstance(check, dict) and isinstance(check.get("context"), str)
     }
-    strict = parameters.get("strict_required_status_checks_policy")
     evidence = f"ruleset {ruleset_id}; strict={strict}; contexts={dict(sorted(publishers.items()))}"
-    return (
-        strict is True
-        and publishers == expected["contexts"]
-        and len(checks) == len(publishers),
-        evidence,
-    )
+    if (
+        strict is False
+        or publishers != expected["contexts"]
+        or len(checks) != len(publishers)
+    ):
+        return False, evidence
+    return (True if strict is True else None), evidence
 
 
 def _control_default_branch_no_bypass(

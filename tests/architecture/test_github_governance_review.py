@@ -488,6 +488,29 @@ def test_non_object_policy_is_rejected(tmp_path: Path) -> None:
         TOOL._load_policy(policy)
 
 
+@pytest.mark.parametrize(
+    ("hidden", "drift"),
+    [
+        ("strict_required_status_checks_policy", False),
+        ("strict_required_status_checks_policy", True),
+        ("required_status_checks", False),
+        ("required_status_checks", True),
+    ],
+)
+def test_partial_status_policy(hidden: str, drift: bool) -> None:
+    snapshot = _passing_snapshot()
+    params = snapshot["default_branch_rules"]["payload"][0]["parameters"]
+    del params[hidden]
+    if drift:
+        if hidden == "required_status_checks":
+            params["strict_required_status_checks_policy"] = False
+        else:
+            params["required_status_checks"].pop()
+    result = TOOL.evaluate_snapshot(snapshot, _policy())
+    control = next(c for c in result["controls"] if c["id"] == "GH-RULESET-002")
+    assert control["status"] == ("drift" if drift else "unavailable")
+
+
 def test_hidden_bypasses_and_token_policy_are_not_passes() -> None:
     snapshot = _passing_snapshot()
     del snapshot["governed_ruleset"]["payload"]["bypass_actors"]
