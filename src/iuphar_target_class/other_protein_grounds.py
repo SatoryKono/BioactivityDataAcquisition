@@ -12,6 +12,7 @@ import hashlib
 import io
 import json
 from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TypedDict
 
@@ -552,6 +553,69 @@ def isolated_grounds_decision(
     ):
         return "REFUSED"
     return "HOLD"
+
+
+CONTROL_PROFILE = "rf006b-isolated-v1"
+
+
+@dataclass(frozen=True)
+class ControlRule:
+    """An isolated test approval. This type has no production writer."""
+
+    target_id: str
+    accession: str
+    taxon: str
+    component_id: str
+    form: str
+    source_ref: str
+    function_ref: str
+    label: str
+    profile: str = CONTROL_PROFILE
+
+
+def project_control(row: Mapping[str, str], rule: ControlRule) -> dict[str, str] | None:
+    """Exercise local refinements without promoting HOLDs or editing official fields."""
+    if rule.profile != CONTROL_PROFILE or rule.target_id != row.get("target_id"):
+        return None
+    if rule.target_id == PROFILE_CONFLICT_ID or not rule.target_id.strip():
+        return None
+    if not all(
+        row.get(key, "").strip()
+        for key in ("component_id", "accession", "taxon", "form")
+    ):
+        return None
+    if row.get("owner") != "14682" or row.get("rule_version") != RULE_VERSION:
+        return None
+    if (
+        not rule.label.strip()
+        or not rule.source_ref.strip()
+        or not rule.function_ref.strip()
+    ):
+        return None
+    if (
+        row.get("source_ref") != rule.source_ref
+        or row.get("function_ref") != rule.function_ref
+    ):
+        return None
+    if row.get("parent_confirmed") != "1" or row.get("function_applicable") != "1":
+        return None
+    verdict = isolated_grounds_decision(
+        row,
+        accession=rule.accession,
+        taxon=rule.taxon,
+        form=rule.form,
+        component_id=rule.component_id,
+        source=row["rule_version"],
+        parent=row.get("parent"),
+    )
+    if verdict != "HOLD":
+        return None
+    return {
+        **row,
+        "control_profile": CONTROL_PROFILE,
+        "control_subclass": rule.label,
+        "accepted_gain": "0",
+    }
 
 
 def dumps_summary(summary: Mapping[str, object]) -> bytes:

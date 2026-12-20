@@ -17,6 +17,7 @@ from iuphar_target_class.other_protein_grounds import (
     PARENT,
     RULE_VERSION,
     SUMMARY_NAME,
+    ControlRule,
     GroundsRow,
     build_repository_inventory,
     dumps_summary,
@@ -24,6 +25,7 @@ from iuphar_target_class.other_protein_grounds import (
     isolated_grounds_decision,
     lf_digest,
     load_repository_inputs,
+    project_control,
     render_csv,
     split_ledgers,
     summarize,
@@ -205,3 +207,69 @@ def test_published_ledgers_match_the_isolated_rebuild() -> None:
     summary = json.loads((_EVIDENCE / SUMMARY_NAME).read_bytes())
     assert dumps_summary(summary) == dumps_summary(summarize(rows))
     assert summary["ids_sha256"] == COHORT_SHA256
+
+
+@pytest.mark.parametrize(
+    ("taxon", "official"), [("9913", ""), ("9606", "Other Protein Target")]
+)
+def test_synthetic_control_keeps_provider_and_cannot_increase_coverage(
+    taxon: str, official: str
+) -> None:
+    rule = ControlRule(
+        "fixture", "A1", taxon, "101", "form A", "ref-v1", "function-v1", "test label"
+    )
+    row = {
+        "target_id": "fixture",
+        "accession": "A1",
+        "taxon": taxon,
+        "component_id": "101",
+        "form": "form A",
+        "source_ref": "ref-v1",
+        "function_ref": "function-v1",
+        "function_applicable": "1",
+        "parent": PARENT,
+        "parent_confirmed": "1",
+        "owner": "14682",
+        "rule_version": RULE_VERSION,
+        "iuphar_class": official,
+        "iuphar_source": "fixture-source",
+        "subclass_outcome": "HOLD",
+    }
+    prior = row.copy()
+    result = project_control(row, rule)
+    assert result is not None
+    assert result["control_subclass"] == "test label"
+    assert result["accepted_gain"] == "0"
+    assert row == prior
+    assert all(result[key] == value for key, value in prior.items())
+    for key in (
+        "source_ref",
+        "function_ref",
+        "accession",
+        "component_id",
+        "taxon",
+        "form",
+        "rule_version",
+        "parent",
+        "parent_confirmed",
+        "owner",
+        "target_id",
+    ):
+        assert project_control({**row, key: "substitution"}, rule) is None
+    assert project_control({**row, "function_applicable": "0"}, rule) is None
+    assert project_control({**row, "component_id": ""}, rule) is None
+
+
+def test_real_inventory_never_supplies_synthetic_approval() -> None:
+    for row in _inventory():
+        rule = ControlRule(
+            row["target_id"],
+            row["accession"],
+            row["taxon"],
+            row["component_id"],
+            row["form"],
+            "fixture",
+            "fixture",
+            "test label",
+        )
+        assert project_control(dict(row), rule) is None

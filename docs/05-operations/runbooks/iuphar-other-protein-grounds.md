@@ -83,6 +83,22 @@ python -m pytest -q tests/unit/iuphar_target_class/test_other_protein_grounds.py
 Parent classification runbook:
 [IUPHAR Target Classification](iuphar-target-classification.md).
 
+### Isolated controls and physical readback
+
+The `rf006b-isolated-v1` controls use synthetic approvals. An exact match
+requires a confirmed parent, target, taxon, component, accession, form,
+source and applicable function evidence. The projection preserves the
+provider fields and keeps accepted gain at zero. No published HOLD supplies
+a test approval.
+
+A separate read of Gold Delta v13 on 2026-12-20 matched all 536 accessions,
+taxa and parents. CHEMBL5291576 has component 20384 in Delta. The tracked
+inputs lack this component and the parent conflict still requires #14681.
+The form text differs from the Gold evidence for CHEMBL6067098, CHEMBL6067315,
+CHEMBL4105996, CHEMBL5291540 and CHEMBL5444. Keep these mismatches on hold
+until a reviewer confirms equivalence. The inventory cannot establish
+independent approval or an overlap with the signed appendix A.
+
 ## Verification
 
 - Rebuild the inventory with
