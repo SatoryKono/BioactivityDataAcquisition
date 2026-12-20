@@ -13,7 +13,7 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal, TypedDict
 from urllib.parse import quote
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -32,7 +32,17 @@ _REPO_VIEW = ("repo", "view", "--json", "nameWithOwner,defaultBranchRef")
 _GITHUB_DIRNAME = ".github"
 _CODEQL_HOSTED_WORKFLOW_PATH = "dynamic/github-code-scanning/codeql"
 ControlResult = tuple[bool | None, str]
-_CAPTURED_TEXT = {
+
+
+class _CaptureOptions(TypedDict):
+    capture_output: bool
+    check: bool
+    encoding: str
+    errors: str
+    text: Literal[True]
+
+
+_CAPTURED_TEXT: _CaptureOptions = {
     "capture_output": True,
     "check": False,
     "encoding": "utf-8",
@@ -570,21 +580,26 @@ def _control_default_branch_no_bypass(
 ) -> ControlResult:
     ruleset_id = policy["default_branch_required_checks"]["ruleset_id"]
     response = snapshot.get("governed_ruleset", {})
-    # GitHub can omit bypass_actors for a read-only caller. Absence is
-    # not equivalent to a confirmed empty list.
+    # A visible violation takes precedence over missing fields in the same GET.
+    observed = _optional_payload_value(response, "id")
+    target = _optional_payload_value(response, "target")
+    enforcement = _optional_payload_value(response, "enforcement")
     actors = _optional_payload_value(response, "bypass_actors")
-    if not isinstance(actors, list):
-        reason = response.get("reason") or "bypass_actors not visible"
-        return None, f"ruleset {ruleset_id}: {reason}"
-    rule = response["payload"]
-    active = rule.get("enforcement") == "active"
-    return (
-        rule.get("id") == ruleset_id
-        and rule.get("target") == "branch"
-        and active
-        and not actors,
-        f"ruleset {rule.get('id')}; target={rule.get('target')}; active={active}; bypass actors={len(actors)}",
+    count = len(actors) if isinstance(actors, list) else None
+    evidence = (
+        f"ruleset {observed}; target={target}; enforcement={enforcement}; "
+        f"bypass actors={count}"
     )
+    if (
+        (observed is not None and observed != ruleset_id)
+        or (target is not None and target != "branch")
+        or (enforcement is not None and enforcement != "active")
+        or count
+    ):
+        return False, evidence
+    if None in (observed, target, enforcement, count):
+        return None, response.get("reason") or evidence
+    return True, evidence
 
 
 def _control_default_branch_guardrails(
@@ -620,9 +635,11 @@ def _control_workflow_token_permissions(
     default = _optional_payload_value(response, "default_workflow_permissions")
     approval = _optional_payload_value(response, "can_approve_pull_request_reviews")
     evidence = f"default={default}; can approve PRs={approval}"
-    if default is None or approval is None:
+    if default == "write" or approval is True:
+        return False, evidence
+    if default != "read" or approval is not False:
         return None, response.get("reason") or evidence
-    return default == "read" and approval is False, evidence
+    return True, evidence
 
 
 def _control_sha_pinning_required(
@@ -1183,7 +1200,7 @@ def render_markdown(report: dict[str, Any]) -> str:
 
 def _load_policy(path: Path) -> dict[str, Any]:
     payload = json.loads(path.read_text(encoding="utf-8"))
-    if payload.get("schema_version") != "1.0":
+    if not isinstance(payload, dict) or payload.get("schema_version") != "1.0":
         raise GitHubReviewError("unsupported GitHub governance policy schema")
     return payload
 
