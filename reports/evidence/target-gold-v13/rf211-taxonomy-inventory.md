@@ -12,7 +12,7 @@ Issue: #14658. ADR: ADR-068.
 - Comparison: BLOCKED
 - compared_rows: 0
 - row_for_row_equal: None
-- Reason: Gold v13 Delta/parquet is absent; row-for-row equality is not claimed
+- Reason: Tracked inventory only. A separate live comparison is required.
 
 ## Parents
 
