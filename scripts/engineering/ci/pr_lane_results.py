@@ -43,6 +43,7 @@ _TARGET_EC_CONTRACT_TEST = "tests/contract/test_target_ec_axis.py"
 _RF211_TAXONOMY_INVENTORY_TEST = (
     "tests/unit/iuphar_target_class/test_rf211_taxonomy_inventory.py"
 )
+_RF212_MIGRATION_TEST = "tests/contract/test_subclass_dictionary_migration.py"
 
 SUCCESS = "success"
 FAILURE = "failure"
@@ -4145,7 +4146,12 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14812/": (
         "tests/unit/iuphar_target_class/test_rf103_eligibility.py",
     ),
-    "reports/evidence/14846/": ("tests/contract/test_subclass_dictionary_v1.py",),
+    "reports/evidence/14846/": (
+        "tests/contract/test_subclass_dictionary_v1.py",
+        _RF212_MIGRATION_TEST,
+    ),
+    "reports/evidence/14847/": (_RF212_MIGRATION_TEST,),
+    "reports/evidence/14848/": (_RF212_MIGRATION_TEST,),
     "reports/evidence/target-gold-v13/": (
         IUPHAR_RF005A_SUBCLASS_LOSSES_TEST,
         IUPHAR_RF100_READINESS_TEST,
