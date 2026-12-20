@@ -1659,6 +1659,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/rf115_inputs.py": (
         "tests/unit/iuphar_target_class/test_rf115_inputs.py",
     ),
+    "src/iuphar_target_class/component_role_profile.py": (
+        "tests/contract/test_taxonomy_component_role_review.py",
+        "tests/unit/iuphar_target_class/test_component_role_profile.py",
+    ),
     "src/iuphar_target_class/reference_coverage.py": (
         "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
     ),
@@ -4226,6 +4230,10 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14849/": TAXONOMY_IDENTITY_TESTS,
     "reports/evidence/14850/": TAXONOMY_STABILITY_TESTS,
     "reports/evidence/14851/": TAXONOMY_STABILITY_TESTS,
+    "reports/evidence/14831/": (
+        "tests/contract/test_taxonomy_component_role_review.py",
+        "tests/unit/iuphar_target_class/test_component_role_profile.py",
+    ),
     "reports/evidence/14830/": (
         "tests/contract/test_taxonomy_component_role_review.py",
         *TAXONOMY_STABILITY_TESTS,
