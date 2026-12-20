@@ -176,7 +176,7 @@ async def test_relation_data_source_derives_rows_from_local_snapshot_tables(
         "canonical_l1": "enzyme",
         "l1_counts_for_target_type": True,
         "l1_mapping_version": "protein_class_l1_map_v1",
-        "target_type_rule_version": "target_type_rule_v1",
+        "target_type_rule_version": "target_type_rule_v2",
         "l1_normalization_status": "ok",
     }
     assert {

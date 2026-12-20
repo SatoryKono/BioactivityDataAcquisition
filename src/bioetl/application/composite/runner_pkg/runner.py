@@ -220,6 +220,8 @@ class CompositePipelineRunner(
         state: CompositeCheckpointState,
     ) -> tuple[CompositeCheckpointState, CompositeExecutionContext]:
         """Execute composite phases in the canonical lock-held order."""
+        # The stage mixins require distinct host protocols on their self parameters.
+        # Dependencies are bound in __init__ before the phase dispatcher runs.
         locked_phase_result = await execute_locked_run_phases(
             cast(_CompositeLockedExecutionHostProtocol, self),
             CompositeLockedExecutionContext(state=state),

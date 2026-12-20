@@ -111,14 +111,15 @@ def source_hashes(
     return index
 
 
-def _casefold_hierarchy_value(
-    row: Mapping[str, object], names: tuple[str, ...]
-) -> tuple[str | None, object | None]:
-    """Return the first mixed-case column whose name matches ``names``."""
-    wanted = {name.lower() for name in names}
-    for key, value in row.items():
-        if key.lower() in wanted and value is not None and str(value).strip():
-            return key, value
+def _mixed_case_column(
+    row: Mapping[str, object], qualified: str, short: str
+) -> tuple[str | None, object]:
+    """Preserve the first nonblank mixed-case match and its original name."""
+    for name, value in row.items():
+        if not isinstance(name, str) or name.lower() not in (qualified, short):
+            continue
+        if value is not None and str(value).strip():
+            return name, value
     return None, None
 
 
@@ -137,17 +138,20 @@ def _hierarchy_level(
         # ColumnQualifier lowercases the field, so joined rows may carry _l{level}
         # variants. Check both capital and lower forms for robustness, plus
         # short unqualified names in both casings.
-        candidates = (
-            qualified,
-            qualified_lower,
-            f"target_protein_class_{part}_L{level}",
-            f"target_protein_class_{part}_l{level}",
+        value: object
+        column, value = first_text(
+            row,
+            (
+                qualified,
+                qualified_lower,
+                f"target_protein_class_{part}_L{level}",
+                f"target_protein_class_{part}_l{level}",
+            ),
         )
-        column, text = first_text(row, candidates)
-        value: object | None = text
-        # Case-insensitive fallback for rows where qualifier preserved mixed case
         if value is None:
-            column, value = _casefold_hierarchy_value(row, candidates)
+            column, value = _mixed_case_column(
+                row, qualified_lower, f"target_protein_class_{part}_l{level}"
+            )
         if value is None:
             continue
         entry[part] = value
