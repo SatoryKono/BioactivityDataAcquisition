@@ -1406,26 +1406,6 @@ def test_shadow_compare_routes_rf005a_gold_v13_evidence(path: str) -> None:
     assert selection["covers_full_suite"] is False
 
 
-@pytest.mark.parametrize(
-    "path",
-    [
-        "src/iuphar_target_class/rf115_reference_inventory.py",
-        "docs/05-operations/runbooks/iuphar-rf115-reference-inventory.md",
-        "reports/evidence/target-gold-v13/rf115-reference-inventory.json",
-        "reports/evidence/target-gold-v13/rf115-named-controls.csv",
-    ],
-)
-def test_shadow_compare_routes_rf115_inventory(path: str) -> None:
-    """RF-115 inventory paths keep an explicit Class-lane shadow route."""
-    repo_root = Path(__file__).resolve().parents[5]
-    selection = build_shadow_compare([path], repo_root=repo_root)
-    assert (
-        "tests/unit/iuphar_target_class/test_rf115_reference_inventory.py"
-        in selection["selected"]
-    )
-    assert selection["covers_full_suite"] is False
-
-
 def test_shadow_compare_routes_uv_resolver_to_wrapper_contracts() -> None:
     repo_root = Path(__file__).resolve().parents[5]
     selection = build_shadow_compare(

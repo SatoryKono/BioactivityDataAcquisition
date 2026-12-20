@@ -337,6 +337,18 @@ regexes = [
     '''^(?:\n)?EXPECTED_SORTED_KEYS_SHA = "8fe3d0204b0f295fcd13435465ad58807658b8b0c1a55d0317bf303d066a801b"[ \t]*\r?$''',
 ]
 
+# PR #14759: the RF-115 inventory pinned the same reviewed 979-registry digest
+# under a constant whose name contains "KEYS". Bind the historical assignment
+# line to this path and this exact digest only.
+[[rules.allowlists]]
+description = "Reviewed RF-115 exact sorted-keys SHA-256 pin in the reference inventory"
+condition = "AND"
+paths = ['''^src/iuphar_target_class/rf115_reference_inventory\.py$''']
+regexTarget = "line"
+regexes = [
+    '''^(?:\n)?REGISTRY_KEYS_SHA256 = "8fe3d0204b0f295fcd13435465ad58807658b8b0c1a55d0317bf303d066a801b"  # pragma: allowlist secret[ \t]*\r?$''',
+]
+
 [[rules.allowlists]]
 description = "Reviewed #12474 exact public response metadata x-api-deployment-date"
 condition = "AND"

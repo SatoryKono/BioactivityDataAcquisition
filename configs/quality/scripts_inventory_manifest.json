@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-20T13:55:46.725951+00:00",
+  "generated_at": "2026-12-20T14:43:02.872238+00:00",
   "summary": {
     "total_scripts": 811,
     "status_counts": {
@@ -3202,7 +3202,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1931,
+          "line": 1911,
           "source_group": "tests",
           "text": "[\"scripts/ai/mcp/amp_memory_wrapper.sh\"], repo_root=root"
         }
@@ -5036,7 +5036,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1957,
+          "line": 1937,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/public_fetch_wrapper.sh\","
         }
@@ -5220,7 +5220,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1958,
+          "line": 1938,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/setup_public_fetch.sh\","
         }
@@ -5825,7 +5825,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1961,
+          "line": 1941,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/public_fetch_runtime.py\","
         }
@@ -5880,7 +5880,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1959,
+          "line": 1939,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/public_fetch_stdio.py\","
         }
@@ -5917,7 +5917,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1960,
+          "line": 1940,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/public_fetch_transport.py\","
         }
@@ -6129,7 +6129,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1432,
+          "line": 1412,
           "source_group": "tests",
           "text": "[\"scripts/ai/mcp/support/uv_resolver.ps1\"], repo_root=repo_root"
         }
@@ -11298,13 +11298,13 @@
         },
         {
           "path": "tests/architecture/test_debt_governance_telemetry_reporting.py",
-          "line": 30,
+          "line": 31,
           "source_group": "tests",
           "text": "from scripts.engineering.ci._compatibility_telemetry import DebtGovernanceSnapshot"
         },
         {
           "path": "tests/architecture/test_debt_governance_telemetry_reporting.py",
-          "line": 51,
+          "line": 52,
           "source_group": "tests",
           "text": "ROOT / \"scripts\" / \"engineering\" / \"ci\" / \"_compatibility_telemetry.py\","
         }
@@ -12013,7 +12013,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 55,
+      "reference_count": 56,
       "references": [
         {
           "path": ".github/workflows/pr-required.yml",
@@ -13130,13 +13130,13 @@
         },
         {
           "path": "scripts/ai/codex/local_state_audit.py",
-          "line": 614,
+          "line": 626,
           "source_group": "scripts",
           "text": "from scripts.engineering.common.repo_paths import ensure_path_within_root"
         },
         {
           "path": "scripts/ai/codex/local_state_audit.py",
-          "line": 754,
+          "line": 766,
           "source_group": "scripts",
           "text": "from scripts.engineering.common.repo_paths import ensure_path_within_root"
         }
@@ -19237,7 +19237,7 @@
         },
         {
           "path": "tests/architecture/test_debt_governance_telemetry_reporting.py",
-          "line": 24,
+          "line": 25,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.report_dead_code_inventory import build_dead_code_inventory"
         },
@@ -24352,7 +24352,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1813,
+          "line": 1793,
           "source_group": "tests",
           "text": "\"scripts/memory/run_workflow.sh\","
         }

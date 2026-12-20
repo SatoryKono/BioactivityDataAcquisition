@@ -34,6 +34,7 @@ from iuphar_target_class.rf115_reference_inventory import (
     lf_digest,
 )
 from iuphar_target_class.stage0.io import canonical_csv_bytes, canonical_json_bytes
+from scripts.engineering.ci.pr_lane_results import build_shadow_compare
 
 pytestmark = pytest.mark.unit
 _ROOT = Path(__file__).resolve().parents[3]
@@ -138,6 +139,25 @@ def test_published_artifacts_match_rebuild() -> None:
     assert (_EVIDENCE / LEDGER_NAME).read_bytes() == canonical_csv_bytes(
         LEDGER_FIELDS, named
     )
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "src/iuphar_target_class/rf115_reference_inventory.py",
+        "docs/05-operations/runbooks/iuphar-rf115-reference-inventory.md",
+        "reports/evidence/target-gold-v13/rf115-reference-inventory.json",
+        "reports/evidence/target-gold-v13/rf115-named-controls.csv",
+    ],
+)
+def test_shadow_compare_routes_rf115_inventory(path: str) -> None:
+    """RF-115 inventory paths keep an explicit Class-lane shadow route."""
+    selection = build_shadow_compare([path], repo_root=_ROOT)
+    assert (
+        "tests/unit/iuphar_target_class/test_rf115_reference_inventory.py"
+        in selection["selected"]
+    )
+    assert selection["covers_full_suite"] is False
 
 
 def test_absent_blind_and_registry_inputs_stay_absent() -> None:
