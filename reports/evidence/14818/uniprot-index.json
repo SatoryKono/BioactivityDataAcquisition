@@ -1,0 +1,3129 @@
+{
+  "records": {
+    "A0A2K5TV20": {
+      "entry": {
+        "entryVersion": 46,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "gene": "",
+      "id": "A0A2K5TV20_MACFA",
+      "record_sha256": "bfbc86ead7dd1173399a6d1981c48540128bf79565bf7c86943407d9d930aaac",
+      "reviewed": false,
+      "taxon": 9541
+    },
+    "A6I0Z0": {
+      "entry": {
+        "entryVersion": 17,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "gene": "Dkk1",
+      "id": "A6I0Z0_RAT",
+      "record_sha256": "b6b4da042995524f7e4dea80b6503e5fef145f6d7a7ad0803ea84b8e9db22745",
+      "reviewed": false,
+      "taxon": 10116
+    },
+    "A6IZR3": {
+      "entry": {
+        "entryVersion": 17,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000256"
+        ],
+        "pmids": []
+      },
+      "gene": "Mlnr",
+      "id": "A6IZR3_RAT",
+      "record_sha256": "b84a2cc4b03f315d111e11de340efb1a3f5731b37df0fde84a12b4d1be1abe05",
+      "reviewed": false,
+      "taxon": 10116
+    },
+    "B1AH88": {
+      "entry": {
+        "entryVersion": 108,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "gene": "TSPO",
+      "id": "TSPOB_HUMAN",
+      "record_sha256": "c868cf8f9e5ae76a7431762e38b35f81788a3a70e51ff503d53d1fb74ee28db5",
+      "reviewed": true,
+      "taxon": 9606
+    },
+    "F1M391": {
+      "entry": {
+        "entryVersion": 98,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "26669264"
+        ]
+      },
+      "gene": "Sting1",
+      "id": "STING_RAT",
+      "record_sha256": "16da4f4af29f5f9d351d9be000ce60bad3f23e0c7cac2b5eb2888efbfb1f44d9",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "26669264"
+        ]
+      },
+      "taxon": 10116
+    },
+    "G3H8F4": {
+      "id": "G3H8F4_CRIGR",
+      "record_sha256": "7cc97367541496edb0b62511d9fc0c8c7d104286724928da29d69732688c6e4f",
+      "status": {
+        "deletedReason": "Not part of a reference proteome",
+        "inactiveReasonType": "DELETED"
+      },
+      "taxon": null
+    },
+    "H0V073": {
+      "entry": {
+        "entryVersion": 66,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000256"
+        ],
+        "pmids": []
+      },
+      "gene": "Tmem97",
+      "id": "H0V073_CAVPO",
+      "record_sha256": "9697dc25b87996aacd9d6508adf55a6c97bb8a22307086e99b908146b0ff8ff3",
+      "reviewed": false,
+      "taxon": 10141
+    },
+    "O00206": {
+      "entry": {
+        "entryVersion": 241,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "10835634",
+          "14517278",
+          "15265881",
+          "15809303",
+          "15852007",
+          "16622205",
+          "17292937",
+          "17478729",
+          "17803912",
+          "20037584",
+          "20711192",
+          "23880187",
+          "27022195",
+          "29038465",
+          "36945827",
+          "9237759"
+        ]
+      },
+      "gene": "TLR4",
+      "id": "TLR4_HUMAN",
+      "record_sha256": "46bc086e7a564266054805ddc0b76e4a10da3660e86989ba846b83d2d755d5af",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11274165",
+          "14519765",
+          "15356101",
+          "15852007",
+          "17098818",
+          "17803912",
+          "19252480",
+          "19846529",
+          "20037584",
+          "20865800",
+          "21393102",
+          "21602844",
+          "23569230",
+          "24265315",
+          "25736436",
+          "27022195",
+          "30573680",
+          "36232715",
+          "36945827",
+          "38378891"
+        ]
+      },
+      "taxon": 9606
+    },
+    "O00264": {
+      "entry": {
+        "entryVersion": 217,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 3
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269",
+          "ECO:0000303"
+        ],
+        "pmids": [
+          "25675345",
+          "27599036",
+          "28396637",
+          "30443021"
+        ]
+      },
+      "gene": "PGRMC1",
+      "id": "PGRC1_HUMAN",
+      "record_sha256": "38034cdd5220a070e693e8d1775e8ec2d1b3de8acbb5df66822cf63ab5df3760",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269",
+          "ECO:0000303"
+        ],
+        "pmids": [
+          "26988023",
+          "27599036",
+          "28396637",
+          "30443021",
+          "37047353"
+        ]
+      },
+      "taxon": 9606
+    },
+    "O02747": {
+      "entry": {
+        "entryVersion": 145,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "9022676"
+        ]
+      },
+      "gene": "AHR",
+      "id": "AHR_RABIT",
+      "record_sha256": "4ad15f3983be5a7f3b68ccbaf964561b332e9e892cb224ba443225d86f695f05",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "taxon": 9986
+    },
+    "O14862": {
+      "entry": {
+        "entryVersion": 181,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "16432157",
+          "17726700",
+          "19158675",
+          "19158676",
+          "19158679",
+          "20566831",
+          "23530044",
+          "26197926",
+          "26583071",
+          "29440442",
+          "33980849",
+          "37364111"
+        ]
+      },
+      "gene": "AIM2",
+      "id": "AIM2_HUMAN",
+      "record_sha256": "4765e41b7748060e4625623d42df1ab0788237170898b66ab9d471f679a1ffa1",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "15582594",
+          "19158675",
+          "19158676",
+          "19158679",
+          "22046441",
+          "22483801",
+          "22801494",
+          "22869553",
+          "23530044",
+          "24406744",
+          "24531343",
+          "26197926",
+          "26583071",
+          "27498865",
+          "29440442",
+          "30104205",
+          "33980849",
+          "37364111"
+        ]
+      },
+      "taxon": 9606
+    },
+    "O15173": {
+      "entry": {
+        "entryVersion": 200,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269",
+          "ECO:0000305"
+        ],
+        "pmids": [
+          "28111073",
+          "28396637"
+        ]
+      },
+      "gene": "PGRMC2",
+      "id": "PGRC2_HUMAN",
+      "record_sha256": "c6eda2021c25f60408f0a21374e3b365f78395c1cb9cb313602bb6bbc11ad672",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "27754849"
+        ]
+      },
+      "taxon": 9606
+    },
+    "O15553": {
+      "entry": {
+        "entryVersion": 230,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "10807793",
+          "11468188",
+          "16037825",
+          "16785446",
+          "17431422",
+          "17964261",
+          "18577712",
+          "19109554",
+          "19584923",
+          "26347139",
+          "27030597",
+          "28835462"
+        ]
+      },
+      "gene": "MEFV",
+      "id": "MEFV_HUMAN",
+      "record_sha256": "3351318ed338dc77db7a9e8827e47ae1d5343b811f43f98d6a09f124439477a4",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11498534",
+          "14595024",
+          "16785446",
+          "17431422",
+          "17964261",
+          "18577712",
+          "19109554",
+          "26347139",
+          "27030597",
+          "28835462"
+        ]
+      },
+      "taxon": 9606
+    },
+    "O43427": {
+      "entry": {
+        "entryVersion": 198,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 3
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "9806903"
+        ]
+      },
+      "gene": "FIBP",
+      "id": "FIBP_HUMAN",
+      "record_sha256": "18f7692bbfa55fb976008f4e74a86f29f9acbd679b014be800756f7ec17b94dd",
+      "reviewed": true,
+      "subunit": {
+        "basis": [],
+        "pmids": []
+      },
+      "taxon": 9606
+    },
+    "O54908": {
+      "entry": {
+        "entryVersion": 166,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "18505822",
+          "18524778",
+          "26206087"
+        ]
+      },
+      "gene": "Dkk1",
+      "id": "DKK1_MOUSE",
+      "record_sha256": "a44b871573a5bb1840d14c7272a87c0ee86110173082adb0699185bee87d1ad7",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "18524778"
+        ]
+      },
+      "taxon": 10090
+    },
+    "O55242": {
+      "entry": {
+        "entryVersion": 175,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11149946",
+          "12730355",
+          "14622179",
+          "15571673",
+          "15777781",
+          "23332758",
+          "25678561",
+          "26792191",
+          "9425306",
+          "9603192"
+        ]
+      },
+      "gene": "Sigmar1",
+      "id": "SGMR1_MOUSE",
+      "record_sha256": "4cec5195f1050ba4a69c7cce11cc829605b5aa478e5fbc2530fa5953105dda36",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11149946",
+          "23332758",
+          "26792191",
+          "28350844"
+        ]
+      },
+      "taxon": 10090
+    },
+    "O60449": {
+      "entry": {
+        "entryVersion": 206,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 3
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "gene": "LY75",
+      "id": "LY75_HUMAN",
+      "record_sha256": "defca9dcc65ddd04184e4282e1903f6fb1509a6da6a14074c4dc299618a67ab3",
+      "reviewed": true,
+      "taxon": 9606
+    },
+    "O75197": {
+      "entry": {
+        "entryVersion": 225,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11336703",
+          "11448771",
+          "11719191",
+          "14731402",
+          "15778503",
+          "15908424",
+          "16252235",
+          "24706814",
+          "25920554",
+          "27228167"
+        ]
+      },
+      "gene": "LRP5",
+      "id": "LRP5_HUMAN",
+      "record_sha256": "88cc423d5f9c7f283a509e3d615aed84f736536ba122cb8736eedfbbfd3518d4",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11336703",
+          "11448771",
+          "14731402",
+          "15143163",
+          "15778503",
+          "15908424",
+          "16513652",
+          "17488095",
+          "18762581",
+          "19746449",
+          "20393562"
+        ]
+      },
+      "taxon": 9606
+    },
+    "O75330": {
+      "entry": {
+        "entryVersion": 200,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "gene": "HMMR",
+      "id": "HMMR_HUMAN",
+      "record_sha256": "cf7bbe67dffe2e87c87ec1c7580332bcd3f3c4f8f15a5622fc39ac646caeb499",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "22666460",
+          "22965910"
+        ]
+      },
+      "taxon": 9606
+    },
+    "O75376": {
+      "entry": {
+        "entryVersion": 244,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "14527417",
+          "20812024"
+        ]
+      },
+      "gene": "NCOR1",
+      "id": "NCOR1_HUMAN",
+      "record_sha256": "cecb3e47863f2c6a2bef968e4c20092244218376a8bcf7192138e24fde884dea",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11013263",
+          "11533236",
+          "12590135",
+          "14525983",
+          "14527417",
+          "15454082",
+          "16024779",
+          "17452463",
+          "17519354",
+          "20543827",
+          "20812024",
+          "23372760",
+          "23911289",
+          "28698609",
+          "9328355"
+        ]
+      },
+      "taxon": 9606
+    },
+    "O75581": {
+      "entry": {
+        "entryVersion": 213,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11357136",
+          "11448771",
+          "15778503",
+          "16341017",
+          "16513652",
+          "17326769",
+          "17400545",
+          "19107203",
+          "19293931",
+          "19801552",
+          "28341812",
+          "34896607"
+        ]
+      },
+      "gene": "LRP6",
+      "id": "LRP6_HUMAN",
+      "record_sha256": "f57faac86fd77cbc526d813717da21f03885a384990b35168a7d9542c5a33ead",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269",
+          "ECO:0000305"
+        ],
+        "pmids": [
+          "11357136",
+          "11448771",
+          "12857724",
+          "15778503",
+          "15908424",
+          "16513652",
+          "16815997",
+          "17400545",
+          "17569865",
+          "17698587",
+          "17804805",
+          "18362152",
+          "18762581",
+          "20093360",
+          "21375506",
+          "21536646",
+          "22000856",
+          "22491013",
+          "23987510",
+          "25331957",
+          "27524201",
+          "27821587",
+          "28341812",
+          "30069874",
+          "31073040",
+          "38696577"
+        ]
+      },
+      "taxon": 9606
+    },
+    "O94907": {
+      "entry": {
+        "entryVersion": 208,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269",
+          "ECO:0000303"
+        ],
+        "pmids": [
+          "17143291",
+          "22000856"
+        ]
+      },
+      "gene": "DKK1",
+      "id": "DKK1_HUMAN",
+      "record_sha256": "832e4ec7bdc35332299780224f11d96651c766a28cf9515edb4e7e1ec12b1466",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11448771",
+          "17804805",
+          "19746449",
+          "20093360",
+          "22000856",
+          "27524201"
+        ]
+      },
+      "taxon": 9606
+    },
+    "O95153": {
+      "entry": {
+        "entryVersion": 200,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "33539324"
+        ]
+      },
+      "gene": "TSPOAP1",
+      "id": "RIMB1_HUMAN",
+      "record_sha256": "126b21336e1a9d863330463feeb68619c902b065aad5f7cb7449b13695444948",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "33539324",
+          "9915832"
+        ]
+      },
+      "taxon": 9606
+    },
+    "P01730": {
+      "entry": {
+        "entryVersion": 261,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "12089508",
+          "12517957",
+          "16331979",
+          "16951326",
+          "17346169",
+          "2214026",
+          "24942581",
+          "2823150",
+          "7604010",
+          "7909607",
+          "9641677"
+        ]
+      },
+      "gene": "CD4",
+      "id": "CD4_HUMAN",
+      "record_sha256": "57563ad5c30e3f15b080c0fc6e0b7bd7603783729982fde44f69210c5d99382a",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11113139",
+          "12089508",
+          "16331979",
+          "1673145",
+          "16888650",
+          "18078954",
+          "21900604",
+          "2214026",
+          "27114505",
+          "36070318",
+          "7604010",
+          "7909607",
+          "9641677"
+        ]
+      },
+      "taxon": 9606
+    },
+    "P06729": {
+      "entry": {
+        "entryVersion": 248,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [],
+        "pmids": []
+      },
+      "gene": "CD2",
+      "id": "CD2_HUMAN",
+      "record_sha256": "4b8914a391f12c17a55a6232b3c78aaa8811748fec0d51cd97deef9b46934511",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "23006327",
+          "9857189"
+        ]
+      },
+      "taxon": 9606
+    },
+    "P07359": {
+      "entry": {
+        "entryVersion": 272,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [],
+        "pmids": []
+      },
+      "gene": "GP1BA",
+      "id": "GP1BA_HUMAN",
+      "record_sha256": "e134207f40a9488e47faa6cea50dd9b3d387157364704f321cd72e3f51d5fcb2",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "17008541",
+          "19828450",
+          "2070794",
+          "21552524",
+          "9651345"
+        ]
+      },
+      "taxon": 9606
+    },
+    "P07766": {
+      "entry": {
+        "entryVersion": 240,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "10384095",
+          "12110186",
+          "15294938",
+          "15546002",
+          "2470098",
+          "26507128",
+          "38614099",
+          "40592325",
+          "8490660"
+        ]
+      },
+      "gene": "CD3E",
+      "id": "CD3E_HUMAN",
+      "record_sha256": "7fc09ce7167a21b4ba4b1a74cea948ea7fc0a79525a8dfc8be9c740246b72e25",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "12110186",
+          "15136729",
+          "15294938",
+          "15534202",
+          "15972658",
+          "26507128",
+          "38614099",
+          "40592325"
+        ]
+      },
+      "taxon": 9606
+    },
+    "P0C191": {
+      "entry": {
+        "entryVersion": 131,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "10961879",
+          "16139873",
+          "16254207",
+          "24368846"
+        ]
+      },
+      "gene": "Gp6",
+      "id": "GPVI_MOUSE",
+      "record_sha256": "ddd4eabdda322b1842ff54b5e0adff6f531e8bb6e06dcd6a937510ace61e3596",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "24368846"
+        ]
+      },
+      "taxon": 10090
+    },
+    "P13385": {
+      "entry": {
+        "entryVersion": 210,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11909953",
+          "27881714"
+        ]
+      },
+      "gene": "CRIPTO",
+      "id": "TDGF1_HUMAN",
+      "record_sha256": "5b84eec12e2ef7e8542734ac825d10bd0900616383b94aa4bcb9cb8a63966157",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11909953"
+        ]
+      },
+      "taxon": 9606
+    },
+    "P15391": {
+      "entry": {
+        "entryVersion": 242,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 6
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "12387743",
+          "1373518",
+          "16672701",
+          "2463100",
+          "29523808",
+          "9317126",
+          "9382888"
+        ]
+      },
+      "gene": "CD19",
+      "id": "CD19_HUMAN",
+      "record_sha256": "4ae89c77556c5c795a5c6edfeb5b21a598d486b377642626cd98108d7b39aaeb",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "10706702",
+          "1383329",
+          "16449649",
+          "1702139",
+          "29523808",
+          "7684160",
+          "7687428"
+        ]
+      },
+      "taxon": 9606
+    },
+    "P16257": {
+      "entry": {
+        "entryVersion": 167,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "20336621",
+          "2555358"
+        ]
+      },
+      "gene": "Tspo",
+      "id": "TSPO_RAT",
+      "record_sha256": "d686bb85f9a5d085d9763b2c6810c4a4cb8dede797f4a906e4bea5166c6b1c2f",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "taxon": 10116
+    },
+    "P16422": {
+      "entry": {
+        "entryVersion": 226,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "15195135",
+          "15922867",
+          "19785009",
+          "20064925"
+        ]
+      },
+      "gene": "EPCAM",
+      "id": "EPCAM_HUMAN",
+      "record_sha256": "19d6ea05079cc4c6f2a0b4ef310d3d88db8ea1f746b572ac1961e161e8224ae8",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "16054130",
+          "7693697"
+        ]
+      },
+      "taxon": 9606
+    },
+    "P18827": {
+      "entry": {
+        "entryVersion": 223,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 3
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "22660413"
+        ]
+      },
+      "gene": "SDC1",
+      "id": "SDC1_HUMAN",
+      "record_sha256": "275d120d5c413a8b253d4ad568c6a97ad16ae5675142bf293ecb3b340e7654d6",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "16007225",
+          "23395182"
+        ]
+      },
+      "taxon": 9606
+    },
+    "P24390": {
+      "entry": {
+        "entryVersion": 199,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11703931",
+          "14517323",
+          "18086916",
+          "30846601",
+          "8392934"
+        ]
+      },
+      "gene": "KDELR1",
+      "id": "ERD21_HUMAN",
+      "record_sha256": "b957275e7e0d0f2294b86ad7cda3d818a6e0617234e577a6569449235c62ae03",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11703931"
+        ]
+      },
+      "taxon": 9606
+    },
+    "P24592": {
+      "entry": {
+        "entryVersion": 230,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "24003225"
+        ]
+      },
+      "gene": "IGFBP6",
+      "id": "IBP6_HUMAN",
+      "record_sha256": "6d395b71b4a1ec43fee865c14d124bb0dd4425d03258c22f907322db0720e708",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "24003225"
+        ]
+      },
+      "taxon": 9606
+    },
+    "P26715": {
+      "entry": {
+        "entryVersion": 212,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "10669413",
+          "12165520",
+          "12387742",
+          "15751767",
+          "18064301",
+          "18083576",
+          "23335510",
+          "30503213",
+          "30860984",
+          "32203188",
+          "32859121",
+          "37264229",
+          "9430220",
+          "9485206",
+          "9486650"
+        ]
+      },
+      "gene": "KLRC1",
+      "id": "NKG2A_HUMAN",
+      "record_sha256": "41fdfdcf4be45beb0e0aeaf081b4a8d8478e55aa5b5c99ef6ef6ac8f73ee0390",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "12165520",
+          "18083576",
+          "18332182",
+          "18448674",
+          "9485206"
+        ]
+      },
+      "taxon": 9606
+    },
+    "P30203": {
+      "entry": {
+        "entryVersion": 200,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 3
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "15048703",
+          "15294938",
+          "16352806",
+          "16914752",
+          "17601777",
+          "24584089",
+          "24945728"
+        ]
+      },
+      "gene": "CD6",
+      "id": "CD6_HUMAN",
+      "record_sha256": "976364a555ff259bf674554279860018714e26266148b70386f2103e5b2be315",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "15048703",
+          "15294938",
+          "16352806",
+          "16914752",
+          "24945728",
+          "26146185"
+        ]
+      },
+      "taxon": 9606
+    },
+    "P30535": {
+      "entry": {
+        "entryVersion": 122,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "1649835"
+        ]
+      },
+      "gene": "TSPO",
+      "id": "TSPO_BOVIN",
+      "record_sha256": "895a5fcda951983fc1017e34f3cf5ed6e09160c7f0eb3a49082a3f7f9e9ae0a5",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "taxon": 9913
+    },
+    "P30536": {
+      "entry": {
+        "entryVersion": 213,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 3
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "1847678",
+          "24814875"
+        ]
+      },
+      "gene": "TSPO",
+      "id": "TSPO_HUMAN",
+      "record_sha256": "7898fdd1c5605b31153719a62f809b7d4d3085066e0f6ba4020e8ecd025ad35e",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "17143515",
+          "37047353",
+          "9915832"
+        ]
+      },
+      "taxon": 9606
+    },
+    "P32004": {
+      "entry": {
+        "entryVersion": 251,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269",
+          "ECO:0000305"
+        ],
+        "pmids": [
+          "20621658"
+        ]
+      },
+      "gene": "L1CAM",
+      "id": "L1CAM_HUMAN",
+      "record_sha256": "93eaa140fa2443b988400acb5cf0ca44c881338521c90d4e91f5ad0bb9a6c0d7",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "taxon": 9606
+    },
+    "P33681": {
+      "entry": {
+        "entryVersion": 227,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "10438913",
+          "10583602",
+          "11279502",
+          "12121659",
+          "12196291",
+          "16920215",
+          "36727298",
+          "38467718"
+        ]
+      },
+      "gene": "CD80",
+      "id": "CD80_HUMAN",
+      "record_sha256": "8bbbffefe45d70ffc4c13c6ad8d104aef18b2150e74549964d4e0042b435dee6",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11279502",
+          "12196291",
+          "16920215",
+          "30918073",
+          "36727298"
+        ]
+      },
+      "taxon": 9606
+    },
+    "P33947": {
+      "entry": {
+        "entryVersion": 210,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "1325562",
+          "18086916",
+          "33053334"
+        ]
+      },
+      "gene": "KDELR2",
+      "id": "ERD22_HUMAN",
+      "record_sha256": "f5505c5fea87c0e3c18d442edb95c3df5f34abd7db6cfe0e4d652954c5c9f344",
+      "reviewed": true,
+      "taxon": 9606
+    },
+    "P34741": {
+      "entry": {
+        "entryVersion": 216,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "gene": "SDC2",
+      "id": "SDC2_HUMAN",
+      "record_sha256": "7324a5bf488772609fae081b18a654dfd701f99cb85af81e63dcf8d6a4e297b0",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "22660413"
+        ]
+      },
+      "taxon": 9606
+    },
+    "P40259": {
+      "entry": {
+        "entryVersion": 217,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "12097390",
+          "8617796",
+          "9057631"
+        ]
+      },
+      "gene": "CD79B",
+      "id": "CD79B_HUMAN",
+      "record_sha256": "1dcdab9079f69c54d68fcc178f2dbdf511e6c1e5969bc5a953842da9a6a042f9",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "35981043"
+        ]
+      },
+      "taxon": 9606
+    },
+    "P42081": {
+      "entry": {
+        "entryVersion": 228,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11279501",
+          "12196291",
+          "16920215",
+          "7527824",
+          "7694363"
+        ]
+      },
+      "gene": "CD86",
+      "id": "CD86_HUMAN",
+      "record_sha256": "13c3f5ba6460d9560b5b6e04cec8412f18d06af0ddab353682ca5157e7add33b",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "12582153",
+          "12606712",
+          "16920215",
+          "30918073"
+        ]
+      },
+      "taxon": 9606
+    },
+    "P50637": {
+      "entry": {
+        "entryVersion": 173,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "24174323",
+          "24814875",
+          "24936060",
+          "8114671",
+          "9832438"
+        ]
+      },
+      "gene": "Tspo",
+      "id": "TSPO_MOUSE",
+      "record_sha256": "230679685cd2e2726826e55a7bb84d37bc7e6b85e7c7e9efae2d36ed077ff362",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "taxon": 10090
+    },
+    "P58154": {
+      "entry": {
+        "entryVersion": 148,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [],
+        "pmids": []
+      },
+      "gene": "",
+      "id": "ACHP_LYMST",
+      "record_sha256": "b7cf6aba382def3b0eb9e0763b30b087bb2a3647a59893e2523c2b9b92c2dc71",
+      "reviewed": true,
+      "subunit": {
+        "basis": [],
+        "pmids": []
+      },
+      "taxon": 6523
+    },
+    "P78310": {
+      "entry": {
+        "entryVersion": 233,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "10567268",
+          "10666333",
+          "10814575",
+          "11734628",
+          "12297051",
+          "14978041",
+          "15800062",
+          "19064666",
+          "9096397",
+          "9733828"
+        ]
+      },
+      "gene": "CXADR",
+      "id": "CXAR_HUMAN",
+      "record_sha256": "ed663c6abe59581041191edbd9698061a308febe270a72d69e8885919f86957a",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "10567268",
+          "10666333",
+          "10814575",
+          "11734628",
+          "12297051",
+          "12468544",
+          "14978041",
+          "15304526",
+          "15364909",
+          "15800062",
+          "19064666",
+          "9733828"
+        ]
+      },
+      "taxon": 9606
+    },
+    "P97879": {
+      "entry": {
+        "entryVersion": 186,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "16037816",
+          "9069286"
+        ]
+      },
+      "gene": "Grip1",
+      "id": "GRIP1_RAT",
+      "record_sha256": "545a9e94d94dfbc9efd99d05119968bbccea3d56f2361fe85280f55b8f49ba79",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "16037816"
+        ]
+      },
+      "taxon": 10116
+    },
+    "Q00765": {
+      "entry": {
+        "entryVersion": 193,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 3
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "gene": "REEP5",
+      "id": "REEP5_HUMAN",
+      "record_sha256": "6991769fa707b45944240abf9b7a6da755361f72306fa7c9b81130dd8c7b59c1",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "19665976",
+          "23969831",
+          "32075961"
+        ]
+      },
+      "taxon": 9606
+    },
+    "Q07969": {
+      "entry": {
+        "entryVersion": 167,
+        "lastAnnotationUpdateDate": "2026-09-02",
+        "sequenceVersion": 3
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "16276419",
+          "18332148",
+          "21610069",
+          "23557700",
+          "8320718"
+        ]
+      },
+      "gene": "Cd36",
+      "id": "CD36_RAT",
+      "record_sha256": "1ebb01f8980535bef82dc22b7f6b91a0b49bdb38a1d93a9d4395e21a0c37e25f",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "taxon": 10116
+    },
+    "Q08722": {
+      "entry": {
+        "entryVersion": 215,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11509594",
+          "15383453",
+          "19004835",
+          "27742621",
+          "32679764",
+          "7691831",
+          "8550562"
+        ]
+      },
+      "gene": "CD47",
+      "id": "CD47_HUMAN",
+      "record_sha256": "7802d61de066852743735dd81d024925589396476d2cc4bc50a4b3c9cd7122df",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "10549293",
+          "11509594",
+          "15383453",
+          "15917238",
+          "18657508",
+          "19004835",
+          "22079249",
+          "39121194",
+          "8550562"
+        ]
+      },
+      "taxon": 9606
+    },
+    "Q13477": {
+      "entry": {
+        "entryVersion": 194,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [],
+        "pmids": []
+      },
+      "gene": "MADCAM1",
+      "id": "MADCA_HUMAN",
+      "record_sha256": "d0ec43eff98e0308d597d546665cde5fe2f5252bd911c2fe7c0487308a78e868",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000305"
+        ],
+        "pmids": []
+      },
+      "taxon": 9606
+    },
+    "Q13635": {
+      "entry": {
+        "entryVersion": 233,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "21537345",
+          "29954986",
+          "29995851",
+          "30139912",
+          "31127104",
+          "31548691",
+          "31555730",
+          "37611095",
+          "40128518",
+          "8658145",
+          "9811851"
+        ]
+      },
+      "gene": "PTCH1",
+      "id": "PTC1_HUMAN",
+      "record_sha256": "0e3174e09454234ac5358d92d72e940b994cbe2923cb399f5e9c598c0e864f32",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11278759",
+          "15769472",
+          "30139912"
+        ]
+      },
+      "taxon": 9606
+    },
+    "Q14242": {
+      "entry": {
+        "entryVersion": 210,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11566773",
+          "12403782",
+          "19543284"
+        ]
+      },
+      "gene": "SELPLG",
+      "id": "SELPL_HUMAN",
+      "record_sha256": "a28783c1f2040f50d0ec6f008357acde68d6e024ccccce525aca78e5c68b4b72",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "10713099",
+          "11081633",
+          "11566773",
+          "12387735",
+          "12403782",
+          "12736247",
+          "18045383",
+          "18196517",
+          "19543284",
+          "24703780",
+          "7521878",
+          "7559387",
+          "7585949",
+          "7585950"
+        ]
+      },
+      "taxon": 9606
+    },
+    "Q3MHW7": {
+      "entry": {
+        "entryVersion": 92,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "28559337",
+          "34880501"
+        ]
+      },
+      "gene": "TMEM97",
+      "id": "SGMR2_BOVIN",
+      "record_sha256": "670669aabfec00e796f69508b093bfd23884a16cc5592db7e81c743e674734e7",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000305"
+        ],
+        "pmids": [
+          "34880501"
+        ]
+      },
+      "taxon": 9913
+    },
+    "Q3TBT3": {
+      "entry": {
+        "entryVersion": 155,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "18559423",
+          "18818105",
+          "19433799",
+          "19776740",
+          "21947006",
+          "23258412",
+          "23519410",
+          "23722158",
+          "23910378",
+          "25636800",
+          "26229117",
+          "26669264",
+          "27324217",
+          "28529930",
+          "29056340",
+          "29973723",
+          "30568238",
+          "31346090",
+          "31992625",
+          "32268090",
+          "39262777",
+          "39423796",
+          "39689715",
+          "40185098",
+          "40973797"
+        ]
+      },
+      "gene": "Sting1",
+      "id": "STING_MOUSE",
+      "record_sha256": "603ee247ff4e79282155b901d275ea84602279512aa5fcfc64d9be205564e8a4",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "18559423",
+          "28529930",
+          "29496741",
+          "31320558",
+          "31346090",
+          "37832545",
+          "39947179"
+        ]
+      },
+      "taxon": 10090
+    },
+    "Q5BJF2": {
+      "entry": {
+        "entryVersion": 144,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269",
+          "ECO:0000303"
+        ],
+        "pmids": [
+          "19583955",
+          "22292588",
+          "23922215",
+          "25566323",
+          "25620095",
+          "27378690",
+          "28559337",
+          "30443021",
+          "34233061",
+          "34799735",
+          "34880501",
+          "35970844",
+          "37047353"
+        ]
+      },
+      "gene": "TMEM97",
+      "id": "SGMR2_HUMAN",
+      "record_sha256": "3740ac445e3a75f7da9bf552ab30092989dfdab929e9b980e2d11fb0c602b826",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "19583955",
+          "30443021",
+          "34233061",
+          "34799735",
+          "37047353"
+        ]
+      },
+      "taxon": 9606
+    },
+    "Q5U3Y7": {
+      "entry": {
+        "entryVersion": 106,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "gene": "Tmem97",
+      "id": "SGMR2_RAT",
+      "record_sha256": "707d07a78fc45e6e4e867b85efdfb673e2e3f9314f56a16fc20149b0a6dcd1c7",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "taxon": 10116
+    },
+    "Q60492": {
+      "entry": {
+        "entryVersion": 105,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "gene": "SIGMAR1",
+      "id": "SGMR1_CAVPO",
+      "record_sha256": "298e160dd9e36e3864860370436361d694258cbff37dbb534a7c50d7d14b4059",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "taxon": 10141
+    },
+    "Q6EIG7": {
+      "entry": {
+        "entryVersion": 155,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "23911656",
+          "28652405"
+        ]
+      },
+      "gene": "CLEC6A",
+      "id": "CLC6A_HUMAN",
+      "record_sha256": "6684bd89f38e5d6c95c4c4c49776bd758d6f5b14670e506f350fb0a204128109",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "23911656"
+        ]
+      },
+      "taxon": 9606
+    },
+    "Q6RCS8": {
+      "entry": {
+        "entryVersion": 89,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000256"
+        ],
+        "pmids": []
+      },
+      "gene": "",
+      "id": "Q6RCS8_PIG",
+      "record_sha256": "91b0f6f09d73a67edf1160b3d034c4366006de5ecd0d4e77efc5b6a48b55e4d6",
+      "reviewed": false,
+      "subunit": {
+        "basis": [
+          "ECO:0000256"
+        ],
+        "pmids": []
+      },
+      "taxon": 9823
+    },
+    "Q6ZMC9": {
+      "entry": {
+        "entryVersion": 154,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "17483134"
+        ]
+      },
+      "gene": "SIGLEC15",
+      "id": "SIG15_HUMAN",
+      "record_sha256": "90b93626e54cc1790199e9b7fb181f578187e00f2b8dfa9a5651e495cd15eefd",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "17483134"
+        ]
+      },
+      "taxon": 9606
+    },
+    "Q7Z628": {
+      "entry": {
+        "entryVersion": 179,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "21373644"
+        ]
+      },
+      "gene": "NET1",
+      "id": "ARHG8_HUMAN",
+      "record_sha256": "9b3b7eae0d68b747762f9421a81d2d362013b982600372ef5ba37c8851ba095b",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "taxon": 9606
+    },
+    "Q86WV6": {
+      "entry": {
+        "entryVersion": 174,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "18724357",
+          "18818105",
+          "19433799",
+          "19776740",
+          "21947006",
+          "22394562",
+          "23027953",
+          "23258412",
+          "23707065",
+          "23722158",
+          "23747010",
+          "23910378",
+          "24077100",
+          "25636800",
+          "25704810",
+          "26229117",
+          "26300263",
+          "26405230",
+          "27801882",
+          "29973723",
+          "30568238",
+          "30643259",
+          "30842653",
+          "30842659",
+          "30842662",
+          "31992625",
+          "32268090",
+          "32926474",
+          "35045565",
+          "35388221",
+          "36808561",
+          "37086726",
+          "37379839",
+          "37535724",
+          "37832545",
+          "38917796",
+          "39255680",
+          "39262777",
+          "39423796",
+          "39689715",
+          "39947179",
+          "40973797",
+          "41639452",
+          "41639454",
+          "41747053",
+          "41887218"
+        ]
+      },
+      "gene": "STING1",
+      "id": "STING_HUMAN",
+      "record_sha256": "bdc3d59515e8b2b550fb8c0a634c256b27cd92ac0cdc7ff7bd5c5df2fc119e43",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269",
+          "ECO:0000305"
+        ],
+        "pmids": [
+          "18724357",
+          "18818105",
+          "19285439",
+          "19416887",
+          "20628368",
+          "21074459",
+          "22394562",
+          "22579474",
+          "22705373",
+          "22728658",
+          "22728659",
+          "22728660",
+          "25299331",
+          "25636800",
+          "25704810",
+          "26405230",
+          "27302953",
+          "28331227",
+          "29038422",
+          "29251827",
+          "30045990",
+          "30104205",
+          "30643259",
+          "30842653",
+          "30842659",
+          "30842662",
+          "31107917",
+          "31320558",
+          "31659299",
+          "33057424",
+          "34903048",
+          "35013224",
+          "35388221",
+          "36261523",
+          "36808561",
+          "37832545",
+          "39947179",
+          "40498864",
+          "40610719",
+          "40973797",
+          "41639452",
+          "41639454",
+          "41747053",
+          "41865946",
+          "41887218"
+        ]
+      },
+      "taxon": 9606
+    },
+    "Q8C4U3": {
+      "entry": {
+        "entryVersion": 176,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 3
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "15306229"
+        ]
+      },
+      "gene": "Sfrp1",
+      "id": "SFRP1_MOUSE",
+      "record_sha256": "bcc731be5978353144ce9ba1962227651182200bb694dd2386e18bf4c0ac9d82",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "10640709",
+          "19188438"
+        ]
+      },
+      "taxon": 10090
+    },
+    "Q8N474": {
+      "entry": {
+        "entryVersion": 198,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "gene": "SFRP1",
+      "id": "SFRP1_HUMAN",
+      "record_sha256": "bcd1548347b01b23992574fc93b4afd003ae517bb14c4021d0795df8312f13c7",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "taxon": 9606
+    },
+    "Q8NFT8": {
+      "entry": {
+        "entryVersion": 180,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "gene": "DNER",
+      "id": "DNER_HUMAN",
+      "record_sha256": "5cc18e10fe3f821bc01b3b1591c18a0f9ee064d704a118ac1a79bfaa4a544c35",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "taxon": 9606
+    },
+    "Q8VD00": {
+      "entry": {
+        "entryVersion": 139,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "34799735"
+        ]
+      },
+      "gene": "Tmem97",
+      "id": "SGMR2_MOUSE",
+      "record_sha256": "837e302ab7beb8e2b575bb5761a3490ee81c2bff9ced281408fd2395a809e4c8",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "taxon": 10090
+    },
+    "Q8WSF8": {
+      "entry": {
+        "entryVersion": 137,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "gene": "",
+      "id": "Q8WSF8_APLCA",
+      "record_sha256": "6bf17915da4d59b9dc25c5d80aff620dff91516d6d98b6a8224732da8119a57e",
+      "reviewed": false,
+      "taxon": 6500
+    },
+    "Q8WTT0": {
+      "entry": {
+        "entryVersion": 180,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11748283",
+          "21880719",
+          "25995448"
+        ]
+      },
+      "gene": "CLEC4C",
+      "id": "CLC4C_HUMAN",
+      "record_sha256": "5175d7f2d235a18b346cc52a5bae7e26257b57e4bfb022688268bc3ea88d318c",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "24425442",
+          "25995448"
+        ]
+      },
+      "taxon": 9606
+    },
+    "Q91VJ1": {
+      "entry": {
+        "entryVersion": 153,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "19131592",
+          "19158675",
+          "19158676",
+          "19158679",
+          "20351692",
+          "20351693",
+          "20417169",
+          "20457908",
+          "21902795",
+          "22555457",
+          "23567559",
+          "26095253",
+          "26107252",
+          "27846608",
+          "32350463",
+          "33505023",
+          "34006824",
+          "34471287"
+        ]
+      },
+      "gene": "Aim2",
+      "id": "AIM2_MOUSE",
+      "record_sha256": "76bcea66ef2ef1f37ad1a6fd44eb42e4159e0e81036a72c265434c6c9cf7134d",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "19131592",
+          "23850291",
+          "33505023",
+          "34471287"
+        ]
+      },
+      "taxon": 10090
+    },
+    "Q96FE5": {
+      "entry": {
+        "entryVersion": 198,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "14966521",
+          "15694321",
+          "15895088"
+        ]
+      },
+      "gene": "LINGO1",
+      "id": "LIGO1_HUMAN",
+      "record_sha256": "49669d89cc80144bfd1fa1d274c07c4d7bceb4f0583346abc23b5a4aa281ce66",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "14966521",
+          "15694321",
+          "17005555",
+          "19052207"
+        ]
+      },
+      "taxon": 9606
+    },
+    "Q96LC7": {
+      "entry": {
+        "entryVersion": 211,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 3
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269",
+          "ECO:0000305"
+        ],
+        "pmids": [
+          "11284738",
+          "12163025",
+          "25450598"
+        ]
+      },
+      "gene": "SIGLEC10",
+      "id": "SIG10_HUMAN",
+      "record_sha256": "784b196d887fa85ce75b465e954b18e850ca288da16c8eb8f85166b260a37f12",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "12163025",
+          "19264983"
+        ]
+      },
+      "taxon": 9606
+    },
+    "Q99720": {
+      "entry": {
+        "entryVersion": 194,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "16472803",
+          "9341151"
+        ]
+      },
+      "gene": "SIGMAR1",
+      "id": "SGMR1_HUMAN",
+      "record_sha256": "b9afde9d35ebc6bcab76c1d712eb97bd54759021b15c810736dfceca804fc452",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "27042935"
+        ]
+      },
+      "taxon": 9606
+    },
+    "Q99836": {
+      "entry": {
+        "entryVersion": 232,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "15361868",
+          "18292575",
+          "19506249",
+          "20855887",
+          "24316379",
+          "33718825",
+          "37971847",
+          "40638072",
+          "9013863"
+        ]
+      },
+      "gene": "MYD88",
+      "id": "MYD88_HUMAN",
+      "record_sha256": "25cd1283d3e64803cafbee76c4855e5452d0c14b052011c958925cd7b0a5e53d",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "15361868",
+          "15492225",
+          "16286016",
+          "16951688",
+          "17322885",
+          "18292575",
+          "19265123",
+          "19506249",
+          "19948740",
+          "20696886",
+          "20855887",
+          "20966070",
+          "21179087",
+          "22155231",
+          "23453969",
+          "23569230",
+          "24265315",
+          "24316379",
+          "24618691",
+          "25369374",
+          "29395066",
+          "36232715",
+          "40638072"
+        ]
+      },
+      "taxon": 9606
+    },
+    "Q99P67": {
+      "entry": {
+        "entryVersion": 137,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "gene": "Sost",
+      "id": "SOST_RAT",
+      "record_sha256": "8a57f6543e32983d7b3552389a7c2ef9408f577daed8886f76964ad3b86c064b",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "taxon": 10116
+    },
+    "Q9BQB4": {
+      "entry": {
+        "entryVersion": 190,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "15908424"
+        ]
+      },
+      "gene": "SOST",
+      "id": "SOST_HUMAN",
+      "record_sha256": "aa82ce019e82de100c3da42eeb405ce9c2f9304a55982fed2b57a40320982855",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "15908424",
+          "21471202"
+        ]
+      },
+      "taxon": 9606
+    },
+    "Q9HC29": {
+      "entry": {
+        "entryVersion": 231,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11087742",
+          "12514169",
+          "12527755",
+          "12626759",
+          "12871942",
+          "15044951",
+          "15198989",
+          "15998797",
+          "17355968",
+          "18511561",
+          "19701189",
+          "20637199",
+          "20698950",
+          "21887730",
+          "22857257",
+          "23322906",
+          "23806334",
+          "27007849",
+          "27283905",
+          "27748583",
+          "28436939",
+          "31649195",
+          "33942347",
+          "36002575"
+        ]
+      },
+      "gene": "NOD2",
+      "id": "NOD2_HUMAN",
+      "record_sha256": "53f08d0a816ac65ea29569f4c455558a0143368695503e37c841d3243cec10c9",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11087742",
+          "15044951",
+          "16203728",
+          "17355968",
+          "18511561",
+          "19592251",
+          "19701189",
+          "20637199",
+          "21887730",
+          "22700971",
+          "23019338",
+          "23300079",
+          "23376921",
+          "23711367",
+          "24790089",
+          "24960071",
+          "25891078",
+          "27812135",
+          "28436939",
+          "30279485",
+          "30478312",
+          "30559449",
+          "36221902"
+        ]
+      },
+      "taxon": 9606
+    },
+    "Q9HCN6": {
+      "entry": {
+        "entryVersion": 194,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 4
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "10961879",
+          "18955485"
+        ]
+      },
+      "gene": "GP6",
+      "id": "GPVI_HUMAN",
+      "record_sha256": "b309237dcf0c41c030f46022c66c21249875baf9c1403b7acdaec850938ed6d6",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "10961879",
+          "21552524",
+          "9295288"
+        ]
+      },
+      "taxon": 9606
+    },
+    "Q9NNX6": {
+      "entry": {
+        "entryVersion": 211,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "10721994",
+          "10721995",
+          "11017109",
+          "11799126",
+          "11859097",
+          "12433371",
+          "12502850",
+          "12504546",
+          "12574325",
+          "12682107",
+          "15140961",
+          "1518869",
+          "15371595",
+          "15479853",
+          "16092920",
+          "16379498",
+          "16415006",
+          "16537615",
+          "16816373",
+          "18796707",
+          "21191006",
+          "21203928",
+          "21767814",
+          "22090124",
+          "22496863",
+          "24623090"
+        ]
+      },
+      "gene": "CD209",
+      "id": "CD209_HUMAN",
+      "record_sha256": "d3fc189694b57fa41953ead23b539a13c902e7ae954d776b43b39431c6fce431",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11384997",
+          "11739956",
+          "11799126",
+          "12433371",
+          "12502850",
+          "12504546",
+          "12682107",
+          "15140961",
+          "1518869",
+          "15371595",
+          "15479853",
+          "16246332",
+          "16415006",
+          "16537615",
+          "16816373",
+          "18796707",
+          "21191006",
+          "21203928",
+          "21767814",
+          "22090124",
+          "22496863",
+          "22700724",
+          "23966408",
+          "24623090"
+        ]
+      },
+      "taxon": 9606
+    },
+    "Q9NYJ7": {
+      "entry": {
+        "entryVersion": 216,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "gene": "DLL3",
+      "id": "DLL3_HUMAN",
+      "record_sha256": "f0b0671090e2f7e8e45f28b14f2eff58a3291bee98bb9c0804c47f12363146b7",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "taxon": 9606
+    },
+    "Q9NYZ4": {
+      "entry": {
+        "entryVersion": 195,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 2
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "10625619",
+          "10856141",
+          "27357658"
+        ]
+      },
+      "gene": "SIGLEC8",
+      "id": "SIGL8_HUMAN",
+      "record_sha256": "8203861fbe3440774334813bd1d3ff55c1abd190ef4ce8013cdfd7656411b5f3",
+      "reviewed": true,
+      "taxon": 9606
+    },
+    "Q9R0C9": {
+      "entry": {
+        "entryVersion": 141,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11861817",
+          "11988171",
+          "15170821",
+          "15466698",
+          "16522641",
+          "9489711"
+        ]
+      },
+      "gene": "Sigmar1",
+      "id": "SGMR1_RAT",
+      "record_sha256": "433ac39331f2673a61de2564ba903a7dd4651523e9014605f9c53775f0289d1f",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "11149946",
+          "11988171"
+        ]
+      },
+      "taxon": 10116
+    },
+    "Q9R0Q8": {
+      "entry": {
+        "entryVersion": 166,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "18490740",
+          "18509109",
+          "18776906",
+          "19171887",
+          "20008526",
+          "23602766"
+        ]
+      },
+      "gene": "Clec4e",
+      "id": "CLC4E_MOUSE",
+      "record_sha256": "4539183c5bebc7156a8e11c12d0e2092bd4155838f54bf87596fc14c2e644fe6",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "18509109",
+          "23602766"
+        ]
+      },
+      "taxon": 10090
+    },
+    "Q9R168": {
+      "entry": {
+        "entryVersion": 135,
+        "lastAnnotationUpdateDate": "2026-09-02",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "gene": "Sfrp1",
+      "id": "SFRP1_RAT",
+      "record_sha256": "c0b8b0bd859f04941ffc42c6ebe545749bf885847eeedf9231c8738faf2a82aa",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250"
+        ],
+        "pmids": []
+      },
+      "taxon": 10116
+    },
+    "Q9UBK2": {
+      "entry": {
+        "entryVersion": 219,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "10713165",
+          "16753578",
+          "20005308",
+          "21376232",
+          "23142079",
+          "23836911",
+          "28363985",
+          "32433991"
+        ]
+      },
+      "gene": "PPARGC1A",
+      "id": "PRGC1_HUMAN",
+      "record_sha256": "89bfb640cd55918458628ec9a6b4cbd13a9938dc7f72fba402cbbf5e95d4fab3",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "10713165",
+          "17050673",
+          "28363985",
+          "32433991"
+        ]
+      },
+      "taxon": 9606
+    },
+    "Q9ULY5": {
+      "entry": {
+        "entryVersion": 180,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "function": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "18509109",
+          "23602766",
+          "24101491"
+        ]
+      },
+      "gene": "CLEC4E",
+      "id": "CLC4E_HUMAN",
+      "record_sha256": "283ae097f209f17e4899b7f5a7933ed2fc6ea9efe096b967ef3b9ce8f7b747b9",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "18509109"
+        ]
+      },
+      "taxon": 9606
+    },
+    "Q9Y618": {
+      "entry": {
+        "entryVersion": 249,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 3
+      },
+      "function": {
+        "basis": [
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "10077563",
+          "10097068",
+          "15632172",
+          "18212045",
+          "20812024",
+          "22230954",
+          "23911289"
+        ]
+      },
+      "gene": "NCOR2",
+      "id": "NCOR2_HUMAN",
+      "record_sha256": "ae1a351b8321b413e8b1a408564676f67b7a7a9dced2cc558990963b830f7488",
+      "reviewed": true,
+      "subunit": {
+        "basis": [
+          "ECO:0000250",
+          "ECO:0000269"
+        ],
+        "pmids": [
+          "10809664",
+          "10944117",
+          "11331609",
+          "11533236",
+          "11739383",
+          "11931768",
+          "12554770",
+          "14690607",
+          "15454082",
+          "16121196",
+          "18212045",
+          "19786558",
+          "19858209",
+          "20543827",
+          "20812024",
+          "21240272",
+          "22230954",
+          "23372760",
+          "23911289",
+          "30341416"
+        ]
+      },
+      "taxon": 9606
+    },
+    "Q9YGV3": {
+      "entry": {
+        "entryVersion": 161,
+        "lastAnnotationUpdateDate": "2026-11-04",
+        "sequenceVersion": 1
+      },
+      "gene": "ahr2",
+      "id": "Q9YGV3_DANRE",
+      "record_sha256": "de84e1eec03c917b379ee540bacd6909115212350027373a1cf627b5151413ac",
+      "reviewed": false,
+      "taxon": 7955
+    }
+  },
+  "sources": [
+    {
+      "records": 30,
+      "release": "2026_04",
+      "sha256": "c34ea876b50fb5e3348bab7ae790ab10154b57c269cb62775b2a42a1bb9bb794",
+      "url": "https://rest.uniprot.org/uniprotkb/search?query=%28accession%3AA0A2K5TV20+OR+accession%3AA6I0Z0+OR+accession%3AA6IZR3+OR+accession%3AB1AH88+OR+accession%3AF1M391+OR+accession%3AG3H8F4+OR+accession%3AH0V073+OR+accession%3AO00206+OR+accession%3AO00264+OR+accession%3AO02747+OR+accession%3AO14862+OR+accession%3AO15173+OR+accession%3AO15553+OR+accession%3AO43427+OR+accession%3AO54908+OR+accession%3AO55242+OR+accession%3AO60449+OR+accession%3AO75197+OR+accession%3AO75330+OR+accession%3AO75376+OR+accession%3AO75581+OR+accession%3AO94907+OR+accession%3AO95153+OR+accession%3AP01730+OR+accession%3AP06729+OR+accession%3AP07359+OR+accession%3AP07766+OR+accession%3AP0C191+OR+accession%3AP13385+OR+accession%3AP15391%29&format=json&size=100&fields=accession%2Cid%2Cgene_names%2Corganism_id%2Cversion%2Csequence_version%2Cdate_modified%2Ccc_function%2Ccc_subunit"
+    },
+    {
+      "records": 30,
+      "release": "2026_04",
+      "sha256": "7dd780d5205cc8120faeab7d3a3bb2b48d8c359e165fbafeb1febbefe6387047",
+      "url": "https://rest.uniprot.org/uniprotkb/search?query=%28accession%3AP16257+OR+accession%3AP16422+OR+accession%3AP18827+OR+accession%3AP24390+OR+accession%3AP24592+OR+accession%3AP26715+OR+accession%3AP30203+OR+accession%3AP30535+OR+accession%3AP30536+OR+accession%3AP32004+OR+accession%3AP33681+OR+accession%3AP33947+OR+accession%3AP34741+OR+accession%3AP40259+OR+accession%3AP42081+OR+accession%3AP50637+OR+accession%3AP58154+OR+accession%3AP78310+OR+accession%3AP97879+OR+accession%3AQ00765+OR+accession%3AQ07969+OR+accession%3AQ08722+OR+accession%3AQ13477+OR+accession%3AQ13635+OR+accession%3AQ14242+OR+accession%3AQ3MHW7+OR+accession%3AQ3TBT3+OR+accession%3AQ5BJF2+OR+accession%3AQ5U3Y7+OR+accession%3AQ60492%29&format=json&size=100&fields=accession%2Cid%2Cgene_names%2Corganism_id%2Cversion%2Csequence_version%2Cdate_modified%2Ccc_function%2Ccc_subunit"
+    },
+    {
+      "records": 30,
+      "release": "2026_04",
+      "sha256": "b8ebd2f2b78c5977043fd3bea8ba286ac4137a15f57818012e4b84d36b843073",
+      "url": "https://rest.uniprot.org/uniprotkb/search?query=%28accession%3AQ6EIG7+OR+accession%3AQ6RCS8+OR+accession%3AQ6ZMC9+OR+accession%3AQ7Z628+OR+accession%3AQ86WV6+OR+accession%3AQ8C4U3+OR+accession%3AQ8N474+OR+accession%3AQ8NFT8+OR+accession%3AQ8VD00+OR+accession%3AQ8WSF8+OR+accession%3AQ8WTT0+OR+accession%3AQ91VJ1+OR+accession%3AQ96FE5+OR+accession%3AQ96LC7+OR+accession%3AQ99720+OR+accession%3AQ99836+OR+accession%3AQ99P67+OR+accession%3AQ9BQB4+OR+accession%3AQ9HC29+OR+accession%3AQ9HCN6+OR+accession%3AQ9NNX6+OR+accession%3AQ9NYJ7+OR+accession%3AQ9NYZ4+OR+accession%3AQ9R0C9+OR+accession%3AQ9R0Q8+OR+accession%3AQ9R168+OR+accession%3AQ9UBK2+OR+accession%3AQ9ULY5+OR+accession%3AQ9Y618+OR+accession%3AQ9YGV3%29&format=json&size=100&fields=accession%2Cid%2Cgene_names%2Corganism_id%2Cversion%2Csequence_version%2Cdate_modified%2Ccc_function%2Ccc_subunit"
+    }
+  ]
+}

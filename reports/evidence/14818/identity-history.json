@@ -1,0 +1,139 @@
+{
+  "B1AH88": {
+    "first": {
+      "accession": "B1AH88",
+      "database": "TrEMBL",
+      "entryVersion": 1,
+      "firstRelease": "13.2/38.2",
+      "firstReleaseDate": "08-Apr-2008",
+      "lastRelease": "13.3/38.3",
+      "lastReleaseDate": "29-Apr-2008",
+      "name": "B1AH88_HUMAN",
+      "sequenceVersion": 1
+    },
+    "last": {
+      "accession": "B1AH88",
+      "database": "Swiss-Prot",
+      "entryVersion": 108,
+      "firstRelease": "2026_04/2026_04",
+      "firstReleaseDate": "04-Nov-2026",
+      "lastRelease": "2026_04/2026_04",
+      "lastReleaseDate": "04-Nov-2026",
+      "name": "TSPOB_HUMAN",
+      "sequenceVersion": 1
+    },
+    "names": [
+      "B1AH88_HUMAN",
+      "TSPOB_HUMAN"
+    ],
+    "sequence_versions": [
+      1
+    ],
+    "sha256": "aa9cefbcf2bde1743106ef6e12780bcfdf0f5da000dced77e4a5d943324ea432",
+    "uniprot": {
+      "HGNC": [
+        "HGNC:1158"
+      ],
+      "length": 102,
+      "primary": "B1AH88",
+      "secondary": [
+        "Q13849",
+        "Q6IAZ7"
+      ],
+      "sequence_crc64": "E439ABAB50F56CA8",
+      "sha256": "7906c426ee0dc9e2375b8000546de919c01c34aa880d8b856d950a943bfbd4e9",
+      "url": "https://rest.uniprot.org/uniprotkb/B1AH88.json"
+    },
+    "url": "https://rest.uniprot.org/unisave/B1AH88?format=json&size=500",
+    "versions": 108
+  },
+  "CHEMBL3875": {
+    "links": [
+      [
+        2195,
+        "A6IZR3"
+      ]
+    ],
+    "name": "Thyrotropin-releasing hormone receptor 2",
+    "sha256": "ea10c1cca42f3767ff2d052fe51d76363049225e26b4677938052387af578e06",
+    "taxon": 10116,
+    "url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL3875.json"
+  },
+  "CHEMBL5139": {
+    "links": [
+      [
+        3443,
+        "B1AH88"
+      ]
+    ],
+    "name": "Peripheral-type benzodiazepine receptor",
+    "sha256": "667e54ac9d0c0563bf677ed8d183f36e6520f87029e00649a7462264eddfdf62",
+    "taxon": 9606,
+    "url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL5139.json"
+  },
+  "CHEMBL5742": {
+    "links": [
+      [
+        4097,
+        "P30536"
+      ]
+    ],
+    "name": "Translocator protein",
+    "sha256": "610b05c774e7bb191c9198ded27d34db91fcd220889999c59427bcdfa07d7332",
+    "taxon": 9606,
+    "url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL5742.json"
+  },
+  "P30536": {
+    "first": {
+      "accession": "P30536",
+      "database": "Swiss-Prot",
+      "entryVersion": 1,
+      "firstRelease": "25.0",
+      "firstReleaseDate": "01-Apr-1993",
+      "lastRelease": "27.0",
+      "lastReleaseDate": "01-Oct-1993",
+      "name": "PKBS_HUMAN",
+      "sequenceVersion": 1
+    },
+    "last": {
+      "accession": "P30536",
+      "database": "Swiss-Prot",
+      "entryVersion": 213,
+      "firstRelease": "2026_04/2026_04",
+      "firstReleaseDate": "04-Nov-2026",
+      "lastRelease": "2026_04/2026_04",
+      "lastReleaseDate": "04-Nov-2026",
+      "name": "TSPO_HUMAN",
+      "sequenceVersion": 3
+    },
+    "names": [
+      "BZRP_HUMAN",
+      "PKBS_HUMAN",
+      "TSPOA_HUMAN",
+      "TSPO_HUMAN"
+    ],
+    "sequence_versions": [
+      1,
+      2,
+      3
+    ],
+    "sha256": "859037576ea91e567dcaa8ca70d842822e99038773cbfaaf4b5036d178f41679",
+    "uniprot": {
+      "HGNC": [
+        "HGNC:1158"
+      ],
+      "length": 169,
+      "primary": "P30536",
+      "secondary": [
+        "Q53Y59",
+        "Q6ICF9",
+        "Q96TF6"
+      ],
+      "sequence_crc64": "6DD741BF99AB89D9",
+      "sha256": "b704e09d94aa7cbf5df0258b64a6b0051d572fc9e3e439666ef8d9fb6cdfefba",
+      "url": "https://rest.uniprot.org/uniprotkb/P30536.json"
+    },
+    "url": "https://rest.uniprot.org/unisave/P30536?format=json&size=500",
+    "versions": 213
+  }
+}
