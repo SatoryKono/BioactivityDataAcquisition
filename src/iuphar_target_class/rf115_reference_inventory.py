@@ -57,6 +57,26 @@ REGISTRY_BLOCKED = "BLOCKED.md"
 REGISTRY_INPUT = "input.csv"
 SUMMARY_NAME = "rf115-reference-inventory.json"
 LEDGER_NAME = "rf115-named-controls.csv"
+BLIND_REVIEW_V2 = "blind-review-v2.csv"
+BLIND_REVIEW = "blind-review.csv"
+OUTSIDE_CONTROLS = "outside-controls.csv"
+REVIEWER_V2 = "reviewer-v2.zip"
+PROTOCOL_A_KEY = "protocol-A-254-ids"
+RF008_CLASS_CONTROLS_KEY = "rf008-class-control-90-ids"
+FIELD_RF008_COHORT = "rf008_cohort"
+FIELD_RF008_INDEPENDENT = "rf008_independent_references"
+FIELD_RF008_CLASS_CONTROLS = "rf008_separate_user_class_controls"
+FIELD_EXTENSION_RF008 = "extension_intersection_with_rf008"
+FIELD_CHEMBL = "chembl"
+FIELD_COMPOSITE = "composite"
+FIELD_TARGET = "target"
+READY = "READY"
+BLOCKED = "BLOCKED"
+ABSENT = "ABSENT"
+PRESENT = "PRESENT"
+TARGET_ID = "target_id"
+IN_L2C = "in_l2c"
+HOLD_IS_GOLD = "hold_is_gold"
 BLIND_V2_SHA256 = "f47ca21d72e1afdc8b656fde8b049520fcbdde839d60a01103d4188160872a4c"  # pragma: allowlist secret
 BLIND_V1_SHA256 = "c997204975d94ba44897a92f1cfd0847dccbc72fa1fad2242cdbf3fed46b5895"  # pragma: allowlist secret
 REGISTRY_INPUT_SHA256 = "9090ae652c0ee8950650998779eeff53917bcafa35f12f26b73318c44952b76f"  # pragma: allowlist secret
@@ -117,24 +137,24 @@ L2C_HOLD_IDS = (
     "CHEMBL4630804",
 )
 LEDGER_FIELDS = (
-    "target_id",
+    TARGET_ID,
     "in_independent_685",
     "in_user22",
     "in_rf008_proposals_22",
-    "in_l2c",
+    IN_L2C,
     "prior_independent_verdict",
     "class_observed",
     "subclass_status",
-    "hold_is_gold",
+    HOLD_IS_GOLD,
     "reason",
 )
 ABSENT_INPUTS = (
-    "blind-review-v2.csv",
-    "blind-review.csv",
-    "outside-controls.csv",
-    "reviewer-v2.zip",
-    "protocol-A-254-ids",
-    "rf008-class-control-90-ids",
+    BLIND_REVIEW_V2,
+    BLIND_REVIEW,
+    OUTSIDE_CONTROLS,
+    REVIEWER_V2,
+    PROTOCOL_A_KEY,
+    RF008_CLASS_CONTROLS_KEY,
 )
 
 
@@ -170,7 +190,7 @@ def _json_object(path: Path, expected: str) -> dict[str, object]:
 
 
 def _unique_ids(rows: tuple[dict[str, str], ...], label: str) -> set[str]:
-    ids = [row["target_id"] for row in rows]
+    ids = [row[TARGET_ID] for row in rows]
     unique = set(ids)
     if len(ids) != len(unique):
         raise ValueError(f"{label} contains duplicate target_id values")
@@ -178,7 +198,7 @@ def _unique_ids(rows: tuple[dict[str, str], ...], label: str) -> set[str]:
 
 
 def _index(rows: tuple[dict[str, str], ...]) -> dict[str, dict[str, str]]:
-    return {row["target_id"]: row for row in rows}
+    return {row[TARGET_ID]: row for row in rows}
 
 
 def _flag(value: bool) -> str:
@@ -190,34 +210,34 @@ def _absent_paths(repo_root: Path) -> dict[str, str]:
     registry = repo_root / REGISTRY_RELATIVE
     found: dict[str, str] = {}
     candidates = {
-        "blind-review-v2.csv": (
-            repo_root / "blind-review-v2.csv",
-            evidence / "blind-review-v2.csv",
+        BLIND_REVIEW_V2: (
+            repo_root / BLIND_REVIEW_V2,
+            evidence / BLIND_REVIEW_V2,
         ),
-        "blind-review.csv": (
-            repo_root / "blind-review.csv",
-            evidence / "blind-review.csv",
+        BLIND_REVIEW: (
+            repo_root / BLIND_REVIEW,
+            evidence / BLIND_REVIEW,
         ),
-        "outside-controls.csv": (
-            repo_root / "outside-controls.csv",
-            evidence / "outside-controls.csv",
+        OUTSIDE_CONTROLS: (
+            repo_root / OUTSIDE_CONTROLS,
+            evidence / OUTSIDE_CONTROLS,
         ),
-        "reviewer-v2.zip": (
-            repo_root / "reviewer-v2.zip",
-            evidence / "reviewer-v2.zip",
+        REVIEWER_V2: (
+            repo_root / REVIEWER_V2,
+            evidence / REVIEWER_V2,
         ),
         REGISTRY_INPUT: (registry / REGISTRY_INPUT,),
     }
     for name, paths in candidates.items():
         present = any(path.is_file() for path in paths)
-        found[name] = "PRESENT" if present else "ABSENT"
-    found["protocol-A-254-ids"] = "ABSENT"
-    found["rf008-class-control-90-ids"] = "ABSENT"
+        found[name] = PRESENT if present else ABSENT
+    found[PROTOCOL_A_KEY] = ABSENT
+    found[RF008_CLASS_CONTROLS_KEY] = ABSENT
     return found
 
 
 def _require_absent(status: Mapping[str, str]) -> None:
-    present = [name for name, value in status.items() if value != "ABSENT"]
+    present = [name for name, value in status.items() if value != ABSENT]
     if present:
         raise ValueError(
             "RF-115 freeze inputs appeared without a new inventory: "
@@ -267,14 +287,14 @@ def build_named_controls(
     rows: list[dict[str, str]] = []
     for target_id in NAMED_CONTROL_IDS:
         independent = independent_rows.get(target_id)
-        in_l2c = bool(independent and independent.get("in_l2c") == "1")
+        in_l2c = bool(independent and independent.get(IN_L2C) == "1")
         rows.append(
             {
-                "target_id": target_id,
+                TARGET_ID: target_id,
                 "in_independent_685": _flag(target_id in independent_ids),
                 "in_user22": _flag(target_id in user22_ids),
                 "in_rf008_proposals_22": _flag(target_id in proposals_ids),
-                "in_l2c": _flag(in_l2c),
+                IN_L2C: _flag(in_l2c),
                 "prior_independent_verdict": (
                     independent["verdict"] if independent else ""
                 ),
@@ -282,7 +302,7 @@ def build_named_controls(
                     target_id, independent_rows, user22_rows
                 ),
                 "subclass_status": "UNCONFIRMED",
-                "hold_is_gold": "0",
+                HOLD_IS_GOLD: "0",
                 "reason": _named_reason(target_id, independent),
             }
         )
@@ -375,21 +395,19 @@ def _control_counts(control_set: Mapping[str, object]) -> dict[str, int]:
     if not isinstance(controls, dict):
         raise TypeError("control-set.controls must be an object")
     counts = {
-        "rf008_cohort": int(controls["rf008_cohort"]),
-        "rf008_independent_references": int(controls["rf008_independent_references"]),
-        "rf008_separate_user_class_controls": int(
-            controls["rf008_separate_user_class_controls"]
-        ),
-        "extension_intersection_with_rf008": int(
-            controls["extension_intersection_with_rf008"]
-        ),
+        FIELD_RF008_COHORT: int(controls[FIELD_RF008_COHORT]),
+        FIELD_RF008_INDEPENDENT: int(controls[FIELD_RF008_INDEPENDENT]),
+        FIELD_RF008_CLASS_CONTROLS: int(controls[FIELD_RF008_CLASS_CONTROLS]),
+        FIELD_EXTENSION_RF008: int(controls[FIELD_EXTENSION_RF008]),
     }
-    if counts != {
-        "rf008_cohort": RF008_COHORT,
-        "rf008_independent_references": PROPOSALS22_COUNT,
-        "rf008_separate_user_class_controls": RF008_CLASS_CONTROLS,
-        "extension_intersection_with_rf008": 0,
-    }:
+    expected = {
+        FIELD_RF008_COHORT: RF008_COHORT,
+        FIELD_RF008_INDEPENDENT: PROPOSALS22_COUNT,
+        FIELD_RF008_CLASS_CONTROLS: RF008_CLASS_CONTROLS,
+        FIELD_EXTENSION_RF008: 0,
+    }
+    drifted = [key for key, value in expected.items() if counts[key] != value]
+    if drifted:
         raise ValueError("RF-008 control-set counts drifted")
     return counts
 
@@ -399,15 +417,17 @@ def _readiness_marks(readiness: Mapping[str, object]) -> dict[str, str]:
     if not isinstance(statuses, dict):
         raise TypeError("rf100 statuses must be an object")
     marks = {
-        "chembl": str(statuses["chembl"]),
-        "composite": str(statuses["composite"]),
-        "target": str(statuses["target"]),
+        FIELD_CHEMBL: str(statuses[FIELD_CHEMBL]),
+        FIELD_COMPOSITE: str(statuses[FIELD_COMPOSITE]),
+        FIELD_TARGET: str(statuses[FIELD_TARGET]),
     }
-    if marks != {
-        "chembl": "READY",
-        "composite": "BLOCKED",
-        "target": "READY",
-    }:
+    expected = {
+        FIELD_CHEMBL: READY,
+        FIELD_COMPOSITE: BLOCKED,
+        FIELD_TARGET: READY,
+    }
+    drifted = [key for key, value in expected.items() if marks[key] != value]
+    if drifted:
         raise ValueError("RF-100 readiness marks drifted")
     return marks
 
@@ -425,9 +445,9 @@ def _registry_block(manifest: Mapping[str, object]) -> dict[str, object]:
         raise ValueError("979 registry L2C overlap drifted")
     return {
         "decisions": 0,
-        "input_csv": "ABSENT",
+        "input_csv": ABSENT,
         "manifest_status": "EXTERNAL_INPUT_REQUIRED",
-        "status": "BLOCKED",
+        "status": BLOCKED,
         "total_claimed": REGISTRY_TOTAL,
     }
 
@@ -450,7 +470,7 @@ def _assert_l2c(
     independent_rows: tuple[dict[str, str], ...],
     independent_index: Mapping[str, dict[str, str]],
 ) -> None:
-    l2c_ids = {row["target_id"] for row in independent_rows if row.get("in_l2c") == "1"}
+    l2c_ids = {row[TARGET_ID] for row in independent_rows if row.get(IN_L2C) == "1"}
     l2c_hold = {
         target_id
         for target_id in l2c_ids
@@ -496,7 +516,7 @@ def build_inventory(repo_root: Path) -> tuple[dict[str, object], list[dict[str, 
         "blind_cards": {
             "archive_v1_sha256": BLIND_V1_SHA256,
             "blind_review_v2_sha256": BLIND_V2_SHA256,
-            "status": "BLOCKED",
+            "status": BLOCKED,
         },
         "claimed": {
             "cards": CLAIMED_CARDS,
@@ -508,7 +528,7 @@ def build_inventory(repo_root: Path) -> tuple[dict[str, object], list[dict[str, 
             "rf008_intersect_979": CLAIMED_RF008_979_OVERLAP,
             "status": "CLAIMED_UNVERIFIED",
         },
-        "freeze": "BLOCKED",
+        "freeze": BLOCKED,
         "gold": {
             "delta_id": GOLD_DELTA_ID,
             "rows": GOLD_ROWS,
@@ -516,7 +536,7 @@ def build_inventory(repo_root: Path) -> tuple[dict[str, object], list[dict[str, 
             "version": GOLD_VERSION,
             "writes": 0,
         },
-        "hold_is_gold": False,
+        HOLD_IS_GOLD: False,
         "inputs": {
             "absent": absent,
             "pinned_sha256": {
@@ -531,7 +551,7 @@ def build_inventory(repo_root: Path) -> tuple[dict[str, object], list[dict[str, 
         "protocol_a": {
             "closed_ids": PROTOCOL_A_IDS,
             "reason": "signed protocol A and the 254-ID key are absent",
-            "status": "BLOCKED",
+            "status": BLOCKED,
         },
         "recomputed": {
             "independent_in_remaining": INDEPENDENT_COUNT,
