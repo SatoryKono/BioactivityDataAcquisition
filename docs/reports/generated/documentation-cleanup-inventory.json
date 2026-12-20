@@ -10897,6 +10897,34 @@
       "canonical_successor": null,
       "catalog_lifecycle": null,
       "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".md",
+      "freshness": "current",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 0,
+      "lifecycle": null,
+      "outbound_links": 0,
+      "owner": "BioETL Team",
+      "path": "docs/02-architecture/decisions/notes/TC-RF-211-axes-correspondence-table.md",
+      "recommended_action": "keep",
+      "root_doc_kind": null,
+      "section": "02-architecture",
+      "status": "Canonical",
+      "surface_family": "canonical",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
       "declared_class": "published",
       "declared_status": "active",
       "diagram_kind": "diagram_governance",
@@ -122894,7 +122922,854 @@
       "tracking_state": "tracked"
     }
   ],
-  "generated_routes": [],
+  "generated_routes": [
+    {
+      "commit_policy": "tracked_quality_baseline",
+      "generator": "scripts/engineering/qa/report_adr_enforcement_matrix.py",
+      "id": "adr-enforcement-matrix",
+      "notes": "ADR enforcement JSON and Markdown are one generated evidence pair.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/adr-enforcement-matrix.json",
+        "reports/quality/adr-enforcement-matrix.md"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "scripts/generate_adr_registry.py",
+      "id": "adr-registry-generated-docs",
+      "notes": "ADR registry markdown and JSON artifacts are generated from accepted ADR files and must not be hand-edited.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/02-architecture/adr-registry.md",
+        "docs/02-architecture/adr-registry/"
+      ]
+    },
+    {
+      "commit_policy": "ignored_local_export",
+      "generator": "AI runtime memory, prompts, and local skill generators",
+      "id": "ai-local-generated-docs-helpers",
+      "notes": "AI runtime memory sheets, prompt templates, and local skill docs are machine-local helpers and not committed.",
+      "output_kind": "local_generated_docs_helpers",
+      "outputs": [
+        "docs/00-project/ai/memory/",
+        "docs/00-project/ai/prompts/",
+        "docs/00-project/ai/skills/local/"
+      ]
+    },
+    {
+      "commit_policy": "tracked_mirror_surface",
+      "generator": "scripts/ai/sync/governance.py and scripts/docs/checks/check_drift.py",
+      "id": "ai-runtime-governance-mirrors",
+      "notes": "AI runtime governance mirrors and deprecated alias pages are generated or drift-checked against runtime source surfaces; docs mirrors do not own runtime behavior.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/00-project/ai/agents/orchestration/",
+        "docs/00-project/ai/agents/agents/",
+        "docs/00-project/ai/agents/policy/",
+        "docs/00-project/ai/agents/policy/AI_RUNTIME_MIRROR_OWNERSHIP.md",
+        "docs/00-project/ai/agents/policy/MCP_LOCAL_RUNTIME_CONFIG.md",
+        "docs/00-project/ai/agents/policy/SPECIALIST_PROFILE_TEMPLATE.md"
+      ]
+    },
+    {
+      "commit_policy": "tracked_mirror_surface",
+      "generator": "scripts/ai/codex/check_skills_mirror.sh",
+      "id": "ai-skill-license-mirrors",
+      "notes": "Third-party skill license mirrors are retained for attribution and should be refreshed through the skill mirror workflow, not edited as canonical BioETL docs.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/00-project/ai/skills/global/.system/",
+        "docs/00-project/ai/skills/global/*/LICENSE"
+      ]
+    },
+    {
+      "commit_policy": "tracked_mirror_surface",
+      "generator": "scripts/ai/codex/check_skills_mirror.sh",
+      "id": "ai-skill-reference-mirror",
+      "notes": "Skill reference bundle copies are intentional mirrors used by skills-consistency checks; exact duplicates with local skill references are expected and must be refreshed from runtime skill sources.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/00-project/ai/skills/_references/"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "docs API reference generation workflow",
+      "id": "api-reference-generated-docs",
+      "notes": "Published API reference pages are generated from source-level layer inventories and remain tracked curated docs for documentation builds.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/04-reference/api/"
+      ]
+    },
+    {
+      "commit_policy": "ignored_local_output",
+      "generator": "scripts/engineering/qa/reduce_architecture_debt.py",
+      "id": "architecture-debt-execution-plan-quality-report",
+      "notes": "Architecture debt execution plans route to reports/quality.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/architecture_debt_execution_plan_YYYY-MM-DD-HH-MM.json"
+      ]
+    },
+    {
+      "commit_policy": "ignored_local_output",
+      "generator": "scripts/engineering/qa/generate_architecture_debt_tasks.py",
+      "id": "architecture-debt-task-backlog-quality-report",
+      "notes": "Architecture debt task backlog JSON is generated under reports/quality.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/tasks_architecture_metric_exemptions_YYYY-MM-DD-HH-MM.json"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "scripts/engineering/qa/generate_architecture_dependency_map.py",
+      "id": "architecture-dependency-map-generated-docs",
+      "notes": "Architecture dependency maps are deterministic generated docs.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/02-architecture/generated/module-dependency-map.md",
+        "docs/02-architecture/generated/module-dependency-map.json"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "scripts/diagrams/render/generate_all_bundles.py",
+      "id": "architecture-diagram-bundles",
+      "notes": "Diagram bundle markdown is regenerated from curated diagram families.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/02-architecture/diagrams/bundles/"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "scripts/diagrams/render/generate_description_indexes.py",
+      "id": "architecture-diagram-description-indexes",
+      "notes": "Diagram description indexes and cards are maintained as derived publication support for ADR-040 diagram governance.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/02-architecture/diagrams/descriptions/"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "scripts/diagrams/render/generate_package_family_class_diagrams.py",
+      "id": "architecture-diagram-package-family-sources",
+      "notes": "Supplemental package-family class diagrams are regenerated from source-tree introspection and must not be hand-edited for cleanup.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/02-architecture/diagrams/class-diagrams/90-pkg-*.mmd"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "docs/02-architecture/diagrams/tooling/render.sh",
+      "id": "architecture-diagram-render-artifacts",
+      "notes": "Rendered diagram assets are regenerated from Mermaid sources through the checked diagram renderer and must not be hand-edited.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/02-architecture/diagrams/architecture/png/",
+        "docs/02-architecture/diagrams/architecture/svg/",
+        "docs/02-architecture/diagrams/class-diagrams/png/",
+        "docs/02-architecture/diagrams/class-diagrams/svg/",
+        "docs/02-architecture/diagrams/foundation/png/",
+        "docs/02-architecture/diagrams/foundation/svg/",
+        "docs/02-architecture/diagrams/views/png/",
+        "docs/02-architecture/diagrams/views/svg/"
+      ]
+    },
+    {
+      "commit_policy": "tracked_quality_evidence",
+      "generator": "reviewed read-only GitHub PR capture",
+      "id": "captured-test-telemetry-squash-provenance",
+      "notes": "Preserves captured run identity and binds it to its reviewed GitHub PR; live verification resolves a future squash without inventing its SHA.",
+      "output_kind": "test_report",
+      "outputs": [
+        "reports/test-telemetry/squash-provenance.json",
+        "reports/test-telemetry/history/"
+      ]
+    },
+    {
+      "commit_policy": "ignored_local_output",
+      "generator": "scripts/docs/matrix/generate_field_matrix.py",
+      "id": "chembl-field-matrix-generated-docs",
+      "notes": "Generated locally; not a tracked docs artifact (no gitignore allowlist).",
+      "output_kind": "ignored_docs_export",
+      "outputs": [
+        "docs/reports/generated/chembl_activity_field_matrix/"
+      ]
+    },
+    {
+      "commit_policy": "working_output",
+      "generator": "scripts/engineering/ci/quality_integral_gate.py",
+      "id": "ci-quality-integral-gate-report",
+      "notes": "Merge-gate quality metrics are emitted under reports/quality.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/ci-quality-metrics.json"
+      ]
+    },
+    {
+      "commit_policy": "tracked_quality_baseline",
+      "generator": "scripts/engineering/ci/update_test_telemetry_baseline.py",
+      "id": "committed-test-telemetry-baseline-summary-layer",
+      "notes": "Branch-consumable telemetry summaries are regenerated alongside the committed baseline refresh workflow.",
+      "output_kind": "test_report",
+      "outputs": [
+        "configs/quality/test_telemetry_baseline.yaml",
+        "docs/05-engineering/test-telemetry-baseline.md",
+        "reports/test-telemetry/coverage-summary.json",
+        "reports/test-telemetry/slowest-tests.json",
+        "reports/test-telemetry/slowest-tests.md"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "scripts/engineering/qa/generate_compatibility_facade_snapshot.py",
+      "id": "compatibility-facade-snapshot-generated-doc",
+      "notes": "Compatibility facade snapshot is generated from the curated compatibility facade inventory and must stay route-owned.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/02-architecture/07-compatibility-facade-snapshot.md"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "scripts/schema/analysis/generate_config_matrix.py",
+      "id": "config-comparison-matrix-generated-doc",
+      "notes": "Config comparison matrix is refreshed through `python -m scripts.schema generate-config-matrix --update`.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/04-reference/config_comparison_matrix.csv"
+      ]
+    },
+    {
+      "commit_policy": "tracked_quality_baseline",
+      "generator": "scripts/engineering/qa/report_artifact_duplication_audit.py",
+      "id": "config-contract-registry-artifact-duplication-quality-report",
+      "notes": "Exact-byte duplication visibility for config, contract, and registry artifacts excluded from JSCPD routing lives under reports/quality.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/config-contract-registry-artifact-duplication.json"
+      ]
+    },
+    {
+      "commit_policy": "tracked_quality_baseline",
+      "generator": "tests/architecture/_config_extra_forbid_inventory.py",
+      "id": "config-extra-forbid-inventory-quality-baseline",
+      "notes": "PSC RF-001 (#12566) effective-extra inventory, dual debt registries, and full runtime-root nested-path manifest. Does not migrate forbid (RF-002).\n",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/config-extra-forbid-inventory.json"
+      ]
+    },
+    {
+      "commit_policy": "tracked_quality_baseline",
+      "generator": "scripts/engineering/qa/report_contract_coverage_matrix.py",
+      "id": "contract-coverage-matrix-quality-baseline",
+      "notes": "Contract coverage matrix JSON/MD pair is a generated tracked baseline for entity config contract coverage; regenerate both together.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/contract-coverage-matrix.json",
+        "reports/quality/contract-coverage-matrix.md"
+      ]
+    },
+    {
+      "commit_policy": "working_output",
+      "generator": "scripts/engineering/ci/validate_contract_identity.py",
+      "id": "contract-identity-diagnostics-quality-report",
+      "notes": "Contract identity diagnostics are uploaded from reports/quality in CI.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/contract-identity-diagnostics.json"
+      ]
+    },
+    {
+      "commit_policy": "working_output",
+      "generator": "scripts/engineering/ci/validate_contract_registry.py",
+      "id": "contract-registry-diagnostics-quality-report",
+      "notes": "Contract registry diagnostics must not be emitted to repository root.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/contract-registry-diagnostics.json"
+      ]
+    },
+    {
+      "commit_policy": "working_output",
+      "generator": "scripts/engineering/ci/validate_registry_dq_refs.py",
+      "id": "contract-registry-dq-diagnostics-quality-report",
+      "notes": "Registry-to-DQ diagnostics are uploaded from reports/quality in CI.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/contract-registry-dq-diagnostics.json"
+      ]
+    },
+    {
+      "commit_policy": "working_output",
+      "generator": "scripts/engineering/ci/validate_schema_classifier_gate.py",
+      "id": "contract-schema-classifier-diagnostics-quality-report",
+      "notes": "Schema classifier diagnostics are uploaded from reports/quality in CI.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/contract-schema-classifier-diagnostics.json"
+      ]
+    },
+    {
+      "commit_policy": "ignored_ci_output",
+      "generator": ".github/workflows/contract-tests.yml",
+      "id": "contract-tests-junit-report",
+      "notes": "Contract test JUnit XML artifacts are uploaded from reports/junit.",
+      "output_kind": "test_report",
+      "outputs": [
+        "reports/junit/contract-results.xml"
+      ]
+    },
+    {
+      "commit_policy": "tracked_quality_baseline",
+      "generator": "scripts/engineering/ci/duplicate_run_coverage.py",
+      "id": "dashboard-adaptive-profile-duplicate-run-registry",
+      "notes": "Duplicate run registry for issue",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/dashboard-adaptive-profile-run-snapshot.json",
+        "reports/quality/dashboard-adaptive-profile-duplicate-runs.json",
+        "reports/quality/dashboard-adaptive-profile-duplicate-runs.md"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "historical DUX audit protocol (archived, issue",
+      "id": "dashboard-dux7-live-residual-protocol-archived",
+      "notes": "Archived DUX7 live residual protocol retained as a generated-classified historical artifact; not operator guidance.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/03-guides/dashboards/archive/audit-protocols/dux7-live-residual-protocol.md"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "scripts/ops/observability/grafana/render_nav_bus.py",
+      "id": "dashboard-navigation-contract-generated-doc",
+      "notes": "Dashboard navigation contract mirrors the machine-readable navigation links contract and shipped Grafana navigation bus.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/03-guides/dashboards/navigation-contract.md"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "scripts/engineering/qa/report_panel_title_inventory.py",
+      "id": "dashboard-panel-title-inventory-generated-doc",
+      "notes": "Dashboard panel title inventory mirrors shipped Grafana dashboard JSON for documentation and CI drift checks.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/03-guides/dashboards/panel-title-inventory.md"
+      ]
+    },
+    {
+      "commit_policy": "tracked_quality_evidence",
+      "generator": "scripts/engineering/qa/report_dashboard_scenes_parity.py",
+      "id": "dashboard-scenes-parity-ledger",
+      "notes": "Deterministic ADR-053 mapping from every shipped non-row JSON panel to one optional Scenes route disposition, source, basis, empty semantics, and authoritative JSON fallback.",
+      "output_kind": "observability_evidence",
+      "outputs": [
+        "reports/observability/scenes-parity-ledger.json",
+        "reports/observability/scenes-parity-ledger.md"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "scripts/docs/generate_dashboard_panel_inventory.py",
+      "id": "dashboard-shipped-panel-inventory-blocks",
+      "notes": "Shipped panel inventory blocks are injected between markers into per-dashboard panel guides from Grafana dashboard JSON; drift is enforced by `python -m scripts.docs generate-dashboard-panel-inventory --check` in docs.yml (DOCS-PIPE-002,",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/03-guides/dashboards/panels/"
+      ]
+    },
+    {
+      "commit_policy": "tracked_quality_baseline",
+      "generator": "scripts/engineering/qa/report_dead_code_inventory.py",
+      "id": "dead-code-inventory-quality-baseline",
+      "notes": "Dead-code inventory is a tracked static-import governance baseline.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/dead-code-inventory.json",
+        "reports/quality/dead-code-inventory.md"
+      ]
+    },
+    {
+      "commit_policy": "tracked_quality_baseline",
+      "generator": "scripts/engineering/qa/report_debt_governance_gates.py",
+      "id": "debt-governance-gates-quality-baseline",
+      "notes": "Debt governance gate rollup is a generated tracked baseline; do not change budgets or thresholds to satisfy drift.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/debt-governance-gates.json",
+        "reports/quality/debt-governance-gates.md"
+      ]
+    },
+    {
+      "commit_policy": "ignored_ci_output",
+      "generator": ".github/workflows/docker.yml",
+      "id": "docker-security-baseline-reports",
+      "notes": "Reproducible Docker security evidence is uploaded as a bounded CI artifact and SARIF is sent to the Security tab; generated scan outputs remain untracked.",
+      "output_kind": "security_report",
+      "outputs": [
+        "reports/security/trivy-results.sarif",
+        "reports/security/trivy-results.json",
+        "reports/security/trivy-base-results.json",
+        "reports/security/trivy-alerts.csv",
+        "reports/security/trivy-version.json",
+        "reports/security/github-trivy-alerts.json",
+        "reports/security/bioetl.spdx.json",
+        "reports/security/bioetl-image-provenance.txt",
+        "reports/security/bioetl-image-id.txt",
+        "reports/security/bioetl-pip-freeze.txt",
+        "reports/security/baseline.sha256",
+        "reports/security/bioetl-scanned-image.tar.zst"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "manual closeout plus architecture QA verification",
+      "id": "docker-stability-runbooks-generated-docs",
+      "notes": "Docker stability runbooks are retained as curated generated evidence and should not be treated as canonical process policy.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/05-operations/runbooks/docker-compose-project-migration.md",
+        "docs/05-operations/runbooks/docker-stability.md"
+      ]
+    },
+    {
+      "commit_policy": "ignored_local_export",
+      "generator": "scripts/docs/build/generate_docs_export.py",
+      "id": "docs-export-merged-markdown",
+      "notes": "Generated export artifacts are non-normative and ignored by git.",
+      "output_kind": "ignored_docs_export",
+      "outputs": [
+        "docs/exports/full-documentation-no-plans-reports-skills.merged.md"
+      ]
+    },
+    {
+      "commit_policy": "tracked_or_local_curated_generated_doc",
+      "generator": "multiple governed docs and quality generators",
+      "id": "docs-reports-generated-curated-misc",
+      "notes": "Fallback ownership route for generated documentation reports that live under the governed docs/reports generated namespace. More specific routes above this entry remain authoritative for known generators.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/reports/generated/"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "scripts/docs/checks/documentation_cleanup_inventory.py",
+      "id": "documentation-cleanup-inventory",
+      "notes": "Deterministic per-file documentation cleanup matrix for lifecycle, generated-artifact, duplicate, inbound-link, and recommended-action review.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/reports/generated/documentation-cleanup-inventory.json",
+        "docs/reports/generated/documentation-cleanup-inventory.md"
+      ]
+    },
+    {
+      "commit_policy": "tracked_quality_baseline",
+      "generator": "scripts/engineering/qa/report_domain_io_taint_inventory.py",
+      "id": "domain-io-taint-inventory-quality-baseline",
+      "notes": "Semantic Domain I/O taint evidence is tracked and checked against the current source tree.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/domain-io-taint-inventory.json"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "scripts/data_quality/check_dq_dsl_parity.py",
+      "id": "dq-contracts-generated-doc",
+      "notes": "DQ contracts and Silver schema guide are generated or parity-checked against the live DQ DSL and schema-governance workflows.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/04-reference/contracts/dq-contracts.md",
+        "docs/03-guides/silver-schema-testing-guide.md"
+      ]
+    },
+    {
+      "commit_policy": "working_output",
+      "generator": "scripts/engineering/qa/report_duplication_baseline.py",
+      "id": "duplication-baseline-quality-report",
+      "notes": "Duplicate-code baseline snapshots route to reports/quality.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/duplication-baseline.json",
+        "reports/quality/duplication-baseline.md"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "manual closeout plus architecture QA verification",
+      "id": "engineering-closeout-curated-docs",
+      "notes": "Engineering closeout pages are retained as curated generated evidence and should not be treated as canonical process policy.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/05-engineering/chembl_protein_classification_migration_closeout.md"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "scripts/docs/passports/cli.py",
+      "id": "executable-unit-passport-projections",
+      "notes": "ADR-054 deterministic read-only passport projections generated from executable registration, config, domain-contract, and workflow owners.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/04-reference/passports/generated/",
+        "docs/04-reference/passports/pipelines/",
+        "docs/04-reference/passports/workflows/",
+        "docs/04-reference/passports/index.md",
+        "docs/04-reference/passports/pipeline-passport-guide.md",
+        "docs/04-reference/passports/completeness-report.json",
+        "docs/04-reference/passports/executable-unit-registry.json"
+      ]
+    },
+    {
+      "commit_policy": "working_output",
+      "generator": "scripts/schema/analysis/generate_field_level_diagnostics.py",
+      "id": "field-level-diagnostics-quality-report",
+      "notes": "Field diagnostics route to reports/quality rather than repository root.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/field_level_diagnostics.csv"
+      ]
+    },
+    {
+      "commit_policy": "working_output",
+      "generator": "scripts/engineering/common/file_merger.py",
+      "id": "file-merger-working-reports",
+      "notes": "Generated merge snapshots belong in reports/.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/merged_output.txt",
+        "reports/documentation_merged.md",
+        "reports/configs_merged.md",
+        "reports/project_structure.md"
+      ]
+    },
+    {
+      "commit_policy": "tracked_quality_baseline",
+      "generator": "scripts/engineering/qa/report_flaky_test_burndown_review.py",
+      "id": "flaky-test-burndown-review-quality-baseline",
+      "notes": "Deterministic flaky-test review evidence is generated from the curated inventory and the current tracked test-governance fingerprint.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/flaky-test-burndown-review.json"
+      ]
+    },
+    {
+      "commit_policy": "tracked_quality_baseline",
+      "generator": "scripts/engineering/qa/report_duplication_baseline.py",
+      "id": "full-app-duplication-baseline-quality-report",
+      "notes": "Reviewed full-app duplication baseline for adapters, pipelines, bootstrap, and CLI visibility route to reports/quality.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/full-app-duplication-baseline.json",
+        "reports/quality/full-app-duplication-baseline.md"
+      ]
+    },
+    {
+      "commit_policy": "working_output",
+      "generator": "scripts/ops/observability/grafana/run_grafana_dashboard_audit_cycle.py",
+      "id": "grafana-dashboard-release-gate-report",
+      "notes": "Occurrence-bound semantic/render release receipt stays a local or CI working artifact and is uploaded by the host-only release workflow.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/observability/grafana/dashboard-release-gates.json"
+      ]
+    },
+    {
+      "commit_policy": "working_output",
+      "generator": "scripts/ops/observability/grafana/rerender_grafana_screenshots.py",
+      "id": "grafana-dashboard-screenshot-report",
+      "notes": "Grafana render API screenshots are local working outputs under reports/.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/observability/grafana/screenshots/"
+      ]
+    },
+    {
+      "commit_policy": "working_output",
+      "generator": "scripts/ops/observability/grafana/audit_live_grafana_panels.py",
+      "id": "grafana-live-panel-audit-report",
+      "notes": "Live datasource/frame audit output stays under reports/observability/grafana.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/observability/grafana/live-panel-audit.json"
+      ]
+    },
+    {
+      "commit_policy": "working_output",
+      "generator": "scripts/ops/observability/grafana/check_dashboard_panel_fill.py",
+      "id": "grafana-panel-fill-error-report",
+      "notes": "Per-panel Grafana /api/ds/query fill-error report stays under reports/.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/observability/grafana/panel-fill-errors.json"
+      ]
+    },
+    {
+      "commit_policy": "tracked_quality_baseline",
+      "generator": "scripts/engineering/qa/report_hotspot_family_baseline.py",
+      "id": "hotspot-family-baseline-quality-report",
+      "notes": "Reviewed hotspot-family baseline artifacts stay under reports/quality.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/hotspot-family-baseline.json",
+        "reports/quality/hotspot-family-baseline.md"
+      ]
+    },
+    {
+      "commit_policy": "tracked_quality_baseline",
+      "generator": "scripts/engineering/qa/report_invariant_audit_rebaseline.py",
+      "id": "invariant-audit-rebaseline-quality-report",
+      "notes": "Stale invariant-audit findings are rebaselined against current source, test, and GitHub issue anchors before new remediation issues are opened.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/invariant-audit-rebaseline-2026-06-19.json",
+        "reports/quality/invariant-audit-rebaseline-2026-06-19.md"
+      ]
+    },
+    {
+      "commit_policy": "ignored_local_output",
+      "generator": "scripts/docs/matrix/build_matrix_dicts.py",
+      "id": "matrix-dictionaries-curated-docs",
+      "notes": "Dictionaries are gitignored under /docs/reports/* and are local generator output, not tracked SoT.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/reports/dictionaries/"
+      ]
+    },
+    {
+      "commit_policy": "tracked_quality_baseline",
+      "generator": "scripts/engineering/qa/report_observability_metric_inventory.py",
+      "id": "observability-runtime-cardinality-evidence",
+      "notes": "Runtime cardinality inventory evidence is a tracked observability governance artifact under reports/observability.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/observability/runtime_cardinality_inventory.json"
+      ]
+    },
+    {
+      "commit_policy": "tracked_quality_baseline",
+      "generator": "scripts/engineering/qa/report_pipeline_config_contract_ownership.py",
+      "id": "pipeline-config-contract-ownership-quality-baseline",
+      "notes": "Gold-enabled entity config to registry, contract YAML, published JSON, and Gold schema parity matrix.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/pipeline-config-contract-ownership-map.json",
+        "reports/quality/pipeline-config-contract-ownership-map.md"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "scripts/diagrams/render/generate_pipeline_dataflows.py",
+      "id": "pipeline-dataflow-generated-docs",
+      "notes": "Typed effective-config IR owns the ChEMBL activity Mermaid views, description cards, field inventory, and pipeline passport.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/02-architecture/diagrams/architecture/49-chembl-pipeline-activity-dataflow.mmd",
+        "docs/02-architecture/diagrams/architecture/50-chembl-pipeline-activity-filter-criteria.mmd",
+        "docs/02-architecture/diagrams/architecture/51a-chembl-pipeline-activity-silver-fields-1.mmd",
+        "docs/02-architecture/diagrams/architecture/51b-chembl-pipeline-activity-silver-fields-2.mmd",
+        "docs/02-architecture/diagrams/architecture/52a-chembl-pipeline-activity-gold-fields-1.mmd",
+        "docs/02-architecture/diagrams/architecture/52b-chembl-pipeline-activity-gold-fields-2.mmd",
+        "docs/02-architecture/diagrams/descriptions/architecture/49-chembl-pipeline-activity-dataflow.md",
+        "docs/02-architecture/diagrams/descriptions/architecture/50-chembl-pipeline-activity-filter-criteria.md",
+        "docs/02-architecture/diagrams/descriptions/architecture/51a-chembl-pipeline-activity-silver-fields-1.md",
+        "docs/02-architecture/diagrams/descriptions/architecture/51b-chembl-pipeline-activity-silver-fields-2.md",
+        "docs/02-architecture/diagrams/descriptions/architecture/52a-chembl-pipeline-activity-gold-fields-1.md",
+        "docs/02-architecture/diagrams/descriptions/architecture/52b-chembl-pipeline-activity-gold-fields-2.md",
+        "docs/02-architecture/generated/pipeline-dataflows/chembl_activity/"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "scripts/docs/matrix/generate_pipeline_normalization_matrix.py",
+      "id": "pipeline-normalization-generated-docs",
+      "notes": "Deterministic normalization matrix for pipeline governance.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/reports/generated/pipeline_normalization_field_matrix/"
+      ]
+    },
+    {
+      "commit_policy": "ignored_ci_output",
+      "generator": ".github/workflows/port-contracts.yml",
+      "id": "port-contracts-junit-report",
+      "notes": "Port contract JUnit XML artifacts are uploaded from reports/junit.",
+      "output_kind": "test_report",
+      "outputs": [
+        "reports/junit/port-contracts-results.xml",
+        "reports/junit/hypothesis-contracts-results.xml"
+      ]
+    },
+    {
+      "commit_policy": "working_output",
+      "generator": "scripts/engineering/dev/pretest_guardrails.sh",
+      "id": "pretest-guardrails-quality-report",
+      "notes": "Timestamped pretest guardrail snapshots are working diagnostics retained under TTL policy.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/pretest_guardrails_*.json"
+      ]
+    },
+    {
+      "commit_policy": "working_output",
+      "generator": "scripts/engineering/qa/report_provider_contract_drift.py",
+      "id": "provider-contract-drift-quality-report",
+      "notes": "Provider contract drift replay diagnostics route to reports/quality.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/provider-contract-drift-report.json"
+      ]
+    },
+    {
+      "commit_policy": "ignored_local_output",
+      "generator": "scripts/engineering/dev/run_tests.py",
+      "id": "pytest-dev-html-coverage-report",
+      "notes": "Developer HTML coverage reports route under reports/coverage, not root htmlcov/.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/coverage/htmlcov/"
+      ]
+    },
+    {
+      "commit_policy": "working_output",
+      "generator": "scripts/engineering/ci/run_pytest_resilient.py",
+      "id": "pytest-resilient-telemetry-report",
+      "notes": "Resilient pytest logs, JUnit XML, and summaries route to reports/pytest.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/pytest/",
+        "reports/coverage/coverage.xml"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "scripts/engineering/qa/generate_reproducibility_support_matrix.py",
+      "id": "reproducibility-support-matrix-generated-doc",
+      "notes": "Reproducibility support matrix is a generated architecture policy support surface backed by deterministic QA tooling.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/02-architecture/policies/reproducibility-support-matrix.md"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "manual-governance-doc",
+      "id": "root-local-clutter-cleanup-governance-doc",
+      "notes": "Root hygiene cleanup plan is a governed curated docs surface for root-allowlist and local clutter triage.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/00-project/governance/root-local-clutter-cleanup.md"
+      ]
+    },
+    {
+      "commit_policy": "ignored_runtime_output",
+      "generator": "src/bioetl/infrastructure/observability/logging_config.py",
+      "id": "runtime-structured-log-file",
+      "notes": "Default local runtime log file avoids root logs/ and stays under reports/logs.",
+      "output_kind": "runtime_log",
+      "outputs": [
+        "reports/logs/bioetl.log"
+      ]
+    },
+    {
+      "commit_policy": "tracked_generated_source",
+      "generator": "scripts/schema/generation/generate_schema_artifacts.py",
+      "id": "schema-generated-source",
+      "notes": "Runtime generated source is restricted to explicit generated packages.",
+      "output_kind": "generated_source",
+      "outputs": [
+        "src/bioetl/domain/schemas/generated/registry.py"
+      ]
+    },
+    {
+      "commit_policy": "tracked_curated_generated_doc",
+      "generator": "scripts/data_quality/inventory_silver_filters_migration.py",
+      "id": "silver-filter-inventory-baseline",
+      "notes": "Silver filter migration inventory baseline is a committed generated docs/control artifact guarded by architecture tests.",
+      "output_kind": "curated_generated_docs",
+      "outputs": [
+        "docs/filters/inventory-baseline.csv",
+        "docs/filters/inventory-baseline.json",
+        "docs/filters/inventory-baseline.md"
+      ]
+    },
+    {
+      "commit_policy": "tracked_quality_evidence",
+      "generator": "manual closeout from bounded pytest JUnit telemetry",
+      "id": "targeted-s7-governance-hotspot-telemetry",
+      "notes": "Reviewed targeted S7 timing evidence supports the canonical pytest shard rebalance without being represented as the full-suite telemetry baseline.",
+      "output_kind": "test_report",
+      "outputs": [
+        "reports/test-telemetry/s7-governance-hotspots.json"
+      ]
+    },
+    {
+      "commit_policy": "tracked_quality_baseline",
+      "generator": "scripts/engineering/qa/report_test_governance_audit.py",
+      "id": "test-governance-quality-baseline",
+      "notes": "Test-governance tracked artifacts include fixture-asset visibility inventory.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/test-governance-current.json",
+        "reports/quality/test-fixture-asset-duplication.json",
+        "reports/quality/test-basename-collision-inventory.json"
+      ]
+    },
+    {
+      "commit_policy": "ignored_local_output",
+      "generator": "scripts/engineering/qa/test_health.py",
+      "id": "test-health-run-history",
+      "notes": "Test-health JUnit XML and JSON run summaries are runtime and CI artifacts.",
+      "output_kind": "test_report",
+      "outputs": [
+        "reports/quality/test-runs/"
+      ]
+    },
+    {
+      "commit_policy": "working_output",
+      "generator": "scripts/schema/analysis/generate_unified_schema_map.py",
+      "id": "unified-schema-quality-report",
+      "notes": "Cross-layer schema inventory is a quality report artifact.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/unified_schema_map.csv"
+      ]
+    },
+    {
+      "commit_policy": "working_output",
+      "generator": "scripts/engineering/qa/report_vcr_metadata_catalog.py",
+      "id": "vcr-metadata-quality-report",
+      "notes": "VCR metadata catalog is a quality report artifact.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/vcr-metadata-catalog.json"
+      ]
+    },
+    {
+      "commit_policy": "working_output",
+      "generator": "scripts/engineering/ci/report_quality_debt_weekly.py",
+      "id": "weekly-quality-debt-report",
+      "notes": "Weekly debt snapshots are CI/report artifacts under reports/quality.",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/debt-weekly.json",
+        "reports/quality/debt-weekly.md"
+      ]
+    }
+  ],
   "generator": "python -m scripts.docs generate-cleanup-inventory --update",
   "schema_version": 1,
   "source_inputs": [
@@ -122906,6 +123781,7 @@
   ],
   "summary": {
     "by_lifecycle": {
+      "active_backlog": 1,
       "active_quality_baseline": 137,
       "closeout_evidence": 169,
       "docs_reports_curated_entrypoint": 2,
@@ -122919,19 +123795,20 @@
       "plans_governance_entrypoint": 1,
       "published_skill_reference_redirect": 26,
       "reports_workspace_entrypoint": 1,
+      "supporting_context": 6,
       "working_report": 503
     },
     "by_recommended_action": {
       "archive-after-migration": 581,
       "generate-automatically": 880,
-      "keep": 2926,
+      "keep": 2927,
       "merge": 2
     },
     "by_section": {
       ".github": 6,
       "00-project": 282,
       "01-requirements": 6,
-      "02-architecture": 1008,
+      "02-architecture": 1009,
       "03-data-model": 2,
       "03-guides": 132,
       "04-reference": 353,
@@ -122956,7 +123833,7 @@
     "by_status": {
       "Active": 983,
       "Archived": 1554,
-      "Canonical": 83,
+      "Canonical": 84,
       "Duplicate": 2,
       "Generated": 880,
       "Working": 887
@@ -122964,13 +123841,13 @@
     "by_surface_family": {
       "active": 983,
       "archive": 1554,
-      "canonical": 83,
+      "canonical": 84,
       "duplicate": 2,
       "generated": 880,
       "working": 887
     },
     "by_tracking_state": {
-      "tracked": 4389
+      "tracked": 4390
     },
     "docs_reports_local_count": 95,
     "duplicate_group_count": 80,
@@ -122983,8 +123860,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4389,
+    "total_doc_like": 4390,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4389
+    "total_doc_like_tracked": 4390
   }
 }
