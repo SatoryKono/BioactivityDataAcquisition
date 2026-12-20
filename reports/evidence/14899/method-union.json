@@ -1,0 +1,2825 @@
+{
+  "issue": 14899,
+  "parent": 14790,
+  "baseline": {
+    "decision": "ACCEPTED_RESEARCH_BASELINE",
+    "source_git": "ef3a5a0b0fea8b7eb123c5a489e3737fbabf364d",
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "version": 13,
+    "denominator": 9142,
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "snapshot_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+    "silver_delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+    "silver_delta_version": 24,
+    "gold_parquet_sha256": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d",
+    "source_run": "905a18e0-c00d-5a04-af9b-6af60a6a8958",
+    "effective_class": {
+      "filled": 9099,
+      "missing": 43
+    },
+    "effective_subclasses": {
+      "empty": 2867,
+      "specific": 5525,
+      "unresolved": 478,
+      "generic": 272
+    },
+    "missing_concrete": 3617,
+    "target_coverage": 0.9,
+    "additional_needed": 2703,
+    "subgroup_required": false
+  },
+  "inputs": {
+    "reports/evidence/target-gold-v13/go-mf-accuracy-14883.csv": "a090a2108dadf1eb119f6ca3dca6e927f86b723559441ffcb81c4a8711238a30",
+    "reports/evidence/target-gold-v13/go-mf-accuracy-14883.json": "a542cada2c69ce2f9f9d7d211bc81cda367bd8246485f8439ec24bb6ca90fa1b",
+    "reports/evidence/target-gold-v13/rf005c-remaining.csv": "b3501210932cb87052b4f086ad3fe5c49e17f4bf86584382c6b0011baf6e9521",
+    "reports/evidence/target-gold-v13/rf005c-coverage.json": "ecdf961f74a4d45fcc0b5d9536bc9a3e3afd0df75866721d7108929517cb56f8",
+    "reports/evidence/14886/ec-assessment.json": "7b8af830568296f828d5cfcc9aa1287a8c738967803f882250ed77fdd5511786",
+    "reports/evidence/14889/ortholog-assessment.json": "5dc8499621d72e58314d719e5f0ada741b1e41576c8beec0ab42fb2a388d17ae",
+    "reports/evidence/14892/domain-assessment.json": "bb27a117527ce2f1e9b6fa82439626e694c9e8431826ae291f15f92bf1e2e4be",
+    "reports/evidence/14895/uniprot-assessment.json": "7095a4f38da700bd025a2ef99768dc9fe7b716a54e0592d7b480bf1f9e21eaba",
+    "reports/evidence/14898/reactome-assessment.json": "8023070a2ab507d80b6311f62dad75de86ac8dfbdf3631f5638d43e43d454171"
+  },
+  "criteria": "Join only the 83 distinct IDs with a nonempty hypothesis. Key by target_id and preserve the full proposed label including multi-function strings. Method entries contain the original proposal and outcome. Missing method means outside its packet, null proposal means abstention.",
+  "limits": [
+    "The GO-MF audit scored 56 of 62 as correct but explicitly excluded admission. Other ledgers report zero applied gain. None supplies a release decision or signed RF-008 receipt. Consensus cannot substitute for admission.",
+    "The six source packets are screening evidence. A repeated target counts once regardless of accession or source multiplicity. Negative and partial assessments remain attached. No inference about recall."
+  ],
+  "summary": {
+    "methods": {
+      "go_mf": {
+        "packet": 150,
+        "ids_sha256": "a792afee24e58ecc7ed8418cad093fa69b42b0e6fdd214d8e67f3b5b3a570c8b",
+        "positive": 62
+      },
+      "ec": {
+        "packet": 150,
+        "ids_sha256": "653074d4c91c08e17245d22e499b9017aaf4bbea58d2224507ff5d81d45946e2",
+        "positive": 7
+      },
+      "ortholog": {
+        "packet": 150,
+        "ids_sha256": "8d3c3b6b5cbbc1f4986e22e86ce01ea3fd3e64cbbc1362b13ce51f433574d864",
+        "positive": 4
+      },
+      "domain": {
+        "packet": 150,
+        "ids_sha256": "a792afee24e58ecc7ed8418cad093fa69b42b0e6fdd214d8e67f3b5b3a570c8b",
+        "positive": 5
+      },
+      "uniprot": {
+        "packet": 150,
+        "ids_sha256": "a792afee24e58ecc7ed8418cad093fa69b42b0e6fdd214d8e67f3b5b3a570c8b",
+        "positive": 5
+      },
+      "reactome": {
+        "packet": 150,
+        "ids_sha256": "a792afee24e58ecc7ed8418cad093fa69b42b0e6fdd214d8e67f3b5b3a570c8b",
+        "positive": 3
+      }
+    },
+    "source_rows": 900,
+    "source_ids": 425,
+    "source_ids_sha256": "553220bc6ea1c585a243c814c8060569c60eaacef07918793947db1683f4f87d",
+    "no_proposal": 342,
+    "no_proposal_ids_sha256": "5bad78e16934e997224ddee08e2473e8b0cf9908c826fad2ab45b82bc76184af",
+    "proposals": 86,
+    "distinct_targets": 83,
+    "distinct_ids_sha256": "52bcd4b5de3b90c81fd209b51957b4ddfc8108a9affcb1879f25b58ab80f4376",
+    "repeated": 3,
+    "conflicts": 0,
+    "added": 0,
+    "losses": 0,
+    "remainder": 3617,
+    "remaining_ids_sha256": "0472f10c7a59e823ec20d7c2c93a5f80d760024c1742893237d9498d022fe7b8"
+  },
+  "checks": {
+    "rejected": [
+      "component_id",
+      "taxon",
+      "entity_id",
+      "methods",
+      "proposals",
+      "decision",
+      "applied",
+      "gain",
+      "accepted",
+      "previous_outcome",
+      "lost_id",
+      "duplicate_id",
+      "same_totals",
+      "lost_corroboration",
+      "conflicting_labels",
+      "missing_id",
+      "unknown_method",
+      "empty_label"
+    ],
+    "order_invariant": true,
+    "identical_duplicate_coalesced": true
+  },
+  "rows": [
+    {
+      "target_id": "CHEMBL1075029",
+      "entity_id": "chembl:CHEMBL1075029",
+      "component_id": 4044,
+      "taxon": 9823,
+      "methods": {
+        "go_mf": [
+          "G protein-coupled receptors",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "G protein-coupled receptors"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075058",
+      "entity_id": "chembl:CHEMBL1075058",
+      "component_id": 4157,
+      "taxon": 10141,
+      "methods": {
+        "go_mf": [
+          "G protein-coupled receptors",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "G protein-coupled receptors"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075061",
+      "entity_id": "chembl:CHEMBL1075061",
+      "component_id": 4160,
+      "taxon": 10141,
+      "methods": {
+        "go_mf": [
+          "G protein-coupled receptors",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "G protein-coupled receptors"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075071",
+      "entity_id": "chembl:CHEMBL1075071",
+      "component_id": 4170,
+      "taxon": 10141,
+      "methods": {
+        "go_mf": [
+          "G protein-coupled receptors",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "G protein-coupled receptors"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075094",
+      "entity_id": "chembl:CHEMBL1075094",
+      "component_id": 3947,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          null,
+          "NO_LABEL_NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          "Basic leucine zipper domain TFs",
+          "SUPPORTED_TRANSCRIPTION"
+        ]
+      },
+      "proposals": [
+        "Basic leucine zipper domain TFs"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075104",
+      "entity_id": "chembl:CHEMBL1075104",
+      "component_id": 3994,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "Multifunctional (Transferase; Hydrolase)",
+          "CORRECT"
+        ],
+        "ec": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Multifunctional (Transferase; Hydrolase)"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075125",
+      "entity_id": "chembl:CHEMBL1075125",
+      "component_id": 4064,
+      "taxon": 10116,
+      "methods": {
+        "go_mf": [
+          "Oxidoreductase",
+          "CORRECT"
+        ],
+        "ec": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Oxidoreductase"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075132",
+      "entity_id": "chembl:CHEMBL1075132",
+      "component_id": 4122,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          null,
+          "NO_LABEL_NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          "Heat shock proteins",
+          "SUPPORTED_FAMILY"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Heat shock proteins"
+      ],
+      "source_count": 1,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075139",
+      "entity_id": "chembl:CHEMBL1075139",
+      "component_id": 4129,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "RNA-binding proteins (RBPs)",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "RNA-binding proteins (RBPs)"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075141",
+      "entity_id": "chembl:CHEMBL1075141",
+      "component_id": 4172,
+      "taxon": 10116,
+      "methods": {
+        "go_mf": [
+          null,
+          "NO_LABEL_NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          "Basic leucine zipper domain TFs",
+          "SUPPORTED_TRANSCRIPTION"
+        ]
+      },
+      "proposals": [
+        "Basic leucine zipper domain TFs"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075142",
+      "entity_id": "chembl:CHEMBL1075142",
+      "component_id": 4173,
+      "taxon": 10090,
+      "methods": {
+        "go_mf": [
+          null,
+          "NO_LABEL_NOT_SCORED"
+        ],
+        "domain": [
+          "Basic helix-loop-helix (BHLH) TFs",
+          "SUPPORTED_FAMILY"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Basic helix-loop-helix (BHLH) TFs"
+      ],
+      "source_count": 1,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075148",
+      "entity_id": "chembl:CHEMBL1075148",
+      "component_id": 4179,
+      "taxon": 10090,
+      "methods": {
+        "go_mf": [
+          null,
+          "NO_LABEL_NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          "Basic leucine zipper domain TFs",
+          "SUPPORTED_TRANSCRIPTION"
+        ]
+      },
+      "proposals": [
+        "Basic leucine zipper domain TFs"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075150",
+      "entity_id": "chembl:CHEMBL1075150",
+      "component_id": 4181,
+      "taxon": 10036,
+      "methods": {
+        "go_mf": [
+          "Nuclear receptor",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Nuclear receptor"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075183",
+      "entity_id": "chembl:CHEMBL1075183",
+      "component_id": 4303,
+      "taxon": 9913,
+      "methods": {
+        "go_mf": [
+          "Voltage-gated ion channels",
+          "INCORRECT"
+        ],
+        "ortholog": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Voltage-gated ion channels"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075186",
+      "entity_id": "chembl:CHEMBL1075186",
+      "component_id": 4346,
+      "taxon": 9544,
+      "methods": {
+        "go_mf": [
+          "G protein-coupled receptors",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "G protein-coupled receptors"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075194",
+      "entity_id": "chembl:CHEMBL1075194",
+      "component_id": 4354,
+      "taxon": 9615,
+      "methods": {
+        "go_mf": [
+          "G protein-coupled receptors",
+          "CORRECT"
+        ],
+        "ortholog": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "G protein-coupled receptors"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075198",
+      "entity_id": "chembl:CHEMBL1075198",
+      "component_id": 4358,
+      "taxon": 9986,
+      "methods": {
+        "go_mf": [
+          "G protein-coupled receptors",
+          "CORRECT"
+        ],
+        "ortholog": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "G protein-coupled receptors"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075199",
+      "entity_id": "chembl:CHEMBL1075199",
+      "component_id": 4359,
+      "taxon": 9986,
+      "methods": {
+        "go_mf": [
+          "Multifunctional (Oxidoreductase; Transferase)",
+          "CORRECT"
+        ],
+        "ec": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Multifunctional (Oxidoreductase; Transferase)"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075219",
+      "entity_id": "chembl:CHEMBL1075219",
+      "component_id": 4456,
+      "taxon": 10116,
+      "methods": {
+        "go_mf": [
+          "Multifunctional (Oxidoreductase; Lyase)",
+          "CORRECT"
+        ],
+        "ec": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Multifunctional (Oxidoreductase; Lyase)"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075234",
+      "entity_id": "chembl:CHEMBL1075234",
+      "component_id": 4509,
+      "taxon": 10116,
+      "methods": {
+        "go_mf": [
+          "Multifunctional (Transferase; Lyase)",
+          "CORRECT"
+        ],
+        "ec": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Multifunctional (Transferase; Lyase)"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075236",
+      "entity_id": "chembl:CHEMBL1075236",
+      "component_id": 4511,
+      "taxon": 10116,
+      "methods": {
+        "go_mf": [
+          "Voltage-gated ion channels",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Voltage-gated ion channels"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075237",
+      "entity_id": "chembl:CHEMBL1075237",
+      "component_id": 4512,
+      "taxon": 10116,
+      "methods": {
+        "go_mf": [
+          "Hydrolase",
+          "CORRECT"
+        ],
+        "ec": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Hydrolase"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075262",
+      "entity_id": "chembl:CHEMBL1075262",
+      "component_id": 4612,
+      "taxon": 9541,
+      "methods": {
+        "go_mf": [
+          "G protein-coupled receptors",
+          "CORRECT"
+        ],
+        "ortholog": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "G protein-coupled receptors"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075263",
+      "entity_id": "chembl:CHEMBL1075263",
+      "component_id": 4613,
+      "taxon": 9541,
+      "methods": {
+        "go_mf": [
+          "G protein-coupled receptors",
+          "CORRECT"
+        ],
+        "ortholog": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "G protein-coupled receptors"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075292",
+      "entity_id": "chembl:CHEMBL1075292",
+      "component_id": 4685,
+      "taxon": 10090,
+      "methods": {
+        "go_mf": [
+          null,
+          "NO_LABEL_NOT_SCORED"
+        ],
+        "domain": [
+          "Basic helix-loop-helix (BHLH) TFs",
+          "SUPPORTED_FAMILY"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Basic helix-loop-helix (BHLH) TFs"
+      ],
+      "source_count": 1,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075301",
+      "entity_id": "chembl:CHEMBL1075301",
+      "component_id": 4735,
+      "taxon": 10090,
+      "methods": {
+        "go_mf": [
+          "Ribosomal proteins",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Ribosomal proteins"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075306",
+      "entity_id": "chembl:CHEMBL1075306",
+      "component_id": 4740,
+      "taxon": 10090,
+      "methods": {
+        "go_mf": [
+          "Multifunctional (Lyase; Isomerase)",
+          "CORRECT"
+        ],
+        "ec": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Multifunctional (Lyase; Isomerase)"
+      ],
+      "source_count": 1,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075316",
+      "entity_id": "chembl:CHEMBL1075316",
+      "component_id": 3914,
+      "taxon": 9913,
+      "methods": {
+        "go_mf": [
+          "G protein-coupled receptors",
+          "CORRECT"
+        ],
+        "domain": [
+          "G protein-coupled receptors",
+          "INDIRECT"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "G protein-coupled receptors"
+      ],
+      "source_count": 2,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075317",
+      "entity_id": "chembl:CHEMBL1075317",
+      "component_id": 3915,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "Methyllysine reader proteins",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Methyllysine reader proteins"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075323",
+      "entity_id": "chembl:CHEMBL1075323",
+      "component_id": 5468,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          null,
+          "NO_LABEL_NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          "Heat shock proteins",
+          "FRAGMENT_ONLY"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Heat shock proteins"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1163101",
+      "entity_id": "chembl:CHEMBL1163101",
+      "component_id": 5489,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "Transferase",
+          "PARTIAL_INCOMPLETE"
+        ],
+        "ec": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Transferase"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1163111",
+      "entity_id": "chembl:CHEMBL1163111",
+      "component_id": 5499,
+      "taxon": 10090,
+      "methods": {
+        "go_mf": [
+          "Cytokines",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Cytokines"
+      ],
+      "source_count": 1,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1163119",
+      "entity_id": "chembl:CHEMBL1163119",
+      "component_id": 4784,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "RNA-binding proteins (RBPs)",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "RNA-binding proteins (RBPs)"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1163122",
+      "entity_id": "chembl:CHEMBL1163122",
+      "component_id": 4787,
+      "taxon": 9823,
+      "methods": {
+        "go_mf": [
+          "G protein-coupled receptors",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "G protein-coupled receptors"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1163125",
+      "entity_id": "chembl:CHEMBL1163125",
+      "component_id": 5501,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "Transferase",
+          "CORRECT"
+        ],
+        "ec": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Transferase"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1169600",
+      "entity_id": "chembl:CHEMBL1169600",
+      "component_id": 5130,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "Cytokines",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Cytokines"
+      ],
+      "source_count": 1,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1229013",
+      "entity_id": "chembl:CHEMBL1229013",
+      "component_id": 5453,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "RNA-binding proteins (RBPs)",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "RNA-binding proteins (RBPs)"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250348",
+      "entity_id": "chembl:CHEMBL1250348",
+      "component_id": 5175,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          null,
+          "NO_LABEL_NOT_SCORED"
+        ],
+        "domain": [
+          "Basic helix-loop-helix (BHLH) TFs",
+          "SUPPORTED_FAMILY"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Basic helix-loop-helix (BHLH) TFs"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250363",
+      "entity_id": "chembl:CHEMBL1250363",
+      "component_id": 5223,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          null,
+          "NO_LABEL_NOT_SCORED"
+        ],
+        "domain": [
+          "Basic helix-loop-helix (BHLH) TFs",
+          "SUPPORTED_FAMILY"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Basic helix-loop-helix (BHLH) TFs"
+      ],
+      "source_count": 1,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250366",
+      "entity_id": "chembl:CHEMBL1250366",
+      "component_id": 5225,
+      "taxon": 9544,
+      "methods": {
+        "go_mf": [
+          "G protein-coupled receptors",
+          "CORRECT"
+        ],
+        "ortholog": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "G protein-coupled receptors"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250378",
+      "entity_id": "chembl:CHEMBL1250378",
+      "component_id": 5282,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "RNA-binding proteins (RBPs)",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "RNA-binding proteins (RBPs)"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250379",
+      "entity_id": "chembl:CHEMBL1250379",
+      "component_id": 5366,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "RNA-binding proteins (RBPs)",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "RNA-binding proteins (RBPs)"
+      ],
+      "source_count": 1,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250405",
+      "entity_id": "chembl:CHEMBL1250405",
+      "component_id": 5473,
+      "taxon": 9544,
+      "methods": {
+        "go_mf": [
+          "G protein-coupled receptors",
+          "CORRECT"
+        ],
+        "ortholog": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "G protein-coupled receptors"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255129",
+      "entity_id": "chembl:CHEMBL1255129",
+      "component_id": 4811,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "Cytokines",
+          "INCORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Cytokines"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255132",
+      "entity_id": "chembl:CHEMBL1255132",
+      "component_id": 5043,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "Cytokines",
+          "INCORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Cytokines"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255137",
+      "entity_id": "chembl:CHEMBL1255137",
+      "component_id": 4817,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "Cytokines",
+          "INCORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Cytokines"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255148",
+      "entity_id": "chembl:CHEMBL1255148",
+      "component_id": 5350,
+      "taxon": 7955,
+      "methods": {
+        "go_mf": [
+          "Cytokines",
+          "INCORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Cytokines"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255160",
+      "entity_id": "chembl:CHEMBL1255160",
+      "component_id": 5398,
+      "taxon": 10141,
+      "methods": {
+        "go_mf": [
+          "G protein-coupled receptors",
+          "CORRECT"
+        ],
+        "ortholog": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "G protein-coupled receptors"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1275217",
+      "entity_id": "chembl:CHEMBL1275217",
+      "component_id": 5166,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "Chemokines",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          "Chemokines",
+          "SUPPORTED_LIGAND"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Chemokines"
+      ],
+      "source_count": 2,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1275219",
+      "entity_id": "chembl:CHEMBL1275219",
+      "component_id": 5168,
+      "taxon": 9913,
+      "methods": {
+        "go_mf": [
+          "Multifunctional (Transferase; Hydrolase)",
+          "CORRECT"
+        ],
+        "ec": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Multifunctional (Transferase; Hydrolase)"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1275223",
+      "entity_id": "chembl:CHEMBL1275223",
+      "component_id": 5172,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          null,
+          "NO_LABEL_NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          "Heat shock proteins",
+          "IDENTITY_ONLY"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Heat shock proteins"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1287622",
+      "entity_id": "chembl:CHEMBL1287622",
+      "component_id": 5446,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "Methyllysine reader proteins",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Methyllysine reader proteins"
+      ],
+      "source_count": 1,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1287625",
+      "entity_id": "chembl:CHEMBL1287625",
+      "component_id": 5449,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "Methyllysine reader proteins",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Methyllysine reader proteins"
+      ],
+      "source_count": 1,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1287626",
+      "entity_id": "chembl:CHEMBL1287626",
+      "component_id": 5450,
+      "taxon": 9913,
+      "methods": {
+        "go_mf": [
+          "G protein-coupled receptors",
+          "CORRECT"
+        ],
+        "ortholog": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "G protein-coupled receptors"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293205",
+      "entity_id": "chembl:CHEMBL1293205",
+      "component_id": 5368,
+      "taxon": 9541,
+      "methods": {
+        "go_mf": [
+          "G protein-coupled receptors",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "G protein-coupled receptors"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293206",
+      "entity_id": "chembl:CHEMBL1293206",
+      "component_id": 4887,
+      "taxon": 10116,
+      "methods": {
+        "go_mf": [
+          "G protein-coupled receptors",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "G protein-coupled receptors"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293230",
+      "entity_id": "chembl:CHEMBL1293230",
+      "component_id": 5146,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "RNA-binding proteins (RBPs)",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "RNA-binding proteins (RBPs)"
+      ],
+      "source_count": 1,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293256",
+      "entity_id": "chembl:CHEMBL1293256",
+      "component_id": 4929,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "Cytokines | Growth factors",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Cytokines | Growth factors"
+      ],
+      "source_count": 1,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293286",
+      "entity_id": "chembl:CHEMBL1293286",
+      "component_id": 5010,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "RNA-binding proteins (RBPs)",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "RNA-binding proteins (RBPs)"
+      ],
+      "source_count": 1,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293289",
+      "entity_id": "chembl:CHEMBL1293289",
+      "component_id": 5013,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "Transferase",
+          "CORRECT"
+        ],
+        "ec": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Transferase"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293302",
+      "entity_id": "chembl:CHEMBL1293302",
+      "component_id": 5134,
+      "taxon": 6239,
+      "methods": {
+        "go_mf": [
+          "RNA-binding proteins (RBPs)",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "RNA-binding proteins (RBPs)"
+      ],
+      "source_count": 1,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293304",
+      "entity_id": "chembl:CHEMBL1293304",
+      "component_id": 5135,
+      "taxon": 6239,
+      "methods": {
+        "go_mf": [
+          "RNA-binding proteins (RBPs)",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "RNA-binding proteins (RBPs)"
+      ],
+      "source_count": 1,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293317",
+      "entity_id": "chembl:CHEMBL1293317",
+      "component_id": 5192,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "RNA-binding proteins (RBPs)",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "RNA-binding proteins (RBPs)"
+      ],
+      "source_count": 1,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293319",
+      "entity_id": "chembl:CHEMBL1293319",
+      "component_id": 5193,
+      "taxon": 6239,
+      "methods": {
+        "go_mf": [
+          "RNA-binding proteins (RBPs)",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "RNA-binding proteins (RBPs)"
+      ],
+      "source_count": 1,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293321",
+      "entity_id": "chembl:CHEMBL1293321",
+      "component_id": 5327,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "RNA-binding proteins (RBPs)",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "RNA-binding proteins (RBPs)"
+      ],
+      "source_count": 1,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1641353",
+      "entity_id": "chembl:CHEMBL1641353",
+      "component_id": 5242,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "Transferase",
+          "CORRECT"
+        ],
+        "ec": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Transferase"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1641359",
+      "entity_id": "chembl:CHEMBL1641359",
+      "component_id": 5276,
+      "taxon": 3847,
+      "methods": {
+        "go_mf": [
+          "Oxidoreductase",
+          "CORRECT"
+        ],
+        "ec": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Oxidoreductase"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1649052",
+      "entity_id": "chembl:CHEMBL1649052",
+      "component_id": 5099,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "Chemokines",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          "Chemokines",
+          "SUPPORTED_LIGAND"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Chemokines"
+      ],
+      "source_count": 2,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1649058",
+      "entity_id": "chembl:CHEMBL1649058",
+      "component_id": 5105,
+      "taxon": 9606,
+      "methods": {
+        "go_mf": [
+          "Growth factors",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Growth factors"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1649060",
+      "entity_id": "chembl:CHEMBL1649060",
+      "component_id": 5107,
+      "taxon": 9615,
+      "methods": {
+        "go_mf": [
+          "G protein-coupled receptors",
+          "CORRECT"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "G protein-coupled receptors"
+      ],
+      "source_count": 1,
+      "previous_outcome": "NAME_EXCLUDED",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1667666",
+      "entity_id": "chembl:CHEMBL1667666",
+      "component_id": 5408,
+      "taxon": 10090,
+      "methods": {
+        "go_mf": [
+          "Hydrolase",
+          "CORRECT"
+        ],
+        "ec": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Hydrolase"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1671611",
+      "entity_id": "chembl:CHEMBL1671611",
+      "component_id": 5513,
+      "taxon": 10090,
+      "methods": {
+        "go_mf": [
+          "Oxidoreductase",
+          "CORRECT"
+        ],
+        "ec": [
+          null,
+          "NOT_SCORED"
+        ],
+        "domain": [
+          null,
+          "NOT_SCORED"
+        ],
+        "uniprot": [
+          null,
+          "NOT_SCORED"
+        ],
+        "reactome": [
+          null,
+          "NOT_SCORED"
+        ]
+      },
+      "proposals": [
+        "Oxidoreductase"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2111",
+      "entity_id": "chembl:CHEMBL2111",
+      "component_id": 453,
+      "taxon": 9606,
+      "methods": {
+        "ec": [
+          "Translocase",
+          "SCOPE_MISMATCH"
+        ]
+      },
+      "proposals": [
+        "Translocase"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL2169735",
+      "entity_id": "chembl:CHEMBL2169735",
+      "component_id": 6885,
+      "taxon": 9606,
+      "methods": {
+        "ec": [
+          "Oxidoreductase",
+          "INDIRECT"
+        ]
+      },
+      "proposals": [
+        "Oxidoreductase"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3039",
+      "entity_id": "chembl:CHEMBL3039",
+      "component_id": 1366,
+      "taxon": 9606,
+      "methods": {
+        "ec": [
+          "Translocase",
+          "SCOPE_MISMATCH"
+        ]
+      },
+      "proposals": [
+        "Translocase"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3225",
+      "entity_id": "chembl:CHEMBL3225",
+      "component_id": 1547,
+      "taxon": 10090,
+      "methods": {
+        "ec": [
+          "Oxidoreductase",
+          "INDIRECT"
+        ]
+      },
+      "proposals": [
+        "Oxidoreductase"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3522",
+      "entity_id": "chembl:CHEMBL3522",
+      "component_id": 1843,
+      "taxon": 9606,
+      "methods": {
+        "ec": [
+          "Oxidoreductase",
+          "SUPPORTED_GROUP"
+        ]
+      },
+      "proposals": [
+        "Oxidoreductase"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3600279",
+      "entity_id": "chembl:CHEMBL3600279",
+      "component_id": 10024,
+      "taxon": 10090,
+      "methods": {
+        "ec": [
+          "Transferase",
+          "SUPPORTED_GROUP"
+        ]
+      },
+      "proposals": [
+        "Transferase"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3687",
+      "entity_id": "chembl:CHEMBL3687",
+      "component_id": 2002,
+      "taxon": 9606,
+      "methods": {
+        "ec": [
+          "Oxidoreductase",
+          "SUPPORTED_GROUP"
+        ]
+      },
+      "proposals": [
+        "Oxidoreductase"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL3817718",
+      "entity_id": "chembl:CHEMBL3817718",
+      "component_id": 16994,
+      "taxon": 10116,
+      "methods": {
+        "ortholog": [
+          "Voltage-gated ion channels",
+          "UNCONFIRMED"
+        ]
+      },
+      "proposals": [
+        "Voltage-gated ion channels"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL4745",
+      "entity_id": "chembl:CHEMBL4745",
+      "component_id": 5789,
+      "taxon": 10090,
+      "methods": {
+        "ortholog": [
+          "Voltage-gated ion channels",
+          "UNCONFIRMED"
+        ]
+      },
+      "proposals": [
+        "Voltage-gated ion channels"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5132",
+      "entity_id": "chembl:CHEMBL5132",
+      "component_id": 3436,
+      "taxon": 10141,
+      "methods": {
+        "ortholog": [
+          "Voltage-gated ion channels",
+          "UNCONFIRMED"
+        ]
+      },
+      "proposals": [
+        "Voltage-gated ion channels"
+      ],
+      "source_count": 1,
+      "previous_outcome": "HOLD",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL5291533",
+      "entity_id": "chembl:CHEMBL5291533",
+      "component_id": 20341,
+      "taxon": 9031,
+      "methods": {
+        "ortholog": [
+          "SLC",
+          "UNCONFIRMED"
+        ]
+      },
+      "proposals": [
+        "SLC"
+      ],
+      "source_count": 1,
+      "previous_outcome": "PROPOSAL_PENDING",
+      "decision": "HOLD_NO_ADMISSION",
+      "accepted": [],
+      "applied": false,
+      "gain": 0
+    }
+  ]
+}
