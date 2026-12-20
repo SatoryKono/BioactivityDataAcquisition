@@ -505,18 +505,13 @@ def test_prose_only_change_runs_pytest_without_lint_arch() -> None:
     from scripts.engineering.ci.pr_lane_results import DOCS_LANE, OWNER_STEPS
 
     catalog = load_catalog(CATALOG)
-    coordinator = (ROOT / ".github/workflows/pr-required.yml").read_text(
-        encoding="utf-8"
-    )
+    jobs = _load_yaml(ROOT / ".github/workflows/pr-required.yml")["jobs"]
     docs_workflow = (ROOT / ".github/workflows/docs.yml").read_text(encoding="utf-8")
-    docs_lane = coordinator.split("  docs-lane:\n", maxsplit=1)[1].split(
-        "  docker-lane:", maxsplit=1
-    )[0]
-    assert "needs: classify-changes" in docs_lane
-    assert "if:" not in docs_lane
-    assert (
-        "uses: SatoryKono/BioactivityDataAcquisition/.github/workflows/docs.yml@"
-        in (coordinator)
+    docs_lane = jobs[DOCS_LANE]
+    assert not {"needs", "if"} & docs_lane.keys()
+    assert DOCS_LANE in jobs["pr-gate-complete"]["needs"]
+    assert docs_lane["uses"].startswith(
+        "SatoryKono/BioactivityDataAcquisition/.github/workflows/docs.yml@"
     )
     assert "tests/architecture/test_required_checks_prose_consistency.py" in (
         docs_workflow

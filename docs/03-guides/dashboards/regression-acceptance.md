@@ -186,3 +186,29 @@ Prometheus-only notices and service dashboards stay outside this matrix and
 must remain unchanged. Live Grafana evidence names the commit, Grafana and
 plugin versions, profile and viewport. Blocked live checks stay `CANNOT_VERIFY`
 and do not count as epic acceptance.
+
+### Base matrix on the isolated Grafana 13.2.3 instances (#14879)
+
+The [2026-12-20 receipt](evidence/operator-header-v3-14879.json) covers five
+boards in each provisioned profile. Each board has 32 measurements per
+profile. The browser recorder used the native zoom and navigation helpers.
+It loaded each board once per theme and reused that page across viewport
+sizes. Two additional CLI samples checked Run Overview. The screenshots
+and raw query responses stay outside the repository.
+
+On narrow screens, moving keyboard focus to navigation scrolls the status
+table out of view. For each Overview cell the paired capture records all
+five labels before focusing navigation. The main capture checks focus
+and the bounds of the table cells after scrolling.
+
+The refresh comparison used the same provisioned instances at 1440 × 900.
+Only the browser response for the compact chrome module varied. Each pair
+lists baseline first. The single observations include time spent waiting
+for panels to settle. They cannot establish a latency trend. The base
+matrix excludes dynamic scenario acceptance and production deployment.
+
+To recheck completeness from the repository root, run
+
+```bash
+python -c "import json, pathlib; from scripts.ops.observability.grafana.regression_acceptance import evaluate_operator_header_acceptance as check; print(check(json.loads(pathlib.Path('docs/03-guides/dashboards/evidence/operator-header-v3-14879.json').read_bytes())))"
+```
