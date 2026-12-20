@@ -140,14 +140,18 @@ def _hierarchy_level(
             lower_qualified = qualified.lower()
             lower_qualified_l = qualified_lower.lower()
             lower_short = f"target_protein_class_{part}_l{level}"
+            short_cap_lower = f"target_protein_class_{part}_L{level}".lower()
             for k, v in row.items():
                 if not isinstance(k, str):
                     continue
                 lk = k.lower()
-                if lk in (lower_qualified, lower_qualified_l, lower_short.lower(), f"target_protein_class_{part}_L{level}".lower()):
-                    if v is not None and str(v).strip():
-                        column, value = k, v
-                        break
+                if (
+                    lk in (lower_qualified, lower_qualified_l, lower_short.lower(), short_cap_lower)
+                    and v is not None
+                    and str(v).strip()
+                ):
+                    column, value = k, v
+                    break
         if value is None:
             continue
         entry[part] = value

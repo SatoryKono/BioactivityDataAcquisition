@@ -283,7 +283,7 @@ def test_graph_independently_verifies_slc_corrections():
         path = [fid]
         cur = fid
         visited: set[str] = set()
-        while cur in parent_map and parent_map[cur]:
+        while parent_map.get(cur):
             nxt = None
             for p in parent_map[cur]:
                 if p in parent_map or p in ("691", "863", "136", "138", "156", "157"):
