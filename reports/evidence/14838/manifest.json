@@ -1,0 +1,66 @@
+{
+  "issue": 14838,
+  "protocol": "RF208-component-role-1",
+  "checked_utc": "2026-12-20",
+  "base": "25859823ec060e1cb71ea5d4d5586951848fe361",
+  "sources_sha256_lf": {
+    "reports/evidence/14836/manifest.json": "a86eba582656fc4d567384bd4f488468e4dfc0b38d056cf6ae31b6e72838c79c",
+    "reports/evidence/14836/families.csv": "b7dea52e24a35506b70c5bf1c8cea701d3c689733ec32819cf4a9bf5aced4ee8",
+    "reports/evidence/14837/manifest.json": "0ab9d87f61bfce5e2ca9b9985973fad56990d9e002ca3aeb1c3ab0b08d042773",
+    "reports/evidence/14837/activation.csv": "d67478b0162ce6b2eac543a6ae061bb06c4516002f67018846c60ff23f3b3d9c",
+    "reports/evidence/14837/observations.csv": "ae4349e73d227748fc396c113ea74f51a552d8caa5a27211393bb14daad7942c"
+  },
+  "files_sha256_lf": {
+    "roles.csv": "66d461971f92d14deabeef3acff5236572a76e34fc8272bcf2179bccdec26fe5",
+    "sources.csv": "5d0f712b1df9bf7cf94156f4934e88051abbbe99ba6a769df0a06b89a039b795"
+  },
+  "uniprot": {
+    "path": "reports/audit-runs/l2-14531",
+    "release": "2026_04",
+    "sha256": {
+      "full-0000.json": "859bfd020e118d8288ad9bff0b0f696d6e4186e0c3c6f9d051b02d804af7eeee",
+      "full-0060.json": "f129fe3c78c62c7a810d0aeaa971dcf21551b7480875f0743d24bbd28a13121e",
+      "full-0120.json": "861a0895ac8439347614db9286b9167af463cd9dba368d23f1bb82f7f9e70de2",
+      "full-0180.json": "3133b815ad3292558987cfd4f57de9a1dc27bbf3e4be0abbec650669deaa3da8",
+      "full-0240.json": "1faaf8bb751480fb86ed3d4d5297a48d70bc0b025f276b56288ea608430fdf10",
+      "full-0300.json": "5f33720530607dda0625a48f70adf3462cabfeb8e03b246578bce1d87d56ca61",
+      "full-0360.json": "878e7a60dab87d437cabffadbe94e366ecee01ac00eb82da9a6a80a96733f08c"
+    }
+  },
+  "delta": {
+    "path": "reports/local/gold13-0025-a58d6f14/a2/full/data/output/gold/chembl/target",
+    "table_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "version": 13,
+    "profile": "v37-offline-005",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "ids_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "part_sha256": [
+      "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d"
+    ],
+    "log_sha256": "b723db94cc672c55cbed0fd30b2d7676b91d216db49f15a9f39227ede627cc60"
+  },
+  "cohort": "9055139c2ca1519806ae528c7bfb4e71217c15f06f90023ea6f68a11fb4f9351",
+  "roles": {
+    "UNRESOLVED": 31,
+    "AUX_CANDIDATE": 9,
+    "FRAGMENT_UNKNOWN": 9,
+    "HETERO_COMPONENT": 5,
+    "MULTIPLE_ASSEMBLIES": 2,
+    "AUXILIARY": 9,
+    "CURRENT_ASSOCIATED": 10,
+    "PORE_EVIDENCE": 4,
+    "HOMOMER": 3,
+    "MONOMER": 1
+  },
+  "findings": {
+    "WITHHOLD": 49,
+    "EXPERIMENT_ONLY": 34
+  },
+  "subunit_records": 60,
+  "subunit_comments": 62,
+  "subunit_pmids": 113,
+  "study_count": 66,
+  "independent_review": "NOT_RUN",
+  "profile_writes": 0,
+  "unexamined": []
+}
