@@ -426,6 +426,70 @@ def test_hidden_merge_flags_do_not_mask_known_drift() -> None:
     assert TOOL._control_squash_only(snapshot, policy)[0] is False
 
 
+@pytest.mark.parametrize(
+    ("permissions", "expected"),
+    [
+        ({"default_workflow_permissions": "write"}, "drift"),
+        ({"can_approve_pull_request_reviews": True}, "drift"),
+        ({"default_workflow_permissions": "read"}, "unavailable"),
+        ({"can_approve_pull_request_reviews": False}, "unavailable"),
+    ],
+)
+def test_partial_workflow_permissions(
+    permissions: dict[str, object], expected: str
+) -> None:
+    snapshot = _passing_snapshot()
+    snapshot["workflow_permissions"]["payload"] = permissions
+    result = TOOL.evaluate_snapshot(snapshot, _policy())
+    control = next(c for c in result["controls"] if c["id"] == "GH-ACTIONS-004")
+    assert control["status"] == expected
+
+
+@pytest.mark.parametrize(
+    ("hidden", "visible", "expected"),
+    [
+        ("bypass_actors", {"enforcement": "disabled"}, "drift"),
+        ("enforcement", {"bypass_actors": [{"actor_id": 5}]}, "drift"),
+        ("enforcement", {}, "unavailable"),
+        ("target", {}, "unavailable"),
+        ("id", {}, "unavailable"),
+    ],
+)
+def test_partial_ruleset_details(
+    hidden: str, visible: dict[str, object], expected: str
+) -> None:
+    snapshot = _passing_snapshot()
+    rule = snapshot["governed_ruleset"]["payload"]
+    del rule[hidden]
+    rule.update(visible)
+    result = TOOL.evaluate_snapshot(snapshot, _policy())
+    control = next(c for c in result["controls"] if c["id"] == "GH-RULESET-003")
+    assert control["status"] == expected
+
+
+@pytest.mark.parametrize(
+    ("hidden", "drift"),
+    [
+        ("strict_required_status_checks_policy", False),
+        ("strict_required_status_checks_policy", True),
+        ("required_status_checks", False),
+        ("required_status_checks", True),
+    ],
+)
+def test_partial_status_policy(hidden: str, drift: bool) -> None:
+    snapshot = _passing_snapshot()
+    params = snapshot["default_branch_rules"]["payload"][0]["parameters"]
+    del params[hidden]
+    if drift:
+        if hidden == "required_status_checks":
+            params["strict_required_status_checks_policy"] = False
+        else:
+            params["required_status_checks"].pop()
+    result = TOOL.evaluate_snapshot(snapshot, _policy())
+    control = next(c for c in result["controls"] if c["id"] == "GH-RULESET-002")
+    assert control["status"] == ("drift" if drift else "unavailable")
+
+
 def test_hidden_bypasses_and_token_policy_are_not_passes() -> None:
     snapshot = _passing_snapshot()
     del snapshot["governed_ruleset"]["payload"]["bypass_actors"]

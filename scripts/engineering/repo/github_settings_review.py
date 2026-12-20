@@ -545,24 +545,28 @@ def _control_default_branch_required_checks(
             f"ruleset {ruleset_id}: expected one effective required-status rule, found {len(status_rules)}",
         )
     parameters = status_rules[0].get("parameters")
-    if not isinstance(parameters, dict) or not isinstance(
-        parameters.get("required_status_checks"), list
-    ):
+    if not isinstance(parameters, dict):
         return None, f"ruleset {ruleset_id}: required-status parameters unavailable"
-    checks = parameters["required_status_checks"]
+    strict = parameters.get("strict_required_status_checks_policy")
+    checks = parameters.get("required_status_checks")
+    if not isinstance(checks, list):
+        return (
+            False if strict is False else None,
+            f"ruleset {ruleset_id}: strict={strict}; required checks unavailable",
+        )
     publishers = {
         check["context"]: check.get("integration_id")
         for check in checks
         if isinstance(check, dict) and isinstance(check.get("context"), str)
     }
-    strict = parameters.get("strict_required_status_checks_policy")
     evidence = f"ruleset {ruleset_id}; strict={strict}; contexts={dict(sorted(publishers.items()))}"
-    return (
-        strict is True
-        and publishers == expected["contexts"]
-        and len(checks) == len(publishers),
-        evidence,
-    )
+    if (
+        strict is False
+        or publishers != expected["contexts"]
+        or len(checks) != len(publishers)
+    ):
+        return False, evidence
+    return (True if strict is True else None), evidence
 
 
 def _control_default_branch_no_bypass(
@@ -572,19 +576,25 @@ def _control_default_branch_no_bypass(
     response = snapshot.get("governed_ruleset", {})
     # GitHub can omit bypass_actors for a read-only caller. Absence is
     # not equivalent to a confirmed empty list.
+    rule_id = _optional_payload_value(response, "id")
+    target = _optional_payload_value(response, "target")
+    enforcement = _optional_payload_value(response, "enforcement")
     actors = _optional_payload_value(response, "bypass_actors")
-    if not isinstance(actors, list):
-        reason = response.get("reason") or "bypass_actors not visible"
-        return None, f"ruleset {ruleset_id}: {reason}"
-    rule = response["payload"]
-    active = rule.get("enforcement") == "active"
-    return (
-        rule.get("id") == ruleset_id
-        and rule.get("target") == "branch"
-        and active
-        and not actors,
-        f"ruleset {rule.get('id')}; target={rule.get('target')}; active={active}; bypass actors={len(actors)}",
+    count = len(actors) if isinstance(actors, list) else None
+    evidence = (
+        f"ruleset {rule_id}; target={target}; enforcement={enforcement}; "
+        f"bypass actors={count}"
     )
+    if (
+        (rule_id is not None and rule_id != ruleset_id)
+        or (target is not None and target != "branch")
+        or (enforcement is not None and enforcement != "active")
+        or count
+    ):
+        return False, evidence
+    if None in (rule_id, target, enforcement, count):
+        return None, response.get("reason") or evidence
+    return True, evidence
 
 
 def _control_default_branch_guardrails(
@@ -620,6 +630,8 @@ def _control_workflow_token_permissions(
     default = _optional_payload_value(response, "default_workflow_permissions")
     approval = _optional_payload_value(response, "can_approve_pull_request_reviews")
     evidence = f"default={default}; can approve PRs={approval}"
+    if default == "write" or approval is True:
+        return False, evidence
     if default is None or approval is None:
         return None, response.get("reason") or evidence
     return default == "read" and approval is False, evidence
