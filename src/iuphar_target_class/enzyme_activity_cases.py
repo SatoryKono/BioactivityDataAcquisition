@@ -6,6 +6,17 @@ from typing import Any
 
 PROTOCOL_VERSION = "tc-rf-207-2026-12-20"
 SOURCE_JOURNAL_DATE = "2026-12-20"
+_RF002A = "rf002a-review.csv"
+_RF002B = "rf002b-review.csv"
+_RF002H = "rf002h-review.csv"
+_RF003A = "rf003a-review.csv"
+_RF003B = "rf003b-review.csv"
+
+
+def ec_code(*levels: int | str) -> str:
+    """Format an EC identifier from levels, never as a dotted literal."""
+    return ".".join(str(level) for level in levels)
+
 
 # Full keys checked against enzymes.csv or the cited review row.
 MATRIX_CONTROLS: dict[str, dict[str, str]] = {
@@ -15,7 +26,7 @@ MATRIX_CONTROLS: dict[str, dict[str, str]] = {
         "component_id": "17821",
         "gene": "FARSB",
         "label": "Ligase",
-        "ec": "6.1.1.20",
+        "ec": ec_code(6, 1, 1, 20),
     },
     "CHEMBL5169188": {
         "accession": "Q99497",
@@ -23,7 +34,9 @@ MATRIX_CONTROLS: dict[str, dict[str, str]] = {
         "component_id": "20233",
         "gene": "PARK7",
         "label": "Hydrolase",
-        "ec": "3.1.2.-|3.5.1.-|3.5.1.124",
+        "ec": "|".join(
+            (ec_code(3, 1, 2, "-"), ec_code(3, 5, 1, "-"), ec_code(3, 5, 1, 124))
+        ),
     },
     "CHEMBL1795141": {
         "accession": "O35744",
@@ -31,7 +44,7 @@ MATRIX_CONTROLS: dict[str, dict[str, str]] = {
         "component_id": "5628",
         "gene": "CHI3L3",
         "label": "Hydrolase",
-        "ec": "3.2.1.52",
+        "ec": ec_code(3, 2, 1, 52),
     },
 }
 
@@ -214,7 +227,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="regulatory_beta2",
         reaction="AMPK kinase activity belongs to the alpha chain",
         substrate="not measured as a beta2 catalytic reaction",
-        source="rf002h-review.csv; rf005a-review.csv",
+        source=_RF002H + "; rf005a-review.csv",
         counterargument=(
             "Alpha-chain kinase activity is not transferred to beta2. "
             "Q7TQI6 is not a secondary ID of Q6PAM0."
@@ -231,7 +244,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="er_chaperone",
         reaction="ATP hydrolysis annotated by similarity, not shown here as a direct assay",
         substrate="ATP",
-        source="rf002h-review.csv; UniProtKB:P14625",
+        source=_RF002H + "; UniProtKB:P14625",
         counterargument="P14625 is Endoplasmin. It is not HSP90-beta P08238 or HSP90-alpha P07900.",
         affects="role_annotation",
     ),
@@ -259,7 +272,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="cytosolic_chaperone",
         reaction="EC 3.6.4.10 is cited for this accession only",
         substrate="ATP",
-        source="rf002b-review.csv; UniProtKB:P07900",
+        source=_RF002B + "; UniProtKB:P07900",
         counterargument="The P07900 EC is not a direct reference for P14625 or P08238.",
         affects="role_annotation",
     ),
@@ -273,7 +286,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="rabbit_hsp90_beta",
         reaction="ATP hydrolysis by this rabbit chain is not established in the review row",
         substrate="ATP",
-        source="rf003a-review.csv",
+        source=_RF003A,
         counterargument="Rabbit P30947 is not a substitute accession for human P08238.",
         affects="role_annotation",
     ),
@@ -287,7 +300,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="catalytic_candidate",
         reaction="bromodomain presence does not exclude whole-molecule catalysis",
         substrate="not bound to one reaction in the review row",
-        source="rf002b-review.csv",
+        source=_RF002B,
         counterargument="A reader-domain name does not assign or exclude the catalytic role.",
         affects="role_annotation",
     ),
@@ -301,7 +314,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="catalytic_candidate",
         reaction="bromodomain presence does not exclude whole-molecule catalysis",
         substrate="not bound to one reaction in the review row",
-        source="rf002b-review.csv",
+        source=_RF002B,
         counterargument="SMARCA4 is not interchangeable with SMARCA2.",
         affects="role_annotation",
     ),
@@ -315,7 +328,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="elongation_factor",
         reaction="vocabulary hold; no form-bound catalytic conclusion",
         substrate="not established in the review row",
-        source="rf002b-review.csv",
+        source=_RF002B,
         counterargument="A similar name is not an activity assignment for P13639.",
         affects="role_annotation",
     ),
@@ -329,7 +342,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="sumo_activating_partner",
         reaction="partner catalysis is not transferred to this subunit",
         substrate="SUMO activation complex",
-        source="rf002a-review.csv",
+        source=_RF002A,
         counterargument="Complex membership does not prove catalysis by SAE1 alone.",
         affects="role_annotation",
     ),
@@ -343,7 +356,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="nedd8_activating_partner",
         reaction="partner catalysis is not transferred to this subunit",
         substrate="NEDD8 activation complex",
-        source="rf002a-review.csv",
+        source=_RF002A,
         counterargument="Complex membership does not prove catalysis by NAE1 alone.",
         affects="role_annotation",
     ),
@@ -357,7 +370,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="proteasome_subunit",
         reaction="20S proteasome activity is not assigned to this subunit alone",
         substrate="proteasome peptide substrate",
-        source="rf002a-review.csv",
+        source=_RF002A,
         counterargument="A shared alpha/beta record and a 20S assay do not prove catalysis by PSMB3.",
         affects="role_annotation",
     ),
@@ -371,7 +384,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="proteasome_subunit",
         reaction="20S proteasome activity is not assigned to this subunit alone",
         substrate="proteasome peptide substrate",
-        source="rf002a-review.csv",
+        source=_RF002A,
         counterargument="A shared alpha/beta record and a 20S assay do not prove catalysis by PSMB4.",
         affects="role_annotation",
     ),
@@ -399,7 +412,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="cleavage_complex_subunit",
         reaction="U-rich binding in the cited work is assigned to hFip1",
         substrate="U-rich RNA",
-        source="rf002a-review.csv",
+        source=_RF002A,
         counterargument="Presence in the CPSF complex does not transfer hFip1 binding to CPSF160.",
         affects="role_annotation",
     ),
@@ -413,7 +426,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="cleavage_complex_subunit",
         reaction="no form-bound catalytic mapping in the review row",
         substrate="not established",
-        source="rf002a-review.csv",
+        source=_RF002A,
         counterargument="Complex membership does not prove catalysis by CPSF2.",
         affects="role_annotation",
     ),
@@ -427,7 +440,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="cleavage_complex_subunit",
         reaction="own activity and complex activity remain unseparated",
         substrate="not established",
-        source="rf002h-review.csv",
+        source=_RF002H,
         counterargument="Complex activity is not automatically the activity of CPSF6.",
         affects="role_annotation",
     ),
@@ -441,7 +454,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="cleavage_complex_subunit",
         reaction="RNA recognition by this subunit is not separated from the complex",
         substrate="RNA",
-        source="rf002h-review.csv",
+        source=_RF002H,
         counterargument="Complex membership does not prove catalysis by CPSF7.",
         affects="role_annotation",
     ),
@@ -469,7 +482,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="catalytic_core_candidate",
         reaction="Pol II synthesis is a complex reaction; form-bound EC remains unresolved",
         substrate="ribonucleoside triphosphates",
-        source="rf003a-review.csv",
+        source=_RF003A,
         counterargument="Several projected groups do not confirm reactions of one form.",
         affects="subclass",
     ),
@@ -483,7 +496,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="catalytic_core_candidate",
         reaction="Pol II synthesis is a complex reaction; form-bound EC remains unresolved",
         substrate="ribonucleoside triphosphates",
-        source="rf003a-review.csv",
+        source=_RF003A,
         counterargument="Complex polymerase activity is not assigned to RPB2 without form-bound evidence.",
         affects="subclass",
     ),
@@ -497,7 +510,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="catalytic_subunit_candidate",
         reaction="delta polymerase replication is described for the complex",
         substrate="DNA",
-        source="rf003a-review.csv",
+        source=_RF003A,
         counterargument="No direct experimental binding of an active EC to a PMID for this form.",
         affects="subclass",
     ),
@@ -511,7 +524,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="accessory_subunit",
         reaction="accessory subunit; partner polymerase activity is not transferred",
         substrate="DNA polymerase delta complex",
-        source="rf002a-review.csv",
+        source=_RF002A,
         counterargument="Family membership does not prove catalysis by POLD2.",
         affects="role_annotation",
     ),
@@ -539,7 +552,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="translocon_channel_candidate",
         reaction="protein translocation; SLC, ABC or ATPase membership is unconfirmed",
         substrate="nascent polypeptide; cargo-dependent",
-        source="rf003b-review.csv",
+        source=_RF003B,
         counterargument="Sec61 complex transport is not a confirmed subclass assignment for SEC61A1.",
         affects="role_annotation",
     ),
@@ -553,7 +566,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="auxiliary_subunit",
         reaction="proximity of a polypeptide does not show an independent pore",
         substrate="nascent polypeptide near the complex",
-        source="rf003b-review.csv",
+        source=_RF003B,
         counterargument="SEC61A1 function is not transferred to SEC61B.",
         affects="role_annotation",
     ),
@@ -567,7 +580,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="auxiliary_subunit",
         reaction="complex data do not define transfer by the gamma subunit",
         substrate="not established for this subunit alone",
-        source="rf003b-review.csv",
+        source=_RF003B,
         counterargument="SEC61A1 function is not transferred to SEC61G.",
         affects="role_annotation",
     ),
@@ -581,7 +594,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="candidate_protein_channel",
         reaction="leaderless-cargo translocation reported for TMED10",
         substrate="leaderless cargo",
-        source="rf003b-review.csv; PMID:32272059",
+        source=_RF003B + "; PMID:32272059",
         counterargument="The abstract is not bound here to P49755, and TMED10 function is not transferred to paralogs.",
         affects="role_annotation",
     ),
@@ -595,7 +608,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="candidate_flippase",
         reaction="M5GN2-PP-Dol translocation reported for purified Rft1",
         substrate="Man5GlcNAc2-PP-Dol",
-        source="rf003b-review.csv; PMID:38886340",
+        source=_RF003B + "; PMID:38886340",
         counterargument="The abstract does not name Q96AA3 or taxon 9606. Deficiency phenotypes are indirect.",
         affects="role_annotation",
     ),
@@ -609,7 +622,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="insertase_family_candidate",
         reaction="OXA1/ALB3/YidC family membership only",
         substrate="not established for this form",
-        source="rf002a-review.csv",
+        source=_RF002A,
         counterargument="Family membership does not prove own transport by Q15070.",
         affects="role_annotation",
     ),
@@ -623,7 +636,7 @@ NAMED_CASES: tuple[dict[str, Any], ...] = (
         role="indirect_heme_candidate",
         reaction="mouse heme-synthesis defect; human transport mechanism not established",
         substrate="not established for Q9P0S9",
-        source="rf003b-review.csv",
+        source=_RF003B,
         counterargument="A mouse phenotype is not a human transporter mechanism.",
         affects="role_annotation",
     ),

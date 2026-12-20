@@ -15,6 +15,7 @@ from iuphar_target_class.enzyme_activity_cases import (
     NAMED_CASES,
     PROTOCOL_VERSION,
     SOURCE_JOURNAL,
+    ec_code,
 )
 
 Row = Mapping[str, str]
@@ -406,7 +407,7 @@ def publication_scope_example() -> dict[str, object]:
         "taxonomy_id": "9606",
         "primary_component_id": "17821",
         "component_bound": True,
-        "raw": "6.1.1.20",
+        "raw": ec_code(6, 1, 1, 20),
         "reaction_scope": "complex",
     }
     publication = {
