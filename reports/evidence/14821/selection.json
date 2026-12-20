@@ -1,0 +1,83 @@
+{
+  "activation_enabled": false,
+  "admitted_axes": [],
+  "base": "4af37f01fb2a766a60ab7cc81dc626a025e04722",
+  "candidate": null,
+  "catalog_application": "DISABLED",
+  "chembl": 37,
+  "evaluation": "NOT_RUN",
+  "independent_reference": null,
+  "input_sha256": {
+    "14806/input-manifest.json": "6752a7859483028b6402e502b3f8b6f2b2bc0d7eaa4b3d03e801f901af6c6043",
+    "14812/eligibility.csv": "8aae23e5990c1c980f7ec3a6c6f672047ed00d735813381fba37babedfa5d571",
+    "14812/summary.json": "091d2d5319ab42ffc3581990ace09b4c92725709bb2ebaf1762f36b27d0c5273",
+    "14830/manifest.json": "80016e1272fd9f144e5f086f9daf2403c23a46967f0560d855ca6915160972ce",
+    "14831/profile.json": "62d8b6a21a6ef85a6db4038acaddfce16df54a57cc8505082cd960cc223355d7",
+    "14846/dictionary.csv": "6cec3a6b0fa3000d4049e3df40f2f0a5575b505081308fdf9e197c10b5d22006",
+    "14846/manifest.json": "4ef47f99993aa781a6859cb05174fb52141744746366303e2d05db8a5b319fb1",
+    "14855/passport.json": "03c6e25bfb2d655d207015c1e1013400d2814e328b689fffa048188ea0bba62c",
+    "14857/mapping.json": "f566db17d4ef18884a711b5e441b75c6438e48dc7016c2db57899c27bf3a5da9",
+    "14858/passport.json": "d0da1499287549a54aa33eebf401f1e950d97a28a5d658a6022f0748a1b23d87",
+    "14859/profile-binding.json": "4f1e4c0eaf64b1d272107ee29a760a6789fc39283a9f7ab210ecf227a8e553bf",
+    "14861/regression.json": "37ea169a8d3636a4f6d05c67238613e422c76da77e3466230ca8750b9953863a"
+  },
+  "issue": 14821,
+  "l3a_operations": [],
+  "legacy": {
+    "acceptance": null,
+    "artifact": "bioetl_iuphar_profile",
+    "classification_schema_version": "3.1.0",
+    "gold_family_approvals": {
+      "path": "gold-family-approvals-v3.1.json",
+      "sha256": "516f38b34f1817cc513a90ffa87f60cc2f2d15fbcac4e712cb638723bfa836ce"
+    },
+    "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v3",
+    "normalization_version": "bioetl-iuphar-input-v1",
+    "rules_version": "local-rules-2026.12.18-l2c-candidate",
+    "schema_version": 2,
+    "snapshot": {
+      "path": "snapshot.json",
+      "sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5"
+    }
+  },
+  "physical": {
+    "bronze": {
+      "manifest": "reports/evidence/target-gold-v13/rf100-bronze-manifest.csv",
+      "rows": 11055,
+      "sorted_ids_lf": "1bc7050fcbad0b2fdf6efa9fde81a569db7fca4ad0e039cfdc7422367dc8f1b4"
+    },
+    "gold": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "file": "part-00001-45cc172d-d7f9-4d1b-8164-3b7275a2f8c9-c000.snappy.parquet",
+      "file_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+      "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+      "rows": 9142,
+      "sorted_ids_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "version": 13
+    },
+    "silver": {
+      "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "file": "part-00001-e137617f-7f63-4b64-8da0-d6486cacb99c-c000.snappy.parquet",
+      "file_sha256": "c68c77c9d78fb9722df1ee2bae5619f0b6695c58b96498160734354f6590c119",
+      "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+      "rows": 10714,
+      "sorted_ids_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "version": 24
+    }
+  },
+  "release_authorized": false,
+  "release_sha256": null,
+  "research_sha256": "7935e1180495acbc8908ef4f0a281030ac6b48bb30948726475fb84ffc190c3a",
+  "version": "TC-RF-220-cohort-v1",
+  "versions": {
+    "binding": "TC-RF-217/research-binding/1",
+    "channels": "TC-RF-216-checks-v1",
+    "components": "TC-RF-215-component-eligibility-v1",
+    "dictionary": "1.0.0",
+    "observations": "TC-RF-214/1",
+    "registry": "1.0.0",
+    "replay": "TC-RF-217-regression-v1",
+    "role": "TC-RF-215-research-v1",
+    "routes": "RF-112-inputs-v1"
+  }
+}
