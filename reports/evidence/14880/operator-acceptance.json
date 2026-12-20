@@ -1,0 +1,1000 @@
+{
+  "issue": 14880,
+  "parent": 14698,
+  "scope": "Integrated header v3 acceptance on isolated Grafana instances provisioned from the reviewed repository models. No production deployment.",
+  "children": [
+    14699,
+    14700,
+    14701,
+    14702,
+    14703,
+    14704,
+    14879
+  ],
+  "matrix": {
+    "file": "docs/03-guides/dashboards/evidence/operator-header-v3-14879.json",
+    "sha256": "f9e0ad8245244e28139572e6ac0db8c63a6056609c8ddde88ab03f26000b2dc1",
+    "candidate": "ba02692226a7fef98f6bde49d322ec5426e777ab",
+    "control": "52ae09635cb9823da52f2921cc43b2739077c97b",
+    "result": {
+      "status": "PASS",
+      "errors": [],
+      "missing_combinations": [],
+      "observed_combinations": 320,
+      "expected_combinations": 320,
+      "live_grafana": "PASS"
+    },
+    "negative_controls": [
+      "lost keyboard focus",
+      "overflow",
+      "missing combination",
+      "duplicate combination",
+      "invalid screenshot digest"
+    ],
+    "visits": 20,
+    "results": 267,
+    "grafana": "13.2.3",
+    "modules": {
+      "bioetl-compactchrome-app": "7466f457f8603c7d53019a1f41bae16849fcc6ed9cb13edf0290035ce260b595",
+      "bioetl-selectorshell-panel": "a631ed677fd2c37d24a8fcad38296a9c5834e6df4c7f83b656a2872b3bccfccf"
+    },
+    "window_utc_ms": [
+      1797697590000,
+      1797783990000
+    ]
+  },
+  "method": [
+    "Re-evaluate the pinned receipt with evaluate_operator_header_acceptance. Compare GET /api/dashboards/uid for all five dashboards in both profiles, excluding generated id and version. Hash both served module.js responses.",
+    "Chromium, same absolute time window, all workflow/pipeline/run-type filters. Read a real run from the recent 20. Check four peer links and Retry per visit. Only Runs resets selection. Press Enter on Retry on Overview and Replay. On Replay toggle both inspect groups by Enter and Space and read aria-expanded. Inspect the full UUID using a selectable DOM range in panel 9400.",
+    "With the same UUID set both run_id and lookup_run_id for the explicit Explorer lookup and scroll panel 3010 into view. Check completed data frames separately from link parameters. Incident scope remains global. A selector-only visit with zero panel results is never credited as an exact query.",
+    "Compare selected-run-status to the corresponding Infinity projection by _bioetl_frame, row and field, including selection_context and presentation_domains. Compare recent runs by run_id to pipeline-run-reports. Hash the ordered scalar strings. Exclude relative age and moving clocks. A count of matched fields includes repeated checks between profiles.",
+    "Check fixture long_identity via a temporary browser-only Reason cell on the live Overview panel 9603. Measure a DOM range at 1440 and 640 CSS px. The eight protocol states are controlled cases. No fault injection into backend services."
+  ],
+  "fixture_states": [
+    "catalog_available",
+    "catalog_stale",
+    "catalog_unavailable",
+    "unselected_ok",
+    "long_identity",
+    "http_503",
+    "timeout",
+    "replay_resource_failure"
+  ],
+  "profiles": {
+    "native": {
+      "models": [
+        {
+          "uid": "bioetl-control-plane-v1",
+          "source": "13ff7cea6dcd5b41db46f91df4d65f933e8d4f459dd28fe583e3f0f63322e4b5",
+          "receiptMatches": true,
+          "model": "f306c28b677c9137b77d33522f7e44a3da3af1ef432c5019d071751548186bf6",
+          "different": [
+            "id",
+            "version"
+          ],
+          "panels": [
+            [
+              9422,
+              true
+            ],
+            [
+              9400,
+              true
+            ],
+            [
+              1000,
+              true
+            ]
+          ],
+          "version": 1
+        },
+        {
+          "uid": "bioetl-dq-v2",
+          "source": "fd1582cdc1a0349f9a85cacae86ffb0b2ca20692c80a303773f2e0e52c34521f",
+          "receiptMatches": true,
+          "model": "4100f047b6a148f5e0bad93bc5f36ea62f03cf2e3b9d42270aaeaac0a30dbbfe",
+          "different": [
+            "id",
+            "version"
+          ],
+          "panels": [
+            [
+              9400,
+              true
+            ],
+            [
+              9402,
+              true
+            ],
+            [
+              1000,
+              true
+            ]
+          ],
+          "version": 1
+        },
+        {
+          "uid": "bioetl-incident-v1",
+          "source": "88f7e130534bb20e3218815874d699ce6dd8a6e1c750cf7ebb4ce9687d6e20f2",
+          "receiptMatches": true,
+          "model": "85009dabd8bd08e9823b2194718d21925100551e28213e8dd477af04bc461ce1",
+          "different": [
+            "id",
+            "version"
+          ],
+          "panels": [
+            [
+              9401,
+              true
+            ],
+            [
+              9400,
+              true
+            ],
+            [
+              1000,
+              true
+            ]
+          ],
+          "version": 1
+        },
+        {
+          "uid": "bioetl-overview-v2",
+          "source": "ae31f515f4335bb2d5c0b5bf5b083b5f391036b097979ff0439e1f153a384c58",
+          "receiptMatches": true,
+          "model": "ce32032dac1e0a858905adc2b24a09781879d2be980f0d19203f3df0a0d5cb90",
+          "different": [
+            "id",
+            "version"
+          ],
+          "panels": [
+            [
+              9603,
+              true
+            ],
+            [
+              9604,
+              true
+            ],
+            [
+              1000,
+              true
+            ]
+          ],
+          "version": 1
+        },
+        {
+          "uid": "bioetl-run-explorer-v1",
+          "source": "72632adf5a15c5fa8c087a96f1e43175ca67899cc897f6f6d4b9956c5b760d26",
+          "receiptMatches": true,
+          "model": "2d00dfede02f1bcff0c7acf776078eddb5c4555ec81980e65f0ebe4219aa7064",
+          "different": [
+            "id",
+            "version"
+          ],
+          "panels": [
+            [
+              1000,
+              true
+            ],
+            [
+              1,
+              true
+            ],
+            [
+              3010,
+              true
+            ]
+          ],
+          "version": 1
+        }
+      ],
+      "replay_groups": [
+        {
+          "label": "Inspect Manifest",
+          "states": [
+            {
+              "expanded": "false",
+              "links": 4,
+              "retry": 1
+            },
+            {
+              "expanded": "true",
+              "links": 4,
+              "retry": 1
+            },
+            {
+              "expanded": "false",
+              "links": 4,
+              "retry": 1
+            }
+          ]
+        },
+        {
+          "label": "Inspect Resume",
+          "states": [
+            {
+              "expanded": "false",
+              "links": 4,
+              "retry": 1
+            },
+            {
+              "expanded": "true",
+              "links": 4,
+              "retry": 1
+            },
+            {
+              "expanded": "false",
+              "links": 4,
+              "retry": 1
+            }
+          ]
+        }
+      ],
+      "reason_fixture": [
+        {
+          "width": 1440,
+          "measure": {
+            "contained": true,
+            "full": true,
+            "excess": 0,
+            "cell_height": 94,
+            "text_height": 34
+          }
+        },
+        {
+          "width": 640,
+          "measure": {
+            "contained": true,
+            "full": true,
+            "excess": 0,
+            "cell_height": 94,
+            "text_height": 34
+          }
+        }
+      ],
+      "run_sha256": "686f137c63a06532ec8a571a570e956b97a2eff7138ac0ef31095426f3d4c21f",
+      "cases": [
+        {
+          "uid": "bioetl-control-plane-v1",
+          "mode": "selected",
+          "catalog": "STALE · 2026-12-20 18:48 UTC",
+          "focus": true,
+          "links": 4,
+          "panel_results": 1,
+          "exact_routes": [
+            "identity-evidence"
+          ],
+          "variable_errors": 0,
+          "screenshot_sha256": "0a44caf0336f568e4af9a117fbbe5469df0d558e3ebb314c379481b64f8d477b"
+        },
+        {
+          "uid": "bioetl-control-plane-v1",
+          "mode": "keyboard_retry",
+          "catalog": "STALE · 2026-12-20 18:48 UTC",
+          "focus": true,
+          "links": 4,
+          "panel_results": 1,
+          "exact_routes": [
+            "identity-evidence"
+          ],
+          "variable_errors": 0,
+          "screenshot_sha256": "dd97ce41a986975be4abf5194fe79c380f6a8a059e0f5ce1b66ff727a1b0299b"
+        },
+        {
+          "uid": "bioetl-dq-v2",
+          "mode": "selected",
+          "catalog": "N/A",
+          "focus": true,
+          "links": 4,
+          "panel_results": 1,
+          "exact_routes": [
+            "selected-run-status"
+          ],
+          "variable_errors": 0,
+          "screenshot_sha256": "2656e67c51e28645bda7291b7fc6fabab5835d6ec313cad707ca4964d8608391"
+        },
+        {
+          "uid": "bioetl-incident-v1",
+          "mode": "selected",
+          "catalog": "STALE · 2026-12-20 18:48 UTC",
+          "focus": true,
+          "links": 4,
+          "panel_results": 4,
+          "exact_routes": [],
+          "variable_errors": 0,
+          "screenshot_sha256": "116aaba0a1cb325a275ec01438d3cdf9198e4b298f23e8871c0ff9a246100cdd"
+        },
+        {
+          "uid": "bioetl-overview-v2",
+          "mode": "selected",
+          "catalog": "N/A",
+          "focus": true,
+          "links": 4,
+          "panel_results": 1,
+          "exact_routes": [
+            "selected-run-status"
+          ],
+          "variable_errors": 0,
+          "screenshot_sha256": "f0fd20546224f515c82644704ed7bf6c1e09bf0c6aa60a4858c6f4ffcf1b25b6"
+        },
+        {
+          "uid": "bioetl-overview-v2",
+          "mode": "keyboard_retry",
+          "catalog": "STALE · 2026-12-20 18:48 UTC",
+          "focus": true,
+          "links": 4,
+          "panel_results": 1,
+          "exact_routes": [
+            "selected-run-status"
+          ],
+          "variable_errors": 0,
+          "screenshot_sha256": "87860c4bf28fc952635d7af160611732b4c8d6352a884ddb435a23ddfbdd0498"
+        },
+        {
+          "uid": "bioetl-run-explorer-v1",
+          "mode": "empty",
+          "catalog": "FRESH",
+          "focus": true,
+          "links": 4,
+          "panel_results": 1,
+          "exact_routes": [],
+          "variable_errors": 0,
+          "screenshot_sha256": "4a63a200240002108862120e7eebe4e68cf317f5f7368a811f06d2265f11ddc6"
+        },
+        {
+          "uid": "bioetl-run-explorer-v1",
+          "mode": "selected",
+          "catalog": "UNAVAILABLE",
+          "focus": true,
+          "links": 4,
+          "panel_results": 1,
+          "exact_routes": [
+            "pipeline-run-reports"
+          ],
+          "variable_errors": 2,
+          "screenshot_sha256": "99d90cffefbfe0e69c9c3e121563ca949001005ed4d1029a9c895d7cc2ecdc13"
+        },
+        {
+          "uid": "bioetl-run-explorer-v1",
+          "mode": "lookup",
+          "catalog": "STALE · 2026-12-20 19:32 UTC",
+          "focus": true,
+          "links": 4,
+          "panel_results": 1,
+          "exact_routes": [
+            "pipeline-run-reports"
+          ],
+          "variable_errors": 0,
+          "screenshot_sha256": "129714a133d5f9cd533b4d029c7eb495840d4e1930b95cee9f834e61e85ece59"
+        }
+      ],
+      "source_parity": [
+        {
+          "board": "bioetl-dq-v2",
+          "matched": 45,
+          "fields": {
+            "selection_context.run_id": 1,
+            "selection_context.execution_state": 1,
+            "selection_context.verdict": 1,
+            "domains.domain": 6,
+            "domains.verdict": 6,
+            "domains.reason": 6,
+            "domains.run_verdict": 6,
+            "domains.checks_verdict": 6,
+            "domains.status_display": 6,
+            "domains.display_verdict": 6
+          },
+          "values_sha256": "4e1b90517be6e5681e58b1dc46e37df726259e91e636d250e3458192405aab62"
+        },
+        {
+          "board": "bioetl-overview-v2",
+          "matched": 45,
+          "fields": {
+            "selection_context.run_id": 1,
+            "selection_context.execution_state": 1,
+            "selection_context.verdict": 1,
+            "domains.domain": 6,
+            "domains.verdict": 6,
+            "domains.reason": 6,
+            "domains.run_verdict": 6,
+            "domains.checks_verdict": 6,
+            "domains.status_display": 6,
+            "domains.display_verdict": 6
+          },
+          "values_sha256": "4e1b90517be6e5681e58b1dc46e37df726259e91e636d250e3458192405aab62"
+        },
+        {
+          "board": "bioetl-run-explorer-v1",
+          "matched": 119,
+          "fields": {
+            "status": 20,
+            "data_quality_status": 20,
+            "trust_status": 20,
+            "processing_status": 20,
+            "run_id": 20,
+            "duration_seconds": 19
+          },
+          "values_sha256": "247a300955278257a62c13d2e1355f7691ccb0f9b00ef926263df885eaea9fc9"
+        }
+      ],
+      "replay_id_range": {
+        "panel": "panel-9400",
+        "tag": "CODE",
+        "copy": true,
+        "fits": true,
+        "within": true,
+        "top": 193
+      }
+    },
+    "adaptive": {
+      "models": [
+        {
+          "uid": "bioetl-control-plane-v1",
+          "source": "891c0102e465e04236f459df71c240a866d2ae7d902ec90e955198ba5ddb168b",
+          "receiptMatches": true,
+          "model": "2361aac7ca82af6581e1ba52425391e8a4b6cbae2a2b21cc7e2a8ea79ff10235",
+          "different": [
+            "id",
+            "version"
+          ],
+          "panels": [
+            [
+              9422,
+              true
+            ],
+            [
+              9400,
+              true
+            ],
+            [
+              1000,
+              true
+            ]
+          ],
+          "version": 1
+        },
+        {
+          "uid": "bioetl-dq-v2",
+          "source": "3315daa4bc42aecbe11b4837910c9bbbcfb93e423006e7cc59a5c5e831539cef",
+          "receiptMatches": true,
+          "model": "9748958d9b29179ce838a038934c2532d459959be9ddf91382c2c9dbfd72f0ca",
+          "different": [
+            "id",
+            "version"
+          ],
+          "panels": [
+            [
+              9400,
+              true
+            ],
+            [
+              9402,
+              true
+            ],
+            [
+              1000,
+              true
+            ]
+          ],
+          "version": 1
+        },
+        {
+          "uid": "bioetl-incident-v1",
+          "source": "bf9b3c8ed094a1f7aa10e1be4d18415113f338bf7619ed563850cf2b8b0f0910",
+          "receiptMatches": true,
+          "model": "6df95ac76f4c3f7d053d23b7f784e3441d565ce66f743cd7d7505e1c93f5e034",
+          "different": [
+            "id",
+            "version"
+          ],
+          "panels": [
+            [
+              9401,
+              true
+            ],
+            [
+              9400,
+              true
+            ],
+            [
+              1000,
+              true
+            ]
+          ],
+          "version": 1
+        },
+        {
+          "uid": "bioetl-overview-v2",
+          "source": "218d55cf1994c9a2e5c24ba44b12af9f7dd0d81bf079568b90bcd66d3c5ebfd3",
+          "receiptMatches": true,
+          "model": "6310cc68d3bb84f5fd8c860b29cd410b0a896a245e2c53ebaadf7e88f7535e36",
+          "different": [
+            "id",
+            "version"
+          ],
+          "panels": [
+            [
+              9603,
+              true
+            ],
+            [
+              9604,
+              true
+            ],
+            [
+              1000,
+              true
+            ]
+          ],
+          "version": 1
+        },
+        {
+          "uid": "bioetl-run-explorer-v1",
+          "source": "9b19799731f10db03c55802da498459fc486f65198753d2715edd05d16fe0cad",
+          "receiptMatches": true,
+          "model": "7cba1cf53d24198180629e88cc18b3ae71f3ea1db48124a6deb2b14f44ac5ce4",
+          "different": [
+            "id",
+            "version"
+          ],
+          "panels": [
+            [
+              1000,
+              true
+            ],
+            [
+              1,
+              true
+            ],
+            [
+              3010,
+              true
+            ]
+          ],
+          "version": 1
+        }
+      ],
+      "replay_groups": [
+        {
+          "label": "Inspect Manifest",
+          "states": [
+            {
+              "expanded": "false",
+              "links": 4,
+              "retry": 1
+            },
+            {
+              "expanded": "true",
+              "links": 4,
+              "retry": 1
+            },
+            {
+              "expanded": "false",
+              "links": 4,
+              "retry": 1
+            }
+          ]
+        },
+        {
+          "label": "Inspect Resume",
+          "states": [
+            {
+              "expanded": "false",
+              "links": 4,
+              "retry": 1
+            },
+            {
+              "expanded": "true",
+              "links": 4,
+              "retry": 1
+            },
+            {
+              "expanded": "false",
+              "links": 4,
+              "retry": 1
+            }
+          ]
+        }
+      ],
+      "reason_fixture": [
+        {
+          "width": 1440,
+          "measure": {
+            "contained": true,
+            "full": true,
+            "excess": 0,
+            "cell_height": 94,
+            "text_height": 34
+          }
+        },
+        {
+          "width": 640,
+          "measure": {
+            "contained": true,
+            "full": true,
+            "excess": 0,
+            "cell_height": 94,
+            "text_height": 34
+          }
+        }
+      ],
+      "run_sha256": "686f137c63a06532ec8a571a570e956b97a2eff7138ac0ef31095426f3d4c21f",
+      "cases": [
+        {
+          "uid": "bioetl-control-plane-v1",
+          "mode": "selected",
+          "catalog": "FRESH",
+          "focus": true,
+          "links": 4,
+          "panel_results": 2,
+          "exact_routes": [
+            "identity-evidence",
+            "selected-run-status"
+          ],
+          "variable_errors": 0,
+          "screenshot_sha256": "09fd0f817add91f8286c8bb65ba9afe4ee2bb2e710c5d006075c3a5cf365cd13"
+        },
+        {
+          "uid": "bioetl-control-plane-v1",
+          "mode": "keyboard_retry",
+          "catalog": "FRESH",
+          "focus": true,
+          "links": 4,
+          "panel_results": 2,
+          "exact_routes": [
+            "identity-evidence",
+            "selected-run-status"
+          ],
+          "variable_errors": 0,
+          "screenshot_sha256": "758a59968d5302f678eb0f085de211d4dd70302c2414aef9a725113f9c9b11fa"
+        },
+        {
+          "uid": "bioetl-dq-v2",
+          "mode": "selected",
+          "catalog": "CHECK UNAVAILABLE",
+          "focus": true,
+          "links": 4,
+          "panel_results": 1,
+          "exact_routes": [
+            "selected-run-status"
+          ],
+          "variable_errors": 0,
+          "screenshot_sha256": "769471ce6df31ae9467da5d5a682a9883b029331be8ccb6217da9b6829c32aca"
+        },
+        {
+          "uid": "bioetl-incident-v1",
+          "mode": "selected",
+          "catalog": "STALE · 2026-12-20 18:51 UTC",
+          "focus": true,
+          "links": 4,
+          "panel_results": 4,
+          "exact_routes": [],
+          "variable_errors": 0,
+          "screenshot_sha256": "16489a812b76b81fbe7b4639d0ab286c2035521ae68253373ac26d41e0d65272"
+        },
+        {
+          "uid": "bioetl-overview-v2",
+          "mode": "selected",
+          "catalog": "N/A",
+          "focus": true,
+          "links": 4,
+          "panel_results": 1,
+          "exact_routes": [
+            "selected-run-status"
+          ],
+          "variable_errors": 0,
+          "screenshot_sha256": "1da777942e6416c04984c096bd9ff2c0d50e3b30995e00995011688616e088ad"
+        },
+        {
+          "uid": "bioetl-overview-v2",
+          "mode": "keyboard_retry",
+          "catalog": "N/A",
+          "focus": true,
+          "links": 4,
+          "panel_results": 1,
+          "exact_routes": [
+            "selected-run-status"
+          ],
+          "variable_errors": 0,
+          "screenshot_sha256": "be0ce05055fdf4d8e098683abb2ec21f99616fcf4d8ed1449722df0c882167cd"
+        },
+        {
+          "uid": "bioetl-run-explorer-v1",
+          "mode": "empty",
+          "catalog": "STALE · 2026-12-20 18:49 UTC",
+          "focus": true,
+          "links": 4,
+          "panel_results": 1,
+          "exact_routes": [],
+          "variable_errors": 0,
+          "screenshot_sha256": "de815bd3049832628bd17c8d91647d3f1651829a578cd4fb1105001a930c4c72"
+        },
+        {
+          "uid": "bioetl-run-explorer-v1",
+          "mode": "selected",
+          "catalog": "STALE · 2026-12-20 18:51 UTC",
+          "focus": true,
+          "links": 4,
+          "panel_results": 0,
+          "exact_routes": [],
+          "variable_errors": 0,
+          "screenshot_sha256": "d92f8c0cb477af841e0ba10eff6c180b3de7d585e6ec14b29950e41ad80adf7f"
+        },
+        {
+          "uid": "bioetl-run-explorer-v1",
+          "mode": "lookup",
+          "catalog": "STALE · 2026-12-20 19:32 UTC",
+          "focus": true,
+          "links": 4,
+          "panel_results": 1,
+          "exact_routes": [
+            "pipeline-run-reports"
+          ],
+          "variable_errors": 0,
+          "screenshot_sha256": "94fe0878bcd29a4d027dc349f4997c4b88604fccc6bb538a8b96c16c97b41564"
+        }
+      ],
+      "source_parity": [
+        {
+          "board": "bioetl-dq-v2",
+          "matched": 45,
+          "fields": {
+            "selection_context.run_id": 1,
+            "selection_context.execution_state": 1,
+            "selection_context.verdict": 1,
+            "domains.domain": 6,
+            "domains.verdict": 6,
+            "domains.reason": 6,
+            "domains.run_verdict": 6,
+            "domains.checks_verdict": 6,
+            "domains.status_display": 6,
+            "domains.display_verdict": 6
+          },
+          "values_sha256": "4e1b90517be6e5681e58b1dc46e37df726259e91e636d250e3458192405aab62"
+        },
+        {
+          "board": "bioetl-overview-v2",
+          "matched": 45,
+          "fields": {
+            "selection_context.run_id": 1,
+            "selection_context.execution_state": 1,
+            "selection_context.verdict": 1,
+            "domains.domain": 6,
+            "domains.verdict": 6,
+            "domains.reason": 6,
+            "domains.run_verdict": 6,
+            "domains.checks_verdict": 6,
+            "domains.status_display": 6,
+            "domains.display_verdict": 6
+          },
+          "values_sha256": "4e1b90517be6e5681e58b1dc46e37df726259e91e636d250e3458192405aab62"
+        },
+        {
+          "board": "bioetl-run-explorer-v1",
+          "matched": 119,
+          "fields": {
+            "status": 20,
+            "data_quality_status": 20,
+            "trust_status": 20,
+            "processing_status": 20,
+            "run_id": 20,
+            "duration_seconds": 19
+          },
+          "values_sha256": "247a300955278257a62c13d2e1355f7691ccb0f9b00ef926263df885eaea9fc9"
+        }
+      ],
+      "replay_id_range": {
+        "panel": "panel-9400",
+        "tag": "CODE",
+        "copy": true,
+        "fits": true,
+        "within": true,
+        "top": 193
+      }
+    }
+  },
+  "matched_values": 418,
+  "timings": {
+    "method": "Light at 1440x900. Same dashboards and data sources. Intercept only the browser response for the compact chrome module. Supply baseline bytes for the control and verified current bytes for the candidate. One load and one manual refresh per profile and board. Times include polling and terminal settling. Each pair is [control, candidate].",
+    "samples": [
+      {
+        "board": "adaptive/bioetl-control-plane-v1",
+        "load_ms": [
+          4501,
+          4885
+        ],
+        "load_queries": [
+          11,
+          11
+        ],
+        "refresh_ms": [
+          1668,
+          1704
+        ],
+        "refresh_queries": [
+          2,
+          2
+        ]
+      },
+      {
+        "board": "adaptive/bioetl-dq-v2",
+        "load_ms": [
+          6056,
+          24987
+        ],
+        "load_queries": [
+          14,
+          14
+        ],
+        "refresh_ms": [
+          6255,
+          6256
+        ],
+        "refresh_queries": [
+          6,
+          6
+        ]
+      },
+      {
+        "board": "adaptive/bioetl-incident-v1",
+        "load_ms": [
+          4484,
+          5250
+        ],
+        "load_queries": [
+          10,
+          10
+        ],
+        "refresh_ms": [
+          1722,
+          1710
+        ],
+        "refresh_queries": [
+          3,
+          3
+        ]
+      },
+      {
+        "board": "adaptive/bioetl-overview-v2",
+        "load_ms": [
+          23648,
+          24001
+        ],
+        "load_queries": [
+          13,
+          13
+        ],
+        "refresh_ms": [
+          7240,
+          21034
+        ],
+        "refresh_queries": [
+          5,
+          5
+        ]
+      },
+      {
+        "board": "adaptive/bioetl-run-explorer-v1",
+        "load_ms": [
+          4355,
+          4433
+        ],
+        "load_queries": [
+          10,
+          10
+        ],
+        "refresh_ms": [
+          1676,
+          1686
+        ],
+        "refresh_queries": [
+          1,
+          1
+        ]
+      },
+      {
+        "board": "native/bioetl-control-plane-v1",
+        "load_ms": [
+          3394,
+          3778
+        ],
+        "load_queries": [
+          11,
+          11
+        ],
+        "refresh_ms": [
+          1668,
+          1661
+        ],
+        "refresh_queries": [
+          2,
+          2
+        ]
+      },
+      {
+        "board": "native/bioetl-dq-v2",
+        "load_ms": [
+          17390,
+          15997
+        ],
+        "load_queries": [
+          14,
+          14
+        ],
+        "refresh_ms": [
+          3514,
+          4460
+        ],
+        "refresh_queries": [
+          5,
+          5
+        ]
+      },
+      {
+        "board": "native/bioetl-incident-v1",
+        "load_ms": [
+          3946,
+          4566
+        ],
+        "load_queries": [
+          10,
+          10
+        ],
+        "refresh_ms": [
+          1678,
+          1705
+        ],
+        "refresh_queries": [
+          3,
+          3
+        ]
+      },
+      {
+        "board": "native/bioetl-overview-v2",
+        "load_ms": [
+          5924,
+          7046
+        ],
+        "load_queries": [
+          13,
+          13
+        ],
+        "refresh_ms": [
+          11756,
+          14503
+        ],
+        "refresh_queries": [
+          4,
+          4
+        ]
+      },
+      {
+        "board": "native/bioetl-run-explorer-v1",
+        "load_ms": [
+          3596,
+          4453
+        ],
+        "load_queries": [
+          10,
+          10
+        ],
+        "refresh_ms": [
+          1655,
+          1672
+        ],
+        "refresh_queries": [
+          1,
+          1
+        ]
+      }
+    ],
+    "query_count_changes": 0
+  },
+  "limits": [
+    "Adaptive DQ load rose from 6056 to 24987 ms in the paired sample. The sample cannot establish a latency distribution or cause. No query count increase in the ten pairs.",
+    "Intermittent variable requests returned errors, including a native Explorer catalog outage. Preserve the observed catalog text separately from run verdicts. The explicit lookup returned an exact data frame in each profile. Availability and latency of the data service remain outside visual acceptance.",
+    "The incident page is fleet-scoped. DQ provides an identity action. The full text selection measurement applies to Replay. Reason stress and source failure fixtures do not prove live upstream failures. The pinned matrix supplies actual zoom and bounds.",
+    "No conclusion on the pre-existing production installation or any switch."
+  ]
+}
