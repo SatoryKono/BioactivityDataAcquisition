@@ -47507,7 +47507,7 @@
       "github_issue_url": null,
       "inbound_links": 3,
       "lifecycle": null,
-      "outbound_links": 8,
+      "outbound_links": 9,
       "owner": "BioETL Team",
       "path": "docs/04-reference/pipelines/chembl/04-target-spec.md",
       "recommended_action": "keep",
@@ -47874,6 +47874,34 @@
       "outbound_links": 1,
       "owner": "BioETL Team",
       "path": "docs/04-reference/pipelines/chembl/17-iuphar-uniprot-identifier-roles.md",
+      "recommended_action": "keep",
+      "root_doc_kind": null,
+      "section": "04-reference",
+      "status": "Active",
+      "surface_family": "active",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
+      "declared_class": "published",
+      "declared_status": "active",
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".md",
+      "freshness": "current",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 2,
+      "lifecycle": null,
+      "outbound_links": 3,
+      "owner": "BioETL Team",
+      "path": "docs/04-reference/pipelines/chembl/18-iuphar-ion-channel-gating.md",
       "recommended_action": "keep",
       "root_doc_kind": null,
       "section": "04-reference",
@@ -51873,9 +51901,9 @@
       "generator": null,
       "github_issue_number": null,
       "github_issue_url": null,
-      "inbound_links": 3,
+      "inbound_links": 4,
       "lifecycle": null,
-      "outbound_links": 28,
+      "outbound_links": 29,
       "owner": "BioETL Team",
       "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
       "recommended_action": "keep",
@@ -123297,7 +123325,7 @@
     "by_recommended_action": {
       "archive-after-migration": 546,
       "generate-automatically": 1078,
-      "keep": 2748
+      "keep": 2749
     },
     "by_section": {
       ".github": 6,
@@ -123306,7 +123334,7 @@
       "02-architecture": 1008,
       "03-data-model": 2,
       "03-guides": 132,
-      "04-reference": 353,
+      "04-reference": 354,
       "05-engineering": 3,
       "05-operations": 107,
       "99-archive": 1554,
@@ -123326,21 +123354,21 @@
       "security": 2
     },
     "by_status": {
-      "Active": 807,
+      "Active": 808,
       "Archived": 1554,
       "Canonical": 83,
       "Generated": 1078,
       "Working": 850
     },
     "by_surface_family": {
-      "active": 807,
+      "active": 808,
       "archive": 1554,
       "canonical": 83,
       "generated": 1078,
       "working": 850
     },
     "by_tracking_state": {
-      "tracked": 4372
+      "tracked": 4373
     },
     "docs_reports_local_count": 95,
     "duplicate_group_count": 80,
@@ -123353,8 +123381,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4372,
+    "total_doc_like": 4373,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4372
+    "total_doc_like_tracked": 4373
   }
 }

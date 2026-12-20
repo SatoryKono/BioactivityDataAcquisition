@@ -1191,6 +1191,14 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/bioetl/domain/normalization/target_subclass_decision.py": (
         COMPOSITE_TARGET_POST_JOIN_TEST,
     ),
+    "src/bioetl/domain/normalization/target_ion_channel_gating.py": (
+        "tests/unit/domain/normalization/test_target_ion_channel_gating.py",
+        "tests/contract/test_ion_channel_gating.py",
+    ),
+    "src/iuphar_target_class/ion_channel_gating.py": (
+        "tests/unit/iuphar_target_class/test_ion_channel_gating.py",
+        "tests/contract/test_ion_channel_gating.py",
+    ),
     "src/bioetl/infrastructure/adapters/iuphar/subclass_projection.py": (
         COMPOSITE_TARGET_POST_JOIN_TEST,
     ),
@@ -1736,6 +1744,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         DOC_CROSSREF_INTEGRITY_TEST,
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
         "tests/unit/scripts/test_actions_health.py",
+    ),
+    "docs/04-reference/pipelines/chembl/18-iuphar-ion-channel-gating.md": (
+        "tests/unit/iuphar_target_class/test_ion_channel_gating.py",
+        "tests/contract/test_ion_channel_gating.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
     "docs/05-operations/runbooks/iuphar-target-classification.md": (
         DOC_CROSSREF_INTEGRITY_TEST,
