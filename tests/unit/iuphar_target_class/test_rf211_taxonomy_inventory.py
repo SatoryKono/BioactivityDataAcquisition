@@ -168,3 +168,24 @@ def test_delta_population_rejects_substitution_and_stale_rows(
     ):
         with pytest.raises(ValueError, match=reason):
             inventory._validate_population([rows[0] | change, rows[1]])
+
+
+def test_role_uses_a_separate_review_reference_without_reinterpreting_subgroups() -> (
+    None
+):
+    payload = build_inventory(ROOT)
+    role = next(axis for axis in payload["axes"] if axis["axis"] == "role")
+    assert role["target_key"] == "component_role_ref"
+    assert role["entity_level"] == "component"
+    assert role["cardinality"] == "0..1"
+    assert "unknown" in role["absence"]
+    assert role["target_key"] not in {item["name"] for item in payload["fields"]}
+    assert payload["handoff"]["new_physical_columns"] == []
+    adr = (
+        ROOT
+        / "docs/02-architecture/decisions/ADR-068-multidimensional-target-taxonomy.md"
+    ).read_text(encoding="utf-8")
+    assert adr.startswith(f"Version: {payload['adr_version']}\n")
+    mapping = next(line for line in adr.splitlines() if line.startswith("| `role` |"))
+    assert f"`{role['target_key']}`" in mapping
+    assert "target_subgroup" not in mapping
