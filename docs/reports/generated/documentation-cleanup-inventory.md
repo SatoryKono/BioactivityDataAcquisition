@@ -7,8 +7,8 @@
 
 | Metric | Value |
 | --- | --- |
-| Doc-like files | 4383 |
-| Tracked doc-like files | 4383 |
+| Doc-like files | 4386 |
+| Tracked doc-like files | 4386 |
 | Ignored local docs/reports files | 0 |
 | Duplicate groups | 80 |
 | Generated without route or exception | 0 |
@@ -18,7 +18,7 @@
 
 | Tracking State | Count |
 | --- | --- |
-| tracked | 4383 |
+| tracked | 4386 |
 
 ## Lifecycle Counts
 
@@ -39,7 +39,7 @@
 | published_skill_reference_redirect | 26 |
 | reports_workspace_entrypoint | 1 |
 | supporting_context | 6 |
-| working_report | 497 |
+| working_report | 500 |
 
 ## GitHub Issue Drafts And Packs
 
@@ -56,7 +56,7 @@
 | Archived | 1554 |
 | Canonical | 83 |
 | Generated | 1078 |
-| Working | 861 |
+| Working | 864 |
 
 ## Surface Families
 
@@ -66,13 +66,13 @@
 | archive | 1554 |
 | canonical | 83 |
 | generated | 1078 |
-| working | 861 |
+| working | 864 |
 
 ## Recommended Actions
 
 | Action | Count |
 | --- | --- |
-| archive-after-migration | 555 |
+| archive-after-migration | 558 |
 | generate-automatically | 1078 |
 | keep | 2750 |
 
