@@ -2126,6 +2126,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ROOT_GOVERNANCE_DOCS_TEST,
         DOCUMENTATION_CLEANUP_INVENTORY_TEST,
     ),
+    "docs/plans/14626-RF111-independent-review-plan.md": (
+        ROOT_GOVERNANCE_DOCS_TEST,
+        "tests/unit/infrastructure/audit/test_gold_v13_audit.py",
+        DOCUMENTATION_CLEANUP_INVENTORY_TEST,
+    ),
     "docs/plans/README.md": (
         ROOT_GOVERNANCE_DOCS_TEST,
         DOCUMENTATION_CLEANUP_INVENTORY_TEST,
@@ -3085,6 +3090,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external-resource-requalification-pr14724.json",
             "configs/quality/external_resource_inventory_pr14728_review.json",
             "configs/quality/external-resource-requalification-pr14730.json",
+            "configs/quality/external-resource-requalification-pr14753.json",
             "configs/quality/external_resource_inventory_issue14566_review.json",
             "configs/quality/external_resource_inventory_issue14387_review.json",
             "configs/quality/external_resource_inventory_issue14479_review.json",

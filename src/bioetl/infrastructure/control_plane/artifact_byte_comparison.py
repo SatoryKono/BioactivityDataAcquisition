@@ -53,8 +53,8 @@ def _load_structured_payload(path: Path) -> object | None:
         payload: object = json.loads(text)
         return payload
     if suffix in {".yaml", ".yml"}:
-        payload = yaml.safe_load(text)
-        return payload
+        yaml_payload: object = yaml.safe_load(text)
+        return yaml_payload
     return None
 
 
