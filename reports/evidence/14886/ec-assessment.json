@@ -1,0 +1,2566 @@
+{
+  "issue": 14886,
+  "parent": 14784,
+  "scope": "Independent-source diagnostic of the seven frozen positive EC predictions. Open-label AI appraisal, not blinded, independent-person review or RF-008.",
+  "evaluated_sha256": "5b8676f9ab7b5f4af61411335b53684948e5f7f351bd86c043405f76419b5a5c",
+  "baseline": {
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "version": 13,
+    "count": 9142,
+    "profile": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477"
+  },
+  "inputs": {
+    "reports/evidence/14885/ec-mapping.json": "5b8676f9ab7b5f4af61411335b53684948e5f7f351bd86c043405f76419b5a5c",
+    "reports/evidence/target-gold-v13/ec-candidates-14884.json": "f0aa7e3459790403b037c19e099552195ed2a125f5f4ad5856a9fc374763be6f",
+    "reports/evidence/target-gold-v13/ec-cohort-14884.csv": "47336b134e0c12805c4aa835ca7a70e9744d162a6ed7283a799f28216c676a67",
+    "reports/evidence/target-gold-v13/ec-candidates-14884.csv": "aecd31e3dc079f432ad63aac4433cfdb2534ae054fe1722032e38c08e678c087",
+    "reports/evidence/target-gold-v13/rf005c-remaining.csv": "b3501210932cb87052b4f086ad3fe5c49e17f4bf86584382c6b0011baf6e9521",
+    "reports/evidence/target-gold-v13/rf003a-review.csv": "b252aa7df83ebe279a8b0b8e4ea86afdb39675afdc5ea2a15ae2f152a3601381",
+    "reports/evidence/target-gold-v13/rf001a-review.csv": "569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8",
+    "src/bioetl/domain/normalization/target_effective_enzyme_subclass.py": "4d1b77a286dbd1ae3f28bf6a9d3071dfad466bbc81af40390257a5773cce65af",
+    "rf005c-user-approved-979.csv": "9090ae652c0ee8950650998779eeff53917bcafa35f12f26b73318c44952b76f"
+  },
+  "evidence": {
+    "18826940": {
+      "doi": "10.1074/jbc.m807323200",
+      "title": "Subunits of mitochondrial complex I exist as part of matrix- and membrane-associated subcomplexes in living cells.",
+      "metadata_sha256": "9ea8d09b9ad9437041217b56321c9c089803f703140aa51a7abad7f818490c18",
+      "pmcid": "PMC3259887",
+      "publication_year": "2008",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/18826940/"
+    },
+    "24191001": {
+      "doi": "10.1073/pnas.1319247110",
+      "title": "Assembly factors for the membrane arm of human complex I.",
+      "metadata_sha256": "aa9ca84d0fccd79600489967d617a37b10a0d38d3d389862318eb298696b0cfd",
+      "pmcid": "PMC3839705",
+      "publication_year": "2013",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/24191001/"
+    },
+    "26106157": {
+      "doi": "10.1073/pnas.1507905112",
+      "title": "Platelet microparticles are internalized in neutrophils via the concerted activity of 12-lipoxygenase and secreted phospholipase A2-IIA.",
+      "metadata_sha256": "6769ca4565edaf9db72a42f22716658b35e528f08aae01fdf510029301709ea9",
+      "pmcid": "PMC4500271",
+      "publication_year": "2015",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/26106157/"
+    },
+    "34662099": {
+      "doi": "10.1021/acs.biochem.1c00282",
+      "title": "Mechanism of the Clinically Relevant E305G Mutation in Human P450 CYP17A1.",
+      "metadata_sha256": "9255f1aa899aa1e6f811ca9d30251efffeee2d51579bc87b99f34724681b61b4",
+      "pmcid": "PMC8822902",
+      "publication_year": "2021",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34662099/"
+    },
+    "33334825": {
+      "doi": "10.1101/gad.341875.120",
+      "title": "Differential requirements for MDM2 E3 activity during embryogenesis and in adult mice.",
+      "metadata_sha256": "f087683e238fe797189547efc1e001fe2bfff9a1ddd4fbc746f213bc25c0e8d6",
+      "pmcid": null,
+      "publication_year": "2021",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33334825/"
+    },
+    "34210805": {
+      "doi": "10.1101/gad.348692.121",
+      "title": "Corrigendum: Differential requirements for MDM2 E3 activity during embryogenesis and in adult mice.",
+      "metadata_sha256": "1a10a32ca9ba14c80c5a4c7d5c840cf3fdb5491c568505a1aafbcb9bd12bcbe1",
+      "pmcid": "PMC8247601",
+      "publication_year": "2021",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34210805/"
+    },
+    "30565457": {
+      "doi": "10.1021/acs.biochem.8b01167",
+      "title": "Probing the Electrostatic and Steric Requirements for Substrate Binding in Human Platelet-Type 12-Lipoxygenase.",
+      "metadata_sha256": "566be7c379dcb5decfea8c2a54dc28bdc69440cddb344f2714a65524ee96d0ae",
+      "pmcid": "PMC7270147",
+      "publication_year": "2019",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30565457/"
+    },
+    "15464432": {
+      "doi": "10.1016/j.ymgme.2004.07.002",
+      "title": "Lowered DHCR7 activity measured by ergosterol conversion in multiple cell types in Smith-Lemli-Opitz syndrome.",
+      "metadata_sha256": "3307123a41410163008ecebbeefc6d6f2a430d59fe69b92c6936aad24da0b0dd",
+      "pmcid": null,
+      "publication_year": "2004",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/15464432/"
+    },
+    "17094937": {
+      "doi": "10.1016/j.bbabio.2006.10.001",
+      "title": "The proton pumping stoichiometry of purified mitochondrial complex I reconstituted into proteoliposomes.",
+      "metadata_sha256": "054252e79260a50f198adb00ce04f0ff3f6fda2d6b5cfc5dd8b67a1023d074dd",
+      "pmcid": null,
+      "publication_year": "2006",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17094937/"
+    }
+  },
+  "source_note": "Europe PMC metadata (core results) retrieved 2026-12-20. SHA-256 refers to the stored API response, not a publication PDF. PMID 34210805 corrects the mouse precursor allele in 33334825. The authors report unchanged results. The correction and the contextual pump experiment each count once.",
+  "independence": {
+    "source_separation": "No reference PMID occurs in the EC evidence column, the screening experimental PMIDs or the prior RF-003a CSV. Known predictions. Same assessor. No statistical independence claim for related targets or subunits.",
+    "experimental_screen_pmids": 184,
+    "reference_metadata": 9,
+    "common_pmids": [],
+    "independent_assessor": false,
+    "blind": false
+  },
+  "criterion": "Score the broad class of the named protein in its specified species. Require a direct wild-type comparison or activity evidence on that enzyme. Cellular or pathway effects alone are indirect. A reaction measured on a larger complex is outside the subunit scope. A supported group is not evidence that the full label set is complete.",
+  "counts": {
+    "NOT_SCORED": 143,
+    "SCOPE_MISMATCH": 2,
+    "INDIRECT": 2,
+    "SUPPORTED_GROUP": 3
+  },
+  "metrics": {
+    "predicted": 7,
+    "eligible": 150,
+    "strict_support_numerator": 3,
+    "strict_support_denominator": 7,
+    "strict_support_percent": 42.86,
+    "unscored": 143,
+    "recall": null,
+    "independent_blind_accuracy": null,
+    "gain": 0
+  },
+  "limitations": [
+    "This small selected cohort cannot estimate population accuracy. Two indirect findings remain unresolved. Strict support uses all seven predictions in the denominator.",
+    "No extrapolation from the studied form to a different isoform, species or subunit. Keep all previous holds. No independent reference signatures or change authority."
+  ],
+  "checks": {
+    "rejected": [
+      "form",
+      "accession",
+      "taxon",
+      "component_id",
+      "assessment",
+      "candidate",
+      "gain",
+      "production",
+      "omission",
+      "duplicate",
+      "complex_as_subunit",
+      "indirect_as_isolated",
+      "training_reference",
+      "omitted_correction"
+    ],
+    "order_independent": true
+  },
+  "rows": [
+    {
+      "target_id": "CHEMBL1075104",
+      "accession": "Q5S007",
+      "component_id": 3994,
+      "taxon": 9606,
+      "form": [
+        "Leucine-rich repeat serine/threonine-protein kinase 2"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1075125",
+      "accession": "P04799",
+      "component_id": 4064,
+      "taxon": 10116,
+      "form": [
+        "Cytochrome P450 1A2"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1075199",
+      "accession": "P46406",
+      "component_id": 4359,
+      "taxon": 9986,
+      "form": [
+        "Glyceraldehyde-3-phosphate dehydrogenase"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1075219",
+      "accession": "P97852",
+      "component_id": 4456,
+      "taxon": 10116,
+      "form": [
+        "Peroxisomal multifunctional enzyme type 2"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1075234",
+      "accession": "P07379",
+      "component_id": 4509,
+      "taxon": 10116,
+      "form": [
+        "Phosphoenolpyruvate carboxykinase, cytosolic [GTP]"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1075237",
+      "accession": "A6I415",
+      "component_id": 4512,
+      "taxon": 10116,
+      "form": [
+        "Nucleoside triphosphate diphosphohydrolase 3"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_REVIEWED_EXPERIMENTAL_REACTION_FOR_GROUP",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1075306",
+      "accession": "Q9QZX7",
+      "component_id": 4740,
+      "taxon": 10090,
+      "form": [
+        "Serine racemase"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1163101",
+      "accession": "O75460",
+      "component_id": 5489,
+      "taxon": 9606,
+      "form": [
+        "Serine/threonine-protein kinase/endoribonuclease IRE1"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1163125",
+      "accession": "O60885",
+      "component_id": 5501,
+      "taxon": 9606,
+      "form": [
+        "Bromodomain-containing protein 4"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1275219",
+      "accession": "Q2KHZ8",
+      "component_id": 5168,
+      "taxon": 9913,
+      "form": [
+        "Lysosomal acid glucosylceramidase"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1293289",
+      "accession": "P25440",
+      "component_id": 5013,
+      "taxon": 9606,
+      "form": [
+        "Bromodomain-containing protein 2"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1641353",
+      "accession": "P24928",
+      "component_id": 5242,
+      "taxon": 9606,
+      "form": [
+        "DNA-directed RNA polymerase II subunit RPB1"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1641359",
+      "accession": "Q39829",
+      "component_id": 5276,
+      "taxon": 3847,
+      "form": [
+        "Lipoxygenase"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1667666",
+      "accession": "B5THE3",
+      "component_id": 5408,
+      "taxon": 10090,
+      "form": [
+        "Sucrase-isomaltase, intestinal"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_REVIEWED_EXPERIMENTAL_REACTION_FOR_GROUP",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1671611",
+      "accession": "P00186",
+      "component_id": 5513,
+      "taxon": 10090,
+      "form": [
+        "Cytochrome P450 1A2"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1741209",
+      "accession": "Q96QE3",
+      "component_id": 5432,
+      "taxon": 9606,
+      "form": [
+        "ATPase family AAA domain-containing protein 5"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1743183",
+      "accession": "Q16873",
+      "component_id": 5310,
+      "taxon": 9606,
+      "form": [
+        "Leukotriene C4 synthase"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1743185",
+      "accession": "Q99735",
+      "component_id": 5312,
+      "taxon": 9606,
+      "form": [
+        "Microsomal glutathione S-transferase 2"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1743186",
+      "accession": "O14880",
+      "component_id": 5313,
+      "taxon": 9606,
+      "form": [
+        "Glutathione S-transferase 3, mitochondrial"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1781866",
+      "accession": "Q02440",
+      "component_id": 5109,
+      "taxon": 9031,
+      "form": [
+        "Unconventional myosin-Va"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1795095",
+      "accession": "Q8VDG7",
+      "component_id": 4982,
+      "taxon": 10090,
+      "form": [
+        "Platelet-activating factor acetylhydrolase 2, cytoplasmic"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1795102",
+      "accession": "P62745",
+      "component_id": 4987,
+      "taxon": 9606,
+      "form": [
+        "Rho-related GTP-binding protein RhoB"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_REVIEWED_EXPERIMENTAL_REACTION_FOR_GROUP",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1795119",
+      "accession": "Q25615",
+      "component_id": 5678,
+      "taxon": 6282,
+      "form": [
+        "Chitinase"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_REVIEWED_EXPERIMENTAL_REACTION_FOR_GROUP",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1795136",
+      "accession": "P12276",
+      "component_id": 5733,
+      "taxon": 9031,
+      "form": [
+        "Fatty acid synthase"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1795151",
+      "accession": "P49789",
+      "component_id": 5638,
+      "taxon": 9606,
+      "form": [
+        "Bis(5'-adenosyl)-triphosphatase"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1795186",
+      "accession": "Q15059",
+      "component_id": 5554,
+      "taxon": 9606,
+      "form": [
+        "Bromodomain-containing protein 3"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1795189",
+      "accession": "P19096",
+      "component_id": 5764,
+      "taxon": 10090,
+      "form": [
+        "Fatty acid synthase"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1795198",
+      "accession": "Q7RTN6",
+      "component_id": 5539,
+      "taxon": 9606,
+      "form": [
+        "STE20-related kinase adapter protein alpha"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1865",
+      "accession": "Q9UBN7",
+      "component_id": 178,
+      "taxon": 9606,
+      "form": [
+        "Protein deacetylase HDAC6"
+      ],
+      "candidate": null,
+      "screen_reason": "RETRACTION_HOLD",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1909043",
+      "accession": "A6XA80",
+      "component_id": 5780,
+      "taxon": 10141,
+      "form": [
+        "Leukotriene C4 synthase"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1932900",
+      "accession": "A9X4R8",
+      "component_id": 5739,
+      "taxon": 9615,
+      "form": [
+        "Matrix metalloproteinase-12"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1938217",
+      "accession": "Q8NB16",
+      "component_id": 5755,
+      "taxon": 9606,
+      "form": [
+        "Mixed lineage kinase domain-like protein"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1938223",
+      "accession": "Q96S44",
+      "component_id": 5761,
+      "taxon": 9606,
+      "form": [
+        "EKC/KEOPS complex subunit TP53RK"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL1958",
+      "accession": "P14060",
+      "component_id": 282,
+      "taxon": 9606,
+      "form": [
+        "3 beta-hydroxysteroid dehydrogenase/Delta 5-->4-isomerase type 1"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2010622",
+      "accession": "Q5S006",
+      "component_id": 5827,
+      "taxon": 10090,
+      "form": [
+        "Leucine-rich repeat serine/threonine-protein kinase 2"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2010624",
+      "accession": "P10599",
+      "component_id": 5813,
+      "taxon": 9606,
+      "form": [
+        "Thioredoxin"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2016429",
+      "accession": "Q9GZZ9",
+      "component_id": 5890,
+      "taxon": 9606,
+      "form": [
+        "Ubiquitin-like modifier-activating enzyme 5"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2021749",
+      "accession": "O15121",
+      "component_id": 5828,
+      "taxon": 9606,
+      "form": [
+        "Sphingolipid delta(4)-desaturase DES1"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2029197",
+      "accession": "O95398",
+      "component_id": 5862,
+      "taxon": 9606,
+      "form": [
+        "Rap guanine nucleotide exchange factor 3"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2029198",
+      "accession": "Q8WZA2",
+      "component_id": 5863,
+      "taxon": 9606,
+      "form": [
+        "Rap guanine nucleotide exchange factor 4"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2040703",
+      "accession": "Q28731",
+      "component_id": 5977,
+      "taxon": 9986,
+      "form": [
+        "Thrombin"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_REVIEWED_EXPERIMENTAL_REACTION_FOR_GROUP",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2046260",
+      "accession": "Q6YP21",
+      "component_id": 5982,
+      "taxon": 9606,
+      "form": [
+        "Kynurenine--oxoglutarate transaminase 3"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2046261",
+      "accession": "Q9JM51",
+      "component_id": 5983,
+      "taxon": 10090,
+      "form": [
+        "Prostaglandin E synthase"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2079853",
+      "accession": "P21981",
+      "component_id": 5887,
+      "taxon": 10090,
+      "form": [
+        "Protein-glutamine gamma-glutamyltransferase 2"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2100",
+      "accession": "Q03013",
+      "component_id": 442,
+      "taxon": 9606,
+      "form": [
+        "Glutathione S-transferase Mu 4"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2101",
+      "accession": "Q8CJF4",
+      "component_id": 443,
+      "taxon": 10116,
+      "form": [
+        "Granzyme A"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_REVIEWED_EXPERIMENTAL_REACTION_FOR_GROUP",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2111",
+      "accession": "P03886",
+      "component_id": 453,
+      "taxon": 9606,
+      "form": [
+        "NADH-ubiquinone oxidoreductase chain 1"
+      ],
+      "candidate": "Translocase",
+      "screen_reason": "SINGLE_GROUP_HYPOTHESIS",
+      "production": false,
+      "gain": 0,
+      "assessment": "SCOPE_MISMATCH",
+      "pmids": [
+        "24191001",
+        "17094937"
+      ],
+      "reason": "ND1 belongs to the membrane arm. Human assembly evidence and a pump assay on intact complex I do not establish proton translocation by isolated ND1. The pump assay is context only."
+    },
+    {
+      "target_id": "CHEMBL2146312",
+      "accession": "Q14191",
+      "component_id": 6779,
+      "taxon": 9606,
+      "form": [
+        "Bifunctional 3'-5' exonuclease/ATP-dependent helicase WRN"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2159",
+      "accession": "P15531",
+      "component_id": 501,
+      "taxon": 9606,
+      "form": [
+        "Nucleoside diphosphate kinase A"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2161",
+      "accession": "Q9H4Y5",
+      "component_id": 4955,
+      "taxon": 9606,
+      "form": [
+        "Glutathione S-transferase omega-2"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2169721",
+      "accession": "F6VR90",
+      "component_id": 6871,
+      "taxon": 9483,
+      "form": [
+        "Estradiol 17-beta-dehydrogenase 2"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2169735",
+      "accession": "Q9UBM7",
+      "component_id": 6885,
+      "taxon": 9606,
+      "form": [
+        "7-dehydrocholesterol reductase"
+      ],
+      "candidate": "Oxidoreductase",
+      "screen_reason": "SINGLE_GROUP_HYPOTHESIS",
+      "production": false,
+      "gain": 0,
+      "assessment": "INDIRECT",
+      "pmids": [
+        "15464432"
+      ],
+      "reason": "Sterol conversion in cells with DHCR7 defects supports reductase function. A cellular assay cannot resolve both reported activities at the level of this exact form."
+    },
+    {
+      "target_id": "CHEMBL2176772",
+      "accession": "Q9UPN9",
+      "component_id": 6986,
+      "taxon": 9606,
+      "form": [
+        "E3 ubiquitin-protein ligase TRIM33"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_REVIEWED_EXPERIMENTAL_REACTION_FOR_GROUP",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2176774",
+      "accession": "O95696",
+      "component_id": 6988,
+      "taxon": 9606,
+      "form": [
+        "Bromodomain-containing protein 1"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2176775",
+      "accession": "Q9ULI0",
+      "component_id": 6989,
+      "taxon": 9606,
+      "form": [
+        "ATPase family AAA domain-containing protein 2B"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2176801",
+      "accession": "P48500",
+      "component_id": 7015,
+      "taxon": 10116,
+      "form": [
+        "Triosephosphate isomerase"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2176803",
+      "accession": "Q9QZR6",
+      "component_id": 7017,
+      "taxon": 10116,
+      "form": [
+        "Septin-9"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2176805",
+      "accession": "Q4FZZ1",
+      "component_id": 7019,
+      "taxon": 10116,
+      "form": [
+        "PX domain-containing protein kinase-like protein"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2176822",
+      "accession": "Q9D2G2",
+      "component_id": 7036,
+      "taxon": 10090,
+      "form": [
+        "Dihydrolipoyllysine-residue succinyltransferase component of 2-oxoglutarate dehydrogenase complex, mitochondrial"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_REVIEWED_EXPERIMENTAL_REACTION_FOR_GROUP",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2176832",
+      "accession": "P04797",
+      "component_id": 7046,
+      "taxon": 10116,
+      "form": [
+        "Glyceraldehyde-3-phosphate dehydrogenase"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2176848",
+      "accession": "A0A8I3N393",
+      "component_id": 7062,
+      "taxon": 9615,
+      "form": [
+        "O-acyltransferase"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_REVIEWED_EXPERIMENTAL_REACTION_FOR_GROUP",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2189111",
+      "accession": "Q53H47",
+      "component_id": 7080,
+      "taxon": 9606,
+      "form": [
+        "Histone-lysine N-methyltransferase SETMAR"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2189117",
+      "accession": "O75530",
+      "component_id": 7086,
+      "taxon": 9606,
+      "form": [
+        "Polycomb protein EED"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2189151",
+      "accession": "P35579",
+      "component_id": 7120,
+      "taxon": 9606,
+      "form": [
+        "Myosin-9"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2189153",
+      "accession": "Q99757",
+      "component_id": 7122,
+      "taxon": 9606,
+      "form": [
+        "Thioredoxin, mitochondrial"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2221",
+      "accession": "P13861",
+      "component_id": 562,
+      "taxon": 9606,
+      "form": [
+        "cAMP-dependent protein kinase type II-alpha regulatory subunit"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2231",
+      "accession": "P04798",
+      "component_id": 572,
+      "taxon": 9606,
+      "form": [
+        "Cytochrome P450 1A1"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2270",
+      "accession": "P31323",
+      "component_id": 611,
+      "taxon": 9606,
+      "form": [
+        "cAMP-dependent protein kinase type II-beta regulatory subunit"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2277",
+      "accession": "Q9CWJ9",
+      "component_id": 618,
+      "taxon": 10090,
+      "form": [
+        "Bifunctional purine biosynthesis protein ATIC"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2278",
+      "accession": "P17439",
+      "component_id": 619,
+      "taxon": 10090,
+      "form": [
+        "Lysosomal acid glucosylceramidase"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2284",
+      "accession": "P04406",
+      "component_id": 625,
+      "taxon": 9606,
+      "form": [
+        "Glyceraldehyde-3-phosphate dehydrogenase"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2311228",
+      "accession": "Q99741",
+      "component_id": 7214,
+      "taxon": 9606,
+      "form": [
+        "Cell division control protein 6 homolog"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2320",
+      "accession": "P31321",
+      "component_id": 661,
+      "taxon": 9606,
+      "form": [
+        "cAMP-dependent protein kinase type I-beta regulatory subunit"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2321621",
+      "accession": "O95352",
+      "component_id": 7242,
+      "taxon": 9606,
+      "form": [
+        "Ubiquitin-like modifier-activating enzyme ATG7"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2331053",
+      "accession": "Q16875",
+      "component_id": 7285,
+      "taxon": 9606,
+      "form": [
+        "6-phosphofructo-2-kinase/fructose-2,6-bisphosphatase 3"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2358",
+      "accession": "P67870",
+      "component_id": 699,
+      "taxon": 9606,
+      "form": [
+        "Casein kinase II subunit beta"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2364674",
+      "accession": "Q4WLT4",
+      "component_id": 7860,
+      "taxon": 5052,
+      "form": [
+        "1,3-beta-glucan synthase"
+      ],
+      "candidate": null,
+      "screen_reason": "IDENTITY_HOLD",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2364679",
+      "accession": "Q4JEY0",
+      "component_id": 7863,
+      "taxon": 5550,
+      "form": [
+        "Squalene monooxygenase"
+      ],
+      "candidate": null,
+      "screen_reason": "IDENTITY_HOLD",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2366413",
+      "accession": "B6TK44",
+      "component_id": 7968,
+      "taxon": 4577,
+      "form": [
+        "Cycloeucalenol cycloisomerase"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2366425",
+      "accession": "P24964",
+      "component_id": 7980,
+      "taxon": 9823,
+      "form": [
+        "Cytochrome b"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2366427",
+      "accession": "D1KEB8",
+      "component_id": 7982,
+      "taxon": 4530,
+      "form": [
+        "Polyphenol oxidase"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2366492",
+      "accession": "Q2TU57",
+      "component_id": 8047,
+      "taxon": 4577,
+      "form": [
+        "Sterol-8,7-isomerase"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2390",
+      "accession": "P00502",
+      "component_id": 732,
+      "taxon": 10116,
+      "form": [
+        "Glutathione S-transferase alpha-1"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2424510",
+      "accession": "Q96T88",
+      "component_id": 8215,
+      "taxon": 9606,
+      "form": [
+        "E3 ubiquitin-protein ligase UHRF1"
+      ],
+      "candidate": null,
+      "screen_reason": "PARENT_HOLD",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2502",
+      "accession": "Q95L14",
+      "component_id": 842,
+      "taxon": 9913,
+      "form": [
+        "Prostaglandin E synthase"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2518",
+      "accession": "P31939",
+      "component_id": 857,
+      "taxon": 9606,
+      "form": [
+        "Bifunctional purine biosynthesis protein ATIC"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2541",
+      "accession": "P11586",
+      "component_id": 880,
+      "taxon": 9606,
+      "form": [
+        "C-1-tetrahydrofolate synthase, cytoplasmic"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2544",
+      "accession": "P19021",
+      "component_id": 883,
+      "taxon": 9606,
+      "form": [
+        "Peptidyl-glycine alpha-amidating monooxygenase"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2604",
+      "accession": "O35880",
+      "component_id": 939,
+      "taxon": 10116,
+      "form": [
+        "Isoleucyl tRNA synthetase"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2730",
+      "accession": "P21980",
+      "component_id": 1066,
+      "taxon": 9606,
+      "form": [
+        "Protein-glutamine gamma-glutamyltransferase 2"
+      ],
+      "candidate": null,
+      "screen_reason": "OWNER_CONFLICT",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2732",
+      "accession": "P54098",
+      "component_id": 1068,
+      "taxon": 9606,
+      "form": [
+        "DNA polymerase subunit gamma-1"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2735",
+      "accession": "P28340",
+      "component_id": 1071,
+      "taxon": 9606,
+      "form": [
+        "DNA polymerase delta catalytic subunit"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2774",
+      "accession": "B2RQC6",
+      "component_id": 1107,
+      "taxon": 10090,
+      "form": [
+        "Multifunctional protein CAD"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2911",
+      "accession": "P35558",
+      "component_id": 1241,
+      "taxon": 9606,
+      "form": [
+        "Phosphoenolpyruvate carboxykinase, cytosolic [GTP]"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2922",
+      "accession": "P00185",
+      "component_id": 1252,
+      "taxon": 10116,
+      "form": [
+        "Cytochrome P450 1A1"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2943",
+      "accession": "P07314",
+      "component_id": 1274,
+      "taxon": 10116,
+      "form": [
+        "Glutathione hydrolase 1 proenzyme"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2980",
+      "accession": "Q9BEG3",
+      "component_id": 1311,
+      "taxon": 9913,
+      "form": [
+        "5-lipoxygenase"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL2981",
+      "accession": "Q9MYX2",
+      "component_id": 1312,
+      "taxon": 9823,
+      "form": [
+        "Carnitine palmitoyl transferase I liver isoform"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3039",
+      "accession": "O75306",
+      "component_id": 1366,
+      "taxon": 9606,
+      "form": [
+        "NADH dehydrogenase [ubiquinone] iron-sulfur protein 2, mitochondrial"
+      ],
+      "candidate": "Translocase",
+      "screen_reason": "SINGLE_GROUP_HYPOTHESIS",
+      "production": false,
+      "gain": 0,
+      "assessment": "SCOPE_MISMATCH",
+      "pmids": [
+        "18826940",
+        "17094937"
+      ],
+      "reason": "NDUFS2 belongs to the catalytic core of a multisubunit enzyme. Whole complex pumping does not demonstrate that this subunit is a translocase on its own. The pump assay is context only."
+    },
+    {
+      "target_id": "CHEMBL3085619",
+      "accession": "Q9ESU6",
+      "component_id": 8253,
+      "taxon": 10090,
+      "form": [
+        "Bromodomain-containing protein 4"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3085622",
+      "accession": "Q9NPI1",
+      "component_id": 8256,
+      "taxon": 9606,
+      "form": [
+        "Bromodomain-containing protein 7"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3093",
+      "accession": "P27708",
+      "component_id": 1420,
+      "taxon": 9606,
+      "form": [
+        "Multifunctional protein CAD"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3096",
+      "accession": "Q16822",
+      "component_id": 1423,
+      "taxon": 9606,
+      "form": [
+        "Phosphoenolpyruvate carboxykinase [GTP], mitochondrial"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3101",
+      "accession": "Q99P97",
+      "component_id": 1428,
+      "taxon": 10116,
+      "form": [
+        "Histone deacetylase 6"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3108640",
+      "accession": "Q9H8M2",
+      "component_id": 8286,
+      "taxon": 9606,
+      "form": [
+        "Bromodomain-containing protein 9"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3108641",
+      "accession": "Q8IZX4",
+      "component_id": 8287,
+      "taxon": 9606,
+      "form": [
+        "Transcription initiation factor TFIID subunit 1-like"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3108660",
+      "accession": "P40337",
+      "component_id": 8306,
+      "taxon": 9606,
+      "form": [
+        "von Hippel-Lindau disease tumor suppressor"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3112378",
+      "accession": "Q9R1P3",
+      "component_id": 8312,
+      "taxon": 10090,
+      "form": [
+        "Proteasome subunit beta type-2"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3124737",
+      "accession": "Q9QXE2",
+      "component_id": 8335,
+      "taxon": 10090,
+      "form": [
+        "DNA polymerase lambda"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3124738",
+      "accession": "P54358",
+      "component_id": 8336,
+      "taxon": 7227,
+      "form": [
+        "DNA polymerase delta catalytic subunit"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3137",
+      "accession": "Q922D8",
+      "component_id": 1462,
+      "taxon": 10090,
+      "form": [
+        "C-1-tetrahydrofolate synthase, cytoplasmic"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3153",
+      "accession": "P14604",
+      "component_id": 1478,
+      "taxon": 10116,
+      "form": [
+        "Enoyl-CoA hydratase, mitochondrial"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3174",
+      "accession": "P78417",
+      "component_id": 5020,
+      "taxon": 9606,
+      "form": [
+        "Glutathione S-transferase omega-1"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3225",
+      "accession": "P39655",
+      "component_id": 1547,
+      "taxon": 10090,
+      "form": [
+        "Polyunsaturated fatty acid lipoxygenase ALOX12"
+      ],
+      "candidate": "Oxidoreductase",
+      "screen_reason": "SINGLE_GROUP_HYPOTHESIS",
+      "production": false,
+      "gain": 0,
+      "assessment": "INDIRECT",
+      "pmids": [
+        "26106157"
+      ],
+      "reason": "Mouse platelet Alox12 loss and a lipid product support a pathway effect. They do not identify the activities of the isolated form. Do not substitute an epidermal isozyme."
+    },
+    {
+      "target_id": "CHEMBL3232",
+      "accession": "P07896",
+      "component_id": 1554,
+      "taxon": 10116,
+      "form": [
+        "Peroxisomal bifunctional enzyme"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3232685",
+      "accession": "O00257",
+      "component_id": 8517,
+      "taxon": 9606,
+      "form": [
+        "E3 SUMO-protein ligase CBX4"
+      ],
+      "candidate": null,
+      "screen_reason": "INCOMPLETE_EC_ONLY",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3259497",
+      "accession": "Q8VEB4",
+      "component_id": 8582,
+      "taxon": 10090,
+      "form": [
+        "Lysosomal phospholipase A and acyltransferase"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3308913",
+      "accession": "Q03113",
+      "component_id": 8887,
+      "taxon": 9606,
+      "form": [
+        "Guanine nucleotide-binding protein subunit alpha-12"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3309048",
+      "accession": "P16858",
+      "component_id": 8801,
+      "taxon": 10090,
+      "form": [
+        "Glyceraldehyde-3-phosphate dehydrogenase"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3309049",
+      "accession": "Q9JHF7",
+      "component_id": 8820,
+      "taxon": 10090,
+      "form": [
+        "Hematopoietic prostaglandin D synthase"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3317338",
+      "accession": "P30947",
+      "component_id": 9645,
+      "taxon": 9986,
+      "form": [
+        "Heat shock protein HSP 90-beta"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3341581",
+      "accession": "A0SYQ0",
+      "component_id": 9680,
+      "taxon": 9615,
+      "form": [
+        "Prostaglandin E synthase"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3356",
+      "accession": "P05177",
+      "component_id": 1678,
+      "taxon": 9606,
+      "form": [
+        "Cytochrome P450 1A2"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3396944",
+      "accession": "O15527",
+      "component_id": 9750,
+      "taxon": 9606,
+      "form": [
+        "N-glycosylase/DNA lyase"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3409",
+      "accession": "P08263",
+      "component_id": 1731,
+      "taxon": 9606,
+      "form": [
+        "Glutathione S-transferase A1"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3421524",
+      "accession": "P16118",
+      "component_id": 9790,
+      "taxon": 9606,
+      "form": [
+        "6-phosphofructo-2-kinase/fructose-2,6-bisphosphatase 1"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3421525",
+      "accession": "O60825",
+      "component_id": 9791,
+      "taxon": 9606,
+      "form": [
+        "6-phosphofructo-2-kinase/fructose-2,6-bisphosphatase 2"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3425388",
+      "accession": "P56528",
+      "component_id": 9793,
+      "taxon": 10090,
+      "form": [
+        "ADP-ribosyl cyclase/cyclic ADP-ribose hydrolase 1"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3491",
+      "accession": "P51589",
+      "component_id": 1812,
+      "taxon": 9606,
+      "form": [
+        "Cytochrome P450 2J2"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3492",
+      "accession": "P49721",
+      "component_id": 1813,
+      "taxon": 9606,
+      "form": [
+        "Proteasome subunit beta type-2"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3522",
+      "accession": "P05093",
+      "component_id": 1843,
+      "taxon": 9606,
+      "form": [
+        "Steroid 17-alpha-hydroxylase/17,20 lyase"
+      ],
+      "candidate": "Oxidoreductase",
+      "screen_reason": "SINGLE_GROUP_HYPOTHESIS",
+      "production": false,
+      "gain": 0,
+      "assessment": "SUPPORTED_GROUP",
+      "pmids": [
+        "34662099"
+      ],
+      "reason": "Hydroxylation and oxygen chemistry in the comparison with human CYP17A1 support a redox group. The altered specificity of E305G is excluded from the wild-type label."
+    },
+    {
+      "target_id": "CHEMBL3559702",
+      "accession": "Q92569",
+      "component_id": 9928,
+      "taxon": 9606,
+      "form": [
+        "Phosphatidylinositol 3-kinase regulatory subunit gamma"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3588731",
+      "accession": "Q9H0E9",
+      "component_id": 9989,
+      "taxon": 9606,
+      "form": [
+        "Bromodomain-containing protein 8"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3593151",
+      "accession": "Q9EQZ6",
+      "component_id": 10001,
+      "taxon": 10090,
+      "form": [
+        "Rap guanine nucleotide exchange factor 4"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3600278",
+      "accession": "P56950",
+      "component_id": 10023,
+      "taxon": 9615,
+      "form": [
+        "E3 ubiquitin-protein ligase Mdm2"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_REVIEWED_EXPERIMENTAL_REACTION_FOR_GROUP",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3600279",
+      "accession": "P23804",
+      "component_id": 10024,
+      "taxon": 10090,
+      "form": [
+        "E3 ubiquitin-protein ligase Mdm2"
+      ],
+      "candidate": "Transferase",
+      "screen_reason": "SINGLE_GROUP_HYPOTHESIS",
+      "production": false,
+      "gain": 0,
+      "assessment": "SUPPORTED_GROUP",
+      "pmids": [
+        "33334825",
+        "34210805"
+      ],
+      "reason": "Wild-type mouse MDM2 and an E2-binding defective variant distinguish ubiquitin transfer activity. The correction concerns the precursor allele in the mouse model. It supplies no new independent experiment."
+    },
+    {
+      "target_id": "CHEMBL3618",
+      "accession": "P12259",
+      "component_id": 1935,
+      "taxon": 9606,
+      "form": [
+        "Coagulation factor V"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3621023",
+      "accession": "P46934",
+      "component_id": 10056,
+      "taxon": 9606,
+      "form": [
+        "E3 ubiquitin-protein ligase NEDD4"
+      ],
+      "candidate": null,
+      "screen_reason": "PARENT_HOLD",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3621031",
+      "accession": "P51660",
+      "component_id": 10064,
+      "taxon": 10090,
+      "form": [
+        "Peroxisomal multifunctional enzyme type 2"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3621036",
+      "accession": "P13995",
+      "component_id": 10069,
+      "taxon": 9606,
+      "form": [
+        "Bifunctional methylenetetrahydrofolate dehydrogenase/cyclohydrolase, mitochondrial"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3632458",
+      "accession": "Q13309",
+      "component_id": 10092,
+      "taxon": 9606,
+      "form": [
+        "S-phase kinase-associated protein 2"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3670",
+      "accession": "P26439",
+      "component_id": 1985,
+      "taxon": 9606,
+      "form": [
+        "3 beta-hydroxysteroid dehydrogenase/Delta 5-->4-isomerase type 2"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3679",
+      "accession": "Q95KW7",
+      "component_id": 1994,
+      "taxon": 9913,
+      "form": [
+        "Proproteinase E"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_REVIEWED_EXPERIMENTAL_REACTION_FOR_GROUP",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3687",
+      "accession": "P18054",
+      "component_id": 2002,
+      "taxon": 9606,
+      "form": [
+        "Polyunsaturated fatty acid lipoxygenase ALOX12"
+      ],
+      "candidate": "Oxidoreductase",
+      "screen_reason": "SINGLE_GROUP_HYPOTHESIS",
+      "production": false,
+      "gain": 0,
+      "assessment": "SUPPORTED_GROUP",
+      "pmids": [
+        "30565457"
+      ],
+      "reason": "The human platelet ALOX12 active-site study supports fatty-acid oxygenation. Only the wild-type comparison is relevant. No inference from ALOX15 or epithelial ALOX12B."
+    },
+    {
+      "target_id": "CHEMBL3690",
+      "accession": "Q64737",
+      "component_id": 2005,
+      "taxon": 10090,
+      "form": [
+        "Trifunctional purine biosynthetic protein adenosine-3"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3694",
+      "accession": "P38650",
+      "component_id": 2009,
+      "taxon": 10116,
+      "form": [
+        "Cytoplasmic dynein 1 heavy chain 1"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3708197",
+      "accession": "P49902",
+      "component_id": 10350,
+      "taxon": 9606,
+      "form": [
+        "Cytosolic purine 5'-nucleotidase"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3721301",
+      "accession": "Q9EQC5",
+      "component_id": 16862,
+      "taxon": 10090,
+      "form": [
+        "N-terminal kinase-like protein"
+      ],
+      "candidate": null,
+      "screen_reason": "NO_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3721311",
+      "accession": "Q16877",
+      "component_id": 16872,
+      "taxon": 9606,
+      "form": [
+        "6-phosphofructo-2-kinase/fructose-2,6-bisphosphatase 4"
+      ],
+      "candidate": null,
+      "screen_reason": "MULTIPLE_CLASSES_REQUIRE_FORM_REVIEW",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    },
+    {
+      "target_id": "CHEMBL3761",
+      "accession": "Q9HCG7",
+      "component_id": 2077,
+      "taxon": 9606,
+      "form": [
+        "Non-lysosomal glucosylceramidase"
+      ],
+      "candidate": null,
+      "screen_reason": "OTHER_CLASS_IN_PARTIAL_EC",
+      "production": false,
+      "gain": 0,
+      "assessment": "NOT_SCORED",
+      "pmids": [],
+      "reason": "No positive prediction. No inference about correctness or recall."
+    }
+  ]
+}
