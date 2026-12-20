@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-20T19:18:29.799979+00:00",
+  "generated_at": "2026-12-20T19:37:36.646477+00:00",
   "summary": {
     "total_scripts": 811,
     "status_counts": {
@@ -13136,13 +13136,13 @@
         },
         {
           "path": "scripts/ai/codex/local_state_audit.py",
-          "line": 626,
+          "line": 638,
           "source_group": "scripts",
           "text": "from scripts.engineering.common.repo_paths import ensure_path_within_root"
         },
         {
           "path": "scripts/ai/codex/local_state_audit.py",
-          "line": 766,
+          "line": 778,
           "source_group": "scripts",
           "text": "from scripts.engineering.common.repo_paths import ensure_path_within_root"
         }
@@ -27520,7 +27520,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 4178,
+          "line": 4187,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh\": ("
         },
@@ -29291,7 +29291,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 4205,
+          "line": 4214,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1\": ("
         }

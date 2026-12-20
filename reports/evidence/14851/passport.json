@@ -1,0 +1,151 @@
+{
+  "issue": 14851,
+  "version": "2026.3.1",
+  "assignment_manifest_sha256": "acc4adca77e376b3063e3b41ecf3df2e2ad7b5ba52338db231c2db32d2b8dfe6",
+  "canonical_csv_sha256": "9870c7bb325db30f0f2ad0164e6a3bf6eef921634997686b727228fe4131e292",
+  "assigned": 881,
+  "rejected": 3,
+  "unclassified_keys": [],
+  "catalog_mapped": 622,
+  "aux_only": 4,
+  "relations": {
+    "paths": 969,
+    "multi_parent": 11,
+    "multi_path": 96,
+    "paths_to_catalog": 696
+  },
+  "overlap": {
+    "path_label_conflicts": 44,
+    "legacy_control": 33,
+    "intersection": 24
+  },
+  "synthetic_history": [
+    {
+      "version": "v1",
+      "key": "bioetl.local:0425a7f0-82fd-440c-842b-36e04d31cb10",
+      "name": "same",
+      "axis": "family"
+    },
+    {
+      "version": "v1",
+      "key": "bioetl.local:0425a7f0-82fd-440c-842b-36e04d31cb11",
+      "name": "same",
+      "axis": "role"
+    },
+    {
+      "version": "v1",
+      "key": "bioetl.local:0425a7f0-82fd-440c-842b-36e04d31cb12",
+      "name": "prior1",
+      "axis": "family"
+    },
+    {
+      "version": "v1",
+      "key": "bioetl.local:0425a7f0-82fd-440c-842b-36e04d31cb13",
+      "name": "prior2",
+      "axis": "family"
+    },
+    {
+      "version": "v1",
+      "key": "bioetl.local:0425a7f0-82fd-440c-842b-36e04d31cb14",
+      "name": "ambiguous",
+      "axis": "family"
+    },
+    {
+      "version": "v2",
+      "key": "bioetl.local:0425a7f0-82fd-440c-842b-36e04d31cb10",
+      "name": "renamed",
+      "axis": "family"
+    },
+    {
+      "version": "v2",
+      "key": "bioetl.local:0425a7f0-82fd-440c-842b-36e04d31cb15",
+      "name": "joint",
+      "axis": "family"
+    },
+    {
+      "version": "v2",
+      "key": "bioetl.local:0425a7f0-82fd-440c-842b-36e04d31cb14",
+      "name": "ambiguous",
+      "axis": "family"
+    },
+    {
+      "version": "v3",
+      "key": "bioetl.local:0425a7f0-82fd-440c-842b-36e04d31cb10",
+      "name": "renamed",
+      "axis": "family"
+    },
+    {
+      "version": "v3",
+      "key": "bioetl.local:0425a7f0-82fd-440c-842b-36e04d31cb15",
+      "name": "joint",
+      "axis": "family"
+    },
+    {
+      "version": "v3",
+      "key": "bioetl.local:0425a7f0-82fd-440c-842b-36e04d31cb16",
+      "name": "first successor",
+      "axis": "family"
+    },
+    {
+      "version": "v3",
+      "key": "bioetl.local:0425a7f0-82fd-440c-842b-36e04d31cb17",
+      "name": "second successor",
+      "axis": "family"
+    }
+  ],
+  "transitions": [
+    {
+      "kind": "rename",
+      "before": "v1",
+      "after": "v2",
+      "from": [
+        "bioetl.local:0425a7f0-82fd-440c-842b-36e04d31cb10"
+      ],
+      "to": [
+        "bioetl.local:0425a7f0-82fd-440c-842b-36e04d31cb10"
+      ],
+      "disposition": "retain",
+      "selected_successor": null
+    },
+    {
+      "kind": "merge",
+      "before": "v1",
+      "after": "v2",
+      "from": [
+        "bioetl.local:0425a7f0-82fd-440c-842b-36e04d31cb12",
+        "bioetl.local:0425a7f0-82fd-440c-842b-36e04d31cb13"
+      ],
+      "to": [
+        "bioetl.local:0425a7f0-82fd-440c-842b-36e04d31cb15"
+      ],
+      "disposition": "review",
+      "selected_successor": null
+    },
+    {
+      "kind": "split",
+      "before": "v2",
+      "after": "v3",
+      "from": [
+        "bioetl.local:0425a7f0-82fd-440c-842b-36e04d31cb14"
+      ],
+      "to": [
+        "bioetl.local:0425a7f0-82fd-440c-842b-36e04d31cb16",
+        "bioetl.local:0425a7f0-82fd-440c-842b-36e04d31cb17"
+      ],
+      "disposition": "review",
+      "selected_successor": null
+    },
+    {
+      "kind": "retire",
+      "before": "v1",
+      "after": "v2",
+      "from": [
+        "bioetl.local:0425a7f0-82fd-440c-842b-36e04d31cb11"
+      ],
+      "to": [],
+      "disposition": "review",
+      "selected_successor": null
+    }
+  ],
+  "production_write": false
+}
