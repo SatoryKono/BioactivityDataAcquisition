@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections import Counter
 from dataclasses import replace
 from pathlib import Path
 
@@ -35,6 +36,7 @@ from scripts.ops.target_classification_contour import (
     TargetDeltaPin,
     TargetReadback,
     apply_measurements,
+    classification_change_report,
     classification_sha256,
     compare_xlsx_round_trip,
     evaluate_main_contour,
@@ -1222,6 +1224,24 @@ def test_target_requires_one_commit_in_the_pinned_log(
         _target_commit(tmp_path, 3, "silver")
 
 
+def _swapped_rows(
+    original: list[dict[str, object]], *, composite: bool = False
+) -> list[dict[str, object]]:
+    a, b = original
+    changed = b | {
+        "effective_class": "Enzyme",
+        "effective_source": "iuphar",
+        "classification_evidence_refs": None,
+    }
+    if composite:
+        changed["target_subclass_evidence"] = None
+    return [
+        changed,
+        a | {"effective_class": "Receptor", "effective_subclasses": '["Kinase"]'},
+        a | {"_is_current": False},
+    ]
+
+
 def test_target_observation_reads_the_published_version_after_another_write(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1236,17 +1256,7 @@ def test_target_observation_reads_the_published_version_after_another_write(
         )
     )
     previous = _publish_target(tmp_path, "baseline", original, original)
-    a, b = original
-    after = [
-        b
-        | {
-            "effective_class": "Enzyme",
-            "effective_source": "iuphar",
-            "classification_evidence_refs": None,
-        },
-        a | {"effective_class": "Receptor", "effective_subclasses": '["Kinase"]'},
-        a | {"_is_current": False},
-    ]
+    after = _swapped_rows(original)
     attempt = _publish_target(tmp_path, "current", after, after)
     observed = observe_target_readback(baseline=previous, attempt=attempt)
     later = _publish_target(tmp_path, "later", original, original)
@@ -1424,18 +1434,7 @@ def test_composite_pinned_readback_and_shared_target_fields(tmp_path: Path) -> N
     ):
         encoded = json.dumps(rows, sort_keys=True, separators=(",", ":")).encode()
         assert hashlib.sha256(encoded).hexdigest() == expected
-    a, b = original
-    current = [
-        b
-        | {
-            "effective_class": "Enzyme",
-            "effective_source": "iuphar",
-            "classification_evidence_refs": None,
-            "target_subclass_evidence": None,
-        },
-        a | {"effective_class": "Receptor", "effective_subclasses": '["Kinase"]'},
-        a | {"_is_current": False},
-    ]
+    current = _swapped_rows(original, composite=True)
     changed = _publish_target(
         tmp_path, "changed", current, _composite_gold(current), composite=True
     )
@@ -1606,3 +1605,238 @@ def test_composite_silver_requires_verified_source_and_agreed_aliases() -> None:
     qualified["content_hash"] = composite_target_classification_hash(qualified)
     with pytest.raises(ContourEvidenceError, match="silver: conflicting_target_id"):
         _target_index([qualified], "silver", _PROFILE, composite=True)
+
+
+def _fixture_digest(value: object) -> str:
+    payload = json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _synthetic_report(root: Path) -> dict[str, object]:
+    """Replay both source fixtures and retain the actual four Delta receipts locally."""
+    target, composite = _composite_baseline(root)
+    changed = _swapped_rows(_target_rows())
+    joined = _swapped_rows(_composite_rows(), composite=True)
+    current = _publish_target(root / "target", "changed", changed, changed)
+    merged = _publish_target(
+        root, "changed", joined, _composite_gold(joined), composite=True
+    )
+    original = _target_rows()[::-1]
+    restored = _composite_rows()[::-1]
+    target_later = _publish_target(root / "target", "restored", original, original)
+    composite_later = _publish_target(
+        root, "restored", restored, _composite_gold(restored), composite=True
+    )
+    receipts = {
+        "target_baseline": target,
+        "target_attempt": current,
+        "composite_baseline": composite,
+        "composite_attempt": merged,
+    }
+    report = classification_change_report(**receipts, enabled=True)
+    assert report and report["status"] == "observed", report
+    assert report == classification_change_report(**receipts, enabled=True)
+    assert report["baseline_promoted"] is False
+    assert isinstance(report["attempts"], dict)
+    for key, attempt in receipts.items():
+        manifest = report["attempts"][key]
+        assert manifest["publication_sha256"] == attempt.reference.sha256
+        assert manifest["seal_sha256"] == attempt.seal_digest
+        for layer in ("silver", "gold"):
+            pin = getattr(attempt, layer)
+            assert manifest[layer] == {"table_id": pin.table_id, "version": pin.version}
+    journal = root / "journal.json"
+    write_contour_report(report, journal)
+    with pytest.raises(ContourEvidenceError, match="refusing to replace"):
+        write_contour_report(report, journal)
+    assert json.loads(journal.read_bytes()) == report
+
+    recovery = classification_change_report(
+        target_baseline=target,
+        target_attempt=target_later,
+        composite_baseline=composite,
+        composite_attempt=composite_later,
+    )
+    assert recovery and recovery["status"] == "observed"
+    assert recovery["summary"] == {
+        "targets": 2,
+        "flagged": [],
+        "unchanged": ["CHEMBL1", "CHEMBL2"],
+        "telemetry": {},
+    }
+    assert isinstance(recovery["attempts"], dict)
+    for key in ("target_attempt", "composite_attempt"):
+        for layer in ("silver", "gold"):
+            assert recovery["attempts"][key][layer]["version"] == 2
+    # Temporary roots and freshly generated Delta UUIDs differ across replays.
+    for item in report["attempts"].values():
+        del item["seal_sha256"]
+        for layer in ("silver", "gold"):
+            del item[layer]["table_id"]
+    return {
+        "issue": 14867,
+        "parent": 14679,
+        "scope": "synthetic_only",
+        "production_admitted": False,
+        "parent_acceptance": "NOT_RUN",
+        "full_cycle_dependencies": [14627, 14628],
+        "contracts": {
+            "target": "3.7.0",
+            "composite_gold": "1.7.0",
+            "subclass_projection": "1.1.0",
+        },
+        "input_versions": {
+            "target": "9c9428c7a8d3b3072074ff9113b4605b39f6291a",
+            "composite": "704b9218b8c5a55af41f7267588b90375d8df7df",
+        },
+        "input_sha256": {
+            "target": _fixture_digest(_target_rows()),
+            "composite_silver": _fixture_digest(_composite_rows()),
+            "composite_gold": _fixture_digest(_composite_gold(_composite_rows())),
+        },
+        "local_journal_only": ["seal_sha256", "silver.table_id", "gold.table_id"],
+        "observation": report,
+        "observation_sha256": _fixture_digest(report),
+        "restored_version": 2,
+        "restored_summary": recovery["summary"],
+        "unassessed_ids": [],
+    }
+
+
+def test_classification_change_report_matches_synthetic_passport(
+    tmp_path: Path,
+) -> None:
+    passport = _synthetic_report(tmp_path)
+    path = (
+        Path(__file__).resolve().parents[4]
+        / "reports/evidence/target-gold-v13/target-readback-14867-synthetic.json"
+    )
+    assert passport == json.loads(path.read_bytes())
+    report = passport["observation"]
+    assert isinstance(report, dict)
+    summary = report["summary"]
+    assert (
+        summary["targets"] == len(summary["flagged"]) + len(summary["unchanged"]) == 2
+    )
+    assert summary["flagged"] == ["CHEMBL1", "CHEMBL2"]
+    expected = Counter(
+        reason
+        for comparisons in report["changes"].values()
+        for entries in comparisons.values()
+        for entry in entries
+        for reason in entry["reasons"]
+    )
+    assert (
+        expected
+        == summary["telemetry"]
+        == {
+            "effective_class": 8,
+            "effective_source": 4,
+            "effective_subclasses": 4,
+            "classification_evidence_refs": 3,
+            "target_subclass_evidence": 4,
+        }
+    )
+    for manifest in report["attempts"].values():
+        assert manifest["published_rows"] == 2
+        assert manifest["core_classified"] == manifest["projection_classified"] == 2
+        assert manifest["current_rows"] == {"silver": 2, "gold": 2}
+
+
+def test_classification_change_report_unavailable_and_disabled(tmp_path: Path) -> None:
+    target, composite = _composite_baseline(tmp_path)
+    receipts = {
+        "target_baseline": target,
+        "target_attempt": target,
+        "composite_baseline": composite,
+        "composite_attempt": composite,
+    }
+    for invalid, reason in (
+        (None, "source_missing"),
+        (replace(composite, silver=target.silver), "silver: table_id_mismatch"),
+        (replace(composite, gold=None), "gold: source_missing"),
+    ):
+        report = classification_change_report(
+            **(receipts | {"composite_attempt": invalid}), enabled=True
+        )
+        assert report and report["status"] == "unavailable"
+        assert report["reason"] == reason and report["scope"] == "composite_attempt"
+        assert not report["baseline_promoted"]
+        assert not {"changes", "summary", "attempts"} & report.keys()
+    manifest = tmp_path / "evidence" / composite.run_id / "manifest.json"
+    moved = manifest.rename(tmp_path / "interrupted.json")
+    assert classification_change_report(**receipts, enabled=False) is None
+    interrupted = classification_change_report(**receipts, enabled=True)
+    assert interrupted and interrupted["reason"] == "publication_incomplete"
+    moved.rename(manifest)
+    recovered = classification_change_report(**receipts, enabled=True)
+    assert recovered and recovered["status"] == "observed"
+
+
+@pytest.mark.parametrize(
+    ("payload", "reason"),
+    [
+        (None, "missing_kernel_evidence"),
+        (b"{", "invalid_kernel_evidence"),
+        (b"[]", "invalid_kernel_evidence"),
+    ],
+)
+def test_classification_change_report_rejects_missing_or_broken_kernel_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, payload: bytes | None, reason: str
+) -> None:
+    from bioetl.domain.entities.target_classification_boundary import (
+        TargetClassificationArtifact,
+    )
+
+    from scripts.ops.target_classification_contour import _readback_decisions
+
+    target, composite = _composite_baseline(tmp_path)
+    intents = target.store._intents(target.run_id, target.attempt_id)
+    batch, result = intents[0]
+    artifacts = tuple(a for a in result.artifacts if a.name != "classification.json")
+    if payload is not None:
+        artifacts += (TargetClassificationArtifact("classification.json", payload),)
+    intents[0] = batch, replace(result, artifacts=artifacts)
+    monkeypatch.setattr(target.store, "_intents", lambda *args: intents)
+    # A missing artifact at the counting boundary has a specific diagnosis.
+    with pytest.raises(ContourEvidenceError, match=reason):
+        _readback_decisions(target, {})
+    # The full observer checks the publication first and stops even earlier.
+    report = classification_change_report(
+        target_baseline=target,
+        target_attempt=target,
+        composite_baseline=composite,
+        composite_attempt=composite,
+    )
+    assert report and report["status"] == "unavailable"
+    assert report["reason"] == "publication_incomplete"
+    assert report["scope"] == "target_baseline"
+    assert "summary" not in report
+
+
+def test_classification_change_report_rejects_incompatible_profiles(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target, composite = _composite_baseline(tmp_path)
+    status = composite.store.inspect_run(
+        run_id=composite.run_id, reference=composite.reference
+    )
+    for invalid, reason in (
+        (replace(status, profile_sha256="a" * 64), "silver: profile_mismatch"),
+        (replace(status, snapshot_manifest_sha256="a" * 64), "target_profile_mismatch"),
+    ):
+        monkeypatch.setattr(
+            composite.store,
+            "inspect_run",
+            lambda *, snapshot=invalid, **kwargs: snapshot,
+        )
+        report = classification_change_report(
+            target_baseline=target,
+            target_attempt=target,
+            composite_baseline=composite,
+            composite_attempt=composite,
+        )
+        assert (
+            report and report["status"] == "unavailable" and report["reason"] == reason
+        )
+        assert "changes" not in report
