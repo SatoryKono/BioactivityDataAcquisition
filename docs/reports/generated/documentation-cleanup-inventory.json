@@ -38715,7 +38715,7 @@
       "github_issue_url": null,
       "inbound_links": 2,
       "lifecycle": null,
-      "outbound_links": 3,
+      "outbound_links": 4,
       "owner": "BioETL Team",
       "path": "docs/03-guides/dashboards/regression-acceptance.md",
       "recommended_action": "keep",
