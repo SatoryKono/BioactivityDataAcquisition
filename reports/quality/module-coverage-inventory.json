@@ -1,7 +1,7 @@
 {
-  "additive_coverage_xml_path": "reports/local/pr-14753/missing.xml",
-  "additive_coverage_xml_sha256": "badeab9e8b6861228e50b6f3465b2aa58e023adfa812bf7cc3630f54c484c20d",
-  "additive_measured_module_count": 14,
+  "additive_coverage_xml_path": "reports/coverage/coverage.xml",
+  "additive_coverage_xml_sha256": "46549e2da58c4b56192f74df578c6d62c5ea661c38dc89d73cf350584773e225",
+  "additive_measured_module_count": 1,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
   "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
@@ -15697,6 +15697,16 @@
       "module": "bioetl.domain.normalization.target_family_subclass_catalog",
       "path": "src/bioetl/domain/normalization/target_family_subclass_catalog.py",
       "source_lines": 74
+    },
+    {
+      "coverage_percent": 98.48,
+      "coverage_status": "partially_covered",
+      "covered_lines": 65,
+      "executable_lines": 66,
+      "missing_lines": 1,
+      "module": "bioetl.domain.normalization.target_parent_subclass_guard",
+      "path": "src/bioetl/domain/normalization/target_parent_subclass_guard.py",
+      "source_lines": 142
     },
     {
       "coverage_percent": 90.38,
@@ -44271,6 +44281,16 @@
       "source_lines": 74
     },
     {
+      "coverage_percent": 98.48,
+      "coverage_status": "partially_covered",
+      "covered_lines": 65,
+      "executable_lines": 66,
+      "missing_lines": 1,
+      "module": "bioetl.domain.normalization.target_parent_subclass_guard",
+      "path": "src/bioetl/domain/normalization/target_parent_subclass_guard.py",
+      "source_lines": 142
+    },
+    {
       "coverage_percent": 90.38,
       "coverage_status": "partially_covered",
       "covered_lines": 94,
@@ -57308,12 +57328,12 @@
         "unmeasured_module_count": 0
       }
     },
-    "source_module_count": 2857,
+    "source_module_count": 2858,
     "status_counts": {
       "coverage_xml_missing": 0,
       "fully_covered": 2584,
       "no_executable_lines": 1,
-      "partially_covered": 269,
+      "partially_covered": 270,
       "uncovered": 0,
       "unmeasured": 3
     },

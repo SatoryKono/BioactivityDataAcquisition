@@ -26,7 +26,10 @@ from bioetl.domain.normalization.target_effective_subclass import (
 )
 from bioetl.domain.normalization.target_parent_subclass_guard import (
     GPCR_LABEL,
+    gpcr_decision,
     normalize_registry_subclass,
+    select_projected_parent,
+    unprojected_labels_match,
 )
 from bioetl.domain.normalization.target_subclass_decision import (
     projects_effective_subclass,
@@ -246,6 +249,40 @@ def test_gpcr_branch_requires_scoped_review_and_normalizes_alias(monkeypatch) ->
         "component_accessions": '["P11172"]',
     }
     assert not projects_effective_subclass(wrong)
+    foreign_parent = {**row, "effective_class": "Ion Channel"}
+    assert gpcr_decision(
+        foreign_parent, json.loads(row["target_subclass_evidence"])
+    ) == ("", "unresolved", "source_unavailable", (), None, None)
+    assert gpcr_decision(row, {}) == ("", "unresolved", "unassigned", (), None, None)
+    with pytest.raises(ValueError, match="not projectable"):
+        select_projected_parent(
+            {"effective_class": "Other Protein Target"},
+            {"reason": "source_unavailable"},
+        )
+
+
+def test_malformed_unprojected_labels_are_rejected() -> None:
+    assert not unprojected_labels_match(
+        {"effective_subclasses": "not-json", "iuphar_subclasses": "[]"}
+    )
+    assert not unprojected_labels_match(
+        {
+            "effective_subclasses": '[" Hydrolase"]',
+            "iuphar_subclasses": '[" Hydrolase"]',
+        }
+    )
+    assert not unprojected_labels_match(
+        {"effective_subclasses": '[""]', "iuphar_subclasses": '[""]'}
+    )
+    assert not unprojected_labels_match(
+        {
+            "effective_subclasses": '["Nuclear receptor"]',
+            "iuphar_subclasses": '["Nuclear receptor"]',
+        }
+    )
+    assert unprojected_labels_match(
+        {"effective_subclasses": None, "iuphar_subclasses": None}
+    )
 
 
 def test_accepted_reference_stays_frozen_when_the_copy_changes() -> None:
