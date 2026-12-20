@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-20T14:31:28.242489+00:00",
+  "generated_at": "2026-12-20T14:38:17.525115+00:00",
   "summary": {
     "total_scripts": 812,
     "status_counts": {
@@ -11298,13 +11298,13 @@
         },
         {
           "path": "tests/architecture/test_debt_governance_telemetry_reporting.py",
-          "line": 30,
+          "line": 31,
           "source_group": "tests",
           "text": "from scripts.engineering.ci._compatibility_telemetry import DebtGovernanceSnapshot"
         },
         {
           "path": "tests/architecture/test_debt_governance_telemetry_reporting.py",
-          "line": 51,
+          "line": 52,
           "source_group": "tests",
           "text": "ROOT / \"scripts\" / \"engineering\" / \"ci\" / \"_compatibility_telemetry.py\","
         }
@@ -19237,7 +19237,7 @@
         },
         {
           "path": "tests/architecture/test_debt_governance_telemetry_reporting.py",
-          "line": 24,
+          "line": 25,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.report_dead_code_inventory import build_dead_code_inventory"
         },
