@@ -26,3 +26,20 @@ def test_taxonomy_audit_paths_select_contract_owner(path: str) -> None:
     report = build_shadow_compare([path], repo_root=root)
     assert report["selected"] == [TAXONOMY_AUDIT_OWNER]
     assert report["covers_full_suite"] is False
+
+
+def test_taxonomy_identity_evidence_selects_both_contracts() -> None:
+    root = Path(__file__).resolve().parents[5]
+    paths = sorted(
+        p.relative_to(root).as_posix()
+        for p in (root / "reports/evidence/14849").glob("*")
+        if p.is_file()
+    )
+    assert paths
+    for path in paths:
+        report = build_shadow_compare([path], repo_root=root)
+        assert set(report["selected"]) == {
+            TAXONOMY_AUDIT_OWNER,
+            "tests/contract/test_taxonomy_node_identity_schema.py",
+        }
+        assert report["covers_full_suite"] is False
