@@ -8,7 +8,7 @@ This page is a generated governance mirror and MUST be regenerated via
 `python3 scripts/generate_adr_registry.py` after ADR additions or metadata changes.
 
 **Total ADRs**: 68
-**Last Updated**: 1970-01-01
+**Last Updated**: 2026-12-20
 
 ## 📊 Status Summary
 
@@ -795,9 +795,9 @@ assigned parent or subclass. Appendix A of the 2026-12-18 audit carries ...
 
 ---
 
-### ADR-068: multidimensional target taxonomy
+### ADR-068: Multidimensional taxonomy for pharmacological targets
 
-**Status**: `accepted` | **Category**: `architecture` | **Owner**: `SatoryKono / BioETL Team`
+**Status**: `accepted` | **Category**: `Data Quality` | **Owner**: `SatoryKono / BioETL Team`
 
 **Relationships**: Related: ADR-065, ADR-066, ADR-067
 
