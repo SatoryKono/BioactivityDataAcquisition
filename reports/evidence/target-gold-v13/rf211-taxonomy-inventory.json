@@ -500,9 +500,9 @@
     "comparison": {
       "compared_rows": 0,
       "delta_log_parents": [],
-      "live_table_present": false,
+      "live_table_present": null,
       "parquet_matches": [],
-      "reason": "Gold v13 Delta/parquet is absent; row-for-row equality is not claimed",
+      "reason": "Tracked inventory only. A separate live comparison is required.",
       "row_for_row_equal": null,
       "status": "BLOCKED",
       "stored_rows_rewritten": 0
