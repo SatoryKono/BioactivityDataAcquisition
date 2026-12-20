@@ -1,0 +1,120 @@
+{
+  "issue": 14827,
+  "protocol": "TC-RF-207-cohort-v1",
+  "checked": "2026-12-20",
+  "base": "912da182f24637cfb2575bdd56a92d1d91e9a608",
+  "chembl": 37,
+  "gold": {
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "version": 13,
+    "rows": 9142,
+    "file": "part-00001-45cc172d-d7f9-4d1b-8164-3b7275a2f8c9-c000.snappy.parquet",
+    "file_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+    "sorted_ids_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477"
+  },
+  "appendix_A": {
+    "sha256": {
+      "protocol.json": "cae5505c5f4d58cbbd3c9634a7c069a3ca650e73a0171ba9d4de4bdec55894a7",
+      "A-transcription-normalized.csv": "543a68304fb653ebec4edd642e7df67568c9e077cb37267d996147541232ca4c",
+      "ids-all.csv": "59ab27367c2d0e31646d37693913470f9cd84de46523c34934b522a655b348f3",
+      "ids-Ion-Channel.csv": "243a0cf12a5c0ab50c04d2c03ca575dbe47887d40318b569de1f6febf0590411",
+      "ids-Receptor.csv": "b04a2a901a7f10a941eb1aeb8d7fbefd8f417623d874ba5bf3bfa82e586ad665"
+    },
+    "status": "LABELS_AND_KEYS_CHECKED_NOT_SIGNED",
+    "allow_qualification": false,
+    "gold_version": 13,
+    "all": 254,
+    "channel": 83,
+    "receptor": 20
+  },
+  "registry_rows": 685,
+  "matrix_rows": 2057,
+  "remaining_rows": 3617,
+  "named": 33,
+  "bound_from_gold": 14,
+  "history": "iubmb-ec-transfer-2026-12-18",
+  "decisions": {
+    "HOLD": 449,
+    "PRESERVE": 528
+  },
+  "scope": {
+    "appendix_activity": 16,
+    "chain_transfer_control": 1,
+    "chaperone": 4,
+    "chromatin": 2,
+    "complex_partner": 10,
+    "matrix_control": 3,
+    "name_screen": 208,
+    "polymerase": 5,
+    "registry_activity": 90,
+    "related_ec": 6,
+    "related_role": 38,
+    "screen": 528,
+    "transfer": 58,
+    "translation": 1,
+    "transporter": 7
+  },
+  "affects": {
+    "none": 528,
+    "parent": 37,
+    "role_annotation": 289,
+    "subclass": 123
+  },
+  "description_screen": "\\b(?:\\w+ases?|transport\\w*|translocat\\w*|oxidoreduc\\w*|chaperon\\w*|proteasom\\w*|subunit\\w*|cataly\\w*|translocon\\w*|ubiquitin\\w*|helicase\\w*|cofactor\\w*|insertase\\w*)\\b",
+  "related_roles": {
+    "Protein translocation complex subunits": "translocon_partner",
+    "Membrane protein insertion complex subunits": "insertion_partner",
+    "Chaperones": "chaperone_family",
+    "RNA polymerase complex subunits": "polymerase_partner",
+    "Enzyme regulatory proteins": "regulator",
+    "Lipid-binding and transfer proteins": "lipid_binding",
+    "Ubiquitin system proteins": "ubiquitin_partner",
+    "Intracellular trafficking proteins": "trafficking",
+    "ER glycoprotein quality control proteins": "quality_control",
+    "ER retrieval receptors": "retrieval"
+  },
+  "ec": {
+    "conflicting_activity_name": 60,
+    "multiple_groups": 3,
+    "single_group": 74,
+    "unassigned": 840
+  },
+  "independent_review": "NOT_RUN",
+  "write_allowed": false,
+  "accepted_for_14661": [],
+  "source_sha256_lf": {
+    "configs/reference/iuphar/v37-subclasses-offline/enzymes.csv": "76c1d3360387a39ab3fbe80fafe0d4593fba38b258a1b5a7c894b03568326753",
+    "reports/evidence/14794/input-manifest.json": "1e3373969d60610c06d2cc16bd335bd6faa9589a7060255f8acb9007aa6bed0d",
+    "reports/evidence/14830/manifest.json": "80016e1272fd9f144e5f086f9daf2403c23a46967f0560d855ca6915160972ce",
+    "reports/evidence/target-gold-v13/rf001b-review.csv": "da3c3afaaf96ad065a22a4a5372e1f7b9fb51b8d7fa9bd2c787fc45298eb99d5",
+    "reports/evidence/target-gold-v13/rf002a-review.csv": "1ed076cf10413d5b9397151882a117aa8b3044e075c83f62919efeb4b650e421",
+    "reports/evidence/target-gold-v13/rf002b-review.csv": "c634e98dc5da24a7903cc69b744c9d05033efd726ee1fd1f9b37689eded620a9",
+    "reports/evidence/target-gold-v13/rf002c-review.csv": "130ff5fe0c60847104021332c1c57eb1183508da62382c85018769299e66ab4e",
+    "reports/evidence/target-gold-v13/rf002d-review.csv": "25c00fa6d9411cd85858cbe577279d665c27ab2a6794d679920afdd50e21598d",
+    "reports/evidence/target-gold-v13/rf002e-review.csv": "895edb286c2a37ac56366e3be7d2fa7ee389c5b99c98970979373443481dcbf2",
+    "reports/evidence/target-gold-v13/rf002f-review.csv": "80afb07d333122f27f61cfd21c77db2c101e65ad90c84c77fc29c16044086e45",
+    "reports/evidence/target-gold-v13/rf002g-review.csv": "5f777e746c331f677347be4fd3520109246e5bfb5df3c909d5e1a07ae2f9be59",
+    "reports/evidence/target-gold-v13/rf002h-review.csv": "c342f43ee4613b3febd9f56a98e5249bd1e08da0e611fec64302eea72a5f99e1",
+    "reports/evidence/target-gold-v13/rf003a-review.csv": "b252aa7df83ebe279a8b0b8e4ea86afdb39675afdc5ea2a15ae2f152a3601381",
+    "reports/evidence/target-gold-v13/rf003b-review.csv": "bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768",
+    "reports/evidence/target-gold-v13/rf005a-independent.csv": "c43c977e70f3076d43259996355fff4a6466ff731be23f8e7fad560efe6ebf2c",
+    "reports/evidence/target-gold-v13/rf005a-review.csv": "518246fc70055b0f4ef1df6c5bd6b38651f6f21af44f1fcd4341382c4cd87767",
+    "reports/evidence/target-gold-v13/rf005c-remaining.csv": "b3501210932cb87052b4f086ad3fe5c49e17f4bf86584382c6b0011baf6e9521",
+    "src/bioetl/domain/normalization/target_ec_decision.py": "e97320ec3e105c56fa1272aebda48651314a91eae626adcf73ebe38ed3add894",
+    "src/iuphar_target_class/ec_carryover_audit.py": "fc223c9c63175b5b41b69793899a3ca48dbdd09de2fb155dd018acbcefb25937",
+    "src/iuphar_target_class/enzyme_activity_audit.py": "1884e59d4b4e6198dfdac2efdb95a60cdc90e461f7a9a96a5dff64eb16ea35be",
+    "src/iuphar_target_class/enzyme_activity_cases.py": "2e02702be1076a00f6cdcbc08133a2264cbb319b1fda4994e8882b20984bcce6"
+  },
+  "files_sha256_lf": {
+    "batch-01.csv": "1c09171a41e621fc5895036092557848f478b33f0175f0d968af055c04725523",
+    "batch-02.csv": "859fd16f436e4e80b559e89e2dbf66127ec4ec3180ca8ab5780d326bc61617bf",
+    "batch-03.csv": "49bc4a0d7ec4881e42df1debcdcf1aace9f3776c4bf29a8878ac272b1496f9fd",
+    "batch-04.csv": "284b86deb7c2caa6a488cea95b273e3689340fd60e7548d6570a11c4247bd68f",
+    "batch-05.csv": "cf3dbe2b4735699fa3e0c151cd70205984e6b0bdf994f93b7f54c5a21b4d18be",
+    "batch-06.csv": "24afe22e5719cf32fdfcbb32a13f0eef9cc753a84cc86722c8597fbf9c1ad50d",
+    "batch-07.csv": "cc741087142c28e1d87e06c30083f8ce802fda61c407b39523f8ff418c56fe2c",
+    "history.csv": "34fe383ecc2c8a1d9964de6e49a5033612cc9bbb433810e90375dff7f0254754",
+    "observations.csv": "08eb7a95be048f23699edcaa652c5db7677d7e8510b39d4699f972d74d7173cd"
+  }
+}
