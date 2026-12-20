@@ -1,0 +1,2475 @@
+{
+  "issue": 14898,
+  "parent": 14789,
+  "baseline": {
+    "version": 13,
+    "id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "size": 9142
+  },
+  "input_mapping_sha256": "5f6304f7cf5e6b203fa8992df8ced143dbddcdfae943d134c0cc6a5f22621927",
+  "cohort": "The first 150 target_id in lexical order within the pinned RF-005c remainder, identical to the GO-MF packet. Join to one current Gold v13 row and its primary component. Check UniProt accession, reverse ChEMBL reference, taxonomy and sequence version. Do not infer isoform equivalence.",
+  "method": "Independent-source check of the transcriptional role in the scoped Reactome and GtoPdb rule",
+  "criterion": "Require a functional study of the named protein in the matching species tying Nrf2 to transcription through an antioxidant response element. The test evaluates functional support and does not independently reclassify the structural family. All three are orthologs of one factor, not independent samples for estimating general accuracy.",
+  "evidence": "Separate PubMed articles, Europe PMC core response digests retrieved 2026-12-20. The rule uses pathway and family identifiers only. Evaluation articles may underlie curated records. Cross-references in other public databases can overlap. Open-label AI evaluation by the same assessor. No blind reviewer claim.",
+  "summary": {
+    "outcomes": {
+      "NOT_SCORED": 147,
+      "SUPPORTED_TRANSCRIPTION": 3
+    },
+    "screen_positive": 3,
+    "supported": 3,
+    "strict_support_percent": 100.0,
+    "recall": null,
+    "blind_accuracy": null,
+    "change_count": 0,
+    "gain": 0
+  },
+  "limits": [
+    "Descriptive fraction among the named positive hypotheses only. Unscored IDs excluded. A related protein or complex cannot establish the exact form.",
+    "No authorization to create or change labels. Prior holds and all qualification requirements remain."
+  ],
+  "checks": {
+    "rejected": [
+      "duplicate_id",
+      "omission",
+      "taxon",
+      "accession",
+      "component_id",
+      "form",
+      "decision",
+      "applied",
+      "gain",
+      "screen",
+      "proposal",
+      "parent",
+      "swap_same_aggregate",
+      "changed_positive_reference",
+      "changed_positive_decision"
+    ],
+    "reverse_order": true
+  },
+  "rows": [
+    {
+      "target_id": "CHEMBL1075029",
+      "accession": "Q4VQ11",
+      "taxon": 9823,
+      "component_id": 4044,
+      "form": [
+        "Adenosine receptor A1"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075053",
+      "accession": "P02754",
+      "taxon": 9913,
+      "component_id": 4116,
+      "form": [
+        "Beta-lactoglobulin"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075058",
+      "accession": "Q56D28",
+      "taxon": 10141,
+      "component_id": 4157,
+      "form": [
+        "Chemoattractant receptor-homologous molecule expressed on Th2 cells"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075061",
+      "accession": "Q8VH27",
+      "taxon": 10141,
+      "component_id": 4160,
+      "form": [
+        "Muscarinic acetylcholine receptor"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075071",
+      "accession": "Q8VH25",
+      "taxon": 10141,
+      "component_id": 4170,
+      "form": [
+        "Muscarinic acetylcholine receptor"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075084",
+      "accession": "P18870",
+      "taxon": 9031,
+      "component_id": 4230,
+      "form": [
+        "Transcription factor Jun"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075085",
+      "accession": "P01012",
+      "taxon": 9031,
+      "component_id": 4231,
+      "form": [
+        "Ovalbumin"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075094",
+      "accession": "Q16236",
+      "taxon": 9606,
+      "component_id": 3947,
+      "form": [
+        "Nuclear factor erythroid 2-related factor 2"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": "Basic leucine zipper domain TFs",
+      "screen": "HYPOTHESIS",
+      "decision": "SUPPORTED_TRANSCRIPTION",
+      "reference": {
+        "pmid": "18973804",
+        "doi": "10.1016/j.freeradbiomed.2008.09.027",
+        "title": "Oxidant stress stimulates expression of the human peroxiredoxin 6 gene by a transcriptional mechanism involving an antioxidant response element.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/18973804/",
+        "europe_pmc_response_sha256": "1895a963b49023962cca54a056c0c0ffb94090d027d25094ece91607f92d230b",
+        "assessment": "Human A549 cells show Nrf2 occupancy at an antioxidant response element and Nrf2-dependent reporter regulation of the peroxiredoxin 6 promoter."
+      },
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075104",
+      "accession": "Q5S007",
+      "taxon": 9606,
+      "component_id": 3994,
+      "form": [
+        "Leucine-rich repeat serine/threonine-protein kinase 2"
+      ],
+      "parent": "Enzyme",
+      "proposal": null,
+      "screen": "OTHER_PARENT",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075114",
+      "accession": "Q9HC35",
+      "taxon": 9606,
+      "component_id": 4004,
+      "form": [
+        "Echinoderm microtubule-associated protein-like 4"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075116",
+      "accession": "P41134",
+      "taxon": 9606,
+      "component_id": 4055,
+      "form": [
+        "DNA-binding protein inhibitor ID-1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075117",
+      "accession": "P19332",
+      "taxon": 10116,
+      "component_id": 4056,
+      "form": [
+        "Microtubule-associated protein tau"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075118",
+      "accession": "P04117",
+      "taxon": 10090,
+      "component_id": 4057,
+      "form": [
+        "Fatty acid-binding protein, adipocyte"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "OUTSIDE_NFE2L2_FAMILY_RULE",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075119",
+      "accession": "Q9BVG8",
+      "taxon": 9606,
+      "component_id": 4058,
+      "form": [
+        "Kinesin-like protein KIFC3"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075125",
+      "accession": "P04799",
+      "taxon": 10116,
+      "component_id": 4064,
+      "form": [
+        "Cytochrome P450 1A2"
+      ],
+      "parent": "Enzyme",
+      "proposal": null,
+      "screen": "OTHER_PARENT",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075127",
+      "accession": "Q96CA5",
+      "taxon": 9606,
+      "component_id": 4066,
+      "form": [
+        "Baculoviral IAP repeat-containing protein 7"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "OUTSIDE_NFE2L2_FAMILY_RULE",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075129",
+      "accession": "P23528",
+      "taxon": 9606,
+      "component_id": 4068,
+      "form": [
+        "Cofilin-1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075132",
+      "accession": "Q12931",
+      "taxon": 9606,
+      "component_id": 4122,
+      "form": [
+        "Heat shock protein 75 kDa, mitochondrial"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "OUTSIDE_NFE2L2_FAMILY_RULE",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075137",
+      "accession": "Q9BT73",
+      "taxon": 9606,
+      "component_id": 4127,
+      "form": [
+        "Proteasome assembly chaperone 3"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075139",
+      "accession": "O76021",
+      "taxon": 9606,
+      "component_id": 4129,
+      "form": [
+        "Ribosomal L1 domain-containing protein 1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075141",
+      "accession": "O54968",
+      "taxon": 10116,
+      "component_id": 4172,
+      "form": [
+        "Nuclear factor erythroid 2-related factor 2"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": "Basic leucine zipper domain TFs",
+      "screen": "HYPOTHESIS",
+      "decision": "SUPPORTED_TRANSCRIPTION",
+      "reference": {
+        "pmid": "22212472",
+        "doi": "10.1111/j.1474-9726.2011.00788.x",
+        "title": "Identification of age-specific Nrf2 binding to a novel antioxidant response element locus in the Gclc promoter: a compensatory means for the loss of glutathione synthetic capacity in the aging rat liver?",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/22212472/",
+        "europe_pmc_response_sha256": "04364b24beb24c4083cb24a2645e05b0ebfad318b63a32f199b90e27fe75d75c",
+        "assessment": "Rat liver chromatin shows Nrf2 occupancy of an active response element controlling GCLC, with lower occupancy and reduced transcriptional activity during aging."
+      },
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075142",
+      "accession": "Q08874",
+      "taxon": 10090,
+      "component_id": 4173,
+      "form": [
+        "Microphthalmia-associated transcription factor"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075148",
+      "accession": "Q60795",
+      "taxon": 10090,
+      "component_id": 4179,
+      "form": [
+        "Nuclear factor erythroid 2-related factor 2"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": "Basic leucine zipper domain TFs",
+      "screen": "HYPOTHESIS",
+      "decision": "SUPPORTED_TRANSCRIPTION",
+      "reference": {
+        "pmid": "12816537",
+        "doi": "10.1042/bj20030754",
+        "title": "Identification of a novel Nrf2-regulated antioxidant response element (ARE) in the mouse NAD(P)H:quinone oxidoreductase 1 gene: reassessment of the ARE consensus sequence.",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/12816537/",
+        "europe_pmc_response_sha256": "ce49f05ef7cea4d5f73949fcb32b8c70157606265b11817881fc6d61843eb118",
+        "assessment": "Mouse Nqo1 promoter analysis and comparison of wild-type and Nrf2-null embryonic fibroblasts link direct antioxidant response element regulation to Nrf2."
+      },
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075150",
+      "accession": "Q7TNH1",
+      "taxon": 10036,
+      "component_id": 4181,
+      "form": [
+        "Peroxisome proliferator-activated receptor alpha"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075152",
+      "accession": "Q14397",
+      "taxon": 9606,
+      "component_id": 4183,
+      "form": [
+        "Glucokinase regulatory protein"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075160",
+      "accession": "O08553",
+      "taxon": 10090,
+      "component_id": 4242,
+      "form": [
+        "Dihydropyrimidinase-related protein 2"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075180",
+      "accession": "P60033",
+      "taxon": 9606,
+      "component_id": 4300,
+      "form": [
+        "CD81 antigen"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075182",
+      "accession": "P53563",
+      "taxon": 10116,
+      "component_id": 4302,
+      "form": [
+        "Bcl-2-like protein 1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "OUTSIDE_NFE2L2_FAMILY_RULE",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075183",
+      "accession": "Q8HY88",
+      "taxon": 9913,
+      "component_id": 4303,
+      "form": [
+        "Potassium channel subfamily K member 2"
+      ],
+      "parent": "Ion Channel",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075186",
+      "accession": "B8PY99",
+      "taxon": 9544,
+      "component_id": 4346,
+      "form": [
+        "C-X-C chemokine receptor type 3"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075194",
+      "accession": "Q5KSK8",
+      "taxon": 9615,
+      "component_id": 4354,
+      "form": [
+        "C-X-C chemokine receptor type 3"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075196",
+      "accession": "O14782",
+      "taxon": 9606,
+      "component_id": 4356,
+      "form": [
+        "Kinesin-like protein KIF3C"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075198",
+      "accession": "P35344",
+      "taxon": 9986,
+      "component_id": 4358,
+      "form": [
+        "C-X-C chemokine receptor type 2"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075199",
+      "accession": "P46406",
+      "taxon": 9986,
+      "component_id": 4359,
+      "form": [
+        "Glyceraldehyde-3-phosphate dehydrogenase"
+      ],
+      "parent": "Enzyme",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075200",
+      "accession": "Q28705",
+      "taxon": 9986,
+      "component_id": 4398,
+      "form": [
+        "Potassium voltage-gated channel subfamily E member 1"
+      ],
+      "parent": "Ion Channel",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075202",
+      "accession": "P15196",
+      "taxon": 9986,
+      "component_id": 4400,
+      "form": [
+        "Sex hormone-binding globulin"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075219",
+      "accession": "P97852",
+      "taxon": 10116,
+      "component_id": 4456,
+      "form": [
+        "Peroxisomal multifunctional enzyme type 2"
+      ],
+      "parent": "Enzyme",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075234",
+      "accession": "P07379",
+      "taxon": 10116,
+      "component_id": 4509,
+      "form": [
+        "Phosphoenolpyruvate carboxykinase, cytosolic [GTP]"
+      ],
+      "parent": "Enzyme",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075236",
+      "accession": "Q7TT78",
+      "taxon": 10116,
+      "component_id": 4511,
+      "form": [
+        "Chloride channel isoform 1"
+      ],
+      "parent": "Ion Channel",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075237",
+      "accession": "A6I415",
+      "taxon": 10116,
+      "component_id": 4512,
+      "form": [
+        "Nucleoside triphosphate diphosphohydrolase 3"
+      ],
+      "parent": "Enzyme",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075241",
+      "accession": "Q9R168",
+      "taxon": 10116,
+      "component_id": 4516,
+      "form": [
+        "Secreted frizzled-related protein 1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075243",
+      "accession": "P60881",
+      "taxon": 10116,
+      "component_id": 4518,
+      "form": [
+        "Synaptosomal-associated protein 25"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075262",
+      "accession": "Q9BDS8",
+      "taxon": 9541,
+      "component_id": 4612,
+      "form": [
+        "C-C chemokine receptor type 3"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075263",
+      "accession": "P61814",
+      "taxon": 9541,
+      "component_id": 4613,
+      "form": [
+        "C-C chemokine receptor type 5"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075271",
+      "accession": "P07724",
+      "taxon": 10090,
+      "component_id": 4621,
+      "form": [
+        "Albumin"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075279",
+      "accession": "P35329",
+      "taxon": 10090,
+      "component_id": 4672,
+      "form": [
+        "B-cell receptor CD22"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075292",
+      "accession": "P35428",
+      "taxon": 10090,
+      "component_id": 4685,
+      "form": [
+        "Transcription factor HES-1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075301",
+      "accession": "P14206",
+      "taxon": 10090,
+      "component_id": 4735,
+      "form": [
+        "Small ribosomal subunit protein uS2"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075304",
+      "accession": "Q8C4U3",
+      "taxon": 10090,
+      "component_id": 4738,
+      "form": [
+        "Secreted frizzled-related protein 1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075306",
+      "accession": "Q9QZX7",
+      "taxon": 10090,
+      "component_id": 4740,
+      "form": [
+        "Serine racemase"
+      ],
+      "parent": "Enzyme",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075314",
+      "accession": "P04004",
+      "taxon": 9606,
+      "component_id": 3912,
+      "form": [
+        "Vitronectin"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075316",
+      "accession": "P35384",
+      "taxon": 9913,
+      "component_id": 3914,
+      "form": [
+        "Extracellular calcium-sensing receptor"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075317",
+      "accession": "P61964",
+      "taxon": 9606,
+      "component_id": 3915,
+      "form": [
+        "WD repeat-containing protein 5"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "OUTSIDE_NFE2L2_FAMILY_RULE",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1075323",
+      "accession": "P14625",
+      "taxon": 9606,
+      "component_id": 5468,
+      "form": [
+        "Endoplasmin"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "OUTSIDE_NFE2L2_FAMILY_RULE",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1163101",
+      "accession": "O75460",
+      "taxon": 9606,
+      "component_id": 5489,
+      "form": [
+        "Serine/threonine-protein kinase/endoribonuclease IRE1"
+      ],
+      "parent": "Enzyme",
+      "proposal": null,
+      "screen": "OTHER_PARENT",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1163110",
+      "accession": "P35570",
+      "taxon": 10116,
+      "component_id": 5498,
+      "form": [
+        "Insulin receptor substrate 1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1163111",
+      "accession": "P04401",
+      "taxon": 10090,
+      "component_id": 5499,
+      "form": [
+        "Interleukin-5"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1163113",
+      "accession": "P19324",
+      "taxon": 10090,
+      "component_id": 4778,
+      "form": [
+        "Serpin H1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1163116",
+      "accession": "P22687",
+      "taxon": 9986,
+      "component_id": 4781,
+      "form": [
+        "Cholesteryl ester transfer protein"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1163119",
+      "accession": "O43172",
+      "taxon": 9606,
+      "component_id": 4784,
+      "form": [
+        "U4/U6 small nuclear ribonucleoprotein Prp4"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1163122",
+      "accession": "Q2XUH7",
+      "taxon": 9823,
+      "component_id": 4787,
+      "form": [
+        "Type-2 angiotensin II receptor"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1163125",
+      "accession": "O60885",
+      "taxon": 9606,
+      "component_id": 5501,
+      "form": [
+        "Bromodomain-containing protein 4"
+      ],
+      "parent": "Enzyme",
+      "proposal": null,
+      "screen": "OTHER_PARENT",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1169600",
+      "accession": "P05113",
+      "taxon": 9606,
+      "component_id": 5130,
+      "form": [
+        "Interleukin-5"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1229011",
+      "accession": "Q13435",
+      "taxon": 9606,
+      "component_id": 5451,
+      "form": [
+        "Splicing factor 3B subunit 2"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1229012",
+      "accession": "Q9H0E3",
+      "taxon": 9606,
+      "component_id": 5452,
+      "form": [
+        "Histone deacetylase complex subunit SAP130"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1229013",
+      "accession": "O75533",
+      "taxon": 9606,
+      "component_id": 5453,
+      "form": [
+        "Splicing factor 3B subunit 1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250348",
+      "accession": "P01106",
+      "taxon": 9606,
+      "component_id": 5175,
+      "form": [
+        "Myc proto-oncogene protein"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "OUTSIDE_NFE2L2_FAMILY_RULE",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250349",
+      "accession": "P01109",
+      "taxon": 9031,
+      "component_id": 5176,
+      "form": [
+        "Myc proto-oncogene protein"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250362",
+      "accession": "P42859",
+      "taxon": 10090,
+      "component_id": 5222,
+      "form": [
+        "Huntingtin"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250363",
+      "accession": "P61244",
+      "taxon": 9606,
+      "component_id": 5223,
+      "form": [
+        "Protein max"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250366",
+      "accession": "P79394",
+      "taxon": 9544,
+      "component_id": 5225,
+      "form": [
+        "C-X-C chemokine receptor type 4"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250378",
+      "accession": "Q15393",
+      "taxon": 9606,
+      "component_id": 5282,
+      "form": [
+        "Splicing factor 3B subunit 3"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250379",
+      "accession": "Q15717",
+      "taxon": 9606,
+      "component_id": 5366,
+      "form": [
+        "ELAV-like protein 1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250404",
+      "accession": "O78750",
+      "taxon": 9940,
+      "component_id": 5472,
+      "form": [
+        "Cytochrome c oxidase subunit 2"
+      ],
+      "parent": null,
+      "proposal": null,
+      "screen": "NO_PARENT",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250405",
+      "accession": "Q8HZP2",
+      "taxon": 9544,
+      "component_id": 5473,
+      "form": [
+        "B1 bradykinin receptor"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250412",
+      "accession": "Q96QT4",
+      "taxon": 9606,
+      "component_id": 5286,
+      "form": [
+        "Transient receptor potential cation channel subfamily M member 7"
+      ],
+      "parent": "Ion Channel",
+      "proposal": null,
+      "screen": "AMBIGUOUS_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250414",
+      "accession": "P55957",
+      "taxon": 9606,
+      "component_id": 5287,
+      "form": [
+        "BH3-interacting domain death agonist"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1250416",
+      "accession": "P20917",
+      "taxon": 10090,
+      "component_id": 5289,
+      "form": [
+        "Myelin-associated glycoprotein"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255125",
+      "accession": "O14641",
+      "taxon": 9606,
+      "component_id": 4807,
+      "form": [
+        "Segment polarity protein dishevelled homolog DVL-2"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255126",
+      "accession": "O15151",
+      "taxon": 9606,
+      "component_id": 4808,
+      "form": [
+        "Protein Mdm4"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255127",
+      "accession": "O15169",
+      "taxon": 9606,
+      "component_id": 4809,
+      "form": [
+        "Axin-1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255128",
+      "accession": "O88566",
+      "taxon": 10090,
+      "component_id": 4810,
+      "form": [
+        "Axin-2"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "OUTSIDE_NFE2L2_FAMILY_RULE",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255129",
+      "accession": "P04628",
+      "taxon": 9606,
+      "component_id": 4811,
+      "form": [
+        "Proto-oncogene Wnt-1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255131",
+      "accession": "P05198",
+      "taxon": 9606,
+      "component_id": 5110,
+      "form": [
+        "Eukaryotic translation initiation factor 2 subunit 1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255132",
+      "accession": "P09544",
+      "taxon": 9606,
+      "component_id": 5043,
+      "form": [
+        "Protein Wnt-2"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255137",
+      "accession": "P56704",
+      "taxon": 9606,
+      "component_id": 4817,
+      "form": [
+        "Protein Wnt-3a"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255148",
+      "accession": "Q6IYD9",
+      "taxon": 7955,
+      "component_id": 5350,
+      "form": [
+        "Protein Wnt"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255160",
+      "accession": "Q91ZY3",
+      "taxon": 10141,
+      "component_id": 5398,
+      "form": [
+        "Histamine H4 receptor"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255161",
+      "accession": "Q96B36",
+      "taxon": 9606,
+      "component_id": 5399,
+      "form": [
+        "Proline-rich AKT1 substrate 1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1255167",
+      "accession": "Q9Y2T1",
+      "taxon": 9606,
+      "component_id": 5404,
+      "form": [
+        "Axin-2"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "OUTSIDE_NFE2L2_FAMILY_RULE",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1275217",
+      "accession": "P13501",
+      "taxon": 9606,
+      "component_id": 5166,
+      "form": [
+        "C-C motif chemokine 5"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1275219",
+      "accession": "Q2KHZ8",
+      "taxon": 9913,
+      "component_id": 5168,
+      "form": [
+        "Lysosomal acid glucosylceramidase"
+      ],
+      "parent": "Enzyme",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1275223",
+      "accession": "P11142",
+      "taxon": 9606,
+      "component_id": 5172,
+      "form": [
+        "Heat shock cognate 71 kDa protein"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "OUTSIDE_NFE2L2_FAMILY_RULE",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1287622",
+      "accession": "Q9Y468",
+      "taxon": 9606,
+      "component_id": 5446,
+      "form": [
+        "Lethal(3)malignant brain tumor-like protein 1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1287623",
+      "accession": "Q96JM7",
+      "taxon": 9606,
+      "component_id": 5447,
+      "form": [
+        "Lethal(3)malignant brain tumor-like protein 3"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_PATH",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1287624",
+      "accession": "Q8NA19",
+      "taxon": 9606,
+      "component_id": 5448,
+      "form": [
+        "Lethal(3)malignant brain tumor-like protein 4"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1287625",
+      "accession": "Q05BQ5",
+      "taxon": 9606,
+      "component_id": 5449,
+      "form": [
+        "MBT domain-containing protein 1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1287626",
+      "accession": "Q0VC81",
+      "taxon": 9913,
+      "component_id": 5450,
+      "form": [
+        "Adenosine receptor A3"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293191",
+      "accession": "P11308",
+      "taxon": 9606,
+      "component_id": 4841,
+      "form": [
+        "Transcriptional regulator ERG"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293193",
+      "accession": "P01160",
+      "taxon": 9606,
+      "component_id": 4842,
+      "form": [
+        "Natriuretic peptides A"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293203",
+      "accession": "P04273",
+      "taxon": 10036,
+      "component_id": 4885,
+      "form": [
+        "Major prion protein"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293205",
+      "accession": "Q6Y3N0",
+      "taxon": 9541,
+      "component_id": 5368,
+      "form": [
+        "CCR2 protein"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293206",
+      "accession": "O70424",
+      "taxon": 10116,
+      "component_id": 4887,
+      "form": [
+        "Neuropeptide Y-Y2 receptor"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293224",
+      "accession": "P10636",
+      "taxon": 9606,
+      "component_id": 5140,
+      "form": [
+        "Microtubule-associated protein tau"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293230",
+      "accession": "P26599",
+      "taxon": 9606,
+      "component_id": 5146,
+      "form": [
+        "Polypyrimidine tract-binding protein 1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293232",
+      "accession": "Q16637",
+      "taxon": 9606,
+      "component_id": 5147,
+      "form": [
+        "Survival motor neuron protein"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293235",
+      "accession": "P02545",
+      "taxon": 9606,
+      "component_id": 4891,
+      "form": [
+        "Prelamin-A/C"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293239",
+      "accession": "Q07440",
+      "taxon": 10090,
+      "component_id": 5148,
+      "form": [
+        "Bcl-2-related protein A1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293240",
+      "accession": "Q15149",
+      "taxon": 9606,
+      "component_id": 4919,
+      "form": [
+        "Plectin"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293245",
+      "accession": "Q7T1G6",
+      "taxon": 7955,
+      "component_id": 4922,
+      "form": [
+        "Ion channel NompC"
+      ],
+      "parent": "Ion Channel",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293249",
+      "accession": "Q13887",
+      "taxon": 9606,
+      "component_id": 4925,
+      "form": [
+        "Krueppel-like factor 5"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293254",
+      "accession": "P02791",
+      "taxon": 9796,
+      "component_id": 4928,
+      "form": [
+        "Ferritin light chain"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293256",
+      "accession": "P40225",
+      "taxon": 9606,
+      "component_id": 4929,
+      "form": [
+        "Thrombopoietin"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293258",
+      "accession": "P84022",
+      "taxon": 9606,
+      "component_id": 4931,
+      "form": [
+        "SMAD family member 3"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293274",
+      "accession": "Q15056",
+      "taxon": 9606,
+      "component_id": 5195,
+      "form": [
+        "Eukaryotic translation initiation factor 4H"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293276",
+      "accession": "O14924",
+      "taxon": 9606,
+      "component_id": 5002,
+      "form": [
+        "Regulator of G-protein signaling 12"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "OUTSIDE_NFE2L2_FAMILY_RULE",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293278",
+      "accession": "O75496",
+      "taxon": 9606,
+      "component_id": 5152,
+      "form": [
+        "Geminin"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293286",
+      "accession": "P11940",
+      "taxon": 9606,
+      "component_id": 5010,
+      "form": [
+        "Polyadenylate-binding protein 1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293289",
+      "accession": "P25440",
+      "taxon": 9606,
+      "component_id": 5013,
+      "form": [
+        "Bromodomain-containing protein 2"
+      ],
+      "parent": "Enzyme",
+      "proposal": null,
+      "screen": "OTHER_PARENT",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293296",
+      "accession": "P61981",
+      "taxon": 9606,
+      "component_id": 5075,
+      "form": [
+        "14-3-3 protein gamma"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293298",
+      "accession": "Q01453",
+      "taxon": 9606,
+      "component_id": 5128,
+      "form": [
+        "Peripheral myelin protein 22"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293301",
+      "accession": "Q05BA5",
+      "taxon": 10090,
+      "component_id": 5133,
+      "form": [
+        "Nuclear receptor coactivator"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293302",
+      "accession": "Q17339",
+      "taxon": 6239,
+      "component_id": 5134,
+      "form": [
+        "Female germline-specific tumor suppressor gld-1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293304",
+      "accession": "G5EF15",
+      "taxon": 6239,
+      "component_id": 5135,
+      "form": [
+        "RNA-binding protein pos-1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293317",
+      "accession": "Q9NR56",
+      "taxon": 9606,
+      "component_id": 5192,
+      "form": [
+        "Muscleblind-like protein 1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293319",
+      "accession": "Q9XUB2",
+      "taxon": 6239,
+      "component_id": 5193,
+      "form": [
+        "Zinc finger protein mex-5"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1293321",
+      "accession": "O60583",
+      "taxon": 9606,
+      "component_id": 5327,
+      "form": [
+        "Cyclin-T2"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1613743",
+      "accession": "P14598",
+      "taxon": 9606,
+      "component_id": 5060,
+      "form": [
+        "Neutrophil cytosol factor 1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1613744",
+      "accession": "P13498",
+      "taxon": 9606,
+      "component_id": 5061,
+      "form": [
+        "Cytochrome b-245 light chain"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1615381",
+      "accession": "O00255",
+      "taxon": 9606,
+      "component_id": 3034,
+      "form": [
+        "Menin"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1615385",
+      "accession": "Q01196",
+      "taxon": 9606,
+      "component_id": 1014,
+      "form": [
+        "Runt-related transcription factor 1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1615386",
+      "accession": "Q13951",
+      "taxon": 9606,
+      "component_id": 5234,
+      "form": [
+        "Core-binding factor subunit beta"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1615388",
+      "accession": "Q9UBE0",
+      "taxon": 9606,
+      "component_id": 4933,
+      "form": [
+        "SUMO-activating enzyme subunit 1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1628470",
+      "accession": "Q9BX84",
+      "taxon": 9606,
+      "component_id": 5531,
+      "form": [
+        "Transient receptor potential cation channel subfamily M member 6"
+      ],
+      "parent": "Ion Channel",
+      "proposal": null,
+      "screen": "AMBIGUOUS_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1641353",
+      "accession": "P24928",
+      "taxon": 9606,
+      "component_id": 5242,
+      "form": [
+        "DNA-directed RNA polymerase II subunit RPB1"
+      ],
+      "parent": "Enzyme",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1641359",
+      "accession": "Q39829",
+      "taxon": 3847,
+      "component_id": 5276,
+      "form": [
+        "Lipoxygenase"
+      ],
+      "parent": "Enzyme",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1641360",
+      "accession": "Q39830",
+      "taxon": 3847,
+      "component_id": 5361,
+      "form": [
+        "BiP isoform A"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1649050",
+      "accession": "P06307",
+      "taxon": 9606,
+      "component_id": 5097,
+      "form": [
+        "Cholecystokinin"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1649051",
+      "accession": "Q14451",
+      "taxon": 9606,
+      "component_id": 5098,
+      "form": [
+        "Growth factor receptor-bound protein 7"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1649052",
+      "accession": "P13500",
+      "taxon": 9606,
+      "component_id": 5099,
+      "form": [
+        "C-C motif chemokine 2"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1649053",
+      "accession": "P15813",
+      "taxon": 9606,
+      "component_id": 5100,
+      "form": [
+        "Antigen-presenting glycoprotein CD1d"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "OUTSIDE_NFE2L2_FAMILY_RULE",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1649056",
+      "accession": "P05046",
+      "taxon": 3847,
+      "component_id": 5103,
+      "form": [
+        "Lectin"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1649058",
+      "accession": "P01138",
+      "taxon": 9606,
+      "component_id": 5105,
+      "form": [
+        "Beta-nerve growth factor"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1649060",
+      "accession": "A0A8I3N355",
+      "taxon": 9615,
+      "component_id": 5107,
+      "form": [
+        "Glucagon receptor"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1667665",
+      "accession": "Q1A7N1",
+      "taxon": 9615,
+      "component_id": 5407,
+      "form": [
+        "Transient receptor potential M8 protein"
+      ],
+      "parent": "Receptor",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1667666",
+      "accession": "B5THE3",
+      "taxon": 10090,
+      "component_id": 5408,
+      "form": [
+        "Sucrase-isomaltase, intestinal"
+      ],
+      "parent": "Enzyme",
+      "proposal": null,
+      "screen": "NO_EXACT_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1667670",
+      "accession": "P42225",
+      "taxon": 10090,
+      "component_id": 5411,
+      "form": [
+        "Signal transducer and activator of transcription 1"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "OUTSIDE_NFE2L2_FAMILY_RULE",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1667702",
+      "accession": "P11500",
+      "taxon": 9986,
+      "component_id": 5093,
+      "form": [
+        "Heat shock protein HSP 90"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1671608",
+      "accession": "P56470",
+      "taxon": 9606,
+      "component_id": 5510,
+      "form": [
+        "Galectin-4"
+      ],
+      "parent": "Other Protein Target",
+      "proposal": null,
+      "screen": "NO_PATH_OR_FAMILY",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    },
+    {
+      "target_id": "CHEMBL1671611",
+      "accession": "P00186",
+      "taxon": 10090,
+      "component_id": 5513,
+      "form": [
+        "Cytochrome P450 1A2"
+      ],
+      "parent": "Enzyme",
+      "proposal": null,
+      "screen": "OTHER_PARENT",
+      "decision": "NOT_SCORED",
+      "reference": null,
+      "applied": false,
+      "gain": 0
+    }
+  ]
+}
