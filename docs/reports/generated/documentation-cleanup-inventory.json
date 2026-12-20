@@ -38225,6 +38225,34 @@
       "canonical_successor": null,
       "catalog_lifecycle": null,
       "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".json",
+      "freshness": "current",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 1,
+      "lifecycle": null,
+      "outbound_links": 0,
+      "owner": "BioETL Team",
+      "path": "docs/03-guides/dashboards/evidence/operator-header-v3-14879.json",
+      "recommended_action": "keep",
+      "root_doc_kind": null,
+      "section": "03-guides",
+      "status": "Active",
+      "surface_family": "active",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
       "declared_class": "published",
       "declared_status": "active",
       "diagram_kind": null,
@@ -38715,7 +38743,7 @@
       "github_issue_url": null,
       "inbound_links": 2,
       "lifecycle": null,
-      "outbound_links": 3,
+      "outbound_links": 4,
       "owner": "BioETL Team",
       "path": "docs/03-guides/dashboards/regression-acceptance.md",
       "recommended_action": "keep",
@@ -120637,7 +120665,7 @@
     "by_recommended_action": {
       "archive-after-migration": 451,
       "generate-automatically": 1078,
-      "keep": 2748
+      "keep": 2749
     },
     "by_section": {
       ".github": 6,
@@ -120645,7 +120673,7 @@
       "01-requirements": 6,
       "02-architecture": 1009,
       "03-data-model": 2,
-      "03-guides": 132,
+      "03-guides": 133,
       "04-reference": 353,
       "05-engineering": 3,
       "05-operations": 107,
@@ -120666,21 +120694,21 @@
       "security": 2
     },
     "by_status": {
-      "Active": 807,
+      "Active": 808,
       "Archived": 1554,
       "Canonical": 84,
       "Generated": 1078,
       "Working": 754
     },
     "by_surface_family": {
-      "active": 807,
+      "active": 808,
       "archive": 1554,
       "canonical": 84,
       "generated": 1078,
       "working": 754
     },
     "by_tracking_state": {
-      "tracked": 4277
+      "tracked": 4278
     },
     "docs_reports_local_count": 95,
     "duplicate_group_count": 80,
@@ -120693,8 +120721,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4277,
+    "total_doc_like": 4278,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4277
+    "total_doc_like_tracked": 4278
   }
 }

@@ -8,6 +8,7 @@ import pytest
 
 from scripts.engineering.ci.report_pr_gate_timing import (
     ReportRequest,
+    _summarize_run,
     build_report,
     render_markdown,
 )
@@ -140,6 +141,18 @@ def _pr_gate_jobs(
             wall_done,
         ),
     ]
+
+
+def test_architecture_timing_spans_both_required_shards() -> None:
+    start = datetime(2026, 12, 20, tzinfo=UTC)
+    end = start + timedelta(seconds=300)
+    jobs = [
+        _job("Architecture tests", start, start, start + timedelta(seconds=150)),
+        _job("Architecture tests (shard 1)", start, start + timedelta(seconds=10), end),
+    ]
+
+    result = _summarize_run(_run(1, start, end), jobs)
+    assert result["architecture_owner_elapsed_seconds"] == 300
 
 
 class FakeGitHubClient:

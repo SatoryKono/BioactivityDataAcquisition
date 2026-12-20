@@ -414,16 +414,22 @@ jobs:
             --owner "$LANE_OWNER"
 
   architecture-lane:
-    name: Architecture tests
+    name: ${{ matrix.shard == 0 && 'Architecture tests' || 'Architecture tests (shard 1)' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
     needs: classify-changes
     if: needs['classify-changes'].outputs['lint-arch'] == 'required'
     permissions:
       contents: read
       pull-requests: read
     outputs:
-      pytest_outcome: ${{ steps.arch-pytest.outcome }}
+      # Only the owning matrix leg publishes each output; runners omit empty outputs.
+      pytest_shard_0: ${{ matrix.shard == 0 && steps.arch-pytest.outcome || '' }}
+      pytest_shard_1: ${{ matrix.shard == 1 && steps.arch-pytest.outcome || '' }}
     steps:
       - name: Checkout CI commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -443,14 +449,37 @@ jobs:
       - name: Architecture pytest slice
         id: arch-pytest
         env:
+          ARCH_SHARD: ${{ matrix.shard }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: uv run --frozen --no-build python -m scripts.engineering.ci.run_pytest_resilient --target tests/architecture --reports-dir reports/quality --receipt-run-id arch --receipt-attempt 1 --parallel-marker "not slow and not benchmark and not memory and not serial" --parallel-addopts "-n auto --dist loadscope --max-worker-restart=0 -q --tb=line --ignore-glob=tests/architecture/test_diagram*.py --ignore=tests/architecture/test_check_diagram_visual_smoke.py --ignore=tests/architecture/test_run_diagram_checks_script.py --ignore=tests/architecture/test_validate_mermaid_syntax_script.py" --serial-marker "serial and not slow and not benchmark and not memory" --serial-addopts "-p no:xdist -q --tb=line --ignore-glob=tests/architecture/test_diagram*.py --ignore=tests/architecture/test_check_diagram_visual_smoke.py --ignore=tests/architecture/test_run_diagram_checks_script.py --ignore=tests/architecture/test_validate_mermaid_syntax_script.py" --fallback-addopts "-p no:xdist -q --tb=line --ignore-glob=tests/architecture/test_diagram*.py --ignore=tests/architecture/test_check_diagram_visual_smoke.py --ignore=tests/architecture/test_run_diagram_checks_script.py --ignore=tests/architecture/test_validate_mermaid_syntax_script.py"
+        run: |
+          set -euo pipefail
+          ignores='--ignore-glob=tests/architecture/test_diagram*.py --ignore=tests/architecture/test_check_diagram_visual_smoke.py --ignore=tests/architecture/test_run_diagram_checks_script.py --ignore=tests/architecture/test_validate_mermaid_syntax_script.py'
+          listing=$(git ls-files -- 'tests/architecture/**/test_*.py' 'tests/architecture/test_*.py')
+          mapfile -t modules <<< "$listing"
+          groups=$(python -m scripts.engineering.ci.architecture_pilot partition "${modules[@]}")
+          case "$ARCH_SHARD" in
+            0) other=1; serial=() ;;
+            1) other=0; serial=(--skip-serial-pass) ;;
+            *) exit 1 ;;
+          esac
+          # Keep pytest's directory collection and full serial pass. Only the
+          # non-serial passes (including fallback) exclude the other shard.
+          shard_ignores=$(python -c 'import json, shlex, sys; print(shlex.join("--ignore=" + p for p in json.load(sys.stdin)[int(sys.argv[1])]))' "$other" <<< "$groups")
+          test -n "$shard_ignores"
+          uv run --frozen --no-build python -m scripts.engineering.ci.run_pytest_resilient \
+            --target tests/architecture --reports-dir reports/quality --receipt-run-id arch --receipt-attempt 1 \
+            --parallel-marker "not slow and not benchmark and not memory and not serial" \
+            --parallel-addopts "-n auto --dist loadscope --max-worker-restart=0 -q --tb=line $ignores $shard_ignores" \
+            --serial-marker "serial and not slow and not benchmark and not memory" \
+            --serial-addopts "-p no:xdist -q --tb=line $ignores" \
+            --fallback-addopts "-p no:xdist -q --tb=line $ignores $shard_ignores" \
+            "${serial[@]}"
 
       - name: Upload architecture pytest evidence
         if: always() && !cancelled() && steps.arch-pytest.outcome != 'skipped' && steps.arch-pytest.outcome != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pr-architecture-pytest-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.sha }}-${{ github.run_attempt }}
+          name: pr-architecture-pytest-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.sha }}-${{ github.run_attempt }}-shard-${{ matrix.shard }}
           path: |
             reports/quality/junit_parallel.xml
             reports/quality/junit_serial.xml
@@ -1166,9 +1195,8 @@ jobs:
 
   docs-lane:
     name: Docs lane
-    needs: classify-changes
-    # The aggregator decides whether docs-governance applies. Always execute
-    # its owner lane so a missing classifier output cannot silently skip it.
+    # This owner consumes no classifier outputs. Run it alongside classification;
+    # the aggregator still requires both results and decides applicability.
     permissions:
       contents: read
     # Pin must stay on trusted main (#11232). docs.yml owns diagram/docs
@@ -1303,20 +1331,21 @@ jobs:
         env:
           ARCHITECTURE_DECISION: ${{ needs.classify-changes.outputs['lint-arch'] }}
           ARCHITECTURE_RESULT: ${{ needs.architecture-lane.result }}
-          ARCHITECTURE_PYTEST_OUTCOME: ${{ needs.architecture-lane.outputs.pytest_outcome }}
+          ARCHITECTURE_PYTEST_SHARD_0: ${{ needs.architecture-lane.outputs.pytest_shard_0 }}
+          ARCHITECTURE_PYTEST_SHARD_1: ${{ needs.architecture-lane.outputs.pytest_shard_1 }}
         run: |
           import os
 
           decision = os.environ["ARCHITECTURE_DECISION"]
           result = os.environ["ARCHITECTURE_RESULT"]
-          outcome = os.environ["ARCHITECTURE_PYTEST_OUTCOME"]
-          if (decision, result, outcome) not in {
-              ("required", "success", "success"),
-              ("not_applicable", "skipped", ""),
+          shards = tuple(os.environ[f"ARCHITECTURE_PYTEST_SHARD_{i}"] for i in range(2))
+          if (decision, result, shards) not in {
+              ("required", "success", ("success", "success")),
+              ("not_applicable", "skipped", ("", "")),
           }:
               raise SystemExit(
                   "::error::Unexpected architecture pytest result "
-                  f"(decision={decision!r}, job={result!r}, pytest={outcome!r})"
+                  f"(decision={decision!r}, job={result!r}, shards={shards!r})"
               )
 
       - name: Validate aggregator (fail-closed)

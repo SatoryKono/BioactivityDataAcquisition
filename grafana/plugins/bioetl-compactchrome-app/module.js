@@ -41,6 +41,32 @@ define(['@grafana/data', '@grafana/runtime'], function (data, runtime) {
           outline-offset: 1px;
           box-shadow: 0 0 0 3px #101820;
         }
+        /* Overview 9603 renders one readback row. Give its markdown table
+           the height of the grid so Processing and Reason stay visible. */
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-9603"]
+          [role="grid"]:has(.markdown-container > table) {
+          grid-template-rows: 0 minmax(0, 1fr) !important;
+        }
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-9603"]
+          [role="gridcell"]:has(.markdown-container > table) > * {
+          width: 100%;
+        }
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-9603"] .markdown-container table {
+          width: 100%;
+          table-layout: fixed;
+          line-height: 17px;
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-9603"] .markdown-container td {
+          padding-inline-end: 8px;
+        }
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-9603"] .markdown-container td > strong {
+          margin-inline-end: 0.5em;
+        }
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-9603"] .markdown-container td > br {
+          display: none;
+        }
         /* The native period clock is part of the Grafana panel heading. */
         html.bioetl-compact-dashboard section[data-testid*="Panel header"]
           h2[title*=" · Period End · "] {
