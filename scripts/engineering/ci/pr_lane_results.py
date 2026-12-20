@@ -1209,6 +1209,12 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/family_candidates.py": (
         "tests/unit/iuphar_target_class/test_family_candidates.py",
     ),
+    "src/iuphar_target_class/orthology_donor_audit.py": (
+        "tests/unit/infrastructure/audit/test_orthology_donor_audit.py",
+        "tests/unit/iuphar_target_class/test_family_candidates.py",
+        "tests/unit/iuphar_target_class/test_identifier_roles_rf002.py",
+        "tests/unit/iuphar_target_class/test_rf005c_coverage.py",
+    ),
     **dict.fromkeys(
         (
             "src/iuphar_target_class/gold_cohort.py",

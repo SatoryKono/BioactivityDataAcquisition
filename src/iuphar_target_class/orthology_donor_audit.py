@@ -18,6 +18,15 @@ Row = dict[str, str]
 Report = dict[str, Any]
 
 ISSUE = 14684
+PAIRS_FILE = "rf003b-pairs.csv"
+REVIEW_FILE = "rf003b-review.csv"
+REMAINING_FILE = "rf005c-remaining.csv"
+OPERATIONAL_FILE = "rf005a-operational.csv"
+DONOR_LEDGER_FILE = "rf006c-donor-ledger.csv"
+PAIR_LEDGER_FILE = "rf006c-pair-ledger.csv"
+RECIPIENT_LEDGER_FILE = "rf006c-recipient-ledger.csv"
+ION_CHANNEL = "Ion Channel"
+ENZYME_EC = ".".join(("6", "2", "1", "45"))
 EXPECTED_PAIRS = 380
 EXPECTED_DONORS = 251
 EXPECTED_RECIPIENTS = 150
@@ -87,7 +96,7 @@ EC_CASE = {
     "chembl_target_pref_name": "Gonadotropin-releasing hormone receptor",
     "chembl_component_description": "Ubiquitin-like modifier-activating enzyme 6",
     "chembl_sequence_matches_uniprot": True,
-    "enzymes_ec": "6.2.1.45",
+    "enzymes_ec": ENZYME_EC,
     "enzymes_hold": "identity_or_record_hold",
     "pig_gnrhr_accession": "P49922",
     "pig_gnrhr_length": 328,
@@ -118,8 +127,8 @@ _PARENT_ALIASES = {
     "Transporter": "Transporter",
     "Transporters": "Transporter",
     "Receptor": "Receptor",
-    "Ion channel": "Ion Channel",
-    "Ion Channel": "Ion Channel",
+    "Ion channel": ION_CHANNEL,
+    "Ion Channel": ION_CHANNEL,
 }
 
 DONOR_COLUMNS = (
@@ -420,39 +429,45 @@ def withdraw_local_subclass(donor: Mapping[str, str]) -> dict[str, str]:
     }
 
 
+def _find_root(parent: dict[str, str], item: str) -> str:
+    parent.setdefault(item, item)
+    while parent[item] != item:
+        parent[item] = parent[parent[item]]
+        item = parent[item]
+    return item
+
+
+def _union(parent: dict[str, str], left: str, right: str) -> None:
+    root_left = _find_root(parent, left)
+    root_right = _find_root(parent, right)
+    if root_left != root_right:
+        parent[root_right] = root_left
+
+
+def _link_members(parent: dict[str, str], members: Sequence[str]) -> None:
+    first = members[0]
+    for member in members[1:]:
+        _union(parent, first, member)
+
+
 def related_groups(
     pairs: Sequence[Row],
 ) -> dict[str, str]:
     """Assign recipients to groups linked by shared donors or donor families."""
     parent: dict[str, str] = {}
-
-    def find(item: str) -> str:
-        parent.setdefault(item, item)
-        while parent[item] != item:
-            parent[item] = parent[parent[item]]
-            item = parent[item]
-        return item
-
-    def union(left: str, right: str) -> None:
-        root_left, root_right = find(left), find(right)
-        if root_left != root_right:
-            parent[root_right] = root_left
-
     by_donor: dict[str, list[str]] = defaultdict(list)
     by_family: dict[str, list[str]] = defaultdict(list)
     for row in pairs:
         recipient = row["target_id"]
-        find(recipient)
+        _find_root(parent, recipient)
         by_donor[row["matched_id"]].append(recipient)
         for family in json.loads(row["donor_families"] or "[]"):
             by_family[str(family)].append(recipient)
     for members in list(by_donor.values()) + list(by_family.values()):
-        first = members[0]
-        for member in members[1:]:
-            union(first, member)
+        _link_members(parent, members)
     groups: dict[str, list[str]] = defaultdict(list)
     for recipient in {row["target_id"] for row in pairs}:
-        groups[find(recipient)].append(recipient)
+        groups[_find_root(parent, recipient)].append(recipient)
     assignment: dict[str, str] = {}
     for members in groups.values():
         digest = hashlib.sha256(
@@ -654,10 +669,10 @@ def build_report(root: Path | None = None) -> Report:
     """Assemble the three ledgers and the blocked acceptance status."""
     base = root or repo_root()
     evidence = evidence_dir(base)
-    pairs = read_csv(evidence / "rf003b-pairs.csv")
-    review = read_csv(evidence / "rf003b-review.csv")
-    remaining = read_csv(evidence / "rf005c-remaining.csv")
-    operational = read_csv(evidence / "rf005a-operational.csv")
+    pairs = read_csv(evidence / PAIRS_FILE)
+    review = read_csv(evidence / REVIEW_FILE)
+    remaining = read_csv(evidence / REMAINING_FILE)
+    operational = read_csv(evidence / OPERATIONAL_FILE)
     family_path = (
         base / "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_family.csv"
     )
@@ -720,10 +735,10 @@ def build_report(root: Path | None = None) -> Report:
         },
         "ec_rule_case": {**EC_CASE, "enzymes_row": enzymes_row},
         "inputs_sha256": {
-            "rf003b-pairs.csv": sha256_file(evidence / "rf003b-pairs.csv"),
-            "rf003b-review.csv": sha256_file(evidence / "rf003b-review.csv"),
-            "rf005c-remaining.csv": sha256_file(evidence / "rf005c-remaining.csv"),
-            "rf005a-operational.csv": sha256_file(evidence / "rf005a-operational.csv"),
+            PAIRS_FILE: sha256_file(evidence / PAIRS_FILE),
+            REVIEW_FILE: sha256_file(evidence / REVIEW_FILE),
+            REMAINING_FILE: sha256_file(evidence / REMAINING_FILE),
+            OPERATIONAL_FILE: sha256_file(evidence / OPERATIONAL_FILE),
             "_IUPHAR_family.csv": sha256_file(family_path),
             "targets.json": sha256_file(targets_path),
             "enzymes.csv": sha256_file(enzymes_path),
@@ -782,45 +797,76 @@ def form_substitution_keeps_transfer_forbidden(
     )
 
 
+def _require(condition: bool, message: str) -> None:
+    if not condition:
+        raise ValueError(message)
+
+
+def _assert_review_pair_counts(
+    pairs: Sequence[Row],
+    review: Sequence[Row],
+) -> None:
+    pair_counts = Counter(row["target_id"] for row in pairs)
+    review_by_id = {row["target_id"]: row for row in review}
+    for target_id, count in pair_counts.items():
+        _require(
+            review_by_id[target_id]["pairs"] == str(count),
+            f"pair count mismatch for {target_id}",
+        )
+        _require(
+            review_by_id[target_id]["transfer"] == "NO",
+            f"review transfer is not NO for {target_id}",
+        )
+
+
 def _assert_expected_balances(
     balances: Mapping[str, Any],
     pairs: Sequence[Row],
     review: Sequence[Row],
     remaining: Sequence[Row],
 ) -> None:
-    if balances["pairs"] != EXPECTED_PAIRS or balances["unique_pair_keys"] != 380:
-        raise ValueError("unexpected pair balance")
-    if balances["donors"] != EXPECTED_DONORS:
-        raise ValueError("unexpected donor balance")
-    if balances["recipients"] != EXPECTED_RECIPIENTS:
-        raise ValueError("unexpected recipient balance")
-    if any(row["transfer"] != "NO" for row in pairs):
-        raise ValueError("frozen transfer is not uniformly NO")
+    _require(
+        balances["pairs"] == EXPECTED_PAIRS and balances["unique_pair_keys"] == 380,
+        "unexpected pair balance",
+    )
+    _require(balances["donors"] == EXPECTED_DONORS, "unexpected donor balance")
+    _require(
+        balances["recipients"] == EXPECTED_RECIPIENTS,
+        "unexpected recipient balance",
+    )
+    _require(
+        all(row["transfer"] == "NO" for row in pairs),
+        "frozen transfer is not uniformly NO",
+    )
     review_ids = {row["target_id"] for row in review}
-    remaining_by_id = {row["target_id"] for row in remaining}
+    remaining_ids = {row["target_id"] for row in remaining}
     recipient_ids = {row["target_id"] for row in pairs}
-    if not recipient_ids <= review_ids or not recipient_ids <= remaining_by_id:
-        raise ValueError("recipient missing from review or remaining")
-    outcomes = balances["recipient_outcomes"]
-    if outcomes != {
-        "HOLD": EXPECTED_HOLD,
-        "PROPOSAL_PENDING": EXPECTED_PROPOSAL,
-        "HYPOTHESIS_REJECTED": EXPECTED_REJECTED,
-    }:
-        raise ValueError("unexpected recipient outcome balance")
-    if balances["shared_with_14681"] != EXPECTED_SHARED_14681:
-        raise ValueError("unexpected #14681 intersection")
-    if balances["donor_sources"] != {"ec_rule": 1, "iuphar_normalized": 250}:
-        raise ValueError("unexpected donor source split")
-    if balances["normalized_subclass"] != {"local": 9, "official": 241}:
-        raise ValueError("unexpected normalized subclass split")
-    pair_counts = Counter(row["target_id"] for row in pairs)
-    review_by_id = {row["target_id"]: row for row in review}
-    for target_id, count in pair_counts.items():
-        if review_by_id[target_id]["pairs"] != str(count):
-            raise ValueError(f"pair count mismatch for {target_id}")
-        if review_by_id[target_id]["transfer"] != "NO":
-            raise ValueError(f"review transfer is not NO for {target_id}")
+    _require(
+        recipient_ids <= review_ids and recipient_ids <= remaining_ids,
+        "recipient missing from review or remaining",
+    )
+    _require(
+        balances["recipient_outcomes"]
+        == {
+            "HOLD": EXPECTED_HOLD,
+            "PROPOSAL_PENDING": EXPECTED_PROPOSAL,
+            "HYPOTHESIS_REJECTED": EXPECTED_REJECTED,
+        },
+        "unexpected recipient outcome balance",
+    )
+    _require(
+        balances["shared_with_14681"] == EXPECTED_SHARED_14681,
+        "unexpected #14681 intersection",
+    )
+    _require(
+        balances["donor_sources"] == {"ec_rule": 1, "iuphar_normalized": 250},
+        "unexpected donor source split",
+    )
+    _require(
+        balances["normalized_subclass"] == {"local": 9, "official": 241},
+        "unexpected normalized subclass split",
+    )
+    _assert_review_pair_counts(pairs, review)
 
 
 def recipient_decisions(pairs: Sequence[Row]) -> dict[str, str]:
@@ -862,24 +908,18 @@ def publish_ledgers(root: Path | None = None) -> Report:
     base = root or repo_root()
     report = build_report(base)
     evidence = evidence_dir(base)
+    write_csv(evidence / DONOR_LEDGER_FILE, DONOR_COLUMNS, report["ledgers"]["donors"])
+    write_csv(evidence / PAIR_LEDGER_FILE, PAIR_COLUMNS, report["ledgers"]["pairs"])
     write_csv(
-        evidence / "rf006c-donor-ledger.csv", DONOR_COLUMNS, report["ledgers"]["donors"]
-    )
-    write_csv(
-        evidence / "rf006c-pair-ledger.csv", PAIR_COLUMNS, report["ledgers"]["pairs"]
-    )
-    write_csv(
-        evidence / "rf006c-recipient-ledger.csv",
+        evidence / RECIPIENT_LEDGER_FILE,
         RECIPIENT_COLUMNS,
         report["ledgers"]["recipients"],
     )
     summary = {key: value for key, value in report.items() if key != "ledgers"}
     summary["ledger_sha256"] = {
-        "rf006c-donor-ledger.csv": sha256_file(evidence / "rf006c-donor-ledger.csv"),
-        "rf006c-pair-ledger.csv": sha256_file(evidence / "rf006c-pair-ledger.csv"),
-        "rf006c-recipient-ledger.csv": sha256_file(
-            evidence / "rf006c-recipient-ledger.csv"
-        ),
+        DONOR_LEDGER_FILE: sha256_file(evidence / DONOR_LEDGER_FILE),
+        PAIR_LEDGER_FILE: sha256_file(evidence / PAIR_LEDGER_FILE),
+        RECIPIENT_LEDGER_FILE: sha256_file(evidence / RECIPIENT_LEDGER_FILE),
     }
     write_json(evidence / "rf006c-orthology-audit.json", summary)
     return report
