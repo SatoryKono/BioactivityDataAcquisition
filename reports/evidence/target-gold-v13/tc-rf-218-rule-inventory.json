@@ -1,0 +1,448 @@
+{
+  "issue": 14862,
+  "parent": 14668,
+  "base_sha": "114f0ba506d6fd81818bde5c24a1e78916890e2a",
+  "registry": "reports/evidence/target-gold-v13/tc-rf-218-duplicate-registry.json",
+  "scope": "Seven TC-RF-218 groups. Versions describe the contracts to check, not certified compatibility. Imports identify direct source references at the pinned revision. Consumers include delegated calls and policy binding.",
+  "sha256": {
+    "configs/reference/iuphar/v37-offline-005/profile-offline.template.json": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "configs/reference/iuphar/v37-offline-l2a/profile-offline.template.json": "7a64a7b0b00fd4923d7d845603fc1c58a53cc34cfaf620b3b2b7c0fd6b486db4",
+    "configs/reference/iuphar/v37-offline-l2b/profile-offline.template.json": "e964bae9ccf4c782f94163031183b1195beba013194c13839ce86677a592fd44",
+    "configs/reference/iuphar/v37-offline-l2c/profile-offline.template.json": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+    "reports/evidence/target-gold-v13/tc-rf-218-duplicate-registry.json": "d68ccadb37efa3c45c6644c05792d3a6eb0755db85938ee2e373996f80f37a27",
+    "src/bioetl/application/composite/helpers/target_classification_decisions.py": "c0f67df6107ab3b0e64d0eb9662dfe4201a9c56aa367025aed62ee801b5c2815",
+    "src/bioetl/application/composite/helpers/target_classification_features.py": "86243be3f6e7280e679a0339c41faa5bf0247dfce2ee7c1e2f777163ce5d2a0c",
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "b62ea93001d470582c62839021fa85e810367947618bac16b7c626e34567de71",
+    "src/bioetl/application/services/target_runtime/classification.py": "35da1449560fc93a1774d8233dd1951e085241261a13a9a0bf4b622ab549e258",
+    "src/bioetl/domain/composite/enriched_target_features.py": "a456fba9dac7bf5661839e2908c037bf100ea9498ad86d2ae5b1761ff456ca43",
+    "src/bioetl/domain/composite/target_classification_hash.py": "791eb759dd1c06a629079d943da04a723fe7ed5440a2f6313e670a61d0cb88a8",
+    "src/bioetl/domain/config/target_classification.py": "ea0cb27601312d194c5fbf7aea4f729979bea1116eedd4e9dff582d4939b42b5",
+    "src/bioetl/domain/contracts/gold/chembl_target_classification.py": "9f7efc9ba6dca1e72859a02320954f085b623726e19e3dba391c3f365bbbc0ac",
+    "src/bioetl/domain/contracts/gold/composite_target_v200.py": "3c1a376dd92305d4999ac8cb77d5756e370f123b092cb33863ec2fc752c371ec",
+    "src/bioetl/domain/normalization/target_composite_gold_validation.py": "500c68c8a4c15ccb0c3f424ba916bb4feed40febfd0d97e61b5c8f14563bd78f",
+    "src/bioetl/domain/normalization/target_effective_subclass.py": "a8a60a5067d340410434aef5784918925e0f731ffbbbbc1d0b9b25ac2e696235",
+    "src/bioetl/domain/normalization/target_effective_subclass_scope.py": "eee3971b2418eef73a6faf3d9a52c2ee17614e291f8a778b2fd250046ce012dc",
+    "src/bioetl/domain/normalization/target_effective_subclass_v4.py": "10133b9a8f1a7ab0d02345117e728f47a40563a308be93ff90cba6517f064a15",
+    "src/bioetl/domain/normalization/target_family_subclass_catalog.py": "1b16749f4b2cd06dbf88f5dc9b5d9d94e3a40f8197d639e2a37173e035c137d4",
+    "src/bioetl/domain/normalization/target_subclass_candidate.py": "2faddec3c88116f8d1ea8fdb97f657abadc2b882cd3c1013a74f77520f0f321e",
+    "src/bioetl/domain/normalization/target_subclass_decision.py": "76ecec52d97d9987dd208c00825ffda638dbf747cc8a5b193ba234363a1b1163",
+    "src/bioetl/domain/normalization/target_subclass_reviews.py": "a3f053a6e94fe85b61670b2e04913e4087b40a2220937c90364d14fff3e576cf",
+    "src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py": "49d1d2c2273f916e320e0ba5bec549e097d83baba1aeeb0c3d1615dc8551a2e3",
+    "src/bioetl/domain/schemas/chembl/_target_model_factories.py": "4147d65db226fbee725ca059887525d55a2b161815c074532a4395ca1662cf40",
+    "src/bioetl/domain/schemas/chembl/target.py": "d53ea47eb9a4000cd6b74aa8cad127bd7ee96a11cf720ee53a7376acae56d092",
+    "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py": "022d7ff2781802cdcc1edc614fc40d01394317a79e5c379271556b6f8f35d9b9",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "03159f29307be7fa953312fa762526107710773116843679a1a65e13e758d063",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_loader.py": "8cbc18980893abb9292f4f9de8ead4134c304c2b985821d2a9ffc4e4d38113d8",
+    "src/bioetl/infrastructure/config/_composite_runtime_policy.py": "0bd7433cacbc91b4d1e054518a1c2002e382640c7042b09316b1cdd18a4cca20",
+    "src/bioetl/infrastructure/config/target_classification_profile.py": "5469054e29be1718b7a4d326c113b14e48593ae2e5a8be2d0e25e8739a95d387",
+    "src/bioetl/infrastructure/storage/target_classification_table.py": "b2ace4f689be4c011fbaf5bbfe6d491ccd417cf1ae058b91ab034a682e86742b",
+    "src/bioetl/infrastructure/storage/target_migration_classification_checks.py": "60f51185df2e28980c516dcf94bf80d7258cfaab585160d3606fe263cf2454db",
+    "src/bioetl/infrastructure/storage/target_migration_composite.py": "a07096f47c1e0a2e1e9cd654202ff51a622d562b77bf74689729f5bd6f0df1b8",
+    "src/bioetl/infrastructure/storage/target_migration_composite_validation.py": "6f751d91f7497689efcb6675cc17541b6f9ed7fb2936e3d603c73d3785d26c46",
+    "src/bioetl/infrastructure/storage/target_migration_row_ops.py": "2a9a5aa7ba7824296a5bfae1cbbf0db91420c348cf4d8de82797aa2a09a03b40",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_types.py": "6c6764917d022534364564fce3e4fda05a63e7576d18aebdaeaaff1de3f69f75",
+    "src/iuphar_target_class/candidate_projection_validation.py": "446d5d31ace87b56eab4a6634cab36195dc28d0fbce6886ec82166072b0d6d80",
+    "src/iuphar_target_class/integration_acceptance.py": "1fa9d43f9486b7f7dc6b07b1ceb54e579259162d74a4c80cacc9dae3e10c32de",
+    "src/iuphar_target_class/pipeline.py": "4a0a7a0745e3f923e5943d4e2b9bbbfccffaf61405262debc089d570fc0c8bfb",
+    "src/iuphar_target_class/pipeline_acceptance.py": "af0b1bccc9fa5cf959a1691cf8ec74e884cc318cb695bf77d8e7656b75e8c1a1",
+    "src/iuphar_target_class/pipeline_io.py": "04a84852a1d7fad17fd533a50c52833d5feabbb930ac74c8ff5661475de5db9e",
+    "src/iuphar_target_class/rf211_taxonomy_inventory.py": "ff54d68f9ce7a13579167a1e52b1f408d89e6b6f49d576e8328d590af381cad7",
+    "src/iuphar_target_class/subclass_locals.py": "66b8e5e2fb61c2f6cdbfca5be31a78c736c6db2551a6a7f245bdd8ab266e3ea8"
+  },
+  "rules": [
+    {
+      "id": "HASH-ROW",
+      "kind": "candidate_duplicate",
+      "disposition": "compare_in_14863",
+      "reason": "The post-join hash feeds the composite output. The independent storage verifier checks Silver. Control matches alone cannot establish equivalence for every row and error.",
+      "versions": [
+        "1.2.0",
+        "1.4.0",
+        "1.5.0",
+        "1.6.0",
+        "1.7.0",
+        "2.0.0"
+      ],
+      "layers": [
+        "Silver",
+        "Gold"
+      ],
+      "definitions": [
+        {
+          "owner": "application",
+          "path": "src/bioetl/application/composite/helpers/target_classification_features.py",
+          "symbol": "row_hash",
+          "line": 163,
+          "imports": [
+            "src/bioetl/application/composite/helpers/target_classification_stage.py#L18"
+          ]
+        },
+        {
+          "owner": "domain",
+          "path": "src/bioetl/domain/composite/target_classification_hash.py",
+          "symbol": "composite_target_classification_hash",
+          "line": 28,
+          "imports": [
+            "src/bioetl/infrastructure/config/_composite_runtime_policy.py#L16"
+          ]
+        }
+      ],
+      "consumers": {
+        "application": "src/bioetl/application/composite/helpers/target_classification_stage.py#L174",
+        "policy_binding": "src/bioetl/infrastructure/config/_composite_runtime_policy.py#L57",
+        "silver_readback": "src/bioetl/infrastructure/storage/target_migration_composite.py#L291"
+      }
+    },
+    {
+      "id": "FIELDS-TARGET-COMPOSITE",
+      "kind": "mandatory_contract_copy",
+      "disposition": "excluded",
+      "reason": "Target and Composite are paired physical contracts. The separate Target detail fields must survive replay of older schemas.",
+      "versions": {
+        "3.3.0": "1.2.0",
+        "3.4.0": "1.4.0",
+        "3.5.0": "1.5.0",
+        "3.6.0": "1.6.0",
+        "3.7.0": "1.7.0",
+        "4.0.0": "2.0.0"
+      },
+      "layers": [
+        "Silver",
+        "Gold"
+      ],
+      "definitions": [
+        {
+          "owner": "domain",
+          "path": "src/bioetl/domain/config/target_classification.py",
+          "symbol": "target_classification_fields_for_version",
+          "line": 218,
+          "imports": [
+            "src/bioetl/domain/composite/enriched_target_features.py#L27",
+            "src/bioetl/domain/normalization/target_subclass_candidate.py#L13",
+            "src/bioetl/infrastructure/config/_composite_runtime_policy.py#L21",
+            "src/bioetl/infrastructure/config/target_classification_profile.py#L10",
+            "src/bioetl/infrastructure/storage/target_migration_classification_checks.py#L8",
+            "src/bioetl/infrastructure/storage/target_migration_composite_validation.py#L23",
+            "src/bioetl/infrastructure/storage/target_migration_row_ops.py#L13",
+            "src/iuphar_target_class/rf211_taxonomy_inventory.py#L23"
+          ]
+        },
+        {
+          "owner": "domain",
+          "path": "src/bioetl/domain/composite/enriched_target_features.py",
+          "symbol": "composite_classification_fields_for_version",
+          "line": 79,
+          "imports": [
+            "src/iuphar_target_class/rf211_taxonomy_inventory.py#L20"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PROFILE-PINS",
+      "kind": "historical_obligation",
+      "disposition": "excluded",
+      "reason": "Replay requires four distinct templates. 005 is a baseline fixture. L2A, L2B and L2C also have exact identity guards in Domain.",
+      "versions": {
+        "005": {
+          "path": "configs/reference/iuphar/v37-offline-005/profile-offline.template.json",
+          "schema_version": 2,
+          "classification_schema_version": "3.1.0",
+          "rules_version": "local-rules-2026.12.16-rf006",
+          "normalization_version": "bioetl-iuphar-input-v1",
+          "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v3"
+        },
+        "L2A": {
+          "path": "configs/reference/iuphar/v37-offline-l2a/profile-offline.template.json",
+          "schema_version": 2,
+          "classification_schema_version": "3.1.0",
+          "rules_version": "local-rules-2026.12.17-l2a-candidate",
+          "normalization_version": "bioetl-iuphar-input-v1",
+          "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v3"
+        },
+        "L2B": {
+          "path": "configs/reference/iuphar/v37-offline-l2b/profile-offline.template.json",
+          "schema_version": 2,
+          "classification_schema_version": "3.1.0",
+          "rules_version": "local-rules-2026.12.17-l2b-candidate",
+          "normalization_version": "bioetl-iuphar-input-v1",
+          "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v3"
+        },
+        "L2C": {
+          "path": "configs/reference/iuphar/v37-offline-l2c/profile-offline.template.json",
+          "schema_version": 2,
+          "classification_schema_version": "3.1.0",
+          "rules_version": "local-rules-2026.12.18-l2c-candidate",
+          "normalization_version": "bioetl-iuphar-input-v1",
+          "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v3"
+        }
+      },
+      "layers": [
+        "Silver",
+        "Gold"
+      ],
+      "definitions": [
+        {
+          "owner": "domain",
+          "path": "src/bioetl/domain/normalization/target_effective_subclass_scope.py",
+          "symbol": "L2A_PROFILE",
+          "line": 24,
+          "imports": []
+        },
+        {
+          "owner": "domain",
+          "path": "src/bioetl/domain/normalization/target_effective_subclass_scope.py",
+          "symbol": "L2B_PROFILE",
+          "line": 233,
+          "imports": [
+            "src/bioetl/domain/normalization/target_family_subclass_catalog.py#L10"
+          ]
+        },
+        {
+          "owner": "domain",
+          "path": "src/bioetl/domain/normalization/target_effective_subclass_scope.py",
+          "symbol": "L2C_PROFILE",
+          "line": 25,
+          "imports": [
+            "src/bioetl/domain/normalization/target_family_subclass_catalog.py#L10"
+          ]
+        },
+        {
+          "owner": "infrastructure",
+          "path": "src/bioetl/infrastructure/adapters/iuphar/snapshot_loader.py",
+          "symbol": "load_reference_bundle",
+          "line": 154,
+          "imports": [
+            "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py#L30"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "WORKING-VS-EFFECTIVE",
+      "kind": "not_duplicate",
+      "disposition": "excluded",
+      "reason": "The reviewed working assertion and the derived effective projection validate distinct fields in sequence.",
+      "versions": [
+        "reviewed-working-subclass-1.0.0",
+        "1.1.0",
+        "1.2.0"
+      ],
+      "layers": [
+        "Silver",
+        "Gold"
+      ],
+      "definitions": [
+        {
+          "owner": "domain",
+          "path": "src/bioetl/domain/normalization/target_subclass_reviews.py",
+          "symbol": "valid_reviewed_working_subclass",
+          "line": 247,
+          "imports": [
+            "src/bioetl/domain/normalization/target_effective_subclass_scope.py#L14",
+            "src/bioetl/domain/normalization/target_subclass_candidate.py#L22"
+          ]
+        },
+        {
+          "owner": "domain",
+          "path": "src/bioetl/domain/normalization/target_effective_subclass.py",
+          "symbol": "valid_effective_subclasses",
+          "line": 289,
+          "imports": [
+            "src/bioetl/application/composite/helpers/target_classification_decisions.py#L29",
+            "src/bioetl/domain/normalization/target_composite_gold_validation.py#L13",
+            "src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py#L148",
+            "src/bioetl/domain/schemas/chembl/_target_model_factories.py#L18",
+            "src/bioetl/infrastructure/adapters/iuphar/adapter.py#L16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PROJECTION-VERSIONS",
+      "kind": "historical_obligation",
+      "disposition": "excluded",
+      "reason": "Earlier profiles require the original projection marker alongside the later family projection.",
+      "versions": [
+        "1.1.0",
+        "1.2.0"
+      ],
+      "layers": [
+        "Silver",
+        "Gold"
+      ],
+      "definitions": [
+        {
+          "owner": "domain",
+          "path": "src/bioetl/domain/normalization/target_effective_subclass.py",
+          "symbol": "EFFECTIVE_SUBCLASS_VERSION",
+          "line": 46,
+          "imports": [
+            "src/bioetl/application/composite/helpers/target_classification_decisions.py#L29",
+            "src/bioetl/application/composite/helpers/target_classification_stage.py#L40",
+            "src/bioetl/domain/normalization/target_composite_gold_validation.py#L13",
+            "src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py#L148",
+            "src/bioetl/infrastructure/adapters/iuphar/adapter.py#L16",
+            "src/bioetl/infrastructure/storage/target_classification_table.py#L13",
+            "src/bioetl/infrastructure/storage/target_v37_fresh_root_types.py#L9"
+          ]
+        },
+        {
+          "owner": "domain",
+          "path": "src/bioetl/domain/normalization/target_effective_subclass_v4.py",
+          "symbol": "EFFECTIVE_SUBCLASS_V4_VERSION",
+          "line": 24,
+          "imports": [
+            "src/bioetl/application/composite/helpers/target_classification_stage.py#L43",
+            "src/bioetl/domain/contracts/gold/chembl_target_classification.py#L34",
+            "src/bioetl/domain/contracts/gold/composite_target_v200.py#L8",
+            "src/bioetl/domain/normalization/target_effective_subclass.py#L24",
+            "src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py#L153",
+            "src/bioetl/domain/schemas/chembl/target.py#L13",
+            "src/bioetl/infrastructure/adapters/iuphar/adapter.py#L21",
+            "src/bioetl/infrastructure/storage/target_classification_table.py#L17"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SCOPE-AND-CATALOG",
+      "kind": "not_duplicate",
+      "disposition": "excluded",
+      "reason": "Identity checks constrain the reviewed assertion. The family catalog owns the vocabulary for historical profiles.",
+      "versions": [
+        "reviewed-working-subclass-1.0.0",
+        "2026.3.1",
+        "005",
+        "L2A",
+        "L2B",
+        "L2C"
+      ],
+      "layers": [
+        "Silver",
+        "Gold"
+      ],
+      "definitions": [
+        {
+          "owner": "domain",
+          "path": "src/bioetl/domain/normalization/target_effective_subclass_scope.py",
+          "symbol": "scoped_subclass_review",
+          "line": 130,
+          "imports": [
+            "src/bioetl/domain/normalization/target_effective_subclass.py#L16",
+            "src/bioetl/domain/normalization/target_subclass_decision.py#L17"
+          ]
+        },
+        {
+          "owner": "domain",
+          "path": "src/bioetl/domain/normalization/target_effective_subclass_scope.py",
+          "symbol": "reviewed_activity",
+          "line": 174,
+          "imports": [
+            "src/bioetl/domain/normalization/target_effective_subclass.py#L16"
+          ]
+        },
+        {
+          "owner": "domain",
+          "path": "src/bioetl/domain/normalization/target_effective_subclass_scope.py",
+          "symbol": "_target_matches",
+          "line": 223,
+          "imports": []
+        },
+        {
+          "owner": "domain",
+          "path": "src/bioetl/domain/normalization/target_effective_subclass_scope.py",
+          "symbol": "reviewed_other_family",
+          "line": 294,
+          "imports": [
+            "src/bioetl/domain/normalization/target_family_subclass_catalog.py#L10"
+          ]
+        },
+        {
+          "owner": "domain",
+          "path": "src/bioetl/domain/normalization/target_subclass_reviews.py",
+          "symbol": "reviewed_working_subclass",
+          "line": 219,
+          "imports": [
+            "src/iuphar_target_class/subclass_locals.py#L7"
+          ]
+        },
+        {
+          "owner": "domain",
+          "path": "src/bioetl/domain/normalization/target_family_subclass_catalog.py",
+          "symbol": "FAMILY_SUBCLASS_BY_ID",
+          "line": 86,
+          "imports": [
+            "src/bioetl/domain/normalization/target_effective_subclass_v4.py#L16"
+          ]
+        },
+        {
+          "owner": "domain",
+          "path": "src/bioetl/domain/normalization/target_family_subclass_catalog.py",
+          "symbol": "canonical_other_protein_label",
+          "line": 158,
+          "imports": []
+        }
+      ]
+    },
+    {
+      "id": "CLASSIFY-RECORD-BATCH",
+      "kind": "not_duplicate",
+      "disposition": "excluded",
+      "reason": "The record entry point delegates to the batch implementation. Keep both call shapes for existing callers. New profile parity belongs to #14664.",
+      "versions": [
+        "005",
+        "L2A",
+        "L2B",
+        "L2C"
+      ],
+      "layers": [
+        "Silver",
+        "Gold"
+      ],
+      "definitions": [
+        {
+          "owner": "infrastructure",
+          "path": "src/bioetl/infrastructure/adapters/iuphar/adapter.py",
+          "symbol": "classify_record",
+          "line": 91,
+          "imports": []
+        },
+        {
+          "owner": "infrastructure",
+          "path": "src/bioetl/infrastructure/adapters/iuphar/adapter.py",
+          "symbol": "classify_batch",
+          "line": 183,
+          "imports": []
+        },
+        {
+          "owner": "iuphar_target_class",
+          "path": "src/iuphar_target_class/pipeline.py",
+          "symbol": "classify_batch",
+          "line": 2140,
+          "imports": [
+            "src/bioetl/infrastructure/adapters/iuphar/adapter.py#L30",
+            "src/iuphar_target_class/candidate_projection_validation.py#L9",
+            "src/iuphar_target_class/integration_acceptance.py#L19",
+            "src/iuphar_target_class/pipeline_acceptance.py#L15",
+            "src/iuphar_target_class/pipeline_io.py#L23"
+          ]
+        }
+      ],
+      "consumers": {
+        "classify_record": [
+          "src/bioetl/application/services/target_runtime/classification.py#L165",
+          "src/bioetl/infrastructure/storage/target_migration_classification_checks.py#L226",
+          "src/bioetl/infrastructure/storage/target_migration_classification_checks.py#L97",
+          "src/bioetl/infrastructure/storage/target_migration_composite_validation.py#L351"
+        ],
+        "classify_batch": [
+          "src/bioetl/infrastructure/adapters/iuphar/adapter.py#L125",
+          "src/bioetl/infrastructure/adapters/iuphar/adapter.py#L99"
+        ]
+      }
+    }
+  ],
+  "unaccounted": [],
+  "deletion_authorized": false
+}

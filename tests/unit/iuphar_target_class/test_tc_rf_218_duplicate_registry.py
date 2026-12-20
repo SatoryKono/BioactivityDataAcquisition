@@ -274,3 +274,70 @@ def test_silver_only_refusal_reason_change_forbids_deletion() -> None:
     assert _REGISTRY["negative_control"]["status"] == "PROTOCOL_ONLY"
     assert _REGISTRY["deleted"] == []
     assert _REGISTRY["decision"] == "BLOCKED"
+
+
+def _check_named_inventory(doc: dict) -> None:
+    expected = {row["id"]: row for row in _REGISTRY["kept"]}
+    rows = doc["rules"]
+    assert doc["issue"] == 14862 and doc["parent"] == _REGISTRY["issue"]
+    assert doc["unaccounted"] == []
+    assert doc["deletion_authorized"] is False
+    assert len(rows) == len(expected) == 7
+    assert {row["id"] for row in rows} == set(expected)
+    pins = doc["sha256"]
+    assert pins[doc["registry"]] == _sha256(
+        _EVIDENCE / "tc-rf-218-duplicate-registry.json"
+    )
+    # Freeze the historical manifest without locking unrelated future source edits.
+    assert doc["base_sha"] == "114f0ba506d6fd81818bde5c24a1e78916890e2a"
+    assert hashlib.sha256(json.dumps(pins, sort_keys=True).encode()).hexdigest() == (
+        "5984ee419efa63e41d3c515975e5e35e0210dfbbd77998474bee8b6c049ee49c"
+    )
+    for row in rows:
+        original = expected[row["id"]]
+        assert row["kind"] == original["kind"]
+        candidate = row["id"] == "HASH-ROW"
+        assert row["disposition"] == ("compare_in_14863" if candidate else "excluded")
+        assert row["reason"].strip() and row["versions"] and row["layers"]
+        definitions = row["definitions"]
+        assert definitions
+        for definition in definitions:
+            assert definition["path"] in pins
+            assert (
+                definition["owner"] and definition["symbol"] and definition["line"] > 0
+            )
+            assert all(ref.split("#")[0] in pins for ref in definition["imports"])
+        if "left" in original:
+            assert [(d["path"], d["symbol"]) for d in definitions] == [
+                (original[side]["path"], original[side]["symbol"])
+                for side in ("left", "right")
+            ]
+        if "pins" in original:
+            assert set(row["versions"]) == set(original["pins"])
+            for name, pin in original["pins"].items():
+                assert pins[row["versions"][name]["path"]] == pin["sha256"]
+
+
+def test_named_inventory_covers_all_retained_rules() -> None:
+    doc = json.loads((_EVIDENCE / "tc-rf-218-rule-inventory.json").read_bytes())
+    _check_named_inventory(doc)
+
+
+@pytest.mark.parametrize(
+    "fault", ["missing", "duplicate", "promoted", "repinned", "deletion"]
+)
+def test_named_inventory_rejects_unsupported_claims(fault: str) -> None:
+    doc = json.loads((_EVIDENCE / "tc-rf-218-rule-inventory.json").read_bytes())
+    rows = doc["rules"]
+    if fault == "missing":
+        rows.pop()
+    elif fault == "duplicate":
+        rows[-1] = rows[0]
+    elif fault == "promoted":
+        rows[1]["disposition"] = "compare_in_14863"
+    elif fault == "repinned":
+        doc["sha256"][rows[0]["definitions"][0]["path"]] = "0" * 64
+    else:
+        doc["deletion_authorized"] = True
+    with pytest.raises(AssertionError):
+        _check_named_inventory(doc)
