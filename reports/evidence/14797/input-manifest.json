@@ -1,0 +1,1726 @@
+{
+  "issue": 14797,
+  "protocol": "RF-111-inputs-v1",
+  "base": "f7bcdc31414aa6033c3aa4437da583825a9cca5a",
+  "scope": "Pre-run input verification only. No candidate evaluation or release.",
+  "input_check": "PASS",
+  "check_status": "BLOCKED",
+  "release_decision": "NO-GO",
+  "new_rf008_receipt": null,
+  "missing": [
+    "qualified RF-109 candidate and pinned stage0",
+    "signed protocol A and independent RF-115 freeze",
+    "approved decision method",
+    "independent labels and exposure log"
+  ],
+  "input_sha256": {
+    "rf005b-qualification.json": "296bfe86ae2d9606ce35769c8385403b5af5dfffd5f12e4643419fd739f0955f",
+    "rf005a-control-set.json": "102ab2ef3208cf9c989666d06e6217208412db77d0c9785fdb6f0fc59c482495",
+    "rf100-readiness.json": "390b31dca1393316f9da830a90e0f30cb1c6a2052bb1099e3d07cb4cf0188855",
+    "rf005a-independent.csv": "c43c977e70f3076d43259996355fff4a6466ff731be23f8e7fad560efe6ebf2c",
+    "rf005a-independent.json": "27b265468efbd513f079c4816b4b31a5d00a3946030f7a10391cb3d659dd37a6",
+    "rf003b-pairs.csv": "8a3c32fd7afef286ef15835e3afb59308c2b684c797553602ff9d49af53453d0",
+    "qualification.json": "c9395bfed6d0c41710471056f71e681643e2d91f2988a802c35e5dbe8ce9611f",
+    "rf005c-user-approved-979.csv": "9090ae652c0ee8950650998779eeff53917bcafa35f12f26b73318c44952b76f",
+    "cohort.json": "7e6c426d9f767aef0636d0d160afab5b8c7e65f0d4f296b2a30605168fe897b8",
+    "class-references.csv": "c55f3bfb8424269ebed4ac07a6b94f288bbfa90c3d9b6179fb3e9be82991369b",
+    "parents-685.csv": "1cb8822edc825d35dfc52619ae9d5aef1de667848c59b8028b313fb65510955e",
+    "history-9142.csv": "c6ed3636df09312b15083977f4a4d8c130d390e292210c5e070edd599fd58259",
+    "cohort-crosschecks.json": "dfaf22b79b20f4c70b71deb399ba3a94ac1c1f489d78fdd601a249e58c01e5e2",
+    "selection.json": "559e955ef2d68ef898f32c6891276d9956ee36ab94ef554a05806c8a542dca02",
+    "delivery-v2.json": "49a27bf1f1994d53ae3eb172cdcd810b8ea45c8f51b26a3c94bc2bee95d4fee6",
+    "reviewer-v2.zip": "b62c819ee060fd372a6bd019d7502bb8731fd59f58dcd3aed4c65693a430a657",
+    "blind-review-v2.csv": "f47ca21d72e1afdc8b656fde8b049520fcbdde839d60a01103d4188160872a4c",
+    "review-protocol-v2.md": "1af166b8ba77220b484a16cdd450900364911ac8baf35e58c0aac98eebb5cb20",
+    "14626-RF111-independent-review-plan.md": "8fb7d2bf8853e3db3cf95a6315dc2db160281016dcb92911f8b473ed8cd3cc2b"
+  },
+  "frames": {
+    "silver": {
+      "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "rows": 10714,
+      "version": 24
+    },
+    "gold": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "excluded": {
+        "acellular": 245,
+        "multicomponent_target_id": "CHEMBL3390824",
+        "unicellular": 1326
+      },
+      "rows": 9142,
+      "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "version": 13
+    }
+  },
+  "groups": {
+    "rf22": {
+      "count": 22,
+      "sorted_id_lf_sha256": "0ff96e6de833f7ae1043ad61cc53df93bfebce723f7524df2f4bd41d71bca202"
+    },
+    "rf90": {
+      "count": 90,
+      "sorted_id_lf_sha256": "b08a225cabbb45a957af340f8eb8c549c4f8bbc0cb1e47956fced2e823a6a47c"
+    },
+    "historical": {
+      "count": 112,
+      "sorted_id_lf_sha256": "413a2b936a2c320379f22f30d7c73f688f1c1538950394fea4a6df08b48c862e"
+    },
+    "in_gold": {
+      "count": 92,
+      "sorted_id_lf_sha256": "c8de65e02e245d4203e8a908a2ec7ce19cc3e4e78ee597cf43f0fab891bce782"
+    },
+    "outside_gold": {
+      "count": 20,
+      "sorted_id_lf_sha256": "93c018652d53c16f650a19695edca7276f54c20d03618a2b91de1207354bd696"
+    },
+    "registry": {
+      "count": 979,
+      "sorted_id_lf_sha256": "8fe3d0204b0f295fcd13435465ad58807658b8b0c1a55d0317bf303d066a801b"
+    },
+    "added_parents": {
+      "count": 685,
+      "sorted_id_lf_sha256": "2f8b6da5beaece8e121cd3849793141fc6fefc9278c37de11650c8366097387e"
+    },
+    "registry_and_added": {
+      "count": 228,
+      "sorted_id_lf_sha256": "334d1ac2932aeccc7d6f548b9d3ea7743eb5e1f033ef7aee8b4a4abc6b755693"
+    },
+    "outside_controls": {
+      "count": 100,
+      "sorted_id_lf_sha256": "8a1d38e21d43b64a03d45c42aafa588833dbc7d70e226ba2a303b59edb362592"
+    },
+    "blind": {
+      "count": 1536,
+      "sorted_id_lf_sha256": "0301b0962142fe369cc5a001f2dd553de1b03b138eca654362a07479f74add89"
+    },
+    "silver": {
+      "count": 10714,
+      "sorted_id_lf_sha256": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4"
+    },
+    "gold": {
+      "count": 9142,
+      "sorted_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"
+    }
+  },
+  "overlap": {
+    "owner_by_control": {
+      "rf22": 1,
+      "rf90": 18
+    },
+    "added_by_control": {
+      "rf22": 0,
+      "rf90": 0
+    },
+    "shared_target_ids": [
+      "CHEMBL1781866",
+      "CHEMBL2364674",
+      "CHEMBL2364679",
+      "CHEMBL2730",
+      "CHEMBL3694",
+      "CHEMBL4105888",
+      "CHEMBL4295791",
+      "CHEMBL4295803",
+      "CHEMBL4295870",
+      "CHEMBL4295928",
+      "CHEMBL4295979",
+      "CHEMBL4295980",
+      "CHEMBL4680039",
+      "CHEMBL4680041",
+      "CHEMBL5291600",
+      "CHEMBL5724621",
+      "CHEMBL5724913",
+      "CHEMBL6067031",
+      "CHEMBL6067061"
+    ],
+    "unique_sources": 14,
+    "source_links": 206,
+    "independence": "not established by ID or file hash"
+  },
+  "historical_rf008": {
+    "enzyme": {
+      "run_id": "da361cc7-7498-42e4-a9ec-4316ee92987d",
+      "status": "PASS",
+      "scope": "offline_target_integration",
+      "receipt": "f0d327bf089ce454a70b532514df736a087069623c3d3791ec9119a69c8f89d0",
+      "expected_labels_sha256": "637ae349415b4d6878a0eb0339c416f1c7103b083b48e258c743146c8da6edc6",
+      "qualification_profile_sha256": "7a64a7b0b00fd4923d7d845603fc1c58a53cc34cfaf620b3b2b7c0fd6b486db4",
+      "stage0_manifest_sha256": "8053038b1765e17998f11bcf7d03139e44a81c3ebf85286de77e096d46f1a1db",
+      "snapshot_manifest_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+      "biological_accuracy_accepted": false
+    },
+    "family": {
+      "run_id": "fe0fb78c-16d3-44c5-ad44-507427d2d637",
+      "status": "PASS",
+      "scope": "offline_target_integration",
+      "receipt": "51bb50c47cb48fc68344c6a5ea4c642db3fae98676e9a42e1cb79c227efd4464",
+      "expected_labels_sha256": "9dfc4b13e2d42e397941fde787fa707db8a4567f976285c09da5892a9367fbc3",
+      "qualification_profile_sha256": "e964bae9ccf4c782f94163031183b1195beba013194c13839ce86677a592fd44",
+      "stage0_manifest_sha256": "8053038b1765e17998f11bcf7d03139e44a81c3ebf85286de77e096d46f1a1db",
+      "snapshot_manifest_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+      "biological_accuracy_accepted": false
+    },
+    "joint1": {
+      "run_id": "37bad9f5-57fd-4bc7-b3f3-28c66e217196",
+      "status": "PASS",
+      "scope": "offline_target_integration",
+      "receipt": "1394a6c0ba1262c0fd7b9524dedaf9dc62a57ec88450d4d869b0c32b0ff5addc",
+      "expected_labels_sha256": "5778ef474fa058daaec0517cc0d263618728f7c866b1bc7ecea2e634744b1ae9",
+      "qualification_profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+      "stage0_manifest_sha256": "8053038b1765e17998f11bcf7d03139e44a81c3ebf85286de77e096d46f1a1db",
+      "snapshot_manifest_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+      "biological_accuracy_accepted": false
+    }
+  },
+  "controls": [
+    {
+      "target_id": "CHEMBL1287631",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL1641338",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": false,
+      "exclusion_from_gold": "unicellular",
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL1649051",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL1781866",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": true,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL1822",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 5,
+      "source_sha256": [
+        "0d6d0102c4203a8532554eb02ab1e48bc5eb9331b02690e6a934668df3db4fb2",
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46"
+      ]
+    },
+    {
+      "target_id": "CHEMBL1884",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL1944497",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2065",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": false,
+      "exclusion_from_gold": "unicellular",
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2073700",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "7f9c0fe39f20747ff860dffdf40c0920998b92f85c206db529a05a1186dc9167"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2147",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 5,
+      "source_sha256": [
+        "0d6d0102c4203a8532554eb02ab1e48bc5eb9331b02690e6a934668df3db4fb2",
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2150833",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2176819",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2280",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 6,
+      "source_sha256": [
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "84d8b36354945a06d7a1ddcfc5a57357b583168239290a8764c297c73b5bcf91",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46",
+        "fead36c391c1047dbba9e80db55227e2dbca593e070c4a3d25153c0d53d71715"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2295562",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2354313",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": false,
+      "exclusion_from_gold": "unicellular",
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2364668",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": false,
+      "exclusion_from_gold": "unicellular",
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2364669",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": false,
+      "exclusion_from_gold": "unicellular",
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2364673",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": false,
+      "exclusion_from_gold": "unicellular",
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2364674",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": true,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2364678",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": false,
+      "exclusion_from_gold": "unicellular",
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2364679",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": true,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2365",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2366470",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2366501",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "7f9c0fe39f20747ff860dffdf40c0920998b92f85c206db529a05a1186dc9167"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2401606",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2467",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 5,
+      "source_sha256": [
+        "0d6d0102c4203a8532554eb02ab1e48bc5eb9331b02690e6a934668df3db4fb2",
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2543",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 5,
+      "source_sha256": [
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "d565a206f23781dbacbb84bb0af0c3205654b4c95bd7a1ccb2d0fa7c8b3d6b1b",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2596",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 5,
+      "source_sha256": [
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46",
+        "fd2fef4f6fc8b62144a6f9648e3dd0be73ee5ebcb4135724bc47d275c88de061"
+      ]
+    },
+    {
+      "target_id": "CHEMBL260",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 5,
+      "source_sha256": [
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "d565a206f23781dbacbb84bb0af0c3205654b4c95bd7a1ccb2d0fa7c8b3d6b1b",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2730",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": true,
+      "overlap_added_685": false,
+      "source_links": 5,
+      "source_sha256": [
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "84d8b36354945a06d7a1ddcfc5a57357b583168239290a8764c297c73b5bcf91",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2745",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 6,
+      "source_sha256": [
+        "0d6d0102c4203a8532554eb02ab1e48bc5eb9331b02690e6a934668df3db4fb2",
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46",
+        "fead36c391c1047dbba9e80db55227e2dbca593e070c4a3d25153c0d53d71715"
+      ]
+    },
+    {
+      "target_id": "CHEMBL2802",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": false,
+      "exclusion_from_gold": "unicellular",
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3041",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "7f9c0fe39f20747ff860dffdf40c0920998b92f85c206db529a05a1186dc9167"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3085622",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 5,
+      "source_sha256": [
+        "1ca60f2211e34c225f87a8a39aa1baeaa6f77651933ce838930833c6553ac3d0",
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3097",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3112388",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": false,
+      "exclusion_from_gold": "unicellular",
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3216",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 6,
+      "source_sha256": [
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46",
+        "fd2fef4f6fc8b62144a6f9648e3dd0be73ee5ebcb4135724bc47d275c88de061",
+        "fead36c391c1047dbba9e80db55227e2dbca593e070c4a3d25153c0d53d71715"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3217393",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "7f9c0fe39f20747ff860dffdf40c0920998b92f85c206db529a05a1186dc9167"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3288",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3308987",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": false,
+      "exclusion_from_gold": "unicellular",
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3308988",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": false,
+      "exclusion_from_gold": "unicellular",
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3357",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 5,
+      "source_sha256": [
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "84d8b36354945a06d7a1ddcfc5a57357b583168239290a8764c297c73b5bcf91",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3559705",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 5,
+      "source_sha256": [
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "84d8b36354945a06d7a1ddcfc5a57357b583168239290a8764c297c73b5bcf91",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3621028",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3663",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3666",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3694",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": true,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3712880",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 5,
+      "source_sha256": [
+        "0d6d0102c4203a8532554eb02ab1e48bc5eb9331b02690e6a934668df3db4fb2",
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3784905",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 6,
+      "source_sha256": [
+        "1ca60f2211e34c225f87a8a39aa1baeaa6f77651933ce838930833c6553ac3d0",
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46",
+        "fead36c391c1047dbba9e80db55227e2dbca593e070c4a3d25153c0d53d71715"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3793",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3879864",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3885665",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": false,
+      "exclusion_from_gold": "unicellular",
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3916",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3956",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 5,
+      "source_sha256": [
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "d565a206f23781dbacbb84bb0af0c3205654b4c95bd7a1ccb2d0fa7c8b3d6b1b",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46"
+      ]
+    },
+    {
+      "target_id": "CHEMBL3992",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 5,
+      "source_sha256": [
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "84d8b36354945a06d7a1ddcfc5a57357b583168239290a8764c297c73b5bcf91",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4008",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": false,
+      "exclusion_from_gold": "acellular",
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4020",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4105847",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "7f9c0fe39f20747ff860dffdf40c0920998b92f85c206db529a05a1186dc9167"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4105888",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": true,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4252",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": false,
+      "exclusion_from_gold": "unicellular",
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4271",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "7f9c0fe39f20747ff860dffdf40c0920998b92f85c206db529a05a1186dc9167"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4295568",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": false,
+      "exclusion_from_gold": "unicellular",
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4295640",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4295667",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "4e05ab52250e2e929da8d2a550c7efbcd00a509eb31f1b31b79934ba528a6098"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4295791",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": true,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4295803",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": true,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4295870",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": true,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4295913",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 6,
+      "source_sha256": [
+        "1ca60f2211e34c225f87a8a39aa1baeaa6f77651933ce838930833c6553ac3d0",
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46",
+        "fead36c391c1047dbba9e80db55227e2dbca593e070c4a3d25153c0d53d71715"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4295928",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": true,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4295979",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": true,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4295980",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": true,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4422",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 5,
+      "source_sha256": [
+        "1a9386179c1a1ce63e18037f8d5a9f7879c9d937469cf8c30ef24b9ffe312219",
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4508",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 5,
+      "source_sha256": [
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "d565a206f23781dbacbb84bb0af0c3205654b4c95bd7a1ccb2d0fa7c8b3d6b1b",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4523160",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4523237",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 6,
+      "source_sha256": [
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "84d8b36354945a06d7a1ddcfc5a57357b583168239290a8764c297c73b5bcf91",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46",
+        "fead36c391c1047dbba9e80db55227e2dbca593e070c4a3d25153c0d53d71715"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4523281",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4523403",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4523874",
+      "cohort": "rf22",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 5,
+      "source_sha256": [
+        "7e2b4122ef484e8f372c6934bd0a373338a1ab631a375a2d35f4497ead3748d2",
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+        "f4fd4a9ac15cd7e05a57bc5341a22946a32713659beb3e8cd69e57c267728f46",
+        "fd2fef4f6fc8b62144a6f9648e3dd0be73ee5ebcb4135724bc47d275c88de061"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4549",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4662935",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": false,
+      "exclusion_from_gold": "unicellular",
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4680039",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": true,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4680041",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": true,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4745",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4830",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL4879522",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL5012",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": false,
+      "exclusion_from_gold": "unicellular",
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL5169123",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL5291576",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL5291600",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": true,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL5317",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL5465386",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": false,
+      "exclusion_from_gold": "unicellular",
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL5465387",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": false,
+      "exclusion_from_gold": "unicellular",
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL5569",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL5724621",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": true,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL5724683",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "7f9c0fe39f20747ff860dffdf40c0920998b92f85c206db529a05a1186dc9167"
+      ]
+    },
+    {
+      "target_id": "CHEMBL5724913",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": true,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL5864",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL5870",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL5934",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL5984",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL6045",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL6066183",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL6066255",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "7f9c0fe39f20747ff860dffdf40c0920998b92f85c206db529a05a1186dc9167"
+      ]
+    },
+    {
+      "target_id": "CHEMBL6066316",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "7f9c0fe39f20747ff860dffdf40c0920998b92f85c206db529a05a1186dc9167"
+      ]
+    },
+    {
+      "target_id": "CHEMBL6066933",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL6066961",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL6067031",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": true,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL6067061",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": true,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    },
+    {
+      "target_id": "CHEMBL6067072",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "7f9c0fe39f20747ff860dffdf40c0920998b92f85c206db529a05a1186dc9167"
+      ]
+    },
+    {
+      "target_id": "CHEMBL6067147",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "7f9c0fe39f20747ff860dffdf40c0920998b92f85c206db529a05a1186dc9167"
+      ]
+    },
+    {
+      "target_id": "CHEMBL6114",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": true,
+      "exclusion_from_gold": null,
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "7f9c0fe39f20747ff860dffdf40c0920998b92f85c206db529a05a1186dc9167"
+      ]
+    },
+    {
+      "target_id": "CHEMBL6196145",
+      "cohort": "rf90",
+      "disposition": "historical_parent_control_only",
+      "gold_v13": false,
+      "exclusion_from_gold": "unicellular",
+      "overlap_registry_979": false,
+      "overlap_added_685": false,
+      "source_links": 1,
+      "source_sha256": [
+        "3fe7b2a15aae5e70570f05b7c690b92e13b2e5ca5764db0ebe70855112c5bb2b"
+      ]
+    }
+  ]
+}
