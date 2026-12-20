@@ -1,0 +1,117 @@
+{
+  "issue": 14861,
+  "version": "TC-RF-217-regression-v1",
+  "profiles": {
+    "base": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "l2a": "7a64a7b0b00fd4923d7d845603fc1c58a53cc34cfaf620b3b2b7c0fd6b486db4",
+    "l2b": "e964bae9ccf4c782f94163031183b1195beba013194c13839ce86677a592fd44",
+    "l2c": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2"
+  },
+  "snapshot_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+  "research_sha256": "7935e1180495acbc8908ef4f0a281030ac6b48bb30948726475fb84ffc190c3a",
+  "source_sha256": {
+    "14859/profile-binding.json": "4f1e4c0eaf64b1d272107ee29a760a6789fc39283a9f7ab210ecf227a8e553bf",
+    "14860/controls.json": "a3a3c230d972fdb0e8b3d37d721963c56d74cdfe7cf1aae48b83916486ec0327",
+    "14860/receipt.json": "d35be6aa3cc87ba1dead530c22d9b324a2d8370e78579ea416d4c2fb2998cdab",
+    "14830/manifest.json": "80016e1272fd9f144e5f086f9daf2403c23a46967f0560d855ca6915160972ce",
+    "target-gold-v13/rf004c-regression.json": "82ce77e72e578526285775e53cb575ffa0e58f7ab4b2fa5ecf5fb41067c12521"
+  },
+  "gold_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+  "silver_sha256": "c68c77c9d78fb9722df1ee2bae5619f0b6695c58b96498160734354f6590c119",
+  "cases": {
+    "CHEMBL1250349": {
+      "axis": "family",
+      "decision_id": "RF101:1.0.0:CHEMBL1250349",
+      "l2d": "DENIED",
+      "reason": "RF102_PARENT_HOLD",
+      "label": "Basic helix-loop-helix (BHLH) TFs",
+      "projections": {
+        "base": "e36455491d07d979565c962de5a7e065923a8205cd07d8c73f0a59d58165d4fa",
+        "l2a": "f191ca5a596a88ea80bae88832191d16d487639f9b2b81920b28f5d6afe690b4",
+        "l2b": "6aa572d3ebdd7212ad37426ac8aaa039c7a92be5e564a742756be9757803dd0a",
+        "l2c": "f34f81a97f463fe0e141035c5f924a90fcfb6fbbf6ed5c9219870c59befd2721"
+      }
+    },
+    "CHEMBL2311237": {
+      "axis": "family",
+      "decision_id": "RF101:1.0.0:CHEMBL2311237",
+      "l2d": "DENIED",
+      "reason": "RF102_PARENT_HOLD",
+      "label": "High Mobility Group (HMG) proteins",
+      "projections": {
+        "base": "59e379ad80ae6bca1b16d9194b82c0ddeca8be278d2ad409d5bee40c271b7de3",
+        "l2a": "97144114ff7d5a738de3a07ddc704aebd38083f644db1bfec22f79d009c59d83",
+        "l2b": "4592dd60de103bb3b20a08c36569f407289ec205e89715513e59611db56a2bac",
+        "l2c": "32808aad113402f3e6c381d2d9e69ab8c7651829408e85ec6ccec3279c328b60"
+      }
+    },
+    "CHEMBL4105913": {
+      "axis": "catalysis",
+      "decision_id": "RF101:1.0.0:CHEMBL4105913",
+      "l2d": "DENIED",
+      "reason": "RF102_PARENT_HOLD",
+      "label": "Hydrolase",
+      "projections": {
+        "base": "2ac4d336a0177bfc12e54d4620ecf676e73ae12deab40e8d94d2d4d710944048",
+        "l2a": "85b92479a5cd26f6154b868117af0c4bfb8d58b6bf0a80fd7ac416619e889cc3",
+        "l2b": "d9333dc3c159c7bc51bb1dc73f2acb5521e7f3647f334a8bf572c6f9cd73828e",
+        "l2c": "8006be8764580b51b374c601657db32c13e004c25e4067aaba0d806b331b42e4"
+      }
+    },
+    "CHEMBL4630804": {
+      "axis": "family",
+      "decision_id": "RF101:1.0.0:CHEMBL4630804",
+      "l2d": "DENIED",
+      "reason": "RF102_PARENT_HOLD",
+      "label": "Ataxin proteins",
+      "projections": {
+        "base": "fa40a77e2b2c21316c8718866fd74cc8114d414a03b216454105b5a4e16c33e2",
+        "l2a": "8541ecac7958f014f43ee3efdbb3065b528b2bcefd52da70cc24bf42f19cb9a9",
+        "l2b": "0a8aac790f515d1a23becde208a01ae8abdff22bd406e617737706bc8713eceb",
+        "l2c": "9b1b67ca3eb9f77c5d92e8fedd2955dce9a58deaf13a053d56f4185ee5d5b7bc"
+      }
+    },
+    "CHEMBL4680035": {
+      "axis": "family",
+      "decision_id": "RF101:1.0.0:CHEMBL4680035",
+      "l2d": "DENIED",
+      "reason": "NO_L2D_REAUTHORIZATION",
+      "label": "TEAD (transcriptional enhanced associate domain) transcription factors",
+      "projections": {
+        "base": "7c2ee78c9aef24765ae687e90c7ba835372dfc074f4ffbb042bef8c94d6b0eca",
+        "l2a": "96d70b1b21694a36299f0ad2cc45888f40c6a6915d8adbd59e94a8724b445aca",
+        "l2b": "50028a90f5822aeda881b97579cda93cf6487933c916ec8667d44a40bfe6979f",
+        "l2c": "0123fef190a6a94504ba5d6dfc1e38a1c5d36619ddeb3fe2b36fd6ecaddc0e9b"
+      }
+    },
+    "CHEMBL5045": {
+      "axis": "family",
+      "decision_id": "RF101:1.0.0:CHEMBL5045",
+      "l2d": "DENIED",
+      "reason": "NO_L2D_REAUTHORIZATION",
+      "label": "STAT transcription factors",
+      "projections": {
+        "base": "e251e6016e9d0621162a7f63195e0bd343b3b65a3ff2f5a5879fd61812ef6bda",
+        "l2a": "17a4de60c461b1d1211ca1062f8db312d5fe354d2dcdb54dfe4571af25c2b199",
+        "l2b": "386a77ca43f740075343608d1e54b365b6c91a79bd58966015d10673a614c754",
+        "l2c": "fae75950b773e109d3997a5cc975519f7650b5cdd0c436888cc57dc2ca2f018e"
+      }
+    }
+  },
+  "mutations_sha256": "b4f6937b284bbd43ba23e53267d9f833c7484051c59c535499761f0d5a960a3d",
+  "rejected_fields": 138,
+  "rejected_candidate_mutations": 108,
+  "run_sequence": [
+    "base",
+    "l2a",
+    "l2b",
+    "l2c",
+    "l2c",
+    "base"
+  ],
+  "mutated_projections_sha256": "11d67142141366c17a0a88fc90871260409d0c8d80a12d032a544283c18fd516",
+  "release_authorized": false,
+  "qualification": "NOT_RUN",
+  "writes": 0,
+  "unexamined": []
+}
