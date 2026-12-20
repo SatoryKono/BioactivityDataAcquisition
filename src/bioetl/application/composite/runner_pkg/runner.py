@@ -59,21 +59,12 @@ if TYPE_CHECKING:
     import polars as pl
 
     from bioetl.application.composite.checkpoint import CompositeCheckpointState
-    from bioetl.application.composite.coordinator import EnrichmentCoordinatorService
-    from bioetl.application.composite.dependency_coordinator import (
-        DependencyCoordinatorService,
-    )
     from bioetl.application.composite.key_extractor import KeyExtractorService
     from bioetl.application.services.run_reports.composite import (
         CompositeRunReportService,
     )
     from bioetl.domain.composite import CompositeConfig
-    from bioetl.domain.ports import (
-        ClockPort,
-        ExecutionMetricsRunnerPort,
-        LockPort,
-        TracingPort,
-    )
+    from bioetl.domain.ports import ClockPort, LockPort, TracingPort
 
 __all__ = ["CompositePipelineRunner"]
 
@@ -92,12 +83,6 @@ class CompositePipelineRunner(
     _lock: LockPort  # pyright: ignore[reportUninitializedInstanceVariable]
     _clock: ClockPort | None
     _key_extractor: KeyExtractorService  # pyright: ignore[reportUninitializedInstanceVariable]
-    _coordinator: EnrichmentCoordinatorService
-    _dependency_coordinator: DependencyCoordinatorService | None
-    _enricher_runner_factory: Callable[[str, pl.DataFrame], ExecutionMetricsRunnerPort]
-    _dependencies_runner_factory: (
-        Callable[[str, pl.DataFrame], ExecutionMetricsRunnerPort] | None
-    )
     _observer: CompositeLifecycleObserverService
     _tracing: TracingPort | None
     # Lifecycle host surface (initialized by initialize_runner_runtime_state).
