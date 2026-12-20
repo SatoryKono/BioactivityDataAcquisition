@@ -43,6 +43,7 @@ STRUCTURE_CATALOG = PROJECT_ROOT / "configs/quality/repo_structure_catalog.yaml"
 GITHUB_ISSUES_PREFIX = ".github/ISSUES/"
 DOCS_PREFIX = "docs/"
 REPORTS_PREFIX = "reports/"
+REPORTS_EVIDENCE_PREFIX = "reports/evidence/"
 DOCS_REPORTS_PREFIX = "docs/reports/"
 DOCS_ARCHIVE_PREFIX = "docs/99-archive/"
 AI_SKILLS_REFERENCES_PREFIX = "docs/00-project/ai/skills/_references/"
@@ -294,6 +295,11 @@ def _safe_iter_local_docs_reports() -> tuple[list[str], list[dict[str, str]]]:
 
 
 def _is_doc_like(path: str) -> bool:
+    # reports/evidence/** holds per-issue evidence artifacts, not documentation
+    # cleanup candidates. Excluding the prefix keeps evidence PRs from editing
+    # this shared inventory (and conflicting with each other on merge).
+    if path.startswith(REPORTS_EVIDENCE_PREFIX):
+        return False
     suffix = Path(path).suffix.lower()
     return path in ROOT_DOCS or (
         path.startswith(DOC_ROOTS) and suffix in DOC_EXTENSIONS
