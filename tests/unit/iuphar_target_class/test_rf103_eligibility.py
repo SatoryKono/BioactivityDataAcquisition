@@ -111,7 +111,7 @@ def test_all_reviewed_keys_are_accounted_for_without_a_handoff() -> None:
     assert local.keys() <= decisions.keys() == facts.keys()
     assert sorted_keys_sha256(list(decisions)) == registry["sorted_keys_sha256"]
     assert registry["version"] == summary["registry_version"] == "1.0.0"
-    flags = []
+    flags: list[str] = []
     for key, r in sorted(decisions.items()):
         assert r["decision_id"] == f"RF101:1.0.0:{key}"
         assert r["gold_v13_binding"] == "MATCHED"
@@ -143,13 +143,18 @@ def test_all_reviewed_keys_are_accounted_for_without_a_handoff() -> None:
         "CHEMBL6067237"
     ]
     if sources := os.environ.get("RF103_SOURCES"):
-        _check_local(Path(sources), summary, decisions, facts)
+        _check_local(Path(sources), decisions, facts)
 
 
-def _check_local(root, summary, decisions, facts) -> None:
+def _check_local(
+    root: Path,
+    decisions: dict[str, dict[str, str]],
+    facts: dict[str, dict[str, str]],
+) -> None:
     """Optional physical replay with the public audit files and Delta v13."""
     from deltalake import DeltaTable
 
+    summary = json.loads((_OUT / "summary.json").read_bytes())
     runs = root / "reports/audit-runs"
     owner = (
         runs
@@ -228,14 +233,16 @@ def historical(bundle: Path) -> IupharTargetClassificationAdapter:
 
 
 @pytest.mark.parametrize("target", sorted(L2C))
-def test_l2c_original_and_changed_copies(historical, target: str) -> None:
+def test_l2c_original_and_changed_copies(
+    historical: IupharTargetClassificationAdapter, target: str
+) -> None:
     source = (
         test_v37_l2a._input()
         if target == "CHEMBL4105913"
         else test_v37_l2b._input(target)[0]
     )
 
-    def replay():
+    def replay() -> dict[str, str | None]:
         return dict(
             historical.classify_record(
                 source.copy(),
