@@ -1,0 +1,95 @@
+{
+  "acceptance": {
+    "all_ids_named_accepted_refused_remainder": "NOT_MET: 0 of 83 IDs can be named; remainder is the whole 83 (18+65)",
+    "checks_green_negative_cases": "negative controls above executed by inspection/hash; Hydrolase substitutions NOT_RUN",
+    "result_in_repo_with_input_versions_and_hashes": "this artifact on branch manual/14836 only; not merged, no PR per p.348 because criteria below are unmet"
+  },
+  "artifact": "14836_channel_family_separation",
+  "as_of_utc": "2026-12-20",
+  "atomic_part": "1/4 family",
+  "base_main": "114f0ba506d6fd81818bde5c24a1e78916890e2a",
+  "closes_issue": false,
+  "cohort_reconstruction": {
+    "appendix_paths_in_main_tree": 0,
+    "class_preserving_proposals": 65,
+    "derivation": "83 = appendix A 254 intersect Gold v13 effective_class='Ion Channel'; neither input bytes are in main, and a SHA-256 pin does not reconstruct the ID list. Primary sources ChEMBL/IUPHAR/UniProt do not define the Gold v13 effective_class assignment or the 18/65 proposal split.",
+    "expected_appendix_a_ids": 254,
+    "expected_appendix_a_sha256": "6a4df5ffd2b51a0d0bb6c9438038ff41063f369443fc76dce3f9037a070d1390",
+    "expected_ion_channel_ids": 83,
+    "gold_v13_parquet_present_in_main": false,
+    "gold_v13_parquet_sha256_pin": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d",
+    "parent_change_proposals": 18,
+    "prior_attempts_checked": [
+      "PR #14763 (closed without merge, branch cursor_back/l3a-ion-channel-14655-725c): inventory BLOCKED, registry_rows=[]",
+      "PR #14776 (closed without merge, branch cursor_back/appendix-a-cohort-7d5f): 0 of 254 reconstructed",
+      "PR #14775 blind review: cohort 83 NOT_VERIFIABLE"
+    ],
+    "reconstructed_count": 0,
+    "reconstructed_ion_channel_ids": []
+  },
+  "family_axis_rules": {
+    "auxiliary_subunit_membership_transfers_pore_or_gates": false,
+    "family_membership_alone_changes_class": false,
+    "named_family_groups_requiring_individual_evidence": [
+      "TRP",
+      "K2P",
+      "Kir",
+      "CNG",
+      "RyR",
+      "IP3R",
+      "SCN7A",
+      "PKD1",
+      "ClC channel-vs-exchanger"
+    ],
+    "negative_control": "participation in a channel complex does not transfer conductivity/gates to an auxiliary subunit (KCNE, KCNIP, KCNMB, CACNA2D, CACNB, auxiliary sodium subunits require individual verdicts)",
+    "official_family_preserved": true,
+    "positive_control": "official VGIC label may be retained with a different confirmed activation mechanism",
+    "vgic_label_implies_mandatory_voltage_gating": false
+  },
+  "inputs": [
+    {
+      "ion_channel_parent_rows": 93,
+      "path": "reports/evidence/target-gold-v13/rf005c-remaining.csv",
+      "rows": 3617,
+      "sha256": "b3501210932cb87052b4f086ad3fe5c49e17f4bf86584382c6b0011baf6e9521"
+    },
+    {
+      "note": "aggregates only: denominator 9142, delta 1ae0e175-045e-418f-b537-e6623be4aabb, gold parquet pin c7824ef9...",
+      "path": "reports/evidence/target-gold-v13/qualification.json",
+      "sha256": "c9395bfed6d0c41710471056f71e681643e2d91f2988a802c35e5dbe8ce9611f"
+    },
+    {
+      "note": "ids=[] BLOCKED_UNTIL_APPENDIX_A_IMPORT",
+      "path": "configs/reference/iuphar/l3a-correction/official-parent-mismatch-category.json",
+      "sha256": "5006a0bfe1104a16f6c5fdae6929fbe038014e62ac07518cdd761062f06de13a"
+    }
+  ],
+  "issue": 14836,
+  "negative_controls": [
+    {
+      "case": "rf005c-remaining.csv Ion Channel remainder substituted for appendix 83",
+      "evidence": "93 IDs, sorted-ID LF sha256 3c56db5797513445258a11f8e8129c1231d52e46c3abb111d71c8a5b95e36313; 93 != 83, remainder of Gold is not appendix A cohort",
+      "result": "REJECTED"
+    },
+    {
+      "case": "official-parent-mismatch-category.json ids used as cohort",
+      "evidence": "ids=[] ids_status=BLOCKED_UNTIL_APPENDIX_A_IMPORT, file sha256 5006a0bfe1104a16f6c5fdae6929fbe038014e62ac07518cdd761062f06de13a",
+      "result": "REJECTED"
+    },
+    {
+      "case": "83 Hydrolase substitutions from #14635",
+      "evidence": "cohort IDs absent; zero-false-admit claim would be fabricated",
+      "result": "NOT_RUN"
+    },
+    {
+      "case": "RyR paralog/species/fragment transfer",
+      "evidence": "CHEMBL3288 component 5787 P11716 taxon 9986 full-length rabbit RyR1 (PMID 27662087 is RyR1) vs CHEMBL4020 component 2339 Q8WN72 taxon 9615 172-residue dog RyR2 fragment; separate keys, fragment conductivity UNDETERMINED; named controls only, membership in the 83 not asserted",
+      "result": "REJECTED as family evidence transfer"
+    }
+  ],
+  "parent_issue": 14655,
+  "remainder": "Owner disposition required: (a) supply appendix A bytes / signed protocol A list of 83 with 18/65 split, or Gold v13 parquet c7824ef9... plus appendix 254 list, then family verdicts per ID; or (b) redefine the cohort by owner decision (e.g. the named 93-ID Gold remainder) — substituting 93 for 83 without that decision would falsify owner numbers; or (c) close #14836/#14655 not_planned as unreconstructable. Owner stated 20.12.2026 (p.345) he holds no appendix A / Gold v13 files, so (a) is currently unavailable. #14837/#14838 depend on this part and inherit the same cohort blocker.",
+  "rule": "TC-RF-208",
+  "scope": "Official channel family separation and evidence for the 83 Ion Channel records of appendix A (18 parent-change + 65 class-preserving proposals). Activation mechanism (#14837) and pore/auxiliary role (#14838) are separate atomic parts and are not decided here.",
+  "status": "BLOCKED"
+}
