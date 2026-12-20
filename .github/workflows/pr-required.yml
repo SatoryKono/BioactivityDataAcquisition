@@ -1173,7 +1173,7 @@ jobs:
       contents: read
     # Pin must stay on trusted main (#11232). docs.yml owns diagram/docs
     # governance so arch-pytest can ignore the expensive Mermaid modules (#12374).
-    uses: SatoryKono/BioactivityDataAcquisition/.github/workflows/docs.yml@096b4063de05669cc51d6dbc286b0e35c3502e1f # trusted main SVG-only diagram drift
+    uses: SatoryKono/BioactivityDataAcquisition/.github/workflows/docs.yml@e98a67beb7bd047adc0d8c5de1916972b053ddce # trusted main SVG-only diagram drift
 
   docker-lane:
     name: Docker lane
@@ -1184,7 +1184,7 @@ jobs:
     permissions:
       contents: read
       security-events: write
-    uses: SatoryKono/BioactivityDataAcquisition/.github/workflows/docker.yml@fb73a60a64bd0a914b6e84dd6d0fafd7ea1b146c # trusted main Docker lane
+    uses: SatoryKono/BioactivityDataAcquisition/.github/workflows/docker.yml@e98a67beb7bd047adc0d8c5de1916972b053ddce # trusted main Docker lane
 
   pr-gate-complete:
     # Manual experiment runs cannot publish the required PR context.
