@@ -385,6 +385,9 @@ IUPHAR_RF005A_SUBCLASS_LOSSES_TEST = (
     "tests/unit/iuphar_target_class/test_rf005a_subclass_losses.py"
 )
 IUPHAR_RF100_READINESS_TEST = "tests/unit/iuphar_target_class/test_rf100_readiness.py"
+IUPHAR_APPENDIX_A_COHORT_TEST = (
+    "tests/unit/iuphar_target_class/test_appendix_a_cohort.py"
+)
 AI_MEMORY_PROGRAM_TEST = "tests/architecture/test_ai_memory_program_contracts.py"
 CODEX_TASK_ROUTING_TEST = "tests/architecture/test_codex_task_routing.py"
 MEMORY_BASELINE_TEST_TARGETS: tuple[str, ...] = (
@@ -4131,6 +4134,15 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/unit/infrastructure/storage/test_target_v37_fresh_root.py",
     ),
     "reports/evidence/target-gold-v13/": (
+        IUPHAR_RF005A_SUBCLASS_LOSSES_TEST,
+        IUPHAR_RF100_READINESS_TEST,
+        _RF211_TAXONOMY_INVENTORY_TEST,
+        IUPHAR_APPENDIX_A_COHORT_TEST,
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    IUPHAR_APPENDIX_A_COHORT_TEST: (IUPHAR_APPENDIX_A_COHORT_TEST,),
+    "reports/evidence/target-gold-v13/appendix-a-cohort-v1.json": (
+        IUPHAR_APPENDIX_A_COHORT_TEST,
         IUPHAR_RF005A_SUBCLASS_LOSSES_TEST,
         IUPHAR_RF100_READINESS_TEST,
         _RF211_TAXONOMY_INVENTORY_TEST,
