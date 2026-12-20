@@ -18,6 +18,7 @@ from scripts.ops.target_classification_contour import (
     ContourEvidenceError,
     ContourMeasurementPaths,
     ContourObservations,
+    DeltaReadbackPin,
     apply_measurements,
     classification_sha256,
     compare_xlsx_round_trip,
@@ -26,6 +27,7 @@ from scripts.ops.target_classification_contour import (
     inspect_repository,
     logical_projection_sha256,
     parse_evidence,
+    read_attempt_projections,
     status_distributions,
     unresolved_assay_targets,
     write_contour_report,
@@ -1026,3 +1028,102 @@ def test_smoke_limit_cannot_claim_full_table_proof(tmp_path: Path) -> None:
         in report["phases"]["isolated_enrich"]["reasons"]
     )
     assert _phase(report, "migration") == "PASS"
+
+
+_READBACK_SOURCES = ("silver", "gold", "composite_silver", "composite_gold")
+
+
+def _write_snapshot(path: Path, target_ids: list[str], label: str) -> DeltaReadbackPin:
+    import pyarrow as pa
+    from deltalake import DeltaTable, write_deltalake
+
+    data = pa.table(
+        {
+            "target_id": [*target_ids, "A"],
+            "_is_current": [True] * len(target_ids) + [False],
+            "effective_class": [label] * len(target_ids) + ["historical"],
+        }
+    )
+    write_deltalake(str(path), data, mode="overwrite")
+    table = DeltaTable(str(path))
+    return DeltaReadbackPin(path, table.metadata().id, table.version())
+
+
+@pytest.fixture
+def attempt_pins(tmp_path: Path) -> dict[str, DeltaReadbackPin]:
+    return {
+        name: _write_snapshot(tmp_path / name, ["A"], "Enzyme")
+        for name in _READBACK_SOURCES
+    }
+
+
+def test_attempt_reads_all_four_versions_after_overwrite(
+    attempt_pins: dict[str, DeltaReadbackPin],
+) -> None:
+    expected = read_attempt_projections(attempt_pins)
+    later = {
+        name: _write_snapshot(pin.path, ["A"], "Receptor")
+        for name, pin in attempt_pins.items()
+    }
+    assert all(later[k].version == v.version + 1 for k, v in attempt_pins.items())
+    assert read_attempt_projections(attempt_pins) == expected
+    observed = read_attempt_projections(later)
+    for name in _READBACK_SOURCES:
+        assert expected[name]["A"]["effective_class"] == "Enzyme"
+        assert observed[name]["A"]["effective_class"] == "Receptor"
+
+
+@pytest.mark.parametrize("name", _READBACK_SOURCES)
+def test_attempt_distinguishes_wrong_table_from_unavailable_version(
+    attempt_pins: dict[str, DeltaReadbackPin], name: str, tmp_path: Path
+) -> None:
+    pin = attempt_pins[name]
+    other = _write_snapshot(tmp_path / "other", ["A"], "Enzyme")
+    assert pin.version == other.version
+    attempt_pins[name] = replace(pin, path=other.path)
+    with pytest.raises(ContourEvidenceError, match=f"{name}: table_id_mismatch"):
+        read_attempt_projections(attempt_pins)
+    attempt_pins[name] = pin
+    _write_snapshot(pin.path, ["A"], "Receptor")
+    # Simulate retention removing the old data file from this temporary fixture.
+    from deltalake import DeltaTable
+
+    old = DeltaTable(str(pin.path), version=pin.version)
+    (pin.path / old.files()[0]).unlink()
+    with pytest.raises(ContourEvidenceError, match=f"{name}: version_unavailable"):
+        read_attempt_projections(attempt_pins)
+
+
+def test_attempt_separates_omitted_missing_and_empty_tables(
+    attempt_pins: dict[str, DeltaReadbackPin], tmp_path: Path
+) -> None:
+    pin = attempt_pins.pop("gold")
+    with pytest.raises(ContourEvidenceError, match="gold: source_missing"):
+        read_attempt_projections(attempt_pins)
+    attempt_pins["gold"] = replace(pin, path=tmp_path / "missing")
+    with pytest.raises(ContourEvidenceError, match="gold: table_missing"):
+        read_attempt_projections(attempt_pins)
+    attempt_pins["gold"] = _write_snapshot(pin.path, [], "Enzyme")
+    assert read_attempt_projections(attempt_pins)["gold"] == {}
+
+
+def test_attempt_rejects_ambiguous_or_invalid_inputs(
+    attempt_pins: dict[str, DeltaReadbackPin],
+) -> None:
+    pin = attempt_pins["silver"]
+    for version in (True, -1, 2**63):
+        attempt_pins["silver"] = replace(pin, version=version)
+        with pytest.raises(ContourEvidenceError, match="silver: invalid_pin"):
+            read_attempt_projections(attempt_pins)
+    attempt_pins["silver"] = replace(pin, version=pin.version + 1)
+    with pytest.raises(ContourEvidenceError, match="silver: version_unavailable"):
+        read_attempt_projections(attempt_pins)
+    attempt_pins["silver"] = attempt_pins["gold"]
+    with pytest.raises(ContourEvidenceError, match="reused_table_id"):
+        read_attempt_projections(attempt_pins)
+    for keys, reason in ((["A", "A"], "duplicate"), ([" "], "missing")):
+        attempt_pins["silver"] = _write_snapshot(pin.path, keys, "Enzyme")
+        with pytest.raises(
+            ContourEvidenceError, match=f"silver: {reason}_current_target_id"
+        ):
+            read_attempt_projections(attempt_pins)

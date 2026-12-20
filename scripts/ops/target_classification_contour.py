@@ -282,6 +282,72 @@ def load_table(path: Path) -> list[dict[str, object]]:
     raise ContourEvidenceError(f"unsupported table path: {safe}")
 
 
+@dataclass(frozen=True, slots=True)
+class DeltaReadbackPin:
+    """Physical identity from one attempt receipt, supplied before readback."""
+
+    path: Path
+    table_id: str
+    version: int
+
+
+def _read_pinned_table(name: str, pin: DeltaReadbackPin) -> list[dict[str, object]]:
+    """Open exactly the attested Delta snapshot, even after a later commit."""
+    from deltalake import DeltaTable
+    from deltalake.exceptions import DeltaError
+    from pyarrow import ArrowException
+
+    from bioetl.infrastructure.storage.delta.table_ops import read_delta_records
+
+    if (
+        not _text(pin.table_id)
+        or type(pin.version) is not int
+        or not 0 <= pin.version < 2**63
+    ):
+        raise ContourEvidenceError(f"{name}: invalid_pin")
+    path = _confine(pin.path)
+    if not (path / "_delta_log").is_dir():
+        raise ContourEvidenceError(f"{name}: table_missing")
+    try:
+        table = DeltaTable(str(path), version=pin.version)
+        if table.metadata().id != pin.table_id:
+            raise ContourEvidenceError(f"{name}: table_id_mismatch")
+        if table.version() != pin.version:
+            raise ContourEvidenceError(f"{name}: version_mismatch")
+        return cast("list[dict[str, object]]", read_delta_records(table))
+    except (DeltaError, OSError, ArrowException, OverflowError) as exc:
+        raise ContourEvidenceError(f"{name}: version_unavailable") from exc
+
+
+def read_attempt_projections(
+    pins: dict[str, DeltaReadbackPin],
+) -> dict[str, dict[str, dict[str, object]]]:
+    """Observe one Target and Composite attempt without accepting a baseline.
+
+    All four physical snapshots must be readable before current-row selection.
+    A verified empty projection is an empty index. A missing input, ambiguous
+    key or unreadable snapshot fails the whole observation.
+    """
+    names = ("silver", "gold", "composite_silver", "composite_gold")
+    for name in names:
+        if name not in pins:
+            raise ContourEvidenceError(f"{name}: source_missing")
+    if set(pins) != set(names):
+        raise ContourEvidenceError("unexpected_source")
+    tables = {name: _read_pinned_table(name, pins[name]) for name in names}
+    if len({pin.table_id for pin in pins.values()}) != len(names):
+        raise ContourEvidenceError("reused_table_id")
+    projections = {}
+    for name, rows in tables.items():
+        index = _index_current_rows(rows)
+        if index is None:
+            raise ContourEvidenceError(f"{name}: duplicate_current_target_id")
+        if any(not _text(row.get("target_id")) for row in _current_rows(rows)):
+            raise ContourEvidenceError(f"{name}: missing_current_target_id")
+        projections[name] = index
+    return projections
+
+
 def compare_xlsx_round_trip(
     table_rows: list[dict[str, object]],
     xlsx_path: Path,
@@ -1876,6 +1942,7 @@ __all__ = [
     "ContourEvidenceError",
     "ContourMeasurementPaths",
     "ContourObservations",
+    "DeltaReadbackPin",
     "apply_measurements",
     "classification_sha256",
     "compare_xlsx_round_trip",
@@ -1884,6 +1951,7 @@ __all__ = [
     "inspect_repository",
     "load_table",
     "parse_evidence",
+    "read_attempt_projections",
     "status_distributions",
     "unresolved_assay_targets",
     "write_contour_report",
