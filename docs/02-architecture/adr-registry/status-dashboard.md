@@ -2,41 +2,42 @@
 
 Quick overview of ADR status and distribution.
 
-**Last Updated**: 2026-12-18 17:28:59
+**Last Updated**: 1970-01-01 00:00:00
 
 ## 📈 Status Distribution
 
 | Status | Count | Percentage |
 |--------|-------|------------|
-| `accepted` | 64 | 95.5% |
+| `accepted` | 65 | 95.6% |
 | `draft` | 1 | 1.5% |
-| `superseded` | 2 | 3.0% |
+| `superseded` | 2 | 2.9% |
 
 ## 🏷️  Category Distribution
 
 | Category | Count | Percentage |
 |----------|-------|------------|
-| `Architecture` | 16 | 23.9% |
+| `Architecture` | 16 | 23.5% |
 | `CI/CD` | 1 | 1.5% |
-| `Configuration` | 5 | 7.5% |
-| `Data Contracts` | 3 | 4.5% |
-| `Data Fetching` | 2 | 3.0% |
-| `Data Loading` | 2 | 3.0% |
-| `Data Modeling` | 3 | 4.5% |
-| `Data Quality` | 7 | 10.4% |
+| `Configuration` | 5 | 7.4% |
+| `Data Contracts` | 3 | 4.4% |
+| `Data Fetching` | 2 | 2.9% |
+| `Data Loading` | 2 | 2.9% |
+| `Data Modeling` | 3 | 4.4% |
+| `Data Quality` | 7 | 10.3% |
 | `Deployment` | 1 | 1.5% |
-| `Documentation` | 3 | 4.5% |
+| `Documentation` | 3 | 4.4% |
 | `Domain Model` | 1 | 1.5% |
 | `Governance` | 1 | 1.5% |
 | `HTTP/Networking` | 1 | 1.5% |
-| `Lifecycle` | 2 | 3.0% |
+| `Lifecycle` | 2 | 2.9% |
 | `Locking` | 1 | 1.5% |
-| `Observability` | 7 | 10.4% |
+| `Observability` | 7 | 10.3% |
 | `Replay` | 1 | 1.5% |
-| `Reproducibility` | 4 | 6.0% |
-| `Resilience` | 2 | 3.0% |
-| `Storage` | 3 | 4.5% |
+| `Reproducibility` | 4 | 5.9% |
+| `Resilience` | 2 | 2.9% |
+| `Storage` | 3 | 4.4% |
 | `Testing` | 1 | 1.5% |
+| `architecture` | 1 | 1.5% |
 
 ## 🕒 Recent Activity
 
@@ -50,6 +51,6 @@ Last 5 updated ADRs:
 
 ## 🎯 Health Metrics
 
-- **Accepted ADRs**: 64/67 (95.5%)
-- **Maintenance Ratio**: 64:3
-- **Average ADRs/Year**: 22.3 (assuming 3-year project)
+- **Accepted ADRs**: 65/68 (95.6%)
+- **Maintenance Ratio**: 65:3
+- **Average ADRs/Year**: 22.7 (assuming 3-year project)
