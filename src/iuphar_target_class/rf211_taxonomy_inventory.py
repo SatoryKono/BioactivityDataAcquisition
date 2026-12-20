@@ -36,12 +36,10 @@ COMPOSITE_CONTRACT = "1.7.0"
 GOLD_ROWS = 9142
 GOLD_DELTA_ID = "1ae0e175-045e-418f-b537-e6623be4aabb"
 GOLD_VERSION = 13
-GOLD_IDS_SHA256 = "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"
-GOLD_PROFILE_SHA256 = "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477"
-GOLD_SNAPSHOT_SHA256 = (
-    "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5"
-)
-GOLD_PARQUET_SHA256 = "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d"
+GOLD_IDS_SHA256 = "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"  # pragma: allowlist secret
+GOLD_PROFILE_SHA256 = "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477"  # pragma: allowlist secret
+GOLD_SNAPSHOT_SHA256 = "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5"  # pragma: allowlist secret
+GOLD_PARQUET_SHA256 = "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d"  # pragma: allowlist secret
 GOLD_PROFILE = "v37-offline-005"
 PRODUCTION_DECISION = "NO_GO"
 COMPARISON_BLOCKED = "BLOCKED"
@@ -336,6 +334,22 @@ def _delta_log_has_gold_v13(delta_log: Path) -> bool:
     return False
 
 
+def _gold_v13_hits(root: Path, base: Path) -> tuple[list[str], list[str]]:
+    """Collect pinned Gold v13 parquet and Delta-log hits under one root."""
+    parquet_hits: list[str] = []
+    delta_hits: list[str] = []
+    for path in base.rglob("*"):
+        if path.is_dir() and path.name == DELTA_LOG and _delta_log_has_gold_v13(path):
+            delta_hits.append(path.parent.relative_to(root).as_posix())
+        elif (
+            path.is_file()
+            and path.suffix == PARQUET_SUFFIX
+            and sha256_file(path) == GOLD_PARQUET_SHA256
+        ):
+            parquet_hits.append(path.relative_to(root).as_posix())
+    return parquet_hits, delta_hits
+
+
 def locate_gold_v13(root: Path) -> dict[str, Any]:
     """Find a local Gold v13 table. Absence stays BLOCKED."""
     parquet_hits: list[str] = []
@@ -344,16 +358,9 @@ def locate_gold_v13(root: Path) -> dict[str, Any]:
         base = root / relative
         if not base.exists():
             continue
-        for path in base.rglob("*"):
-            if path.is_dir() and path.name == DELTA_LOG:
-                if _delta_log_has_gold_v13(path):
-                    delta_hits.append(path.parent.relative_to(root).as_posix())
-            elif (
-                path.is_file()
-                and path.suffix == PARQUET_SUFFIX
-                and sha256_file(path) == GOLD_PARQUET_SHA256
-            ):
-                parquet_hits.append(path.relative_to(root).as_posix())
+        found_parquet, found_delta = _gold_v13_hits(root, base)
+        parquet_hits.extend(found_parquet)
+        delta_hits.extend(found_delta)
     present = bool(parquet_hits or delta_hits)
     return {
         "status": "FOUND" if present else COMPARISON_BLOCKED,
