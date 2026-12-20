@@ -1,4 +1,4 @@
-Version: 1.1.0
+Version: 1.2.0
 Status: Accepted
 Class: internal-published
 Owner: SatoryKono / BioETL Team
@@ -52,13 +52,30 @@ Subfamily is a child label of family. It is stored through `effective_subclasses
 | `family` | family and subfamily | keep | `effective_subclasses` | target | 0..n | IUPHAR family catalog | EMPTY when unresolved | `effective_subclasses` |
 | `function` | molecular function | split from catalysis | `target_xref_go_function` | component | 0..n | GO MF cross-ref | unknown sentinel | `target_xref_go_function` |
 | `catalysis` | catalytic status | split | `ec_assignment_status` + EC numbers | component | 1 + 0..n | EC registry, UniProt | `unknown` distinct from empty | `ec_assignment_status`, `ec_evidence`, `target_ec_numbers` |
-| `role` | component role | keep | `target_subgroup` | component | 0..1 | reviewed complex composition | NULL; subgroup optional | `target_subgroup` |
+| `role` | component role | keep | logical `component_role_ref` | component | 0..1 | versioned review of component and form in this target | unknown without an applicable review | no dedicated column |
 | `gating` | activation mechanism | keep | logical `gating_mechanism` | target | 0..1 | IUPHAR gating annotation | NULL when not an ion channel | no dedicated column; do not reuse `effective_subclasses` |
 | `process` | context | keep | `target_xref_go_process` | target | 0..n | GO BP cross-ref | EMPTY or unknown | `target_xref_go_process` |
 | `location` | context | keep | `target_xref_go_component` | target | 0..n | GO CC cross-ref | EMPTY or unknown | `target_xref_go_component` |
 | `provenance` | observation context | keep | evidence envelope | assignment | 1 | source, layer, version, review | NOT_NULL for a stored assignment | `effective_source`, `decision_status`, `classification_evidence_refs` |
 
 The earlier draft names `target_function`, `catalytic_status`, `component_role`, `gating_mechanism`, `biological_process_refs` and `subcellular_location_refs` are logical keys. They are not new physical columns. Reusing an existing column for a different semantic remains a review failure.
+
+### Component role and historical subgroups
+
+The owner approved a separate logical `component_role_ref` on 2026-12-20.
+A target can have several components. For each component and form in that
+target, the reference identifies at most one applicable versioned review
+record. The record binds the target, component, form, role evidence and
+review version. Preserve all reviewed roles within their recorded context.
+An absent reference leaves the role unknown. A mismatched component or form
+cannot supply a role. Contradictory reviews follow the conflict policy below.
+
+Existing `target_subgroup` values describe historical subgroups. A reader
+must preserve them verbatim and must never infer a role from them. For example,
+a legacy SLC6 value alone leaves the component role unknown. A reviewed role
+for a regulatory subunit leaves both the subgroup and the parent unchanged.
+Target 3.7.0 and Composite Gold 1.7.0 retain their physical schemas. RF-212,
+RF-213 and RF-215 must preserve the distinction when projecting the axes.
 
 ### Lifecycle, versioning and conflict
 
@@ -103,7 +120,13 @@ Worked examples, with stored review values and no approved Gold relabel:
 
 Positive scenario: a catalytic receptor keeps activity and pharmacological parent. Negative scenario: a complex role does not replace the official class, and a reused column semantic is rejected.
 
-Gold v13 pins: 9,142 targets, Delta ID `1ae0e175-045e-418f-b537-e6623be4aabb`, version 13, ID SHA-256 `e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf`. The live Delta table and pinned parquet are absent from this checkout. The comparison status is `BLOCKED`, `compared_rows` is 0, and `row_for_row_equal` is unset. This slice writes no Gold or Silver rows, so stored results are unchanged because no writer ran. That is not a completed 9,142-row equality proof.
+Gold v13 pins: 9,142 targets, Delta ID `1ae0e175-045e-418f-b537-e6623be4aabb`, version 13, ID SHA-256 `e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf`. The tracked report uses repository inputs and leaves full row equality unset.
+On 2026-12-20 a separate read of this Delta version confirmed the target set
+and profile. Of 9,142 current rows, 848 have a populated subgroup. Reassembling
+15 historical fields by target, entity and primary component after reordering
+yielded zero differences. This check covers the selected historical fields
+only. The physical Delta part and the separately pinned export have different
+digests. No relabelling, backfill or change to either table is approved.
 
 ## Approval
 

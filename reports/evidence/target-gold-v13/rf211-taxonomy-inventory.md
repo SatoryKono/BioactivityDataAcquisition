@@ -27,7 +27,7 @@ Receptor, Ion Channel, Enzyme, Transporter, Other Protein Target
 | family | family | effective_subclasses; subfamily stays a child label of family | EMPTY when unresolved |
 | function | molecular_function | target_xref_go_function | unknown sentinel; distinct from proven absence |
 | catalysis | catalytic_status | ec_assignment_status, ec_evidence, target_ec_numbers | unknown is distinct from an empty EC list |
-| role | component_role | target_subgroup | NULL; target_subgroup remains optional |
+| role | component_role | logical component_role_ref only, preserve historical target_subgroup | unknown without an applicable reviewed reference |
 | gating | activation_mechanism | no dedicated Gold column; do not reuse effective_subclasses | NULL when not an ion channel |
 | process | context | target_xref_go_process | EMPTY or unknown sentinel |
 | location | context | target_xref_go_component | EMPTY or unknown sentinel |
