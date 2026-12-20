@@ -5,7 +5,7 @@
 - Kind: `workflow`
 - Typed identity: `workflow:chembl_target_protein_classification`
 - Schema: `1.0.0`
-- Source revision: `sha256:060291a647d64ee6df95089bde1dc02a279d82c7e2b557120adda2938e7ef958`
+- Source revision: `sha256:eebc5a576fa9ee961f5315a0f8ef58e4b1cf12a351a20e352d84f1cf55e313a8`
 
 ## Evidence
 
@@ -118,7 +118,7 @@
   "provenance": {
     "projector_version": "1.0.0",
     "semantic_content_hash": "sha256:10f2e7302852ac8372299a8a5cccbea0a59437992ca7a8b0394a6321f996956b",
-    "source_revision": "sha256:060291a647d64ee6df95089bde1dc02a279d82c7e2b557120adda2938e7ef958"
+    "source_revision": "sha256:eebc5a576fa9ee961f5315a0f8ef58e4b1cf12a351a20e352d84f1cf55e313a8"
   },
   "source_references": [
     {
