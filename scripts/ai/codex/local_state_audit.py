@@ -32,6 +32,11 @@ UUID_PATTERN: Final = re.compile(
     r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
     re.I,
 )
+ROLLOUT_NAME_PATTERN: Final = re.compile(
+    r"rollout-[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}-"
+    rf"{UUID_PATTERN.pattern}(?:_{UUID_PATTERN.pattern})?\.jsonl",
+    re.I,
+)
 SQLITE_IDENTIFIER_PATTERN: Final = re.compile(r"[A-Za-z_]\w*", re.ASCII)
 SHELLS: Final = {"bash", "sh", "zsh", "pwsh", "powershell", "cmd", "cmd.exe"}
 SENSITIVE_DIRS: Final = (
@@ -416,6 +421,7 @@ def _sqlite_index(codex_home: Path) -> tuple[set[str], str]:
 def _session_retention_class(
     *,
     archived: bool,
+    has_lookup_candidate: bool,
     age_days: float,
     retention_days: int,
     size: int,
@@ -424,7 +430,7 @@ def _session_retention_class(
         return "CORRUPT"
     if age_days <= retention_days:
         return "KEEP"
-    return "REVIEW_REQUIRED" if archived else "ARCHIVE"
+    return "REVIEW_REQUIRED" if archived or not has_lookup_candidate else "ARCHIVE"
 
 
 def _audit_session_tree(
@@ -445,16 +451,22 @@ def _audit_session_tree(
         try:
             metadata = path.stat()
             age_days = max(0.0, (reference_time - metadata.st_mtime) / 86_400)
+            path_ids = {path.name, *UUID_PATTERN.findall(path.name)}
+            is_indexed = bool(path_ids & indexed)
+            # Codex can also resolve a standard rollout basename from disk.
+            # An arbitrary JSONL's age alone is not evidence it is a session.
             retention_class = _session_retention_class(
                 archived=archived,
+                has_lookup_candidate=(
+                    is_indexed or ROLLOUT_NAME_PATTERN.fullmatch(path.name) is not None
+                ),
                 age_days=age_days,
                 retention_days=retention_days,
                 size=metadata.st_size,
             )
             groups[retention_class]["count"] += 1
             groups[retention_class]["bytes"] += metadata.st_size
-            path_ids = {path.name, *UUID_PATTERN.findall(path.name)}
-            index_counts["indexed" if path_ids & indexed else "unindexed"] += 1
+            index_counts["indexed" if is_indexed else "unindexed"] += 1
         except OSError:
             groups["BLOCKED"]["count"] += 1
 
@@ -492,7 +504,7 @@ def audit_retention(
             "restore": "verified_backup",
         },
         "REVIEW_REQUIRED": {
-            "action": "manual_review_before_any_delete",
+            "action": "manual_review_before_any_archive_or_delete",
             "restore": "verified_backup",
         },
         "CORRUPT": {
