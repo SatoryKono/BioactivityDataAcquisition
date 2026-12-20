@@ -1,0 +1,246 @@
+{
+  "issue": 14846,
+  "parent_issue": 14659,
+  "version": "1.0.0",
+  "base": "3be64b6be020d1af090509486d43ccb68704969f",
+  "authority": "ADR-068 1.2.0",
+  "target_contract": "3.7.0",
+  "release": "ChEMBL 37",
+  "gtopdb": "2026.3.1",
+  "counts": {
+    "values": 144,
+    "HOLD": 77,
+    "KEEP_EXACT": 67,
+    "unexamined": 0
+  },
+  "raw_input_sha256": {
+    "rf005c-user-approved-979.csv": "9090ae652c0ee8950650998779eeff53917bcafa35f12f26b73318c44952b76f",
+    "A-transcription-normalized.csv": "543a68304fb653ebec4edd642e7df67568c9e077cb37267d996147541232ca4c",
+    "history-9142.csv": "c6ed3636df09312b15083977f4a4d8c130d390e292210c5e070edd599fd58259"
+  },
+  "repo_sha256": {
+    "reports/evidence/target-gold-v13/rf005c-coverage.json": "ecdf961f74a4d45fcc0b5d9536bc9a3e3afd0df75866721d7108929517cb56f8",
+    "reports/evidence/target-gold-v13/rf211-compatibility.json": "3c84e2c80f224a955af3cbf404dc83caf948b9120e6a369170d8fa64a17074be",
+    "reports/evidence/target-gold-v13/rf211-taxonomy-inventory.json": "22cd774723f0f627fc4aea857a8a578428097d81a0bc7fa3a117877555d304e7",
+    "reports/evidence/target-gold-v13/rf001b-vocabulary.csv": "6297c4f37918991d4d05eaadcc7b62e25af6a5f712ac295386789f2cc6456cab",
+    "reports/evidence/14782/decisions-979.csv": "2af71ed6a4c0eee0921660d4ef927ac1d2bf48021c15aee90bc26409305098e4",
+    "reports/evidence/14782/summary.json": "c70809d603d4d3666ad07bfd01d8d5f2d6649a5f32039c63bf91978fbcea20ad",
+    "configs/reference/iuphar/reviewed-subclasses/v1/manifest.json": "3ed77b58d85d8af035add98847f49231ca3211aeae815f61344c4e742ce5e2ad",
+    "docs/02-architecture/decisions/ADR-068-multidimensional-target-taxonomy.md": "a4ec67b9b4d0c4758d5dd85390942ec2867426e26b4356e80f50534a675ab7ff"
+  },
+  "profiles_sha256": {
+    "005": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "L2A": "7a64a7b0b00fd4923d7d845603fc1c58a53cc34cfaf620b3b2b7c0fd6b486db4",
+    "L2B": "e964bae9ccf4c782f94163031183b1195beba013194c13839ce86677a592fd44",
+    "L2C": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+    "operational": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"
+  },
+  "gold": {
+    "id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "version": 13,
+    "rows": 9142,
+    "ids_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "parts_sha256": [
+      "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d"
+    ]
+  },
+  "layers": {
+    "official": {
+      "source": "Gold-v13",
+      "field": "iuphar_subclasses",
+      "version": "005",
+      "status": "IUPHAR_OBSERVED",
+      "labels": 9,
+      "pairs": 3846,
+      "targets": 3846,
+      "sets_sha256": "7d694ad2f52a6231674d41e70d275979abc91078e1a4b3e3db695e00ad2144be"
+    },
+    "local": {
+      "source": "Gold-v13",
+      "field": "local_subclasses",
+      "version": "005",
+      "status": "NO_VALUES",
+      "labels": 0,
+      "pairs": 0,
+      "targets": 0,
+      "sets_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "working": {
+      "source": "Gold-v13",
+      "field": "target_working_subclass",
+      "version": "005",
+      "status": "WORKING_ONLY",
+      "labels": 25,
+      "pairs": 6033,
+      "targets": 6033,
+      "sets_sha256": "d8f9c806e98df1421548ca4b5004d04c3667ea35e4a380e6eaf06ab9cea14fee"
+    },
+    "effective": {
+      "source": "Gold-v13",
+      "field": "effective_subclasses",
+      "version": "005",
+      "status": "HISTORICAL",
+      "labels": 26,
+      "pairs": 6275,
+      "targets": 6275,
+      "sets_sha256": "4c06846c0e60661f657fa4dabf5c378b2dd22ea55321e56fa2d94131c90163f8",
+      "specific": {
+        "labels": 23,
+        "pairs": 5525,
+        "targets": 5525,
+        "sets_sha256": "d519197cffdfc1213e440acef36091f57a6d4160ae901191d820ac9e115c4eb2"
+      }
+    },
+    "operational_specific": {
+      "source": "history-9142.csv",
+      "field": "operational_subclass",
+      "version": "operational",
+      "status": "SPECIFIC_ONLY",
+      "labels": 23,
+      "pairs": 5524,
+      "targets": 5524,
+      "sets_sha256": "3203490c114d14188e0d5987a660608e8fe8a5791c3071cd63f30885e6af2ec9"
+    },
+    "owner": {
+      "source": "rf005c-user-approved-979.csv",
+      "field": "approved_subclass",
+      "version": "1.0.0",
+      "status": "RESEARCH_APPROVAL",
+      "labels": 50,
+      "pairs": 979,
+      "targets": 979,
+      "sets_sha256": "5dd4b519e091280aa52e502d7a9612712bc7c7412677e20df29d43f08c094caf"
+    },
+    "owner_raw": {
+      "source": "rf005c-user-approved-979.csv",
+      "field": "proposed_only",
+      "version": "1.0.0",
+      "status": "SUBMITTED",
+      "labels": 48,
+      "pairs": 636,
+      "targets": 636,
+      "sets_sha256": "c6aeb3f010878754239d083c810e253d20be012355182a2ac508a6b906602667"
+    },
+    "owner_ec": {
+      "source": "rf005c-user-approved-979.csv",
+      "field": "ec_class",
+      "version": "1.0.0",
+      "status": "SUBMITTED",
+      "labels": 8,
+      "pairs": 343,
+      "targets": 343,
+      "sets_sha256": "615fd1a8bdf020bfba818abd7fbb42e33d96f22db9444cf9280c1a643328e49b"
+    },
+    "owner_prior": {
+      "source": "rf005c-user-approved-979.csv",
+      "field": "prior_user_subclass",
+      "version": "1.0.0",
+      "status": "SUPERSEDED_TEXT",
+      "labels": 5,
+      "pairs": 7,
+      "targets": 7,
+      "sets_sha256": "86e0d3cbb611c2a24a38c913a0a5d2172bbff936f40477bca4d4ce549a1764a6"
+    },
+    "A_original": {
+      "source": "A-transcription-normalized.csv",
+      "field": "original_subclass",
+      "version": "A-254",
+      "status": "UNSIGNED_HOLD",
+      "labels": 22,
+      "pairs": 254,
+      "targets": 254,
+      "sets_sha256": "acf83ef1c4de0c230e2dd78b67c204a356e5d80850ad1e30f194bb4ab2d6046e"
+    },
+    "A_proposed": {
+      "source": "A-transcription-normalized.csv",
+      "field": "proposed_subclass",
+      "version": "A-254",
+      "status": "UNSIGNED_HOLD",
+      "labels": 72,
+      "pairs": 254,
+      "targets": 254,
+      "sets_sha256": "3d4a5bd025bdc416ba4ea5bb52a044694272648488ba66f6fdc8f8395f955e19"
+    },
+    "L2A": {
+      "source": "RF-005c",
+      "field": "effective_subclasses",
+      "version": "L2A",
+      "status": "RESEARCH_PROJECTION",
+      "labels": 26,
+      "pairs": 6275,
+      "targets": 6275,
+      "sets_sha256": "ac52cf66abb7b3d776bde2c0a96108e6467e4e2bbc4b0d0b3e196945fb762ef8",
+      "specific": {
+        "labels": 23,
+        "pairs": 5526,
+        "targets": 5526,
+        "sets_sha256": "015d9730613d99ff1a3039d15f52dcee5ac498aacbc72aea0726c122681aa341"
+      }
+    },
+    "L2B": {
+      "source": "RF-005c",
+      "field": "effective_subclasses",
+      "version": "L2B",
+      "status": "RESEARCH_PROJECTION",
+      "labels": 31,
+      "pairs": 6280,
+      "targets": 6280,
+      "sets_sha256": "4d535f092f249db687120c0ddafdef783c77b29f175aa301ec34c8baadcd3c22",
+      "specific": {
+        "labels": 28,
+        "pairs": 5530,
+        "targets": 5530,
+        "sets_sha256": "fb0eed3427fb9976bc2080f0e40a650d4da69de230993d651adde63596beceaa"
+      }
+    },
+    "L2C": {
+      "source": "RF-005c",
+      "field": "effective_subclasses",
+      "version": "L2C",
+      "status": "RESEARCH_PROJECTION",
+      "labels": 31,
+      "pairs": 6280,
+      "targets": 6280,
+      "sets_sha256": "4e80691f091873defb99c5c300f3e1299d805a92ce41ceaafe23021c935e243b",
+      "specific": {
+        "labels": 28,
+        "pairs": 5531,
+        "targets": 5531,
+        "sets_sha256": "7a2ae63f7626fbaf4f374c285ff5efd9a563f25f490bf3467025ab6ea1672d4b"
+      }
+    }
+  },
+  "owner_opt": {
+    "all": {
+      "labels": 37,
+      "pairs": 501,
+      "targets": 501,
+      "sets_sha256": "18f975a0766bac4ffe237ed5e22920d6cff6bacb60918ffa3cee06b03408df25"
+    },
+    "excluding_L2C": {
+      "labels": 36,
+      "pairs": 496,
+      "targets": 496,
+      "sets_sha256": "d72553d7e572f9f6173b54811ec2b305067cffae274e52c4c09987546957ef84"
+    }
+  },
+  "appendix": {
+    "rows": 254,
+    "ids_sha256": "6a4df5ffd2b51a0d0bb6c9438038ff41063f369443fc76dce3f9037a070d1390",
+    "signed": false,
+    "usage": "TEXT_ONLY_HOLD"
+  },
+  "outside_dictionary": {
+    "target_subgroup": {
+      "labels": 26,
+      "pairs": 848,
+      "targets": 848,
+      "sets_sha256": "61a704474ec4ee88404e53397bfa2823518cfcfc2fa6e325de339f6c237d4e59"
+    },
+    "null_subgroups": 8294
+  },
+  "aliases_applied": 0,
+  "production_writes": 0,
+  "accepted_gain": 0,
+  "dictionary_sha256": "6cec3a6b0fa3000d4049e3df40f2f0a5575b505081308fdf9e197c10b5d22006"
+}
