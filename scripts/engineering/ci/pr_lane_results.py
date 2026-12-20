@@ -40,6 +40,9 @@ _TARGET_CLASSIFICATION_RUNTIME_TEST = (
 )
 _TARGET_EFFECTIVE_SUBCLASS_TEST = "tests/contract/test_target_effective_subclass.py"
 _TARGET_EC_CONTRACT_TEST = "tests/contract/test_target_ec_axis.py"
+_RF211_TAXONOMY_INVENTORY_TEST = (
+    "tests/unit/iuphar_target_class/test_rf211_taxonomy_inventory.py"
+)
 
 SUCCESS = "success"
 FAILURE = "failure"
@@ -1225,6 +1228,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         IUPHAR_POLICY_TEST,
         "tests/unit/iuphar_target_class/test_rf000_target_classification.py",
     ),
+    "src/iuphar_target_class/rf211_taxonomy_inventory.py": (
+        _RF211_TAXONOMY_INVENTORY_TEST,
+    ),
+    _RF211_TAXONOMY_INVENTORY_TEST: (_RF211_TAXONOMY_INVENTORY_TEST,),
     "src/iuphar_target_class/identifier_roles.py": (
         IUPHAR_IDENTIFIER_ROLES_RF002_TEST,
         IUPHAR_POLICY_TEST,
@@ -1745,6 +1752,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "docs/05-operations/runbooks/iuphar-target-classification.md": (
         DOC_CROSSREF_INTEGRITY_TEST,
         IUPHAR_IDENTIFIER_ROLES_RF002_TEST,
+        _RF211_TAXONOMY_INVENTORY_TEST,
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
     "docs/05-operations/runbooks/schema-evolution.md": (
@@ -4124,6 +4132,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/target-gold-v13/": (
         IUPHAR_RF005A_SUBCLASS_LOSSES_TEST,
         IUPHAR_RF100_READINESS_TEST,
+        _RF211_TAXONOMY_INVENTORY_TEST,
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
     "reports/evidence/12461/": (
