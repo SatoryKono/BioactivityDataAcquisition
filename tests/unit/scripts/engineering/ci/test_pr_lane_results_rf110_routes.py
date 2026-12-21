@@ -91,3 +91,17 @@ def test_rf108_reconciliation_selects_the_independent_audit() -> None:
         result = build_shadow_compare([path], repo_root=_ROOT)
         assert result["selected"] == [audit]
         assert not result["covers_full_suite"]
+
+
+def test_rf116_reconciliation_keeps_the_run_route() -> None:
+    audit = "tests/unit/iuphar_target_class/test_rf116_reconciliation_14796.py"
+    run = "tests/unit/iuphar_target_class/test_rf116_run_14795.py"
+    for name in ("verdicts.csv", "passport.json", "README.md"):
+        path = f"reports/evidence/14796/{name}"
+        result = build_shadow_compare([path], repo_root=_ROOT)
+        assert result["selected"] == [audit]
+        assert result["covers_full_suite"] is False
+        both = build_shadow_compare(
+            [path, "reports/evidence/14795/run.json"], repo_root=_ROOT
+        )
+        assert sorted(both["selected"]) == sorted([run, audit])
