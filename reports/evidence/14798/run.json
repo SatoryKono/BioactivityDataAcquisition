@@ -1,0 +1,235 @@
+{
+  "base": "e9c311bd842ce561c51ae7cd27581e49a442ea06",
+  "biological_accuracy_accepted": false,
+  "check_status": "BLOCKED",
+  "counts": {
+    "accepted_scientific": 0,
+    "gold_frame": 9142,
+    "gold_ids_listed": 0,
+    "rejected_scientific": 0,
+    "rf008_composition_accepted": 92,
+    "rf008_composition_rejected": 20,
+    "rf008_named": 112,
+    "rf008_scientific_remainder": 112,
+    "rf115_independent_labels": 0,
+    "rf115_named": 1536,
+    "rf115_remainder": 1536
+  },
+  "depends_on": 14797,
+  "frames": {
+    "gold": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "excluded": {
+        "acellular": 245,
+        "multicomponent_target_id": "CHEMBL3390824",
+        "unicellular": 1326
+      },
+      "rows": 9142,
+      "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "version": 13
+    },
+    "silver": {
+      "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "rows": 10714,
+      "version": 24
+    }
+  },
+  "groups": {
+    "added_parents": {
+      "count": 685,
+      "sorted_id_lf_sha256": "2f8b6da5beaece8e121cd3849793141fc6fefc9278c37de11650c8366097387e"
+    },
+    "blind": {
+      "count": 1536,
+      "sorted_id_lf_sha256": "0301b0962142fe369cc5a001f2dd553de1b03b138eca654362a07479f74add89"
+    },
+    "gold": {
+      "count": 9142,
+      "sorted_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"
+    },
+    "historical": {
+      "count": 112,
+      "sorted_id_lf_sha256": "413a2b936a2c320379f22f30d7c73f688f1c1538950394fea4a6df08b48c862e"
+    },
+    "in_gold": {
+      "count": 92,
+      "sorted_id_lf_sha256": "c8de65e02e245d4203e8a908a2ec7ce19cc3e4e78ee597cf43f0fab891bce782"
+    },
+    "outside_controls": {
+      "count": 100,
+      "sorted_id_lf_sha256": "8a1d38e21d43b64a03d45c42aafa588833dbc7d70e226ba2a303b59edb362592"
+    },
+    "outside_gold": {
+      "count": 20,
+      "sorted_id_lf_sha256": "93c018652d53c16f650a19695edca7276f54c20d03618a2b91de1207354bd696"
+    },
+    "registry": {
+      "count": 979,
+      "sorted_id_lf_sha256": "8fe3d0204b0f295fcd13435465ad58807658b8b0c1a55d0317bf303d066a801b"
+    },
+    "registry_and_added": {
+      "count": 228,
+      "sorted_id_lf_sha256": "334d1ac2932aeccc7d6f548b9d3ea7743eb5e1f033ef7aee8b4a4abc6b755693"
+    },
+    "rf22": {
+      "count": 22,
+      "sorted_id_lf_sha256": "0ff96e6de833f7ae1043ad61cc53df93bfebce723f7524df2f4bd41d71bca202"
+    },
+    "rf90": {
+      "count": 90,
+      "sorted_id_lf_sha256": "b08a225cabbb45a957af340f8eb8c549c4f8bbc0cb1e47956fced2e823a6a47c"
+    },
+    "silver": {
+      "count": 10714,
+      "sorted_id_lf_sha256": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4"
+    }
+  },
+  "hand_check": {
+    "bound_denominator_with_unknown": "7",
+    "bound_unknown_as_correct": "5/7",
+    "bound_unknown_as_wrong": "1/2",
+    "empty_stratum_threshold_claim": "refused",
+    "fixture": "two_strata_unequal_weights_repeated_component_missing_conclusion",
+    "missing_conclusion_kept_unknown": true,
+    "real_gold_sampling": "NOT_RUN",
+    "repeated_component_counted_once": true,
+    "seed": null,
+    "share_known_checked": "7/11",
+    "stratum_a": {
+      "N": 4,
+      "inclusion_probability": "1/2",
+      "n": 2,
+      "selected": [
+        "correct_repeated_component",
+        "wrong"
+      ],
+      "weight": "2"
+    },
+    "stratum_b": {
+      "N": 4,
+      "inclusion_probability": "2/3",
+      "n": 2,
+      "selected": [
+        "correct",
+        "missing_conclusion"
+      ],
+      "weight": "3/2"
+    },
+    "variance_known_ratio": "8/121",
+    "variance_stratum_a_known": "2",
+    "variance_stratum_b": "NOT_ESTIMATED_ONE_SELECTED_GROUP_HAS_NO_CONCLUSION",
+    "weighted_denominator_known_checked": "11/2",
+    "weighted_numerator_known_correct": "7/2"
+  },
+  "historical_rf008_rebinding": {
+    "enzyme": {
+      "biological_accuracy_accepted": false,
+      "receipt": "f0d327bf089ce454a70b532514df736a087069623c3d3791ec9119a69c8f89d0",
+      "reused_as_new_rf111_receipt": false,
+      "run_id": "da361cc7-7498-42e4-a9ec-4316ee92987d",
+      "status": "PASS"
+    },
+    "family": {
+      "biological_accuracy_accepted": false,
+      "receipt": "51bb50c47cb48fc68344c6a5ea4c642db3fae98676e9a42e1cb79c227efd4464",
+      "reused_as_new_rf111_receipt": false,
+      "run_id": "fe0fb78c-16d3-44c5-ad44-507427d2d637",
+      "status": "PASS"
+    },
+    "joint1": {
+      "biological_accuracy_accepted": false,
+      "receipt": "1394a6c0ba1262c0fd7b9524dedaf9dc62a57ec88450d4d869b0c32b0ff5addc",
+      "reused_as_new_rf111_receipt": false,
+      "run_id": "37bad9f5-57fd-4bc7-b3f3-28c66e217196",
+      "status": "PASS"
+    }
+  },
+  "input_manifest_sha256": "48ed6d10f909555be8441d478da2db3c702bb09d9e578c65d65c3eee88829467",
+  "input_sha256": {
+    "configs/reference/iuphar/reviewed-subclasses/v1/manifest.json": "3ed77b58d85d8af035add98847f49231ca3211aeae815f61344c4e742ce5e2ad",
+    "docs/plans/14626-RF111-independent-review-plan.md": "8fb7d2bf8853e3db3cf95a6315dc2db160281016dcb92911f8b473ed8cd3cc2b",
+    "reports/evidence/14782/decisions-979.csv": "2af71ed6a4c0eee0921660d4ef927ac1d2bf48021c15aee90bc26409305098e4",
+    "reports/evidence/14797/input-manifest.json": "48ed6d10f909555be8441d478da2db3c702bb09d9e578c65d65c3eee88829467",
+    "reports/evidence/14797/protocol.md": "c4b91bf0a772b373ba0561238b5e69c0a20722f30aa34cf15f0a7fb8cfa50888",
+    "reports/evidence/target-gold-v13/qualification.json": "c9395bfed6d0c41710471056f71e681643e2d91f2988a802c35e5dbe8ce9611f",
+    "reports/evidence/target-gold-v13/rf003b-pairs.csv": "8a3c32fd7afef286ef15835e3afb59308c2b684c797553602ff9d49af53453d0",
+    "reports/evidence/target-gold-v13/rf005a-control-set.json": "102ab2ef3208cf9c989666d06e6217208412db77d0c9785fdb6f0fc59c482495",
+    "reports/evidence/target-gold-v13/rf005a-independent.csv": "c43c977e70f3076d43259996355fff4a6466ff731be23f8e7fad560efe6ebf2c",
+    "reports/evidence/target-gold-v13/rf005a-independent.json": "27b265468efbd513f079c4816b4b31a5d00a3946030f7a10391cb3d659dd37a6",
+    "reports/evidence/target-gold-v13/rf005b-qualification.json": "296bfe86ae2d9606ce35769c8385403b5af5dfffd5f12e4643419fd739f0955f",
+    "reports/evidence/target-gold-v13/rf100-readiness.json": "390b31dca1393316f9da830a90e0f30cb1c6a2052bb1099e3d07cb4cf0188855",
+    "reports/evidence/target-gold-v13/rf115-inputs.json": "fc98aa14edea04aa6d30f8144787ce12c83ee6bcc55b268be24196d388b7b838"
+  },
+  "issue": 14798,
+  "local_inputs_absent": [
+    "rf005c-user-approved-979.csv",
+    "cohort.json",
+    "class-references.csv",
+    "parents-685.csv",
+    "history-9142.csv",
+    "cohort-crosschecks.json",
+    "selection.json",
+    "delivery-v2.json",
+    "reviewer-v2.zip",
+    "blind-review-v2.csv",
+    "review-protocol-v2.md"
+  ],
+  "new_rf008_receipt": null,
+  "overlap": {
+    "historical_and_added": [],
+    "historical_and_registry": [
+      "CHEMBL1781866",
+      "CHEMBL2364674",
+      "CHEMBL2364679",
+      "CHEMBL2730",
+      "CHEMBL3694",
+      "CHEMBL4105888",
+      "CHEMBL4295791",
+      "CHEMBL4295803",
+      "CHEMBL4295870",
+      "CHEMBL4295928",
+      "CHEMBL4295979",
+      "CHEMBL4295980",
+      "CHEMBL4680039",
+      "CHEMBL4680041",
+      "CHEMBL5291600",
+      "CHEMBL5724621",
+      "CHEMBL5724913",
+      "CHEMBL6067031",
+      "CHEMBL6067061"
+    ],
+    "outside": 100,
+    "registry_and_added": 228
+  },
+  "parent": 14626,
+  "prerequisites": {
+    "approved_decision_method": false,
+    "gold_sampling_started": false,
+    "independent_review": "PENDING",
+    "independent_seed": null,
+    "l2d_profile_directory": null,
+    "new_rf008_command": "NOT_RUN",
+    "qualified_l2d_candidate": false,
+    "reason": "missing qualified RF-109 candidate, RF-110 regression, frozen RF-115 labels and approved threshold",
+    "rf115_freeze": "BLOCKED"
+  },
+  "protocol": "RF-111-inputs-v1",
+  "protocol_sha256": "c4b91bf0a772b373ba0561238b5e69c0a20722f30aa34cf15f0a7fb8cfa50888",
+  "reconstructed_from_committed": {
+    "added_685": "reports/evidence/target-gold-v13/rf005a-independent.csv",
+    "blind_1536": "reports/evidence/target-gold-v13/rf115-inputs.json",
+    "historical_112": "reports/evidence/14797/input-manifest.json",
+    "registry_979": "reports/evidence/14782/decisions-979.csv"
+  },
+  "release_decision": "NO-GO",
+  "remainder": [
+    "scientific RF-008 replay on a qualified L2D candidate",
+    "RF-115 independent labels for all 1536 cards",
+    "Gold v13 probability sample after freeze and approved method",
+    "Gold v13 9142 ID listing; history-9142.csv absent and committed evidence lists only 3648 unique target_id",
+    "Silver v24 evidence recount on 10714 rows",
+    "new RF-008 receipt"
+  ],
+  "rf008_cases_sha256": "fb539fdff939f0030f0f3bfa73f02adb19eaea94327574ab6af40d104bf88c1f",
+  "rf115_cases_sha256": "0ce0addd96f33ee71432d2bcb89ec44cbf80416826e585d9ad399b9c480b94d5"
+}
