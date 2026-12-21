@@ -14,7 +14,7 @@ jest.mock('@grafana/ui', () => ({
       warning: { text: '#f59e0b', transparent: 'rgba(245, 158, 11, 0.15)', border: '#d97706' },
       info: { text: '#38bdf8', transparent: 'rgba(56, 189, 248, 0.15)', border: '#0284c7' },
       text: { primary: '#f8fafc', secondary: '#94a3b8' },
-      background: { secondary: '#1e293b' },
+      background: { primary: '#111827', secondary: '#1e293b' },
       border: { medium: '#64748b' },
     },
   }),
@@ -86,7 +86,9 @@ it('keeps source failure distinct from a successful response without an assessme
     ok: true, json: async () => ({ replay_readiness: [] }),
   });
   const view = render(<ReplayVerdict {...props(RUN)} />);
-  expect(await screen.findByRole('alert')).toHaveTextContent(nextActions['QUERY ERROR']);
+  const alert = await screen.findByRole('alert');
+  expect(alert).toHaveTextContent(nextActions['QUERY ERROR']);
+  expect(alert.querySelector('span')).toHaveStyle({ backgroundColor: '#111827', color: '#ef4444' });
   view.rerender(<ReplayVerdict {...props('other-run')} />);
   expect(await screen.findByText('Unknown · no saved readiness')).toBeInTheDocument();
 });
@@ -130,6 +132,7 @@ it.each([
     expect(screen.getByText(nextActions[verdict])).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Review Exact Replay Checks' })).toHaveAttribute('href', checksHref.replace('${run_id}', RUN));
     if (verdict === 'BLOCKED') {
+      expect(badgeHost?.querySelector('output')).toHaveStyle({ backgroundColor: '#111827' });
       const blocker = screen.getByText('First blocker: terminal status');
       expect(blocker.nextElementSibling?.textContent).toContain(nextActions.BLOCKED);
     } else {

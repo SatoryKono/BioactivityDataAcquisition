@@ -78,7 +78,8 @@ OK, BLOCKED to ERROR, INSUFFICIENT to INCOMPLETE and UNSUPPORTED to N/A.
 Missing quality evidence on a modern report is INCOMPLETE; it never becomes OK.
 
 Status text colors are named Grafana theme tokens (`DASH-COLOR-002`):
-OK/success `green`; WARN `orange`; partial/shutdown `yellow`;
+OK `semi-dark-green`; success `green`; WARN `text` (orange foreground
+is below normal-size contrast in Light); partial/shutdown `yellow`;
 ERROR/failed/query error `red`; unfinished `orange`; INCOMPLETE `text`;
 in progress/running `blue`; N/A `gray`; UNKNOWN `text`; dry_run `purple`.
 Tokens are resolved against the active theme, so the same status keeps its hue

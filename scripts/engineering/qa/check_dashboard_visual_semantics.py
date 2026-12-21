@@ -10,7 +10,9 @@ from typing import Any, cast
 
 DASHBOARDS_DIR = Path("grafana/dashboards")
 ADAPTIVE_DASHBOARDS_DIR = Path("grafana/dashboards-adaptive")
-VERDICT_COLORS = frozenset({"green", "orange", "red", "yellow", "dark-orange"})
+VERDICT_COLORS = frozenset(
+    {"green", "orange", "red", "yellow", "dark-orange", "semi-dark-green"}
+)
 
 # Grafana payloads are recursively heterogeneous JSON.  Keep the dynamic type
 # at this file-format boundary while exposing precise panel collections to the
@@ -53,6 +55,7 @@ NAMED_STATE_COLORS = (
     "orange",
     "purple",
     "red",
+    "semi-dark-green",
     "text",
     "transparent",
     "yellow",
@@ -226,7 +229,9 @@ def _semantic_palette(value: object) -> object:
     if isinstance(value, dict):
         return {
             key: {
-                "text": "gray",
+                "text": "orange" if value.get("text") == "WARN" else "gray",
+                "semi-dark-green": "green",
+                "dark-orange": "orange",
             }.get(item, item)
             if key == "color" and isinstance(item, str)
             else _semantic_palette(item)

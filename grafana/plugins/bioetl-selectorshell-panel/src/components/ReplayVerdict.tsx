@@ -41,7 +41,7 @@ function verdictTone(key: string | undefined, theme: GrafanaTheme2): SemanticTon
     return {
       marker: '■',
       color: theme.colors.error.text,
-      bg: theme.colors.error.transparent,
+      bg: theme.colors.background.primary,
       border: theme.colors.error.border,
     };
   }
@@ -61,7 +61,7 @@ function verdictTone(key: string | undefined, theme: GrafanaTheme2): SemanticTon
     return {
       marker: '✕',
       color: theme.colors.error.text,
-      bg: theme.colors.error.transparent,
+      bg: theme.colors.background.primary,
       border: theme.colors.error.border,
       dashed: true,
     };
