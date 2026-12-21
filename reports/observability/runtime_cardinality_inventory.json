@@ -1826,7 +1826,6 @@
       "grafana/README.md"
     ],
     "bioetl_l0_status": [
-      "docs/03-guides/dashboards/panels/bioetl-incident-v1-panels.md",
       "docs/04-reference/observability/alerting-guide.md",
       "docs/04-reference/observability/metrics-catalog.md",
       "grafana/README.md"
