@@ -24,5 +24,10 @@ def test_rf210_route(issue: int, artifact: str, contract: str, readme: bool) -> 
         [f"reports/evidence/{issue}/{name}"],
         repo_root=Path(__file__).resolve().parents[5],
     )
-    assert report["selected"] == [f"tests/contract/test_l3a_{contract}.py"]
+    contracts = (
+        ("passport", "qualification", "rollback") if issue == 14842 else (contract,)
+    )
+    assert sorted(report["selected"]) == [
+        f"tests/contract/test_l3a_{name}.py" for name in contracts
+    ]
     assert report["covers_full_suite"] is False
