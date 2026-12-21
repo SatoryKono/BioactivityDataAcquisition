@@ -4200,6 +4200,9 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14822/": (
         "tests/unit/iuphar_target_class/test_taxonomy_cohort_profile.py",
     ),
+    "reports/evidence/14833/": (
+        "tests/unit/iuphar_target_class/test_gpcr_review_14833.py",
+    ),
     "reports/evidence/target-gold-v13/": (
         IUPHAR_RF005A_SUBCLASS_LOSSES_TEST,
         IUPHAR_RF100_READINESS_TEST,
