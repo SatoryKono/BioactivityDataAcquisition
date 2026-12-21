@@ -183,6 +183,8 @@ def test_issue_5562_skip_inventory_entries_are_individually_accountable() -> Non
         "#14855": 1,
         # RF-215 replays the external Silver v24, Gold v13 and offline profile 005.
         "#14832": 1,
+        # RF-106 uses external EC submissions and the pinned 005 Delta inputs.
+        "#14817": 1,
     }
 
 
