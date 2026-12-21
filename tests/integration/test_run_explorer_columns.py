@@ -158,7 +158,7 @@ def test_compact_view_keeps_ten_data_fields_and_every_handoff():
         assert overrides[name]["links"] == []
         assert "${__value" not in actions_by_title[title]["url"]
     assert (
-        "${__data.fields.workflow_passport_path:raw}"
+        "${__data.fields.workflow_passport_url:raw}"
         in actions_by_title["Workflow passport"]["url"]
     )
     retained = next(

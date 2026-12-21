@@ -234,7 +234,8 @@ def test_pfill_12_browse_explains_artifact_backing_and_backend_failure() -> None
     assert '"run_label": $substring(run_id,0,8)' in selector
     assert '"workflow_id": workflow_id != "" ? workflow_id : "N/A"' in selector
     assert (
-        '"workflow_passport_path": $substringAfter(workflow_passport_url,' in selector
+        '"workflow_passport_url": $validWorkflowPassport ? workflow_passport_url : ""'
+        in selector
     )
     assert (
         '"pipeline_passport_url": $validPassport ? pipeline_passport_url : ""'

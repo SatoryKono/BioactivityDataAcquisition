@@ -141,6 +141,12 @@ _PIPELINE_PASSPORT_ORIGIN_GUARD = (
 _PIPELINE_PASSPORT_FAIL_CLOSED = (
     '"pipeline_passport_url": $validPassport ? pipeline_passport_url : ""'
 )
+_WORKFLOW_PASSPORT_ORIGIN_GUARD = _PIPELINE_PASSPORT_ORIGIN_GUARD.replace(
+    "pipelines", "workflows"
+)
+_WORKFLOW_PASSPORT_FAIL_CLOSED = (
+    '"workflow_passport_url": $validWorkflowPassport ? workflow_passport_url : ""'
+)
 
 
 def _supplier_action_path_templates() -> tuple[str, ...]:
@@ -343,7 +349,10 @@ def test_link_urls_use_allowlisted_schemes() -> None:
                     "/ops/observability/pipeline-run-report"
                 )
                 continue
-            if url == "${__data.fields.pipeline_passport_url:raw}":
+            if url in {
+                "${__data.fields.pipeline_passport_url:raw}",
+                "${__data.fields.workflow_passport_url:raw}",
+            }:
                 # Run Explorer bounds pipeline_passport_url in JSONata to the
                 # canonical GitHub pipelines passport directory and falls back
                 # to "" when absent/invalid so broken links never target root.
@@ -359,8 +368,12 @@ def test_link_urls_use_allowlisted_schemes() -> None:
                 root_selector = str(
                     report_table["targets"][0].get("root_selector") or ""
                 )
-                assert _PIPELINE_PASSPORT_ORIGIN_GUARD in root_selector
-                assert _PIPELINE_PASSPORT_FAIL_CLOSED in root_selector
+                if url == "${__data.fields.pipeline_passport_url:raw}":
+                    assert _PIPELINE_PASSPORT_ORIGIN_GUARD in root_selector
+                    assert _PIPELINE_PASSPORT_FAIL_CLOSED in root_selector
+                else:
+                    assert _WORKFLOW_PASSPORT_ORIGIN_GUARD in root_selector
+                    assert _WORKFLOW_PASSPORT_FAIL_CLOSED in root_selector
                 continue
             if url.startswith("${__data.fields.action_path:raw}"):
                 # Identity handoff: the donor projects dashboard paths, and the

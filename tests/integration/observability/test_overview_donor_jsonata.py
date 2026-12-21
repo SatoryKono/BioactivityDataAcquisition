@@ -220,6 +220,56 @@ def test_run_catalog_snapshot_preserves_labels_values_and_order_across_freshness
     assert json.loads(stale_rows[0]["value"]) == {"items": options, "state": "stale"}
 
 
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_workflow_passport_selector_omits_missing_and_untrusted_urls(profile):
+    model = json.loads(
+        (Path("grafana") / profile / "bioetl-run-explorer-v1.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    panel = next(p for p in model["panels"] if p["id"] == 3010)
+    selector = panel["targets"][0]["root_selector"]
+    origin = "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/04-reference/passports/"
+    valid = origin + "workflows/chembl-core.md"
+    urls = [
+        "",
+        "N/A",
+        "—",
+        "-",
+        None,
+        "https://example.com/workflow.md",
+        origin + "pipelines/chembl-assay.md",
+        valid,
+    ]
+    payload = {
+        "index_state": "fresh",
+        "items": [
+            {
+                "run_id": f"9e36e5b0-f44e-4d11-b8bf-{index:012d}",
+                "pipeline": "chembl_assay",
+                "workflow_id": "chembl_core" if value == valid else "",
+                "workflow_passport_url": value,
+                "pipeline_passport_url": origin + "pipelines/chembl-assay.md",
+                "report_url": "/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/report",
+                "report_label": "Open report",
+            }
+            for index, value in enumerate(urls)
+        ],
+    }
+    rows = evaluate_donor(payload, selector)
+    assert [row["workflow_passport_url"] for row in rows] == [""] * (len(urls) - 1) + [
+        valid
+    ]
+    assert rows[-1]["workflow_passport_path"] == valid.removeprefix(
+        "https://github.com/SatoryKono/BioactivityDataAcquisition/"
+    )
+    assert all(
+        row["pipeline_passport_url"].endswith("/pipelines/chembl-assay.md")
+        and row["report_label"] == "Open report"
+        for row in rows
+    )
+
+
 @pytest.mark.parametrize(
     ("payload", "badge", "sentinel"),
     [
