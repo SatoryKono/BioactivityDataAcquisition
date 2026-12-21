@@ -2108,13 +2108,26 @@ def apply_control_plane(data: dict[str, Any]) -> None:
     )
     for key in ("datasource", "targets", "transformations", "fieldConfig"):
         action.pop(key, None)
-    checks_url = _by_id(data, 9422)["links"][0]["url"]
-    for panel in _walk(data["panels"]):
-        for link in panel.get("links", []):
-            if link.get("url") == checks_url:
-                link["title"] = "Review Exact Replay Checks"
+    _canonicalize_replay_checks_links(data)
     _ensure_field_projection(_by_id(data, 9423), _REPLAY_CHECK_FIELDS)
     _stamp_checkpoint_empty_rows(data)
+
+
+def _canonicalize_replay_checks_links(data: dict[str, Any]) -> None:
+    """Keep the same link destination labeled once across the board."""
+    checks_url = _by_id(data, 9422)["links"][0]["url"]
+    for panel in _walk(data["panels"]):
+        links = []
+        checks_seen = False
+        for link in panel.get("links", []):
+            if link.get("url") == checks_url:
+                if checks_seen:
+                    continue
+                link["title"] = "Review Exact Replay Checks"
+                checks_seen = True
+            links.append(link)
+        if "links" in panel:
+            panel["links"] = links
 
 
 def inventory(data: dict[str, Any]) -> tuple[int, int]:
