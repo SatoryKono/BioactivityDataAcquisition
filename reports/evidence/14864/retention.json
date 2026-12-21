@@ -1,0 +1,181 @@
+{
+  "base": "e9c311bd842ce561c51ae7cd27581e49a442ea06",
+  "comparisons": {
+    "excluded": {
+      "digests": {
+        "business": "c305d0da51ad34f7894289552d3d77f5aadaa7f45e1fe96ad138b0d49570d0a6",
+        "evidence": "658cdc7ba01f9539f3010ead6277ad164d5133b3bb6c351017b415957ee90e87",
+        "ids": "6b2bc6b90a981c5d9e46bcdff32613d738f5073d41b7df11e493ba832a1d6045",
+        "material": "38e09e78614cb4f9495d74acea30350927df26b2d3040dd6de31e7d648908c83",
+        "retained": "8c003ef3f305f712f16263438dd3d18b4a4a7c303a1536df487a24139b83293b"
+      },
+      "mismatches": 0,
+      "rows": 1572
+    },
+    "gold": {
+      "digests": {
+        "business": "4ada9f9f63148ef6a1c2c734b8855fa471bd4c0e0e286433a3c96b0a8c0e1cdb",
+        "evidence": "a6678314ee6528814e6436854a8cd78dec74c013110d41e3033cd616d1852340",
+        "ids": "b3560867b308736b5e1cbe60ff082b3898565f9a1471d7546974ec0cf99d3c47",
+        "material": "50d8306f0dd1fdf8429ab108ee6e6ccb8c3cdb453b1399b42f2e87f5b8180f60",
+        "retained": "f9d4136eb1c5d0a86a2e3ac786792007cf46849997adc700fa900b8799db78e0"
+      },
+      "mismatches": 0,
+      "rows": 9142
+    },
+    "silver": {
+      "digests": {
+        "business": "60a0d42b884bec9369070826bd32920d45fbed80cd508e1564c27ecf7e504c4e",
+        "evidence": "db4515550a35323a83f3531a96c679361c36824444bf222109ad2fa7982e0e18",
+        "ids": "11873dc764009533ddd021ad009e6034e553d16fde3b90f5f8e1e47320d3400c",
+        "material": "e0d6ab4465b56286fd7d993404be15c74fa67e32d295cd3b81ea9404c5414e45",
+        "retained": "7764ad0de450041f73ff2b8fec6d4b4216e0295858fec94ef6a590bcb4fdde4c"
+      },
+      "mismatches": 0,
+      "rows": 10714
+    }
+  },
+  "compatibility_sha256": "62e0a716a486599e102266b439061345614aeab741a06aae86c24928046a76f6",
+  "deleted": [],
+  "deletion_authorized": false,
+  "inputs": {
+    "gold": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "ids_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "log": "b723db94cc672c55cbed0fd30b2d7676b91d216db49f15a9f39227ede627cc60",
+      "parts": [
+        "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d"
+      ],
+      "rows": 9142,
+      "version": 13
+    },
+    "silver": {
+      "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "ids_sha256": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "log": "7a62154e0ddc6fd4d2f9733f5f36a971cea9151c851e751db2e8e9c6efc1afc5",
+      "parts": [
+        "c68c77c9d78fb9722df1ee2bae5619f0b6695c58b96498160734354f6590c119"
+      ],
+      "rows": 10714,
+      "version": 24
+    }
+  },
+  "inventory_sha256": "c7f3be5aa15f9be567b219766965bef7768f67edf62adf4093f719bd5c195fd4",
+  "issue": 14864,
+  "parent": 14668,
+  "profiles": {
+    "005": {
+      "projection_sha256": {
+        "gold/CHEMBL3879864": "352c2965536ed1144d2e21c2fbe47a8ee61b3c7796ecd96161ea822d420899ff",
+        "gold/CHEMBL4523281": "30fd2b50d9e2deae4a2dbc6d6e3732151bf9520d714518aa0c398b185982d877",
+        "gold/CHEMBL6066961": "45ac9655394c84aa13e6e01d6a8fdf7f4ca76ffac14231d53f5b4652adefc210",
+        "silver/CHEMBL1641338": "345f1cecbb4148818b85335e78d8faa0a8b10016c9e282393d68fb33429eb692",
+        "silver/CHEMBL2065": "26b26c2ec615db316b0161299fe82705fc26f21aa5b8f5e698ebdcb80b6521b7",
+        "silver/CHEMBL3879864": "d01b50d58950ecaa7e35ff4a8adebf01b00b79082457550ceb275d7fea710903",
+        "silver/CHEMBL3885665": "330064d51374d802251be3490e561d9ea0bcc909f984c51e7002571a838831d8",
+        "silver/CHEMBL4008": "4682f4ada40b63a5d21127cb635291f788d94d8fb16b012f45c84de9f291d12a",
+        "silver/CHEMBL4295568": "164b8b8e0dbd29b78a75f01d79deed5746070871a93fda4f4459833e91021673",
+        "silver/CHEMBL4523281": "d8720d778addbf7654eae9606852a86111b82d79549ce47135890bbfcc0fbfd4",
+        "silver/CHEMBL5012": "31c84729451c8e31179ad302ce6ea1d25572424397c1b1712a535a879f656fdd",
+        "silver/CHEMBL6066961": "d6cb5aff159798af42fa67c10ebec70cef55cc721d3a7371161d4ce4c37c1620"
+      },
+      "refusal_details_sha256": "dfc9637d1665824ae37036aa1a559e74302c968e4cdaca039b6f53771441c814",
+      "sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477"
+    },
+    "L2A": {
+      "projection_sha256": {
+        "gold/CHEMBL3879864": "d93ab44348348d30dee04349f50aae58761656e688ba46204a77049724d98426",
+        "gold/CHEMBL4523281": "9e01f8016aadac023590ec7f8c3fe59fde0b839a263746842be42f3411f1c61c",
+        "gold/CHEMBL6066961": "39faecfb305c4a4fc7458bf3a3dd37f03dba4731d0cc1867b749c50b1b358f3d",
+        "silver/CHEMBL1641338": "ef72f75d7c4e47920db64c313c18b8dcd5dedfb57d37a7c0771b3d1c8f98e6a2",
+        "silver/CHEMBL2065": "88aabc5fb000369e7285b9b10288c4d9adb35b2852317508bf8d09038f602ce0",
+        "silver/CHEMBL3879864": "e97dc7f4e650c088d19ba1260bde855c097ad7486f4a48528a922da582591b09",
+        "silver/CHEMBL3885665": "563c934528d5d9721e42e84694bc71d62a0c2bfc5555ae71d5ba2641281b867d",
+        "silver/CHEMBL4008": "e459fc378d1a9efeb1ea4702c42d7c51e97bea89afaa96031924216c8fb2911b",
+        "silver/CHEMBL4295568": "1ac4d354571d492e31c0519fa1a6c7fc2761324e070c6b5e191c395c557e4281",
+        "silver/CHEMBL4523281": "12f33d59a44b681cdbe931ea36bbbb1762652bfb681dad6da26fceeef1a887b2",
+        "silver/CHEMBL5012": "52ddfd74bcee1d363c3d2723536e7b7a80344accdb3fbe3bbf96cd10055e0df6",
+        "silver/CHEMBL6066961": "7981228e52999fde2240c3e665226a8dbf0307566c09e1ec070752f36386db1d"
+      },
+      "refusal_details_sha256": "850280ca1cf712d5d9b7eeec112838cea8ef51ababc651f0d1c37ecae6a78899",
+      "sha256": "7a64a7b0b00fd4923d7d845603fc1c58a53cc34cfaf620b3b2b7c0fd6b486db4"
+    },
+    "L2B": {
+      "projection_sha256": {
+        "gold/CHEMBL3879864": "fd5509b1e683bb1f063ba6014ae1f473bb01e45acb8de66e030507403f73b2f9",
+        "gold/CHEMBL4523281": "6eee8c57bd0bbb5297682297d843656002247fb2782d09bf8dab706c9cf01be3",
+        "gold/CHEMBL6066961": "4dcbc1c2792defff0a3f3cbf716b052f3118d84480d2f1f674863bc25fe097c8",
+        "silver/CHEMBL1641338": "3f7524ae7b703b9e88e3792ac0a8a722841f3184405f8a1a2ad1d51210243179",
+        "silver/CHEMBL2065": "d76dad5fcbe118723917a90e2870ea58b16616cad806f3ae18739cdd63d23f10",
+        "silver/CHEMBL3879864": "13865ce285fe3c125433ae802fd4b2a6933dcf36c018dd649d09440f7b092de4",
+        "silver/CHEMBL3885665": "e446df747d3728194ea3f4d5cba30e996a6849d2d7c504efc29c250042ce1734",
+        "silver/CHEMBL4008": "1bc171598180615bdb1a08b3f7b7cba9c299e706ca948f227a6334c5af91b5a5",
+        "silver/CHEMBL4295568": "d118a96212f3dfe0dfa71a133373f05c21cd4e1c630a60f4b2d6795701c727f6",
+        "silver/CHEMBL4523281": "7763b28b0899bbcf7138a173566cfb0d29c240fad895a8dd370e9ae1bc302212",
+        "silver/CHEMBL5012": "9eefe383f9eedd892fc8267441f7a5bb1bf58376275cfd0d7a9fa2bd8ece87cc",
+        "silver/CHEMBL6066961": "5bcc6fa9224d8c571538a7b7c20d59a772060f2d1f998ff67268bd96a68a3505"
+      },
+      "refusal_details_sha256": "f560b2db59600ca34c3c554c7ee30983cff3d5cffa0051c0abf305173aa5c51b",
+      "sha256": "e964bae9ccf4c782f94163031183b1195beba013194c13839ce86677a592fd44"
+    },
+    "L2C": {
+      "projection_sha256": {
+        "gold/CHEMBL3879864": "dbc210cc103ec6cf9141f97553307fda618db620d5c9c9d41797d2f5db03b0cb",
+        "gold/CHEMBL4523281": "2df74340c9f71014fae1b8349b4a23e16a63433935a501359b545b240cb844f2",
+        "gold/CHEMBL6066961": "15532b0e400f93074f7e2399447b44675a41b141c78a9c2fadd2689e2b3d6a34",
+        "silver/CHEMBL1641338": "2dc835661528cf685db7d3da139504fa9af7c3a025180659f0c6c30d87f27044",
+        "silver/CHEMBL2065": "36c61e457da3b401aa900a82e534adeddc5e89180f63fd87c97db322a8134c78",
+        "silver/CHEMBL3879864": "e438fce0b1d5dbf42f91f37087b0b27f7558172fe29a576ba1ec10f6a7f5950b",
+        "silver/CHEMBL3885665": "619c5cb6c44b5d0451769bc3b89440386061aab74c2f97c3b664eeca8a2285d3",
+        "silver/CHEMBL4008": "3a726775f4e29af4303b9a19f3b123fd314cb389b96861e6089b4bdcc1b42e7e",
+        "silver/CHEMBL4295568": "3d3ddbcfd8437b996e0c09c131233531295946bafa034bc71e463643bfd6fefe",
+        "silver/CHEMBL4523281": "3901713d276511b4a8d2aa757d80c904e2a266ebbd2ffe20d9631cd6e5ec7471",
+        "silver/CHEMBL5012": "050ac154bb4f6ccbffba1d44fcd57064b33988afe86547b6e2a9dafda67602c3",
+        "silver/CHEMBL6066961": "8bd848fb4736479090f3078ea17759be00e0609252bbf8427f71398729fc4d04"
+      },
+      "refusal_details_sha256": "8794db78c707a820749c92d31be2bdea3c79fddc701ee0fb213ee1618a419493",
+      "sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2"
+    }
+  },
+  "qualification_14667": "NOT_ESTABLISHED",
+  "reason": "No established equivalence for all inputs and failure paths. Full qualification #14667 is still required.",
+  "rules": {
+    "CLASSIFY-RECORD-BATCH": {
+      "basis": "not_duplicate",
+      "decision": "KEEP",
+      "reason": "The record entry point delegates to the batch implementation. Keep both call shapes for existing callers. New profile parity belongs to #14664."
+    },
+    "FIELDS-TARGET-COMPOSITE": {
+      "basis": "mandatory_contract_copy",
+      "decision": "KEEP",
+      "reason": "Target and Composite are paired physical contracts. The separate Target detail fields must survive replay of older schemas."
+    },
+    "HASH-ROW": {
+      "basis": "match_on_tested_inputs",
+      "decision": "KEEP",
+      "reason": "The post-join hash feeds the composite output. The independent storage verifier checks Silver. Control matches alone cannot establish equivalence for every row and error."
+    },
+    "PROFILE-PINS": {
+      "basis": "historical_obligation",
+      "decision": "KEEP",
+      "reason": "Replay requires four distinct templates. 005 is a baseline fixture. L2A, L2B and L2C also have exact identity guards in Domain."
+    },
+    "PROJECTION-VERSIONS": {
+      "basis": "historical_obligation",
+      "decision": "KEEP",
+      "reason": "Earlier profiles require the original projection marker alongside the later family projection."
+    },
+    "SCOPE-AND-CATALOG": {
+      "basis": "not_duplicate",
+      "decision": "KEEP",
+      "reason": "Identity checks constrain the reviewed assertion. The family catalog owns the vocabulary for historical profiles."
+    },
+    "WORKING-VS-EFFECTIVE": {
+      "basis": "not_duplicate",
+      "decision": "KEEP",
+      "reason": "The reviewed working assertion and the derived effective projection validate distinct fields in sequence."
+    }
+  },
+  "unaccounted": [],
+  "version": "TC-RF-218-retention-v1"
+}

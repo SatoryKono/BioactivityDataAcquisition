@@ -1,0 +1,17 @@
+target_id,layer,component,accession,taxon,organism,species_group,uniprot_taxon,prior,current,disposition
+CHEMBL2354313,Silver only,140.0,"[""P0AD65""]",2,Bacteria,True,,Hydrolase,"[""Unresolved enzyme subclass""]",HISTORICAL_EXCLUDED_FROM_GOLD
+CHEMBL2364668,Silver only,2351.0,"[""P0AC13""]",2,Bacteria,True,,Transferase,"[""Unresolved enzyme subclass""]",HISTORICAL_EXCLUDED_FROM_GOLD
+CHEMBL2364669,Silver only,103.0,"[""P0ABQ4""]",2,Bacteria,True,,Oxidoreductase,"[""Unresolved enzyme subclass""]",HISTORICAL_EXCLUDED_FROM_GOLD
+CHEMBL2364673,Silver only,3160.0,"[""O13428""]",5475,Candida,True,,Transferase,"[""Unresolved enzyme subclass""]",HISTORICAL_EXCLUDED_FROM_GOLD
+CHEMBL2364674,Gold,7860.0,"[""Q4WLT4""]",5052,Aspergillus,True,330879,Transferase,"[""Unresolved enzyme subclass""]",LOSS_CONFIRMED_DO_NOT_TRANSFER
+CHEMBL2364678,Silver only,165.0,"[""P0AEK4""]",2,Bacteria,True,,Oxidoreductase,"[""Unresolved enzyme subclass""]",HISTORICAL_EXCLUDED_FROM_GOLD
+CHEMBL2364679,Gold,7863.0,"[""Q4JEY0""]",5550,Trichophyton,True,5551,Oxidoreductase,"[""Unresolved enzyme subclass""]",LOSS_CONFIRMED_DO_NOT_TRANSFER
+CHEMBL2802,Silver only,1132.0,"[""P43153""]",2,Bacteria,True,,Hydrolase,"[""Unresolved enzyme subclass""]",HISTORICAL_EXCLUDED_FROM_GOLD
+CHEMBL3112388,Silver only,8322.0,"[""A0ACD6B832""]",1831,Rhodococcus sp,True,,Hydrolase,"[""Unresolved enzyme subclass""]",HISTORICAL_EXCLUDED_FROM_GOLD
+CHEMBL3308987,Silver only,8732.0,"[""P09219""]",2334,Bacillus sp.,True,,Translocase,[],HISTORICAL_EXCLUDED_FROM_GOLD
+CHEMBL3308988,Silver only,8734.0,"[""P07677""]",2334,Bacillus sp.,True,,Translocase,"[""Unresolved enzyme subclass""]",HISTORICAL_EXCLUDED_FROM_GOLD
+CHEMBL4252,Silver only,2571.0,"[""Q44238""]",232,Alteromonas sp.,True,,Hydrolase,"[""Unresolved enzyme subclass""]",HISTORICAL_EXCLUDED_FROM_GOLD
+CHEMBL4662935,Silver only,17987.0,"[""P07813""]",2,Bacteria,True,,Ligase,"[""Unresolved enzyme subclass""]",HISTORICAL_EXCLUDED_FROM_GOLD
+CHEMBL5465386,Silver only,5279.0,"[""C7C422""]",2,Bacteria,True,,Hydrolase,"[""Unresolved enzyme subclass""]",HISTORICAL_EXCLUDED_FROM_GOLD
+CHEMBL5465387,Silver only,4821.0,"[""Q8GDC1""]",2,Bacteria,True,,Hydrolase,"[""Unresolved enzyme subclass""]",HISTORICAL_EXCLUDED_FROM_GOLD
+CHEMBL6196145,Silver only,27960.0,"[""P77432""]",2,Bacteria,True,,Transferase,"[""Unresolved enzyme subclass""]",HISTORICAL_EXCLUDED_FROM_GOLD

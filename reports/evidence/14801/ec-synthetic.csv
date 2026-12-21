@@ -1,0 +1,6 @@
+test,ec_valid,gold_schema,labels
+unchanged,True,True,"[""Transferase""]"
+partial_parse,False,False,"[""Transferase""]"
+forged_hash,True,True,"[""Transferase""]"
+removed_hash,False,False,"[""Transferase""]"
+wrong_column,False,False,"[""Transferase""]"
