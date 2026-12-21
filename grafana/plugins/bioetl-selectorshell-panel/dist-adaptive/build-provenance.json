@@ -4,11 +4,11 @@
   "inputs_sha256_lf": {
     "grafana/plugins/bioetl-selectorshell-panel/src/adaptive-build-provenance.test.js": "3557511b506bc3ec432c6e63c078c239e216ec4541d89aa52a7f0ef343a3a0e6",
     "grafana/plugins/bioetl-selectorshell-panel/src/adaptive-module.ts": "7e3fa8ee54847be944ec8134e68e6bfc253bc15d00ad031cfbc0e89669e00ccc",
-    "grafana/plugins/bioetl-selectorshell-panel/src/adaptive-types.ts": "e9e7996924f35169f9f2d5f4581595d55a4a6ff5222a7b6a21ca22aa44f321a1",
+    "grafana/plugins/bioetl-selectorshell-panel/src/adaptive-types.ts": "f01c266ffcc77d428ab75079622bea330f53ba58aa824154cc1126c08929faaf",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/AdaptiveTable.test.tsx": "07226ef9a2fe58e1db0ebe30722e53e5869685145425aa8cbbb9cd4c05de6142",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/AdaptiveTable.tsx": "38dcdf729cc41a11fa3bcae91047e0c1ba195440b0f482b32e1c8daa29c0f91c",
-    "grafana/plugins/bioetl-selectorshell-panel/src/components/CurrentPanel.test.tsx": "a7180b7862dbfa91e8263a0515a982c5bc141dd72cb32c44c41e9796485c49d0",
-    "grafana/plugins/bioetl-selectorshell-panel/src/components/CurrentPanel.tsx": "7e05b1105aab25a8f991095c3afc0ceb4fb915f12a9a3228bdcf6ebaca37b070",
+    "grafana/plugins/bioetl-selectorshell-panel/src/components/CurrentPanel.test.tsx": "a8cea1eeb6a0eca2662809beca902574b93f41ab5f6a84abbf2a6444246f9a20",
+    "grafana/plugins/bioetl-selectorshell-panel/src/components/CurrentPanel.tsx": "d65f0e016a57a514b3fe2d5e3ddf05189ffed5d3f33bb1ab0a7f1a2e529f9b63",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/ReplayVerdict.test.tsx": "9437ba824cdf41f94c6ed8a244afcdc4e82b22b658e8d07f3d4409127ee7f0b1",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/ReplayVerdict.tsx": "55ec128a588b27dd6cdedad5e712670269945cad74d6cd7115782454ddcaebf1",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/SimplePanel.test.tsx": "124229d28dced94a525ef31452e0252716a71cb6293a2431b38d1266716fd0d1",
@@ -56,8 +56,8 @@
     "LICENSE": "c5accbbd8546e94c34aed24afe689a617627d18eed5a6c48277e48db57c23851",
     "README.md": "21cbe16d6e1b1efb90b085f59b265d5bef9e5f55ac39a80639645245a860a672",
     "img/logo.svg": "1defc6f7e585c67657bcfd8fddc599ee7dfa82f8674413f49fa274c2cd453ec6",
-    "module.js": "1ff4b6a930a27e166b44f67ce0009953c9b22ed398796cb71bfaf258cd6b0a3a",
-    "module.js.map": "0d95b476000f23a3f6a98377d3e655df97168d14f2bb33aa9342f4c4e0ff1a52",
+    "module.js": "732f3c4151b10a92c6ac47528b1d1e52a884eec63413926c0b73b51382dfbf1a",
+    "module.js.map": "7b3e220210bc18a90666171b9a06023032d74505cb41bf27d3f680a4be03e64a",
     "plugin.json": "babb71602f98b3c4d682ba60a4239b38bbc245867b9afdcbfb58a4504a8381cb"
   }
 }
