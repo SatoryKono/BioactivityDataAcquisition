@@ -4360,6 +4360,9 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14848/": (_RF212_MIGRATION_TEST,),
     "reports/evidence/14849/": TAXONOMY_IDENTITY_TESTS,
     "reports/evidence/14850/": TAXONOMY_STABILITY_TESTS,
+    "reports/evidence/14792/": (
+        "tests/unit/iuphar_target_class/test_rf108_technical_14792.py",
+    ),
     "reports/evidence/14851/": TAXONOMY_STABILITY_TESTS,
     "reports/evidence/14831/": TAXONOMY_COMPONENT_ROLE_PROFILE_TESTS,
     "reports/evidence/14832/": TAXONOMY_COMPONENT_ROLE_READBACK_TESTS,
