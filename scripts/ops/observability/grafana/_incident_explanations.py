@@ -279,7 +279,13 @@ def _ranked_suspect_description(*, summary: bool) -> str:
         return (
             text + " Summary shows up to two rows; open all rows for complete evidence."
         )
-    return text
+    return (
+        text
+        + " Run Type is the recorded row scope; All / unspecified means no run type was recorded."
+        " Choose run uses that row's pipeline and run type (All when unspecified)."
+        " Rank distinguishes each returned observation; repeated Object, Signal, Run Type and Domain rows "
+        "show repeated observations, whose multiplicity is the number of matching ranks, not unique causes."
+    )
 
 
 _NAMED_ALERT_RUNBOOKS = (
