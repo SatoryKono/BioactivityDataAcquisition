@@ -115,6 +115,7 @@ def test_history_keeps_absolute_p95_without_unless_on_gate():
     assert "and on()" in percent["expr"]
     assert "100 *" in percent["expr"]
     assert common["legendFormat"] == "Common timeout"
+    assert f"or {absolute['expr']}" in common["expr"]
     assert slow["legendFormat"] == "Slow at 80%"
     assert graph["fieldConfig"]["defaults"]["unit"] == "suffix: s"
     assert graph["fieldConfig"]["defaults"]["custom"]["axisLabel"] == "Time (s)"
