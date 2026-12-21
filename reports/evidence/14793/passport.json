@@ -1,0 +1,75 @@
+{
+  "base": "b52f53d0643cb41ef3f8cbf85c017d9f45be78fe",
+  "blockers": [
+    "RF103_NOT_QUALIFIED",
+    "ORIGINAL_SERIES_NOT_RECOVERED",
+    "HISTORICAL_UNIPROT_NOT_PINNED",
+    "EXPERIMENT_ONLY",
+    "RF112_NOT_RUN"
+  ],
+  "confirmed_original_mutations": 0,
+  "decision": "NO-GO",
+  "decisions_sha256": "3cab4f9204af85d17c0ed787c6667bcf742c4a1a79e46634617593a8355d0e72",
+  "inputs": {
+    "14791/input-manifest.json": "b4180d66e37aabfb6f03b635eabdfcd50de5e505b6ac13b2a32499325b558aa4",
+    "14791/protocol.md": "b6cd78b9ee9407a23d94ebb5c9d9a955492000548348071bc8abe1506cb03243",
+    "14792/README.md": "acfe2a850367798db352390f27cff740572438532cb88e3d2c8645c4570eac57",
+    "14792/cases.csv": "340d2ebe6717b785750639c9771b6804510da90e3c2623f8aad92c3d38394a56",
+    "14792/ec.csv": "c3600b67ac900817387eb1ac7b671c199e69b55aaa6410bc08920ad2cdfdabfa",
+    "14792/historical.csv": "57113a78dc772c680326a1d11138529fc51947ee6631acb70a2dce013567bfa1",
+    "14792/population.csv": "e83af82098e004f0224ba7bb61dc2461df420736bd08f4f5792653798c86c947",
+    "14792/projection.json": "5f5a0a3633fe0f97a21894d3b253be6be7259f84297e462758810428baa2e928",
+    "14792/readback.json": "d24180a9f0e1e897a1ddd3926d1c334ad260c3068c0c5f57a5e41dca5c109d31",
+    "14792/run.json": "553c1a33716c2ec53128f23ebd879a2d2ac250b9fbe1ed2b1134bcf837a88b9f",
+    "14801/ec-negatives.csv": "93e44a32fa577c357049a21945050f2a65900055c489a04c37c4a3b965bf9fe9"
+  },
+  "issue": 14793,
+  "n_originals": 39712,
+  "parent": 14618,
+  "population_sha256": "4bbf5728b8d3b10241633d50c8de3b5d51e507e61f26b927daa6a61f855aaee6",
+  "profiles": {
+    "base": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "l2c": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2"
+  },
+  "qualified": false,
+  "release_authorized": false,
+  "scientific_acceptance": false,
+  "technical_comparison": {
+    "commit": "ec583bb7ac44def6f6b0434c30627732405e4ef1",
+    "compact_negative": 618,
+    "inputs": {
+      "b/mutations.csv": "a0b018455e7d7067e53a58d39dc9f44fdc2561ec4e7c4c28691e0c1d85faedc7",
+      "bound-controls.json": "6aae3195386da1177f5bf2b18e7774db4a4077869f35e9908294e1bd8d527e8c",
+      "controls-32.csv": "44c0ac8df360d62d58174e9fd19affaf926e5b2ecd3716f1c20e63c3c6465c85",
+      "local-integration.patch": "a5e0c19782b8c9e523495cf8e66ace2a6af7db4aac9f05804cc74947a8e264b6",
+      "recount.json": "ee4212772a3d408ed0cc210751650a3f155982d30711b63608ff3cb58484ebbd",
+      "scope-4219.csv": "967ac540981f94c9af7f82e508457a6533fae2b61b2f9e51c77d60452e31c512"
+    },
+    "note": "Separate local experiment. Not the archived code or an authorized writer.",
+    "scope_rejected": 42190,
+    "structural_false_admissions": 24
+  },
+  "unknown_original_mutations": 60,
+  "versions": {
+    "chembl": 37,
+    "composite_gold_contract": "1.7.0",
+    "gold": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "excluded": {
+        "acellular": 245,
+        "multicomponent_target_id": "CHEMBL3390824",
+        "unicellular": 1326
+      },
+      "rows": 9142,
+      "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "version": 13
+    },
+    "silver": {
+      "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "rows": 10714,
+      "version": 24
+    },
+    "target_contract": "3.7.0"
+  },
+  "write_authorized": false
+}
