@@ -4219,9 +4219,6 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14801/": (
         "tests/unit/iuphar_target_class/test_rf110_technical_run_14801.py",
     ),
-    "reports/evidence/14802/": (
-        "tests/unit/iuphar_target_class/test_rf110_independent_14802.py",
-    ),
     "reports/evidence/14818/": (
         "tests/unit/iuphar_target_class/test_receptor_cohort_14818.py",
     ),
@@ -4340,6 +4337,9 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "tests/contract/_rf103_": (
         "tests/contract/test_rf103_readback.py",
         _RF220_READBACK,
+    ),
+    "reports/evidence/14802/": (
+        "tests/unit/iuphar_target_class/test_rf110_independent_14802.py",
     ),
     "reports/evidence/14814/": (
         "tests/contract/test_rf103_readback.py",
