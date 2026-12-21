@@ -14,6 +14,7 @@ from bioetl.interfaces.http import (
 from bioetl.interfaces.http import _selected_run_report_assessment as assessment
 from bioetl.interfaces.http._forensic_request_budget import ForensicEndpointUnavailable
 from bioetl.interfaces.http._selected_run_status_cache import SelectedRunStatusCache
+from bioetl.interfaces.http import _selected_run_status_cache as cache_module
 
 pytestmark = pytest.mark.unit
 
@@ -48,6 +49,49 @@ async def test_selected_status_timeout_retains_request_id_for_investigation(
     assert args[0] is writer and args[1] == 200
     assert args[2]["request_id"] == "correlation"
     assert args[2]["reason"] == "deadline_exceeded"
+
+
+@pytest.mark.asyncio
+async def test_selected_status_timeout_exposes_prior_revocation(monkeypatch):
+    now = [0.0]
+    monkeypatch.setattr(cache_module, "monotonic", lambda: now[0])
+    cache = SelectedRunStatusCache()
+    host = SimpleNamespace(
+        _read_required_param=lambda query, name: "chembl_assay",
+        _read_optional_param=lambda query, name: "run",
+        _forensic_endpoint_limiter=Mock(),
+        _send_payload_response=AsyncMock(),
+        _selected_run_status_cache=cache,
+    )
+    monkeypatch.setattr(
+        status,
+        "run_bounded_forensic_operation",
+        AsyncMock(
+            side_effect=[
+                {"verdict": "OK"},
+                ForensicEndpointUnavailable(
+                    reason="identity_mismatch", status_code=409
+                ),
+                ForensicEndpointUnavailable(
+                    reason="deadline_exceeded", status_code=504
+                ),
+            ]
+        ),
+    )
+    writer = object()
+    try:
+        await status.handle_selected_run_status(host, writer, {})
+        now[0] = 91.0
+        await status.handle_selected_run_status(host, writer, {})
+        now[0] = 92.0
+        await status.handle_selected_run_status(host, writer, {})
+    finally:
+        await cache.close()
+    payload = host._send_payload_response.await_args.args[2]
+    assert payload["reason"] == "deadline_exceeded"
+    assert payload["status_cache"]["revoked_reason"] == "identity_mismatch"
+    assert payload["status_cache"]["age_seconds"] == 92.0
+    assert payload["status_cache"]["state"] == "unavailable"
 
 
 @pytest.mark.asyncio

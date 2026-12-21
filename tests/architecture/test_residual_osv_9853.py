@@ -169,6 +169,7 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
         "minimatch@>=7.0.0 <=11.0.6": "11.0.10",
         "test-exclude": {"minimatch": "11.0.10"},
         "postcss-selector-parser": "7.1.6",
+        "parse5": "8.1.1",  # GHSA-wp8c-jm64-5g84
     }
     selector_pkg = _json(SELECTOR_PKG)
     assert selector_pkg["overrides"] == {
@@ -230,6 +231,11 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
     # NYC consumes only YAML's load API. Its compatibility/security fixtures
     # run in each installed plugin graph; the removed formatter must stay absent.
     for package, locked in ((scenes_pkg, scenes), (selector_pkg, selector)):
+        assert {
+            entry["version"]
+            for path, entry in locked.items()
+            if path.endswith("node_modules/parse5")
+        } == {audited_overrides["parse5"]}
         assert "nyc-yaml-compat.test.cjs" in package["scripts"]["test:ci"]
         assert locked["node_modules/js-yaml"]["version"] == "4.3.2"
         assert locked["node_modules/cross-spawn"]["version"] == "7.1.2"

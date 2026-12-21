@@ -102,6 +102,25 @@ type SavedVerdict = {
   blockers?: string;
 };
 
+type CacheStatus = {
+  state?: string;
+  age_seconds?: number | null;
+  maximum_age_seconds?: number;
+  last_refresh_error?: string | null;
+  revoked_reason?: string;
+};
+
+function usableReadinessCache(cache: CacheStatus | undefined): boolean {
+  return !!cache
+    && (cache.state === 'fresh' || cache.state === 'stale')
+    && typeof cache.age_seconds === 'number'
+    && cache.age_seconds >= 0
+    && typeof cache.maximum_age_seconds === 'number'
+    && cache.age_seconds < cache.maximum_age_seconds
+    && cache.last_refresh_error === null
+    && !cache.revoked_reason;
+}
+
 type VerdictState =
   | { status: 'ready'; value: string; verdict?: string; firstBlocker?: string }
   | { status: 'empty' }
@@ -137,10 +156,14 @@ const SavedReadiness: React.FC<{
       fetch(requestHref, { credentials: 'same-origin', signal })
         .then(async (response) => {
           if (!response.ok) { throw new Error('Saved readiness query failed'); }
-          const payload = (await response.json()) as { replay_readiness?: SavedVerdict[] };
+          const payload = (await response.json()) as { replay_readiness?: SavedVerdict[]; status_cache?: CacheStatus };
           if (signal.aborted) { return; }
           const readiness = payload.replay_readiness?.[0];
           const verdict = readiness?.verdict;
+          if (verdict === 'READY' && !usableReadinessCache(payload.status_cache)) {
+            setResult({ status: 'error' });
+            return;
+          }
           const value = readiness?.status_display || verdict;
           const firstBlocker = verdict === 'BLOCKED' ? readiness?.blockers?.split(', ', 1)[0] : undefined;
           setResult(value ? { status: 'ready', value, verdict, firstBlocker } : { status: 'empty' });
