@@ -1808,7 +1808,7 @@ groups:
           runbook: "docs/05-operations/runbooks/observability-checklist.md"
 
       - alert: BioETLDQCurrentStatusMissing
-        expr: (count(bioetl_dq_monitor_enabled == 1) > 0) unless on (pipeline) (count(bioetl_dq_current_status) > 0)
+        expr: group by (pipeline) (bioetl_dq_monitor_enabled{pipeline!=""} == 1) unless on (pipeline) group by (pipeline) (bioetl_dq_current_status{pipeline!=""})
         for: 15m
         labels:
           severity: warning
