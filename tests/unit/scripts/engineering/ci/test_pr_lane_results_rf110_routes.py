@@ -35,3 +35,19 @@ def test_rf110_keeps_other_evidence_routes(neighbor: str) -> None:
     )
     assert sorted(combined["selected"]) == sorted([*existing["selected"], _RF110])
     assert combined["covers_full_suite"] is False
+
+
+def test_independent_rf110_route_preserves_the_original_run() -> None:
+    audit = "tests/unit/iuphar_target_class/test_rf110_independent_14802.py"
+    root = "reports/evidence/14802"
+    files = [
+        f.relative_to(_ROOT).as_posix() for f in (_ROOT / root).glob("*") if f.is_file()
+    ]
+    assert len(files) >= 3
+    for path in files:
+        result = build_shadow_compare([path], repo_root=_ROOT)
+        assert result["selected"] == [audit]
+    both = build_shadow_compare(
+        [*files, "reports/evidence/14801/run.json"], repo_root=_ROOT
+    )
+    assert sorted(both["selected"]) == sorted([audit, _RF110])
