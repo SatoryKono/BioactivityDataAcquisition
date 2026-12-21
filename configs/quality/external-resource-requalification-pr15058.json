@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "a4c713eb65c7671a5496174c9b5e6542927184b8",
+  "source_ref": "065148dd5c911235661223aa7c4b9cab8a74f38c",
+  "source_reviews": {
+    "src/bioetl/composition/bootstrap/assembly/storage.py": "V37 enrichment applies the existing Silver schema in memory before hashing. Reviewed all 44 anchors on lines 140, 164, 206, 215, 218 and 237. No changes to resource construction, ownership, shutdown or lifetime."
+  }
+}
