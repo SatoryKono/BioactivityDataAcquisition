@@ -72,7 +72,10 @@ def test_run_explorer_has_explicit_header_reset(profile: str) -> None:
     assert "independent of the time range" in html
     assert html.index("Reset filters") < html.index("Last 20 launches")
     assert html.index("Last 20 launches") < html.index("Run ID / Details")
-    assert html.count("<br>") >= 1
+    # The height budget is two normal lines; an explicit line break at narrow
+    # panel widths could put the third line behind an internal scrollbar.
+    assert "<br>" not in html
+    assert "padding:0 6px" in html
     description = header["description"]
     assert "Running means a recorded start" in description
     assert "REPORT MISSING means no final report" in description

@@ -130,6 +130,10 @@ def test_provenance_panel_readability_contract(
     css = (
         _REQUIRED_CSS_FIRST_WINDOW_H3 if filename in _FIRST_WINDOW_H3 else _REQUIRED_CSS
     )
+    if filename == "bioetl-run-explorer-v1.json":
+        css = tuple(
+            "padding:0 6px" if token == "padding:4px 10px" else token for token in css
+        )
     assert all(token in content for token in css if not token.startswith("line-height"))
     assert "line-height:1.2" in content or "line-height:20px" in content
     assert all(token in content for token in required_copy)

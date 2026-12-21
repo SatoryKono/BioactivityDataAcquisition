@@ -254,12 +254,12 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
     else:
         panels[1]["gridPos"].update(x=0, y=0, w=24, h=2)
     panels[1]["options"]["content"] = (
-        '<div style="padding:4px 10px;border-left:4px solid #6b7280;'
+        '<div style="padding:0 6px;border-left:4px solid #6b7280;'
         "font-size:16px;line-height:20px;white-space:normal;"
         'overflow-wrap:anywhere;box-sizing:border-box">'
         f'<a href="{escape(RUN_EXPLORER_RESET_URL)}">'
         "<strong>Reset filters</strong></a> · "
-        "Last 20 launches · independent of the time range<br>"
+        "Last 20 launches · independent of the time range · "
         "Run ID / Details for evidence and quality"
         "</div>"
     )
