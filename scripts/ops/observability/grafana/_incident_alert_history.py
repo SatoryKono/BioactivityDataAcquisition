@@ -512,7 +512,8 @@ def apply_alert_history(dashboard: dict, panels: dict[int, dict]) -> None:
             full_exclusions.pop(field, None)
     full_exclusions.update(dict.fromkeys(routing_fields, True))
     full_exclusions["run_type"] = False
-    full_organize["renameByName"]["run_type"] = "Run Type"
+    run_type_label = "Run Type"
+    full_organize["renameByName"]["run_type"] = run_type_label
     ordered = dict.fromkeys(
         (
             "Rank",
@@ -525,9 +526,19 @@ def apply_alert_history(dashboard: dict, panels: dict[int, dict]) -> None:
     )
     full_organize["indexByName"] = {name: index for index, name in enumerate(ordered)}
     _update_field(
-        full_suspects, "Run Type", {_HIDDEN: False, "noValue": "All / unspecified"}
+        full_suspects, run_type_label, {_HIDDEN: False, "noValue": "All / unspecified"}
     )
     _update_field(full_suspects, "Domain", {_HIDDEN: False})
+    overrides = full_suspects["fieldConfig"]["overrides"]
+    run_type_override = next(
+        item
+        for item in overrides
+        if item["matcher"] == {"id": "byName", "options": run_type_label}
+    )
+    # Event freshness is rebuilt on every render; keep the new override's
+    # serialized position deterministic without removing its other properties.
+    overrides.remove(run_type_override)
+    overrides.append(run_type_override)
     previous = "All returned suspects remain available through pagination; the row count includes every suspect."
     summary = "Shows the three highest-ranked suspects. Open Browse Global Suspects for the complete list."
     suspect["description"] = suspect["description"].replace(previous, summary)
