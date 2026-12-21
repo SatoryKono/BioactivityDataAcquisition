@@ -90,7 +90,7 @@ def apply_action_affordances(
     """Attach the contracted next step and the visible row counter.
 
     The generator is idempotent: a rerun replaces the link with the same
-    label instead of appending a second one.
+    label or destination instead of appending a second one.
     """
     data = contract if contract is not None else load_action_affordances()
     panels = _panel_index(payload)
@@ -134,7 +134,9 @@ def _apply_cta_links(
         links[:] = [
             item
             for item in links
-            if isinstance(item, dict) and item.get("title") != link["title"]
+            if isinstance(item, dict)
+            and item.get("title") != link["title"]
+            and item.get("url") != link["url"]
         ]
         links.append(link)
 
