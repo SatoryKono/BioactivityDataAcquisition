@@ -126,7 +126,7 @@ def test_prometheus_only_profile_preserves_uids_without_query_targets() -> None:
         assert fallback["tags"] == [
             "bioetl",
             "prometheus-only",
-            "ops-http-unavailable",
+            "full-profile-unavailable",
         ]
         assert len(fallback["panels"]) == 1
         panel = fallback["panels"][0]
@@ -134,7 +134,8 @@ def test_prometheus_only_profile_preserves_uids_without_query_targets() -> None:
         content = panel["options"]["content"]
         assert unavailable[full["uid"]] in content
         assert "does not report a healthy state" in content
-        assert "Ops HTTP not provisioned" in content
+        assert "Full dashboard profile unavailable" in content
+        assert "dashboard_reason" in content
         assert "dashboard_profile=full" in content
         assert "No retention, replay, identity, or run verdict" in content
         for item in _walk_objects(fallback):

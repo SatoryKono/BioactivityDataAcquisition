@@ -15,7 +15,7 @@
 #   the core datasource path.
 # - Dashboard UX is fail-closed: soft fallback provisions the same five UIDs
 #   from a static Prometheus-only notice profile. Full dashboards are selected
-#   only after Ops HTTP identity and the Infinity plugin are ready. An invalid
+#   only after Prometheus, Ops HTTP identity and the Infinity plugin are ready. An invalid
 #   model snapshot blocks startup before Grafana can read partial inputs.
 # - BIOETL_OPS_HTTP_URL is validated before any HTTP probe.
 # - A bounded late-identity watcher may request one restart after soft timeout.
@@ -63,6 +63,8 @@ OPS_HTTP_URL_VALID=0
 SOURCE_ID_MATCHED=0
 IDENTITY_VALID=0
 DASHBOARD_PROFILE="not_selected"
+DASHBOARD_REASON="not_checked"
+PROMETHEUS_STATE="not_checked"
 BOOTSTRAP_ERRORS=0
 LATE_RECOVERY_ROOT="$(dirname "${STATUS_FILE}")/bioetl-late-cutover"
 LATE_RECOVERY_CLAIM="${LATE_RECOVERY_ROOT}/${EXPECTED_RUNTIME_SOURCE_ID}.claim"
@@ -153,6 +155,8 @@ write_status_json() {
     expected_runtime_source_id_valid "$IDENTITY_VALID" \
     source_id_matched "$SOURCE_ID_MATCHED" \
     dashboard_profile "$DASHBOARD_PROFILE" \
+    dashboard_reason "$DASHBOARD_REASON" \
+    prometheus "$PROMETHEUS_STATE" \
     ready_attempts "$OPS_READY_ATTEMPTS" \
     ready_sleep_sec "$OPS_READY_SLEEP_SEC" \
     bootstrap_errors "$BOOTSTRAP_ERRORS" \
@@ -320,6 +324,8 @@ provision_dashboard_profile() {
     if [ -f "${_provider_file}" ] && \
       ! cp "${_provider_file}" "${DASHBOARD_PROVIDER_TARGET_DIR}/" 2>/dev/null; then
       note_error "failed to provision ${_profile} dashboard provider"
+      rm -f "${DASHBOARD_PROVIDER_TARGET_DIR}"/*.yml \
+        "${DASHBOARD_PROVIDER_TARGET_DIR}"/*.yaml 2>/dev/null || true
       return 1
     fi
   done
@@ -335,6 +341,7 @@ fail_or_defer_ops() {
   OPS_HTTP_STATE="${OPS_HTTP_STATE_DEFERRED}"
   if [ "${REQUIRE_OPS_HTTP}" = "1" ]; then
     OPS_HTTP_STATE="${OPS_HTTP_STATE_FAILED}"
+    DASHBOARD_REASON="${OPS_HTTP_REASON}"
     write_bootstrap_status
     log_err "Ops HTTP required but unavailable (${OPS_HTTP_REASON})"
     exit 1
@@ -352,13 +359,14 @@ provision_prometheus_only() {
   if [ -f "${CORE_DIR}/prometheus.yml" ]; then
     if ! cp "${CORE_DIR}/prometheus.yml" "${TARGET_DIR}/prometheus.yml" 2>/dev/null; then
       note_error "failed to copy prometheus.yml"
+      rm -f "${TARGET_DIR}/prometheus.yml" 2>/dev/null || true
       return 1
     fi
   else
     note_error "missing ${CORE_DIR}/prometheus.yml"
     return 1
   fi
-  cat > "${TARGET_DIR}/00-retired-prune.yml" <<'EOF' || note_error "failed to write prune yaml"
+  cat > "${TARGET_DIR}/00-retired-prune.yml" <<'EOF' || { note_error "failed to write prune yaml"; return 1; }
 apiVersion: 1
 
 deleteDatasources:
@@ -565,6 +573,7 @@ start_late_recovery() {
     [ "${BOOTSTRAP_ERRORS}" -eq 0 ] && [ -f "${LATE_RECOVERY_OWNER}" ]; then
     LATE_RECOVERY_STATE="confirming_full"
   elif [ "${OPS_HTTP_REASON}" = "identity_timeout_or_unreachable" ] &&
+    [ "${PROMETHEUS_STATE}" = "ready" ] &&
     [ "${DASHBOARD_PROFILE}" = "prometheus_only" ]; then
     if [ -d "${LATE_RECOVERY_CLAIM}" ]; then
       LATE_RECOVERY_STATE="blocked"
@@ -594,8 +603,12 @@ start_late_recovery() {
 }
 
 # --- Always provision Prometheus first (never blocked by Ops wait) ---
-if ! provision_prometheus_only; then
-  note_error "Prometheus provisioning incomplete; Grafana will still start"
+if provision_prometheus_only; then
+  PROMETHEUS_STATE="ready"
+else
+  PROMETHEUS_STATE="failed"
+  DASHBOARD_REASON="prometheus_provision_failed"
+  log_warn "Prometheus provisioning incomplete"
 fi
 
 # --- URL gate: never issue HTTP without a validated base URL ---
@@ -673,6 +686,12 @@ if [ "${OPS_HTTP_STATE}" = "ready" ]; then
   fi
 fi
 
+if [ "${PROMETHEUS_STATE}" = "failed" ] && [ "${REQUIRE_OPS_HTTP}" = "1" ]; then
+  write_bootstrap_status
+  log_err "Prometheus provisioning required but failed"
+  exit 1
+fi
+
 # Select exactly one dashboard provider. The Prometheus-only profile contains
 # static notices under the same five stable UIDs and therefore never evaluates
 # an Ops HTTP panel while its datasource is intentionally absent.
@@ -689,6 +708,7 @@ if [ -n "${DASHBOARD_MODEL_SOURCE_DIR}" ]; then
       rm -rf -- "${DASHBOARD_STAGING}" || log_warn "could not remove dashboard staging directory ${DASHBOARD_STAGING}"
     fi
     DASHBOARD_PROFILE="${DASHBOARD_PROFILE_FAILED}"
+    DASHBOARD_REASON="dashboard_snapshot_failed"
     note_error "dashboard model snapshot failed"
     write_bootstrap_status
     exit 1
@@ -697,22 +717,26 @@ if [ -n "${DASHBOARD_MODEL_SOURCE_DIR}" ]; then
   DASHBOARD_PROVIDER_FULL_DIR="${DASHBOARD_STAGING}/provider-full"
   DASHBOARD_PROVIDER_FALLBACK_DIR="${DASHBOARD_STAGING}/provider-fallback"
 fi
-if [ "${OPS_HTTP_STATE}" = "ready" ]; then
-  if ! provision_dashboard_profile "full"; then
+if [ "${OPS_HTTP_STATE}" = "ready" ] && [ "${PROMETHEUS_STATE}" = "ready" ]; then
+  if provision_dashboard_profile "full"; then
+    DASHBOARD_REASON="full_provisioned"
+  else
     DASHBOARD_PROFILE="${DASHBOARD_PROFILE_FAILED}"
+    DASHBOARD_REASON="full_provider_provision_failed"
     if [ "${REQUIRE_OPS_HTTP}" = "1" ]; then
       write_bootstrap_status
       log_err "full dashboard profile required but provisioning failed"
       exit 1
     fi
-    log_warn "full dashboard profile unavailable; attempting static fallback"
-    if ! provision_dashboard_profile "prometheus_only"; then
-      DASHBOARD_PROFILE="${DASHBOARD_PROFILE_FAILED}"
-    fi
   fi
-else
+elif [ "${PROMETHEUS_STATE}" = "ready" ]; then
+  DASHBOARD_REASON="${OPS_HTTP_REASON}"
+fi
+if [ "${DASHBOARD_PROFILE}" != "full" ]; then
+  log_warn "full dashboard profile unavailable (${DASHBOARD_REASON}); attempting static fallback"
   if ! provision_dashboard_profile "prometheus_only"; then
     DASHBOARD_PROFILE="${DASHBOARD_PROFILE_FAILED}"
+    DASHBOARD_REASON="fallback_provider_provision_failed"
   fi
 fi
 
@@ -722,10 +746,10 @@ if [ -n "${DASHBOARD_STAGING}" ]; then
 fi
 
 log "Ops HTTP url_valid=${OPS_HTTP_URL_VALID} state=${OPS_HTTP_STATE} reason=${OPS_HTTP_REASON}"
-if [ "${OPS_HTTP_STATE}" = "ready" ]; then
+if [ "${DASHBOARD_PROFILE}" = "full" ] && [ "${BOOTSTRAP_ERRORS}" -eq 0 ]; then
   log "provisioned Prometheus + BioETL Ops HTTP (no Loki/Tempo/Quarantine Explorer)"
 else
-  log "provisioned Prometheus-only fallback (Ops HTTP ${OPS_HTTP_STATE}: ${OPS_HTTP_REASON})"
+  log_warn "dashboard_profile=${DASHBOARD_PROFILE} dashboard_reason=${DASHBOARD_REASON} prometheus=${PROMETHEUS_STATE} ops_http=${OPS_HTTP_STATE} bootstrap_errors=${BOOTSTRAP_ERRORS}"
 fi
 
 if [ -n "${RENDERING_SERVER_URL}" ] && [ -d "${STALE_RENDERER_PLUGIN_DIR}" ]; then

@@ -73,7 +73,7 @@ Healthy containers alone do not establish dashboard readiness. Inspect
 `/var/lib/grafana/bioetl-bootstrap-status.json` inside `bioetl-grafana`.
 The full profile requires `ops_http=ready`, `reason=identity_matched`,
 `source_id_matched=1` and `dashboard_profile=full`. Five dashboard UIDs can
-still be static notices saying `Ops HTTP not provisioned`.
+still be static notices saying `Full dashboard profile unavailable`.
 
 After a soft startup timeout, Grafana checks readiness in the background for
 up to 45 minutes. HTTP probes time out after three seconds. Checks run five
@@ -351,7 +351,7 @@ Service ownership for this section is `@bioetl-observability`.
   processed-record panels as backend unavailable rather than valid-empty.
   BioETL Ops HTTP scrape/alert was removed 2026-07-23.
 - In soft bootstrap, all seven stable dashboard UIDs intentionally resolve to a
-  static `Ops HTTP not provisioned` notice profile. Confirm
+  static `Full dashboard profile unavailable` notice profile. Confirm
   `/var/lib/grafana/bioetl-bootstrap-status.json` contains
   `dashboard_profile=prometheus_only`; do not treat the notice as a retention,
   replay, identity, or run verdict. Restore the full panels through
