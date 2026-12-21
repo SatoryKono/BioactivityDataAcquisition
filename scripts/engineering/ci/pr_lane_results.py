@@ -326,6 +326,9 @@ IUPHAR_IDENTIFIER_ROLES_RF002_TEST = (
 )
 IUPHAR_POLICY_TEST = "tests/unit/iuphar_target_class/test_policy.py"
 PROTEIN_FAMILY_AXIS_TEST = "tests/contract/test_protein_family_axis.py"
+ENZYME_ACTIVITY_READBACK_TEST = (
+    "tests/integration/composite/test_enzyme_activity_readback.py"
+)
 PROTEIN_ACTIVITY_TEST = "tests/contract/test_protein_activity_axis.py"
 MOLECULAR_FUNCTION_TEST = "tests/contract/test_molecular_function_axis.py"
 TAXONOMY_FAMILY_AUDIT_TEST = "tests/contract/test_taxonomy_family_audit.py"
@@ -344,6 +347,7 @@ OTHER_PROTEIN_GROUP_READBACK_TEST = (
 )
 TAXONOMY_COMPONENT_ROLE_READBACK_TESTS = (
     *TAXONOMY_COMPONENT_ROLE_PROFILE_TESTS,
+    ENZYME_ACTIVITY_READBACK_TEST,
     "tests/integration/composite/test_component_role_history.py",
     "tests/integration/composite/test_component_role_readback.py",
     OTHER_PROTEIN_GROUP_READBACK_TEST,
@@ -1701,6 +1705,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/taxonomy_profile.py": _RF217_TESTS,
     "src/iuphar_target_class/enzyme_activity_profile.py": (
         "tests/unit/iuphar_target_class/test_enzyme_activity_profile.py",
+        ENZYME_ACTIVITY_READBACK_TEST,
     ),
     "src/iuphar_target_class/protein_axes.py": ("tests/contract/test_protein_axes.py",),
     "src/iuphar_target_class/taxonomy_cohort_profile.py": (
@@ -4213,8 +4218,10 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14858/": (_RF216_GATING_TEST,),
     "reports/evidence/14859/": _RF217_TESTS,
     "reports/evidence/14860/": _RF217_TESTS,
+    "reports/evidence/14829/": (ENZYME_ACTIVITY_READBACK_TEST,),
     "reports/evidence/14828/": (
         "tests/unit/iuphar_target_class/test_enzyme_activity_profile.py",
+        ENZYME_ACTIVITY_READBACK_TEST,
     ),
     "reports/evidence/14855/": ("tests/contract/test_protein_axes.py",),
     "reports/evidence/14821/": (
@@ -4306,7 +4313,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "tests/contract/_rf103_": ("tests/contract/test_rf103_readback.py",),
     "reports/evidence/14814/": ("tests/contract/test_rf103_readback.py",),
     "reports/evidence/14852/": (PROTEIN_FAMILY_AXIS_TEST,),
-    "reports/evidence/14854/": (PROTEIN_ACTIVITY_TEST,),
+    "reports/evidence/14854/": (PROTEIN_ACTIVITY_TEST, ENZYME_ACTIVITY_READBACK_TEST),
     "reports/evidence/14853/": (MOLECULAR_FUNCTION_TEST,),
     "reports/evidence/14846/": (
         "tests/contract/test_subclass_dictionary_v1.py",
@@ -4323,7 +4330,10 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         TAXONOMY_COMPONENT_ROLE_REVIEW_TEST,
         *TAXONOMY_STABILITY_TESTS,
     ),
-    "reports/evidence/14827/": ("tests/contract/test_enzyme_activity_cohort.py",),
+    "reports/evidence/14827/": (
+        "tests/contract/test_enzyme_activity_cohort.py",
+        ENZYME_ACTIVITY_READBACK_TEST,
+    ),
     "reports/evidence/14825/": (IUPHAR_REVIEWED_PROFILE_TEST,),
     "reports/evidence/14902/": (IUPHAR_REVIEWED_PROFILE_TEST,),
     "reports/evidence/14903/": (IUPHAR_REVIEWED_PROFILE_TEST,),
