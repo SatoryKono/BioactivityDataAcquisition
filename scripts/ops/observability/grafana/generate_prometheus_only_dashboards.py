@@ -1,4 +1,4 @@
-"""Generate same-UID static notices for the unvalidated Ops HTTP profile."""
+"""Generate same-UID static notices for an unavailable full dashboard profile."""
 
 from __future__ import annotations
 
@@ -65,7 +65,7 @@ def _notice_navigation_markdown(current_uid: str) -> str:
         "### Navigation\n\n"
         "- Portfolio: " + " · ".join(portfolio_items) + "\n"
         "- Service dashboards (`Grafana Metrics`, `Prometheus Stats`) are provisioned "
-        "only with `dashboard_profile=full`; use Grafana Explore for direct Prometheus queries."
+        "only with `dashboard_profile=full`; use Grafana Explore if Prometheus is provisioned."
     )
 
 
@@ -78,7 +78,7 @@ def build_notice(dashboard: dict[str, Any]) -> dict[str, Any]:
         "id": None,
         "uid": uid,
         "title": dashboard["title"],
-        "tags": ["bioetl", "prometheus-only", "ops-http-unavailable"],
+        "tags": ["bioetl", "prometheus-only", "full-profile-unavailable"],
         "schemaVersion": dashboard["schemaVersion"],
         "version": 1,
         "editable": False,
@@ -91,23 +91,24 @@ def build_notice(dashboard: dict[str, Any]) -> dict[str, Any]:
         "panels": [
             {
                 "id": 1,
-                "title": "Ops HTTP not provisioned",
+                "title": "Full dashboard profile unavailable",
                 "type": "text",
                 "gridPos": {"x": 0, "y": 0, "w": 24, "h": 12},
                 "options": {
                     "mode": "markdown",
                     "content": (
-                        "## Ops HTTP not provisioned\n\n"
+                        "## Full dashboard profile unavailable\n\n"
                         "> **FAIL-CLOSED MODE (`prometheus_only`):** This static dashboard is "
                         "the fail-closed prometheus_only profile. No retention, replay, "
                         "identity, or run verdict can be inferred. This notice performs no "
                         "queries and does not report a healthy state.\n\n"
                         "### Scope & Diagnostic Checklist\n\n"
                         f"- **Unavailable on this screen:** {detail}\n"
-                        "- **Available via Grafana Explore:** Direct Prometheus runtime metrics, "
+                        "- **If Prometheus is provisioned, Grafana Explore:** Direct runtime metrics, "
                         "global alert expressions, and fleet counters.\n"
-                        "- **Next step:** Verify managed runtime identity, Ops HTTP readiness "
-                        "and the Infinity dependency before selecting `dashboard_profile=full`.\n\n"
+                        "- **Next step:** Read `dashboard_reason`, `prometheus`, `ops_http` and "
+                        "`reason` in `/var/lib/grafana/bioetl-bootstrap-status.json`; verify the "
+                        "failed datasource or dashboard-provider installation before retrying.\n\n"
                         f"{nav_markdown}"
                     ),
                 },
