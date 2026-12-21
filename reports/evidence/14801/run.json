@@ -1,0 +1,141 @@
+{
+  "base": "e9c311bd842ce561c51ae7cd27581e49a442ea06",
+  "batch_sizes": [
+    300,
+    173
+  ],
+  "blockers": [
+    "RF109_QUALIFIED_PROFILE",
+    "RF115_INDEPENDENT_REFERENCE",
+    "RF008_NEW_RECEIPT",
+    "RF112_FOUR_READBACKS",
+    "WRITE_ADMISSION"
+  ],
+  "composite": {
+    "manifest": "6139c0420640ed1a6b69f9fb682f6b433d674e1110f78351d5535081c7b0ffa2",
+    "negative_rejected": 1062,
+    "pinned": 6,
+    "plain_refused": 6,
+    "rejections": {
+      "accepted": 384,
+      "compact": 324,
+      "cross": 30,
+      "pin": 12,
+      "source": 312
+    }
+  },
+  "decision": "NO-GO",
+  "ec": {
+    "bound_rejected": 78,
+    "controls": 6,
+    "historical_only": 4219,
+    "schema_only_still_accepts": [
+      "forged_hash"
+    ]
+  },
+  "external": 100,
+  "independent_reference": false,
+  "input_sha256": {
+    "../14782/scenario-paths-v4.csv": "207d27ca5c372bd592618dff668aedf2c1ab6275956a3b27494b2c52e69ff287",
+    "../14800/input-manifest.json": "10eb19a170ccde4bff254d6e93875d14d2d1c7d1d0112e5278ba2605ae0e3d5c",
+    "../14800/protocol.md": "aa15e5262374d5ccf82a9ebf1782ffad41247c4bf7059a90f10e6872bb016b55",
+    "../14812/eligibility.csv": "8aae23e5990c1c980f7ec3a6c6f672047ed00d735813381fba37babedfa5d571",
+    "../14812/summary.json": "091d2d5319ab42ffc3581990ace09b4c92725709bb2ebaf1762f36b27d0c5273"
+  },
+  "issue": 14801,
+  "l2d": "NOT_RUN",
+  "local_artifacts_sha256": {
+    "rf110-14801-20261221/base.py": "e73be73ea5ea195675343a78ce3b057b780addee8a29804f0f6e90404dcac56b",
+    "rf110-14801-20261221/composite-14792/readback3/receipt.json": "bb351cc738553f1427441252964e34c2cecf65d11f4acf6893047672263f3963",
+    "rf110-14801-20261221/summary.json": "8a1e349ea95ba56e66c93ced952b22fc1d68466a6d8be630fbdd33894e002f86",
+    "rf110-14801-blockers/all.py": "691e5ffea91e87dfd3f2d8d6b031084f5ab98ecfb15e0c9088ae0f3664a257e3",
+    "rf110-14801-blockers/bound.py": "8d68ee9c6a5f25cf7a8b513270451048b000948a0fd03689beaa26cd5c02a03a",
+    "rf110-14801-blockers/check2/bound-controls.json": "6aae3195386da1177f5bf2b18e7774db4a4077869f35e9908294e1bd8d527e8c",
+    "rf110-14801-blockers/check2/historical-recheck.csv": "39e2e7b93ce8783dfd12719e486c44ac4ba29b27c80bca9490a4c35089bc145f",
+    "rf110-14801-blockers/check_cases.py": "8ee0110c731d09304a2c4a3bd9a3ebd95f7e73bdf958d2e23c3ae120298b4b94",
+    "rf110-14801-blockers/close.py": "67d92e6a32fd0b4124a2555b9a1108954e0819b46e19824b8a2abfd1dca8af62",
+    "rf110-14801-blockers/historical.py": "78a22c9838d6f53e349200717d8e425ba23a8a870288bdcb23288a645bd3f778",
+    "rf110-14801-blockers/inventory-01.log": "5b13f6ac8a1ce567b12edfc43ce8a41e9d946512efe3239c8cd75155f207a9f5",
+    "rf110-14801-blockers/l2d/audit.py": "661e3457dd0bae062acb96efd7c18678491e2f4c3564c6b8288ddd08225bf5fa",
+    "rf110-14801-blockers/l2d/replay.py": "21c041c2bcee5c0a57ea5f5b87ac55dfac71e69ea0fa139d94d5441e93a22249",
+    "rf110-14801-blockers/l2d/trial5/forward/all-9142.csv": "6b7a930f053be8e0cac0ed3bb8ef0a99b5c56443c56bbd13c6d1be5bc6ced10d",
+    "rf110-14801-blockers/l2d/trial5/verified.json": "0d7324db8dd944eb0625f91cc281245906b67ac5422814301955d4df1b44f023",
+    "rf110-14801-blockers/proof-tests.log": "75658b90153bc0505766f3fdb958b9058256fa5d97e0bc7aab7ae81bb264417f",
+    "rf110-14801-blockers/recheck/by-path.csv": "64befc620370491a7278e2559361a0584e3635f371ab64b0811e4370363736ae",
+    "rf110-14801-blockers/recheck/prewrite-control-gold.csv": "7c5bb092d30686f7ced2e50c97945ead9871abb74f7252315f6ea3570b91d6a5",
+    "rf110-14801-blockers/recheck/prewrite-control-silver.csv": "ebf71cb750a35773e668fcad3d1083e36edc374c9491c454e7d2300508416739",
+    "rf110-14801-blockers/recheck/prewrite-joint1-gold.csv": "e8485006d8a3bac8829651c59ef47c148c4ec4f171d4ad804086bbc52e1b0c0b",
+    "rf110-14801-blockers/recheck/prewrite-joint1-silver.csv": "a2d287fb0a402a8fc7d4c7818e165c81c40225add8151564da4fad49e08db435",
+    "rf110-14801-blockers/recheck/prewrite.py": "7755bbb3d285a8f39477825938a227a9b9f01cba37a01c2563ae55355ff04f19",
+    "rf110-14801-blockers/recheck/reverse-external.csv": "d77936fb54e49329f3e55b694f64779124b61ff25aafa0f3db9b0877d9b9748d",
+    "rf110-14801-blockers/recheck/reverse-scenarios.csv": "87e42d4a1013fc68ed7eaf6949ee03a5b4cac97885ebd844cfa23b2145901b89",
+    "rf110-14801-blockers/recheck/scenarios.py": "13fafbd03ef02726c3f400baa2e8e3c0eea6ac25afd92f2b73e3c5954444d62b",
+    "rf110-14801-blockers/rf110-e9c311b.patch": "450fa1a52a891f3d3e0661e409656a34965dc773899e06e8e72c704091ce3e4c",
+    "rf110-14801-blockers/schemas.py": "b8b8994ad6cffa42501564fbbffe6fc39de0eac5992c4e67238647d0edb76aeb",
+    "rf110-14801-blockers/test-all-03.log": "1993dee10b9b514da1cf38358ba31459d080a2fb363512aad913a2dd6f793c5b"
+  },
+  "local_experiment": "988cc7f07fd57640789711ee5edda02ebf611119",
+  "output_sha256": {
+    "ec-negatives.csv": "93e44a32fa577c357049a21945050f2a65900055c489a04c37c4a3b965bf9fe9",
+    "ec-synthetic.csv": "38fd935c22eccfc8f042fff9cf1cead3383ff6470cec0ec8da568b7d7ae95730",
+    "expectations-6.csv": "96da881eb4c11c44f6e9a267b398870651277bea07cb4dee978c354ce6ad54c9",
+    "external.csv": "0bc7be458f9dab3441e20319cde6e5cf44182ce307c433cfb2e74bc33f8c55c3",
+    "losses-16.csv": "89ceb9a6cf219bcf970a4d3ae9ec63c6b04063ff7290a7c2402855229f31edc1",
+    "parents-721.csv": "cf68c7902d1332895d6e20bb875368599772d58602f3f985bd3c4f492aa2bec6",
+    "paths-193.csv": "7bce74835f1073825d459447f24ef86d6faca3932a090ea875f040f41e5af805",
+    "rf107-25.csv": "528868c54fa6b5a25cea23c2fd1adf069b12a921bc8e246217c35329fdde6716",
+    "scenarios.csv": "e855990d09931ccce3b3c4bfecd646f0ed5d3b96821a682f23aa6a0373af05bb",
+    "targets.csv": "ece0f11f3bb28f52b574192802058bd4dbfe9eabf76c1593dec27ef8b4439899",
+    "transitions.csv": "1917bffcdff06ce9321bd27f5baf0278b98d8957aa6f49488cd93fc79fd6bb6a"
+  },
+  "parent": 14625,
+  "production_admitted": 0,
+  "qualified": false,
+  "release_authorized": false,
+  "research": {
+    "frozen": false,
+    "operations": {
+      "HISTORICAL_ONLY": 6,
+      "HOLD": 948,
+      "LOCAL_ONLY": 25
+    },
+    "pins": {
+      "decisions": "5304cd751c874aa539444f6912eb45663dd8427df672886f50c77a500539eadd",
+      "dependencies": "6b61e858a9ba50a53313eb836ae748f9e112c8ab899253209482071909987490",
+      "history": "ae639e8dad683d59eff2f029010a648957a5b7de6ebc20a77271bea9f8ad0733",
+      "profile": "1aa0d6a36d730142494be8c5e437d9701b51e280508cd68b11271e7063cc30ae",
+      "qualification_input": "c91dc1fa5cc0ec0cf847289cd891e0d776b6ff2aecf6f391042cc25c6f0c7421"
+    },
+    "rf008_ready": false
+  },
+  "rf112_readbacks": 0,
+  "scenarios": 1150,
+  "scope": "technical_L2C_only",
+  "targets": 1108,
+  "technical_193": {
+    "credited": 0,
+    "local_rejected": 772,
+    "physical_not_run": 772
+  },
+  "versions": {
+    "chembl": 37,
+    "composite_gold_contract": "1.7.0",
+    "gold": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "excluded": {
+        "acellular": 245,
+        "multicomponent_target_id": "CHEMBL3390824",
+        "unicellular": 1326
+      },
+      "rows": 9142,
+      "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "version": 13
+    },
+    "silver": {
+      "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "rows": 10714,
+      "version": 24
+    },
+    "target_contract": "3.7.0"
+  }
+}
