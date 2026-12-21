@@ -1,0 +1,84 @@
+{
+  "issue": 14808,
+  "parent": 14627,
+  "base": "0a55f0e4e072aa974ee3ffc60caa320b86774393",
+  "decision": "BLOCKED",
+  "parent_ready": false,
+  "release_authorized": false,
+  "selected_tables": [],
+  "physical_checks": {
+    "completed": 0,
+    "not_run": 772
+  },
+  "paths": {
+    "target_run_1_readback": "rf112-v1-workflow-1",
+    "target_run_2_readback": "rf112-v1-workflow-2",
+    "composite_run_1_readback": "rf112-v1-composite-1",
+    "composite_run_2_readback": "rf112-v1-composite-2"
+  },
+  "external_check": {
+    "archives": {
+      "gold": {
+        "count": 9142,
+        "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+        "version": 13
+      },
+      "silver": {
+        "count": 10714,
+        "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+        "version": 24
+      }
+    },
+    "composite_batches": 197,
+    "coverage": {
+      "chembl_protein_class": {
+        "found": 651
+      },
+      "chembl_target_component": {
+        "found": 10702
+      },
+      "chembl_target_protein_classification": {
+        "confirmed_absent": 2,
+        "found": 10712
+      },
+      "uniprot_idmapping": {
+        "confirmed_absent": 158,
+        "found": 10556
+      },
+      "uniprot_protein": {
+        "found": 10546
+      }
+    },
+    "no_receipts_control": {
+      "baseline_promoted": false,
+      "mode": "observation",
+      "reason": "source_missing",
+      "schema_version": "bioetl_target_classification_changes_v1",
+      "scope": "target_baseline",
+      "status": "unavailable"
+    },
+    "planned": 4,
+    "source_responses": 245,
+    "targets": 11055
+  },
+  "sha256": {
+    "14792/population.csv": "e83af82098e004f0224ba7bb61dc2461df420736bd08f4f5792653798c86c947",
+    "14796/verdicts.csv": "34ebfdf3eddbe10ab1a051c12fc38b90eeec68f1e67efedfd5dde9f068a48577",
+    "14798/reconciliation-14799/recount.json": "9543ee13267e5e87b88009d9dfb8f4b52e2e7c7c88a7256c0fb3985d073029d9",
+    "14801/paths-193.csv": "7bce74835f1073825d459447f24ef86d6faca3932a090ea875f040f41e5af805",
+    "14804/decisions.csv": "255167c7d473d4e3948a8149ef7f43f81c72d016f6ce2e395ebb941428d91094",
+    "14804/rf008-input.json": "d9214a5177a8b607b219ea73c20a802cb5c940d5b22a79a7fe7f83b8d8dfddb4",
+    "14805/passport.json": "607c61ea56774da2ef7e6912a8f4ea6cc9ae3e4dffdb380dfae6b7f500ce8b0d",
+    "14806/input-manifest.json": "6752a7859483028b6402e502b3f8b6f2b2bc0d7eaa4b3d03e801f901af6c6043",
+    "14806/protocol.md": "1b6ff042f852f24b23e0fef9108e3ac4a6015bb9eafd20923eb7b61d58c4f31e",
+    "14807/batches.csv": "ca726c51075d2e77bba0f43a7c47100a66466315a81c7a088fc2d3a340743b15",
+    "14807/inventory.json": "a20984f205b5a64076806cc34f22c2ac4a78bb42d4ee34431e8c985a79a1dca1",
+    "14807/probes.json": "41d368719559f24a6199c5c71b9b88b1cd594c884488371c33e6f016634f01be",
+    "14807/readbacks.csv": "aa9d35198a94d010b1697ec6da4ae06f62f53073909bd494b18810c25b78d4bc",
+    "14807/requests.json": "7d40cd7eccb588ad3f8fdf1fa3c2560de14da8e906d06e2abc262379da58ad0c",
+    "14807/run.json": "a2fd48082a8691b40f3b56fe8be94d276711795aa038cd8e17147007623b0961",
+    "14807/targets.csv": "adee86329ff57ddbebd40286df45b80949ff6db1caa1d2fe8fb79cda2d189adf",
+    "14808/decisions.csv": "61c7548618fe4619750ce82f55fbbab3055bff42b049a1b8ee5b2dbc6bd7a677",
+    "14814/readback.csv": "b6c30999ac748d10d4d2460296a3bc91eea3ebd08eb5f8d42a7f38bfc16f04f4"
+  }
+}
