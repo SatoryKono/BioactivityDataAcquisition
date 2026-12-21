@@ -1,0 +1,123 @@
+{
+  "added": 3596,
+  "added_ids_sha256": "2d4481f45d0814dfe81a17d2bf1caee0870ce0fbef5f1d2b3d44e04dd880aa34",
+  "baseline": 5525,
+  "baseline_ids_sha256": "ed30a254210516fe965ef4793c5e56dcaca13c912bb89f30d08b776dc42d2487",
+  "before_fallback": 7427,
+  "coverage_numerator": 9121,
+  "coverage_percent": 99.7703,
+  "delta_to_8228": 893,
+  "denominator": 9142,
+  "donor_modes": {
+    "Enzyme": {
+      "label": "Hydrolase",
+      "n": 3755,
+      "pool": "gold",
+      "votes": 1443
+    },
+    "Ion Channel": {
+      "label": "Voltage-gated ion channels",
+      "n": 344,
+      "pool": "gold",
+      "votes": 189
+    },
+    "Other Protein Target": {
+      "label": "RNA-binding proteins (RBPs)",
+      "n": 1093,
+      "pool": "steps_1_6",
+      "votes": 277
+    },
+    "Receptor": {
+      "label": "G protein-coupled receptors",
+      "n": 1058,
+      "pool": "gold",
+      "votes": 710
+    },
+    "Transporter": {
+      "label": "SLC",
+      "n": 368,
+      "pool": "gold",
+      "votes": 292
+    }
+  },
+  "gap_ids_sha256": "0472f10c7a59e823ec20d7c2c93a5f80d760024c1742893237d9498d022fe7b8",
+  "gold": {
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "file": "part-00001-45cc172d-d7f9-4d1b-8164-3b7275a2f8c9-c000.snappy.parquet",
+    "file_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "rows": 9142,
+    "sorted_ids_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "version": 13
+  },
+  "hits_before_priority": {
+    "1": 416,
+    "2": 295,
+    "3": 1389,
+    "4": 1366,
+    "5": 280,
+    "6": 648
+  },
+  "issue": 15051,
+  "output_sha256": {
+    "assignments.csv": "dbbad0b5edf86c65a98a997e2ff78792b45b4c1dc46e5f09d51dbbbed27b5402",
+    "regression.csv": "6c84b72802e0ebd9bc7c2e48eab5f4c99819b9c17be8a3aaef4248b608fbce3a"
+  },
+  "production_writes": 0,
+  "release_authorized": false,
+  "repo_sha256": {
+    "14830/manifest.json": "80016e1272fd9f144e5f086f9daf2403c23a46967f0560d855ca6915160972ce",
+    "14885/ec-mapping.json": "5b8676f9ab7b5f4af61411335b53684948e5f7f351bd86c043405f76419b5a5c",
+    "14900/classification.json": "7caa211b040abd3eb806fd6115dbe715eed97ff2ba3dd920a0c3ced2c9716d97",
+    "15051/rules.json": "9af300fd06d8fb2af1bcdf5328a1b061911cb4252f9a56c5d84a42f7d4e57e69",
+    "target-gold-v13/go-mf-mapping-14882.json": "25837cf6632cb26a4231d8fe847a73534b027503e6bf202b87f2ef3c36cb6895",
+    "target-gold-v13/rf005c-remaining.csv": "b3501210932cb87052b4f086ad3fe5c49e17f4bf86584382c6b0011baf6e9521"
+  },
+  "residual": 3617,
+  "rf112_qualification": false,
+  "scientific_accuracy": "NOT_ASSESSED",
+  "scope": "heuristic_cascade_only",
+  "source": {
+    "chembl": 37,
+    "go": "releases/2026-07-26",
+    "go_sha256": "b08d45b268b8c24ccb2513dbbbc7d4df9f6521c099b413f79eb31e06e0fa3bcc",
+    "rf112_sha256": {
+      "composite-coverage.csv": "7083dd7e3ed5a096b13ba04155d5a1386666d1f0520882da1027c74df62709b7",
+      "raw/uniprot/mapping/00000/results-000.json.meta": "54a2b74a04efaf8bdc2bfe7f2397f4f29cc347ddcee14a5e0ab834c5c0bfdc24",
+      "raw/uniprot/mapping/00500/results-000.json.meta": "4b0e848e41752bf097fcd0fb45353545c92a49d1b609f15cd40af491e3af4d19",
+      "raw/uniprot/mapping/01000/results-000.json.meta": "140c4dd4dbe67e5602dbab94a5b358a8dafe1a5ad2ea9fae0d68f2a77f0e37cc",
+      "raw/uniprot/mapping/01500/results-000.json.meta": "50cb5d4bb8685b38a1812d4ecaa8a529924bd50399be96a15f8ee1399f233d16",
+      "raw/uniprot/mapping/02000/results-000.json.meta": "497230ce6a43bf61dde01dd494f07a1a41db7b7827930fe5aae6edbcfceb569d",
+      "raw/uniprot/mapping/02500/results-000.json.meta": "be5587c8c29577e6b69ba617784d6ffe951fdd839f71131c1c0348760239f19d",
+      "raw/uniprot/mapping/03000/results-000.json.meta": "80173a141d072ca6a2b970c492eeaf42a625900300643ce850d2d449db63844c",
+      "raw/uniprot/mapping/03500/results-000.json.meta": "00ab193953e2e16f48128bd270dc7f684a07c7910e8da4b6195a837b4920a2e9",
+      "raw/uniprot/mapping/04000/results-000.json.meta": "ab86dca061ca6ac7963edbfbc3a7b89ce695b61c13ecc7b71b9bf0eec0866db2",
+      "raw/uniprot/mapping/04500/results-000.json.meta": "c2f2fb325d2bde63803b040ed4c23d93e3f70464d2e833a12d9dc507a82fe986",
+      "raw/uniprot/mapping/05000-retry1/results-000.json.meta": "6a095d5980c0a1fc19d292d2b0f5e509bc6d7b902ed681f795ad8286eaa6563b",
+      "raw/uniprot/mapping/05500/results-000.json.meta": "3ea20c50c5302643d209fbd771d796410589d96b24aedc2a8ebf8018b325e29a",
+      "raw/uniprot/mapping/06000-retry1/results-000.json.meta": "d24b1c89aa2ca676ba9a6db37c3d9545f399a7bd564c708523794e2f73805541",
+      "raw/uniprot/mapping/06500/results-000.json.meta": "3859041e7d6e167c03150ddca2b479b80b2e5e3e0f965bbfa8b031ddc00fc531",
+      "raw/uniprot/mapping/07000/results-000.json.meta": "86ac27d3c499300305d6442128af85152151b55a121e12478d4029fadf190b6d",
+      "raw/uniprot/mapping/07500/results-000.json.meta": "2a11888b9276fcecb858a4867158f86f04892e2c3e8e96cf845abeb0115c5b00",
+      "raw/uniprot/mapping/08000/results-000.json.meta": "7e6840122cb21b9f923db577eddd147bf6e4ee6024449848ff41c6e2240fc210",
+      "raw/uniprot/mapping/08500-retry1/results-000.json.meta": "b3268c5e35560ed279642cba6dc9e74eb4205c1bd4cf404e4533d57f8d5f0419",
+      "raw/uniprot/mapping/09000/results-000.json.meta": "0ef745cafd73bd98ce16f529ac026830974d550bb99f3891047e2a05f623d181",
+      "raw/uniprot/mapping/09500/results-000.json.meta": "3ad219d41736a14ea3d4a5161f826f64e43c366f9805784abdd26b2ee7eb78a8",
+      "raw/uniprot/mapping/10000/results-000.json.meta": "e8d13a11155364bd66d202f8798bc7d0646e128a64c37779694558f8b800f291",
+      "raw/uniprot/mapping/10500/results-000.json.meta": "cb397662077f9ec14a15727ca6b85bf3ce92ee2539e8d6f474b70ceebc2c67bb"
+    },
+    "uniprot": "2026_04",
+    "uniprot_rows": 3595
+  },
+  "step_1_to_6": 1902,
+  "step_counts": {
+    "1": 416,
+    "2": 238,
+    "3": 832,
+    "4": 278,
+    "5": 9,
+    "6": 129,
+    "7": 1694
+  },
+  "unassigned": 21
+}

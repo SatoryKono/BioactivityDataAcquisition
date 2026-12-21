@@ -39,3 +39,21 @@ def test_rf115_reconciliation_keeps_technical_checks_separate() -> None:
             [path, "reports/evidence/14810/run.json"], repo_root=ROOT
         )
         assert set(both["selected"]) == {TECHNICAL, audit}
+
+
+def test_heuristic_cascade_routes_to_ledger_tests() -> None:
+    paths = [
+        "tests/unit/iuphar_target_class/_subclass_cascade_15051.py",
+        "reports/evidence/15051/assignments.csv",
+        "reports/evidence/15051/regression.csv",
+        "reports/evidence/15051/passport.json",
+        "reports/evidence/15051/rules.json",
+        "reports/evidence/15051/README.md",
+    ]
+    for path in paths:
+        report = build_shadow_compare([path], repo_root=ROOT)
+        expected = {"tests/unit/iuphar_target_class/test_subclass_cascade_15051.py"}
+        if path.startswith("tests/"):
+            expected.add(path)
+        assert set(report["selected"]) == expected
+        assert not report["covers_full_suite"]
