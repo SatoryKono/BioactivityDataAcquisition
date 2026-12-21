@@ -67,7 +67,9 @@ class ReviewedProfile:
             or observed.target_subclass_evidence != row["target_subclass_evidence"]
         ):
             raise ValueError(f"review and Gold form disagree for {target}")
-        if (
+        if record.get("parent") == _OTHER:
+            _verify_other(record, row, observed.target_subclass_evidence)
+        elif (
             observed.reason != record["reason"]
             or observed.effective_subclasses != "[]"
             or row["effective_class"] != "Receptor"
@@ -145,4 +147,93 @@ def load_gpcr_profile(root: Path) -> ReviewedProfile:
         )
     if reviews.keys() != registry.keys() or len(reviews) != 86:
         raise ValueError("incomplete GPCR evidence")
+    return ReviewedProfile(addressed, MappingProxyType(reviews))
+
+
+# Public manifest digests for the four corrected RF-104 packets (revision 2).
+_OTHER_PACKETS = {
+    14902: "22b009d9b4e1cb4d831f5cd924f687ca64a37f0a3f0270dface0a3c0048e0e44",  # pragma: allowlist secret
+    14903: "ef361777753b917c02b0f4d1e8cc8435f15b3e5de400aed9f5b8d9239a9702b9",  # pragma: allowlist secret
+    14904: "6bbbd3d64b9248d4dedba45f2f4cdd366a0ee398a2e6ebbf13c45334021b9972",  # pragma: allowlist secret
+    14905: "97ccd3e92f23508f5cfbbcfd803c05309e17ca128955fc37f0733a53e1622f95",  # pragma: allowlist secret
+}
+_OTHER = "Other Protein Target"
+
+
+def _other_labels(record: Record) -> str:
+    if record["gold_v13_reason"] == "direct_provider_family_type":
+        return '["Other protein targets"]'
+    if record["gold_v13_reason"] in {"parent_class_unconfirmed", "source_unavailable"}:
+        return "[]"
+    raise ValueError("unexpected RF-104 evidence")
+
+
+def _verify_other(record: Record, row: Row, proof: str) -> None:
+    """Keep the official generic label distinct from a proposed family."""
+    evidence = json.loads(proof)
+    official = record["gold_v13_reason"] == "direct_provider_family_type"
+    labels = _other_labels(record)
+    if (
+        sha256(proof.encode()).hexdigest() != record["gold_evidence_sha256"]
+        or evidence["reason"] != record["gold_v13_reason"]
+        or row["effective_class"] != _OTHER
+        or row["entity_id"] != record["entity_id"]
+        or (row["iuphar_target_id"] is not None) != official
+        or row["iuphar_subclasses"] != labels
+        or row["effective_subclasses"] != labels
+    ):
+        raise ValueError("Other Protein Target evidence changed")
+
+
+def _check_other_row(
+    item: Record, original: Record, expected_target: str, position: int
+) -> None:
+    _match(item, original)
+    if (
+        item["target_id"] != expected_target
+        or item["seq"] != str(position)
+        or any(
+            item[k] != original[k] for k in ("entity_id", "parent", "approved_label")
+        )
+        or item["verdict"] != "HOLD"
+        or item["gate"] != "PENDING_INDEPENDENT_REVIEW"
+        or item["production_admitted"] != "0"
+        or original["previous_labels"] != _other_labels(item)
+    ):
+        raise ValueError("unverified RF-104 decision")
+
+
+def load_other_protein_profile(root: Path) -> ReviewedProfile:
+    """Bind RF-104 assessments to RF-103 without admitting any proposed label."""
+    addressed = load_addressed_profile(root)
+    evidence = root / "reports/evidence"
+    reviews: dict[str, Assessment] = {}
+    registry = (evidence / "14782/decisions-979.csv").read_bytes()
+    digest = sha256(registry).hexdigest()
+    originals = {
+        r["target_id"]: r
+        for r in read_csv_records(registry)[1]
+        if r["parent"] == _OTHER and r["in_l2c"] == "0"
+    }
+    ordered = sorted(originals)
+    for packet, (issue, pin) in enumerate(_OTHER_PACKETS.items(), 1):
+        manifest = json.loads(_checked(evidence / str(issue) / "manifest.json", pin))
+        if (
+            manifest["revision"] != 2
+            or manifest["source_sha256"]["decisions-979.csv"] != digest
+            or manifest["start_index"] != len(reviews)
+            or manifest["cohort_total"] != len(ordered)
+        ):
+            raise ValueError("inconsistent RF-104 manifest")
+        name = f"{issue}/packet{packet}-review.csv"
+        _, rows = read_csv_records(_checked(evidence / name, manifest["csv_sha256"]))
+        if len(rows) != manifest["packet_total"]:
+            raise ValueError("incomplete RF-104 packet")
+        for position, item in enumerate(rows, 1):
+            target = item["target_id"]
+            original = originals[target]
+            _check_other_row(item, original, ordered[len(reviews)], position)
+            reviews[target] = Assessment(name, position, MappingProxyType(item))
+    if reviews.keys() != originals.keys() or len(reviews) != 496:
+        raise ValueError("incomplete RF-104 cohort")
     return ReviewedProfile(addressed, MappingProxyType(reviews))

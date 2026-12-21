@@ -16,6 +16,7 @@ from iuphar_target_class.reviewed_profile import (
     ReviewedDecision,
     ReviewedProfile,
     load_gpcr_profile,
+    load_other_protein_profile,
 )
 
 pytestmark = pytest.mark.unit
@@ -197,6 +198,117 @@ def _check_physical(
             with pytest.raises(ValueError, match="unverified"):
                 profile.project(key, {**row, field: "invalid"})
     assert fingerprint({k: gold[k] for k in profile.reviews}) == before
+
+
+@pytest.fixture(scope="module")
+def other_proteins() -> ReviewedProfile:
+    return load_other_protein_profile(_ROOT)
+
+
+def test_other_protein_binding(other_proteins: ReviewedProfile) -> None:
+    receipt = _receipt(14825)
+    decisions = receipt["decisions"]
+    reviews = other_proteins.reviews
+    assert reviews.keys() == decisions.keys()
+    assert len(reviews) == 496
+    assert len({v.record["approved_label"] for v in reviews.values()}) == 36
+    assert Counter(v.source for v in reviews.values()) == {
+        f"{14901 + n}/packet{n}-review.csv": 124 for n in range(1, 5)
+    }
+    assert Counter(v.record["reason"] for v in reviews.values()) == {
+        "source_unavailable": 474,
+        "direct_provider_family_type": 21,
+        "parent_class_unconfirmed": 1,
+    }
+    assert Counter(v["reason"] for v in decisions.values()) == {
+        "RF115_NOT_FROZEN": 402,
+        "RF102_PARENT_HOLD": 84,
+        "RF102_FLAGS": 10,
+    }
+    for target, assessment in reviews.items():
+        row = assessment.record
+        entry = other_proteins.addressed.entries[target]
+        result = decisions[target]
+        assert row["target_id"] == target
+        assert row["verdict"] == "HOLD" and row["production_admitted"] == "0"
+        assert result["admission"] == "DENIED"
+        assert result["decision"] == entry.decision_id
+        assert result["binding"] == entry.bound_sha256
+        assert result["reason"] == entry.reason
+        assert result["position"] == assessment.position == int(row["seq"])
+        assert result["source"] == assessment.source
+        assert result["review_sha256"] == fingerprint(row)
+        assert result["evidence_sha256"] == row["gold_evidence_sha256"]
+        official = row["reason"] == "direct_provider_family_type"
+        assert result["prior"] == ('["Other protein targets"]' if official else "[]")
+
+
+def test_other_protein_controls(other_proteins: ReviewedProfile) -> None:
+    receipt = _receipt(14825)
+    for key, row in receipt["examples"].items():
+        result = other_proteins.project(key, row)
+        assert _evidence(result) == receipt["decisions"][key]
+        injected = json.dumps([result.assessment.record["approved_label"]])
+        for field, value in (
+            ("effective_subclasses", injected),
+            ("iuphar_subclasses", injected),
+            ("target_subclass_evidence", "{}"),
+            ("component_descriptions", "changed form"),
+            ("taxonomy_id", -1),
+            ("primary_component_id", -1),
+            ("component_accessions", "[]"),
+        ):
+            with pytest.raises(ValueError, match="unverified"):
+                other_proteins.project(key, {**row, field: value})
+    control = receipt["examples"]["CHEMBL3610"]
+    assert (
+        other_proteins.reviews["CHEMBL3610"].record["reason"]
+        == "parent_class_unconfirmed"
+    )
+    for key in ("CHEMBL2108", "CHEMBL2120", "CHEMBL2139", "CHEMBL2157", "CHEMBL2165"):
+        with pytest.raises(KeyError):
+            other_proteins.project(key, control)
+    with pytest.raises(ValueError, match="duplicate"):
+        other_proteins.replay([control, control])
+    with pytest.raises(ValueError, match="incomplete"):
+        other_proteins.replay([control])
+
+
+@pytest.mark.parametrize("packet", range(1, 5))
+@pytest.mark.parametrize("manifest", [False, True])
+def test_other_protein_replacement(
+    monkeypatch: pytest.MonkeyPatch, packet: int, manifest: bool
+) -> None:
+    name = "manifest.json" if manifest else f"packet{packet}-review.csv"
+    source = _EVIDENCE / str(14901 + packet) / name
+    read = Path.read_bytes
+
+    def altered(path: Path) -> bytes:
+        data = read(path)
+        return data + b" " if path == source else data
+
+    monkeypatch.setattr(Path, "read_bytes", altered)
+    with pytest.raises(ValueError, match="review checksum mismatch"):
+        load_other_protein_profile(_ROOT)
+
+
+def test_other_protein_physical_replay(
+    other_proteins: ReviewedProfile, original_gold: dict[str, dict[str, object]]
+) -> None:
+    _check_physical(other_proteins, 14825, original_gold)
+    for key, review in other_proteins.reviews.items():
+        row = original_gold[key]
+        assert row["effective_subclasses"] == row["iuphar_subclasses"]
+        replacement = json.dumps([review.record["approved_label"]])
+        changed = (
+            "[]" if row["iuphar_subclasses"] != "[]" else '["Other protein targets"]'
+        )
+        for field, value in (
+            ("effective_subclasses", replacement),
+            ("iuphar_subclasses", changed),
+        ):
+            with pytest.raises(ValueError, match="unverified"):
+                other_proteins.project(key, {**row, field: value})
 
 
 def test_all_gpcr_physical_rows(
