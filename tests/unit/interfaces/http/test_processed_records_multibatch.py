@@ -113,7 +113,9 @@ def test_silver_deduplicated_zero_estimate_stays_unknown():
     )
     rows_local = {r["parameter"]: r for r in payload["rows"]}
     assert rows_local["06 silver_deduplicated_records"]["value"].strip() == "UNKNOWN"
-    assert rows_local["06 silver_deduplicated_records"]["percentage"].strip() == "UNKNOWN"
+    assert (
+        rows_local["06 silver_deduplicated_records"]["percentage"].strip() == "UNKNOWN"
+    )
     assert payload["silver_deduplicated_source"] == "estimate"
     assert payload["silver_deduplicated_estimate"] == 0
 
