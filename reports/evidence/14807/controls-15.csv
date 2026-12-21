@@ -1,0 +1,16 @@
+target_id,cohort,in_gold_denominator,silver,gold,chembl37_present,readback
+CHEMBL1250349,l2c_historical,1,1,1,1,NOT_RUN
+CHEMBL2311237,l2c_historical,1,1,1,1,NOT_RUN
+CHEMBL4105913,l2c_historical,1,1,1,1,NOT_RUN
+CHEMBL4630804,l2c_historical,1,1,1,1,NOT_RUN
+CHEMBL4680035,l2c_historical,1,1,1,1,NOT_RUN
+CHEMBL5045,l2c_historical,1,1,1,1,NOT_RUN
+CHEMBL3879864,ec_silver_in_gold,1,1,1,1,NOT_RUN
+CHEMBL4523281,ec_silver_in_gold,1,1,1,1,NOT_RUN
+CHEMBL6066961,ec_silver_in_gold,1,1,1,1,NOT_RUN
+CHEMBL1641338,ec_silver_out_of_gold,0,1,0,1,NOT_RUN
+CHEMBL2065,ec_silver_out_of_gold,0,1,0,1,NOT_RUN
+CHEMBL3885665,ec_silver_out_of_gold,0,1,0,1,NOT_RUN
+CHEMBL4008,ec_silver_out_of_gold,0,1,0,1,NOT_RUN
+CHEMBL4295568,ec_silver_out_of_gold,0,1,0,1,NOT_RUN
+CHEMBL5012,ec_silver_out_of_gold,0,1,0,1,NOT_RUN

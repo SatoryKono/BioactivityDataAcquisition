@@ -1,0 +1,5 @@
+attempt_id,process,ordinal,selected_after_both_pass,execution,reason
+rf112-v1-workflow-1,workflow,1,true,NOT_RUN,PRECONDITIONS_FAILED_BEFORE_WRITE
+rf112-v1-workflow-2,workflow,2,false,NOT_RUN,PRECONDITIONS_FAILED_BEFORE_WRITE
+rf112-v1-composite-1,composite,1,true,NOT_RUN,PRECONDITIONS_FAILED_BEFORE_WRITE
+rf112-v1-composite-2,composite,2,false,NOT_RUN,PRECONDITIONS_FAILED_BEFORE_WRITE
