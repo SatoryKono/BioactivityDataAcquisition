@@ -333,8 +333,8 @@ def test_iteration_2_empty_distributions_use_no_data_capable_tables() -> None:
 def test_rf003_navigation_is_theme_safe_ordered_and_wrapping() -> None:
     canonical_titles = (
         "Run Explorer",
-        "Run Overview",
         "Replay Readiness",
+        "Run Overview",
         "Data Quality",
         "Incident Workspace",
     )
@@ -384,22 +384,27 @@ def test_rf003_navigation_is_theme_safe_ordered_and_wrapping() -> None:
             assert "font:600 16px/18px Arial" in anchor["style"]
             assert "overflow-wrap:anywhere" in anchor["style"]
             assert "min-width:0" in anchor["style"]
-            assert "background:#334155" in anchor["style"]
+            assert "background:#1e293b" in anchor["style"]
+            assert "padding:1px 0" in anchor["style"]
+            assert "(" not in anchor["aria-label"]
             assert anchor["href"].startswith("/d/")
 
 
 def test_rf003_navigation_tokens_meet_wcag_contrast_floors() -> None:
     text_pairs = (
-        ("#f8fafc", "#334155"),
-        ("#ffffff", "#475569"),
-        ("#ffffff", "#1d4ed8"),
+        ("#f8fafc", "#1e293b"),
+        ("#0c4a6e", "#e0f2fe"),
     )
     boundary_pairs = (
-        ("#94a3b8", "#334155"),
-        ("#38bdf8", "#334155"),
-        ("#7dd3fc", "#1d4ed8"),
+        ("#718096", "#1e293b"),
+        ("#718096", "#181b1f"),
+        ("#718096", "#ffffff"),
+        ("#0284c7", "#e0f2fe"),
+        ("#0284c7", "#181b1f"),
+        ("#0284c7", "#ffffff"),
+        ("#e0f2fe", "#1e293b"),
     )
-    assert all(_contrast_ratio(*pair) >= 4.5 for pair in text_pairs)
+    assert all(_contrast_ratio(*pair) >= 7.0 for pair in text_pairs)
     assert all(_contrast_ratio(*pair) >= 3.0 for pair in boundary_pairs)
 
 

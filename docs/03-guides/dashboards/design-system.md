@@ -527,12 +527,12 @@ Implementation guardrails:
 Источник фиксированного словаря для `links[].title`: `docs/03-guides/dashboards/navigation-contract.md`.
 
 Правила:
-- Названия видимых top-level ссылок шины MUST совпадать с короткими строками navigation contract: `Runs`, `Overview`, `Replay`, `Quality`, `Incidents` (visible bus; **no** `Silver Reject Explorer` / `Explore Logs` / `Explore Traces`). Полные имена dashboard остаются в `aria-label` и `title`.
+- Названия видимых top-level ссылок шины MUST совпадать с короткими строками navigation contract: `Runs`, `Replay`, `Overview`, `Quality`, `Incidents` (visible bus; **no** `Silver Reject Explorer` / `Explore Logs` / `Explore Traces`). Полные имена dashboard остаются в `aria-label` и `title`.
 - Формулировки вида `Back to Overview`, `5. Control Plane`, `6. Workflow Overview`, `Explore Logs (Loki, tracing profile)`, `Explore Traces (Tempo, tracing profile)`, `Next Recommended Drilldown`, and reintroduced adjunct titles, считаются legacy-лексикой и не допускаются в shipped top navigation.
 
 Navigation panel 1000 uses five destinations on all five operator dashboards.
-Visible labels are two rows, width 14: `Runs | Overview`, then
-`Replay | Quality | Incidents`. Numeric prefixes stay on dashboard titles and
+Visible labels are two rows, width 14, following portfolio numbering 1–5: `Runs | Replay`, then
+`Overview | Quality | Incidents`. Numeric prefixes stay on dashboard titles and
 URL slugs, not on the visible chips. Explorer navigation is `14×4` at the top
 left; the other dashboards place a `14×4` primary panel, a `14×3` navigation
 panel, and a `10×7` right area. Keep the first-window (y<16) and first-load
@@ -548,21 +548,20 @@ Catalog status and Retry are separate actions. The catalog state, its UTC
 timestamp when stale and the keyboard-focusable Retry link must remain fully
 visible in either theme, including at 200% zoom on a 1280px dashboard. The first
 navigation row keeps 100px of right padding so the floating panel toolbar does
-not cover `Overview`. The second row and the catalog actions use the remaining
+not cover `Replay`. The second row and the catalog actions use the remaining
 panel width, because they sit below that toolbar. Retry retains the current
 selection and time range. Run Explorer also exposes row actions.
 
-### 7.1) Link title style-guide: Back / Open / Investigate
+### 7.1) Link title style-guide: Open / Investigate
 
-Используй единый шаблон для операторских ссылок:
+Используй единый шаблон для операторских ссылок (см. также §7.4 `canonical_dashboard_link_labels`):
 
-- `Back to <Dashboard>` — только для возврата на предыдущий L0 уровень.
-- `Open <Target>` — переход в соседний dashboard или внешний runbook без forensic-контекста.
-- `Investigate <Target>` — переход в forensic/deep-dive surface (например, reject explorer, incident drilldown).
+- `Open <Target>` — канонический переход на корень соседнего dashboard (`Open Run Explorer`, `Open Replay Readiness`, `Open Run Overview`, `Open Data Quality`, `Open Incident Workspace`) или внешний runbook.
+- `Investigate <Target>` / `Inspect <Target>` — drilldown на конкретную панель (`viewPanel=`) или forensic-действие.
 
 Норматив:
-- Для top-level `links[]` в `grafana/dashboards/*.json` MUST использоваться только эти глаголы для action-link лексики (`Back`, `Open`, `Investigate`), кроме канонических имен dashboard (`2. Runtime`, `4. Provider Health`, и т.д.).
-- Для `options.dataLinks` в критичных панелях предпочтителен `Open ...`; `Investigate ...` допустим для incident/deep-dive панелей.
+- Навигационная шина `panel id=1000` (и её `links[]`) использует только короткие подписи `Runs`, `Replay`, `Overview`, `Quality`, `Incidents` (§7); корневой `dashboard.links[]` на пяти операторских дашбордах пуст (`[]`), а на сервисных (`service/*.json`) содержит возвратную ссылку `Open Run Explorer`.
+- Для `panel.links` и `options.dataLinks` на корень соседнего дашборда MUST использоваться каноническая подпись `Open <Dashboard>` из `navigation-links.yaml`; legacy-формулы `Back to ...` запрещены.
 
 ### 7.2) Scope reset suffix в tooltip (обязательно)
 
@@ -617,7 +616,7 @@ drilldown-параметра `viewPanel`) несёт ровно одну под�
 Документированные исключения:
 
 - навигационная шина (`panel id=1000`) использует короткие видимые подписи
-  `Runs`, `Overview`, `Replay`, `Quality`, `Incidents`; полоса cross-domain
+  `Runs`, `Replay`, `Overview`, `Quality`, `Incidents`; полоса cross-domain
   handoff (`panel id=2542` в Incident Workspace) сохраняет нумерованные
   названия портфеля — явное исключение из правила подписей;
 - ссылка на собственную доску — это действие строки, а не навигация
@@ -754,7 +753,7 @@ but its former smaller floors are superseded.
 
 Operator-facing HTML in text panels MUST distinguish five inline roles so
 dashboard names, panel titles, and status tokens do not share one bold style.
-Color MUST NOT be the only carrier of the role. Navigation uses 16 px text and 4 px gaps. Operator-header acceptance records
+Color MUST NOT be the only carrier of the role. Navigation uses 16 px text, >=24 px interactive target height, and 3 px vertical / 4 px horizontal gaps. Operator-header acceptance records
 the actual CSS viewport at 100/125/150/200% zoom; context, saved age and
 catalog freshness stay neutral and are never painted as OK/WARN/CRIT.
 Keyboard focus remains visible on navigation and Retry. Full Reason and Run ID

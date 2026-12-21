@@ -282,10 +282,10 @@ NAV_VISIBLE_LABELS: dict[str, str] = {
     "bioetl-dq-v2": "Quality",
     "bioetl-incident-v1": "Incidents",
 }
-# Presentation order is two rows, independent of the numbered portfolio order.
+# Presentation order follows portfolio numbering 1-5 across two rows.
 NAV_PRESENTATION_ROWS: tuple[tuple[str, ...], ...] = (
-    ("bioetl-run-explorer-v1", "bioetl-overview-v2"),
-    ("bioetl-control-plane-v1", "bioetl-dq-v2", "bioetl-incident-v1"),
+    ("bioetl-run-explorer-v1", "bioetl-control-plane-v1"),
+    ("bioetl-overview-v2", "bioetl-dq-v2", "bioetl-incident-v1"),
 )
 # Header geometry (x, y, w, h). Right-hand panels stay reserved for later issues.
 _OPERATOR_HEADER_GEOMETRY: dict[str, dict[int, tuple[int, int, int, int]]] = {
@@ -477,27 +477,28 @@ _RECOVERY_ACTION_HTML = (
 _RUN_EXPLORER_UID = "bioetl-run-explorer-v1"
 CHIP_BASE = (
     "box-sizing:border-box;flex:1 1 0;min-width:0;max-width:100%;"
-    "text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;"
+    "text-align:center;padding:1px 0;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;"
     "font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal"
 )
-# Theme-safe chips: slate link surface works on dark and light Grafana themes.
+# Theme-safe chips (WCAG AAA text >=7:1, AA non-text >=3:1 on both dark and light).
 LINK_STYLE = (
-    f"{CHIP_BASE};color:#f8fafc;background:#334155;"
-    "border:2px solid #94a3b8;text-decoration:none"
+    f"{CHIP_BASE};color:#f8fafc;background:#1e293b;"
+    "border:2px solid #718096;text-decoration:none"
 )
-# Current chip: blue fill + cyan border + underline (not color-only).
+# Current chip: light-sky fill + sky-600 border + underline (12.75:1 vs inactive).
 # Phase 2 (rev7 §2.1): non-link <span class="bioetl-nav-current"> — not <a>.
 CURRENT_STYLE = (
-    f"{CHIP_BASE};color:#ffffff;background:#1d4ed8;border:2px solid #7dd3fc;"
+    f"{CHIP_BASE};color:#0c4a6e;background:#e0f2fe;border:2px solid #0284c7;"
     "cursor:default;text-decoration:underline;pointer-events:none;display:block"
 )
-# At 200% zoom two 22px rows and a 4px gap fit the 50px content area.
+# Two 24px rows + 3px gaps + 24px Retry (or 38px wrapped STALE) stay within the
+# 92px panel content box across 1280-2560px and 100%-200% zoom.
 # The floating toolbar covers only the first row, so that row keeps the 100px
 # reserve. The catalog row uses the full panel width so a stale timestamp and
 # Retry stay visible at the 1280px / 200% probe.
 CONTAINER_STYLE = (
-    "display:flex;flex-direction:column;flex-wrap:wrap;gap:4px;align-items:stretch;"
-    "padding:0 0 0 2px;overflow:visible;white-space:normal;font-size:16px;letter-spacing:-0.5px"
+    "display:flex;flex-direction:column;flex-wrap:wrap;gap:3px;align-items:stretch;"
+    "padding:0 0 0 2px;overflow:visible;white-space:normal;font-size:16px"
 )
 NAV_ROW_STYLE = "display:flex;gap:4px;width:100%;min-width:0;align-items:stretch"
 NAV_TOOLBAR_ROW_STYLE = (
@@ -505,15 +506,13 @@ NAV_TOOLBAR_ROW_STYLE = (
     "box-sizing:border-box;padding-right:100px"
 )
 _PROVIDER_SELECTOR = "$provider"
-_PROVIDER_VARIABLE_UIDS = {"bioetl-provider-health-v2", "bioetl-incident-v1"}
-# Phase 4.1 removed DQ $stage; keep only retired/runtime boards that still use it.
-_STAGE_TARGET_UIDS = {"bioetl-runtime"}
+_PROVIDER_VARIABLE_UIDS = {"bioetl-incident-v1"}
 _PRESERVE_SCOPE_TOOLTIP = "Preserves selected scope and time range."
 
 NAV_DESCRIPTION = (
     "Sanitizer-compatible navigation bus with native keyboard focus. "
-    "Shared five-dashboard bus in two rows: Runs | Overview; "
-    "Replay | Quality | Incidents. Visible labels omit numeric prefixes; "
+    "Shared five-dashboard bus in two rows: Runs | Replay; "
+    "Overview | Quality | Incidents. Visible labels omit numeric prefixes; "
     "accessible names keep the full dashboard titles. "
     "Slugs are the Grafana title slugs. "
     'Current workspace is a non-interactive <span class="bioetl-nav-current"> '
@@ -545,8 +544,7 @@ def nav_link_tooltip(*, source_uid: str, target: dict[str, str]) -> str:
     phrase. The tooltip never claims a selector the destination contract does
     not receive.
     """
-    short = target["title"].split(". ", 1)[-1]
-    base = f"{target['title']} ({short})"
+    base = target["title"]
     target_uid = target["uid"]
     if target_uid == _RUN_EXPLORER_UID:
         return (
@@ -558,30 +556,14 @@ def nav_link_tooltip(*, source_uid: str, target: dict[str, str]) -> str:
             f"{base}. {_PRESERVE_SCOPE_TOOLTIP} Context mapping: selected Run ID "
             "opens saved-run evidence; Run ID search stays in Run Explorer."
         )
-    resets: list[str] = []
-    preserved: list[str] = ["time range"]
     if target_uid == "bioetl-provider-health-v2":
-        if source_uid in _PROVIDER_VARIABLE_UIDS:
-            preserved.append("provider")
-        preserved.append("pipeline context")
-    if target_uid in _STAGE_TARGET_UIDS:
-        resets.append("stage=All")
-    if source_uid == "bioetl-provider-health-v2" and target_uid != (
-        "bioetl-provider-health-v2"
-    ):
-        preserved.append("visible pipeline selection")
-    if not resets:
-        if "pipeline context" in preserved:
-            return f"{base}. {_PRESERVE_SCOPE_TOOLTIP} Preserves pipeline context."
-        return f"{base}. {_PRESERVE_SCOPE_TOOLTIP}"
-    preserve_clause = "; preserves " + ", ".join(dict.fromkeys(preserved)) + "."
-    return f"{base}. Scope reset: {', '.join(resets)}{preserve_clause}"
+        return f"{base}. {_PRESERVE_SCOPE_TOOLTIP} Preserves pipeline context."
+    return f"{base}. {_PRESERVE_SCOPE_TOOLTIP}"
 
 
 def _chip_html(item: dict[str, str], *, current_uid: str, source_uid: str) -> str:
-    short = item["title"].split(". ", 1)[-1]
     visible = NAV_VISIBLE_LABELS.get(item["uid"], item["title"].split(". ", 1)[-1])
-    accessible = html.escape(f"{item['title']} ({short})", quote=True)
+    accessible = html.escape(item["title"], quote=True)
     if item["uid"] == current_uid:
         return (
             f'<span class="bioetl-nav-current" aria-current="page" '

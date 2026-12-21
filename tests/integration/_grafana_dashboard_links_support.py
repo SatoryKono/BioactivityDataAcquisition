@@ -1571,8 +1571,8 @@ _EXPECTED_CURRENT_NAV_TITLE = {
 
 _BASE_VISUAL_NAV_TITLES = (
     "Runs",
-    "Overview",
     "Replay",
+    "Overview",
     "Quality",
     "Incidents",
 )
@@ -1596,10 +1596,11 @@ _SANITIZER_SAFE_NAV_TOKENS = (
     "overflow-wrap:anywhere",
     "text-align:center",
     "color:#f8fafc",
-    "background:#334155",
-    "border:2px solid #94a3b8",
-    "background:#1d4ed8",
-    "border:2px solid #7dd3fc",
+    "background:#1e293b",
+    "border:2px solid #718096",
+    "color:#0c4a6e",
+    "background:#e0f2fe",
+    "border:2px solid #0284c7",
 )
 
 
@@ -1664,8 +1665,8 @@ def _assert_visual_bus_base_content(
     description = str(panel.get("description", ""))
     assert "Sanitizer-compatible" in description
     assert "native keyboard focus" in description
-    assert "Runs | Overview" in description
-    assert "Replay | Quality | Incidents" in description
+    assert "Runs | Replay" in description
+    assert "Overview | Quality | Incidents" in description
     assert "aria-current" in description
 
 

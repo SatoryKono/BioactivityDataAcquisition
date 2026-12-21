@@ -1327,16 +1327,17 @@ def render_run_catalog_badge(*, retry_href: str) -> str:
         'style="display:flex;align-items:center;gap:4px;min-width:44%;max-width:100%">'
         '<span class="bioetl-run-catalog-status" role="status" '
         f'title="{detail}" aria-label="{detail}" '
-        'style="display:inline-block;min-width:94px;padding:0;'
+        'style="display:inline-block;min-width:94px;padding:0 2px;'
         "box-sizing:border-box;align-self:center;"
         "text-align:center;white-space:normal;"
-        "font:600 16px/19px Arial,Liberation Sans,sans-serif;"
+        "font:600 16px/18px Arial,Liberation Sans,sans-serif;"
         'border:1px solid currentColor;border-radius:3px">'
         f"{label}</span>"
         '<a class="bioetl-run-catalog-retry" aria-label="Retry catalog" '
         'title="Retry catalog while preserving the selected run and time range" '
         f'href="{retry_href}" target="_top" '
-        'style="align-self:center;font:600 16px/19px Arial,Liberation Sans,sans-serif;'
+        'style="display:inline-block;padding:2px 4px;align-self:center;'
+        "font:600 16px/20px Arial,Liberation Sans,sans-serif;"
         'text-decoration:underline">Retry</a></div>'
     )
 
