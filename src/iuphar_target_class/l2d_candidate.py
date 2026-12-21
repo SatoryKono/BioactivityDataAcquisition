@@ -32,7 +32,7 @@ L2D_PROFILE = "e1ad32a8dd861809e8d7608a79617d63ed2341e4d5b014b717100081cae0e1cf"
 ISSUE = 14804
 PARENT = 14624
 PROTOCOL = "RF-109-l2d-run-v1"
-BASE = "e9c311bd842ce561c51ae7cd27581e49a442ea06"
+BASE = "e9c311bd842ce561c51ae7cd27581e49a442ea06"  # pragma: allowlist secret
 TEMPLATE = Path(
     "configs/reference/iuphar/v37-offline-l2d/profile-offline.template.json"
 )
@@ -46,45 +46,41 @@ _ELIGIBILITY_14812 = "reports/evidence/14812/eligibility.csv"
 _READBACK_14813 = "reports/evidence/14813/readback.csv"
 _RUNBOOK = "docs/05-operations/runbooks/iuphar-target-classification.md"
 _SNAPSHOT_MODELS = "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py"
-_RUNBOOK_14803 = "cc04323acb59d92db98ca28ba2da6536a46755a390ef137dd8612456183e8e2d"
-_RUNBOOK_CURRENT = "231a8ffe56131bde5763ac57606f1af72ee9f074cb6b6f1f1dbd5e43f953f15e"
-_SNAPSHOT_MODELS_14803 = (
-    "a055c60d91d91e0c4b185dc342d0a7bb58b628d02de432e3dffec47f7e708985"
-)
-_SNAPSHOT_MODELS_L2D = (
-    "8bf8d5a55449d81b32edff4c08cdbf8504adc17684410348d14486cbf2d802dd"
-)
+_RUNBOOK_14803 = "cc04323acb59d92db98ca28ba2da6536a46755a390ef137dd8612456183e8e2d"  # pragma: allowlist secret
+_RUNBOOK_CURRENT = "231a8ffe56131bde5763ac57606f1af72ee9f074cb6b6f1f1dbd5e43f953f15e"  # pragma: allowlist secret
+_SNAPSHOT_MODELS_14803 = "a055c60d91d91e0c4b185dc342d0a7bb58b628d02de432e3dffec47f7e708985"  # pragma: allowlist secret
+_SNAPSHOT_MODELS_L2D = "8bf8d5a55449d81b32edff4c08cdbf8504adc17684410348d14486cbf2d802dd"  # pragma: allowlist secret
 _INPUTS = MappingProxyType(
     {
         "reports/evidence/14803/protocol.md": (
-            "e68d25e3b992ba7c23ff4cc398beae08786aa5b4c7318ec2cab70ff3adc89317"
+            "e68d25e3b992ba7c23ff4cc398beae08786aa5b4c7318ec2cab70ff3adc89317"  # pragma: allowlist secret
         ),
         _MANIFEST_14803: (
-            "8c012ff2bca93ed1ec9c43ce49bc6ee45818b08d94ee7234f9501fc5256a250f"
+            "8c012ff2bca93ed1ec9c43ce49bc6ee45818b08d94ee7234f9501fc5256a250f"  # pragma: allowlist secret
         ),
         _SUMMARY_14812: (
-            "091d2d5319ab42ffc3581990ace09b4c92725709bb2ebaf1762f36b27d0c5273"
+            "091d2d5319ab42ffc3581990ace09b4c92725709bb2ebaf1762f36b27d0c5273"  # pragma: allowlist secret
         ),
         _ELIGIBILITY_14812: (
-            "8aae23e5990c1c980f7ec3a6c6f672047ed00d735813381fba37babedfa5d571"
+            "8aae23e5990c1c980f7ec3a6c6f672047ed00d735813381fba37babedfa5d571"  # pragma: allowlist secret
         ),
         _READBACK_14813: (
-            "b129b18ff77fa8aad1e33ce821603e97144fa84a182a6061d0b3b5c641c34b2e"
+            "b129b18ff77fa8aad1e33ce821603e97144fa84a182a6061d0b3b5c641c34b2e"  # pragma: allowlist secret
         ),
         "reports/evidence/14813/historical.json": (
-            "31dcf52870f127098bc1b72ec34c49b0baf8ac15e4d457fc19f98b9c5adb109d"
+            "31dcf52870f127098bc1b72ec34c49b0baf8ac15e4d457fc19f98b9c5adb109d"  # pragma: allowlist secret
         ),
         "reports/evidence/14813/controls.json": (
-            "c8d5c4ef0782f7320bead544f489011ddaa214b09a9039f73ea3552ae11f928e"
+            "c8d5c4ef0782f7320bead544f489011ddaa214b09a9039f73ea3552ae11f928e"  # pragma: allowlist secret
         ),
         "reports/evidence/14782/decisions-979.csv": (
-            "2af71ed6a4c0eee0921660d4ef927ac1d2bf48021c15aee90bc26409305098e4"
+            "2af71ed6a4c0eee0921660d4ef927ac1d2bf48021c15aee90bc26409305098e4"  # pragma: allowlist secret
         ),
         "reports/evidence/14846/dictionary.csv": (
-            "6cec3a6b0fa3000d4049e3df40f2f0a5575b505081308fdf9e197c10b5d22006"
+            "6cec3a6b0fa3000d4049e3df40f2f0a5575b505081308fdf9e197c10b5d22006"  # pragma: allowlist secret
         ),
         "configs/reference/iuphar/reviewed-subclasses/v1/manifest.json": (
-            "3ed77b58d85d8af035add98847f49231ca3211aeae815f61344c4e742ce5e2ad"
+            "3ed77b58d85d8af035add98847f49231ca3211aeae815f61344c4e742ce5e2ad"  # pragma: allowlist secret
         ),
         "configs/reference/iuphar/v37-offline-l2c/profile-offline.template.json": (
             L2C_PROFILE
@@ -93,24 +89,24 @@ _INPUTS = MappingProxyType(
             L2D_PROFILE
         ),
         "configs/reference/iuphar/operational-admission.json": (
-            "9a174d707a658f29c61aeca72ab526b7dbc50104b4f158486c27759105306014"
+            "9a174d707a658f29c61aeca72ab526b7dbc50104b4f158486c27759105306014"  # pragma: allowlist secret
         ),
         "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_family.csv": (
             FAMILY_SUBCLASS_SOURCE_SHA256
         ),
         "configs/reference/iuphar/rf107-transporter-ion-channel-decisions.csv": (
-            "77795bc298ff5ff6dab88ed94b894ee3ee4d1d370ebc16b30cb91ea8e8a06211"
+            "77795bc298ff5ff6dab88ed94b894ee3ee4d1d370ebc16b30cb91ea8e8a06211"  # pragma: allowlist secret
         ),
         _RUNBOOK: _RUNBOOK_CURRENT,
         "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py": (
-            "022d7ff2781802cdcc1edc614fc40d01394317a79e5c379271556b6f8f35d9b9"
+            "022d7ff2781802cdcc1edc614fc40d01394317a79e5c379271556b6f8f35d9b9"  # pragma: allowlist secret
         ),
         "src/bioetl/infrastructure/adapters/iuphar/_receipt_validation.py": (
-            "80112cdd98442b0c67e7fd13cc9e690d469d28146343fded6a967e126023987a"
+            "80112cdd98442b0c67e7fd13cc9e690d469d28146343fded6a967e126023987a"  # pragma: allowlist secret
         ),
         _SNAPSHOT_MODELS: _SNAPSHOT_MODELS_L2D,
         "src/bioetl/infrastructure/adapters/iuphar/admission_policy.py": (
-            "3b1d959d59fc49e42bd07336deb81ef50cb6d5a99c660ecb9efcbe6132c89a5c"
+            "3b1d959d59fc49e42bd07336deb81ef50cb6d5a99c660ecb9efcbe6132c89a5c"  # pragma: allowlist secret
         ),
     }
 )
