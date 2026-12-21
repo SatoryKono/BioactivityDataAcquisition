@@ -8,6 +8,7 @@ import re
 from collections.abc import Mapping
 from typing import TypeGuard
 
+from bioetl.domain.normalization import target_subclass_provenance as provenance
 from bioetl.domain.normalization import target_subclass_reviews as subclass_reviews
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.reference_ids import (
@@ -18,7 +19,6 @@ from bioetl.domain.normalization.target_effective_subclass_scope import (
     scoped_subclass_review,
 )
 from bioetl.domain.normalization.target_subclass_candidate import (
-    matches_candidate,
     matches_unprojected_subclasses,
 )
 
@@ -297,8 +297,8 @@ def valid_subclass_decision(
         labels = _official_labels(row)
         if not _persisted_fields_canonical(row):
             return False
-        return _validate_subclass_decision(row, labels) and (
-            accepted is None or matches_candidate(row, accepted)
-        )
+        if not _validate_subclass_decision(row, labels):
+            return False
+        return provenance.matches_subclass_provenance(row, accepted)
     except (AttributeError, KeyError, TypeError, ValueError):
         return False

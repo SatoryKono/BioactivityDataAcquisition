@@ -231,7 +231,7 @@ def _target_matches(row: _Row, review: SubclassReview) -> bool:
 
 # RF-004b. The profile hash is the public V37 L2B template digest.
 L2B_PROFILE = "e964bae9ccf4c782f94163031183b1195beba013194c13839ce86677a592fd44"  # pragma: allowlist secret
-_OPT_SNAPSHOT = (
+OFFLINE_SUBCLASS_SNAPSHOT = (
     "gtopdb:2026.3.1:ee3a416be9f9484a90db32576a9887b8e5cfb4794604abaddd3d383f72e0c926"
 )
 _OPT_SPECIES = {
@@ -273,7 +273,7 @@ def _matches_other_source(row: _Row, evidence: _Row, review: SubclassReview) -> 
         "source": None,
         "reason": "source_unavailable",
         "release": "2026.3.1",
-        "snapshot_id": _OPT_SNAPSHOT,
+        "snapshot_id": OFFLINE_SUBCLASS_SNAPSHOT,
         "rule_version": "target-subclass-1.0.0",
         "taxon": review.taxon,
         "entity": _SINGLE_PROTEIN,
