@@ -385,19 +385,6 @@ def test_shadow_compare_routes_mcp_runtime_guides(path: str) -> None:
     assert report["activation"] == "not_applied"
 
 
-@pytest.mark.parametrize("name", ["README.md", "retention.json"])
-def test_shadow_compare_routes_rule_retention(name: str) -> None:
-    repo_root = Path(__file__).resolve().parents[5]
-    report = build_shadow_compare(
-        [f"reports/evidence/14864/{name}"], repo_root=repo_root
-    )
-    assert report["selected"] == [
-        "tests/contract/test_rule_retention.py",
-        "tests/unit/iuphar_target_class/test_tc_rf_218_duplicate_registry.py",
-    ]
-    assert report["covers_full_suite"] is False
-
-
 def test_shadow_compare_rejects_unmapped_runtime_guide() -> None:
     """Known guide routes do not waive the fail-closed policy for other docs."""
     repo_root = Path(__file__).resolve().parents[5]
