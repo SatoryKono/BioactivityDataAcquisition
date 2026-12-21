@@ -144,3 +144,13 @@ def test_internal_contradictions_fail_even_if_present_in_reference(
     inconsistent = mutate(result.projection, mutation)
     row = {**item.business_data, **inconsistent}
     assert not valid_effective_subclasses(row, accepted=inconsistent)
+
+
+@pytest.mark.parametrize("prefix", ["", "chembl.target."])
+@pytest.mark.parametrize("axis", ["component_role_ref", "gating_mechanism"])
+def test_disabled_axis_cannot_be_authorized_by_reference(controls, prefix, axis):
+    _, cases = controls
+    item, result = cases["CHEMBL1785"]
+    forged = {**result.projection, prefix + axis: "unreviewed"}
+    row = {**item.business_data, **forged}
+    assert not valid_effective_subclasses(row, accepted=forged)

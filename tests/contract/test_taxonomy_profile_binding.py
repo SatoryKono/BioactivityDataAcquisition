@@ -81,7 +81,11 @@ def _index(raw: bytes) -> dict[str, Record]:
 def _resolve(raw: bytes, digest: str, key: str, address: Record) -> str:
     if sha256(raw).hexdigest() != digest:
         raise ValueError("stale source")
-    entry = _index(raw)[key]
+    return _lookup(_index(raw), key, address)
+
+
+def _lookup(index: dict[str, Record], key: str, address: Record) -> str:
+    entry = index[key]
     kind = address["kind"]
     if kind not in ("key", "position"):
         raise ValueError("unknown locator")
@@ -276,6 +280,20 @@ def test_physical_order_changes_source_and_positions_not_keys() -> None:
         k: v["literal"] for k, v in after.items()
     }
     assert all(before[k]["position"] != after[k]["position"] for k in before)
+    assert len(before) == len(after) == 626
+    for data, index, previous in ((raw, before, after), (rotated, after, before)):
+        physical = _csv(data)
+        for key, record in index.items():
+            position = int(record["position"])
+            literal = physical[position - 1]["family_id"]
+            assert _lookup(index, key, {"kind": "key", "value": key}) == literal
+            assert (
+                _lookup(index, key, {"kind": "position", "value": position}) == literal
+            )
+            with pytest.raises(ValueError, match="wrong locator"):
+                _lookup(
+                    index, key, {"kind": "position", "value": previous[key]["position"]}
+                )
     new_sha = sha256(rotated).hexdigest()
     for k in ("104", "840", "849"):
         pos = {"kind": "position", "value": before[k]["position"]}

@@ -3,20 +3,48 @@
 from __future__ import annotations
 
 import json
+import os
+from collections import Counter
+from dataclasses import replace
+from hashlib import sha256
 from pathlib import Path
 from unittest.mock import Mock
 
 import polars as pl
+import pyarrow.dataset as ds
 import pytest
+from deltalake import DeltaTable
 
 from bioetl.application.composite.helpers import target_classification_stage as stages
 from bioetl.application.composite.helpers.target_classification_features import (
     SOURCE_HASH_FIELD,
+    project_gold_classification_frame,
 )
 from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
 )
-from bioetl.infrastructure.adapters.iuphar import IupharTargetClassificationAdapter
+from bioetl.domain.contracts.gold.composite_target_v170 import (
+    CompositeTargetGoldSchemaV170,
+)
+from bioetl.domain.entities.target_classification_boundary import (
+    TargetClassificationInput,
+)
+from bioetl.infrastructure.adapters.iuphar import (
+    IupharTargetClassificationAdapter,
+    load_profile,
+)
+from bioetl.infrastructure.observability.noop_logger import NoOpLogger
+from bioetl.infrastructure.storage.delta.resilience import (
+    build_default_silver_merge_policy,
+)
+from bioetl.infrastructure.storage.gold_writer import GoldWriter
+from bioetl.infrastructure.storage.silver.runtime_helpers import (
+    SilverWriterRuntimeServicesRequest,
+)
+from bioetl.infrastructure.storage.silver_writer import SilverWriter
+from bioetl.infrastructure.time import SystemClock
+from bioetl.infrastructure.validation.pandera_validator import PanderaSilverValidator
+from tests.contract._rf103_delta import _read_new
 from tests.contract.target_candidate_mutations import MUTATIONS, mutate
 from tests.integration.composite.test_target_classification_post_join import (
     _Evidence,
@@ -44,13 +72,13 @@ def _joined(row):
     }
 
 
-def _candidate(profile, rows):
+def _candidate(profile, rows, *, reference=None):
     adapter = IupharTargetClassificationAdapter(
         profile, table_contract="3.7.0", joined_ec_sources=True
     )
     session = TargetClassificationRunState(
         classifier=adapter,
-        candidate_reference=adapter.verify_candidate_decision,
+        candidate_reference=(reference or adapter).verify_candidate_decision,
         evidence=_Evidence(),
         mode="enrich",
         normalization_version=profile.normalization_version,
@@ -135,6 +163,10 @@ def test_candidate_reorders_and_restores_explicit_nulls(controls):
         ("uniprot.idmapping.uniprot_accession", "P11172"),
         ("target_type", "PROTEIN COMPLEX"),
         (SOURCE_HASH_FIELD, "changed"),
+        ("component_role_ref", "not-reviewed"),
+        ("chembl.target.component_role_ref", "not-reviewed"),
+        ("gating_mechanism", None),
+        ("chembl.target.gating_mechanism", ""),
     ],
 )
 def test_candidate_refuses_rebound_scope(controls, column, value):
@@ -216,3 +248,245 @@ def test_candidate_accepts_supported_transporter_fallbacks():
     assert result["target_subclass_status"].to_list() == ["fallback"] * len(cases)
     reasons = [json.loads(raw)["reason"] for raw in result["target_subclass_evidence"]]
     assert reasons == [case[-1] for case in cases]
+
+
+_EVIDENCE = Path(__file__).resolve().parents[3] / "reports/evidence"
+_ARCHIVE = ("RF217_SILVER", "RF217_GOLD", "RF217_PROFILES")
+_RECEIPT = _EVIDENCE / "14664/connection.json"
+
+
+def _digest(data):
+    return sha256(
+        json.dumps(
+            data, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        ).encode()
+    ).hexdigest()
+
+
+def _verify_prewrite(stage, sealed):
+    committed = stage.refresh_content_hash(sealed)
+    field = "target_subclass_evidence"
+    evidence = json.loads(sealed[field][-1])
+    evidence["reason"] = "changed"
+    labels = json.loads(sealed["effective_subclasses"][-1] or "[]")
+    probes = {
+        "component_role_ref": "foreign",
+        "chembl.target.component_role_ref": "foreign",
+        "effective_subclasses": json.dumps([*labels, "extra"]),
+        field: json.dumps(evidence),
+        "gating_mechanism": "",
+        "chembl.target.gating_mechanism": None,
+        "target_class_profile_sha256": "0" * 64,
+    }
+    with pytest.MonkeyPatch.context() as patch:
+        hasher = Mock(side_effect=AssertionError("hashed unverified row"))
+        patch.setattr(stages, "row_hash", hasher)
+        for name, value in probes.items():
+            values = (
+                sealed[name].to_list() if name in sealed else [None] * sealed.height
+            )
+            values[-1] = value
+            changed = sealed.with_columns(pl.Series(name, values, dtype=pl.String))
+            with pytest.raises(ValueError, match="candidate"):
+                stage.refresh_content_hash(changed)
+        hasher.assert_not_called()
+    assert stage.refresh_content_hash(sealed).equals(committed)
+    return committed
+
+
+async def _physical_pair(root, frame):
+    silver = SilverWriter(
+        base_path=root / "silver",
+        logger=NoOpLogger(),
+        runtime_request=SilverWriterRuntimeServicesRequest(
+            silver_validator=PanderaSilverValidator(),
+            clock=SystemClock(),
+            merge_resilience_policy=replace(
+                build_default_silver_merge_policy(), plain_write_process_isolation=False
+            ),
+        ),
+    )
+    rows = frame.with_columns(
+        pl.lit('["chembl"]').alias("_source_providers"),
+        pl.lit("partial").alias("_enrichment_status"),
+    )
+    table = "composite/target"
+    await silver.write_silver_merged(table, rows.to_dicts(), primary_keys=[_TARGET])
+    schema = CompositeTargetGoldSchemaV170.to_schema()
+    public = project_gold_classification_frame(rows, schema)
+    gold = GoldWriter(base_path=root / "gold", logger=NoOpLogger())
+    await gold.write_gold_merged(table, public.to_dicts(), schema=schema)
+    observed = {}
+    for layer, key, values in (
+        ("silver", _TARGET, rows),
+        ("gold", "target_id", public),
+    ):
+        expected = {
+            r[key]: {
+                k: v for k, v in r.items() if layer == "silver" or k in schema.columns
+            }
+            for r in values.to_dicts()
+        }
+        assert len(expected) == values.height
+        result = _read_new(root / layer / table, expected, field=key)
+        required = (
+            "target_class_profile_sha256",
+            "effective_subclasses",
+            "target_subclass_evidence",
+            "target_subgroup",
+        )
+        fields = (*required, "content_hash") if layer == "silver" else required
+        observed[layer] = _digest(
+            {k: [v[f] for f in fields] for k, v in result.items()}
+        )
+    return observed
+
+
+async def _exercise_pair(profile, verified, rows, root):
+    reference = IupharTargetClassificationAdapter(
+        verified, table_contract="3.7.0", joined_ec_sources=True
+    )
+    stage, frame = _candidate(profile, rows, reference=reference)
+    sealed = stage.seal_decision(frame)
+    ready = _verify_prewrite(stage, sealed)
+    reverse, other = _candidate(profile, list(reversed(rows)), reference=reference)
+    replay = reverse.refresh_content_hash(reverse.seal_decision(other))
+    assert ready.sort(_TARGET).equals(replay.sort(_TARGET))
+    return await _physical_pair(root, ready)
+
+
+def _check_records(profile, reference, rows, cases, tag):
+    classifier = IupharTargetClassificationAdapter(profile, table_contract="3.7.0")
+    verifier = IupharTargetClassificationAdapter(reference, table_contract="3.7.0")
+    args = {"run_id": "rf217-regression", "run_started_at": "2026-12-20T21:03:00+00:00"}
+    inputs = tuple(
+        TargetClassificationInput("chembl.target:" + r["target_id"], r) for r in rows
+    )
+    for ordered in (inputs, inputs[::-1]):
+        batch = classifier.classify_batch(ordered, **args)
+        by_key = {o.input_row_id: o for o in batch.results}
+        assert len(batch.results) == len(by_key) == len(inputs) == 6
+        for item in ordered:
+            sample = classifier.classify_record(
+                item.business_data, input_row_id=item.input_row_id, **args
+            )
+            result = by_key[item.input_row_id]
+            assert sample.projection == result.projection
+            verifier.verify_candidate_decision(item, result, **args)
+            key = item.business_data["target_id"]
+            assert _digest(dict(result.projection)) == cases[key]["projections"][tag]
+
+
+def _read_json(name):
+    return json.loads((_EVIDENCE / name).read_bytes())
+
+
+def _binding():
+    regression = _read_json("14861/regression.json")
+    for name, fingerprint in regression["source_sha256"].items():
+        data = (_EVIDENCE / name).read_bytes().replace(b"\r\n", b"\n")
+        assert sha256(data).hexdigest() == fingerprint
+    profile = _read_json("14859/profile-binding.json")
+    assert profile["research_sha256"] == regression["research_sha256"]
+    assert profile["binding"]["gating"] == {"enabled": False}
+    assert profile["release_sha256"] is None and not profile["release_authorized"]
+    cases = regression["cases"]
+    assert len(cases) == 6 and all(c["l2d"] == "DENIED" for c in cases.values())
+    assert Counter(c["reason"] for c in cases.values()) == {
+        "RF102_PARENT_HOLD": 4,
+        "NO_L2D_REAUTHORIZATION": 2,
+    }
+    return regression
+
+
+async def _archive_pair(root):
+    from iuphar_target_class.taxonomy_profile import replay_gold
+
+    folder = Path(os.environ["RF217_PROFILES"])
+    reg = _binding()
+    assert (
+        sha256((folder / "snapshot.json").read_bytes()).hexdigest()
+        == reg["snapshot_sha256"]
+    )
+    assert replay_gold(
+        _EVIDENCE.parents[1], Path(os.environ["RF217_GOLD"])
+    ) == _read_json("14860/receipt.json")
+    pin = _read_json("14830/manifest.json")["inputs"]["silver"]
+    path = Path(os.environ["RF217_SILVER"])
+    table = DeltaTable(path, version=pin["version"])
+    assert table.metadata().id == pin["delta_id"] and table.version() == 24
+    (source,) = map(Path, table.file_uris())
+    assert source.resolve().is_relative_to(path.resolve())
+    assert (
+        sha256(source.read_bytes()).hexdigest()
+        == pin["file_sha256"]
+        == reg["silver_sha256"]
+    )
+    fields = _read_json("target-gold-v13/rf004c-regression.json")["input_fields"]
+    cases = reg["cases"]
+    rows = (
+        table.to_pyarrow_dataset()
+        .to_table(columns=fields, filter=ds.field("target_id").isin(list(cases)))
+        .to_pylist()
+    )
+    assert len(rows) == len(cases) and {r["target_id"] for r in rows} == cases.keys()
+    results = {}
+    for tag, fingerprint in reg["profiles"].items():
+        file = folder / ("profile-offline.json" if tag == "base" else tag + ".json")
+        profile = load_profile(file, fingerprint, require_acceptance=False)
+        reference = load_profile(file, fingerprint, require_acceptance=False)
+        _check_records(profile, reference, rows, cases, tag)
+        results[tag] = await _exercise_pair(profile, reference, rows, root / tag)
+    return results
+
+
+def _connection(hashes):
+    reg = _binding()
+    return {
+        "issue": 14664,
+        "base": "e753346b3b777741f2bfc20e5d12f900a95f387f",
+        "profile": "V37 historical only",
+        "profiles": reg["profiles"],
+        "snapshot_sha256": reg["snapshot_sha256"],
+        "classification_sha256": _digest(reg["cases"]),
+        "research_sha256": reg["research_sha256"],
+        "release_sha256": None,
+        "l2d": {k: v["reason"] for k, v in reg["cases"].items()},
+        "gating_enabled": False,
+        "production_admitted": False,
+        "catalog_keys": 626,
+        "fixture": "ChEMBL only, partial",
+        "composite_readback_sha256": hashes,
+        "qualification": "NOT_RUN",
+    }
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "mode", ["fixture"] + (["archive"] if any(os.getenv(k) for k in _ARCHIVE) else [])
+)
+async def test_historical_candidate_connection(tmp_path, controls, mode):
+    raw = _RECEIPT.read_bytes().replace(b"\r\n", b"\n")
+    assert (
+        sha256(raw).hexdigest()
+        == "8814c6bce7bc8a1d52e575b22a43e6f55df2eff8117cb05c6fa7637a4452800b"
+    )
+    receipt = json.loads(raw)
+    hashes = receipt["composite_readback_sha256"]
+    assert hashes.keys() == {"base", "l2a", "l2b", "l2c"}
+    assert all(
+        len(bytes.fromhex(pair[k])) == 32
+        for pair in hashes.values()
+        for k in ("silver", "gold")
+    )
+    assert receipt == _connection(hashes)
+    if mode == "archive":
+        assert await _archive_pair(tmp_path) == hashes
+    else:
+        pair = await _exercise_pair(
+            load_review_profile(),
+            load_review_profile(),
+            list(controls.values()),
+            tmp_path,
+        )
+        assert pair.keys() == {"silver", "gold"}
