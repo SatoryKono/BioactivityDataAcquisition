@@ -1,0 +1,118 @@
+{
+  "issue": 14796,
+  "parent": 14635,
+  "protocol": "RF-116-inputs-v1",
+  "revision": "revision-02",
+  "versions": {
+    "chembl": 37,
+    "target_contract": "3.7.0",
+    "composite_gold_contract": "1.7.0",
+    "silver": {
+      "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "rows": 10714,
+      "version": 24
+    },
+    "gold": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "excluded": {
+        "acellular": 245,
+        "multicomponent_target_id": "CHEMBL3390824",
+        "unicellular": 1326
+      },
+      "rows": 9142,
+      "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "version": 13
+    }
+  },
+  "run_source_sha256": "db1d57b788e8ff4d7b86c6e2b8e7fd2c19cdbf3d357463ef4dbb0984fdc36ad6",
+  "decision": "NO-GO",
+  "parent_ready": false,
+  "write_authorized": false,
+  "qualified_physical_readbacks": 0,
+  "technical_groups": {
+    "LABEL_BYPASS": 90,
+    "RECONSTRUCTED_103": 103,
+    "LABEL_DENIED": 883,
+    "REDUCED_FIELDS": 6
+  },
+  "mass": {
+    "originals": 9142,
+    "copies": 3894,
+    "before_rejected": 1854,
+    "after_rejected": 3894,
+    "working_differs": 23
+  },
+  "paths": {
+    "valid_effective_subclasses": {
+      "attempt": null,
+      "outcome": "ORIGINAL_OK_COPY_REJECTED",
+      "LABEL_BYPASS": 90,
+      "RECONSTRUCTED_103": 103
+    },
+    "valid_effective_subclasses_with_independent_accepted": {
+      "attempt": null,
+      "outcome": "ORIGINAL_OK_COPY_REJECTED",
+      "LABEL_BYPASS": 90,
+      "RECONSTRUCTED_103": 103
+    },
+    "verify_candidate_decision": {
+      "attempt": null,
+      "outcome": "ORIGINAL_OK_COPY_REJECTED",
+      "LABEL_BYPASS": 90,
+      "RECONSTRUCTED_103": 103
+    },
+    "valid_projected_effective_subclasses": {
+      "attempt": null,
+      "outcome": "ORIGINAL_OK_COPY_REJECTED",
+      "LABEL_BYPASS": 90,
+      "RECONSTRUCTED_103": 103
+    },
+    "target_run_1_readback": {
+      "attempt": "rf112-v1-workflow-1",
+      "outcome": "NOT_RUN_RF112",
+      "LABEL_BYPASS": 90,
+      "RECONSTRUCTED_103": 103
+    },
+    "target_run_2_readback": {
+      "attempt": "rf112-v1-workflow-2",
+      "outcome": "NOT_RUN_RF112",
+      "LABEL_BYPASS": 90,
+      "RECONSTRUCTED_103": 103
+    },
+    "composite_run_1_readback": {
+      "attempt": "rf112-v1-composite-1",
+      "outcome": "NOT_RUN_RF112",
+      "LABEL_BYPASS": 90,
+      "RECONSTRUCTED_103": 103
+    },
+    "composite_run_2_readback": {
+      "attempt": "rf112-v1-composite-2",
+      "outcome": "NOT_RUN_RF112",
+      "LABEL_BYPASS": 90,
+      "RECONSTRUCTED_103": 103
+    }
+  },
+  "blocked_by": [
+    "RF109_QUALIFIED_CANDIDATE",
+    "RF115_INDEPENDENT_REFERENCE",
+    "UNQUALIFIED_103",
+    "RF112_FOUR_READBACKS",
+    "SIX_COMPACT_PINS"
+  ],
+  "sha256": {
+    "14792/population.csv": "e83af82098e004f0224ba7bb61dc2461df420736bd08f4f5792653798c86c947",
+    "14792/projection.json": "5f5a0a3633fe0f97a21894d3b253be6be7259f84297e462758810428baa2e928",
+    "14792/readback.json": "d24180a9f0e1e897a1ddd3926d1c334ad260c3068c0c5f57a5e41dca5c109d31",
+    "14794/input-manifest.json": "1e3373969d60610c06d2cc16bd335bd6faa9589a7060255f8acb9007aa6bed0d",
+    "14794/protocol.md": "005dad17a9c2a38ad53c41ddb2e91653a0ebf668786a11a02fda8b7ba5738838",
+    "14795/copies.csv": "20545c47276ebaf7b70995cc62d29c536295ecfa30306b2cf32076284b04591c",
+    "14795/originals.csv": "195717cb96d31b04c8680829027d70aa2dd923c0bd7542b99d721996fdb2192c",
+    "14795/panel.csv": "0611670324f702884a19956b213da862d22a520376b0322486de31db3f0be544",
+    "14795/rf110.csv": "297e708f356fca4ec58d2e3fe4dd7642a8c76b1bf74e8a1a72a1df8fcc91c70d",
+    "14795/run.json": "6d801f02358b4d1caf088380fbbc0daa599d4983430aaeb0757c15a671da1760",
+    "14796/verdicts.csv": "34ebfdf3eddbe10ab1a051c12fc38b90eeec68f1e67efedfd5dde9f068a48577",
+    "14801/paths-193.csv": "7bce74835f1073825d459447f24ef86d6faca3932a090ea875f040f41e5af805",
+    "14802/verdicts.csv": "db1d89b76a96cb014aef3544df1fc613950f94a30c250b5448591b80e29b67dd",
+    "14806/input-manifest.json": "6752a7859483028b6402e502b3f8b6f2b2bc0d7eaa4b3d03e801f901af6c6043"
+  }
+}
