@@ -210,3 +210,13 @@ async def test_reviewed_other_group_gold_and_exports(tmp_path):
         assert (
             _decision(adapter, {**cyclin, **delta})["target_subclass_status"] != "local"
         )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("second", ["fragment", "processed chain"])
+async def test_same_leaf_preserves_four_role_assertions(tmp_path, second):
+    from tests.integration.composite.test_component_role_readback import (
+        check_four_links,
+    )
+
+    await check_four_links(tmp_path, second)
