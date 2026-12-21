@@ -4203,6 +4203,12 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/unit/infrastructure/storage/test_target_rf113_admission_rehearsal.py",
         "tests/unit/infrastructure/storage/test_target_v37_fresh_root.py",
     ),
+    "reports/evidence/14798/": (
+        "tests/unit/iuphar_target_class/test_rf111_protocol_run_14798.py",
+    ),
+    "reports/evidence/14801/": (
+        "tests/unit/iuphar_target_class/test_rf110_technical_run_14801.py",
+    ),
     "reports/evidence/14818/": (
         "tests/unit/iuphar_target_class/test_receptor_cohort_14818.py",
     ),
@@ -4360,6 +4366,10 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/contract/test_l3a_rollback.py",
     ),
     "reports/evidence/14664/": (*_RF217_TESTS, *IUPHAR_DECISION_TESTS),
+    "reports/evidence/14864/": (
+        "tests/contract/test_rule_retention.py",
+        "tests/unit/iuphar_target_class/test_tc_rf_218_duplicate_registry.py",
+    ),
 }
 
 FAST_GOVERNANCE = "fast-governance"
