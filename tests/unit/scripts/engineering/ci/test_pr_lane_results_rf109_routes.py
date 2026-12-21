@@ -14,6 +14,7 @@ _TEST = "tests/unit/iuphar_target_class/test_l2d_candidate.py"
     "path",
     [
         "src/iuphar_target_class/l2d_candidate.py",
+        "src/iuphar_target_class/effective_policy.py",
         "configs/reference/iuphar/v37-offline-l2d/profile-offline.template.json",
         "reports/evidence/14804/README.md",
         "reports/evidence/14804/decisions.csv",
