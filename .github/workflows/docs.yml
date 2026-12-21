@@ -320,7 +320,7 @@ jobs:
           git fetch --no-tags --depth=1 origin "$BASE_SHA"
           bash scripts/diagrams/validate_mermaid_syntax.sh \
             --change-range "$BASE_SHA" "$TESTED_SHA" \
-            --include-embedded \
+            --include-embedded --jobs 4 \
             --puppeteer /tmp/puppeteer-config.json
 
       - name: Diagram policy lint report
