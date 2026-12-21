@@ -859,3 +859,70 @@ def test_rf107_registry_covers_twenty_five_unique_decisions():
     assert set(ION_CHANNEL_REVIEWS) == {
         row["target_id"] for row in rows if row["parent"] == "Ion Channel"
     }
+
+
+@pytest.mark.parametrize("schema", SCHEMAS)
+@pytest.mark.parametrize("parent", ["Receptor", "Ion Channel", "Other Protein Target"])
+def test_unprojected_parent_cannot_receive_a_local_label(schema, parent):
+    frame, ec = _synthetic_partial_ec_row(schema, 2)
+    original = frame.assign(
+        effective_class=parent,
+        effective_subclasses="[]",
+        target_subclass_status="unassigned",
+        target_subclass_evidence=_subclass_evidence(ec, reason="not_found"),
+        effective_subclass_projection_version=EFFECTIVE_SUBCLASS_VERSION,
+    )
+    schema.validate(original)
+    for artificial in (
+        ["Hydrolase"],
+        ["unknown"],
+        ["G protein-coupled receptors", "Hydrolase"],
+        ["Nuclear receptor"],
+        ["Voltage-gated ion channels"],
+    ):
+        with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
+            schema.validate(
+                original.assign(
+                    effective_subclasses=serialize_json_canonical(artificial)
+                )
+            )
+
+
+def test_unprojected_official_membership_keeps_every_label():
+    frame, ec = _synthetic_partial_ec_row(TargetSchemaV37, 2)
+    labels = ["G protein-coupled receptors", "Catalytic receptors"]
+    encoded = serialize_json_canonical(labels)
+    data = frame.iloc[0].to_dict()
+    data.update(
+        effective_class="Receptor",
+        effective_subclasses=encoded,
+        effective_source="iuphar_normalized",
+        iuphar_class="Receptor",
+        iuphar_match_status="matched",
+        iuphar_target_id="123",
+        iuphar_subclasses=encoded,
+        target_working_subclass=labels[0],
+        target_subclass_status="official",
+        target_subclass_evidence=_subclass_evidence(
+            ec,
+            reason="matched",
+            source="GtoPdb",
+            provider_target_id="123",
+        ),
+        effective_subclass_projection_version=EFFECTIVE_SUBCLASS_VERSION,
+    )
+    assert valid_projected_effective_subclasses(data)
+    for values in (
+        [],
+        labels[:1],
+        labels[1:],
+        list(reversed(labels)),
+        [*labels, "Hydrolase"],
+        [*labels, labels[1]],
+    ):
+        assert not valid_projected_effective_subclasses(
+            {**data, "effective_subclasses": serialize_json_canonical(values)}
+        )
+    assert not valid_projected_effective_subclasses(
+        {**data, "effective_class": "Ion Channel"}
+    )

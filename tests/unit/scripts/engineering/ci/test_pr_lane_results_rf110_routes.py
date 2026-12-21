@@ -51,3 +51,17 @@ def test_independent_rf110_route_preserves_the_original_run() -> None:
         [*files, "reports/evidence/14801/run.json"], repo_root=_ROOT
     )
     assert sorted(both["selected"]) == sorted([audit, _RF110])
+
+
+def test_rf116_replay_keeps_each_rf110_route() -> None:
+    root = _ROOT / "reports/evidence/14795"
+    test = "tests/unit/iuphar_target_class/test_rf116_run_14795.py"
+    files = [p.relative_to(_ROOT).as_posix() for p in root.glob("*") if p.is_file()]
+    assert files
+    for path in files:
+        result = build_shadow_compare([path], repo_root=_ROOT)
+        assert result["selected"] == [test]
+    both = build_shadow_compare(
+        [*files, "reports/evidence/14801/run.json"], repo_root=_ROOT
+    )
+    assert sorted(both["selected"]) == sorted([test, _RF110])

@@ -45,8 +45,14 @@ def matches_unprojected_subclasses(row: _Record) -> bool:
     current = row.get("effective_subclasses")
     if NUCLEAR_RECEPTOR_SUBCLASS in json.loads(str(current or "[]")):
         return False
-    if row.get("effective_class") not in ("Receptor", "Ion Channel"):
+    parent = row.get("effective_class")
+    if parent not in ("Receptor", "Ion Channel", "Other Protein Target"):
         return True
+    if row.get("target_subclass_status") == "official" and (
+        row.get("iuphar_class") != parent
+        or row.get("effective_source") != "iuphar_normalized"
+    ):
+        return False
     return current == _selected_subclasses(row)
 
 

@@ -165,6 +165,7 @@ def test_candidate_requires_explicit_nulls_in_the_reference(contract, replay) ->
         ),
         ("Ion Channel", "local_rule", "local_subclasses", '["a","b"]'),
         ("Receptor", "local_rule", "local_subclasses", '["a","b"]'),
+        ("Other Protein Target", "local_rule", "local_subclasses", '["a","b"]'),
     ],
 )
 def test_unprojected_preserves_the_selected_source_only(
