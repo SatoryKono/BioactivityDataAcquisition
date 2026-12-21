@@ -1,0 +1,133 @@
+{
+  "base": "2a14d88d822677d4ad43f63b556c065ad47ca3bd",
+  "candidate_recovery": "NOT_RUN",
+  "case_results_sha256": "65bc2be29c78ea8c5ce74150b3d6dcf4a1a2fcef491fb9097a6b0fbe0f04402f",
+  "inputs": {
+    "gold": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "file": "part-00001-45cc172d-d7f9-4d1b-8164-3b7275a2f8c9-c000.snappy.parquet",
+      "file_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+      "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+      "rows": 9142,
+      "sorted_ids_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "version": 13
+    },
+    "silver": {
+      "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "file": "part-00001-e137617f-7f63-4b64-8da0-d6486cacb99c-c000.snappy.parquet",
+      "file_sha256": "c68c77c9d78fb9722df1ee2bae5619f0b6695c58b96498160734354f6590c119",
+      "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+      "rows": 10714,
+      "sorted_ids_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "version": 24
+    }
+  },
+  "issue": 14841,
+  "operations": [],
+  "parent": 14657,
+  "production_admitted": false,
+  "qualification_sha256_lf": "9ed38efd620ad0ea7767f215ab1aa441e463e36341d4a2075b281b0fcedbc5ee",
+  "reason": "NOT_RELEASED / NO_INDEPENDENT_REVIEW",
+  "refused": 29,
+  "rehearsal": "PASS",
+  "rollback": {
+    "checkpoints": [
+      {
+        "before": {
+          "gold/chembl/target": 0,
+          "gold/composite/target": 0,
+          "silver/chembl/target": 0,
+          "silver/composite/target": 0
+        },
+        "interrupted": {
+          "gold/chembl/target": 0,
+          "gold/composite/target": 0,
+          "silver/chembl/target": 1,
+          "silver/composite/target": 0
+        },
+        "readback_sha256": {
+          "gold/chembl/target": "df7f15a0959122f05ac4444be4f2ae290c1caed94bf9c89bb5a5e71740e649e9",
+          "gold/composite/target": "68eb083fab55d8984ebbce93a8aa9c305b05bd3ad61e5a3ef419a9b1236b5913",
+          "silver/chembl/target": "5ed4328928f4978eee4607769d9e3e44e903544979769979316cfb7c706836e8",
+          "silver/composite/target": "7efeadc424c5230c696bf120f06feddca4b659fd3203d10d907dffded778011f"
+        },
+        "restored": {
+          "gold/chembl/target": 0,
+          "gold/composite/target": 0,
+          "silver/chembl/target": 2,
+          "silver/composite/target": 0
+        },
+        "writes_before_fault": 1
+      },
+      {
+        "before": {
+          "gold/chembl/target": 0,
+          "gold/composite/target": 0,
+          "silver/chembl/target": 2,
+          "silver/composite/target": 0
+        },
+        "interrupted": {
+          "gold/chembl/target": 1,
+          "gold/composite/target": 0,
+          "silver/chembl/target": 3,
+          "silver/composite/target": 1
+        },
+        "readback_sha256": {
+          "gold/chembl/target": "df7f15a0959122f05ac4444be4f2ae290c1caed94bf9c89bb5a5e71740e649e9",
+          "gold/composite/target": "68eb083fab55d8984ebbce93a8aa9c305b05bd3ad61e5a3ef419a9b1236b5913",
+          "silver/chembl/target": "5ed4328928f4978eee4607769d9e3e44e903544979769979316cfb7c706836e8",
+          "silver/composite/target": "7efeadc424c5230c696bf120f06feddca4b659fd3203d10d907dffded778011f"
+        },
+        "restored": {
+          "gold/chembl/target": 2,
+          "gold/composite/target": 0,
+          "silver/chembl/target": 4,
+          "silver/composite/target": 2
+        },
+        "writes_before_fault": 3
+      },
+      {
+        "before": {
+          "gold/chembl/target": 2,
+          "gold/composite/target": 0,
+          "silver/chembl/target": 4,
+          "silver/composite/target": 2
+        },
+        "interrupted": {
+          "gold/chembl/target": 3,
+          "gold/composite/target": 1,
+          "silver/chembl/target": 5,
+          "silver/composite/target": 3
+        },
+        "readback_sha256": {
+          "gold/chembl/target": "df7f15a0959122f05ac4444be4f2ae290c1caed94bf9c89bb5a5e71740e649e9",
+          "gold/composite/target": "68eb083fab55d8984ebbce93a8aa9c305b05bd3ad61e5a3ef419a9b1236b5913",
+          "silver/chembl/target": "5ed4328928f4978eee4607769d9e3e44e903544979769979316cfb7c706836e8",
+          "silver/composite/target": "7efeadc424c5230c696bf120f06feddca4b659fd3203d10d907dffded778011f"
+        },
+        "restored": {
+          "gold/chembl/target": 4,
+          "gold/composite/target": 2,
+          "silver/chembl/target": 6,
+          "silver/composite/target": 4
+        },
+        "writes_before_fault": 4
+      }
+    ],
+    "original_sha256": {
+      "gold/chembl/target": "df7f15a0959122f05ac4444be4f2ae290c1caed94bf9c89bb5a5e71740e649e9",
+      "gold/composite/target": "68eb083fab55d8984ebbce93a8aa9c305b05bd3ad61e5a3ef419a9b1236b5913",
+      "silver/chembl/target": "5ed4328928f4978eee4607769d9e3e44e903544979769979316cfb7c706836e8",
+      "silver/composite/target": "7efeadc424c5230c696bf120f06feddca4b659fd3203d10d907dffded778011f"
+    }
+  },
+  "routes": {
+    "activity_annotation": 11,
+    "review_required": 18
+  },
+  "rows_per_table": 29,
+  "scope": "temporary Delta tables, ChEMBL only",
+  "source_profile": "005",
+  "unaccounted": 0,
+  "version": "TC-RF-210-rollback-v1"
+}
