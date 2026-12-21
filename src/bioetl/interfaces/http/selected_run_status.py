@@ -377,8 +377,5 @@ async def handle_selected_run_status(
             pipeline, requested_run_id, _QUERY_ERROR, "request_failed"
         )
         payload["http_disposition"] = http_disposition_for_reason("request_failed")
-    if "status_cache" not in payload:
-        cache_status = host._selected_run_status_cache.view_status(query)
-        if "revoked_reason" in cache_status:
-            payload["status_cache"] = cache_status
+    host._selected_run_status_cache.annotate_revocation(query, payload)
     await host._send_payload_response(writer, status_code, payload)

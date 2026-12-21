@@ -158,6 +158,15 @@ class SelectedRunStatusCache:
             "maximum_age_seconds": MAX_AGE_SECONDS,
         }
 
+    def annotate_revocation(
+        self, query: Mapping[str, str], payload: dict[str, object]
+    ) -> None:
+        """Carry a prior revocation through a newly constructed error frame."""
+        if "status_cache" not in payload:
+            cache_status = self.view_status(query)
+            if "revoked_reason" in cache_status:
+                payload["status_cache"] = cache_status
+
     def _entry(self, key: StatusKey) -> _Entry:
         if key not in self._entries:
             if len(self._entries) >= MAX_ENTRIES:
