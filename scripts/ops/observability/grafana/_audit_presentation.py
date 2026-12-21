@@ -22,6 +22,8 @@ from scripts.ops.observability.grafana.dashboard_context_links import (
 
 _RUN_ID = "Run ID"
 _DATA_QUALITY = "Data Quality"
+_DQ_REASON = "DQ reason"
+_RUN_REASON = "Run reason"
 _WRAP_RUN_FIELDS = {"Pipeline", "Started (browser time)"}
 _WRAP_TEXT = "custom.wrapText"
 _CELL_OPTIONS = "custom.cellOptions"
@@ -238,8 +240,8 @@ def _stamp_panel_presentation(dashboard: dict[str, Any], panel: dict[str, Any]) 
     if uid == "bioetl-dq-v2" and panel_id == 9406:
         for override in panel.get("fieldConfig", {}).get("overrides", []):
             if override.get("matcher", {}).get("options") in {
-                "DQ reason",
-                "Run reason",
+                _DQ_REASON,
+                _RUN_REASON,
             }:
                 override["properties"][:] = [
                     prop
@@ -600,10 +602,10 @@ def _adapt_dq(dashboard: dict) -> None:
             panel["type"] = "bioetl-selectorshell-panel"
             panel["options"].update(
                 viewMode="record",
-                reasonDetailFields=["DQ reason", "Run reason"],
+                reasonDetailFields=[_DQ_REASON, _RUN_REASON],
                 compactFields=[
                     _DATA_QUALITY,
-                    "DQ reason",
+                    _DQ_REASON,
                     "Run verdict",
                     "Processing",
                     "Trust",
