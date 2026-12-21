@@ -367,8 +367,7 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
     links = {
         "Workflow": (
             "Workflow passport",
-            "https://github.com/SatoryKono/BioactivityDataAcquisition/"
-            "${__data.fields.workflow_passport_path:raw}",
+            "${__data.fields.workflow_passport_url:raw}",
         ),
         "Pipeline": (
             "Pipeline passport",

@@ -702,7 +702,7 @@
                 "value": [
                   {
                     "title": "Workflow passport",
-                    "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/${__data.fields.workflow_passport_path:raw}",
+                    "url": "${__data.fields.workflow_passport_url:raw}",
                     "includeVars": false,
                     "targetBlank": true
                   }
@@ -870,7 +870,7 @@
                   },
                   {
                     "title": "Workflow passport",
-                    "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/${__data.fields.workflow_passport_path:raw}",
+                    "url": "${__data.fields.workflow_passport_url:raw}",
                     "includeVars": false,
                     "targetBlank": true
                   },
@@ -1994,7 +1994,7 @@
           "format": "table",
           "parser": "backend",
           "refId": "A",
-          "root_selector": "index_state in [\"tree_missing\", \"layout_unhealthy\", \"identity_unhealthy\"] ? [{\"index_label\": $uppercase(index_state)}] : index_state = \"stale\" and $count(items) = 0 ? [{\"catalog_label\": \"STALE · REFRESH FAILED\", \"index_label\": \"Last success \" & snapshot_last_success_at}] : index_state = \"valid_empty\" and $exists(items) and $count(items) = 0 ? [{\"catalog_label\": \"VALID EMPTY\"}] : items.(($type(run_id) = \"string\" and $contains($string(run_id), /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/) and $type(pipeline) = \"string\" and $trim(pipeline) != \"\") ? ( $validPassport := $type(pipeline_passport_url) = \"string\" and $contains($string(pipeline_passport_url), /^https:\\/\\/github\\.com\\/SatoryKono\\/BioactivityDataAcquisition\\/blob\\/main\\/docs\\/04-reference\\/passports\\/pipelines\\/[A-Za-z0-9_-]+\\.md$/); $label := $$.index_state = \"stale\" ? \"STALE · \" & pipeline : pipeline; $merge([$, {\"started_at_iso\": started_at, \"workflow_id\": workflow_id != \"\" ? workflow_id : \"N/A\", \"run_label\": $substring(run_id,0,8) & \"…\", \"workflow_passport_path\": $substringAfter(workflow_passport_url, \"https://github.com/SatoryKono/BioactivityDataAcquisition/\"), \"pipeline_passport_path\": $validPassport ? $substringAfter(pipeline_passport_url, \"https://github.com/SatoryKono/BioactivityDataAcquisition/\") : \"\", \"pipeline_passport_url\": $validPassport ? pipeline_passport_url : \"\"}, $validPassport ? {\"pipeline_label\": $label} : {\"catalog_label\": $label}, $$.index_state = \"stale\" ? {\"report_label\": \"REFRESH FAILED · Last success \" & $$.snapshot_last_success_at & \" · \" & report_label} : {}]) ) : {\"index_label\":\"IDENTITY_UNHEALTHY\"})",
+          "root_selector": "index_state in [\"tree_missing\", \"layout_unhealthy\", \"identity_unhealthy\"] ? [{\"index_label\": $uppercase(index_state)}] : index_state = \"stale\" and $count(items) = 0 ? [{\"catalog_label\": \"STALE · REFRESH FAILED\", \"index_label\": \"Last success \" & snapshot_last_success_at}] : index_state = \"valid_empty\" and $exists(items) and $count(items) = 0 ? [{\"catalog_label\": \"VALID EMPTY\"}] : items.(($type(run_id) = \"string\" and $contains($string(run_id), /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/) and $type(pipeline) = \"string\" and $trim(pipeline) != \"\") ? ( $validPassport := $type(pipeline_passport_url) = \"string\" and $contains($string(pipeline_passport_url), /^https:\\/\\/github\\.com\\/SatoryKono\\/BioactivityDataAcquisition\\/blob\\/main\\/docs\\/04-reference\\/passports\\/pipelines\\/[A-Za-z0-9_-]+\\.md$/); $validWorkflowPassport := $type(workflow_passport_url) = \"string\" and $contains($string(workflow_passport_url), /^https:\\/\\/github\\.com\\/SatoryKono\\/BioactivityDataAcquisition\\/blob\\/main\\/docs\\/04-reference\\/passports\\/workflows\\/[A-Za-z0-9_-]+\\.md$/); $label := $$.index_state = \"stale\" ? \"STALE · \" & pipeline : pipeline; $merge([$, {\"started_at_iso\": started_at, \"workflow_id\": workflow_id != \"\" ? workflow_id : \"N/A\", \"run_label\": $substring(run_id,0,8) & \"…\", \"workflow_passport_path\": $validWorkflowPassport ? $substringAfter(workflow_passport_url, \"https://github.com/SatoryKono/BioactivityDataAcquisition/\") : \"\", \"workflow_passport_url\": $validWorkflowPassport ? workflow_passport_url : \"\", \"pipeline_passport_path\": $validPassport ? $substringAfter(pipeline_passport_url, \"https://github.com/SatoryKono/BioactivityDataAcquisition/\") : \"\", \"pipeline_passport_url\": $validPassport ? pipeline_passport_url : \"\"}, $validPassport ? {\"pipeline_label\": $label} : {\"catalog_label\": $label}, $$.index_state = \"stale\" ? {\"report_label\": \"REFRESH FAILED · Last success \" & $$.snapshot_last_success_at & \" · \" & report_label} : {}]) ) : {\"index_label\":\"IDENTITY_UNHEALTHY\"})",
           "source": "url",
           "type": "json",
           "url": "/ops/observability/pipeline-run-reports?pipeline=${pipeline:percentencode}&limit=20&run_id=${run_id:percentencode}&view=recent&workflow=${workflow:percentencode}&run_type=${run_type:csv}&lookup_run_id=${lookup_run_id:percentencode}",

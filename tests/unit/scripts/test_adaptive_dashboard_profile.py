@@ -305,7 +305,7 @@ def test_wide_recent_run_table_exposes_decision_fields_without_changing_data():
         assert action in links(adaptive, "Run ID")
         assert action["includeVars"] is False
     assert (
-        "${__data.fields.workflow_passport_path:raw}"
+        "${__data.fields.workflow_passport_url:raw}"
         in links(adaptive, "Workflow")[0]["url"]
     )
     dq = links(adaptive, "Data Quality")[0]
