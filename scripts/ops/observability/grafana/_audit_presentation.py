@@ -26,6 +26,7 @@ _WRAP_RUN_FIELDS = {"Pipeline", "Started (browser time)"}
 _WRAP_TEXT = "custom.wrapText"
 _CELL_OPTIONS = "custom.cellOptions"
 _CUSTOM_WIDTH = "custom.width"
+_CUSTOM_MIN_WIDTH = "custom.minWidth"
 _CURRENT_PRESENTATION = "bioetlCurrentPresentation"
 _SNAPSHOT_PREFIX = "TIME RANGE SNAPSHOT · "
 # Grafana's custom date format uses the dashboard timezone. Split hours and
@@ -52,10 +53,10 @@ def _enforce_adaptive_field_width(panel: dict, widths: dict[str, int]) -> None:
         props = override["properties"]
         floor = widths[name]
         for prop in props:
-            if prop["id"] in {_CUSTOM_WIDTH, "custom.minWidth"}:
+            if prop["id"] in {_CUSTOM_WIDTH, _CUSTOM_MIN_WIDTH}:
                 prop["value"] = max(floor, prop["value"])
-        if not any(prop["id"] == "custom.minWidth" for prop in props):
-            props.append({"id": "custom.minWidth", "value": floor})
+        if not any(prop["id"] == _CUSTOM_MIN_WIDTH for prop in props):
+            props.append({"id": _CUSTOM_MIN_WIDTH, "value": floor})
 
 
 def enable_adaptive_catalog(dashboard: dict[str, Any]) -> None:
