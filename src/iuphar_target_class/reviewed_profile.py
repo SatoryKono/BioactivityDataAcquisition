@@ -178,11 +178,29 @@ def _verify_packet(record: Record, row: Row, proof: str) -> None:
         raise ValueError("unresolved EC evidence changed")
 
 
+# Public SHA-256 digests of the three revision 2 manifests.
 _ENZYME_PACKETS = {
-    14906: "c3643fcd68b60c79366c56ad9c342905619ec2a29cf9f16bee37be26e724f312",
-    14907: "110aae56e44d0f6389fbfb5436115c3a17e3f1fde3a1e49574be61492bf01840",
-    14908: "f2984098ec5d7a1c36000adb82ec026feae20cf72a69b2beeb2b94d81c8e9c60",
+    14906: "c3643fcd68b60c79366c56ad9c342905619ec2a29cf9f16bee37be26e724f312",  # pragma: allowlist secret
+    14907: "110aae56e44d0f6389fbfb5436115c3a17e3f1fde3a1e49574be61492bf01840",  # pragma: allowlist secret
+    14908: "f2984098ec5d7a1c36000adb82ec026feae20cf72a69b2beeb2b94d81c8e9c60",  # pragma: allowlist secret
 }
+
+
+def _check_packet_row(
+    item: Record, original: Record, expected_target: str, pos: int
+) -> None:
+    _match(item, original)
+    if (
+        item["target_id"] != expected_target
+        or item["seq"] != str(pos)
+        or any(
+            item[k] != original[k] for k in ("parent", "entity_id", "approved_label")
+        )
+        or item["verdict"] != "HOLD"
+        or item["gate"] != "PENDING_INDEPENDENT_REVIEW"
+        or item["production_admitted"] != "0"
+    ):
+        raise ValueError("unverified packet row")
 
 
 def _packet_profile(
@@ -220,19 +238,7 @@ def _packet_profile(
         for pos, item in enumerate(rows, 1):
             target = item["target_id"]
             original = originals[target]
-            _match(item, original)
-            if (
-                target != ordered[len(reviews)]
-                or item["seq"] != str(pos)
-                or any(
-                    item[k] != original[k]
-                    for k in ("parent", "entity_id", "approved_label")
-                )
-                or item["verdict"] != "HOLD"
-                or item["gate"] != "PENDING_INDEPENDENT_REVIEW"
-                or item["production_admitted"] != "0"
-            ):
-                raise ValueError("unverified packet row")
+            _check_packet_row(item, original, ordered[len(reviews)], pos)
             reviews[target] = Assessment(
                 name, pos, MappingProxyType(item), original["previous_labels"]
             )
