@@ -1,0 +1,102 @@
+{
+  "accepted": [],
+  "activation": "DENIED",
+  "archive_sha256": {
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-0450.json": "9383aaf4cd0cbf9617bf3721293a17d464fe40f8a0994002eb860b5fa3da3615",
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-0540.json": "1e8b27eeee297faa736732455af23436f3c36936a2b608fb4df36f022018c6cd",
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-0630.json": "ecb252e8e9b78af67cd11775e446a8b1167677ffff1db2ed9ab8e3a3ec85885a",
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-0720.json": "55b4756ef973b3c21a031ed82e3a98688037f5234a18e979b1a4a4112c7b29d4",
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-0810.json": "0ad17812520201a0b67323c0438ac998dcbb01fb657fe10c61a8002db4cf5853",
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-0900.json": "c9c306d8287a7fa5cdbe00d32d21e6f0983f0f84752415bb882da63169da8071",
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-0990.json": "bbe74f02a52f3ae1bc17dae2f8a9ec4b89fb948d78f711f51d163cc108e289e9",
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-1080.json": "42dfe6b99e8b20a47b8dcdeef3cecb3ac20b830aa68dea91e09994797264bee6",
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-1170.json": "e42227c8448eabf174def50c50be0a13b1882c0ce649d335e7c0ea3e15586c44",
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-1260.json": "c8976657d8db8d944239a2b5b99307b91b09ed90dbc2b358f6085949f4974d0b",
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-1350.json": "fd044fd7c51e1b3a9fef8a10a4a0800fcd2eeae5e401f9e9154fe3f777e63146",
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-1440.json": "2fe8d90c4989fcf66970d6496a87f33daeb21419c9fe442ff8b1790982eb9c3f",
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-1530.json": "794eea2b38eaf9586afb1931eb56f30892407981a47a0d031fa813f085e68456",
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-1800.json": "96ff3f6b4caefca526a82e4811a48ae3e5aa13af897d890dea76135403ad3631",
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-1890.json": "a3ca3593872ab850f30de181defad4ee8e8aec8c27e0ad45debac2a8ac10a1de",
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-1980.json": "27147cdc998928b3df2760815f5e2023d15b9c2157780ded25710ced327dff81",
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-2070.json": "3f936b803c9344a888236423dbc27bc0182576a93dd1a6badabc19941591a730",
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-2160.json": "b2c71f0bb85eef7ec0a5b973fb35429492e6f594bc93f3521caa8d50c80a371b",
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-2250.json": "e527c3dd1e14c4dff93fdc96636ab2dac5623735ed3a0ebc84ac6fb327c8f02d",
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-2340.json": "346254e3d49aa9b9fb146962e4971b656d06e2cce824e64b81960f6a20f7bc9f",
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-2430.json": "bbbf9a70908f1015d2d9f5cd734cae6675773b74c4ec58d25341bf27808e04ce",
+    "audit-runs/20261216T220431Z-18989cc1-subclass/iuphar-subclass-extension/iterations/iteration-001/providers/KB-2700.json": "00d2946b30b32f5b4f7ba20240cd643a768b05cc3dc789881ab862cf2f3bd55a",
+    "audit-runs/gold13-l2-20261217-1215/evidence/uniprot-sources.json": "e7e3de03e9607f4b76b8af80e4c4cd4956379f26b7263698ef5bf0c070ce7df5",
+    "audit-runs/l2-14531/full-0120.json": "861a0895ac8439347614db9286b9167af463cd9dba368d23f1bb82f7f9e70de2",
+    "audit-runs/l2-14531/gpcr.xml": "8114903944103822f0bf57acdad1261664d22d2f644641c7225feb0884623a18",
+    "audit-runs/l2-14531/pubmed/extra8.xml": "030dc7eba1d7c668989b3eb6fb50af899676515733fec023768907f853db5699",
+    "audit-runs/l2-14531/pubmed/pm-0095.xml": "cf8a40b3a478baa1c1ad68fcda29db4a5d71290128c84bd71aeca9e46db2a599",
+    "audit-runs/l2-14538/outputs/rf005c-e5216daa/approval-20261218-ec/rf005c-user-approved-979.csv": "9090ae652c0ee8950650998779eeff53917bcafa35f12f26b73318c44952b76f",
+    "audit-runs/l2-14538/outputs/rf005c-e5216daa/approval-20261218-gpcr/rf005c-user-gpcr-42.csv": "d2bc73bbbfb49a008d535ced9eaa02033d05d7abeaa4721134c5147a24a3da25",
+    "audit-runs/l2-14538/outputs/rf005c-e5216daa/approval-20261218/rf005c-user-approved-594.csv": "505f3db955288b5b7f655a9fd7b2b785b75eefebd083b3756b01cd4ae3d183a6",
+    "audit-runs/l2-14615-14636-20261218T1051Z/iuphar-classification-extension/gpcr-channel-probes.csv": "be095244692077aca792e0d0f42b27f9424d749948b3558078394812a549e402",
+    "audit-runs/l2-14615-14636-20261218T1051Z/iuphar-classification-extension/outside-controls.csv": "e090201e7e2dcc4ff8a62f69bfdffc9ac8ab8188e80bef7c112eccb8eeca9974"
+  },
+  "base": "50ea5808c41ec3ec70ca4e09c2d654a31e995b7e",
+  "case_4892": {
+    "clone_reference": "PMID:1970822",
+    "coupling_reference": "PMID:1334487",
+    "length": 466,
+    "ncbi": "J05426.1",
+    "protein_sha256": "b7872570b66adb3a6645ac0b0215a21963e261fd91b09e3a2b3ae4fc6598b4d3",
+    "resolution": "HOLD",
+    "translation": "AAA30374.1"
+  },
+  "chembl": 37,
+  "controls": [
+    {
+      "anchor_id": "CHEMBL5067",
+      "control_type": "preserve_existing",
+      "existing_subclasses": "[\"G protein-coupled receptors\"]",
+      "target_id": "CHEMBL3071"
+    },
+    {
+      "anchor_id": "CHEMBL2259248",
+      "control_type": "no_transfer",
+      "existing_subclasses": "[]",
+      "target_id": "CHEMBL4401"
+    }
+  ],
+  "counts": {
+    "FUNCTION_HOLD": 41,
+    "LOCAL_PROPOSAL": 14,
+    "REVIEW_DISAGREEMENT": 1,
+    "SUPPORTED": 30
+  },
+  "expert_adjudication": "NOT_RUN",
+  "gold": {
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "file": "part-00001-45cc172d-d7f9-4d1b-8164-3b7275a2f8c9-c000.snappy.parquet",
+    "file_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "rows": 9142,
+    "sorted_ids_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "version": 13
+  },
+  "gtopdb": "2026.3.1",
+  "ids_lf": {
+    "GPCR_42": "3f1bdb07b89a19693e83569e82cddeb127b898bd746d726a12ba1546df3cf087",
+    "RF005C_594": "abb94bced21d92177f4ce7c8fd8d62e50adfa49cf8a2f146ee7d3cb022c8396f"
+  },
+  "issue": 14833,
+  "qualified_l2d": false,
+  "release": "2026_04",
+  "source_sha256": {
+    "configs/reference/iuphar/2026.3.1/projection-audit.json": "d0de7f8dac1ab367834ef8b301f67b8a1e01e161f585c1d7ec9bc3ebdd0bf6c4",
+    "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+    "reports/evidence/14782/decisions-979.csv": "2af71ed6a4c0eee0921660d4ef927ac1d2bf48021c15aee90bc26409305098e4",
+    "reports/evidence/14812/eligibility.csv": "8aae23e5990c1c980f7ec3a6c6f672047ed00d735813381fba37babedfa5d571",
+    "reports/evidence/14818/controls.csv": "25ccde704321811ad3adaef07a0401dd048208207dc58078d592c925ce6c61af",
+    "reports/evidence/14830/manifest.json": "80016e1272fd9f144e5f086f9daf2403c23a46967f0560d855ca6915160972ce",
+    "reports/evidence/14833/review.csv": "849054d87b0039cc0ead01d762667b2a8bd4e1ea9eb4407182e21b2a2b98ab33",
+    "reports/evidence/14833/uniprot.tsv": "9be795b662ed5fe2e80bf9bfeed3a5f9ddb173002cb3216d6b5ec1f81434bd59",
+    "reports/evidence/target-gold-v13/rf001a-review.csv": "569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8",
+    "reports/evidence/target-gold-v13/rf003b-review.csv": "bdc1a05d03348fccc59b9f27040893c369e9c8aba42b34c20f3763a8ea55a768",
+    "reports/evidence/target-gold-v13/rf005c-remaining.csv": "b3501210932cb87052b4f086ad3fe5c49e17f4bf86584382c6b0011baf6e9521"
+  },
+  "unexamined": [],
+  "version": "RF-105-cohort-v1"
+}
