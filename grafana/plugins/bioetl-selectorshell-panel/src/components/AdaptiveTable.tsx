@@ -217,6 +217,20 @@ function pipelineText(value: string) {
   return text;
 }
 
+type FieldLink = ReturnType<NonNullable<Field['getLinks']>>[number];
+
+function ValueDetailLinks({links, selectsRun}: Readonly<{links: FieldLink[]; selectsRun: boolean}>) {
+  const hasReportLink = links.some((item) => /Open report|REPORT MISSING/.test(item.title ?? ''));
+  return <>
+    {links.slice(1).map((item) => <React.Fragment key={`${item.title}:${item.href}`}>
+      {' · '}{selectsRun && item.title?.includes('REPORT MISSING') ? <><span>REPORT MISSING — final report unavailable</span>{' · '}
+        <a href={item.href} target={item.target} rel="noopener noreferrer">Check report availability</a></> :
+        <a href={item.href} target={item.target} rel="noopener noreferrer">{item.title}</a>}
+    </React.Fragment>)}
+    {selectsRun && !hasReportLink && <span> · Final report unavailable</span>}
+  </>;
+}
+
 function Value({ field, row, preview = false, allLinks = false, wrapPipeline = false, fullRunId }: Readonly<{
   field: Field; row: number; preview?: boolean; allLinks?: boolean; wrapPipeline?: boolean; fullRunId?: string;
 }>) {
@@ -228,8 +242,11 @@ function Value({ field, row, preview = false, allLinks = false, wrapPipeline = f
   const color = colored ? field.display?.(field.values[row])?.color : undefined;
   const links = field.getLinks?.({ valueRowIndex: row })?.filter(usableLink) ?? [];
   const link = links[0];
-  const selectsRun = fullRunId && label(field) === 'Run ID' && link?.title === 'Select this run';
-  const reportLink = links.find((item) => /Open report|REPORT MISSING/.test(item.title ?? ''));
+  const selectsRun = Boolean(fullRunId) && label(field) === 'Run ID' && link?.title === 'Select this run';
+  const linkAttributes = selectsRun ? {
+    title: `Select this run · ${fullRunId}`, 'aria-label': `Select this run ${fullRunId}`,
+    'data-run-id': fullRunId, className: runIdentityLink,
+  } : {title: full};
   const dot = color ? (
     <span
       aria-hidden="true"
@@ -245,10 +262,7 @@ function Value({ field, row, preview = false, allLinks = false, wrapPipeline = f
   ) : null;
   return <>
     {link ? (
-      <a href={link.href} title={selectsRun ? `Select this run · ${fullRunId}` : full}
-        aria-label={selectsRun ? `Select this run ${fullRunId}` : undefined}
-        data-run-id={selectsRun ? fullRunId : undefined} className={selectsRun ? runIdentityLink : undefined}
-        target={link.target} rel="noopener noreferrer">
+      <a href={link.href} {...linkAttributes} target={link.target} rel="noopener noreferrer">
         {dot}{text}
       </a>
     ) : (
@@ -256,12 +270,7 @@ function Value({ field, row, preview = false, allLinks = false, wrapPipeline = f
         {dot}{text}
       </span>
     )}
-    {allLinks ? links.slice(1).map((item) => <React.Fragment key={`${item.title}:${item.href}`}>
-      {' · '}{selectsRun && item.title?.includes('REPORT MISSING') ? <><span>REPORT MISSING — final report unavailable</span>{' · '}
-        <a href={item.href} target={item.target} rel="noopener noreferrer">Check report availability</a></> :
-        <a href={item.href} target={item.target} rel="noopener noreferrer">{item.title}</a>}
-    </React.Fragment>) : null}
-    {allLinks && selectsRun && !reportLink ? <span> · Final report unavailable</span> : null}
+    {allLinks && <ValueDetailLinks links={links} selectsRun={selectsRun} />}
   </>;
 }
 
