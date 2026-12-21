@@ -2594,11 +2594,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0))",
+      "formula": "(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0)",
       "kind": "promql",
       "panel_id": 891,
       "panel_title": "Monitor Replay \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0))",
+      "query": "(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0)",
       "query_tokens": [
         "bioetl_cpr",
         "bioetl_cpt"
@@ -2653,11 +2653,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0))",
+      "formula": "(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0)",
       "kind": "promql",
       "panel_id": 893,
       "panel_title": "Monitor Ledger \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0))",
+      "query": "(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0)",
       "query_tokens": [
         "bioetl_cpl",
         "bioetl_cpt"

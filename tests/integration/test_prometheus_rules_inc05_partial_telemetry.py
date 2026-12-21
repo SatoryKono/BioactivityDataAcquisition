@@ -26,17 +26,17 @@ PROM_TEST = (
 _PANEL_EXPR = {
     891: (
         '(max(bioetl_cpr{pipeline=~"$pipeline",run_type=~"$run_type"})>0)'
-        "or"
-        '(max(bioetl_cpr{pipeline=~"$pipeline",run_type=~"$run_type"})'
-        "unless"
-        '(max(bioetl_cpt{pipeline=~"$pipeline",run_type=~"$run_type"})>0))'
+        "or "
+        'max(bioetl_cpr{pipeline=~"$pipeline",run_type=~"$run_type"})'
+        "and on()"
+        '(max(bioetl_cpt{pipeline=~"$pipeline",run_type=~"$run_type"})==0)'
     ),
     893: (
         '(max(bioetl_cpl{pipeline=~"$pipeline",run_type=~"$run_type"})>0)'
-        "or"
-        '(max(bioetl_cpl{pipeline=~"$pipeline",run_type=~"$run_type"})'
-        "unless"
-        '(max(bioetl_cpt{pipeline=~"$pipeline",run_type=~"$run_type"})>0))'
+        "or "
+        'max(bioetl_cpl{pipeline=~"$pipeline",run_type=~"$run_type"})'
+        "and on()"
+        '(max(bioetl_cpt{pipeline=~"$pipeline",run_type=~"$run_type"})==0)'
     ),
 }
 _LEGACY_FILTER_BEFORE_MAX = re.compile(
@@ -84,7 +84,8 @@ def test_inc05_recording_aliases_exist() -> None:
     assert records["bioetl_cpr"] == "clamp_max(bioetl_replay_safety_blockers_15m, 2)"
     assert records["bioetl_cpl"] == "clamp_max(bioetl_manifest_ledger_failures_15m, 2)"
     assert records["bioetl_cpt"] == (
-        "bioetl_control_plane_telemetry_missing_5m > bool 0"
+        "(bioetl_control_plane_telemetry_missing_5m > bool 0) "
+        "or bioetl_control_plane_run_type_universe"
     )
 
 

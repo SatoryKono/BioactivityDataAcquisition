@@ -868,6 +868,10 @@ def test_shipped_condition_selectors_check_every_operand(panel_id):
         else "bioetl_provider_current_status"
     )
     rules = set(sources) | {"bioetl_runtime_pipeline_run_type_universe", witness}
+    if panel_id == 4:
+        rules.update(
+            {"bioetl_runtime_dq_alert_count", "bioetl_runtime_dq_alert_complete"}
+        )
     queried = set()
 
     def fetch(url, **_kwargs):
@@ -912,5 +916,12 @@ def test_shipped_condition_selectors_check_every_operand(panel_id):
         substitute=lambda value: value,
         timeout=1,
     )
-    assert accepted
-    assert queried == set(sources)
+    if panel_id == 4:
+        # The current DQ stat emits a zero only with complete family coverage.
+        # Its empty result must therefore remain UNKNOWN, even when the legacy
+        # condition and status witnesses are available.
+        assert not accepted
+        assert not queried
+    else:
+        assert accepted
+        assert queried == set(sources)

@@ -11155,7 +11155,7 @@
               "clockScope": "selected",
               "queries": [
                 {
-                  "expr": "(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0))",
+                  "expr": "(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0)",
                   "instant": true,
                   "refId": "A",
                   "datasource": {
@@ -11589,7 +11589,7 @@
               "clockScope": "selected",
               "queries": [
                 {
-                  "expr": "(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0))",
+                  "expr": "(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0)",
                   "instant": true,
                   "refId": "A",
                   "datasource": {

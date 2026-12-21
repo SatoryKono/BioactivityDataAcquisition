@@ -4889,3 +4889,38 @@ tests:
         exp_samples:
           - labels: '{__name__="bioetl_control_plane_telemetry_missing_5m",pipeline="audit",run_type="incremental"}'
             value: 1
+      - expr: max(bioetl_control_plane_telemetry_gap{pipeline="audit",family="publication"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: count(bioetl_trust_replay_blocker_expected{pipeline="audit"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 8
+      - expr: max(bioetl_trust_replay_blocker_family_complete{pipeline="audit",family="manifest_write_failed"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: max(bioetl_trust_replay_blocker_family_complete{pipeline="audit",family="replay_drift"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: max(bioetl_trb_e{pipeline="audit",family="manifest_write_failed"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: max(bioetl_trb_i{pipeline="audit"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: min(bioetl_trb_c{pipeline="audit"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0

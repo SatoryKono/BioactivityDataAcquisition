@@ -315,6 +315,10 @@ def test_shadow_compare_routes_inc05_control_plane_and_scenes_parity() -> None:
         [
             "grafana/prometheus-rules/bioetl_control_plane_current_status.yml",
             "grafana/prometheus-rules/tests/inc05_partial_telemetry.test.yml",
+            "grafana/prometheus-rules/tests/dashboard_improvements.test.yml",
+            "grafana/prometheus-rules/tests/dashboard_state_followup.test.yml",
+            "grafana/prometheus-rules/tests/telemetry_coverage_panel.test.yml",
+            "configs/quality/external-resource-requalification-pr15107.json",
             "reports/observability/scenes-parity-ledger.json",
         ],
         repo_root=repo_root,
@@ -325,6 +329,7 @@ def test_shadow_compare_routes_inc05_control_plane_and_scenes_parity() -> None:
         "tests/integration/test_prometheus_rules_inc05_partial_telemetry.py",
         "tests/architecture/test_dashboard_scenes_contract.py",
         "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
+        "tests/architecture/test_external_resource_inventory_catalog.py",
     ):
         assert target in report["selected"]
     assert report["covers_full_suite"] is False

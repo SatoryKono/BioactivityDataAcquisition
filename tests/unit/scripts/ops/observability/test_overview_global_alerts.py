@@ -66,6 +66,8 @@ def test_global_alerts_retain_donor_query_and_complete_list() -> None:
         "pipeline",
         "provider",
         "alertstate",
+        "run_type",
+        "entity",
     }
     assert "Since" not in columns["options"].get("renameByName", {}).values()
     assert all(t["id"] != "limit" for t in summary["transformations"])
