@@ -394,6 +394,10 @@ def test_rf003_navigation_tokens_meet_wcag_contrast_floors() -> None:
     text_pairs = (
         ("#f8fafc", "#1e293b"),
         ("#0c4a6e", "#e0f2fe"),
+        # Adaptive Dark/Light active chip tokens in bioetl-compactchrome-app
+        ("#f0f9ff", "#0c4a6e"),
+        ("#ffffff", "#075985"),
+        ("#0f172a", "#f1f5f9"),
     )
     boundary_pairs = (
         ("#718096", "#1e293b"),
@@ -403,6 +407,13 @@ def test_rf003_navigation_tokens_meet_wcag_contrast_floors() -> None:
         ("#0284c7", "#181b1f"),
         ("#0284c7", "#ffffff"),
         ("#e0f2fe", "#1e293b"),
+        # Light theme active-vs-inactive fill & indicator bar separation
+        ("#075985", "#f1f5f9"),
+        ("#38bdf8", "#075985"),
+        ("#0c4a6e", "#ffffff"),
+        # Dual-ring focus outer vs page backgrounds (Dark / Light)
+        ("#38bdf8", "#181b1f"),
+        ("#0f172a", "#ffffff"),
     )
     assert all(_contrast_ratio(*pair) >= 7.0 for pair in text_pairs)
     assert all(_contrast_ratio(*pair) >= 3.0 for pair in boundary_pairs)

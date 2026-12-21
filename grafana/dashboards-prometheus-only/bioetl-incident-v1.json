@@ -66,28 +66,6 @@
       "includeVars": false,
       "asDropdown": false,
       "tags": []
-    },
-    {
-      "title": "Grafana Metrics",
-      "url": "/d/isFoa0z7k/grafana-metrics",
-      "type": "link",
-      "icon": "external link",
-      "targetBlank": false,
-      "keepTime": true,
-      "includeVars": false,
-      "asDropdown": false,
-      "tags": []
-    },
-    {
-      "title": "Prometheus Stats",
-      "url": "/d/UDdpyzz7z/prometheus-2-0-stats",
-      "type": "link",
-      "icon": "external link",
-      "targetBlank": false,
-      "keepTime": true,
-      "includeVars": false,
-      "asDropdown": false,
-      "tags": []
     }
   ],
   "panels": [
@@ -103,7 +81,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "## Ops HTTP not provisioned\n\nThis static dashboard is the fail-closed prometheus_only profile. No retention, replay, identity, or run verdict can be inferred.\n\nIncident signals, alerts and run diagnostics are unavailable.\n\nVerify managed runtime identity, Ops HTTP readiness and the Infinity dependency before selecting dashboard_profile=full. This notice performs no queries and does not report a healthy state.\n\n### Navigation\n\n- Portfolio: [1. Run Explorer](/d/bioetl-run-explorer-v1/1-run-explorer) · [2. Replay Readiness](/d/bioetl-control-plane-v1/2-replay-readiness) · [3. Run Overview](/d/bioetl-overview-v2/3-run-overview) · [4. Data Quality](/d/bioetl-dq-v2/4-data-quality) · **5. Incident Workspace** (current)\n- Prometheus & Grafana service dashboards: [Grafana Metrics](/d/isFoa0z7k/grafana-metrics) · [Prometheus Stats](/d/UDdpyzz7z/prometheus-2-0-stats)"
+        "content": "## Ops HTTP not provisioned\n\nThis static dashboard is the fail-closed prometheus_only profile. No retention, replay, identity, or run verdict can be inferred.\n\nIncident signals, alerts and run diagnostics are unavailable.\n\nVerify managed runtime identity, Ops HTTP readiness and the Infinity dependency before selecting dashboard_profile=full. This notice performs no queries and does not report a healthy state.\n\n### Navigation\n\n- Portfolio: [1. Run Explorer](/d/bioetl-run-explorer-v1/1-run-explorer) · [2. Replay Readiness](/d/bioetl-control-plane-v1/2-replay-readiness) · [3. Run Overview](/d/bioetl-overview-v2/3-run-overview) · [4. Data Quality](/d/bioetl-dq-v2/4-data-quality) · **5. Incident Workspace** (current)\n- Service dashboards (`Grafana Metrics`, `Prometheus Stats`) are provisioned only with `dashboard_profile=full`; use Grafana Explore for direct Prometheus queries."
       }
     }
   ]

@@ -21,11 +21,6 @@ _PORTFOLIO_UIDS: tuple[str, ...] = (
     "bioetl-incident-v1",
 )
 
-_SERVICE_DASHBOARDS: tuple[tuple[str, str], ...] = (
-    ("Grafana Metrics", "/d/isFoa0z7k/grafana-metrics"),
-    ("Prometheus Stats", "/d/UDdpyzz7z/prometheus-2-0-stats"),
-)
-
 _UNAVAILABLE = {
     "bioetl-run-explorer-v1": "The recent run catalog and run selection are unavailable.",
     "bioetl-control-plane-v1": "Replay checks and checkpoint evidence are unavailable.",
@@ -36,7 +31,7 @@ _UNAVAILABLE = {
 
 
 def _notice_links(current_uid: str) -> list[dict[str, Any]]:
-    """Build static navigation links without queries, variables, or datasources."""
+    """Build static navigation links strictly to provisioned prometheus_only notices."""
     links: list[dict[str, Any]] = []
     for uid in _PORTFOLIO_UIDS:
         if uid == current_uid:
@@ -54,25 +49,11 @@ def _notice_links(current_uid: str) -> list[dict[str, Any]]:
                 "tags": [],
             }
         )
-    for title, url in _SERVICE_DASHBOARDS:
-        links.append(
-            {
-                "title": title,
-                "url": url,
-                "type": "link",
-                "icon": "external link",
-                "targetBlank": False,
-                "keepTime": True,
-                "includeVars": False,
-                "asDropdown": False,
-                "tags": [],
-            }
-        )
     return links
 
 
 def _notice_navigation_markdown(current_uid: str) -> str:
-    """Render fail-closed markdown navigation for portfolio and service screens."""
+    """Render fail-closed markdown navigation for provisioned portfolio screens."""
     portfolio_items: list[str] = []
     for uid in _PORTFOLIO_UIDS:
         title = DASHBOARD_TITLES[uid]
@@ -80,11 +61,11 @@ def _notice_navigation_markdown(current_uid: str) -> str:
             portfolio_items.append(f"**{title}** (current)")
         else:
             portfolio_items.append(f"[{title}](/d/{uid}/{PATH_BY_UID[uid]})")
-    service_items = [f"[{title}]({url})" for title, url in _SERVICE_DASHBOARDS]
     return (
         "### Navigation\n\n"
         "- Portfolio: " + " · ".join(portfolio_items) + "\n"
-        "- Prometheus & Grafana service dashboards: " + " · ".join(service_items)
+        "- Service dashboards (`Grafana Metrics`, `Prometheus Stats`) are provisioned "
+        "only with `dashboard_profile=full`; use Grafana Explore for direct Prometheus queries."
     )
 
 

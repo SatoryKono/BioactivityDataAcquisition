@@ -22,17 +22,24 @@ function detectLightTheme() {
 }
 
 function classifyCatalogStatus(status) {
-  const text = (status.textContent || '').trim().toUpperCase();
+  const rawText = (status.textContent || '').trim();
+  const text = rawText.toUpperCase();
   let state = 'neutral';
   if (text.startsWith('FRESH')) {
     state = 'fresh';
   } else if (text.startsWith('STALE')) {
     state = 'stale';
-  } else if (text.startsWith('UNAVAILABLE') || text.includes('ERROR')) {
+  } else if (text.includes('UNAVAILABLE') || text.includes('ERROR')) {
     state = 'error';
   }
   if (status.dataset.catalogState !== state) {
     status.dataset.catalogState = state;
+  }
+  const rawTitle = (status.getAttribute('title') || '').trim();
+  const titleUsable = rawTitle && !rawTitle.includes('${');
+  const detail = titleUsable ? rawTitle : rawText || rawTitle;
+  if (detail && status.getAttribute('aria-label') !== detail) {
+    status.setAttribute('aria-label', detail);
   }
 }
 
@@ -73,10 +80,10 @@ define(['@grafana/data', '@grafana/runtime'], function (data, runtime) {
           --bioetl-nav-link-hover-bg: #e2e8f0;
           --bioetl-nav-link-hover-fg: #020617;
           --bioetl-nav-link-hover-border: #334155;
-          --bioetl-nav-current-bg: #e0f2fe;
-          --bioetl-nav-current-fg: #0c4a6e;
-          --bioetl-nav-current-border: #0284c7;
-          --bioetl-nav-current-bar: #0284c7;
+          --bioetl-nav-current-bg: #075985;
+          --bioetl-nav-current-fg: #ffffff;
+          --bioetl-nav-current-border: #0c4a6e;
+          --bioetl-nav-current-bar: #38bdf8;
           --bioetl-nav-reset-border: #475569;
           --bioetl-nav-retry-bg: #f8fafc;
           --bioetl-nav-retry-fg: #0f172a;
@@ -107,42 +114,6 @@ define(['@grafana/data', '@grafana/runtime'], function (data, runtime) {
       return;
     }
     document.documentElement.dataset.bioetlTheme = detectLightTheme() ? 'light' : 'dark';
-  }
-
-  function nameNavigation(nav) {
-    nav.setAttribute('role', 'navigation');
-    nav.setAttribute('aria-label', 'BioETL dashboards');
-    for (const item of nav.querySelectorAll('.bioetl-nav-link, .bioetl-nav-current')) {
-      const name = navigationNames.get(item.textContent.trim());
-      if (name) item.setAttribute('aria-label', name);
-      if (item.matches('span.bioetl-nav-current')) {
-        item.removeAttribute('role');
-        item.setAttribute('aria-current', 'page');
-      }
-    }
-    const status = nav.querySelector('.bioetl-run-catalog-status');
-    if (status) {
-      status.setAttribute('role', 'status');
-      const detail = (status.getAttribute('title') || status.textContent || '').trim();
-      if (detail) status.setAttribute('aria-label', detail);
-      classifyCatalogStatus(status);
-    }
-    nav.querySelector('.bioetl-run-catalog-retry')?.setAttribute('aria-label', 'Retry catalog');
-  }
-
-  function handleMutationRecord(record) {
-    if (record.type === 'characterData') {
-      syncCatalogStatusFromTarget(record.target);
-      return;
-    }
-    if (record.type === 'attributes') {
-      if (record.target === document.body) syncTheme();
-      return;
-    }
-    if (record.type === 'childList') {
-      syncCatalogStatusFromTarget(record.target);
-      applyNavMutations(record.addedNodes, nameNavigation);
-    }
   }
 
   class CompactDashboardPlugin extends data.AppPlugin {
@@ -227,6 +198,7 @@ ${lightThemeTokens}
         }
         html.bioetl-compact-dashboard .bioetl-nav a.bioetl-nav-link[href*="/d/bioetl-run-explorer-v1/"]::before {
           content: "↺ ";
+          content: "↺ " / "";
           font-size: 13px;
           line-height: 1;
           opacity: 0.9;
@@ -241,6 +213,7 @@ ${lightThemeTokens}
         }
         html.bioetl-compact-dashboard .bioetl-nav span.bioetl-nav-current::before {
           content: "● ";
+          content: "● " / "";
           font-size: 9px;
           line-height: 1;
           vertical-align: middle;
@@ -278,9 +251,9 @@ ${lightThemeTokens}
           border-color: var(--bioetl-nav-retry-hover-border) !important;
         }
         html.bioetl-compact-dashboard .bioetl-nav a:focus-visible {
-          outline: 2px solid #0284c7;
+          outline: 2px solid var(--bioetl-nav-focus-outer);
           outline-offset: 2px;
-          box-shadow: 0 0 0 2px var(--bioetl-nav-focus-inner), 0 0 0 4px var(--bioetl-nav-focus-outer);
+          box-shadow: 0 0 0 2px var(--bioetl-nav-focus-inner);
         }
         /* Overview 9603 renders one readback row. Give its markdown table
            the height of the grid so Processing and Reason stay visible. */
@@ -362,24 +335,64 @@ ${lightThemeTokens}
       `;
       document.head.appendChild(style);
 
-      const observer = new MutationObserver(records => {
-        for (const record of records) handleMutationRecord(record);
+      const statusObserver = new MutationObserver(records => {
+        for (const record of records) syncCatalogStatusFromTarget(record.target);
+      });
+      const nameNavigation = nav => {
+        nav.setAttribute('role', 'navigation');
+        nav.setAttribute('aria-label', 'BioETL dashboards');
+        for (const item of nav.querySelectorAll('.bioetl-nav-link, .bioetl-nav-current')) {
+          const name = navigationNames.get(item.textContent.trim());
+          if (item.matches('span.bioetl-nav-current')) {
+            // WAI-ARIA 1.2: aria-label is prohibited on generic (<span>); keep
+            // aria-current="page" and restore the full dashboard title via title.
+            item.removeAttribute('role');
+            item.removeAttribute('aria-label');
+            item.setAttribute('aria-current', 'page');
+            if (name) item.setAttribute('title', name);
+          } else if (name) {
+            item.setAttribute('aria-label', name);
+          }
+        }
+        const status = nav.querySelector('.bioetl-run-catalog-status');
+        if (status) {
+          status.setAttribute('role', 'status');
+          classifyCatalogStatus(status);
+          statusObserver.observe(status, {
+            childList: true,
+            characterData: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['title'],
+          });
+        }
+        nav.querySelector('.bioetl-run-catalog-retry')?.setAttribute('aria-label', 'Retry catalog');
+      };
+
+      const bodyThemeObserver = new MutationObserver(() => syncTheme());
+      const navObserver = new MutationObserver(records => {
+        for (const record of records) applyNavMutations(record.addedNodes, nameNavigation);
       });
       window.matchMedia?.('(prefers-color-scheme: light)').addEventListener?.('change', syncTheme);
       const applyLayout = ({ pathname }) => {
         const active = dashboardPath.test(pathname);
         document.documentElement.classList.toggle(rootClass, active);
         syncTheme();
-        observer.disconnect();
+        bodyThemeObserver.disconnect();
+        navObserver.disconnect();
+        statusObserver.disconnect();
         if (active) {
           document.querySelectorAll('.bioetl-nav').forEach(nameNavigation);
-          observer.observe(document.body, {
-            childList: true,
-            subtree: true,
-            characterData: true,
-            attributes: true,
-            attributeFilter: ['class', 'style'],
-          });
+          if (document.body) {
+            bodyThemeObserver.observe(document.body, {
+              attributes: true,
+              attributeFilter: ['class', 'style'],
+            });
+            navObserver.observe(document.body, {
+              childList: true,
+              subtree: true,
+            });
+          }
         }
       };
       applyLayout(runtime.locationService.getLocation());

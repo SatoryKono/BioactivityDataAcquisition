@@ -274,10 +274,51 @@ def test_answer_panel_has_a_visible_next_step(profile: str) -> None:
 
 @pytest.mark.parametrize("profile", LAYOUT_PROFILES)
 def test_operator_header_keeps_shared_navigation_panel(profile: str) -> None:
-    """#14704: every shipped board keeps the shared navigation panel."""
-    missing = [
-        name
-        for name, dashboard in _fleet_dashboards(profile)
-        if 1000 not in _panels_by_id(dashboard)
-    ]
-    assert not missing, f"{profile} boards without navigation panel 1000: {missing}"
+    """#14704: every shipped board keeps the shared navigation rail and header geometry."""
+    header_spec = invariant("first_window_grid").get("header") or {}
+    expected_nav = header_spec.get("navigation")
+    expected_explorer_scope = (header_spec.get("explorer") or {}).get("scope")
+    detail_spec = header_spec.get("detail") or {}
+    expected_primary = detail_spec.get("primary")
+    expected_right = detail_spec.get("right")
+    assert expected_nav, "design-consistency.yaml must declare header.navigation"
+    assert expected_explorer_scope, (
+        "design-consistency.yaml must declare header.explorer.scope"
+    )
+    assert expected_primary and expected_right, (
+        "design-consistency.yaml must declare header.detail.primary and header.detail.right"
+    )
+
+    problems: list[str] = []
+    for name, dashboard in _fleet_dashboards(profile):
+        panels = _panels_by_id(dashboard)
+        nav = panels.get(1000)
+        if nav is None:
+            problems.append(f"{name}: missing navigation panel 1000")
+            continue
+        if nav.get("gridPos") != expected_nav:
+            problems.append(
+                f"{name}: panel 1000 gridPos {nav.get('gridPos')} != {expected_nav}"
+            )
+        root_grids = [
+            panel.get("gridPos")
+            for panel in dashboard.get("panels") or []
+            if isinstance(panel, dict) and panel.get("id") != 1000
+        ]
+        if name == "bioetl-run-explorer-v1.json":
+            if expected_explorer_scope not in root_grids:
+                problems.append(
+                    f"{name}: missing explorer scope band {expected_explorer_scope}"
+                )
+        else:
+            if expected_primary not in root_grids:
+                problems.append(
+                    f"{name}: missing detail primary header band {expected_primary}"
+                )
+            if expected_right not in root_grids:
+                problems.append(
+                    f"{name}: missing detail right header band {expected_right}"
+                )
+    assert not problems, f"{profile} operator header geometry drift:\n" + "\n".join(
+        problems
+    )
