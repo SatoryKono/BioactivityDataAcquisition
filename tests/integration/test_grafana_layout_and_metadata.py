@@ -554,8 +554,8 @@ def test_control_plane_trust_panels_preserve_missing_telemetry() -> None:
         )
         assert value_mapping is not None
         assert value_mapping.get("options") == {
-            "0": {"text": "OK", "color": "green"},
-            "1": {"text": "WARN", "color": "orange"},
+            "0": {"text": "OK", "color": "semi-dark-green"},
+            "1": {"text": "WARN", "color": "text"},
             "2": {"text": "CRIT", "color": "red"},
         }
 
@@ -724,8 +724,8 @@ def test_control_plane_failure_ratio_thresholds_match_descriptions() -> None:
             if item["type"] == "value"
         )
         assert value_mapping == {
-            "0": {"text": "OK", "color": "green"},
-            "1": {"text": "WARN", "color": "orange"},
+            "0": {"text": "OK", "color": "semi-dark-green"},
+            "1": {"text": "WARN", "color": "text"},
             "2": {"text": "CRIT", "color": "red"},
         }
 

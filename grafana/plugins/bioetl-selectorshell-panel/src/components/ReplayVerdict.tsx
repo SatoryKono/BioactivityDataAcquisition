@@ -41,42 +41,33 @@ function verdictTone(key: string | undefined, theme: GrafanaTheme2): SemanticTon
     return {
       marker: '■',
       color: theme.colors.error.text,
-      bg: theme.colors.error.transparent,
+      bg: theme.colors.background.primary,
       border: theme.colors.error.border,
     };
   }
-  if (normalized === 'INSUFFICIENT' || normalized === 'UNSUPPORTED') {
+  const warningMarkers: Record<string, string> = {
+    INSUFFICIENT: '▲', 'SOURCE TIMEOUT': '◷', 'SOURCE QUEUE': '…',
+  };
+  if (Object.hasOwn(warningMarkers, normalized)) {
     return {
-      marker: normalized === 'INSUFFICIENT' ? '▲' : '◆',
+      marker: warningMarkers[normalized],
       color: theme.colors.warning.text,
       bg: theme.colors.warning.transparent,
       border: theme.colors.warning.border,
+      dashed: normalized !== 'INSUFFICIENT',
     };
   }
-  if (normalized === 'SELECT RUN') {
-    return {
-      marker: '○',
-      color: theme.colors.info.text,
-      bg: theme.colors.info.transparent,
-      border: theme.colors.info.border,
-    };
-  }
-  if (
-    normalized === 'QUERY ERROR'
-    || normalized.includes('ERROR')
-    || normalized.includes('TIMEOUT')
-    || normalized.includes('QUEUE')
-  ) {
+  if (normalized.includes('ERROR')) {
     return {
       marker: '✕',
       color: theme.colors.error.text,
-      bg: theme.colors.error.transparent,
+      bg: theme.colors.background.primary,
       border: theme.colors.error.border,
       dashed: true,
     };
   }
   return {
-    marker: '◇',
+    marker: ({ UNSUPPORTED: '◆', 'SELECT RUN': '○' } as Record<string, string>)[normalized] ?? '◇',
     color: theme.colors.text.secondary,
     bg: theme.colors.background.secondary,
     border: theme.colors.border.medium,
@@ -214,9 +205,10 @@ const SavedReadiness: React.FC<{
       </output>
     );
   }
-  const toneKey = result.verdict ?? result.value;
+  const verdictKey = result.verdict ?? result.value;
+  const toneKey = result.verdict === 'QUERY ERROR' ? result.value : verdictKey;
   const tone = verdictTone(toneKey, theme);
-  const action = nextActions?.[toneKey];
+  const action = nextActions?.[verdictKey];
   const firstBlocker = result.firstBlocker;
   return (
     <div style={messageStyle} data-bioetl-verdict-tone={toneKey}>

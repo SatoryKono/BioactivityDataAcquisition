@@ -14,7 +14,7 @@ jest.mock('@grafana/ui', () => ({
       warning: { text: '#f59e0b', transparent: 'rgba(245, 158, 11, 0.15)', border: '#d97706' },
       info: { text: '#38bdf8', transparent: 'rgba(56, 189, 248, 0.15)', border: '#0284c7' },
       text: { primary: '#f8fafc', secondary: '#94a3b8' },
-      background: { secondary: '#1e293b' },
+      background: { primary: '#111827', secondary: '#1e293b' },
       border: { medium: '#64748b' },
     },
   }),
@@ -86,7 +86,9 @@ it('keeps source failure distinct from a successful response without an assessme
     ok: true, json: async () => ({ replay_readiness: [] }),
   });
   const view = render(<ReplayVerdict {...props(RUN)} />);
-  expect(await screen.findByRole('alert')).toHaveTextContent(nextActions['QUERY ERROR']);
+  const alert = await screen.findByRole('alert');
+  expect(alert).toHaveTextContent(nextActions['QUERY ERROR']);
+  expect(alert.querySelector('span')).toHaveStyle({ backgroundColor: '#111827', color: '#ef4444' });
   view.rerender(<ReplayVerdict {...props('other-run')} />);
   expect(await screen.findByText('Unknown · no saved readiness')).toBeInTheDocument();
 });
@@ -107,13 +109,13 @@ it('refreshes the same Run ID after a source failure', async () => {
 });
 
 it.each([
-  ['READY', '●'],
-  ['BLOCKED', '■'],
-  ['INSUFFICIENT', '▲'],
-  ['UNSUPPORTED', '◆'],
+  ['READY', '●', '#22c55e'],
+  ['BLOCKED', '■', '#ef4444'],
+  ['INSUFFICIENT', '▲', '#f59e0b'],
+  ['UNSUPPORTED', '◆', '#94a3b8'],
 ] as const)(
   'shows the configured action and non-color marker for %s without changing the verdict',
-  async (verdict, marker) => {
+  async (verdict, marker, color) => {
     request.mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -126,9 +128,11 @@ it.each([
     const badgeHost = container.querySelector(`[data-bioetl-verdict-tone="${verdict}"]`);
     expect(badgeHost).toBeInTheDocument();
     expect(badgeHost?.querySelector('[aria-hidden="true"]')?.textContent).toBe(marker);
+    expect(badgeHost?.querySelector('output')).toHaveStyle({ color });
     expect(screen.getByText(nextActions[verdict])).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Review Exact Replay Checks' })).toHaveAttribute('href', checksHref.replace('${run_id}', RUN));
     if (verdict === 'BLOCKED') {
+      expect(badgeHost?.querySelector('output')).toHaveStyle({ backgroundColor: '#111827' });
       const blocker = screen.getByText('First blocker: terminal status');
       expect(blocker.nextElementSibling?.textContent).toContain(nextActions.BLOCKED);
     } else {
@@ -177,7 +181,10 @@ it('shows a fetch timeout as SOURCE TIMEOUT without a checks link', async () => 
   await act(async () => {
     jest.advanceTimersByTime(30_000);
   });
-  expect(await screen.findByRole('alert')).toHaveTextContent('SOURCE TIMEOUT');
+  const alert = await screen.findByRole('alert');
+  expect(alert).toHaveTextContent('SOURCE TIMEOUT');
+  expect(alert.querySelector('[aria-hidden="true"]')).toHaveTextContent('◷');
+  expect(alert.querySelector('span')).toHaveStyle({color: '#f59e0b'});
   expect(screen.queryByRole('link')).not.toBeInTheDocument();
   jest.useRealTimers();
 });
@@ -188,7 +195,9 @@ it('shows the source label and retry action returned for a failed assessment', a
     json: async () => ({ replay_readiness: [{ verdict: 'QUERY ERROR', status_display: 'SOURCE QUEUE' }] }),
   });
   render(<ReplayVerdict {...props(RUN)} />);
-  expect(await screen.findByText('SOURCE QUEUE')).toBeInTheDocument();
+  const queue = await screen.findByText('SOURCE QUEUE');
+  expect(queue.closest('output')).toHaveStyle({color: '#f59e0b'});
+  expect(queue.closest('output')?.querySelector('[aria-hidden="true"]')).toHaveTextContent('…');
   expect(screen.getByText(nextActions['QUERY ERROR'])).toBeInTheDocument();
   expect(screen.queryByRole('link')).not.toBeInTheDocument();
 });
