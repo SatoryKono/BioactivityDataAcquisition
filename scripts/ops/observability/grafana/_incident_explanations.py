@@ -98,7 +98,7 @@ def explain_incident(panels: dict[int, dict], override) -> None:
     )
     panels[2001]["options"]["content"] = (
         '<div style="font-size:16px;line-height:1.2">Inspect ranked suspects. '
-        f'<a href="{incident}?viewPanel=9491{context}">Open Telemetry Coverage</a> · '
+        f'<a href="{incident}?viewPanel=9491{context}">Inspect Telemetry Coverage</a> · '
         f'<a href="{incident}?viewPanel=22011{context}">Stage metrics</a>.</div>'
     )
     for panel_id, description in (

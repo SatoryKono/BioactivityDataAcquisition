@@ -108,7 +108,7 @@ the paste.
 | Machine locks (answer panels, geometry, caps) | `docs/03-guides/dashboards/contracts/layout-budgets.yaml`, `requirement-coverage.yaml` |
 | Verdict palette and colour mechanism | `docs/03-guides/dashboards/verdict-ontology.md` |
 | Typography, HTML copy roles, unit/decimal rules | `docs/03-guides/dashboards/design-system.md` §1–§3, §9.1 |
-| Fold, first-load window, first-screen caps | `layout-budgets.yaml` (`first_window_y=18`, `first_load_y_max=28`) |
+| Fold, first-load window, first-screen caps | `layout-budgets.yaml` (`first_window_y=16`, `first_load_y_max=28`) |
 | Finding shape, priority, surface score | `fragments/finding-schema.md`, `fragments/audit-scale.md` |
 | Shipped panels | `grafana/dashboards/*.json` — authoritative over any roster |
 
@@ -150,7 +150,7 @@ Every cycle checks, for each UID, the fragment sections **Shared palette**,
 - authored body `>=16px`, headings `>=18.6667px`, clock `YYYY-MM-DD HH:MM`
 - content titles use `Monitor|Inspect|Track|Compare|Review|Investigate`
 - datasources are Prometheus, Grafana, or `BioETL Ops HTTP` only
-- `y<18` is the visual fold; `y<28` is only the first-load query window
+- `y<16` is the visual fold; `y<28` is only the first-load query window
 
 ## 3. Evidence modes
 
@@ -239,7 +239,7 @@ such columns, so a fragment diff can never prove them.
 blocker, not FAIL. Do not mark data FAIL from a screenshot alone.
 
 `copy` / `visual`: palette, type floors, clock, HTML roles, verdict description
-tokens. `layout` / `fit` / `reflow`: fold 18 vs first-load 28, no straddle,
+tokens. `layout` / `fit` / `reflow`: fold 16 vs first-load 28, no straddle,
 Tier-1 dark+light at 100%, Tier-2 browser zoom 200% when `DEPTH=full`.
 
 `density-area` and `density-scalar`: both metrics, or NV. `data` / `safety`:
@@ -265,7 +265,7 @@ density, performance budgets.
 
 ## 9. Focus checklist
 
-- [ ] Each §7 answer id is a root panel with `y < 18`
+- [ ] Each §7 answer id is a root panel with `y < 16`
 - [ ] Palette, clock, and copy floors checked or NV
 - [ ] §4 consistency diff produced for all five UIDs
 - [ ] Roster drift diff produced and reported

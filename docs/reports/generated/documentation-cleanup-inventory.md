@@ -7,8 +7,8 @@
 
 | Metric | Value |
 | --- | --- |
-| Doc-like files | 4278 |
-| Tracked doc-like files | 4278 |
+| Doc-like files | 4279 |
+| Tracked doc-like files | 4279 |
 | Ignored local docs/reports files | 0 |
 | Duplicate groups | 80 |
 | Generated without route or exception | 0 |
@@ -18,7 +18,7 @@
 
 | Tracking State | Count |
 | --- | --- |
-| tracked | 4278 |
+| tracked | 4279 |
 
 ## Lifecycle Counts
 
@@ -28,7 +28,7 @@
 | active_quality_baseline | 134 |
 | closeout_evidence | 169 |
 | docs_reports_curated_entrypoint | 2 |
-| docs_reports_curated_or_historical_report | 56 |
+| docs_reports_curated_or_historical_report | 57 |
 | docs_reports_generated_or_route_owned | 8 |
 | docs_reports_retention_sensitive_evidence | 29 |
 | generated_skill_reference_mirror | 19 |
@@ -56,7 +56,7 @@
 | Archived | 1554 |
 | Canonical | 84 |
 | Generated | 1078 |
-| Working | 754 |
+| Working | 755 |
 
 ## Surface Families
 
@@ -66,13 +66,13 @@
 | archive | 1554 |
 | canonical | 84 |
 | generated | 1078 |
-| working | 754 |
+| working | 755 |
 
 ## Recommended Actions
 
 | Action | Count |
 | --- | --- |
-| archive-after-migration | 451 |
+| archive-after-migration | 452 |
 | generate-automatically | 1078 |
 | keep | 2749 |
 
@@ -143,6 +143,7 @@
 | `docs/reports/dashboard-ux-checks/2026-12-16.md` | Working | 0 | archive-after-migration |
 | `docs/reports/dashboard-ux-checks/2026-12-17-ux15-closeout.md` | Working | 0 | archive-after-migration |
 | `docs/reports/dashboard-ux-checks/2026-12-17.md` | Working | 0 | archive-after-migration |
+| `docs/reports/dashboard-ux-checks/2026-12-21.md` | Working | 0 | archive-after-migration |
 | `docs/reports/dashboard-ux-checks/README.md` | Working | 0 | archive-after-migration |
 | `docs/reports/dashboard-ux-checks/assets/2026-09-23-vis-acceptance/accepted-event-age.json` | Working | 0 | archive-after-migration |
 | `docs/reports/dashboard-ux-checks/assets/2026-09-23-vis-acceptance/accepted-final-tests.txt` | Working | 0 | archive-after-migration |
@@ -159,7 +160,6 @@
 | `reports/12371-restart-c/handoff_report.md` | Working | 0 | archive-after-migration |
 | `reports/12375_b_repeat_blocker.md` | Working | 0 | archive-after-migration |
 | `reports/12375_restart_c_no_change_report.md` | Working | 0 | archive-after-migration |
-| `reports/12553_runtime_acceptance_report.md` | Working | 0 | archive-after-migration |
 
 ## Generated Artifact Examples
 

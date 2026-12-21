@@ -134,6 +134,13 @@ _ACTION_PATH_QUERY_LINK = (
 )
 _ACTION_PATH_ARTIFACT_LINK = "/${__data.fields.action_path}"
 _DONOR_ACTION_PATH_RE = re.compile(r"'action_path':([^,]+)")
+_PIPELINE_PASSPORT_ORIGIN_GUARD = (
+    r"^https:\/\/github\.com\/SatoryKono\/BioactivityDataAcquisition\/"
+    r"blob\/main\/docs\/04-reference\/passports\/pipelines\/[A-Za-z0-9_-]+\.md$"
+)
+_PIPELINE_PASSPORT_FAIL_CLOSED = (
+    '"pipeline_passport_url": $validPassport ? pipeline_passport_url : ""'
+)
 
 
 def _supplier_action_path_templates() -> tuple[str, ...]:
@@ -335,6 +342,25 @@ def test_link_urls_use_allowlisted_schemes() -> None:
                 assert report_table["targets"][0]["url"].startswith(
                     "/ops/observability/pipeline-run-report"
                 )
+                continue
+            if url == "${__data.fields.pipeline_passport_url:raw}":
+                # Run Explorer bounds pipeline_passport_url in JSONata to the
+                # canonical GitHub pipelines passport directory and falls back
+                # to "" when absent/invalid so broken links never target root.
+                assert dashboard_path.name == "bioetl-run-explorer-v1.json"
+                report_table = next(p for p in dashboard["panels"] if p["id"] == 3010)
+                assert report_table["datasource"] == {
+                    "type": "yesoreyeram-infinity-datasource",
+                    "uid": "bioetl-ops-http",
+                }
+                assert report_table["targets"][0]["url"].startswith(
+                    "/ops/observability/pipeline-run-report"
+                )
+                root_selector = str(
+                    report_table["targets"][0].get("root_selector") or ""
+                )
+                assert _PIPELINE_PASSPORT_ORIGIN_GUARD in root_selector
+                assert _PIPELINE_PASSPORT_FAIL_CLOSED in root_selector
                 continue
             if url.startswith("${__data.fields.action_path:raw}"):
                 # Identity handoff: the donor projects dashboard paths, and the

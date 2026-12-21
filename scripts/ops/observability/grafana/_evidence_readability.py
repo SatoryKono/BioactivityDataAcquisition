@@ -81,10 +81,10 @@ def _stage_colors(panel: dict) -> None:
     # Stage identity stays stable across Runtime and DQ, independently of severity.
     overrides = panel["fieldConfig"].setdefault("overrides", [])
     for stage, color in {
-        "bronze": "#CD7F32",
-        "silver": "#C0C0C0",
-        "gold": "#E0B400",
-        "quarantined": "#B877D9",
+        "bronze": "dark-orange",
+        "silver": "blue",
+        "gold": "yellow",
+        "quarantined": "purple",
     }.items():
         # Grafana anchors patterns without / delimiters to the whole display name.
         matcher = {"id": "byRegexp", "options": "(^|.*[ /])" + stage + "$"}
