@@ -378,11 +378,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "((min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) == 1) * 0 + 1) or vector(0)",
+      "formula": "min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) or vector(-1)",
       "kind": "promql",
       "panel_id": 4,
       "panel_title": "Inspect DQ Alert Conditions",
-      "query": "((min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) == 1) * 0 + 1) or vector(0)",
+      "query": "min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) or vector(-1)",
       "query_tokens": [
         "bioetl_runtime_dq_alert_complete"
       ],
@@ -445,11 +445,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "((min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 1) * 0 + 1) or vector(0)",
+      "formula": "min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) or vector(-1)",
       "kind": "promql",
       "panel_id": 5,
       "panel_title": "Inspect Control Plane Alerts",
-      "query": "((min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 1) * 0 + 1) or vector(0)",
+      "query": "min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) or vector(-1)",
       "query_tokens": [
         "bioetl_runtime_control_plane_alert_complete"
       ],
@@ -512,11 +512,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "((min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) == 1) * 0 + 1) or vector(0)",
+      "formula": "min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) or vector(-1)",
       "kind": "promql",
       "panel_id": 6,
       "panel_title": "Inspect Provider Alerts",
-      "query": "((min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) == 1) * 0 + 1) or vector(0)",
+      "query": "min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) or vector(-1)",
       "query_tokens": [
         "bioetl_runtime_provider_alert_complete"
       ],
@@ -1401,11 +1401,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])) or vector(0)",
+      "formula": "min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])) or vector(-1)",
       "kind": "promql",
       "panel_id": 130,
       "panel_title": "Track Replay Blockers",
-      "query": "min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])) or vector(0)",
+      "query": "min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])) or vector(-1)",
       "query_tokens": [
         "bioetl_trb_c"
       ],

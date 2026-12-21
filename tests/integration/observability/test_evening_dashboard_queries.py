@@ -434,8 +434,11 @@ def test_ingestion_age_thresholds_share_one_prometheus_result():
     assert calculations == {
         "Threshold": age["legendFormat"],
         "Evaluated at": "Time",
-        "Telemetry Coverage": "1",
     }
+    (coverage_link,) = panel["links"]
+    assert coverage_link["title"] == "Inspect required metric families"
+    for scope in ("viewPanel=9491", "${pipeline:queryparam}", "${__url_time_range}"):
+        assert scope in coverage_link["url"]
     threshold = next(
         override
         for override in panel["fieldConfig"]["overrides"]
@@ -978,6 +981,19 @@ def test_incident_observed_count_and_coverage_share_period_end(
     assert panel["options"]["reduceOptions"]["calcs"] == ["last"]
     for target in panel["targets"]:
         assert target["instant"] is True and target["range"] is False
+    coverage = next(
+        item
+        for item in panel["fieldConfig"]["overrides"]
+        if item["matcher"]["options"] == "Coverage"
+    )
+    mappings = next(
+        item["value"] for item in coverage["properties"] if item["id"] == "mappings"
+    )[0]["options"]
+    assert {key: value["text"] for key, value in mappings.items()} == {
+        "-1": "INCOMPLETE",
+        "0": "INCOMPLETE",
+        "1": "COMPLETE",
+    }
 
     expressions = [
         target["expr"]
@@ -987,7 +1003,13 @@ def test_incident_observed_count_and_coverage_share_period_end(
         for target in panel["targets"]
     ]
     cases = []
-    for final, expected in (("stale", None), ("1", 1)):
+    for final, final_coverage, expected, expected_coverage in (
+        ("0", "1", 0, 1),
+        ("stale", "0", None, 0),
+        ("1", "0", 1, 0),
+        ("stale", "stale", None, -1),
+        ("1", "stale", 1, -1),
+    ):
         inputs = [
             {
                 "series": f"bioetl_runtime_{domain}_alert_count{{{scope}}}",
@@ -995,7 +1017,7 @@ def test_incident_observed_count_and_coverage_share_period_end(
             },
             {
                 "series": f"bioetl_runtime_{domain}_alert_complete{{{scope}}}",
-                "values": "1 0",
+                "values": f"1 {final_coverage}",
             },
         ]
         cases.append(
@@ -1017,8 +1039,73 @@ def test_incident_observed_count_and_coverage_share_period_end(
                     },
                     {
                         "expr": expressions[1],
+                        "eval_time": "0m",
+                        "exp_samples": [{"labels": "{}", "value": 1}],
+                    },
+                    {
+                        "expr": expressions[1],
                         "eval_time": "1m",
-                        "exp_samples": [{"labels": "{}", "value": 0}],
+                        "exp_samples": [{"labels": "{}", "value": expected_coverage}],
+                    },
+                ],
+            }
+        )
+    result = _evaluate(tmp_path, {"rule_files": [], "tests": cases})
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_replay_blocker_count_distinguishes_missing_coverage(tmp_path, profile):
+    dashboard = json.loads(
+        Path("grafana", profile, "bioetl-incident-v1.json").read_bytes()
+    )
+    panel = next(p for p in _walk_panels(dashboard["panels"]) if p["id"] == 130)
+    expressions = [
+        target["expr"]
+        .replace("$pipeline", "audit")
+        .replace("$run_type", "backfill")
+        .replace("$__range", "2m")
+        for target in panel["targets"]
+    ]
+    cases = []
+    for signal, coverage, expected, expected_coverage in (
+        (None, 1, 0, 1),
+        (None, 0, None, 0),
+        (1, 0, 1, 0),
+        (None, None, None, -1),
+        (1, None, 1, -1),
+    ):
+        inputs = []
+        if signal is not None:
+            inputs.append(
+                {
+                    "series": 'bioetl_trb_i{pipeline="audit",run_type="backfill",family="integrity"}',
+                    "values": f"{signal}+0x2",
+                }
+            )
+        if coverage is not None:
+            inputs.append(
+                {
+                    "series": 'bioetl_trb_c{pipeline="audit",run_type="backfill"}',
+                    "values": f"{coverage}+0x2",
+                }
+            )
+        cases.append(
+            {
+                "interval": "1m",
+                "input_series": inputs,
+                "promql_expr_test": [
+                    {
+                        "expr": expressions[0],
+                        "eval_time": "2m",
+                        "exp_samples": []
+                        if expected is None
+                        else [{"labels": "{}", "value": expected}],
+                    },
+                    {
+                        "expr": expressions[1],
+                        "eval_time": "2m",
+                        "exp_samples": [{"labels": "{}", "value": expected_coverage}],
                     },
                 ],
             }

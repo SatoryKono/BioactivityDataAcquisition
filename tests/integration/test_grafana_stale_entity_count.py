@@ -28,6 +28,18 @@ def test_stale_entity_promtool_cases_execute_the_shipped_expression() -> None:
         for case in suite["tests"]
         if case["name"].startswith("runtime-stale-entity-count-")
     ]
-    assert len(cases) == 5
+    assert {
+        case["name"].removeprefix("runtime-stale-entity-count-") for case in cases
+    } == {
+        "mixed",
+        "fresh-zero",
+        "missing",
+        "duplicate-exporters",
+        "boundary",
+        "invalid-only",
+        "invalid-and-valid",
+    }
     for case in cases:
         assert case["promql_expr_test"][0]["expr"] == expression
+        assert case["promql_expr_test"][0]["eval_time"] == "48h"
+        assert case["interval"] == "1h"

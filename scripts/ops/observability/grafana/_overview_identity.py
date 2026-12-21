@@ -656,7 +656,6 @@ def _provider_card(panels):
 
 _PROCESSING_AGE_LABEL = "Oldest observed start"
 _PROCESSING_EVALUATION_LABEL = "Evaluated at"
-_PROCESSING_COVERAGE_LABEL = "Telemetry Coverage"
 _PROCESSING_SOURCE = {"type": "prometheus", "uid": "prometheus"}
 
 
@@ -686,7 +685,7 @@ def _ingestion_age_card() -> dict:
         ],
     ]
     coverage = {
-        "title": "Inspect Telemetry Coverage",
+        "title": "Inspect required metric families",
         "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9491"
         "&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}"
         "&${run_id:queryparam}&${__url_time_range}",
@@ -721,7 +720,6 @@ def _ingestion_age_card() -> dict:
             for label, source in (
                 ("Threshold", _PROCESSING_AGE_LABEL),
                 (_PROCESSING_EVALUATION_LABEL, "Time"),
-                (_PROCESSING_COVERAGE_LABEL, "1"),
             )
         ],
         "description": (
@@ -731,7 +729,7 @@ def _ingestion_age_card() -> dict:
             "Per-entity duplicate sources use max timestamp, matching the alert rules. "
             "WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. "
             "Freshness among observed entities does not imply full coverage. "
-            "Entities with missing/invalid/future timestamps are unverified. Inspect Telemetry Coverage for missing metric families; the expected entity list is unavailable, so entity completeness cannot be established. Evaluation time is the query clock."
+            "Entities with missing/invalid/future timestamps are unverified. Use the Inspect required metric families panel link to open Telemetry Coverage; the expected entity list is unavailable, so entity completeness cannot be established. Evaluation time is the query clock."
         ),
         "fieldConfig": {
             "defaults": {
@@ -767,21 +765,6 @@ def _ingestion_age_card() -> dict:
                         },
                     ],
                 },
-                {
-                    "matcher": {"id": "byName", "options": _PROCESSING_COVERAGE_LABEL},
-                    "properties": [
-                        {
-                            "id": "mappings",
-                            "value": [
-                                {
-                                    "type": "value",
-                                    "options": {"1": {"text": "Open", "color": "text"}},
-                                }
-                            ],
-                        },
-                        {"id": "links", "value": [coverage]},
-                    ],
-                },
             ],
         },
         "options": {
@@ -793,7 +776,7 @@ def _ingestion_age_card() -> dict:
             "text": {"valueSize": 16, "titleSize": 14},
             "reduceOptions": {"calcs": ["last"], "fields": "", "values": False},
         },
-        "links": [{**coverage, "title": "Inspect required metric families"}],
+        "links": [coverage],
     }
 
 

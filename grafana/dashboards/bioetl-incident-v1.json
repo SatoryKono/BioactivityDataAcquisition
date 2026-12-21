@@ -7188,6 +7188,10 @@
                           "1": {
                             "text": "COMPLETE",
                             "color": "green"
+                          },
+                          "-1": {
+                            "text": "INCOMPLETE",
+                            "color": "orange"
                           }
                         }
                       }
@@ -7251,7 +7255,7 @@
               "range": false
             },
             {
-              "expr": "((min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) == 1) * 0 + 1) or vector(0)",
+              "expr": "min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) or vector(-1)",
               "refId": "B",
               "datasource": {
                 "type": "prometheus",
@@ -7336,6 +7340,10 @@
                           "1": {
                             "text": "COMPLETE",
                             "color": "green"
+                          },
+                          "-1": {
+                            "text": "INCOMPLETE",
+                            "color": "orange"
                           }
                         }
                       }
@@ -7387,7 +7395,7 @@
               "range": false
             },
             {
-              "expr": "((min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 1) * 0 + 1) or vector(0)",
+              "expr": "min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) or vector(-1)",
               "refId": "B",
               "datasource": {
                 "type": "prometheus",
@@ -7563,6 +7571,10 @@
                           "1": {
                             "text": "COMPLETE",
                             "color": "green"
+                          },
+                          "-1": {
+                            "text": "INCOMPLETE",
+                            "color": "orange"
                           }
                         }
                       }
@@ -7627,7 +7639,7 @@
               "range": false
             },
             {
-              "expr": "((min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) == 1) * 0 + 1) or vector(0)",
+              "expr": "min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) or vector(-1)",
               "refId": "B",
               "datasource": {
                 "type": "prometheus",
@@ -11929,6 +11941,10 @@
                           "1": {
                             "text": "COMPLETE",
                             "color": "green"
+                          },
+                          "-1": {
+                            "text": "INCOMPLETE",
+                            "color": "orange"
                           }
                         }
                       }
@@ -11981,7 +11997,7 @@
               "range": false
             },
             {
-              "expr": "min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])) or vector(0)",
+              "expr": "min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])) or vector(-1)",
               "instant": true,
               "refId": "B",
               "datasource": {

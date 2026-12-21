@@ -23,8 +23,8 @@
   "dashboard_sha256": {
     "bioetl-control-plane-v1": "34080433d30f927151c1711c9745b4a34265f62406a79f35809aa585edd634b0",
     "bioetl-dq-v2": "4c37612ddceb4c56e4e48047b5afce0eb18e0e34685fa4185b64dcc673ed1ede",
-    "bioetl-incident-v1": "5ef00c78602074f064d07e32d8da6e983539162fb4bffb1fc364cc6d3482c3fb",
-    "bioetl-overview-v2": "716f3444d200ccdbe03bfeb62b71dc1ec28d020dc09a999042637cbe5a077d18",
+    "bioetl-incident-v1": "5f32e9441141f2253fa4f70ccb5bae79b2cc9d42c236f218665740578e941cc3",
+    "bioetl-overview-v2": "7e092d5fffe4a40cfd3c36e7251cc78bbd431a21283c36c698e5dc2914cf5e73",
     "bioetl-run-explorer-v1": "84bff34021dd33132782e4093a08409502745f75571605578329c724b904c137"
   },
   "panels": [
@@ -870,7 +870,7 @@
         "datasource_uid": "prometheus",
         "expressions": [
           "(sum(bioetl_runtime_dq_alert_count{pipeline=~\"$pipeline\"}) > 0) or (sum(bioetl_runtime_dq_alert_count{pipeline=~\"$pipeline\"}) and on() (min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) == 1))",
-          "((min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) == 1) * 0 + 1) or vector(0)"
+          "min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) or vector(-1)"
         ],
         "target_count": 2
       }
@@ -890,7 +890,7 @@
         "datasource_uid": "prometheus",
         "expressions": [
           "(sum(bioetl_runtime_control_plane_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > 0) or (sum(bioetl_runtime_control_plane_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 1))",
-          "((min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 1) * 0 + 1) or vector(0)"
+          "min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) or vector(-1)"
         ],
         "target_count": 2
       }
@@ -927,7 +927,7 @@
         "datasource_uid": "prometheus",
         "expressions": [
           "(sum(bioetl_runtime_provider_alert_count{provider=~\"$provider\"}) > 0) or (sum(bioetl_runtime_provider_alert_count{provider=~\"$provider\"}) and on() (min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) == 1))",
-          "((min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) == 1) * 0 + 1) or vector(0)"
+          "min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) or vector(-1)"
         ],
         "target_count": 2
       }
@@ -1601,7 +1601,7 @@
         "datasource_uid": "prometheus",
         "expressions": [
           "round(sum(increase(bioetl_trb_e{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>0 or (max_over_time(bioetl_trb_i{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]))==1)*0",
-          "min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])) or vector(0)"
+          "min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])) or vector(-1)"
         ],
         "target_count": 2
       }
