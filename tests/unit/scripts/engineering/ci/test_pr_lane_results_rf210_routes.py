@@ -9,11 +9,19 @@ from scripts.engineering.ci.pr_lane_results import build_shadow_compare
 pytestmark = pytest.mark.unit
 
 
-@pytest.mark.parametrize("name", ["README.md", "qualification.json"])
-def test_rf210_route(name: str) -> None:
+@pytest.mark.parametrize(
+    ("issue", "artifact", "contract"),
+    [
+        (14840, "qualification.json", "qualification"),
+        (14841, "rollback.json", "rollback"),
+    ],
+)
+@pytest.mark.parametrize("readme", [True, False])
+def test_rf210_route(issue: int, artifact: str, contract: str, readme: bool) -> None:
+    name = "README.md" if readme else artifact
     report = build_shadow_compare(
-        [f"reports/evidence/14840/{name}"],
+        [f"reports/evidence/{issue}/{name}"],
         repo_root=Path(__file__).resolve().parents[5],
     )
-    assert report["selected"] == ["tests/contract/test_l3a_qualification.py"]
+    assert report["selected"] == [f"tests/contract/test_l3a_{contract}.py"]
     assert report["covers_full_suite"] is False
