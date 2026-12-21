@@ -862,7 +862,9 @@ def test_rf107_registry_covers_twenty_five_unique_decisions():
 
 
 @pytest.mark.parametrize("schema", SCHEMAS)
-@pytest.mark.parametrize("parent", ["Receptor", "Ion Channel", "Other Protein Target"])
+@pytest.mark.parametrize(
+    "parent", ["Receptor", "Ion Channel", "Other Protein Target", None]
+)
 def test_unprojected_parent_cannot_receive_a_local_label(schema, parent):
     frame, ec = _synthetic_partial_ec_row(schema, 2)
     original = frame.assign(
@@ -926,3 +928,22 @@ def test_unprojected_official_membership_keeps_every_label():
     assert not valid_projected_effective_subclasses(
         {**data, "effective_class": "Ion Channel"}
     )
+
+
+@pytest.mark.parametrize("parent", [None, float("nan"), "", "   "])
+def test_missing_effective_parent_cannot_support_subclasses(parent):
+    from bioetl.domain.normalization.target_effective_subclass import (
+        valid_effective_subclasses,
+    )
+
+    row = {
+        "effective_class": parent,
+        "effective_source": "none",
+        "effective_subclasses": "[]",
+        "effective_subclass_projection_version": EFFECTIVE_SUBCLASS_VERSION,
+    }
+    for check in (valid_effective_subclasses, valid_projected_effective_subclasses):
+        assert check(row)
+        assert check({**row, "effective_subclasses": None})
+        for labels in ('["Hydrolase"]', '["unknown"]', '["GPCR","Hydrolase"]'):
+            assert not check({**row, "effective_subclasses": labels})
