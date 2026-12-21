@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-21T18:55:16.742129+00:00",
+  "generated_at": "2026-12-21T19:01:07.365254+00:00",
   "summary": {
-    "total_scripts": 812,
+    "total_scripts": 811,
     "status_counts": {
-      "active": 336,
+      "active": 335,
       "supporting": 474,
       "temporary_diagnostic": 2
     },
@@ -14,9 +14,9 @@
       "ci": 79,
       "docs": 317,
       "other": 22,
-      "scripts": 702,
+      "scripts": 701,
       "skills": 13,
-      "tests": 625
+      "tests": 624
     }
   },
   "scripts": [
@@ -25705,27 +25705,6 @@
           "line": 13,
           "source_group": "tests",
           "text": "from scripts.ops.maintenance.security.salt_rotate import ("
-        }
-      ]
-    },
-    {
-      "path": "scripts/ops/materialize_target_cascade_15101.py",
-      "type": "py",
-      "status": "active",
-      "agent_usage": [],
-      "reference_count": 2,
-      "references": [
-        {
-          "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 4415,
-          "source_group": "scripts",
-          "text": "\"scripts/ops/materialize_target_cascade_15101.py\": ("
-        },
-        {
-          "path": "tests/unit/iuphar_target_class/test_materialize_target_cascade_15101.py",
-          "line": 13,
-          "source_group": "tests",
-          "text": "from scripts.ops import materialize_target_cascade_15101 as job"
         }
       ]
     },
