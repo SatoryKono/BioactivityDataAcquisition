@@ -465,3 +465,47 @@ def test_operator_task_requires_boolean_navigation_scenario():
     broken = {**protocol, "tasks": [task, *protocol["tasks"][1:]]}
     with pytest.raises(ValueError, match="navigation_scenario must be a boolean"):
         subject.validate_operator_task_protocol(broken)
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_overview_protocol_separates_saved_run_and_global_alert_evidence(profile: str):
+    from pathlib import Path
+
+    protocol = subject.load_operator_task_protocol()
+    tasks = {task["task_id"]: task for task in protocol["tasks"]}
+    root = Path("grafana") / profile
+    overview = json.loads(
+        (root / "bioetl-overview-v2.json").read_text(encoding="utf-8")
+    )
+    panels = {
+        p["id"]: p
+        for parent in overview["panels"]
+        for p in (parent, *parent.get("panels", []))
+    }
+    expected = {
+        "Q1": {9603, 9605},
+        "Q2": {9002},
+        "provider-Q2": {9480, 9481, 2005, 9605},
+    }
+    for suffix, active_ids in expected.items():
+        task = tasks[f"bioetl-overview-v2:{suffix}"]
+        active = [
+            p for p in task["target_panels"] if p.get("status") != "not_applicable"
+        ]
+        assert {p["panel_id"] for p in active} == active_ids
+        for target in active:
+            panel = panels[target["panel_id"]]
+            expected_title = (
+                target.get("adaptive_title", target["title"])
+                if profile == "dashboards-adaptive"
+                else target["title"]
+            )
+            assert panel["title"].startswith(expected_title)
+            if target["panel_id"] in {9603, 9002, 9480, 9481}:
+                assert panel["description"].startswith("SELECTED RUN")
+            else:
+                assert panel["description"].startswith(
+                    ("TIME RANGE SNAPSHOT", "GLOBAL / CURRENT")
+                )
+    provider = tasks["bioetl-overview-v2:provider-Q2"]
+    assert "не выводить причину из агрегата" in provider["answer_rubric"]

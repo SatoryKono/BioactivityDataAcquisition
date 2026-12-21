@@ -234,16 +234,21 @@
     {
       "task_id": "bioetl-overview-v2:Q1",
       "dashboard_uid": "bioetl-overview-v2",
-      "page_goal": "Определить текущее состояние fleet, затронутый домен и первое действие с сохранением контекста.",
+      "page_goal": "Различить сохранённое состояние выбранного запуска и глобальные тревоги, определить затронутый домен и безопасное действие с сохранением контекста.",
       "goal_approval": "APPROVED_BY_OWNER_2026-09-08",
-      "question": "Каково состояние и достаточно ли evidence для вывода?",
-      "answer_rubric": "Назвать состояние, его scope и достаточность evidence; неизвестность не заменять OK/нулём.",
+      "question": "Каков сохранённый вердикт выбранного запуска и есть ли независимо от него глобальные тревоги?",
+      "answer_rubric": "Назвать сохранённый статус и достаточность evidence по 9603. Раскрыть Monitor Fleet & Global Alerts и независимо назвать FIRING/PENDING по 9605 с учётом момента оценки и покрытия. В сценарии успешного запуска и внешней тревоги привести оба вердикта; успех запуска не подтверждает здоровье fleet, неполнота не заменяется OK или нулём. Для глобальных источников учитывай раздельные часы: Native: конец выбранного периода; Adaptive: Global Now / CURRENT.",
       "answer_key_evidence": null,
       "navigation_scenario": false,
       "target_panels": [
         {
           "panel_id": 9603,
           "title": "Review Selected Run Status"
+        },
+        {
+          "panel_id": 9605,
+          "title": "Review Fleet Alerts · Period End",
+          "adaptive_title": "Review Fleet Alerts · Global Now"
         }
       ],
       "initial_context": {
@@ -269,10 +274,10 @@
     {
       "task_id": "bioetl-overview-v2:Q2",
       "dashboard_uid": "bioetl-overview-v2",
-      "page_goal": "Определить текущее состояние fleet, затронутый домен и первое действие с сохранением контекста.",
+      "page_goal": "Различить сохранённое состояние выбранного запуска и глобальные тревоги, определить затронутый домен и безопасное действие с сохранением контекста.",
       "goal_approval": "APPROVED_BY_OWNER_2026-09-08",
-      "question": "Где находится проблема и какова причина?",
-      "answer_rubric": "Назвать затронутый домен/причину и её scope, привести видимое основание либо явно указать недостаток данных.",
+      "question": "Какой домен имеет сохранённую проблему в выбранном запуске и что известно о причине?",
+      "answer_rubric": "По 9002 назвать домен, сохранённый статус и видимое основание в контексте Run ID. При неполных результатах указать недостаток evidence; внешний глобальный инцидент не считать причиной сохранённого результата без прямой связи.",
       "answer_key_evidence": null,
       "navigation_scenario": false,
       "target_panels": [
@@ -304,10 +309,10 @@
     {
       "task_id": "bioetl-overview-v2:Q3",
       "dashboard_uid": "bioetl-overview-v2",
-      "page_goal": "Определить текущее состояние fleet, затронутый домен и первое действие с сохранением контекста.",
+      "page_goal": "Различить сохранённое состояние выбранного запуска и глобальные тревоги, определить затронутый домен и безопасное действие с сохранением контекста.",
       "goal_approval": "APPROVED_BY_OWNER_2026-09-08",
-      "question": "Какое следующее безопасное действие и куда перейти?",
-      "answer_rubric": "Открыть подходящую существующую диагностику/runbook, объяснить безопасный следующий шаг и вернуться без потери допустимого контекста.",
+      "question": "Какое следующее безопасное действие соответствует сохранённой проблеме или отдельно наблюдаемой глобальной тревоге?",
+      "answer_rubric": "Определить scope по 99, открыть соответствующую диагностику или Incident через 1000, объяснить следующий шаг. При возврате подтвердить фильтры и Run ID по 99; глобальная диагностика не меняет сохранённый вердикт запуска.",
       "answer_key_evidence": null,
       "navigation_scenario": true,
       "target_panels": [
@@ -552,28 +557,42 @@
       "dashboard_uid": "bioetl-overview-v2",
       "page_goal": "Различить состояние выбранного provider и fleet, затем найти причину и следующий шаг.",
       "goal_approval": "APPROVED_BY_OWNER_2026-09-08",
-      "question": "Где находится проблема и какова причина?",
-      "answer_rubric": "Назвать затронутый домен/причину и её scope, привести видимое основание либо явно указать недостаток данных.",
+      "question": "Что подтверждает причину у выбранного provider и относится ли внешняя тревога именно к нему?",
+      "answer_rubric": "Раскрыть Review Provider Evidence & Checks, по 9480 и 9481 назвать provider, сохранённый результат и причину выбранного запуска. Раскрыть Monitor Fleet & Global Alerts и проверить в 2005 область и provider наблюдаемой тревоги; по 9605 назвать только глобальное число тревог. В сценарии успешного запуска и тревоги другого provider отдельно указать обе области, не выводить причину из агрегата. При отсутствии прямой связи или evidence явно отметить неполноту. Для глобальных источников учитывай раздельные часы: Native: конец выбранного периода; Adaptive: Global Now / CURRENT.",
       "answer_key_evidence": null,
       "navigation_scenario": false,
       "target_panels": [
         {
+          "panel_id": 9480,
+          "title": "Review Provider Evidence"
+        },
+        {
+          "panel_id": 9481,
+          "title": "Review Provider Check"
+        },
+        {
+          "panel_id": 2005,
+          "title": "Monitor Global Alert Snapshot · Period End",
+          "adaptive_title": "Monitor Global Alert State"
+        },
+        {
           "panel_id": 9605,
-          "title": "Review Fleet Alerts · Period End"
+          "title": "Review Fleet Alerts · Period End",
+          "adaptive_title": "Review Fleet Alerts · Global Now"
         },
         {
           "panel_id": 9107,
           "title": "Inspect Status Reason",
           "status": "not_applicable",
-          "replacement_panel_id": 9605,
-          "replacement_title": "Review Fleet Alerts · Period End"
+          "replacement_panel_id": 9480,
+          "replacement_title": "Review Provider Evidence"
         },
         {
           "panel_id": 9103,
           "title": "Inspect Top Provider Causes",
           "status": "not_applicable",
-          "replacement_panel_id": 9605,
-          "replacement_title": "Review Fleet Alerts · Period End"
+          "replacement_panel_id": 9480,
+          "replacement_title": "Review Provider Evidence"
         }
       ],
       "initial_context": {
