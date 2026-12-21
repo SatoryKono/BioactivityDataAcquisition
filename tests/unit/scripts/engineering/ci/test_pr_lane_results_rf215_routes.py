@@ -39,6 +39,7 @@ def test_issue_14832_covers_logical_and_physical_readback(path: str) -> None:
         "tests/contract/test_taxonomy_component_role_review.py",
         "tests/integration/composite/test_component_role_history.py",
         "tests/integration/composite/test_component_role_readback.py",
+        "tests/integration/composite/test_enzyme_activity_readback.py",
         "tests/integration/composite/test_other_protein_group_readback.py",
         "tests/unit/iuphar_target_class/test_component_role_profile.py",
     ]

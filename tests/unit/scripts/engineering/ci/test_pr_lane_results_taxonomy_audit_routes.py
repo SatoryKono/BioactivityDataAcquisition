@@ -100,7 +100,10 @@ def test_activity_cohort_evidence_runs_its_contract() -> None:
         path = f"reports/evidence/14827/{name}"
         assert (root / path).is_file()
         report = build_shadow_compare([path], repo_root=root)
-        assert report["selected"] == ["tests/contract/test_enzyme_activity_cohort.py"]
+        assert sorted(report["selected"]) == [
+            "tests/contract/test_enzyme_activity_cohort.py",
+            "tests/integration/composite/test_enzyme_activity_readback.py",
+        ]
         assert report["covers_full_suite"] is False
 
 
@@ -130,5 +133,8 @@ def test_protein_activity_route() -> None:
         report = build_shadow_compare(
             [path.relative_to(root).as_posix()], repo_root=root
         )
-        assert report["selected"] == ["tests/contract/test_protein_activity_axis.py"]
+        expected = {"tests/contract/test_protein_activity_axis.py"}
+        if path.parent.name == "14854":
+            expected.add("tests/integration/composite/test_enzyme_activity_readback.py")
+        assert set(report["selected"]) == expected
         assert report["covers_full_suite"] is False

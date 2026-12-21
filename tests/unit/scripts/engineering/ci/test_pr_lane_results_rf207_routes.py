@@ -1,4 +1,4 @@
-"""Exercise all changed paths for #14828 in the affected CI lane."""
+"""Exercise all changed paths for RF-207 in the affected CI lane."""
 
 from pathlib import Path
 
@@ -23,6 +23,19 @@ pytestmark = pytest.mark.unit
 def test_issue_14828_runs_the_evidence_checks(path: str) -> None:
     report = build_shadow_compare([path], repo_root=Path(__file__).resolve().parents[5])
     assert sorted(report["selected"]) == [
-        "tests/unit/iuphar_target_class/test_enzyme_activity_profile.py"
+        "tests/integration/composite/test_enzyme_activity_readback.py",
+        "tests/unit/iuphar_target_class/test_enzyme_activity_profile.py",
+    ]
+    assert report["covers_full_suite"] is False
+
+
+@pytest.mark.parametrize("name", ["readback.csv", "passport.json", "README.md"])
+def test_issue_14829_runs_the_readback(name: str) -> None:
+    report = build_shadow_compare(
+        [f"reports/evidence/14829/{name}"],
+        repo_root=Path(__file__).resolve().parents[5],
+    )
+    assert sorted(report["selected"]) == [
+        "tests/integration/composite/test_enzyme_activity_readback.py"
     ]
     assert report["covers_full_suite"] is False
