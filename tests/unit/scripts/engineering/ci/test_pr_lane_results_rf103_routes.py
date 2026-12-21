@@ -39,3 +39,18 @@ def test_rf103_profile_runs_the_readback_checks(path: str) -> None:
         "tests/unit/iuphar_target_class/test_addressed_profile.py"
     ]
     assert report["covers_full_suite"] is False
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "tests/contract/_rf103_delta.py",
+        "reports/evidence/14814/README.md",
+        "reports/evidence/14814/passport.json",
+        "reports/evidence/14814/readback.csv",
+    ],
+)
+def test_rf103_cross_table_regression_is_selected(path: str) -> None:
+    report = build_shadow_compare([path], repo_root=Path(__file__).resolve().parents[5])
+    assert "tests/contract/test_rf103_readback.py" in report["selected"]
+    assert report["covers_full_suite"] is False
