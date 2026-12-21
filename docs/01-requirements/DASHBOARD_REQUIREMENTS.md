@@ -174,7 +174,11 @@ one oversized chart from masking a prose-heavy group.
 `REQ-DASH-003` / `DASH-COLOR-001`:
 
 - Semantic state colors are fixed: `OK=green`, `WARN=orange`, `CRIT=red`,
-  `UNKNOWN/INCOMPLETE=gray`. Navigation MAY use the approved slate/blue
+  `UNKNOWN/INCOMPLETE=gray` for semantic area fills. For neutral text-only
+  cards and table cells, the theme `text` token preserves contrast; a missing
+  observation or unsupported replay must remain a textually identified neutral
+  state. SOURCE TIMEOUT and SOURCE QUEUE use warning orange (retryable source
+  failure), SOURCE ERROR uses red. Navigation MAY use the approved slate/blue
   theme-safe palette from the generated navigation bus.
 - Area fills are allowed only in the first window and only when paired with a
   textual state mapping.

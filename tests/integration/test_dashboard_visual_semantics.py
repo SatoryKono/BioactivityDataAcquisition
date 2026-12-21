@@ -263,3 +263,44 @@ def test_threshold_ladders_have_no_unreachable_step():
                     f"{step.get('value')!r} repeats color {effective!r} and is unreachable"
                 )
                 effective = step.get("color")
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_explicit_status_mappings_use_semantic_or_neutral_foreground_colors(
+    profile: str,
+):
+    """DASH-COLOR-001: neutral text is a contrast-safe foreground exception."""
+    expected = {
+        "OK": {"green"},
+        "WARN": {"orange"},
+        "CRIT": {"red"},
+        "UNKNOWN": {"gray", "text"},
+        "INCOMPLETE": {"gray", "text"},
+    }
+
+    def mappings(value):
+        if isinstance(value, dict):
+            if isinstance(value.get("text"), str) and isinstance(
+                value.get("color"), str
+            ):
+                yield value["text"].upper(), value["color"]
+            for child in value.values():
+                yield from mappings(child)
+        elif isinstance(value, list):
+            for child in value:
+                yield from mappings(child)
+
+    observed = set()
+    for path in sorted(Path("grafana", profile).glob("bioetl-*.json")):
+        for panel in get_dashboard_panels(load_dashboard(path)):
+            for status, color in mappings(panel.get("fieldConfig", {})):
+                if status in expected:
+                    observed.add(status)
+                    assert color in expected[status], (
+                        profile,
+                        path.name,
+                        panel["id"],
+                        status,
+                        color,
+                    )
+    assert observed == set(expected)
