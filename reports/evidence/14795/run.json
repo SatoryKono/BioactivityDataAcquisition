@@ -1,0 +1,104 @@
+{
+  "issue": 14795,
+  "parent": 14635,
+  "base": "8d9cf32e481e693bb78b00129e5257b8cca3e401",
+  "decision": "NO-GO",
+  "qualified": false,
+  "production_writes": 0,
+  "release_authorized": false,
+  "independent_reference": false,
+  "versions": {
+    "chembl": 37,
+    "target_contract": "3.7.0",
+    "composite_gold_contract": "1.7.0",
+    "silver": {
+      "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "rows": 10714,
+      "version": 24
+    },
+    "gold": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "excluded": {
+        "acellular": 245,
+        "multicomponent_target_id": "CHEMBL3390824",
+        "unicellular": 1326
+      },
+      "rows": 9142,
+      "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "version": 13
+    }
+  },
+  "profiles": [
+    {
+      "path": "configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json",
+      "rules": "local-rules-2026.11.23",
+      "snapshot": "2dcfde4b7790845383781b79e540b52ede0abf01def04a53cf952fd2c7bc0f1e"
+    },
+    {
+      "path": "configs/reference/iuphar/v37-offline-l2c/profile-offline.template.json",
+      "rules": "local-rules-2026.12.18-l2c-candidate",
+      "snapshot": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5"
+    }
+  ],
+  "projection_version": "1.1.0",
+  "source_tree_sha256": "db1d57b788e8ff4d7b86c6e2b8e7fd2c19cdbf3d357463ef4dbb0984fdc36ad6",
+  "sha256": {
+    "reports/evidence/14795/rf110.csv": "297e708f356fca4ec58d2e3fe4dd7642a8c76b1bf74e8a1a72a1df8fcc91c70d",
+    "reports/evidence/14794/input-manifest.json": "1e3373969d60610c06d2cc16bd335bd6faa9589a7060255f8acb9007aa6bed0d",
+    "reports/evidence/14794/protocol.md": "005dad17a9c2a38ad53c41ddb2e91653a0ebf668786a11a02fda8b7ba5738838",
+    "reports/evidence/14801/scenarios.csv": "e855990d09931ccce3b3c4bfecd646f0ed5d3b96821a682f23aa6a0373af05bb",
+    "reports/evidence/14801/paths-193.csv": "7bce74835f1073825d459447f24ef86d6faca3932a090ea875f040f41e5af805",
+    "reports/evidence/14812/summary.json": "091d2d5319ab42ffc3581990ace09b4c92725709bb2ebaf1762f36b27d0c5273",
+    "reports/evidence/14795/panel.csv": "0611670324f702884a19956b213da862d22a520376b0322486de31db3f0be544",
+    "reports/evidence/14795/originals.csv": "195717cb96d31b04c8680829027d70aa2dd923c0bd7542b99d721996fdb2192c",
+    "reports/evidence/14795/copies.csv": "20545c47276ebaf7b70995cc62d29c536295ecfa30306b2cf32076284b04591c",
+    "configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+    "configs/reference/iuphar/v37-offline-l2c/profile-offline.template.json": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+    "src/bioetl/domain/normalization/target_subclass_candidate.py": "a036fa82ff22d472dfc75de78f0d53dededc3a8b334eda4e460fc1f5233d86c3",
+    "src/bioetl/domain/normalization/target_effective_subclass.py": "e0b1a25689296bd4234f097f5bac1f7cc6ed4b84a3d2db48284db9d99936a9bd"
+  },
+  "local_sha256": {
+    "mass-v2.py": "ec2a2c7f8fec0d2dab57b8db8088ea68432fed5fb19d25e4a3bc0bd41a017f2c",
+    "baseline.csv": "b858af355b9ba42eb34d81023bf6fb7c625e5e900d7a6eac53cd2dc42197f956",
+    "diagnostic.csv": "8ca3e2bdec2631cd63c2e4bb70068eb001480cb185415fbd87fedb899ac3cc96",
+    "panel.py": "2465dc062ebc0ae536679d0045d6cf6aca11ef1917f19700e2a77e9fa80b488f",
+    "panel.csv": "f0f7d09f19827ebda688315388f0181a2d73fda2f9a8e5ec0e90399980f40469",
+    "panel-recheck.py": "ee71149754f1078d9805820be625e5e219871055edcb8ac9c2a2b4151054e0ee",
+    "panel-corrected.py": "99acb2feb788a7904d1b186c8dc09775ec5e5a6c7cb505bd027198a241add1bd",
+    "rf110.csv": "9cf5f420050af0cf921923c284be2db6ac31157c05d3a239127bbe6eb5f75df3",
+    "panel-ref.csv": "df622a3b6e386dd21f0074480fb96c3d8c6c3d67ecfa7bf0780142ee520e8c1a"
+  },
+  "mass": {
+    "originals": 9142,
+    "copies": 3894,
+    "before_rejected": 1854,
+    "after_rejected": 3894,
+    "working_differs": 23
+  },
+  "panel": {
+    "originals": 1082,
+    "unbound_compact_rejected": 6,
+    "substitutions": 193,
+    "synthetic_only": 103,
+    "other_negative": 883,
+    "additional_mutations": 2152
+  },
+  "physical": {
+    "paths": [
+      "target_run_1_readback",
+      "target_run_2_readback",
+      "composite_run_1_readback",
+      "composite_run_2_readback"
+    ],
+    "checks": 772,
+    "completed": 0,
+    "reason": "NOT_RUN_RF112"
+  },
+  "blocked_by": [
+    "RF109_QUALIFIED_CANDIDATE",
+    "RF115_INDEPENDENT_REFERENCE",
+    "UNQUALIFIED_103",
+    "RF112_FOUR_READBACKS",
+    "SIX_COMPACT_PINS"
+  ]
+}

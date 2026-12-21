@@ -12,6 +12,20 @@ _ROOT = Path(__file__).resolve().parents[5]
 _RF110 = "tests/unit/iuphar_target_class/test_rf110_technical_run_14801.py"
 
 
+def test_rf116_replay_keeps_each_rf110_route() -> None:
+    root = _ROOT / "reports/evidence/14795"
+    test = "tests/unit/iuphar_target_class/test_rf116_run_14795.py"
+    files = [p.relative_to(_ROOT).as_posix() for p in root.glob("*") if p.is_file()]
+    assert files
+    for path in files:
+        result = build_shadow_compare([path], repo_root=_ROOT)
+        assert result["selected"] == [test]
+    both = build_shadow_compare(
+        [*files, "reports/evidence/14801/run.json"], repo_root=_ROOT
+    )
+    assert sorted(both["selected"]) == sorted([test, _RF110])
+
+
 def test_every_rf110_artifact_selects_the_technical_run() -> None:
     evidence = _ROOT / "reports/evidence/14801"
     artifacts = sorted(path for path in evidence.rglob("*") if path.is_file())
