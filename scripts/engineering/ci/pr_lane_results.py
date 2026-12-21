@@ -1502,6 +1502,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/gold_subject_qualification.py": (
         "tests/unit/iuphar_target_class/test_gold_subject_qualification.py",
     ),
+    "configs/reference/iuphar/v37-offline-l2d/profile-offline.template.json": (
+        "tests/unit/iuphar_target_class/test_l2d_candidate.py",
+        "tests/unit/infrastructure/adapters/iuphar/test_v37_l2a.py",
+        "tests/unit/infrastructure/adapters/iuphar/test_v37_l2b.py",
+    ),
     **dict.fromkeys(
         (
             "configs/reference/iuphar/v37-offline-l2c/profile-offline.template.json",
@@ -1578,6 +1583,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         IUPHAR_ADAPTER_CLASSIFICATION_TEST,
         IUPHAR_PIPELINE_TEST,
         IUPHAR_EXTENDED_INPUT_ISOLATION_TEST,
+        "tests/unit/iuphar_target_class/test_l2d_candidate.py",
+    ),
+    "src/iuphar_target_class/l2d_candidate.py": (
+        "tests/unit/iuphar_target_class/test_l2d_candidate.py",
     ),
     "src/iuphar_target_class/resolution.py": (
         "tests/unit/iuphar_target_class/test_resolution.py",
@@ -4213,6 +4222,13 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     "reports/evidence/14813/": (
         "tests/unit/iuphar_target_class/test_addressed_profile.py",
+    ),
+    "reports/evidence/14804/": (
+        "tests/unit/iuphar_target_class/test_l2d_candidate.py",
+    ),
+    "reports/evidence/14803/": (
+        "tests/unit/iuphar_target_class/test_l2d_candidate.py",
+        "tests/contract/test_taxonomy_profile_binding.py",
     ),
     "reports/evidence/14812/": (
         "tests/unit/iuphar_target_class/test_rf103_eligibility.py",
