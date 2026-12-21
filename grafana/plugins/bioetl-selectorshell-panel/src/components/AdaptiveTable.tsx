@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { DataFrame, Field, PanelProps } from '@grafana/data';
 import { Button, Modal, useTheme2 } from '@grafana/ui';
 import { TableNG as Table } from '@grafana/ui/unstable';
@@ -97,7 +97,36 @@ const more = css`
     outline-offset: 2px;
   }
 `;
+const reasonButton = css`
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 2px 6px;
+  min-height: 24px;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 20px;
+  white-space: normal;
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+`;
+const reasonActionBar = css`display: flex; align-items: center; min-height: 32px; padding: 2px 4px; box-sizing: border-box;`;
+const REASON_ACTION_HEIGHT = 32;
+const LONG_REASON_CHARACTERS = 80;
 const detailNames: Record<string, string> = { run_id: 'Full Run ID', pipeline: 'Full pipeline', run_type: 'Run Type', workflow_scope: 'Workflow scope' };
+
+function ReasonDetailsButton({row, onOpen}: Readonly<{
+  row: number; onOpen: (row: number, opener: HTMLButtonElement) => void;
+}>) {
+  return (
+    <button className={reasonButton} aria-label="Read full reasons" onClick={(event) => onOpen(row, event.currentTarget)}>
+      Full reasons
+    </button>
+  );
+}
 
 function hidden(field: Field): boolean {
   return field.config.custom?.hidden === true || field.config.custom?.hideFrom?.viz === true;
@@ -243,16 +272,21 @@ type CompactRowsProps = Readonly<{
   fields: Field[]; row: number; isRuns: boolean; isPaged: boolean; title: string;
   currentPage: number; rowCount: number;
   onPageChange: (page: number) => void; onDetails: (row: number) => void;
+  onReasonDetails?: (row: number, opener: HTMLButtonElement) => void;
 }>;
 
-function CompactRows({fields, row, isRuns, isPaged, title, currentPage, rowCount, onPageChange, onDetails}: CompactRowsProps) {
+function CompactRows({fields, row, isRuns, isPaged, title, currentPage, rowCount, onPageChange, onDetails, onReasonDetails}: CompactRowsProps) {
   return (
         <>
           <table aria-label={isRuns ? 'Selected catalog row' : title}>
             <tbody>{fields.map((field, index) => (
               <tr key={field.name}>
                 <th scope="row">{label(field)}{!isPaged && index === 0 ? (
-                  <button className={more} aria-label="Open full details" title="Full details" onClick={() => onDetails(row)}>⋯</button>
+                  onReasonDetails ? (
+                    <ReasonDetailsButton row={row} onOpen={onReasonDetails} />
+                  ) : (
+                    <button className={more} aria-label="Open full details" title="Full details" onClick={() => onDetails(row)}>⋯</button>
+                  )
                 ) : null}</th>
                 <td>{isRuns && label(field) === 'Overview'
                   ? <div className={compactResult}><RunStatus field={field} row={row} /><OverviewAction field={field} row={row} /></div>
@@ -474,11 +508,26 @@ function useTableBounds() {
   return { setHost, bounds };
 }
 
+function useReasonDetails(detailRow: number | null, selectRow: (row: number | null) => void) {
+  const opener = useRef<HTMLButtonElement | null>(null);
+  useLayoutEffect(() => {
+    if (detailRow === null && opener.current) {
+      opener.current.focus();
+      opener.current = null;
+    }
+  }, [detailRow]);
+  return (row: number, button: HTMLButtonElement) => {
+    opener.current = button;
+    selectRow(row);
+  };
+}
+
 const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => {
   const { data, width, height, options, fieldConfig, timeRange } = props;
   const rawFrame = data.series.find((item) => item.length > 0);
   const [page, setPage] = useState(0);
   const { detailRow, selectRow } = useDetailSelection(rawFrame);
+  const openReasonDetails = useReasonDetails(detailRow, selectRow);
   const { setHost, bounds } = useTableBounds();
   const viewport = useSyncExternalStore(subscribeViewport, () => window.innerWidth, () => 1920);
   const frame = useMemo(() => rawFrame ? {
@@ -520,6 +569,10 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
     return <div className={shell}>UNKNOWN · Required fields unavailable</div>;
   }
 
+  const hasLongReason = !isPaged && fields.some((field) =>
+    options.reasonDetailFields?.includes(label(field)) && valueText(field, row).length > LONG_REASON_CHARACTERS
+  );
+  const wideReasonAction = hasLongReason && mode === 'wide';
   let table: React.ReactNode;
   if (mode === 'comparison') {
     table = <RunComparison frame={frame} rows={rowOrder} onDetails={selectRow} />;
@@ -527,16 +580,22 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
     table = (
       <CompactRows fields={summaryFields} row={row} isRuns={isRuns} isPaged={isPaged}
         title={props.title} currentPage={currentPage} rowCount={rowOrder.length}
-        onPageChange={setPage} onDetails={selectRow} />
+        onPageChange={setPage} onDetails={selectRow} onReasonDetails={hasLongReason ? openReasonDetails : undefined} />
     );
   } else {
     table = (
+      <>
+      {wideReasonAction && (
+        <div className={reasonActionBar}>
+          <ReasonDetailsButton row={row} onOpen={openReasonDetails} />
+        </div>
+      )}
       <Table
         data={displayFrame as DataFrame}
         // PanelProps include the host border. Size the grid from the actual
         // content box, retaining its one-pixel border on each side.
         width={Math.max(0, (bounds?.width ?? width) - 2)}
-        height={Math.max(0, (bounds?.height ?? height) - 2)}
+        height={Math.max(0, (bounds?.height ?? height) - 2 - (wideReasonAction ? REASON_ACTION_HEIGHT : 0))}
         fieldConfig={fieldConfig}
         enablePagination={(compactOnPanelWidth && !isRuns) || options.enablePagination === true || options.footer?.enablePagination === true}
         cellHeight={options.cellHeight}
@@ -547,6 +606,7 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
         preventHorizontalOverflow
         timeRange={timeRange}
       />
+      </>
     );
   }
 

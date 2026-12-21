@@ -617,6 +617,42 @@ it('keeps DQ status and its full reason accessible at 200 percent CSS width', ()
   expect(within(screen.getByRole('dialog')).getByText('Saved run evidence; CURRENT coverage is separate')).toBeInTheDocument();
 });
 
+it.each([1484, 683])('provides an explicit long-reason action and restores focus at width %i', (width) => {
+  viewport(width);
+  const panel = props();
+  const reasons = ['Runtime: no ledger', 'Control Plane: no manifest', 'Data Quality: absent checks',
+    'Provider: no observation', 'Gold: unknown counts', 'Workflow: no saved result'].join('; ');
+  panel.options = { ...panel.options, viewMode: 'record', compactFields: ['Data Quality', 'DQ reason'],
+    reasonDetailFields: ['DQ reason', 'Run reason'] };
+  panel.data.series[0] = { length: 1, fields: [
+    { name: 'Data Quality', type: 'string' as FieldType, config: {}, values: ['INCOMPLETE'] },
+    { name: 'DQ reason', type: 'string' as FieldType, config: {}, values: ['Missing journal'] },
+    { name: 'Run reason', type: 'string' as FieldType, config: {}, values: [reasons] },
+  ] };
+  render(<AdaptiveTable {...panel} width={width - 80} height={190} />);
+  const action = screen.getByRole('button', { name: 'Read full reasons' });
+  action.focus();
+  fireEvent.click(action);
+  const dialog = within(screen.getByRole('dialog'));
+  expect(dialog.getByText(reasons)).toBeInTheDocument();
+  expect(dialog.getByText('Missing journal')).toBeInTheDocument();
+  fireEvent.click(dialog.getByRole('button', { name: 'Close' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(action).toHaveFocus();
+});
+
+it.each([1484, 683])('does not add a full-reason action for short explanations at width %i', (width) => {
+  viewport(width);
+  const panel = props();
+  panel.options = { ...panel.options, viewMode: 'record', compactFields: ['DQ reason'],
+    reasonDetailFields: ['DQ reason', 'Run reason'] };
+  panel.data.series[0] = { length: 1, fields: ['DQ reason', 'Run reason'].map((name) => ({
+    name, type: 'string' as FieldType, config: {}, values: ['Processing completed'],
+  })) };
+  render(<AdaptiveTable {...panel} width={width - 80} height={190} />);
+  expect(screen.queryByRole('button', { name: 'Read full reasons' })).not.toBeInTheDocument();
+});
+
 it.each([
   ['https://github.com/SatoryKono/BioactivityDataAcquisition/UNKNOWN%20required%20evidence', false],
   ['', false],

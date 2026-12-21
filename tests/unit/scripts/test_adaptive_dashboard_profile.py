@@ -57,6 +57,29 @@ def test_lf_normalized_sha256_ignores_crlf() -> None:
         assert _lf_normalized_sha256(crlf) == digest
 
 
+def test_dq_reason_details_keep_full_explanations_available() -> None:
+    source = json.loads(
+        (_REPO_ROOT / "grafana/dashboards/bioetl-dq-v2.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    original = next(p for p in source["panels"] if p["id"] == 9406)
+    adaptive = next(p for p in project(source)["panels"] if p["id"] == 9406)
+    assert adaptive["options"]["reasonDetailFields"] == ["DQ reason", "Run reason"]
+    assert "Full reasons" in adaptive["description"]
+    assert "Inspect a long reason cell" in original["description"]
+    for panel in (original, adaptive):
+        for name in ("DQ reason", "Run reason"):
+            override = next(
+                item
+                for item in panel["fieldConfig"]["overrides"]
+                if item["matcher"]["options"] == name
+            )
+            assert {p["id"]: p["value"] for p in override["properties"]}[
+                "custom.inspect"
+            ] is True
+
+
 def test_adaptive_profile_check_passes_on_fresh_tree(tmp_path: Path) -> None:
     root = _seed_adaptive_tree(tmp_path)
     assert generate_adaptive_profile(check=False, root=root) == 0
