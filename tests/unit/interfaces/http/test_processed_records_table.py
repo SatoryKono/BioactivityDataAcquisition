@@ -361,8 +361,10 @@ class TestProcessedRecordsTable:
         assert rows["08 gold_excluded_by_contract_records"]["value"] == (" 1")
         assert rows["07 gold_written_records"]["row_status"] == ""
 
+    @pytest.mark.parametrize("measured_deduplication", [0, 3])
     def test_incomplete_snapshot_missing_gold_keys_allows_report_fill(
         self,
+        measured_deduplication: int,
     ) -> None:
         """Absent gold snapshot keys stay None so a consistent report can fill."""
         run_id = deterministic_run_uuid_from_callsite("test_processed_records_table")
@@ -381,7 +383,7 @@ class TestProcessedRecordsTable:
                         "records_bronze": 100,
                         "records_silver": 90,
                         "records_quarantined": 5,
-                        "records_filtered_out": 5,
+                        "records_filtered_out": 5 - measured_deduplication,
                     },
                 ),
             ),
@@ -396,10 +398,10 @@ class TestProcessedRecordsTable:
                 "layers": {
                     "bronze_records": 100,
                     "silver_valid": 90,
-                    "silver_filtered_out": 5,
+                    "silver_filtered_out": 5 - measured_deduplication,
                     "silver_quarantined": 5,
                     "silver_skipped": 0,
-                    "silver_deduplicated": 0,
+                    "silver_deduplicated": measured_deduplication,
                     "gold_written": 80,
                     "gold_excluded_by_contract": 10,
                     "gold_quarantined": 0,
@@ -413,7 +415,10 @@ class TestProcessedRecordsTable:
         assert rows["07 gold_written_records"]["value"].strip() == "80"
         assert rows["08 gold_excluded_by_contract_records"]["value"].strip() == "10"
         assert rows["05 silver_skipped_records"]["value"].strip() == "0"
-        assert rows["06 silver_deduplicated_records"]["value"].strip() == "0"
+        assert rows["06 silver_deduplicated_records"]["value"].strip() == str(
+            measured_deduplication
+        )
+        assert payload["silver_deduplicated_source"] == "measured"
 
     def test_ledger_artifact_count_above_snapshot_does_not_deduplicate(
         self,
@@ -458,8 +463,10 @@ class TestProcessedRecordsTable:
         assert rows["06 silver_deduplicated_records"]["value"].strip() == "UNKNOWN"
         assert rows["06 silver_deduplicated_records"]["percentage"].strip() == "UNKNOWN"
 
+    @pytest.mark.parametrize("estimate", [0, 3, 5])
     def test_exact_run_payload_uses_run_ledger_artifacts_as_source_of_truth(
         self,
+        estimate: int,
     ) -> None:
         """Exact-run Processed Records should not contradict published artifacts."""
         run_id = deterministic_run_uuid_from_callsite("test_processed_records_table")
@@ -477,7 +484,7 @@ class TestProcessedRecordsTable:
                     status="success",
                     metrics_snapshot={
                         "records_bronze": 1000,
-                        "records_silver": 993,
+                        "records_silver": 990 + estimate,
                         "records_gold": 993,
                         "records_quarantined": 7,
                         "records_filtered_out": 0,
@@ -513,8 +520,8 @@ class TestProcessedRecordsTable:
         assert rows["06 silver_deduplicated_records"]["value"].strip() == "UNKNOWN"
         assert rows["06 silver_deduplicated_records"]["percentage"].strip() == "UNKNOWN"
         assert payload["silver_deduplicated_source"] == "estimate"
-        assert payload["silver_deduplicated_estimate"] == 3
-        assert payload["silver_deduplicated_estimate_text"] == "3 (оценка)"
+        assert payload["silver_deduplicated_estimate"] == estimate
+        assert payload["silver_deduplicated_estimate_text"] == f"{estimate} (оценка)"
         assert rows["02 silver_valid_records"]["row_status"] == ""
         assert rows["06 silver_deduplicated_records"]["row_status"] == ""
         assert rows["07 gold_written_records"]["value"] == ("  993")

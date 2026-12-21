@@ -1066,6 +1066,10 @@ _DQ_STAGE_BALANCE = (
     "$cell($s.excluded,'value') & ' / ' & $cell($s.quarantined,'value'),"
     "'filtered':$failed ? $reasonText : $cell($s.filtered,'value'),"
     "'deduplicated':$failed ? $reasonText : $cell($s.deduplicated,'value'),"
+    "'deduplication_source':$failed ? $reasonText : ($s.stage != 'silver' ? 'N/A' : "
+    "($source = 'measured' ? 'Measured' : "
+    "($source = 'estimate' and $type($estimate) = 'number' ? "
+    "'Estimated difference: ' & $string($estimate) : 'UNKNOWN'))),"
     "'skipped':$failed ? $reasonText : $cell($s.skipped,'value'),"
     "'percentage':$failed ? 'UNKNOWN' : $bronze = '0' ? 'N/A' : "
     "($bronze = 'UNKNOWN' ? 'UNKNOWN' : $cell($s.out,'percentage'))}"
@@ -1115,6 +1119,7 @@ def _dq_processed_records(panel: dict[str, Any]) -> None:
                         "quarantined",
                         "filtered",
                         "deduplicated",
+                        "deduplication_source",
                         "skipped",
                     ),
                     True,

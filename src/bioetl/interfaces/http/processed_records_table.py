@@ -224,9 +224,6 @@ def build_processed_records_table_payload_from_ledger(
         dedup_source = "measured"
     elif silver_deduplicated_estimate is None:
         dedup_source = "unknown"
-    elif silver_deduplicated_estimate == 0:
-        metric_values[dedup_metric] = 0
-        dedup_source = "measured_zero"
     else:
         dedup_source = "estimate"
     payload = build_processed_records_table_payload(

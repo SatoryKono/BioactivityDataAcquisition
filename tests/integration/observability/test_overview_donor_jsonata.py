@@ -96,6 +96,44 @@ def evaluate_donor(payload, expression=_OV_DONOR, *, offset_date_only=False):
 
 
 @pytest.mark.parametrize(
+    ("verdict", "reason", "end", "expected_duration", "expected_display"),
+    [
+        ("SELECT RUN", "exact_run_required", None, None, "SELECT RUN"),
+        ("NO RUNS", "no_runs_in_scope", None, None, "NO RUNS"),
+        ("QUERY ERROR", "deadline_exceeded", None, None, "SOURCE TIMEOUT"),
+        ("QUERY ERROR", "capacity_exhausted", None, None, "SOURCE QUEUE"),
+        ("QUERY ERROR", "request_failed", None, None, "SOURCE ERROR"),
+        ("ERROR", None, None, None, "UNKNOWN · missing or invalid timestamps"),
+        ("ERROR", None, "2026-11-11T10:00:00Z", 0, 0),
+        ("ERROR", None, "2026-11-11T10:00:01.25Z", 1.25, 1.25),
+    ],
+)
+def test_incident_duration_exposes_source_state(
+    verdict, reason, end, expected_duration, expected_display
+):
+    from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import (
+        _INC_DONOR,
+    )
+
+    payload = donor_payload("2026-11-11T10:00:00Z", end)
+    payload.update(verdict=verdict, reason=reason)
+    payload["presentation_summary"][0]["verdict"] = verdict
+    payload["presentation_domains"] = [{"domain": "Data Quality", "verdict": "OK"}]
+    rows = evaluate_donor(payload, _INC_DONOR)
+    row = next(row for row in rows if row["_bioetl_frame"] == "duration")
+    assert row["Run duration"] == expected_duration
+    assert row["Duration display"] == expected_display
+    assert row["Duration status"] == (
+        expected_display if expected_duration is None else None
+    )
+    if verdict == "ERROR":
+        status = next(row for row in rows if row["_bioetl_frame"] == "status")
+        domain = next(row for row in rows if row["_bioetl_frame"] == "domains")
+        assert status["status_display"] == "ERROR"
+        assert domain["verdict"] == "OK" and domain["domain"] == "Data Quality"
+
+
+@pytest.mark.parametrize(
     "availability, cached, expected_link",
     [
         ("AVAILABLE", False, True),
@@ -606,6 +644,80 @@ def test_unknown_exclusions_explain_the_gap_instead_of_inventing_zero(limits, ex
     assert exclusions["detail"] == expected
 
 
+@pytest.mark.parametrize(
+    ("verdict", "reason", "exclusion_status", "recon_status", "detail"),
+    [
+        ("SELECT RUN", "exact_run_required", "SELECT RUN", "N/A", "N/A — Choose a run"),
+        (
+            "NO RUNS",
+            "no_runs_in_scope",
+            "NO RUNS",
+            "NO RECORDS",
+            "NO RECORDS — No runs in scope",
+        ),
+        (
+            "QUERY ERROR",
+            "deadline_exceeded",
+            "SOURCE TIMEOUT",
+            "SOURCE TIMEOUT",
+            "SOURCE TIMEOUT — deadline_exceeded",
+        ),
+        (
+            "QUERY ERROR",
+            "capacity_exhausted",
+            "SOURCE QUEUE",
+            "SOURCE QUEUE",
+            "SOURCE QUEUE — capacity_exhausted",
+        ),
+        (
+            "QUERY ERROR",
+            "request_failed",
+            "SOURCE ERROR",
+            "SOURCE ERROR",
+            "SOURCE ERROR — request_failed",
+        ),
+        ("INCOMPLETE", "ledger_missing", "UNKNOWN", "UNKNOWN", "Run ledger missing"),
+    ],
+)
+def test_overview_source_gaps_override_calculated_values(
+    verdict, reason, exclusion_status, recon_status, detail
+):
+    payload = donor_payload(None, None)
+    payload.update(
+        verdict=verdict,
+        reason=reason,
+        reconciliation_display=[
+            {"step_id": "stale-step", "result": "OK", "meaning": "stale evidence"}
+        ],
+        contract_exclusions_status="OK",
+        contract_exclusions_rate=0,
+        contract_exclusions_soft_limit=0.05,
+        contract_exclusions_hard_limit=0.10,
+    )
+    rows = evaluate_donor(payload)
+    exclusions = next(row for row in rows if row["_bioetl_frame"] == "exclusions")
+    recon = next(row for row in rows if row["_bioetl_frame"] == "reconciliation")
+    assert exclusions["status"] == exclusion_status
+    assert exclusions["detail"] == detail
+    assert recon["result"] == recon_status
+    assert recon["step_id"] == "—"
+    assert recon["meaning"] != "stale evidence"
+
+
+@pytest.mark.parametrize("excluded", [0, 1, 5, 101])
+def test_overview_preserves_measured_exclusion_rate(excluded):
+    payload = donor_payload(None, None)
+    payload.update(
+        contract_exclusions_status="CRIT" if excluded == 101 else "OK",
+        contract_exclusions_rate=excluded / 100,
+        quality_evidence={"funnel": [{"stage_id": "bronze", "records_out": 100}]},
+    )
+    exclusions = next(
+        row for row in evaluate_donor(payload) if row["_bioetl_frame"] == "exclusions"
+    )
+    assert exclusions["detail"] == f"{excluded}% of Bronze output"
+
+
 def test_provider_scope_and_exclusion_thresholds_share_the_saved_run_frame():
     payload = donor_payload(None, None)
     payload["provider_checks"] = [
@@ -1008,6 +1120,33 @@ def test_processed_balance_preserves_zero_and_missing_counts(
     empty = evaluate_donor({"rows": []}, _DQ_STAGE_BALANCE)
     assert [row["value"] for row in empty] == ["UNKNOWN"] * 3
     assert [row["count in"] for row in empty] == ["UNKNOWN · PARTIAL"] * 3
+
+
+@pytest.mark.parametrize(
+    ("source", "estimate", "value", "expected"),
+    [
+        ("estimate", 0, "UNKNOWN", "Estimated difference: 0"),
+        ("estimate", 3, "UNKNOWN", "Estimated difference: 3"),
+        ("estimate", 5, "UNKNOWN", "Estimated difference: 5"),
+        ("measured", 0, "0", "Measured"),
+        ("measured", 0, "3", "Measured"),
+        ("unknown", None, "UNKNOWN", "UNKNOWN"),
+    ],
+)
+def test_processed_balance_preserves_silver_deduplication_provenance(
+    source, estimate, value, expected
+):
+    from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE
+
+    payload = {
+        "rows": [{"parameter": "06 silver_deduplicated_records", "value": value}],
+        "silver_deduplicated_source": source,
+        "silver_deduplicated_estimate": estimate,
+    }
+    bronze, silver, gold = evaluate_donor(payload, _DQ_STAGE_BALANCE)
+    assert silver["deduplicated"] == value
+    assert silver["deduplication_source"] == expected
+    assert bronze["deduplication_source"] == gold["deduplication_source"] == "N/A"
 
 
 @pytest.mark.parametrize(

@@ -143,8 +143,9 @@ def test_overview_stages_and_quality_are_outside_saved_evidence() -> None:
     # Missing exclusion evidence stays the explicit «NO DATA» state.
     select_guard = (
         "(verdict='SELECT RUN' or verdict='NO RUNS') ? verdict : "
+        "($sourceFailed ? $sourceLabel : ($reasonCode = 'ledger_missing' ? 'UNKNOWN' : "
         "($exists(contract_exclusions_status) and contract_exclusions_status != '' "
-        "? contract_exclusions_status : 'NO DATA')"
+        "? contract_exclusions_status : 'NO DATA')))"
     )
     assert select_guard in donor["root_selector"]
     assert "N/A — Choose a run" in donor["root_selector"]

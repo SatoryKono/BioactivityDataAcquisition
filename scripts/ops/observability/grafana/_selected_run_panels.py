@@ -40,7 +40,8 @@ STATUS_DESCRIPTION = (
     + DESCRIPTION.removeprefix(_SAVED_PREFIX)
 )
 _INCIDENT_STATUS_DESCRIPTION = (
-    "SELECTED RUN · Overall verdict is the data quality assessment of this Run ID. "
+    "SELECTED RUN · Overall verdict is the saved overall assessment of this Run ID. "
+    "The Data Quality domain is assessed separately. "
     "Processing is the ETL outcome. Trust is the saved Trust verdict and does not "
     "authorize replay. " + DESCRIPTION.removeprefix(_SAVED_PREFIX)
 )
