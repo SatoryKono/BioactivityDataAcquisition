@@ -294,3 +294,197 @@ def test_blank_card_and_historical_pass_are_not_scientific_acceptance() -> None:
     assert all(item["status"] == "PASS" for item in rebound.values())
     assert run["biological_accuracy_accepted"] is False
     assert run["check_status"] != "PASS"
+
+
+def _verify_frame(rows: list[dict[str, str]]) -> set[str]:
+    silver = {r["target_id"] for r in rows}
+    assert len(silver) == len(rows)
+    assert {r["gold"] for r in rows} == {"True", "False"}
+    gold = {r["target_id"] for r in rows if r["gold"] == "True"}
+    groups = json.loads(_PIN.read_bytes())["groups"]
+    for name, keys in (("silver", silver), ("gold", gold)):
+        assert _id_sha(keys) == groups[name]["sorted_id_lf_sha256"]
+        assert len(keys) == groups[name]["count"]
+    return gold
+
+
+@pytest.mark.parametrize("field", ["duplicate", "substitution", "swap", "invalid"])
+def test_reconciliation_rejects_frame_drift(field: str) -> None:
+    rows = _rows(_OUT.parent / "14801/targets.csv")
+    first = next(r for r in rows if r["gold"] == "True")
+    if field == "duplicate":
+        rows.append(first)
+    elif field == "substitution":
+        first["target_id"] = "CHEMBL999999999"
+    elif field == "swap":
+        other = next(r for r in rows if r["gold"] == "False")
+        first["gold"], other["gold"] = other["gold"], first["gold"]
+    else:
+        first["gold"] = "true"
+    with pytest.raises(AssertionError):
+        _verify_frame(rows)
+
+
+_AUDIT = _OUT / "reconciliation-14799/recount.json"
+
+
+def test_reconciliation_binds_sources_and_keeps_both_outcomes_blocked() -> None:
+    audit = json.loads(_AUDIT.read_bytes())
+    run = _run()
+    assert (audit["issue"], audit["parent"], audit["protocol"]) == (
+        14799,
+        14626,
+        run["protocol"],
+    )
+    pins = audit["input_sha256"]
+    assert set(pins) == {
+        "14797/protocol.md",
+        "14797/input-manifest.json",
+        "14798/run.json",
+        "14798/rf008-cases.csv",
+        "14798/rf115-cases.csv",
+        "14801/run.json",
+        "14801/targets.csv",
+        "14878/integration.json",
+        "target-gold-v13/qualification.json",
+        "target-gold-v13/rf003b-pairs.csv",
+    }
+    for name, digest in pins.items():
+        assert _sha(_OUT.parent / name) == digest
+    for name, digest in json.loads((_OUT / "run.json").read_bytes())[
+        "input_sha256"
+    ].items():
+        assert _sha(_ROOT / name) == digest
+    regression = json.loads((_OUT.parent / "14801/run.json").read_bytes())
+    assert regression["output_sha256"]["targets.csv"] == pins["14801/targets.csv"]
+    for layer in ("silver", "gold"):
+        assert (
+            regression["versions"][layer]
+            == json.loads(_PIN.read_bytes())["frames"][layer]
+        )
+    assert regression["qualified"] is False
+    assert run["new_rf008_receipt"] is None
+    assert audit["qualification"] == {
+        "candidate_sha256": None,
+        "rf008": "BLOCKED",
+        "rf115": "BLOCKED",
+        "receipt": None,
+        "approved_reference": None,
+        "seed": None,
+        "accuracy": None,
+        "decision": "NO-GO",
+        "parent_ready": False,
+        "production_admitted": False,
+    }
+
+
+def test_reconciliation_rebuilds_both_panels_from_recovered_frame() -> None:
+    audit = json.loads(_AUDIT.read_bytes())
+    rows = _rows(_OUT.parent / "14801/targets.csv")
+    gold = _verify_frame(rows)
+    silver = {r["target_id"] for r in rows}
+    assert audit["frames"] == {
+        "source": "14801/targets.csv",
+        "silver": len(rows),
+        "gold": len(gold),
+        "silver_only": len(silver - gold),
+        "unverified_candidate_evidence": len(silver),
+        "unsampled_gold": len(gold),
+    }
+    controls = _rows(_OUT / "rf008-cases.csv")
+    old = {r["target_id"] for r in controls}
+    blind = _csv_ids(_OUT / "rf115-cases.csv")
+    assert old <= silver and blind <= gold
+    assert old & blind == old & _csv_ids(_OWNER)
+    for row in controls:
+        inside = row["target_id"] in gold
+        assert row["gold_v13"] == _flag(inside)
+        assert row["composition_disposition"] == ("accepted" if inside else "rejected")
+        assert (
+            row["scientific_reason"]
+            == "NO_QUALIFIED_L2D_CANDIDATE_AND_NO_INDEPENDENT_FREEZE"
+        )
+    sources = [
+        s for c in json.loads(_PIN.read_bytes())["controls"] for s in c["source_sha256"]
+    ]
+    assert audit["panels"] == {
+        "rf008": {
+            "source": "14798/rf008-cases.csv",
+            "named": len(old),
+            "gold_eligible": len(old & gold),
+            "excluded": {
+                reason: sum(r["exclusion_from_gold"] == reason for r in controls)
+                for reason in ("unicellular", "acellular")
+            },
+            "source_links": len(sources),
+            "distinct_source_hashes": len(set(sources)),
+            "scientific_remainder": len(old),
+        },
+        "rf115": {
+            "source": "14798/rf115-cases.csv",
+            "named": len(blind),
+            "scientific_remainder": len(blind),
+        },
+        "intersection": len(old & blind),
+        "union": len(old | blind),
+        "union_in_gold": len((old | blind) & gold),
+    }
+
+
+def test_reconciliation_keeps_donors_and_recipients_together() -> None:
+    audit = json.loads(_AUDIT.read_bytes())
+    links = json.loads((_OUT.parent / "14878/integration.json").read_bytes())
+    edges = {
+        (r["target_id"], r["matched_id"]) for r in _rows(_GOLD / "rf003b-pairs.csv")
+    }
+    assert edges == {(p["target_id"], p["matched_id"]) for p in links["pairs"]}
+    groups = {r["target_id"]: r["component_group"] for r in links["recipients"]}
+    donors = {r["matched_id"] for r in links["donors"]}
+    assert groups.keys() == {i for i, _ in edges}
+    assert donors == {j for _, j in edges}
+    assert donors.isdisjoint(groups)
+    assert len({(groups[i], j) for i, j in edges}) == len(donors)
+    gold = _verify_frame(_rows(_OUT.parent / "14801/targets.csv"))
+    assert donors | groups.keys() <= gold
+    panels = _csv_ids(_OUT / "rf008-cases.csv") | _csv_ids(_OUT / "rf115-cases.csv")
+    linked = len(set(groups.values()))
+    assert audit["known_links"] == {
+        "pairs": len(edges),
+        "recipients": len(groups),
+        "donors": len(donors),
+        "linked_groups": linked,
+        "groups_including_singletons": len(gold - donors - groups.keys()) + linked,
+        "complete": False,
+        "donors_on_panels": len(donors & panels),
+        "recipients_on_panels": len(groups.keys() & panels),
+    }
+
+
+def test_reconciliation_detects_archived_probability_and_recomputes_variance() -> None:
+    audit = json.loads(_AUDIT.read_bytes())["synthetic"]
+    hand = json.loads((_OUT / "run.json").read_bytes())["hand_check"]
+    a, b = hand["stratum_a"], hand["stratum_b"]
+    assert Fraction(b["n"], b["N"]) != Fraction(b["inclusion_probability"])
+    assert audit["archived_design_check"] == "FAIL"
+    sizes, unequal = audit["replays"]
+    assert sizes["populations"] == [a["N"], b["N"]] == [4, 4]
+    assert unequal["populations"] == [4, 3]
+    for case in (sizes, unequal):
+        assert case["selected"] == [a["n"], b["n"]] == [2, 2]
+        n_a, n_b = case["populations"]
+        wa, wb = Fraction(n_a, 2), Fraction(n_b, 2)
+        assert case["weights"] == [str(wa), str(wb)]
+        assert case["probabilities"] == [str(1 / wa), str(1 / wb)]
+        # A has one correct component (observed twice) and one error.
+        # B has one correct component and one unknown, with residual zero.
+        correct, checked = wa + wb, 2 * wa + wb
+        ratio = correct / checked
+        assert case["numerator"] == str(correct)
+        assert case["denominator"] == str(checked)
+        assert case["known_share"] == str(ratio)
+        assert case["lower"] == str(correct / (checked + wb))
+        assert case["upper"] == str((correct + wb) / (checked + wb))
+        # For two sampled groups the residual sample variance is (z1-z2)^2 / 2.
+        var_a = Fraction(n_a * (n_a - 2), 4)
+        var_b = Fraction(n_b * (n_b - 2), 4) * (1 - ratio) ** 2
+        assert case["variance"] == str((var_a + var_b) / checked**2)

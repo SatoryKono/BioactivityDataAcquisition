@@ -11,7 +11,14 @@ pytestmark = pytest.mark.unit
 
 @pytest.mark.parametrize(
     "name",
-    ["README.md", "run.json", "rf008-cases.csv", "rf115-cases.csv"],
+    [
+        "README.md",
+        "run.json",
+        "rf008-cases.csv",
+        "rf115-cases.csv",
+        "reconciliation-14799/recount.json",
+        "reconciliation-14799/README.md",
+    ],
 )
 def test_rf111_evidence_runs_the_protocol_checks(name: str) -> None:
     report = build_shadow_compare(
