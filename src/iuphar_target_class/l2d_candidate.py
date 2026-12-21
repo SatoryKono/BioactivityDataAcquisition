@@ -40,6 +40,10 @@ L2C_TEMPLATE = Path(
     "configs/reference/iuphar/v37-offline-l2c/profile-offline.template.json"
 )
 EVIDENCE = Path("reports/evidence/14804")
+_MANIFEST_14803 = "reports/evidence/14803/input-manifest.json"
+_SUMMARY_14812 = "reports/evidence/14812/summary.json"
+_ELIGIBILITY_14812 = "reports/evidence/14812/eligibility.csv"
+_READBACK_14813 = "reports/evidence/14813/readback.csv"
 _RUNBOOK = "docs/05-operations/runbooks/iuphar-target-classification.md"
 _SNAPSHOT_MODELS = "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py"
 _RUNBOOK_14803 = "cc04323acb59d92db98ca28ba2da6536a46755a390ef137dd8612456183e8e2d"
@@ -55,16 +59,16 @@ _INPUTS = MappingProxyType(
         "reports/evidence/14803/protocol.md": (
             "e68d25e3b992ba7c23ff4cc398beae08786aa5b4c7318ec2cab70ff3adc89317"
         ),
-        "reports/evidence/14803/input-manifest.json": (
+        _MANIFEST_14803: (
             "8c012ff2bca93ed1ec9c43ce49bc6ee45818b08d94ee7234f9501fc5256a250f"
         ),
-        "reports/evidence/14812/summary.json": (
+        _SUMMARY_14812: (
             "091d2d5319ab42ffc3581990ace09b4c92725709bb2ebaf1762f36b27d0c5273"
         ),
-        "reports/evidence/14812/eligibility.csv": (
+        _ELIGIBILITY_14812: (
             "8aae23e5990c1c980f7ec3a6c6f672047ed00d735813381fba37babedfa5d571"
         ),
-        "reports/evidence/14813/readback.csv": (
+        _READBACK_14813: (
             "b129b18ff77fa8aad1e33ce821603e97144fa84a182a6061d0b3b5c641c34b2e"
         ),
         "reports/evidence/14813/historical.json": (
@@ -248,7 +252,7 @@ def activation_for(reason: str, *, identity: str = "MATCHED") -> str:
     """HOLD, form loss, identity change and conflict exclude activation."""
     if identity != "MATCHED" or reason in _BLOCKING:
         return "EXCLUDED"
-    return "EXCLUDED"
+    return "ELIGIBLE"
 
 
 def fixture_transition(parent: str) -> dict[str, str]:
@@ -283,8 +287,8 @@ def recheck_14803_blobs(root: Path) -> list[dict[str, str]]:
     manifest = json.loads(
         read_pinned(
             root,
-            "reports/evidence/14803/input-manifest.json",
-            _INPUTS["reports/evidence/14803/input-manifest.json"],
+            _MANIFEST_14803,
+            _INPUTS[_MANIFEST_14803],
         )
     )
     rows: list[dict[str, str]] = []
@@ -344,31 +348,31 @@ def _rows(root: Path, order: Sequence[str] | None = None) -> list[dict[str, str]
     manifest = json.loads(
         read_pinned(
             root,
-            "reports/evidence/14803/input-manifest.json",
-            _INPUTS["reports/evidence/14803/input-manifest.json"],
+            _MANIFEST_14803,
+            _INPUTS[_MANIFEST_14803],
         )
     )
     eligibility = _index(
         read_pinned(
             root,
-            "reports/evidence/14812/eligibility.csv",
-            _INPUTS["reports/evidence/14812/eligibility.csv"],
+            _ELIGIBILITY_14812,
+            _INPUTS[_ELIGIBILITY_14812],
         ),
         979,
     )
     readback = _index(
         read_pinned(
             root,
-            "reports/evidence/14813/readback.csv",
-            _INPUTS["reports/evidence/14813/readback.csv"],
+            _READBACK_14813,
+            _INPUTS[_READBACK_14813],
         ),
         979,
     )
     summary = json.loads(
         read_pinned(
             root,
-            "reports/evidence/14812/summary.json",
-            _INPUTS["reports/evidence/14812/summary.json"],
+            _SUMMARY_14812,
+            _INPUTS[_SUMMARY_14812],
         )
     )
     historical = summary["l2c_replay"]["positive"]
@@ -421,8 +425,8 @@ def assemble(root: Path, *, reverse: bool = False) -> dict[str, bytes]:
     manifest = json.loads(
         read_pinned(
             root,
-            "reports/evidence/14803/input-manifest.json",
-            _INPUTS["reports/evidence/14803/input-manifest.json"],
+            _MANIFEST_14803,
+            _INPUTS[_MANIFEST_14803],
         )
     )
     keys = sorted(

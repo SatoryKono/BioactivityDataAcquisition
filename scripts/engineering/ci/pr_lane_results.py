@@ -353,6 +353,9 @@ TAXONOMY_COMPONENT_ROLE_READBACK_TESTS = (
     OTHER_PROTEIN_GROUP_READBACK_TEST,
 )
 IUPHAR_PIPELINE_TEST = "tests/unit/iuphar_target_class/test_pipeline.py"
+IUPHAR_L2D_CANDIDATE_TEST = "tests/unit/iuphar_target_class/test_l2d_candidate.py"
+IUPHAR_V37_L2A_TEST = "tests/unit/infrastructure/adapters/iuphar/test_v37_l2a.py"
+IUPHAR_V37_L2B_TEST = "tests/unit/infrastructure/adapters/iuphar/test_v37_l2b.py"
 IUPHAR_INTEGRATION_ACCEPTANCE_TEST = (
     "tests/unit/iuphar_target_class/test_integration_acceptance.py"
 )
@@ -1503,9 +1506,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_gold_subject_qualification.py",
     ),
     "configs/reference/iuphar/v37-offline-l2d/profile-offline.template.json": (
-        "tests/unit/iuphar_target_class/test_l2d_candidate.py",
-        "tests/unit/infrastructure/adapters/iuphar/test_v37_l2a.py",
-        "tests/unit/infrastructure/adapters/iuphar/test_v37_l2b.py",
+        IUPHAR_L2D_CANDIDATE_TEST,
+        IUPHAR_V37_L2A_TEST,
+        IUPHAR_V37_L2B_TEST,
     ),
     **dict.fromkeys(
         (
@@ -1513,8 +1516,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "reports/evidence/target-gold-v13/rf004c-regression.json",
         ),
         (
-            "tests/unit/infrastructure/adapters/iuphar/test_v37_l2a.py",
-            "tests/unit/infrastructure/adapters/iuphar/test_v37_l2b.py",
+            IUPHAR_V37_L2A_TEST,
+            IUPHAR_V37_L2B_TEST,
             "tests/contract/test_target_candidate_decision.py",
             _TARGET_EFFECTIVE_SUBCLASS_TEST,
             *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
@@ -1526,7 +1529,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "reports/evidence/target-gold-v13/rf004a-replay.json",
         ),
         (
-            "tests/unit/infrastructure/adapters/iuphar/test_v37_l2a.py",
+            IUPHAR_V37_L2A_TEST,
             _TARGET_EFFECTIVE_SUBCLASS_TEST,
             *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
         ),
@@ -1537,7 +1540,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "reports/evidence/target-gold-v13/rf004b-replay.json",
         ),
         (
-            "tests/unit/infrastructure/adapters/iuphar/test_v37_l2b.py",
+            IUPHAR_V37_L2B_TEST,
             "tests/contract/test_target_other_protein_vocabulary.py",
             *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
         ),
@@ -1583,11 +1586,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         IUPHAR_ADAPTER_CLASSIFICATION_TEST,
         IUPHAR_PIPELINE_TEST,
         IUPHAR_EXTENDED_INPUT_ISOLATION_TEST,
-        "tests/unit/iuphar_target_class/test_l2d_candidate.py",
+        IUPHAR_L2D_CANDIDATE_TEST,
     ),
-    "src/iuphar_target_class/l2d_candidate.py": (
-        "tests/unit/iuphar_target_class/test_l2d_candidate.py",
-    ),
+    "src/iuphar_target_class/l2d_candidate.py": (IUPHAR_L2D_CANDIDATE_TEST,),
     "src/iuphar_target_class/resolution.py": (
         "tests/unit/iuphar_target_class/test_resolution.py",
     ),
@@ -4226,11 +4227,9 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14813/": (
         "tests/unit/iuphar_target_class/test_addressed_profile.py",
     ),
-    "reports/evidence/14804/": (
-        "tests/unit/iuphar_target_class/test_l2d_candidate.py",
-    ),
+    "reports/evidence/14804/": (IUPHAR_L2D_CANDIDATE_TEST,),
     "reports/evidence/14803/": (
-        "tests/unit/iuphar_target_class/test_l2d_candidate.py",
+        IUPHAR_L2D_CANDIDATE_TEST,
         "tests/contract/test_taxonomy_profile_binding.py",
     ),
     "reports/evidence/14812/": (

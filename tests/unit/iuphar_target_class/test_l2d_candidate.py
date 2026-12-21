@@ -253,6 +253,7 @@ def test_hold_fixture_changes_hash_and_keeps_history() -> None:
     )
     assert activation_for("RF102_PARENT_HOLD") == "EXCLUDED"
     assert activation_for("RF115_NOT_FROZEN", identity="MISMATCHED") == "EXCLUDED"
+    assert activation_for("NONE") == "ELIGIBLE"
 
 
 def test_profile_hash_change_keeps_history_immutable(tmp_path: Path) -> None:
