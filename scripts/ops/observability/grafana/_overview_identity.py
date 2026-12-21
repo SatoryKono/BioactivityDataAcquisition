@@ -650,7 +650,7 @@ def _provider_card(panels):
         }
     ]
     provider["description"] += (
-        " This card shows the first provider returned for the selected run. Open Provider Evidence to review every provider. The visible note distinguishes a deliberately skipped provider probe from absent evidence; only the recorded provider observation is labelled Probe time. Run completion is not probe time."
+        " This table shows the first provider returned for the selected run. Open Provider Evidence to review every provider. The visible note distinguishes a deliberately skipped provider probe from absent evidence; only the recorded provider observation is labelled Probe time. Run completion is not probe time."
     )
 
 

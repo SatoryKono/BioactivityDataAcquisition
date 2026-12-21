@@ -71,6 +71,7 @@ def test_dashboard_audit_roster_drift_guard_is_selected_for_roster_inputs() -> N
     changed = (
         "docs/00-project/ai/prompts/fragments/dashboard-requirements-audit.md",
         "docs/00-project/ai/prompts/library/audit/dashboard.md",
+        "docs/00-project/ai/prompts/library/audit/grafana-layout.md",
         "grafana/dashboards/bioetl-incident-v1.json",
         "scripts/engineering/qa/generate_dashboard_audit_roster.py",
     )

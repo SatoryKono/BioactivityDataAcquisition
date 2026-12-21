@@ -1693,8 +1693,7 @@
       "docs/04-reference/observability/metrics-catalog.md",
       "docs/04-reference/publication-validation-index.md",
       "docs/05-operations/runbooks/incident-response.md",
-      "docs/05-operations/sli-slo-baseline.md",
-      "grafana/README.md"
+      "docs/05-operations/sli-slo-baseline.md"
     ],
     "bioetl_dq_validation_record_count": [
       "docs/04-reference/observability/metrics-catalog.md",
@@ -1862,40 +1861,32 @@
     ],
     "bioetl_l0_input_status_selected": [
       "docs/03-guides/dashboards/dashboard-v2-usage.md",
-      "docs/04-reference/observability/alerting-guide.md",
-      "grafana/README.md"
+      "docs/04-reference/observability/alerting-guide.md"
     ],
     "bioetl_l0_status": [
       "docs/04-reference/observability/alerting-guide.md",
-      "docs/04-reference/observability/metrics-catalog.md",
-      "grafana/README.md"
+      "docs/04-reference/observability/metrics-catalog.md"
     ],
     "bioetl_l1_control_plane_current_status": [
-      "docs/04-reference/observability/metrics-catalog.md",
-      "grafana/README.md"
+      "docs/04-reference/observability/metrics-catalog.md"
     ],
     "bioetl_l1_dq_status": [
       "docs/03-guides/dashboards/dashboard-v2-usage.md",
-      "docs/04-reference/observability/metrics-catalog.md",
-      "grafana/README.md"
+      "docs/04-reference/observability/metrics-catalog.md"
     ],
     "bioetl_l1_gold_lifecycle_status": [
       "docs/03-guides/dashboards/dashboard-v2-usage.md",
-      "docs/04-reference/observability/metrics-catalog.md",
-      "grafana/README.md"
+      "docs/04-reference/observability/metrics-catalog.md"
     ],
     "bioetl_l1_provider_global_status": [
-      "docs/04-reference/observability/metrics-catalog.md",
-      "grafana/README.md"
+      "docs/04-reference/observability/metrics-catalog.md"
     ],
     "bioetl_l1_runtime_blocker_status": [
       "docs/03-guides/dashboards/dashboard-v2-usage.md",
-      "docs/04-reference/observability/metrics-catalog.md",
-      "grafana/README.md"
+      "docs/04-reference/observability/metrics-catalog.md"
     ],
     "bioetl_l1_workflow_global_status": [
-      "docs/04-reference/observability/metrics-catalog.md",
-      "grafana/README.md"
+      "docs/04-reference/observability/metrics-catalog.md"
     ],
     "bioetl_l1_workflow_selected_status": [
       "docs/04-reference/observability/metrics-catalog.md"
@@ -2455,7 +2446,6 @@
       "docs/03-guides/metrics-monitoring.md",
       "docs/04-reference/contracts/observability.md",
       "docs/04-reference/observability/metrics-catalog.md",
-      "grafana/README.md",
       "grafana/dashboards/bioetl-incident-v1.json"
     ],
     "bioetl_stage_lag_seconds": [
@@ -2463,7 +2453,6 @@
       "docs/03-guides/metrics-monitoring.md",
       "docs/04-reference/contracts/observability.md",
       "docs/04-reference/observability/metrics-catalog.md",
-      "grafana/README.md",
       "grafana/dashboards/bioetl-incident-v1.json"
     ],
     "bioetl_stage_records_total": [
