@@ -59,6 +59,8 @@ class _Entry:
     payload: dict[str, object] | None = None
     completed_at: float = 0.0
     error: str | None = None
+    revoked_reason: str | None = None
+    revoked_payload: dict[str, object] | None = None
 
 
 # Temporary source failures may fall back to a known verdict (F-02 cold/warm).
@@ -71,15 +73,15 @@ _TRANSIENT_SOURCE_REASONS = frozenset(
         "shutting_down",
     }
 )
-_NON_FRESH_REASONS = frozenset(
+_INTEGRITY_REASONS = frozenset(
     {
-        *_TRANSIENT_SOURCE_REASONS,
         "evidence_corrupt",
         "identity_mismatch",
         "revision_missing",
         "selector_context_mismatch",
     }
 )
+_NON_FRESH_REASONS = _TRANSIENT_SOURCE_REASONS | _INTEGRITY_REASONS
 
 
 def _payload_reason(payload: Mapping[str, object]) -> str | None:
@@ -111,6 +113,23 @@ def _is_transient_source_failure(payload: Mapping[str, object]) -> bool:
     return False
 
 
+def _record_error_payload(
+    entry: _Entry, payload: dict[str, object]
+) -> dict[str, object]:
+    """Keep the prior successful snapshot as history after revocation."""
+    reason = _payload_reason(payload) or "QUERY_ERROR"
+    entry.error = reason
+    if reason in _INTEGRITY_REASONS:
+        entry.revoked_reason = reason
+        entry.revoked_payload = deepcopy(payload)
+    if _is_transient_source_failure(payload) and entry.payload is not None:
+        if entry.revoked_reason is not None:
+            return deepcopy(entry.revoked_payload or payload)
+        # Temporary source failure: serve known verdict (F-02).
+        return deepcopy(entry.payload)
+    return deepcopy(payload)
+
+
 class SelectedRunStatusCache:
     """Deduplicate concurrent selected-run-status loads per scope key."""
 
@@ -128,26 +147,42 @@ class SelectedRunStatusCache:
             else None
         )
         state = "unavailable"
-        if age is not None and age < MAX_AGE_SECONDS:
+        if entry.revoked_reason is None and age is not None and age < MAX_AGE_SECONDS:
             state = "fresh" if age < FRESH_SECONDS else "stale"
-        return {
+        result: dict[str, object] = {
             "state": state,
             "age_seconds": age,
             "refresh_in_progress": key in self._tasks,
             "last_refresh_error": entry.error,
         }
+        if entry.revoked_reason is not None:
+            result["revoked_reason"] = entry.revoked_reason
+        return result
 
     async def read_view(
         self, query: Mapping[str, str], loader: StatusLoader
     ) -> dict[str, object]:
         """Attach the cache owner's policy to a detached response snapshot."""
         payload = await self.read(query, loader)
-        payload["status_cache"] = {
+        payload["status_cache"] = self.view_status(query)
+        return payload
+
+    def view_status(self, query: Mapping[str, str]) -> dict[str, object]:
+        """Expose the same age and policy on success and error responses."""
+        return {
             **self.status(query),
             "fresh_seconds": FRESH_SECONDS,
             "maximum_age_seconds": MAX_AGE_SECONDS,
         }
-        return payload
+
+    def annotate_revocation(
+        self, query: Mapping[str, str], payload: dict[str, object]
+    ) -> None:
+        """Carry a prior revocation through a newly constructed error frame."""
+        if "status_cache" not in payload:
+            cache_status = self.view_status(query)
+            if "revoked_reason" in cache_status:
+                payload["status_cache"] = cache_status
 
     def _entry(self, key: StatusKey) -> _Entry:
         if key not in self._entries:
@@ -193,6 +228,10 @@ class SelectedRunStatusCache:
         except ForensicEndpointUnavailable:
             # Known verdict with freshness marking: prefer last good over a
             # cold QUERY ERROR when a prior successful load exists (F-02).
+            if entry.revoked_reason is not None:
+                if entry.revoked_payload is not None:
+                    return deepcopy(entry.revoked_payload)
+                raise
             if entry.payload is not None:
                 return deepcopy(entry.payload)
             raise
@@ -226,18 +265,12 @@ class SelectedRunStatusCache:
         try:
             payload = await loader()
             if _is_query_error_payload(payload):
-                # Keep last good snapshot; do not promote error frames to fresh.
-                reason = _payload_reason(payload) or "QUERY_ERROR"
-                entry.error = reason
-                if _is_transient_source_failure(payload) and entry.payload is not None:
-                    # Temporary source failure: serve known verdict (F-02).
-                    return deepcopy(entry.payload)
-                # Integrity / confirmed assessment errors reach the caller;
-                # the prior snapshot stays stored separately for a later hit.
-                return deepcopy(payload)
+                return _record_error_payload(entry, payload)
             entry.payload = deepcopy(payload)
             entry.completed_at = monotonic()
             entry.error = None
+            entry.revoked_reason = None
+            entry.revoked_payload = None
             return deepcopy(payload)
         except (ForensicEndpointUnavailable, ValueError, OSError, RuntimeError) as exc:
             entry.error = (
@@ -245,6 +278,12 @@ class SelectedRunStatusCache:
                 if isinstance(exc, ForensicEndpointUnavailable)
                 else type(exc).__name__
             )
+            if (
+                isinstance(exc, ForensicEndpointUnavailable)
+                and exc.reason in _INTEGRITY_REASONS
+            ):
+                entry.revoked_reason = exc.reason
+                entry.revoked_payload = None
             raise
         finally:
             self._tasks.pop(key, None)

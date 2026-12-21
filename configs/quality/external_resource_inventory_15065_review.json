@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "5cc5963b4d121dc47857fc361831c4a2499f6c3e",
+  "source_ref": "9451a8d8f4a94bfc3734c3b971a6204e9c6bc574",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/_selected_run_status_cache.py": "Issue #15065: static review of cache revocation and error-payload handling. Existing asyncio.create_task(self._load(key, entry, loader)) call remains in SelectedRunStatusCache.read; task ownership in _tasks, shielding, teardown, and close/drain semantics remain unchanged. No new acquisition or runtime qualification.",
+    "src/bioetl/interfaces/http/selected_run_status.py": "Issue #15065: attach cache revocation metadata to existing error response. Existing forensic limiter, worker invocation, stream writer and response ownership remain unchanged; no new acquisition or runtime qualification."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {}
+}
