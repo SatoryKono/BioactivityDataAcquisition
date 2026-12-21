@@ -1,0 +1,151 @@
+{
+  "audit": {
+    "CHEMBL1250349": {
+      "compact": "0e937a49fd965a033757097473f685805174ad5a2de8f1074ccd596f982b8fa4",
+      "reference": {
+        "composite_contract": "1.7.0",
+        "format": "rf108-offline-1",
+        "profile": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+        "projection_sha256": "e8c54d8fa3e0a88c1c292a2fefa574739d890117a6e2ae345f01c75eed1f5ab7",
+        "source_sha256": "72ad32532ad5fa4eeea17952ee5ef113450c4a5ee9d33acea079331c3f2c11ae",
+        "target_contract": "3.7.0",
+        "target_id": "CHEMBL1250349"
+      },
+      "side": "f225e50f6e4e041cf2d5a0ee81dcf1f80755df2cbae4c26155ef1ab8c4d5931f"
+    },
+    "CHEMBL2311237": {
+      "compact": "3dac9856b56923d1aa095401025f73ac82c3d08e1f1d72a69b3ecb7b25be8661",
+      "reference": {
+        "composite_contract": "1.7.0",
+        "format": "rf108-offline-1",
+        "profile": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+        "projection_sha256": "e0b9b259a806948f176a00e73d0da7da207bc27d5cfcea90c1134df4181b362b",
+        "source_sha256": "08a6657d50f23ddcae9025ec9b31701e583b4de7e5bd20f8af313edd5a041a13",
+        "target_contract": "3.7.0",
+        "target_id": "CHEMBL2311237"
+      },
+      "side": "7d3e59065435d07d192a893ae8340d1055673c09086a666b9450a233e5a3112c"
+    },
+    "CHEMBL4105913": {
+      "compact": "b735916e0ecaaade8cddcc1ac058d2edbc29c3c02e1a5218fb7a64c7f897b5e0",
+      "reference": {
+        "composite_contract": "1.7.0",
+        "format": "rf108-offline-1",
+        "profile": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+        "projection_sha256": "86f220b670a30cfa645370243ba14ca0958c5742661323a158156cf29494d6c6",
+        "source_sha256": "9db3c65fee23d0e4d669cd1afad18b4db7f48f841d4c81d36d45a2cda8d0eb61",
+        "target_contract": "3.7.0",
+        "target_id": "CHEMBL4105913"
+      },
+      "side": "b381fd5a323914081fd77d0b60e84d75910b37ba20992574d964152e4251759d"
+    },
+    "CHEMBL4630804": {
+      "compact": "2bd1e542107dc4222c5f640970ff68c474afed1a4a42df9a2e0f5408b18e7091",
+      "reference": {
+        "composite_contract": "1.7.0",
+        "format": "rf108-offline-1",
+        "profile": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+        "projection_sha256": "39450761798901a2117d8f5900be81a5646bda25c292e05b5ce6afcaacf701f5",
+        "source_sha256": "10cc43c8deb3aa7cbd71dd9ef4a551f8fbd246b9a1041fb29d5ff0f802ec785c",
+        "target_contract": "3.7.0",
+        "target_id": "CHEMBL4630804"
+      },
+      "side": "bfb5d43b5b4fd2b483ebfcb6c50f370802e56e188548821803657ad5a0002ef9"
+    },
+    "CHEMBL4680035": {
+      "compact": "38ba3c46191e04f5aa569282698c1b5824ce4890893bd3575a4c85c56bdc5d42",
+      "reference": {
+        "composite_contract": "1.7.0",
+        "format": "rf108-offline-1",
+        "profile": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+        "projection_sha256": "ddbab83c8295b8a2968c0ac928617733674b6bd09d0bf0c67deb792761f162aa",
+        "source_sha256": "6f1e5ce85545cac957d68ba3e3ffdcc3d6683be9b0db30010051d3e7d367b18a",
+        "target_contract": "3.7.0",
+        "target_id": "CHEMBL4680035"
+      },
+      "side": "54ede3ade039a49391486a4e96e78120a68dcc6ac4621288b0b487053f12dc5b"
+    },
+    "CHEMBL5045": {
+      "compact": "bcbe010d17b06f92eb7be0c2bdf51b4664fd686df4aa271774fd32d2948a083b",
+      "reference": {
+        "composite_contract": "1.7.0",
+        "format": "rf108-offline-1",
+        "profile": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+        "projection_sha256": "881edc375d38c6cdc53b5531babe5d43ddd9a30856803595dd4ab948c50c0ee3",
+        "source_sha256": "13d3807935ee5a6357633d248bf853650452d491c0e2ae956b8ca5781ad806c8",
+        "target_contract": "3.7.0",
+        "target_id": "CHEMBL5045"
+      },
+      "side": "13b22500d0355c7070f4245f78bf74d99d095fa6938bca4299a70cb224046ff2"
+    }
+  },
+  "composite_fields": [
+    "decision_status",
+    "ec_assignment_status",
+    "ec_evidence",
+    "ec_top_level_categories",
+    "effective_class",
+    "effective_source",
+    "effective_subclass_projection_version",
+    "effective_subclasses",
+    "iuphar_annotation_status",
+    "iuphar_class",
+    "iuphar_family_id",
+    "iuphar_family_ids",
+    "iuphar_family_name",
+    "iuphar_family_paths",
+    "iuphar_match_status",
+    "iuphar_subclasses",
+    "iuphar_target_id",
+    "iuphar_type_index",
+    "iuphar_type_name",
+    "local_class",
+    "target_class_profile_sha256",
+    "target_id",
+    "target_subclass_evidence",
+    "target_subclass_status",
+    "target_subgroup",
+    "target_working_subclass",
+    "taxonomy_id"
+  ],
+  "detail_fields": [
+    "classification_evidence_refs",
+    "conflict_codes",
+    "iuphar_source_completeness",
+    "iuphar_type_raw",
+    "local_rule_ids",
+    "local_status",
+    "local_subclasses"
+  ],
+  "physical": {
+    "projection": {
+      "files": [
+        "5a92134f3599083ddd90c70872373a27857e3f16fb9e6475a1b56c600ba5792b"
+      ],
+      "id": "8a730e4e-40e3-42cd-884a-ebb93e83659c",
+      "version": 0
+    },
+    "supplement": {
+      "files": [
+        "df2f9f2b6e51c6e08ec8d3e9d78c806c1861c61d06109379de36b1145dc9019b"
+      ],
+      "id": "193ffef7-a1d9-4cbf-92e7-f257503b70d5",
+      "version": 0
+    }
+  },
+  "purpose": "isolated field projection only, no production admission",
+  "source_fields": [
+    "component_accessions",
+    "component_descriptions",
+    "component_ids",
+    "component_relationships",
+    "component_types",
+    "primary_component_id",
+    "target_components",
+    "organism",
+    "pref_name",
+    "species_group_flag",
+    "target_ec_numbers",
+    "target_type"
+  ]
+}
