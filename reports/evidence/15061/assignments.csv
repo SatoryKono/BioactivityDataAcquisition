@@ -1,0 +1,23 @@
+target_id,subclass,class,basis,source_step,source_basis,uniprot
+CHEMBL1250404,Translocase,Enzyme,enzyme_subclass|Translocase|EC_ENZYME_SUBCLASS_LABELS,2,7.1.1.9,O78750
+CHEMBL2112,Translocase,Enzyme,enzyme_subclass|Translocase|EC_ENZYME_SUBCLASS_LABELS,2,7.1.1.2,P03892
+CHEMBL2311238,Isomerase,Enzyme,enzyme_subclass|Isomerase|EC_ENZYME_SUBCLASS_LABELS,3,GO:0047750|GO:0016853|IEA:InterPro,Q9BY08
+CHEMBL4096,RNA-binding proteins (RBPs),Other Protein Target,other_protein_subclass|RNA-binding proteins (RBPs)|LOCAL_OTHER_PROTEIN_LABELS,3,GO:0003730|GO:0003723|IDA:CAFA,P04637
+CHEMBL4105757,Zinc finger TFs,Other Protein Target,other_protein_subclass|Zinc finger TFs|LOCAL_OTHER_PROTEIN_LABELS,6,PF00096,Q60493
+CHEMBL4105789,Transferase,Enzyme,enzyme_subclass|Transferase|EC_ENZYME_SUBCLASS_LABELS,3,GO:0016301|GO:0016740|IEA:InterPro,A4QPH2
+CHEMBL4105858,Hydrolase,Enzyme,enzyme_subclass|Hydrolase|EC_ENZYME_SUBCLASS_LABELS,3,GO:0016887|GO:0016787|IBA:GO_Central,Q58FF8
+CHEMBL4295842,Hydrolase,Enzyme,enzyme_subclass|Hydrolase|EC_ENZYME_SUBCLASS_LABELS,3,GO:0004721|GO:0016787|IDA:MGI,Q3ZCQ8
+CHEMBL4296006,RNA-binding proteins (RBPs),Other Protein Target,other_protein_subclass|RNA-binding proteins (RBPs)|LOCAL_OTHER_PROTEIN_LABELS,3,GO:0003729|GO:0003723|IEA:Ensembl,P67809
+CHEMBL4498,Translocase,Enzyme,enzyme_subclass|Translocase|EC_ENZYME_SUBCLASS_LABELS,2,7.1.1.2,P03898
+CHEMBL4499,Translocase,Enzyme,enzyme_subclass|Translocase|EC_ENZYME_SUBCLASS_LABELS,2,7.1.1.2,P03905
+CHEMBL4523107,Intermediate filament proteins,Other Protein Target,other_protein_subclass|Intermediate filament proteins|LOCAL_OTHER_PROTEIN_LABELS,4,family|intermediate filament family,A6NCN2
+CHEMBL4739703,Ligand-gated ion channels,Ion Channel,ion_channel_subclass|Ligand-gated ion channels|OFFICIAL_SUBCLASS_CLASSES,3,GO:0005229|GO:0015276|IBA:GO_Central,Q9D3A9
+CHEMBL5069367,Zinc finger TFs,Other Protein Target,other_protein_subclass|Zinc finger TFs|LOCAL_OTHER_PROTEIN_LABELS,6,PF00096,Q8NCP5
+CHEMBL5227,Oxidoreductase,Enzyme,enzyme_subclass|Oxidoreductase|EC_ENZYME_SUBCLASS_LABELS,5,CHEMBL4235|hsd11b1,Q56D22
+CHEMBL5291557,Transferase,Enzyme,enzyme_subclass|Transferase|EC_ENZYME_SUBCLASS_LABELS,3,GO:0004402|GO:0016740|TAS:Reactome,P15336
+CHEMBL5303556,Transferase,Enzyme,enzyme_subclass|Transferase|EC_ENZYME_SUBCLASS_LABELS,1,CHEMBL2835|janus kinase 1,Q6QHH1
+CHEMBL5465347,Hydrolase,Enzyme,enzyme_subclass|Hydrolase|EC_ENZYME_SUBCLASS_LABELS,3,GO:0003924|GO:0016787|IBA:GO_Central,Q99719
+CHEMBL5724678,Lyase,Enzyme,enzyme_subclass|Lyase|EC_ENZYME_SUBCLASS_LABELS,3,GO:0051575|GO:0016829|IDA:UniProtKB,P17096
+CHEMBL6066418,Zinc finger TFs,Other Protein Target,other_protein_subclass|Zinc finger TFs|LOCAL_OTHER_PROTEIN_LABELS,6,PF00096,Q63HK3
+CHEMBL6066916,Ribosomal proteins,Other Protein Target,other_protein_subclass|Ribosomal proteins|LOCAL_OTHER_PROTEIN_LABELS,3,GO:0003735|GO:0003735|IDA:UniProtKB,P32969
+CHEMBL6066946,Translocase,Enzyme,enzyme_subclass|Translocase|EC_ENZYME_SUBCLASS_LABELS,2,7.1.1.2,P19404

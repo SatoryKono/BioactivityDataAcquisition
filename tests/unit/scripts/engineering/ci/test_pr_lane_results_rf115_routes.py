@@ -57,3 +57,13 @@ def test_heuristic_cascade_routes_to_ledger_tests() -> None:
             expected.add(path)
         assert set(report["selected"]) == expected
         assert not report["covers_full_suite"]
+
+
+def test_subclass_class_assignment_routes_to_ledger_tests() -> None:
+    test_path = "tests/unit/iuphar_target_class/test_subclass_class_15061.py"
+    for name in ("assignments.csv", "passport.json", "README.md"):
+        path = f"reports/evidence/15061/{name}"
+        assert (ROOT / path).is_file()
+        report = build_shadow_compare([path], repo_root=ROOT)
+        assert set(report["selected"]) == {test_path}
+        assert not report["covers_full_suite"]

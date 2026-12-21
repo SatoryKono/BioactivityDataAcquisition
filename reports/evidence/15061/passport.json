@@ -1,0 +1,30 @@
+{
+  "assigned": 22,
+  "assigned_ids_sha256": "7748e0ac1fc058036b1323bb64c0efa38d793380fde9f75003a6fe348a46850e",
+  "class_and_subclass": 9121,
+  "class_counts": {
+    "Enzyme": 14,
+    "Ion Channel": 1,
+    "Other Protein Target": 7
+  },
+  "denominator": 9142,
+  "issue": 15061,
+  "neither": 21,
+  "neither_ids_sha256": "3ed130dce33113f11c76fca90a71fd6fdca8f6f42c921cd6c77c690f62e6d5d4",
+  "output_sha256": {
+    "assignments.csv": "1c0ada73e5590eb984ea24e93e6d48950fa687e548324f45430a8d56b2876f18"
+  },
+  "parent_issue": 15051,
+  "production_writes": 0,
+  "release_authorized": false,
+  "scientific_accuracy": "NOT_ASSESSED",
+  "scope": "subclass_to_class_only",
+  "source": {
+    "class_and_subclass_before": 9099,
+    "file": "reports/evidence/15051/assignments.csv",
+    "sha256": "dbbad0b5edf86c65a98a997e2ff78792b45b4c1dc46e5f09d51dbbbed27b5402",
+    "subclass_only_before": 22
+  },
+  "subclass_only": 0,
+  "subclasses_unchanged": true
+}
