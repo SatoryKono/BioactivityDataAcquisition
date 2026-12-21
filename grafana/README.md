@@ -708,9 +708,12 @@ Bootstrap подключает Prometheus с UID `prometheus`. Для BioETL Ops
 Тогда статус содержит `dashboard_profile=full`, а источник Ops HTTP доступен
 для выбора запуска. Pushgateway служит для публикации метрик в Prometheus.
 
-Если Ops HTTP недоступен, при `BIOETL_GRAFANA_REQUIRE_OPS_HTTP=0` bootstrap
-выбирает `dashboard_profile=prometheus_only`. Пять операторских UID показывают
-статическое уведомление `Ops HTTP not provisioned` без запросов к источникам.
+Если источник Prometheus, Ops HTTP или полный dashboard provider недоступен,
+при `BIOETL_GRAFANA_REQUIRE_OPS_HTTP=0` bootstrap пытается выбрать
+`dashboard_profile=prometheus_only`. Пять операторских UID показывают
+статическое уведомление `Full dashboard profile unavailable` без запросов к источникам.
+`dashboard_reason` содержит причину выбора профиля, а `prometheus`, `ops_http` и
+`reason` описывают результаты подготовки источников.
 При `BIOETL_GRAFANA_REQUIRE_OPS_HTTP=1` невозможность подготовить полный профиль
 останавливает запуск Grafana. Проверьте фактический статус в
 `/var/lib/grafana/bioetl-bootstrap-status.json` и пути в выбранном файле
@@ -1883,9 +1886,10 @@ processed records are different states. Treat generic `No data` as
 
 In default soft bootstrap, missing or foreign Ops HTTP identity no longer opens
 these panels with datasource errors. Grafana selects same-UID static dashboards
-with the explicit `Ops HTTP not provisioned` notice. Inspect
+with the explicit `Full dashboard profile unavailable` notice. Inspect
 `/var/lib/grafana/bioetl-bootstrap-status.json`: only
-`ops_http=ready`, `reason=identity_matched`, and `dashboard_profile=full`
+`prometheus=ready`, `ops_http=ready`, `reason=identity_matched`,
+`dashboard_reason=full_provisioned`, and `dashboard_profile=full`
 authorize interpretation of the HTTP-backed panels.
 
 ```powershell

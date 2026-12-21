@@ -876,7 +876,11 @@
               },
               {
                 "id": "custom.width",
-                "value": 52
+                "value": 80
+              },
+              {
+                "id": "custom.minWidth",
+                "value": 80
               }
             ]
           },
@@ -1784,7 +1788,11 @@
               },
               {
                 "id": "custom.width",
-                "value": 203
+                "value": 256
+              },
+              {
+                "id": "custom.minWidth",
+                "value": 256
               }
             ]
           },

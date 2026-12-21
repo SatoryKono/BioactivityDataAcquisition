@@ -26,6 +26,7 @@ _WRAP_RUN_FIELDS = {"Pipeline", "Started (browser time)"}
 _WRAP_TEXT = "custom.wrapText"
 _CELL_OPTIONS = "custom.cellOptions"
 _CUSTOM_WIDTH = "custom.width"
+_CUSTOM_MIN_WIDTH = "custom.minWidth"
 _CURRENT_PRESENTATION = "bioetlCurrentPresentation"
 _SNAPSHOT_PREFIX = "TIME RANGE SNAPSHOT · "
 # Grafana's custom date format uses the dashboard timezone. Split hours and
@@ -41,6 +42,21 @@ _LABEL_TRANSLATIONS = {
     "не применимо": "N/A",
 }
 _TRANSLATABLE_KEYS = frozenset({"text", "title", "description", "noValue"})
+
+
+def _enforce_adaptive_field_width(panel: dict, widths: dict[str, int]) -> None:
+    """Reserve space for the text and table controls in wide Adaptive tables."""
+    for override in panel.get("fieldConfig", {}).get("overrides", []):
+        name = override.get("matcher", {}).get("options")
+        if name not in widths:
+            continue
+        props = override["properties"]
+        floor = widths[name]
+        for prop in props:
+            if prop["id"] in {_CUSTOM_WIDTH, _CUSTOM_MIN_WIDTH}:
+                prop["value"] = max(floor, prop["value"])
+        if not any(prop["id"] == _CUSTOM_MIN_WIDTH for prop in props):
+            props.append({"id": _CUSTOM_MIN_WIDTH, "value": floor})
 
 
 def enable_adaptive_catalog(dashboard: dict[str, Any]) -> None:
@@ -80,6 +96,15 @@ def enable_adaptive_catalog(dashboard: dict[str, Any]) -> None:
     # retaining that menu for the narrow view and full details.
     for override in panel.get("fieldConfig", {}).get("overrides", []):
         _restore_catalog_field(override, actions)
+    # UNKNOWN needs 83 px at normal zoom before table padding is applied.
+    _enforce_adaptive_field_width(
+        panel,
+        {
+            "Overview": 104,
+            _DATA_QUALITY: 104,
+            "Replay Readiness": 104,
+        },
+    )
     if "description" in panel:
         panel["description"] = panel["description"].replace(
             "Compact view: Pipeline, Run ID, Started, Overview and Replay Readiness. "
@@ -698,6 +723,9 @@ def _adapt_incident(dashboard: dict) -> None:
             view = panel["options"]["currentView"]
             view["compactFields"] = compact_fields[panel_id]
             view["options"]["hiddenDetailFields"] = routing_fields[panel_id]
+            _enforce_adaptive_field_width(
+                panel, {2010: {"Rank": 80}, 2005: {"alertname": 256}}[panel_id]
+            )
         elif panel_id == 22011:
             panel["description"] = panel["description"].replace(
                 "Empty successful result means no matching threshold crossings; query failures are errors.",
