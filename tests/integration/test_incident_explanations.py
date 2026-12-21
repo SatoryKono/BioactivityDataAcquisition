@@ -16,6 +16,23 @@ pytestmark = pytest.mark.integration
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_read_failure_severity_refers_to_the_count_panel(profile):
+    """#15094: the ratio must identify its selected-range count companion."""
+    dashboard = json.loads(
+        Path(f"grafana/{profile}/bioetl-incident-v1.json").read_text(encoding="utf-8")
+    )
+    panels = {
+        panel["id"]: panel
+        for item in dashboard["panels"]
+        for panel in (item, *item.get("panels", []))
+    }
+    assert panels[8804]["title"] == "Track Global Read Failures"
+    assert panels[4]["title"] == "Inspect DQ Alert Conditions"
+    assert "Track Global Read Failures (8804)" in panels[136]["description"]
+    assert "Track Global Read Failures (4)" not in panels[136]["description"]
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
 def test_missing_sample_mapping_and_bounded_comparisons_survive_both_profiles(profile):
     dashboard = json.loads(
         Path(f"grafana/{profile}/bioetl-incident-v1.json").read_text(encoding="utf-8")
