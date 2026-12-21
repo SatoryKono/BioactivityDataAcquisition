@@ -28,6 +28,9 @@ from scripts.ops.observability.grafana._gr_db_corrections import (
     _DQ_ACCOUNTING_INPUTS,
     _override,
 )
+from scripts.ops.observability.grafana._provider_evidence_columns import (
+    PROVIDER_REPORT_LABEL,
+)
 from scripts.ops.observability.grafana._replay_readiness_design import (
     REPLAY_NEXT_ACTION,
     REPLAY_SELECT_RUN,
@@ -381,7 +384,8 @@ _OV_PROVIDER = (
     "($d := presentation_domains[domain = 'Provider'][0]; "
     "$cached := $d.reason = 'cached_bronze_no_remote_probe'; "
     "$saved := evidence_availability in ['AVAILABLE', 'legacy_no_snapshot']; "
-    "$completed := summary[0].completed_at; "
+    + PROVIDER_REPORT_LABEL
+    + "$completed := summary[0].completed_at; "
     + _TIMESTAMP_SECONDS
     + "$age := $completed ? $floor($millis()/1000 - $secs($completed)) : null; "
     "$seconds := $age != null ? ($age >= 0 ? $age : 0) : 0; "
@@ -405,10 +409,9 @@ _OV_PROVIDER = (
     "or $p.check_result = 'SOURCE ERROR' ? $p.check_result : "
     "($p.evidence = 'PRESENT' and $p.check_result ? $p.check_result : 'UNKNOWN')))); "
     "$reason := $d.reason_display; "
-    "$label := $saved or $cached ? 'Open report' : '—'; "
     "$merge([$p, {'data_source': $source, 'check_performed': $performed, "
     "'check_result_display': $result, 'reason': $reason, "
-    "'observed_display': $observed, 'report_label': $label, "
+    "'observed_display': $observed, 'report_label': $reportLabel, "
     "'provider_check_scope': $p.provider and $p.provider != '—' ? "
     "'First provider: ' & $string($p.provider) : 'Provider not recorded', "
     "'provider_check_note': $cached ? 'Cached Bronze; API not called. Probe time: N/A (not performed).' : "
