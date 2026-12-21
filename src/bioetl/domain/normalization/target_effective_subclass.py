@@ -44,6 +44,8 @@ from bioetl.domain.normalization.target_subclass_reviews import (
     SubclassReview,
 )
 
+type _Record = Mapping[str, object]
+
 EFFECTIVE_SUBCLASS_VERSION = "1.1.0"
 EFFECTIVE_SUBCLASS_MARKER = "effective_subclass_projection_version"
 _UNRESOLVED = {
@@ -82,7 +84,7 @@ def _object(value: object) -> dict[str, object]:
     return parsed
 
 
-def _same_reported_form(review: SubclassReview, ec: Mapping[str, object]) -> bool:
+def _same_reported_form(review: SubclassReview, ec: _Record) -> bool:
     codes = ec.get("component_codes")
     return (
         ec.get("component_form") == review.form
@@ -102,7 +104,7 @@ def _reported_groups_match(
 
 
 def _reviewed_enzyme_decision(
-    review: SubclassReview, status: str, ec: Mapping[str, object]
+    review: SubclassReview, status: str, ec: _Record
 ) -> _Decision | None:
     if not review.reaction_levels:
         if status in {"unassigned", "insufficient_evidence"}:
@@ -118,9 +120,7 @@ def _reviewed_enzyme_decision(
     return None
 
 
-def _enzyme_decision(
-    row: Mapping[str, object], evidence: Mapping[str, object]
-) -> _Decision:
+def _enzyme_decision(row: _Record, evidence: _Record) -> _Decision:
     ec = _object(row.get("ec_evidence"))
     status = str(row["ec_assignment_status"])
     if (review := scoped_subclass_review(row, evidence, ENZYME_REVIEWS)) and (
@@ -140,9 +140,7 @@ def _enzyme_decision(
     return _Decision(_UNRESOLVED["Enzyme"], "unresolved", reason)
 
 
-def _transporter_branch(
-    row: Mapping[str, object], evidence: Mapping[str, object]
-) -> _Decision | None:
+def _transporter_branch(row: _Record, evidence: _Record) -> _Decision | None:
     working = row.get("target_working_subclass")
     if not isinstance(working, str) or working not in _TRANSPORTER_GROUPS:
         return None
@@ -160,7 +158,7 @@ def _transporter_branch(
     )
 
 
-def _other_transporter(row: Mapping[str, object]) -> _Decision:
+def _other_transporter(row: _Record) -> _Decision:
     if row.get("target_working_subclass") == _OTHER_TRANSPORTER:
         return _Decision(_OTHER_TRANSPORTER, "family", "other_transporter_branch")
     return _Decision(
@@ -168,9 +166,7 @@ def _other_transporter(row: Mapping[str, object]) -> _Decision:
     )
 
 
-def _transporter_decision(
-    row: Mapping[str, object], evidence: Mapping[str, object]
-) -> _Decision:
+def _transporter_decision(row: _Record, evidence: _Record) -> _Decision:
     if branch := _transporter_branch(row, evidence):
         return branch
     if review := verified_transporter_review(row, evidence):
@@ -186,9 +182,7 @@ def _transporter_decision(
     return _Decision(_UNRESOLVED["Transporter"], "unresolved", str(evidence["reason"]))
 
 
-def _select_effective_subclass(
-    row: Mapping[str, object], evidence: Mapping[str, object]
-) -> _Decision:
+def _select_effective_subclass(row: _Record, evidence: _Record) -> _Decision:
     parent = row.get("effective_class")
     if parent == "Enzyme":
         return _enzyme_decision(row, evidence)
@@ -196,14 +190,16 @@ def _select_effective_subclass(
         return _transporter_decision(row, evidence)
     if parent == "Ion Channel":
         return _Decision(*ion_channel_decision(row, evidence))
-    if parent == "Receptor" and confirmed_nuclear_receptor(row):
+    return _nuclear_receptor_decision(row, evidence)
+
+
+def _nuclear_receptor_decision(row: _Record, evidence: _Record) -> _Decision:
+    if row.get("effective_class") == "Receptor" and confirmed_nuclear_receptor(row):
         return _Decision(NUCLEAR_RECEPTOR_SUBCLASS, "family", str(evidence["reason"]))
     raise ValueError("no effective subclass rule for this parent")
 
 
-def _candidate_family_decision(
-    row: Mapping[str, object], working: Mapping[str, object]
-) -> V4Subclass | None:
+def _candidate_family_decision(row: _Record, working: _Record) -> V4Subclass | None:
     if row.get("effective_class") not in {"Enzyme", "Transporter"}:
         return None
     scope = (row_accessions(row), row_component_id(row))
@@ -220,7 +216,7 @@ def _enzyme_review_prevents_override(base: _Decision) -> bool:
 
 
 def _new_subclass_decision(
-    row: Mapping[str, object], working: Mapping[str, object], base: _Decision
+    row: _Record, working: _Record, base: _Decision
 ) -> V4Subclass | None:
     if _enzyme_review_prevents_override(base):
         return None
@@ -244,7 +240,7 @@ def _projection_markers(projection_version: str) -> dict[str, str | None]:
 
 
 def _decision_evidence(
-    row: Mapping[str, object], working: Mapping[str, object], *, v4: bool
+    row: _Record, working: _Record, *, v4: bool
 ) -> tuple[str, str | None, dict[str, object]]:
     decision = _select_effective_subclass(row, working)
     effective: dict[str, object] = {
@@ -266,7 +262,7 @@ def _decision_evidence(
 
 
 def project_effective_subclass(
-    row: Mapping[str, object], *, projection_version: str = EFFECTIVE_SUBCLASS_VERSION
+    row: _Record, *, projection_version: str = EFFECTIVE_SUBCLASS_VERSION
 ) -> dict[str, str | None]:
     """Keep provenance and the working decision alongside one effective label."""
     output = _projection_markers(projection_version)
@@ -290,7 +286,7 @@ def project_effective_subclass(
 
 
 def valid_effective_subclasses(
-    row: Mapping[str, object],
+    row: _Record,
     *,
     projection_version: str = EFFECTIVE_SUBCLASS_VERSION,
     accepted: Mapping[str, str | None] | None = None,

@@ -41,7 +41,7 @@
     }
   ],
   "projection_version": "1.1.0",
-  "source_tree_sha256": "45f1075db24e98fa66052428e33f1c1535dfc6f6b58dcc5ea5d09c0cd5fee8ae",
+  "source_tree_sha256": "db1d57b788e8ff4d7b86c6e2b8e7fd2c19cdbf3d357463ef4dbb0984fdc36ad6",
   "sha256": {
     "reports/evidence/14795/rf110.csv": "297e708f356fca4ec58d2e3fe4dd7642a8c76b1bf74e8a1a72a1df8fcc91c70d",
     "reports/evidence/14794/input-manifest.json": "1e3373969d60610c06d2cc16bd335bd6faa9589a7060255f8acb9007aa6bed0d",
@@ -54,8 +54,8 @@
     "reports/evidence/14795/copies.csv": "20545c47276ebaf7b70995cc62d29c536295ecfa30306b2cf32076284b04591c",
     "configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
     "configs/reference/iuphar/v37-offline-l2c/profile-offline.template.json": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
-    "src/bioetl/domain/normalization/target_subclass_candidate.py": "c34ea02dc40e3bc864a610fbce47f7e370d64a5b65c74f384876c58dd7594a0f",
-    "src/bioetl/domain/normalization/target_effective_subclass.py": "907b8504776f888d5b339b45af15f2314acb00a042afc95b916fbbdbc07f9ea7"
+    "src/bioetl/domain/normalization/target_subclass_candidate.py": "a036fa82ff22d472dfc75de78f0d53dededc3a8b334eda4e460fc1f5233d86c3",
+    "src/bioetl/domain/normalization/target_effective_subclass.py": "e0b1a25689296bd4234f097f5bac1f7cc6ed4b84a3d2db48284db9d99936a9bd"
   },
   "local_sha256": {
     "mass-v2.py": "ec2a2c7f8fec0d2dab57b8db8088ea68432fed5fb19d25e4a3bc0bd41a017f2c",

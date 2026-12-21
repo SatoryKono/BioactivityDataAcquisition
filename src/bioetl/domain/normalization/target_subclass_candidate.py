@@ -48,22 +48,17 @@ def matches_unprojected_subclasses(row: _Record) -> bool:
     parent = row.get("effective_class")
     if parent not in ("Receptor", "Ion Channel", "Other Protein Target"):
         return True
-    if row.get("target_subclass_status") == "official" and (
-        row.get("iuphar_class") != parent
-        or row.get("effective_source") != "iuphar_normalized"
-    ):
-        return False
-    return current == _selected_subclasses(row)
-
-
-def _selected_subclasses(row: _Record) -> object:
     source = row.get("effective_source")
-    if source == "iuphar_normalized":
-        return row.get("iuphar_subclasses", "[]")
-    if source == "local_rule":
-        # The short Composite contract cannot attest an omitted nonempty local set.
-        return row.get("local_subclasses", "[]")
-    return "[]"
+    official = row.get("iuphar_subclasses", "[]")
+    if row.get("target_subclass_status") == "official":
+        expected = (parent, "iuphar_normalized", current)
+        return (row.get("iuphar_class"), source, official) == expected
+    # A compact row cannot prove an omitted nonempty local set.
+    labels = {
+        "iuphar_normalized": official,
+        "local_rule": row.get("local_subclasses", "[]"),
+    }
+    return current == labels.get(str(source), "[]")
 
 
 def _present(value: object) -> bool:
