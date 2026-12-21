@@ -1,0 +1,70 @@
+{
+  "blockers": [
+    "NO_CANDIDATE",
+    "NO_INDEPENDENT_REFERENCE",
+    "NO_COMPLETE_COMPOSITE_REPLAY",
+    "NO_RECOVERY_RECEIPT"
+  ],
+  "enrichment": "partial",
+  "gold_contract": "1.7.0",
+  "inputs": {
+    "14814/passport.json": "d5ab2b82850d32ad86b658d28fdac8245e5a42ff41fa62d8cbe20bbcaab897f0",
+    "14814/readback.csv": "b6c30999ac748d10d4d2460296a3bc91eea3ebd08eb5f8d42a7f38bfc16f04f4",
+    "14821/receipt.json": "23cd0b10b9b81e15f823a20a9f4930c9e724f084dd18b64d62f0686fdb45cf98",
+    "14822/controls.json": "7387b4563dedab40e2f3f9e86f06272b4c1df7894cbefeb828e0b592827edb3f",
+    "14822/profile.json": "ae2f8dd0b862cd3f7c55746fbd96f7961c43175c0b8233c9ff748f48c63ad4a6",
+    "14822/receipt.json": "d1e14bec946b9ff0830ac1618d3024208ae91389d5896813d497d78e30a56728",
+    "14830/manifest.json": "80016e1272fd9f144e5f086f9daf2403c23a46967f0560d855ca6915160972ce"
+  },
+  "profile": "TC-RF-220-research-v1",
+  "providers": [
+    "chembl"
+  ],
+  "release": "NO_GO",
+  "research_sha256": "7935e1180495acbc8908ef4f0a281030ac6b48bb30948726475fb84ffc190c3a",
+  "technical": {
+    "decisions": {
+      "DENY_L2D": 954,
+      "PRESERVE_BASELINE": 8159
+    },
+    "gold": 9113,
+    "projection_sha256": "5102384e840d5909927c0d9c7fa873dc7f45f65c26afee3c61f24574a12769df",
+    "rejected": {
+      "channel_priority": [
+        "CHEMBL1250412",
+        "CHEMBL1628470",
+        "CHEMBL3714706",
+        "CHEMBL3721309"
+      ],
+      "subclass": [
+        "CHEMBL1781859",
+        "CHEMBL1781861",
+        "CHEMBL2073692",
+        "CHEMBL2073696",
+        "CHEMBL2073707",
+        "CHEMBL2073715",
+        "CHEMBL2366456",
+        "CHEMBL2683",
+        "CHEMBL2830",
+        "CHEMBL2865",
+        "CHEMBL2986",
+        "CHEMBL3085616",
+        "CHEMBL3494",
+        "CHEMBL3509590",
+        "CHEMBL3509595",
+        "CHEMBL3770",
+        "CHEMBL4169",
+        "CHEMBL4523388",
+        "CHEMBL5291533",
+        "CHEMBL5453",
+        "CHEMBL5465310",
+        "CHEMBL5465311",
+        "CHEMBL6067237",
+        "CHEMBL6184",
+        "CHEMBL6197"
+      ]
+    },
+    "silver": 10714
+  },
+  "unaccounted": []
+}

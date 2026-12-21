@@ -742,6 +742,12 @@ _RF217_TESTS = (
     "tests/unit/iuphar_target_class/test_taxonomy_profile.py",
 )
 
+_RF220_READBACK = "tests/contract/test_taxonomy_cohort_readback.py"
+_RF220_TESTS = (
+    _RF220_READBACK,
+    "tests/unit/iuphar_target_class/test_taxonomy_cohort_profile.py",
+)
+
 AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ".agents/setup": (AMP_ORB_SETUP_TEST, PUBLIC_FETCH_TEST),
     **dict.fromkeys(
@@ -1708,9 +1714,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ENZYME_ACTIVITY_READBACK_TEST,
     ),
     "src/iuphar_target_class/protein_axes.py": ("tests/contract/test_protein_axes.py",),
-    "src/iuphar_target_class/taxonomy_cohort_profile.py": (
-        "tests/unit/iuphar_target_class/test_taxonomy_cohort_profile.py",
-    ),
+    "src/iuphar_target_class/taxonomy_cohort_profile.py": _RF220_TESTS,
     "src/iuphar_target_class/reviewed_profile.py": (IUPHAR_REVIEWED_PROFILE_TEST,),
     "src/iuphar_target_class/reference_coverage.py": (
         "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
@@ -4227,9 +4231,8 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14821/": (
         "tests/unit/iuphar_target_class/test_taxonomy_eligibility.py",
     ),
-    "reports/evidence/14822/": (
-        "tests/unit/iuphar_target_class/test_taxonomy_cohort_profile.py",
-    ),
+    "reports/evidence/14822/": _RF220_TESTS,
+    "reports/evidence/14823/": _RF220_TESTS,
     "reports/evidence/14833/": (
         "tests/unit/iuphar_target_class/test_gpcr_review_14833.py",
     ),
@@ -4310,8 +4313,14 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
-    "tests/contract/_rf103_": ("tests/contract/test_rf103_readback.py",),
-    "reports/evidence/14814/": ("tests/contract/test_rf103_readback.py",),
+    "tests/contract/_rf103_": (
+        "tests/contract/test_rf103_readback.py",
+        _RF220_READBACK,
+    ),
+    "reports/evidence/14814/": (
+        "tests/contract/test_rf103_readback.py",
+        _RF220_READBACK,
+    ),
     "reports/evidence/14852/": (PROTEIN_FAMILY_AXIS_TEST,),
     "reports/evidence/14854/": (PROTEIN_ACTIVITY_TEST, ENZYME_ACTIVITY_READBACK_TEST),
     "reports/evidence/14853/": (MOLECULAR_FUNCTION_TEST,),
