@@ -164,6 +164,9 @@ def _verify_packet(record: Record, row: Row, proof: str) -> None:
         or row["effective_class"] != record["parent"]
     ):
         raise ValueError("packet and Gold evidence disagree")
+    if record["parent"] == _OTHER:
+        _verify_other(record, row)
+        return
     if record["parent"] != "Enzyme":
         raise ValueError("unknown packet parent")
     assignment = historical["effective_subclass"]
@@ -250,3 +253,38 @@ def _packet_profile(
 def load_enzyme_profile(root: Path) -> ReviewedProfile:
     """Use the reviewed EC cohort only, excluding all historical assignments."""
     return _packet_profile(root, "Enzyme", _ENZYME_PACKETS)
+
+
+# Public manifest digests for the four corrected RF-104 packets (revision 2).
+_OTHER_PACKETS = {
+    14902: "22b009d9b4e1cb4d831f5cd924f687ca64a37f0a3f0270dface0a3c0048e0e44",  # pragma: allowlist secret
+    14903: "ef361777753b917c02b0f4d1e8cc8435f15b3e5de400aed9f5b8d9239a9702b9",  # pragma: allowlist secret
+    14904: "6bbbd3d64b9248d4dedba45f2f4cdd366a0ee398a2e6ebbf13c45334021b9972",  # pragma: allowlist secret
+    14905: "97ccd3e92f23508f5cfbbcfd803c05309e17ca128955fc37f0733a53e1622f95",  # pragma: allowlist secret
+}
+_OTHER = "Other Protein Target"
+
+
+def _other_labels(record: Record) -> str:
+    if record["gold_v13_reason"] == "direct_provider_family_type":
+        return '["Other protein targets"]'
+    if record["gold_v13_reason"] in {"parent_class_unconfirmed", "source_unavailable"}:
+        return "[]"
+    raise ValueError("unexpected RF-104 evidence")
+
+
+def _verify_other(record: Record, row: Row) -> None:
+    """Keep the official generic label distinct from a proposed family."""
+    labels = _other_labels(record)
+    official = record["gold_v13_reason"] == "direct_provider_family_type"
+    if (
+        (row["iuphar_target_id"] is not None) != official
+        or row["iuphar_subclasses"] != labels
+        or row["effective_subclasses"] != labels
+    ):
+        raise ValueError("Other Protein Target evidence changed")
+
+
+def load_other_protein_profile(root: Path) -> ReviewedProfile:
+    """Bind RF-104 assessments to RF-103 without admitting any proposed label."""
+    return _packet_profile(root, _OTHER, _OTHER_PACKETS)

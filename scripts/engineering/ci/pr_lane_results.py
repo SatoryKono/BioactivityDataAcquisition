@@ -4333,6 +4333,11 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/contract/test_enzyme_activity_cohort.py",
         ENZYME_ACTIVITY_READBACK_TEST,
     ),
+    "reports/evidence/14825/": (IUPHAR_REVIEWED_PROFILE_TEST,),
+    "reports/evidence/14902/": (IUPHAR_REVIEWED_PROFILE_TEST,),
+    "reports/evidence/14903/": (IUPHAR_REVIEWED_PROFILE_TEST,),
+    "reports/evidence/14904/": (IUPHAR_REVIEWED_PROFILE_TEST,),
+    "reports/evidence/14905/": (IUPHAR_REVIEWED_PROFILE_TEST,),
 }
 
 FAST_GOVERNANCE = "fast-governance"
