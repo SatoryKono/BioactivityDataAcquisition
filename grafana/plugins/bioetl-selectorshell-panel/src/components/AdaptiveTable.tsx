@@ -308,18 +308,15 @@ type CompactRowsProps = Readonly<{
 }>;
 
 function CompactRows({fields, row, isRuns, isPaged, title, currentPage, rowCount, onPageChange, onDetails, onReasonDetails, fullRunId}: CompactRowsProps) {
+  const detailAction = onReasonDetails
+    ? <ReasonDetailsButton row={row} onOpen={onReasonDetails} />
+    : <button className={more} aria-label="Open full details" title="Full details" onClick={() => onDetails(row)}>⋯</button>;
   return (
         <>
           <table aria-label={isRuns ? 'Selected catalog row' : title}>
             <tbody>{fields.map((field, index) => (
               <tr key={field.name}>
-                <th scope="row">{label(field)}{!isPaged && index === 0 ? (
-                  onReasonDetails ? (
-                    <ReasonDetailsButton row={row} onOpen={onReasonDetails} />
-                  ) : (
-                    <button className={more} aria-label="Open full details" title="Full details" onClick={() => onDetails(row)}>⋯</button>
-                  )
-                ) : null}</th>
+                <th scope="row">{label(field)}{!isPaged && index === 0 && detailAction}</th>
                 <td>{isRuns && label(field) === 'Overview'
                   ? <div className={compactResult}><RunStatus field={field} row={row} /><OverviewAction field={field} row={row} /></div>
                   : <Value field={field} row={row} preview={!isRuns} wrapPipeline={isRuns && label(field) === 'Pipeline'} fullRunId={fullRunId} />}</td>
@@ -583,8 +580,74 @@ function useReasonDetails(detailRow: number | null, selectRow: (row: number | nu
   };
 }
 
+function extendedReasonAvailable(
+  fields: Field[], reasonFields: string[] | undefined, row: number, isPaged: boolean
+): boolean {
+  return !isPaged && fields.some((field) =>
+    reasonFields?.includes(label(field)) && valueText(field, row).length > LONG_REASON_CHARACTERS
+  );
+}
+
+type WideTableProps = Readonly<{
+  panel: PanelProps<AdaptiveTableOptions>;
+  frame: DataFrame;
+  bounds: {width: number; height: number} | null;
+  showReason: boolean;
+  staleNotice?: string;
+  row: number;
+  openReasonDetails: (row: number, button: HTMLButtonElement) => void;
+  compactOnPanelWidth: boolean;
+  isRuns: boolean;
+}>;
+
+function WideTable({panel, frame, bounds, showReason, staleNotice, row, openReasonDetails, compactOnPanelWidth, isRuns}: WideTableProps) {
+  const {width, height, options, fieldConfig, timeRange} = panel;
+  const reservedHeight = (showReason ? REASON_ACTION_HEIGHT : 0) + (staleNotice ? 24 : 0);
+  return (
+    <>
+      {showReason && (
+        <div className={reasonActionBar}>
+          <ReasonDetailsButton row={row} onOpen={openReasonDetails} />
+        </div>
+      )}
+      <Table
+        data={frame}
+        // PanelProps include the host border. Size the grid from the actual
+        // content box, retaining its one-pixel border on each side.
+        width={Math.max(0, (bounds?.width ?? width) - 2)}
+        height={Math.max(0, (bounds?.height ?? height) - 2 - reservedHeight)}
+        fieldConfig={fieldConfig}
+        enablePagination={(compactOnPanelWidth && !isRuns) || options.enablePagination === true || options.footer?.enablePagination === true}
+        cellHeight={options.cellHeight}
+        noHeader={options.showHeader === false}
+        sortBy={options.sortBy}
+        noPanelPadding
+        contentAwareWidthsEnabled
+        preventHorizontalOverflow
+        timeRange={timeRange}
+      />
+    </>
+  );
+}
+
+function resolveTableLayout(
+  options: AdaptiveTableOptions,
+  bounds: {width: number; borderWidth: number} | null,
+  viewport: number,
+  width: number
+) {
+  const isRuns = options.viewMode === 'runs';
+  // The docked menu can constrain a desktop panel below the readable ten-column width.
+  const isPaged = isRuns || options.viewMode === 'rows';
+  // The comparison grid can gain a vertical scrollbar. Its border box stays stable.
+  const layoutWidth = isRuns ? bounds?.borderWidth : bounds?.width;
+  const compactOnPanelWidth = isPaged && !options.compactViewportOnly;
+  const mode = tableMode(isRuns, compactOnPanelWidth, viewport, layoutWidth ?? width);
+  return {isRuns, isPaged, compactOnPanelWidth, mode};
+}
+
 const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => {
-  const { data, width, height, options, fieldConfig, timeRange } = props;
+  const { data, width, options } = props;
   const rawFrame = data.series.find((item) => item.length > 0);
   const [page, setPage] = useState(0);
   const { detailRow, selectRow } = useDetailSelection(rawFrame);
@@ -607,13 +670,7 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
   const rowOrder = useMemo(() => orderedRows(frame, options.sortBy), [frame, options.sortBy]);
   const currentPage = Math.min(page, Math.max(0, rowOrder.length - 1));
   const row = rowOrder[currentPage] ?? 0;
-  const isRuns = options.viewMode === 'runs';
-  // The docked menu can constrain a desktop panel below the readable ten-column width.
-  const isPaged = isRuns || options.viewMode === 'rows';
-  // The comparison grid can gain a vertical scrollbar. Its border box stays stable.
-  const layoutWidth = isRuns ? bounds?.borderWidth : bounds?.width;
-  const compactOnPanelWidth = isPaged && !options.compactViewportOnly;
-  const mode = tableMode(isRuns, compactOnPanelWidth, viewport, layoutWidth ?? width);
+  const {isRuns, isPaged, compactOnPanelWidth, mode} = resolveTableLayout(options, bounds, viewport, width);
 
   // Supported Grafana versions expose query details through errors. A failed
   // request remains unavailable even when no details accompany its state.
@@ -631,10 +688,7 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
     return <div className={shell}>UNKNOWN · Required fields unavailable</div>;
   }
 
-  const hasLongReason = !isPaged && fields.some((field) =>
-    options.reasonDetailFields?.includes(label(field)) && valueText(field, row).length > LONG_REASON_CHARACTERS
-  );
-  const wideReasonAction = hasLongReason && mode === 'wide';
+  const hasLongReason = extendedReasonAvailable(fields, options.reasonDetailFields, row, isPaged);
   let table: React.ReactNode;
   if (mode === 'comparison') {
     table = <RunComparison frame={frame} rows={rowOrder} onDetails={selectRow} />;
@@ -647,29 +701,9 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
     );
   } else {
     table = (
-      <>
-      {wideReasonAction && (
-        <div className={reasonActionBar}>
-          <ReasonDetailsButton row={row} onOpen={openReasonDetails} />
-        </div>
-      )}
-      <Table
-        data={displayFrame as DataFrame}
-        // PanelProps include the host border. Size the grid from the actual
-        // content box, retaining its one-pixel border on each side.
-        width={Math.max(0, (bounds?.width ?? width) - 2)}
-        height={Math.max(0, (bounds?.height ?? height) - 2 - (wideReasonAction ? REASON_ACTION_HEIGHT : 0) - (staleNotice ? 24 : 0))}
-        fieldConfig={fieldConfig}
-        enablePagination={(compactOnPanelWidth && !isRuns) || options.enablePagination === true || options.footer?.enablePagination === true}
-        cellHeight={options.cellHeight}
-        noHeader={options.showHeader === false}
-        sortBy={options.sortBy}
-        noPanelPadding
-        contentAwareWidthsEnabled
-        preventHorizontalOverflow
-        timeRange={timeRange}
-      />
-      </>
+      <WideTable panel={props} frame={displayFrame as DataFrame} bounds={bounds} showReason={hasLongReason}
+        staleNotice={staleNotice} row={row} openReasonDetails={openReasonDetails}
+        compactOnPanelWidth={compactOnPanelWidth} isRuns={isRuns} />
     );
   }
 
