@@ -1072,3 +1072,81 @@ def test_operator_recovery_uses_the_pinned_profile_and_report(
         DeltaTable(str(table)).to_pyarrow_table()["target_id"][0].as_py()
         for table in (silver, gold)
     } == {"previous"}
+
+
+def test_interrupted_pair_write_is_not_an_accepted_observation_baseline(
+    tmp_path: Path,
+) -> None:
+    from scripts.ops.target_classification_contour import classification_change_report
+    from tests.unit.scripts.ops.test_target_classification_contour import (
+        _composite_baseline,
+        _composite_gold,
+        _composite_rows,
+        _publish_target,
+        _swapped_rows,
+        _target_rows,
+    )
+
+    target, composite = _composite_baseline(tmp_path)
+    receipts = {
+        "target_baseline": target,
+        "target_attempt": target,
+        "composite_baseline": composite,
+        "composite_attempt": composite,
+    }
+    silver = Path(composite.store.sealed_targets(
+        run_id=composite.run_id, attempt_id=composite.attempt_id
+    ).silver_uri)
+    partial = silver / "partial-pair.marker"
+    partial.write_text("interrupted", encoding="utf-8")
+    gold_log = Path(
+        composite.store.sealed_targets(
+            run_id=composite.run_id, attempt_id=composite.attempt_id
+        ).gold_uri
+    )
+    hidden = tmp_path / "hidden-gold"
+    gold_log.rename(hidden)
+    interrupted = classification_change_report(**receipts)
+    assert interrupted and interrupted["status"] == "unavailable"
+    assert interrupted["reason"] in {
+        "gold: table_missing",
+        "gold: version_unavailable",
+    }
+    assert interrupted["baseline_promoted"] is False
+    hidden.rename(gold_log)
+    partial.unlink()
+    recovered = classification_change_report(**receipts)
+    assert recovered and recovered == classification_change_report(**receipts)
+    assert recovered["status"] == "observed"
+    assert recovered["baseline_promoted"] is False
+
+    changed = _swapped_rows(_target_rows())
+    joined = _swapped_rows(_composite_rows(), composite=True)
+    current = _publish_target(tmp_path / "target", "changed", changed, changed)
+    merged = _publish_target(
+        tmp_path, "changed", joined, _composite_gold(joined), composite=True
+    )
+    observed = classification_change_report(
+        target_baseline=target,
+        target_attempt=current,
+        composite_baseline=composite,
+        composite_attempt=merged,
+    )
+    assert observed and "effective_source" in observed["summary"]["telemetry"]
+    restored = _composite_rows()[::-1]
+    later = _publish_target(
+        tmp_path, "restored", restored, _composite_gold(restored), composite=True
+    )
+    replay = classification_change_report(
+        target_baseline=target,
+        target_attempt=target,
+        composite_baseline=composite,
+        composite_attempt=later,
+    )
+    assert replay and replay["summary"]["telemetry"] == {}
+    assert replay == classification_change_report(
+        target_baseline=target,
+        target_attempt=target,
+        composite_baseline=composite,
+        composite_attempt=later,
+    )

@@ -1436,3 +1436,69 @@ def test_abandon_refuses_a_mismatched_durable_attempt_record(classification_boun
     with pytest.raises(ValueError, match="pins mismatch"):
         owner.abandon_attempt(**params)
     assert not (attempt / "outcome.json").exists()
+
+
+def test_interrupted_publication_is_unavailable_and_reread_is_stable(tmp_path):
+    from scripts.ops.target_classification_contour import classification_change_report
+    from tests.unit.scripts.ops.test_target_classification_contour import (
+        _composite_baseline,
+        _composite_gold,
+        _composite_rows,
+        _publish_target,
+        _swapped_rows,
+        _target_rows,
+    )
+
+    target, composite = _composite_baseline(tmp_path)
+    receipts = {
+        "target_baseline": target,
+        "target_attempt": target,
+        "composite_baseline": composite,
+        "composite_attempt": composite,
+    }
+    manifest = tmp_path / "evidence" / composite.run_id / "manifest.json"
+    moved = manifest.rename(tmp_path / "interrupted-manifest.json")
+    interrupted = classification_change_report(**receipts)
+    assert interrupted and interrupted["status"] == "unavailable"
+    assert interrupted["reason"] == "publication_incomplete"
+    assert interrupted["baseline_promoted"] is False
+    assert "summary" not in interrupted
+    moved.rename(manifest)
+    recovered = classification_change_report(**receipts)
+    assert recovered and recovered["status"] == "observed"
+    assert recovered == classification_change_report(**receipts)
+    assert recovered["baseline_promoted"] is False
+
+    changed = _swapped_rows(_target_rows())
+    joined = _swapped_rows(_composite_rows(), composite=True)
+    current = _publish_target(tmp_path / "target", "changed", changed, changed)
+    merged = _publish_target(
+        tmp_path, "changed", joined, _composite_gold(joined), composite=True
+    )
+    observed = classification_change_report(
+        target_baseline=target,
+        target_attempt=current,
+        composite_baseline=composite,
+        composite_attempt=merged,
+    )
+    assert observed and observed["summary"]["telemetry"]["effective_source"] >= 1
+    restored_target_rows = _target_rows()[::-1]
+    restored_composite_rows = _composite_rows()[::-1]
+    later_target = _publish_target(
+        tmp_path / "target", "restored", restored_target_rows, restored_target_rows
+    )
+    later_composite = _publish_target(
+        tmp_path,
+        "restored",
+        restored_composite_rows,
+        _composite_gold(restored_composite_rows),
+        composite=True,
+    )
+    restored = classification_change_report(
+        target_baseline=target,
+        target_attempt=later_target,
+        composite_baseline=composite,
+        composite_attempt=later_composite,
+    )
+    assert restored and restored["summary"]["telemetry"] == {}
+    assert restored["baseline_promoted"] is False

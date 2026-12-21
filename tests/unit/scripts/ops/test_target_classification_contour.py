@@ -1840,3 +1840,69 @@ def test_classification_change_report_rejects_incompatible_profiles(
             report and report["status"] == "unavailable" and report["reason"] == reason
         )
         assert "changes" not in report
+
+
+def test_classification_change_report_accepts_only_the_named_migration(
+    tmp_path: Path,
+) -> None:
+    target, composite = _composite_baseline(tmp_path)
+
+    def migrated(rows: list[dict[str, object]]) -> list[dict[str, object]]:
+        changed = []
+        for row in rows:
+            item = dict(row)
+            if item.get("target_id") == "CHEMBL2":
+                item["effective_source"] = "migrated"
+            changed.append(item)
+        return changed
+
+    target_rows = migrated(_target_rows())
+    composite_rows = migrated(_composite_rows())
+    current = _publish_target(tmp_path / "target", "changed", target_rows, target_rows)
+    merged = _publish_target(
+        tmp_path,
+        "changed",
+        composite_rows,
+        _composite_gold(composite_rows),
+        composite=True,
+    )
+    receipts = {
+        "target_baseline": target,
+        "target_attempt": current,
+        "composite_baseline": composite,
+        "composite_attempt": merged,
+    }
+    flagged = classification_change_report(**receipts)
+    assert flagged and flagged["status"] == "observed"
+    assert flagged["summary"]["flagged"] == ["CHEMBL2"]
+    assert flagged["summary"]["telemetry"] == {"effective_source": 4}
+    allowed = {
+        "version": "fixture-migration-v1",
+        "allowed": [{"target_id": "CHEMBL2", "fields": ["effective_source"]}],
+    }
+    approved = classification_change_report(**receipts, approved_migration=allowed)
+    assert approved and approved["status"] == "observed"
+    assert approved["baseline_promoted"] is False
+    assert approved["approved_migration"] == {
+        "version": "fixture-migration-v1",
+        "keys": ["CHEMBL2"],
+    }
+    assert approved["summary"]["telemetry"] == {}
+    assert approved["summary"]["flagged"] == []
+    assert approved["approved_changes"]
+    partial = classification_change_report(
+        **receipts,
+        approved_migration={
+            "version": "fixture-migration-v1",
+            "allowed": [{"target_id": "CHEMBL1", "fields": ["effective_class"]}],
+        },
+    )
+    assert partial and partial["summary"]["flagged"] == ["CHEMBL2"]
+    assert partial["summary"]["telemetry"] == {"effective_source": 4}
+    rejected = classification_change_report(
+        **receipts, approved_migration={"allowed": allowed["allowed"]}
+    )
+    assert rejected and rejected["status"] == "unavailable"
+    assert rejected["scope"] == "approved_migration"
+    assert rejected["reason"] == "invalid_migration"
+    assert rejected["baseline_promoted"] is False

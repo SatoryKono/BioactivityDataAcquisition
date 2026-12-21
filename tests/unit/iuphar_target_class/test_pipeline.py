@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 from iuphar_target_class import pipeline
@@ -1989,3 +1990,228 @@ def test_conflicting_or_unknown_primary_never_yields_direct_class(
     assert result.matched_target_id is None
     assert result.iuphar_class is None
     assert result.effective_class is None
+
+
+def _two_class_snapshot():
+    catalog = (
+        CatalogTarget("1", ("P12345",), "R1", "10", "Human", ("receptor",), ()),
+        CatalogTarget("2", ("Q12345",), "E2", "20", "Human", ("enzyme",), ()),
+    )
+    annotations = {}
+    for target_id, family_type, family_id in (
+        ("1", "gpcr", "10"),
+        ("2", "enzyme", "20"),
+    ):
+        raw = f'{{"id":"{target_id}","type":"{family_type}"}}'
+        annotations[target_id] = ProviderAnnotation(
+            target_id,
+            family_type,
+            (family_id,),
+            hashlib.sha256(raw.encode()).hexdigest(),
+            "Human",
+            raw,
+        )
+    return pipeline.IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="fixture-release",
+        complete=True,
+        catalog=catalog,
+        annotations=annotations,
+        family_nodes=(
+            FamilyNode("10", (), "gpcr"),
+            FamilyNode("20", (), "enzyme"),
+        ),
+        type_to_class={"gpcr": "Receptor", "enzyme": "Enzyme"},
+        family_to_class={"10": "Receptor", "20": "Enzyme"},
+        type_to_subclass={
+            "gpcr": "G protein-coupled receptors",
+            "enzyme": "Kinases",
+        },
+        family_to_subclass={
+            "10": "G protein-coupled receptors",
+            "20": "Kinases",
+        },
+    )
+
+
+def _classified_pair():
+    return pipeline.classify_batch(
+        (
+            RawTargetRow("a", {"target_id": "1", "organism": "Human"}, "protein"),
+            RawTargetRow(
+                "b",
+                {"target_id": "2", "uniprot": "Q12345", "organism": "Human"},
+                "protein",
+            ),
+        ),
+        snapshot=_two_class_snapshot(),
+        provenance=_provenance(),
+        run_id="fixed",
+    )
+
+
+def _projection_rows(batch):
+    return [
+        {
+            "target_id": row.result.matched_target_id,
+            "effective_class": row.result.effective_class,
+            "effective_subclasses": list(row.result.effective_subclasses),
+            "effective_source": row.result.effective_source,
+            "decision_status": row.result.decision_status,
+        }
+        for row in batch.rows
+    ]
+
+
+def test_batch_metrics_miss_swapped_classes_that_full_keys_detect():
+    batch = _classified_pair()
+    left, right = batch.rows
+    assert left.result.effective_class == "Receptor"
+    assert right.result.effective_class == "Enzyme"
+    swapped = (
+        replace(
+            left,
+            result=replace(
+                left.result,
+                effective_class=right.result.effective_class,
+                effective_subclasses=right.result.effective_subclasses,
+            ),
+        ),
+        replace(
+            right,
+            result=replace(
+                right.result,
+                effective_class=left.result.effective_class,
+                effective_subclasses=left.result.effective_subclasses,
+            ),
+        ),
+    )
+    before = dict(pipeline._batch_metrics(list(batch.rows), 0))
+    after = dict(pipeline._batch_metrics(list(swapped), 0))
+    assert before == after == {
+        "rows": 2,
+        "invalid_rows": 0,
+        "classified_rows": 2,
+        "class_null": 0,
+    }
+    expected = _projection_rows(batch)
+    actual = [
+        expected[0]
+        | {
+            "effective_class": expected[1]["effective_class"],
+            "effective_subclasses": expected[1]["effective_subclasses"],
+        },
+        expected[1]
+        | {
+            "effective_class": expected[0]["effective_class"],
+            "effective_subclasses": expected[0]["effective_subclasses"],
+        },
+    ]
+    diffs = []
+    for before_row, after_row in zip(expected, actual, strict=True):
+        if before_row["effective_class"] != after_row["effective_class"]:
+            diffs.append(before_row["target_id"])
+    assert diffs == ["1", "2"]
+
+
+def test_batch_metrics_miss_lost_second_subclass():
+    batch = _classified_pair()
+    row = batch.rows[0]
+    filled = replace(
+        row,
+        result=replace(
+            row.result,
+            effective_subclasses=("G protein-coupled receptors", "Kinase"),
+        ),
+    )
+    lost = replace(
+        filled,
+        result=replace(
+            filled.result,
+            effective_subclasses=("G protein-coupled receptors",),
+        ),
+    )
+    before = dict(pipeline._batch_metrics([filled], 0))
+    after = dict(pipeline._batch_metrics([lost], 0))
+    assert before == after
+    assert before["classified_rows"] == 1
+    assert filled.result.effective_subclasses != lost.result.effective_subclasses
+    assert set(lost.result.effective_subclasses) < set(filled.result.effective_subclasses)
+
+
+def test_jun_records_kernel_metrics_apart_from_projection_metrics():
+    from bioetl.domain.entities.target_classification_boundary import (
+        TargetClassificationInput,
+    )
+    from bioetl.infrastructure.adapters.iuphar import (
+        IupharTargetClassificationAdapter,
+        load_profile,
+    )
+    from bioetl.infrastructure.adapters.iuphar.adapter_inputs import adapt_inputs
+    from bioetl.infrastructure.adapters.iuphar.detail_projection import (
+        project_batch_metrics,
+    )
+
+    profile_path = (
+        Path(__file__).resolve().parents[3]
+        / "configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"
+    )
+    profile = load_profile(
+        profile_path,
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+    )
+    business = {
+        "target_id": "CHEMBL4977",
+        "pref_name": "Transcription factor Jun",
+        "target_type": "SINGLE PROTEIN",
+        "taxonomy_id": 9606,
+        "organism": "Homo sapiens",
+        "component_accessions": '["P05412"]',
+    }
+    item = TargetClassificationInput("chembl.target:CHEMBL4977", business)
+    eligible, early = adapt_inputs(
+        (item,), profile, include_detail=True, include_extended=False
+    )
+    assert early == {}
+    classified = pipeline.classify_batch(
+        tuple(eligible),
+        snapshot=profile.snapshot.snapshot,
+        provenance=replace(
+            _provenance(),
+            snapshot_id=profile.snapshot.snapshot.snapshot_id,
+            matching_policy_version=profile.matching_policy_version,
+            rules_version=profile.rules_version,
+            schema_version=profile.classification_schema_version,
+        ),
+        run_id="jun-14679",
+    )
+    kernel = classified.rows[0].result
+    kernel_metrics = dict(pipeline._batch_metrics(list(classified.rows), 0))
+    adapter = IupharTargetClassificationAdapter(profile)
+    projected = adapter.classify_batch(
+        (item,),
+        run_id="jun-14679",
+        run_started_at="2026-12-21T00:00:00Z",
+    )
+    projection = projected.results[0].projection
+    projection_metrics = project_batch_metrics(
+        classified.metrics,
+        {projected.results[0].input_row_id: projected.results[0]},
+        len(eligible),
+    )
+    assert kernel.decision_status == "resolved"
+    assert kernel.effective_class == "Receptor.Nuclear receptor"
+    assert projection["decision_status"] == "resolved"
+    assert projection["effective_class"] == "Receptor.Nuclear receptor"
+    assert kernel_metrics == {
+        "rows": 1,
+        "invalid_rows": 0,
+        "classified_rows": 1,
+        "class_null": 0,
+    }
+    assert projection_metrics == {
+        **kernel_metrics,
+        "not_applicable": 0,
+    }
+    assert dict(projected.metrics) == projection_metrics
+    assert kernel_metrics is not projection_metrics

@@ -688,6 +688,84 @@ def _summarize_readback(
     }
 
 
+def _approved_migration(value: object) -> dict[str, object] | None:
+    """Parse an approved migration: version plus allowed reasons for each key."""
+    if value is None:
+        return None
+    if not isinstance(value, dict):
+        raise ContourEvidenceError("invalid_migration")
+    version = value.get("version")
+    allowed = value.get("allowed")
+    if not _text(version) or not isinstance(allowed, list) or not allowed:
+        raise ContourEvidenceError("invalid_migration")
+    parsed: list[dict[str, object]] = []
+    seen: set[tuple[str, str]] = set()
+    for item in allowed:
+        if not isinstance(item, dict):
+            raise ContourEvidenceError("invalid_migration")
+        target = item.get("target_id")
+        fields = item.get("fields")
+        if not _text(target) or not isinstance(fields, list) or not fields:
+            raise ContourEvidenceError("invalid_migration")
+        names: list[str] = []
+        for field in fields:
+            if not _text(field) or field in names:
+                raise ContourEvidenceError("invalid_migration")
+            names.append(field)
+        key = (cast(str, target), ",".join(names))
+        if key in seen:
+            raise ContourEvidenceError("invalid_migration")
+        seen.add(key)
+        parsed.append({"target_id": target, "fields": names})
+    return {"version": version, "allowed": parsed}
+
+
+def _apply_approved_migration(
+    changes: dict[str, _Changes], migration: dict[str, object]
+) -> tuple[dict[str, _Changes], list[dict[str, object]]]:
+    """Drop only the reasons an approved migration names for that key."""
+    allowed: dict[str, set[str]] = {}
+    for item in cast("list[dict[str, object]]", migration["allowed"]):
+        allowed.setdefault(cast(str, item["target_id"]), set()).update(
+            cast("list[str]", item["fields"])
+        )
+    approved: list[dict[str, object]] = []
+    filtered: dict[str, _Changes] = {}
+    for process, comparisons in changes.items():
+        kept_comparisons: _Changes = {}
+        for name, rows in comparisons.items():
+            if name not in {"silver", "gold"}:
+                kept_comparisons[name] = rows
+                continue
+            kept: list[dict[str, object]] = []
+            for row in rows:
+                permitted = allowed.get(str(row["target_id"]), set())
+                reasons = cast("list[str]", row["reasons"])
+                remaining = [reason for reason in reasons if reason not in permitted]
+                released = [reason for reason in reasons if reason in permitted]
+                if released:
+                    approved.append(
+                        {
+                            "process": process,
+                            "comparison": name,
+                            "target_id": row["target_id"],
+                            "reasons": released,
+                        }
+                    )
+                if remaining:
+                    kept.append(row | {"reasons": remaining})
+            kept_comparisons[name] = kept
+        filtered[process] = kept_comparisons
+    approved.sort(
+        key=lambda row: (
+            str(row["process"]),
+            str(row["comparison"]),
+            str(row["target_id"]),
+        )
+    )
+    return filtered, approved
+
+
 def classification_change_report(
     *,
     target_baseline: TargetReadback | None,
@@ -695,6 +773,7 @@ def classification_change_report(
     composite_baseline: TargetReadback | None,
     composite_attempt: TargetReadback | None,
     enabled: bool = True,
+    approved_migration: object = None,
 ) -> dict[str, object] | None:
     """Build one read-only journal. A missing input invalidates the entire assessment."""
     if not enabled:
@@ -704,6 +783,14 @@ def classification_change_report(
         "mode": "observation",
         "baseline_promoted": False,
     }
+    try:
+        migration = _approved_migration(approved_migration)
+    except ContourEvidenceError as exc:
+        return report | {
+            "status": "unavailable",
+            "scope": "approved_migration",
+            "reason": str(exc),
+        }
     receipts = {
         "target_baseline": target_baseline,
         "target_attempt": target_attempt,
@@ -743,6 +830,19 @@ def classification_change_report(
             layers["target_attempt"],
         ),
     }
+    approved: list[dict[str, object]] = []
+    if migration is not None:
+        changes, approved = _apply_approved_migration(changes, migration)
+        report["approved_migration"] = {
+            "version": migration["version"],
+            "keys": sorted(
+                {
+                    cast(str, item["target_id"])
+                    for item in cast("list[dict[str, object]]", migration["allowed"])
+                }
+            ),
+        }
+        report["approved_changes"] = approved
     cohort = {
         key for pair in layers.values() for table in pair.values() for key in table
     }
