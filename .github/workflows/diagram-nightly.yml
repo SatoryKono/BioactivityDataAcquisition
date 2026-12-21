@@ -180,7 +180,74 @@ jobs:
             echo "Nightly diagram quality budget report was not generated." >> "$GITHUB_STEP_SUMMARY"
           fi
 
+  # Branch-only measurement, not a required status or a scheduled run.
+  mermaid-syntax-timing-pilot:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/chore/mermaid-syntax-timing-pilot'
+    name: Mermaid syntax pilot (${{ matrix.jobs }} workers)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        jobs: [1, 4]
+    steps:
+      - name: Checkout exact measurement SHA
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup Mermaid CLI
+        uses: ./.github/actions/setup-mermaid
+
+      - name: Time full syntax validation
+        shell: bash
+        env:
+          WORKERS: ${{ matrix.jobs }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          start=$SECONDS
+          bash scripts/diagrams/validate_mermaid_syntax.sh \
+            --include-embedded --jobs "$WORKERS" \
+            --puppeteer /tmp/puppeteer-config.json | tee "$RUNNER_TEMP/mermaid-validation.log"
+          printf '%s %s %ss\n' "$GITHUB_SHA" "$WORKERS" "$((SECONDS-start))" \
+            | tee "$RUNNER_TEMP/mermaid-timing.txt"
+          sed -n 's/^Validating //p' "$RUNNER_TEMP/mermaid-validation.log" \
+            | LC_ALL=C sort > "$RUNNER_TEMP/mermaid-inputs.txt"
+          test -s "$RUNNER_TEMP/mermaid-inputs.txt"
+
+      - name: Require rejection of invalid syntax
+        shell: bash
+        env:
+          WORKERS: ${{ matrix.jobs }}
+        run: |
+          set -euo pipefail
+          fixture="$(mktemp -d)"
+          trap 'rm -rf "$fixture"' EXIT
+          printf 'flowchart LR\nA -->\n' > "$fixture/invalid.mmd"
+          status=0
+          bash scripts/diagrams/validate_mermaid_syntax.sh \
+            --docs-root "$fixture" --jobs "$WORKERS" \
+            --puppeteer /tmp/puppeteer-config.json > "$RUNNER_TEMP/mermaid-negative.log" 2>&1 || status=$?
+          cat "$RUNNER_TEMP/mermaid-negative.log"
+          test "$status" -eq 1
+          grep -F 'Validation failed: 1 of 1 diagram(s) failed.' "$RUNNER_TEMP/mermaid-negative.log"
+          grep -Ei 'parse error|lexical error' "$RUNNER_TEMP/mermaid-negative.log"
+
+      - name: Upload timing and input evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mermaid-syntax-pilot-${{ matrix.jobs }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/mermaid-timing.txt
+            ${{ runner.temp }}/mermaid-inputs.txt
+            ${{ runner.temp }}/mermaid-negative.log
+          if-no-files-found: error
+          retention-days: 3
+
   mermaid-minor-canary:
+    if: github.ref != 'refs/heads/chore/mermaid-syntax-timing-pilot'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
