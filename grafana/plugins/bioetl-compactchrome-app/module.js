@@ -8,8 +8,8 @@ define(['@grafana/data', '@grafana/runtime'], function (data, runtime) {
   // Grafana 13 strips roles and ARIA attributes from text panels on every render.
   const navigationNames = new Map([
     ['Runs', '1. Run Explorer'],
-    ['Overview', '3. Run Overview'],
     ['Replay', '2. Replay Readiness'],
+    ['Overview', '3. Run Overview'],
     ['Quality', '4. Data Quality'],
     ['Incidents', '5. Incident Workspace'],
   ]);
@@ -21,11 +21,16 @@ define(['@grafana/data', '@grafana/runtime'], function (data, runtime) {
       const name = navigationNames.get(item.textContent.trim());
       if (name) item.setAttribute('aria-label', name);
       if (item.matches('span.bioetl-nav-current')) {
-        item.setAttribute('role', 'group');
+        item.removeAttribute('role');
         item.setAttribute('aria-current', 'page');
       }
     }
-    nav.querySelector('.bioetl-run-catalog-status')?.setAttribute('role', 'status');
+    const status = nav.querySelector('.bioetl-run-catalog-status');
+    if (status) {
+      status.setAttribute('role', 'status');
+      const detail = (status.getAttribute('title') || status.textContent || '').trim();
+      if (detail) status.setAttribute('aria-label', detail);
+    }
     nav.querySelector('.bioetl-run-catalog-retry')?.setAttribute('aria-label', 'Retry catalog');
   }
 
@@ -37,9 +42,9 @@ define(['@grafana/data', '@grafana/runtime'], function (data, runtime) {
       style.id = styleId;
       style.textContent = `
         html.bioetl-compact-dashboard .bioetl-nav a:focus-visible {
-          outline: 2px solid currentColor;
-          outline-offset: 1px;
-          box-shadow: 0 0 0 3px #101820;
+          outline: 2px solid #0284c7;
+          outline-offset: 2px;
+          box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #0f172a;
         }
         /* Overview 9603 renders one readback row. Give its markdown table
            the height of the grid so Processing and Reason stay visible. */

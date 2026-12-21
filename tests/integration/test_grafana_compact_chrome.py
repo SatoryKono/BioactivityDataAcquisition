@@ -81,11 +81,13 @@ const source = readFileSync(process.argv[1], 'utf8');
       const bus = page.getByRole("navigation", { name: "BioETL dashboards" });
       const current = bus.locator('[aria-current="page"]');
       assert.equal(await current.getAttribute("aria-label"), "1. Run Explorer");
+      assert.equal(await current.getAttribute("role"), null);
       assert.equal(await current.getAttribute("href"), null);
       assert.deepEqual(await bus.locator("a.bioetl-nav-link").evaluateAll(
         links => links.map(link => link.getAttribute("aria-label"))
-      ), ["3. Run Overview", "2. Replay Readiness", "4. Data Quality", "5. Incident Workspace"]);
+      ), ["2. Replay Readiness", "3. Run Overview", "4. Data Quality", "5. Incident Workspace"]);
       assert.equal(await bus.getByRole("status").count(), 1);
+      assert.ok((await bus.getByRole("status").getAttribute("aria-label") || "").length > 0);
       assert.equal(await bus.getByRole("link", {name:"Retry catalog"}).count(), 1);
     }
     const menu = page.getByTestId(menuId);

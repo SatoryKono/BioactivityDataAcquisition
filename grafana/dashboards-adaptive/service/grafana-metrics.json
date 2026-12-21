@@ -20,6 +20,17 @@
   "graphTooltip": 0,
   "links": [
     {
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Open Run Explorer",
+      "tooltip": "1. Run Explorer. Return to BioETL run catalog while preserving the time range.",
+      "type": "link",
+      "url": "/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=.*&var-pipeline=.*&var-run_type=.*&var-run_id=-&var-lookup_run_id=&${__url_time_range}"
+    },
+    {
       "icon": "external link",
       "tags": [],
       "targetBlank": true,

@@ -35,7 +35,6 @@ Native,bioetl-dq-v2,9403,table,,/d/bioetl-dq-v2/?viewPanel=9403
 Native,bioetl-dq-v2,9406,table,,/d/bioetl-dq-v2/?viewPanel=9406
 Native,bioetl-dq-v2,9450,row,,/d/bioetl-dq-v2/
 Native,bioetl-dq-v2,9451,table,9450,/d/bioetl-dq-v2/?viewPanel=9451
-Native,bioetl-dq-v2,9452,text,9450,/d/bioetl-dq-v2/?viewPanel=9452
 Native,bioetl-dq-v2,9460,table,9450,/d/bioetl-dq-v2/?viewPanel=9460
 Native,bioetl-dq-v2,9473,table,9450,/d/bioetl-dq-v2/?viewPanel=9473
 Native,bioetl-incident-v1,1,stat,8811,/d/bioetl-incident-v1/?viewPanel=1
@@ -215,7 +214,6 @@ Adaptive,bioetl-dq-v2,9403,table,,/d/bioetl-dq-v2/?viewPanel=9403
 Adaptive,bioetl-dq-v2,9406,bioetl-selectorshell-panel,,/d/bioetl-dq-v2/?viewPanel=9406
 Adaptive,bioetl-dq-v2,9450,row,,/d/bioetl-dq-v2/
 Adaptive,bioetl-dq-v2,9451,table,9450,/d/bioetl-dq-v2/?viewPanel=9451
-Adaptive,bioetl-dq-v2,9452,text,9450,/d/bioetl-dq-v2/?viewPanel=9452
 Adaptive,bioetl-dq-v2,9460,table,9450,/d/bioetl-dq-v2/?viewPanel=9460
 Adaptive,bioetl-dq-v2,9473,table,9450,/d/bioetl-dq-v2/?viewPanel=9473
 Adaptive,bioetl-incident-v1,1,stat,8811,/d/bioetl-incident-v1/?viewPanel=1

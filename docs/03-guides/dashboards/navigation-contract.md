@@ -8,8 +8,8 @@ The approved JSON portfolio contains five dashboards (ADR-053 cutover,
 2026-10-02). The visible bus is on every dashboard, including Data Quality and
 Run Explorer. Visible labels use two rows and omit numeric prefixes:
 
-`Runs` · `Overview`
-`Replay` · `Quality` · `Incidents`
+`Runs` · `Replay`
+`Overview` · `Quality` · `Incidents`
 
 Accessible names keep the full dashboard titles. Dashboard titles and URL slugs
 stay numbered so existing bookmarks remain stable.
@@ -94,7 +94,7 @@ Retry reopens the same dashboard with its current time range, Workflow,
 Pipeline, Run Type and Run ID. It also retains the Run Explorer lookup or
 the Incident provider, alert history and read latency quantile. The global
 reset applies only to navigation into Run Explorer from a different screen.
-Tab from the last destination to Retry and press Enter to repeat the request.
+Retry intentionally uses `target="_top"` so Grafana performs a full reload and re-evaluates cached catalog query variables (enforced in `test_grafana_selector_contract.py`). Tab from the last destination to Retry and press Enter to repeat the request.
 
 YAML также фиксирует time handoff policy в `time_handoff_requirements`:
 - `dashboard_links.required_tokens`: `${__url_time_range}`
@@ -109,11 +109,11 @@ YAML также фиксирует time handoff policy в `time_handoff_requirem
 
 ## Примеры URL (нормализованный формат)
 
-- Dashboard: `/d/bioetl-overview-v2/3-run-overview?var-pipeline=$pipeline&var-run_type=$run_type&${__url_time_range}`
-- Dashboard: `/d/bioetl-dq-v2/4-data-quality?var-pipeline=$pipeline&var-run_type=$run_type&${__url_time_range}`
-- Dashboard: `/d/bioetl-overview-v2/3-run-overview?var-pipeline=unknown&var-run_type=All&${__url_time_range}`
-- Incident: `/d/bioetl-incident-v1/5-incident-workspace?var-pipeline=$pipeline&var-run_type=$run_type&${__url_time_range}`
-- Верхнее меню «1. Run Explorer» — `/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=.*&var-pipeline=.*&var-run_type=.*&var-run_id=-&var-lookup_run_id=&${__url_time_range}`
+- Run Overview: `/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}`
+- Replay Readiness: `/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}`
+- Data Quality: `/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}`
+- Incident Workspace: `/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}`
+- Верхнее меню «1. Run Explorer» (сброс): `/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=.*&var-pipeline=.*&var-run_type=.*&var-run_id=-&var-lookup_run_id=&${__url_time_range}`
 
 ## Проверка сброса при переходе через «1. Run Explorer»
 

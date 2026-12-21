@@ -677,7 +677,8 @@ def test_run_catalog_badge_and_choices_use_one_scoped_snapshot(profile: str) -> 
         assert 'aria-label="Retry catalog"' in content
         assert "${run_id:queryparam}" in content
         assert variables["run_id"]["allowCustomValue"] is True
-        assert "font:600 16px/19px Arial" in content
+        assert "font:600 16px/20px Arial" in content
+        assert "padding:2px 4px" in content
         if dashboard["uid"] == "bioetl-incident-v1":
             retry = content.split('class="bioetl-run-catalog-retry"', 1)[1]
             assert "${provider:queryparam}" in retry

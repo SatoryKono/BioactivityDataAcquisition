@@ -128,7 +128,7 @@ canonical_dashboard_link_label_rules:
   one_label_per_addressee: true
   navigation_surface_exceptions:
   - panel_id: 1000
-    reason: The shared navigation bus uses the short visible labels Runs, Overview, Replay, Quality and Incidents.
+    reason: The shared navigation bus uses the short visible labels Runs, Replay, Overview, Quality and Incidents.
   - panel_id: 2542
     uid: bioetl-incident-v1
     reason: The cross-domain handoff strip keeps the numbered portfolio titles.
