@@ -261,13 +261,22 @@ def test_wide_recent_run_table_exposes_decision_fields_without_changing_data():
                 p for p in before["properties"] if p["id"] != "mappings"
             ]
             continue
-        if name not in required:
+        status_fields = {"Overview", "Data Quality", "Replay Readiness"}
+        if name not in required | status_fields:
             assert after == before
             continue
-        changed = {"custom.hidden", "custom.hideFrom.viz"}
-        assert not any(
-            p["id"] == "custom.hideFrom.viz" and p["value"] for p in after["properties"]
+        changed = (
+            {"custom.hidden", "custom.hideFrom.viz"} if name in required else set()
         )
+        if name in status_fields:
+            changed.update({"custom.width", "custom.minWidth"})
+            props = {p["id"]: p["value"] for p in after["properties"]}
+            assert props["custom.minWidth"] >= 104  # 83px UNKNOWN plus table padding
+        if name in required:
+            assert not any(
+                p["id"] == "custom.hideFrom.viz" and p["value"]
+                for p in after["properties"]
+            )
         if after["matcher"].get("options") in {"Workflow", "Data Quality"}:
             changed.add("links")
         assert [p for p in after["properties"] if p["id"] not in changed] == [
@@ -416,7 +425,18 @@ def test_current_consumer_uses_raw_donor_queries_and_preserves_its_own_transform
     assert ranked_view["queries"] == before[2010]["targets"]
     assert ranked_view["transformations"] == before[2010]["transformations"]
     assert ranked["targets"] == [] and ranked["transformations"] == []
-    assert ranked["fieldConfig"] == before[2010]["fieldConfig"]
+    # Only the projected Rank presentation width changes; the data and other
+    # field mapping properties are identical to the native panel.
+    native_config = deepcopy(before[2010]["fieldConfig"])
+    adaptive_config = deepcopy(ranked["fieldConfig"])
+    for config in (native_config, adaptive_config):
+        rank = next(o for o in config["overrides"] if o["matcher"]["options"] == "Rank")
+        rank["properties"] = [
+            prop
+            for prop in rank["properties"]
+            if prop["id"] not in {"custom.width", "custom.minWidth"}
+        ]
+    assert adaptive_config == native_config
     compact_fields = {
         2010: ["Action", "Scope / object", "Signal"],
         2005: ["Alert", "State", "Pipeline / provider"],
@@ -629,3 +649,26 @@ def test_all_native_period_clocks_and_adaptive_current_queries_match_scope() -> 
             assert current_views[2010]["clockScope"] == "global"
             assert current_views[9401]["queries"] == native[9401]["targets"]
             assert current_views[2010]["queries"] == native[2010]["targets"]
+
+
+@pytest.mark.parametrize(
+    ("panel_id", "field", "measured_text", "floor"),
+    [(2010, "Rank", 58, 80), (2005, "alertname", 226, 256)],
+)
+def test_adaptive_incident_reserves_room_for_long_headers_and_alerts(
+    panel_id: int, field: str, measured_text: int, floor: int
+) -> None:
+    source = json.loads(
+        (_REPO_ROOT / "grafana/dashboards/bioetl-incident-v1.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    original = deepcopy(source)
+    panel = next(p for p in project(source)["panels"] if p["id"] == panel_id)
+    override = next(
+        o for o in panel["fieldConfig"]["overrides"] if o["matcher"]["options"] == field
+    )
+    props = {p["id"]: p["value"] for p in override["properties"]}
+    assert props["custom.width"] >= floor
+    assert props["custom.minWidth"] >= floor > measured_text
+    assert source == original
