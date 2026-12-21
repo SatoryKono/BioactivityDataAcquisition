@@ -258,7 +258,7 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
         "font-size:16px;line-height:20px;white-space:normal;"
         'overflow-wrap:anywhere;box-sizing:border-box">'
         f'<a href="{escape(RUN_EXPLORER_RESET_URL)}">'
-        "<strong>Reset filters</strong></a><br>"
+        "<strong>Reset filters</strong></a> · "
         "Last 20 launches · independent of the time range<br>"
         "Run ID / Details for evidence and quality"
         "</div>"

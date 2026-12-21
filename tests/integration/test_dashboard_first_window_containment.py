@@ -365,10 +365,12 @@ def test_overview_215_9002_fit_first_window_without_raising_fold() -> None:
     assert 215 not in panels
     domains = panels[9002]["gridPos"]
     nav = panels[1000]["gridPos"]
-    assert domains["y"] == nav["y"] + nav["h"]
+    summary = panels[9603]["gridPos"]
+    assert nav == {"x": 0, "y": 0, "w": 24, "h": 2}
+    assert summary["y"] == nav["y"] + nav["h"]
+    assert domains["y"] == summary["y"] + summary["h"]
     assert 1001 not in panels
     assert "bioetl-nav-subtitle" not in panels[1000]["options"]["content"]
-    assert panels[1000]["gridPos"]["h"] == 3
     assert (
         panels[9603]["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][9603]
     )

@@ -407,7 +407,8 @@ def test_overview_separates_saved_run_evidence_from_global_alerts() -> None:
     alerts = panels[9605]["gridPos"]
     context = panels[99]["gridPos"]
     anchor = panels[9606]["gridPos"]
-    assert summary["y"] == verdict["y"] == 0
+    assert nav["y"] == 0 and nav["h"] == 2
+    assert summary["y"] == verdict["y"] == nav["y"] + nav["h"]
     assert summary["x"] + summary["w"] == verdict["x"]
     action = panels[9604]
     assert action["options"]["textMode"] == "name"
@@ -428,9 +429,8 @@ def test_overview_separates_saved_run_evidence_from_global_alerts() -> None:
     domains = panels[9002]["gridPos"]
     identity = panels[9300]["gridPos"]
     global_snapshot = panels[2005]["gridPos"]
-    assert summary["h"] == 4 and verdict["h"] == 7
-    assert nav["y"] == summary["y"] + summary["h"]
-    assert context["y"] == domains["y"] == nav["y"] + nav["h"]
+    assert summary["h"] == 5 and verdict["h"] == 5
+    assert context["y"] == domains["y"] == summary["y"] + summary["h"]
     assert identity["y"] == context["y"] + context["h"]
     assert alerts["y"] == anchor["y"] == identity["y"] + identity["h"]
     assert identity["y"] == domains["y"] + domains["h"]

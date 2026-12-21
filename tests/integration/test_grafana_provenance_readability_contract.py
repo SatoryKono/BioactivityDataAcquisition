@@ -120,7 +120,11 @@ def test_provenance_panel_readability_contract(
     content = str(panel["options"]["content"])
 
     assert panel_base_title(panel) == title
-    min_h = 3 if filename in _FIRST_WINDOW_H3 else 4
+    min_h = (
+        2
+        if filename == "bioetl-run-explorer-v1.json"
+        else (3 if filename in _FIRST_WINDOW_H3 else 4)
+    )
     assert panel["gridPos"]["h"] >= min_h
     assert panel["options"]["mode"] == "html"
     css = (

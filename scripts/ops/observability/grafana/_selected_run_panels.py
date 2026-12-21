@@ -1319,24 +1319,25 @@ def render_run_catalog_badge(*, retry_href: str) -> str:
     """Expose one catalog status and a same-scope manual retry."""
     label = "${selector_catalog_availability:text}"
     detail = "${selector_catalog_availability:raw}"
-    # Reserve space for the floating panel toolbar when a short status would
-    # otherwise place Retry at the far right of the first line. At 567 px the
-    # group still fits beside the final two destinations on the second line.
+    # Right-aligned status + Retry slot on desktop (w=24); wraps cleanly to the
+    # second line inside the h=2 rail at narrow/200% viewports while the outer
+    # rail keeps the 100px top-right reserve for Grafana's floating toolbar.
     return (
         '<div class="bioetl-run-catalog" '
-        'style="display:flex;align-items:center;gap:4px;min-width:44%;max-width:100%">'
+        'style="display:flex;align-items:center;gap:6px;margin-left:auto;max-width:100%">'
         '<span class="bioetl-run-catalog-status" role="status" '
         f'title="{detail}" aria-label="{detail}" '
-        'style="display:inline-block;min-width:94px;padding:0 2px;'
+        'style="display:inline-block;min-width:72px;padding:1px 6px;'
         "box-sizing:border-box;align-self:center;"
         "text-align:center;white-space:normal;"
         "font:600 16px/18px Arial,Liberation Sans,sans-serif;"
-        'border:1px solid currentColor;border-radius:3px">'
+        'border:1px solid currentColor;border-radius:4px">'
         f"{label}</span>"
         '<a class="bioetl-run-catalog-retry" aria-label="Retry catalog" '
         'title="Retry catalog while preserving the selected run and time range" '
         f'href="{retry_href}" target="_top" '
         'style="display:inline-block;padding:2px 4px;align-self:center;'
+        "box-sizing:border-box;border-radius:4px;"
         "font:600 16px/20px Arial,Liberation Sans,sans-serif;"
         'text-decoration:underline">Retry</a></div>'
     )

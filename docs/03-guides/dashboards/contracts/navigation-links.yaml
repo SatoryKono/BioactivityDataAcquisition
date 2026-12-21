@@ -510,18 +510,18 @@ navigation_transition_contract:
 visual_bus_zone:
   y_by_uid:
     bioetl-run-explorer-v1: 0
-    bioetl-control-plane-v1: 4
-    bioetl-overview-v2: 4
-    bioetl-dq-v2: 4
-    bioetl-incident-v1: 4
-  width: 14
+    bioetl-control-plane-v1: 0
+    bioetl-overview-v2: 0
+    bioetl-dq-v2: 0
+    bioetl-incident-v1: 0
+  width: 24
   height_by_uid:
-    bioetl-run-explorer-v1: 4
-    bioetl-control-plane-v1: 3
-    bioetl-overview-v2: 3
-    bioetl-dq-v2: 3
-    bioetl-incident-v1: 3
-  height: 3
+    bioetl-run-explorer-v1: 2
+    bioetl-control-plane-v1: 2
+    bioetl-overview-v2: 2
+    bioetl-dq-v2: 2
+    bioetl-incident-v1: 2
+  height: 2
 visual_bus_titles_ordered:
 - Runs
 - Replay
@@ -547,33 +547,32 @@ global_explorer_reset:
 navigation_surfaces:
   header_bus:
     panel_id: 1000
-    # Default short band for link-only buses without embedded subtitle chrome.
+    # Unified Top Command Rail v4 pinned at (x=0, y=0, w=24, h=2) across all 5 boards.
     # Per-UID overrides below are authoritative for gates (RF-001 / DASH-NAV-001).
-    height: 3
-    width: 14
+    height: 2
+    width: 24
     by_uid:
       bioetl-run-explorer-v1:
-        width: 14
-        height: 4
+        width: 24
+        height: 2
         rationale: >
-          Explorer keeps navigation in the left header beside the scope panel.
+          Unified Top Command Rail v4 stays pinned at y=0, w=24, h=2 across the entire portfolio.
       bioetl-control-plane-v1:
-        width: 14
-        height: 3
+        width: 24
+        height: 2
       bioetl-overview-v2:
-        width: 14
-        height: 3
+        width: 24
+        height: 2
         rationale: >
-          The first-window panels label the saved-run and fleet scopes directly.
+          Unified Top Command Rail v4 stays pinned at y=0, w=24, h=2 above the primary verdict row.
       bioetl-dq-v2:
-        width: 14
-        height: 3
+        width: 24
+        height: 2
         rationale: >
-          Navigation occupies the band under Review Selected Run Context.
-          The 10×7 Inspect Run Identity panel ends on the same row.
+          Unified Top Command Rail v4 stays pinned at y=0, w=24, h=2 above Review Selected Run Context.
       bioetl-incident-v1:
-        width: 14
-        height: 3
+        width: 24
+        height: 2
     uids:
     - bioetl-run-explorer-v1
     - bioetl-control-plane-v1

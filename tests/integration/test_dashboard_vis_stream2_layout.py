@@ -147,12 +147,13 @@ def test_nav_and_catalog_gaps_and_status_stats_stay_compact() -> None:
         nav = _panel(dashboard, 1000)
         bus = ElementTree.fromstring(nav["options"]["content"])
         (catalog,) = bus.findall("./*[@class='bioetl-run-catalog']")
-        assert "gap:4px" in catalog.attrib["style"]
-        assert "gap:4px" in bus.attrib["style"]
-        assert "padding:0 0 0 2px" in bus.attrib["style"]
+        assert "gap:6px" in catalog.attrib["style"]
+        assert "margin-left:auto" in catalog.attrib["style"]
+        assert "gap:3px 8px" in bus.attrib["style"]
+        assert "padding:0 100px 0 2px" in bus.attrib["style"]
         rows = bus.findall("./div[@class='bioetl-nav-row']")
-        assert "padding-right:100px" in rows[0].attrib["style"]
-        assert "padding-right:100px" not in rows[1].attrib["style"]
+        assert len(rows) == 1
+        assert "gap:4px" in rows[0].attrib["style"]
         assert "font-size:16px" in bus.attrib["style"]
     readiness = _panel(load_dashboard(_CONTROL), 9422)
     # F-03: value_and_name shows status_display plus explanation title.

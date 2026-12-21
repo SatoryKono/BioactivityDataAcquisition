@@ -86,9 +86,23 @@ const source = readFileSync(process.argv[1], 'utf8');
       assert.deepEqual(await bus.locator("a.bioetl-nav-link").evaluateAll(
         links => links.map(link => link.getAttribute("aria-label"))
       ), ["2. Replay Readiness", "3. Run Overview", "4. Data Quality", "5. Incident Workspace"]);
-      assert.equal(await bus.getByRole("status").count(), 1);
-      assert.ok((await bus.getByRole("status").getAttribute("aria-label") || "").length > 0);
+      const statusEl = bus.getByRole("status");
+      assert.equal(await statusEl.count(), 1);
+      assert.ok((await statusEl.getAttribute("aria-label") || "").length > 0);
       assert.equal(await bus.getByRole("link", {name:"Retry catalog"}).count(), 1);
+      // Verify live catalog state classification & theme detection
+      for (const [sample, expectedState] of [
+        ["FRESH", "fresh"],
+        ["STALE · 2026-12-15 10:12 UTC", "stale"],
+        ["UNAVAILABLE", "error"],
+        ["N/A", "neutral"],
+      ]) {
+        await statusEl.evaluate((el, text) => { el.textContent = text; }, sample);
+        assert.equal(await statusEl.getAttribute("data-catalog-state"), expectedState);
+      }
+      assert.ok(["light", "dark"].includes(
+        await page.evaluate(() => document.documentElement.dataset.bioetlTheme || "")
+      ));
     }
     const menu = page.getByTestId(menuId);
     const answer = page.locator('#pageContent');
@@ -172,15 +186,14 @@ assert.equal(models.length, 10);
       const viewport = renderer.layoutViewportForZoom({width:dashboardWidth, height:768}, zoom);
       const page = await browser.newPage({viewport, deviceScaleFactor:zoom/100, colorScheme});
       // Panel 1000 content box with the standard Grafana chrome and menu.
-      // Shared v3 navigation is 14 columns wide and two rows plus Retry, so
-      // the content box follows the h=3 panel after the same chrome allowance.
+      // Unified Top Command Rail v4 spans all 24 columns at h=2 (54px content box):
+      // single row on desktop (100% zoom), clean two-row wrap at 200% zoom.
       // 1366 keeps the historical 930/567 probe; other widths scale that ratio.
-      const fullContent = zoom === 100
+      const width = zoom === 100
         ? Math.round(viewport.width * 930 / 1366)
         : Math.round(viewport.width * 567 / 683);
-      const width = Math.round(fullContent * 14 / 24);
       await page.setContent('<style>html{color-scheme:light dark}body{margin:0}</style>' +
-        '<div data-panelid="1000" style="height:92px;width:' + width + 'px;overflow:hidden"></div>' +
+        '<div data-panelid="1000" style="height:54px;width:' + width + 'px;overflow:hidden"></div>' +
         '<div style="position:absolute;top:0;left:' + (width-100) +
         'px;width:100px;height:25px;background:gray">Toolbar</div>');
       await page.evaluate("globalThis.__bioetlProbeEllipsis=(" + renderer.probeEllipsis + ")");
@@ -189,10 +202,11 @@ assert.equal(models.length, 10);
         await page.locator("[data-panelid]").evaluate((panel, html) => {
           panel.innerHTML = html;
           // Grafana drops these declarations on the shipped text panel.
+          // Chromium serializes flex:1 1 0 as "1 1 0px", so match prefix.
           for (const el of panel.querySelectorAll("[style]")) {
             el.style.removeProperty("white-space");
             el.style.removeProperty("overflow");
-            if (el.style.flex === "1 1 0") el.style.removeProperty("flex");
+            if (el.style.flex && el.style.flex.startsWith("1 1 0")) el.style.removeProperty("flex");
           }
         }, html);
         const retry = page.locator(".bioetl-run-catalog-retry");

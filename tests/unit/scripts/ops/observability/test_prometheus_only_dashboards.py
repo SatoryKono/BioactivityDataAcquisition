@@ -80,3 +80,30 @@ def test_canonical_writer_rejects_nonobject_json(tmp_path):
     with pytest.raises(ValueError, match="JSON object"):
         write_dashboard_source(target, "[]", root=tmp_path)
     assert not target.exists()
+
+
+def test_notice_exposes_static_navigation_without_queries_or_datasources():
+    source = {
+        "uid": "bioetl-overview-v2",
+        "title": "3. Run Overview",
+        "schemaVersion": 42,
+    }
+    notice = build_notice(source)
+    serialized = json.dumps(notice)
+    assert '"datasource"' not in serialized
+    assert '"targets"' not in serialized
+    link_titles = [link["title"] for link in notice["links"]]
+    assert "3. Run Overview" not in link_titles
+    assert "1. Run Explorer" in link_titles
+    assert "2. Replay Readiness" in link_titles
+    assert "4. Data Quality" in link_titles
+    assert "5. Incident Workspace" in link_titles
+    assert "Grafana Metrics" in link_titles
+    assert "Prometheus Stats" in link_titles
+    assert all(link["includeVars"] is False for link in notice["links"])
+    content = notice["panels"][0]["options"]["content"]
+    assert "### Navigation" in content
+    assert "**3. Run Overview** (current)" in content
+    assert "/d/bioetl-run-explorer-v1/1-run-explorer" in content
+    assert "/d/isFoa0z7k/grafana-metrics" in content
+    assert "/d/UDdpyzz7z/prometheus-2-0-stats" in content

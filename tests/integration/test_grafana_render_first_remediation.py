@@ -385,7 +385,7 @@ def test_rf003_navigation_is_theme_safe_ordered_and_wrapping() -> None:
             assert "overflow-wrap:anywhere" in anchor["style"]
             assert "min-width:0" in anchor["style"]
             assert "background:#1e293b" in anchor["style"]
-            assert "padding:1px 0" in anchor["style"]
+            assert "padding:1px 4px" in anchor["style"]
             assert "(" not in anchor["aria-label"]
             assert anchor["href"].startswith("/d/")
 
@@ -842,9 +842,9 @@ def test_incident_scope_precedes_ranked_signals_when_stacked() -> None:
             panels, key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"])
         )
         assert [panel["id"] for panel in ordered[:6]] == [
+            1000,
             9401,
             9400,
-            1000,
             2010,
             2001,
             2005,
@@ -1237,11 +1237,11 @@ def test_run_explorer_recent_runs_selected_column_fits_first_window() -> None:
     grid = recent.get("gridPos") or {}
     nav = _panel(explorer, 1000)["gridPos"]
     scope = _panel(explorer, 1)["gridPos"]
-    assert grid["y"] == nav["y"] + nav["h"]
-    assert grid["h"] == 30
-    assert scope["y"] == 0
-    assert scope["x"] == 14
+    assert nav["y"] == 0 and nav["h"] == 2 and nav["w"] == 24
+    assert scope["y"] == nav["y"] + nav["h"]
+    assert scope["x"] == 0 and scope["w"] == 24 and scope["h"] == 2
     assert grid["y"] == scope["y"] + scope["h"]
+    assert grid["h"] == 30
     assert recent.get("options", {}).get("cellHeight") == "sm"
     assert (
         next(t for t in recent["transformations"] if t["id"] == "limit")

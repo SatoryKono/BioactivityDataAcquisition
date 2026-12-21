@@ -282,37 +282,35 @@ NAV_VISIBLE_LABELS: dict[str, str] = {
     "bioetl-dq-v2": "Quality",
     "bioetl-incident-v1": "Incidents",
 }
-# Presentation order follows portfolio numbering 1-5 across two rows.
-NAV_PRESENTATION_ROWS: tuple[tuple[str, ...], ...] = (
-    ("bioetl-run-explorer-v1", "bioetl-control-plane-v1"),
-    ("bioetl-overview-v2", "bioetl-dq-v2", "bioetl-incident-v1"),
-)
-# Header geometry (x, y, w, h). Right-hand panels stay reserved for later issues.
+# Unified Top Command Rail v4: portfolio numbering 1-5 in one top rail.
+NAV_PRESENTATION_ROWS: tuple[tuple[str, ...], ...] = (_BUS_UIDS,)
+# Header geometry (x, y, w, h): unified Top Command Rail (panel 1000) pinned at
+# (0, 0, 24, 2) across all five operator dashboards.
 _OPERATOR_HEADER_GEOMETRY: dict[str, dict[int, tuple[int, int, int, int]]] = {
     "bioetl-run-explorer-v1": {
-        1000: (0, 0, 14, 4),
-        1: (14, 0, 10, 4),
+        1000: (0, 0, 24, 2),
+        1: (0, 2, 24, 2),
         3010: (0, 4, 24, 30),
     },
     "bioetl-control-plane-v1": {
-        9422: (0, 0, 14, 4),
-        1000: (0, 4, 14, 3),
-        9400: (14, 0, 10, 7),
+        1000: (0, 0, 24, 2),
+        9422: (0, 2, 14, 5),
+        9400: (14, 2, 10, 5),
     },
     "bioetl-overview-v2": {
-        9603: (0, 0, 14, 4),
-        1000: (0, 4, 14, 3),
-        9604: (14, 0, 10, 7),
+        1000: (0, 0, 24, 2),
+        9603: (0, 2, 14, 5),
+        9604: (14, 2, 10, 5),
     },
     "bioetl-dq-v2": {
-        9400: (0, 0, 14, 4),
-        1000: (0, 4, 14, 3),
-        9402: (14, 0, 10, 7),
+        1000: (0, 0, 24, 2),
+        9400: (0, 2, 14, 5),
+        9402: (14, 2, 10, 5),
     },
     "bioetl-incident-v1": {
-        9401: (0, 0, 14, 4),
-        1000: (0, 4, 14, 3),
-        9400: (14, 0, 10, 7),
+        1000: (0, 0, 24, 2),
+        9401: (0, 2, 14, 5),
+        9400: (14, 2, 10, 5),
     },
 }
 _OPERATOR_CONTENT_Y: dict[str, int] = {
@@ -445,9 +443,9 @@ _OVERVIEW_FIRST_WINDOW_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
 }
 # Keep saved-run context and domain assessment above the first-window fold.
 _OVERVIEW_ANSWER_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
-    9603: (0, 0, 14, 4),
-    9604: (14, 0, 10, 7),
-    1000: (0, 4, 14, 3),
+    1000: (0, 0, 24, 2),
+    9603: (0, 2, 14, 5),
+    9604: (14, 2, 10, 5),
     99: (0, 7, 10, 9),
     9002: (10, 7, 14, 9),
     9300: (0, 16, 24, 6),
@@ -477,50 +475,50 @@ _RECOVERY_ACTION_HTML = (
 _RUN_EXPLORER_UID = "bioetl-run-explorer-v1"
 CHIP_BASE = (
     "box-sizing:border-box;flex:1 1 0;min-width:0;max-width:100%;"
-    "text-align:center;padding:1px 0;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;"
+    "text-align:center;padding:1px 4px;border-radius:4px;font:600 16px/18px Arial,Liberation Sans,sans-serif;"
     "font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal"
 )
-# Theme-safe chips (WCAG AAA text >=7:1, AA non-text >=3:1 on both dark and light).
+# Theme-safe fallback chips (WCAG AAA text >=7:1, AA non-text >=3:1 on dark and light);
+# bioetl-compactchrome-app applies adaptive dark/light tokens, hover/active states, and markers.
 LINK_STYLE = (
     f"{CHIP_BASE};color:#f8fafc;background:#1e293b;"
     "border:2px solid #718096;text-decoration:none"
 )
-# Current chip: light-sky fill + sky-600 border + underline (12.75:1 vs inactive).
+# Current chip: light-sky fill + sky-600 border + bottom indicator bar (no link-like underline).
 # Phase 2 (rev7 §2.1): non-link <span class="bioetl-nav-current"> — not <a>.
 CURRENT_STYLE = (
     f"{CHIP_BASE};color:#0c4a6e;background:#e0f2fe;border:2px solid #0284c7;"
-    "cursor:default;text-decoration:underline;pointer-events:none;display:block"
+    "box-shadow:inset 0 -3px 0 #0284c7;font-weight:700;"
+    "cursor:default;pointer-events:none;display:block"
 )
-# Two 24px rows + 3px gaps + 24px Retry (or 38px wrapped STALE) stay within the
-# 92px panel content box across 1280-2560px and 100%-200% zoom.
-# The floating toolbar covers only the first row, so that row keeps the 100px
-# reserve. The catalog row uses the full panel width so a stale timestamp and
-# Retry stay visible at the 1280px / 200% probe.
+# Unified Top Command Rail v4 (w=24, h=2 across all 5 operator dashboards):
+# Single row on desktop (1280-2560px @ 100%); wraps cleanly to two rows (26px + 3px + 24px = 53px)
+# within the h=2 content box at 200% zoom, keeping 100px right reserve for Grafana toolbar.
 CONTAINER_STYLE = (
-    "display:flex;flex-direction:column;flex-wrap:wrap;gap:3px;align-items:stretch;"
-    "padding:0 0 0 2px;overflow:visible;white-space:normal;font-size:16px"
+    "display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;"
+    "box-sizing:border-box;padding:0 100px 0 2px;overflow:visible;"
+    "white-space:normal;font-size:16px"
 )
-NAV_ROW_STYLE = "display:flex;gap:4px;width:100%;min-width:0;align-items:stretch"
-NAV_TOOLBAR_ROW_STYLE = (
-    "display:flex;gap:4px;width:100%;min-width:0;align-items:stretch;"
-    "box-sizing:border-box;padding-right:100px"
+NAV_ROW_STYLE = (
+    "display:flex;flex:1 1 390px;max-width:520px;min-width:0;"
+    "gap:4px;align-items:stretch"
 )
+NAV_TOOLBAR_ROW_STYLE = NAV_ROW_STYLE
 _PROVIDER_SELECTOR = "$provider"
 _PROVIDER_VARIABLE_UIDS = {"bioetl-incident-v1"}
 _PRESERVE_SCOPE_TOOLTIP = "Preserves selected scope and time range."
 
 NAV_DESCRIPTION = (
-    "Sanitizer-compatible navigation bus with native keyboard focus. "
-    "Shared five-dashboard bus in two rows: Runs | Replay; "
-    "Overview | Quality | Incidents. Visible labels omit numeric prefixes; "
-    "accessible names keep the full dashboard titles. "
-    "Slugs are the Grafana title slugs. "
+    "Sanitizer-compatible Unified Top Command Rail v4 with native keyboard focus. "
+    "Pinned at (x=0, y=0, w=24, h=2) across all five operator dashboards in canonical order: "
+    "Runs | Replay | Overview | Quality | Incidents. Visible labels omit numeric prefixes; "
+    "accessible names keep the full dashboard titles. Slugs are the Grafana title slugs. "
     'Current workspace is a non-interactive <span class="bioetl-nav-current"> '
-    "(aria-current=page, underlined) so active state is not color-only and is "
-    "not a link. Catalog status and Retry stay separate actions. "
+    "(aria-current=page, active indicator bar and dot) so active state is not color-only and is "
+    "not a link. Catalog status and Retry stay right-aligned on desktop and wrap cleanly at 200% zoom. "
     "Handoffs open same-tab, preserve current time range, and "
     "document scope reset or context mapping on cross-scope transitions. "
-    "Chip colors are theme-safe for dark and light."
+    "Chip and status colors adapt cleanly to Grafana dark and light themes."
 )
 
 
@@ -580,21 +578,20 @@ def _chip_html(item: dict[str, str], *, current_uid: str, source_uid: str) -> st
 
 
 def render_html(*, current_uid: str) -> str:
-    """Render the two-row destination bus and a separate catalog action row."""
+    """Render the Unified Top Command Rail v4 destinations and catalog status/retry slot."""
     parts: list[str] = [
         f'<div class="bioetl-nav" role="navigation" '
         f'aria-label="BioETL dashboards" '
         f'style="{CONTAINER_STYLE}">',
     ]
     by_uid = {item["uid"]: item for item in BUS}
-    for index, row in enumerate(NAV_PRESENTATION_ROWS):
+    for row in NAV_PRESENTATION_ROWS:
         chips = "".join(
             _chip_html(by_uid[uid], current_uid=current_uid, source_uid=current_uid)
             for uid in row
             if uid not in _NAV_HIDDEN_UIDS
         )
-        row_style = NAV_TOOLBAR_ROW_STYLE if index == 0 else NAV_ROW_STYLE
-        parts.append(f'<div class="bioetl-nav-row" style="{row_style}">{chips}</div>')
+        parts.append(f'<div class="bioetl-nav-row" style="{NAV_ROW_STYLE}">{chips}</div>')
     extras = None
     if current_uid == _RUN_EXPLORER_UID:
         extras = {"lookup_run_id": "$lookup_run_id"}
