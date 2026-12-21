@@ -82,7 +82,7 @@ def test_canonical_writer_rejects_nonobject_json(tmp_path):
     assert not target.exists()
 
 
-def test_notice_exposes_static_navigation_without_queries_or_datasources():
+def test_notice_exposes_static_navigation_without_queries_or_unprovisioned_routes():
     source = {
         "uid": "bioetl-overview-v2",
         "title": "3. Run Overview",
@@ -93,17 +93,21 @@ def test_notice_exposes_static_navigation_without_queries_or_datasources():
     assert '"datasource"' not in serialized
     assert '"targets"' not in serialized
     link_titles = [link["title"] for link in notice["links"]]
+    assert link_titles == [
+        "1. Run Explorer",
+        "2. Replay Readiness",
+        "4. Data Quality",
+        "5. Incident Workspace",
+    ]
     assert "3. Run Overview" not in link_titles
-    assert "1. Run Explorer" in link_titles
-    assert "2. Replay Readiness" in link_titles
-    assert "4. Data Quality" in link_titles
-    assert "5. Incident Workspace" in link_titles
-    assert "Grafana Metrics" in link_titles
-    assert "Prometheus Stats" in link_titles
+    assert "Grafana Metrics" not in link_titles
+    assert "Prometheus Stats" not in link_titles
     assert all(link["includeVars"] is False for link in notice["links"])
     content = notice["panels"][0]["options"]["content"]
     assert "### Navigation" in content
     assert "**3. Run Overview** (current)" in content
     assert "/d/bioetl-run-explorer-v1/1-run-explorer" in content
-    assert "/d/isFoa0z7k/grafana-metrics" in content
-    assert "/d/UDdpyzz7z/prometheus-2-0-stats" in content
+    # Service dashboards are not provisioned in prometheus_only; no 404 /d/ links.
+    assert "/d/isFoa0z7k" not in serialized
+    assert "/d/UDdpyzz7z" not in serialized
+    assert "dashboard_profile=full" in content

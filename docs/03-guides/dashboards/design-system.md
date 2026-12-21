@@ -527,29 +527,34 @@ Implementation guardrails:
 Источник фиксированного словаря для `links[].title`: `docs/03-guides/dashboards/navigation-contract.md`.
 
 Правила:
-- Названия видимых top-level ссылок шины MUST совпадать с короткими строками navigation contract: `Runs`, `Replay`, `Overview`, `Quality`, `Incidents` (visible bus; **no** `Silver Reject Explorer` / `Explore Logs` / `Explore Traces`). Полные имена dashboard остаются в `aria-label` и `title`.
+- Названия видимых top-level ссылок шины MUST совпадать с короткими строками navigation contract: `Runs`, `Replay`, `Overview`, `Quality`, `Incidents` (visible bus; **no** `Silver Reject Explorer` / `Explore Logs` / `Explore Traces`). Полные имена dashboard остаются в `aria-label` и `title` интерактивных ссылок (`<a>`), а для неинтерактивного `<span class="bioetl-nav-current">` — в `title` вместе с `aria-current="page"` (без запрещённого `aria-label` на роли `generic` по WAI-ARIA 1.2).
 - Формулировки вида `Back to Overview`, `5. Control Plane`, `6. Workflow Overview`, `Explore Logs (Loki, tracing profile)`, `Explore Traces (Tempo, tracing profile)`, `Next Recommended Drilldown`, and reintroduced adjunct titles, считаются legacy-лексикой и не допускаются в shipped top navigation.
 
-Navigation panel 1000 uses five destinations on all five operator dashboards.
-Visible labels are two rows, width 14, following portfolio numbering 1–5: `Runs | Replay`, then
-`Overview | Quality | Incidents`. Numeric prefixes stay on dashboard titles and
-URL slugs, not on the visible chips. Explorer navigation is `14×4` at the top
-left; the other dashboards place a `14×4` primary panel, a `14×3` navigation
-panel, and a `10×7` right area. Keep the first-window (y<16) and first-load
-(y<28) budgets separate. Replay keeps `Review Exact Replay Checks` ending at
-y=16: the checks table yields two rows so pagination containment stays inside
-the fold, and later Replay bands keep their previous y. Data Quality applies
-the +2 content shift; `Inspect Processed Records` then ends at y=18 and is
-straddle-allowlisted because table min height cannot absorb those two rows.
-Keyboard order follows the visible rows and skips the
-current dashboard.
-The current dashboard is a non-interactive label with `aria-current="page"`.
-Catalog status and Retry are separate actions. The catalog state, its UTC
-timestamp when stale and the keyboard-focusable Retry link must remain fully
-visible in either theme, including at 200% zoom on a 1280px dashboard. The first
-navigation row keeps 100px of right padding so the floating panel toolbar does
-not cover `Replay`. The second row and the catalog actions use the remaining
-panel width, because they sit below that toolbar. Retry retains the current
+Navigation panel 1000 uses the **Unified Top Command Rail v4** across all five
+operator dashboards, pinned at `(x=0, y=0, w=24, h=2)` with five destinations in
+canonical portfolio numbering 1–5: `Runs | Replay | Overview | Quality | Incidents`.
+Numeric prefixes stay on dashboard titles and URL slugs, not on the visible chips.
+On desktop (`1280–2560px` at `100%` zoom) all five chips, the right-aligned
+catalog status badge, and `Retry` share one row; at `200%` zoom the catalog
+status and `Retry` wrap cleanly to a second line inside the `h=2` panel height
+while the container keeps `100px` of right padding so Grafana's floating panel
+toolbar never covers navigation controls. Below the rail, Run Explorer places
+its `24×2` scope banner at `y=2` (`h=2`), and the four detail dashboards place a
+`14×5` primary panel (`x=0, y=2`) beside a `10×5` right panel (`x=14, y=2`).
+Keep the first-window (`y<16`) and first-load (`y<28`) budgets separate. Replay
+keeps `Review Exact Replay Checks` ending at `y=16`, and Data Quality keeps
+`Inspect Processed Records` ending at `y=18` under its documented straddle
+allowlist.
+Keyboard order follows the visible 1–5 order and skips the current dashboard.
+The current dashboard is a non-interactive `<span class="bioetl-nav-current">`
+with `aria-current="page"` and `title` (no `href`, no `role`, no prohibited
+`aria-label`). Catalog status and Retry are separate actions; `bioetl-compactchrome-app`
+applies adaptive Dark/Light WCAG AAA tokens, decorative `●`/`↺` cues hidden from
+assistive tech via CSS alt-text, dual-ring `:focus-visible` outlines, and live
+semantic status states (`FRESH`/`STALE`/`UNAVAILABLE`/`CHECK UNAVAILABLE`) with
+synced `aria-label`. The catalog state, its UTC timestamp when stale, and the
+keyboard-focusable Retry link must remain fully visible in either theme,
+including at `200%` zoom on a `1280px` dashboard. Retry retains the current
 selection and time range. Run Explorer also exposes row actions.
 
 ### 7.1) Link title style-guide: Open / Investigate

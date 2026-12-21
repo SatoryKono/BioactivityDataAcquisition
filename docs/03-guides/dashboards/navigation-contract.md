@@ -13,18 +13,22 @@ and omit numeric prefixes:
 
 `Runs` | `Replay` · `Overview` · `Quality` · `Incidents` · `[Catalog status]` · `Retry`
 
-Accessible names keep the full dashboard titles. Dashboard titles and URL slugs
-stay numbered so existing bookmarks remain stable.
+Interactive navigation links keep the full dashboard titles in `aria-label` and
+`title`; the non-interactive current-page `<span>` carries `aria-current="page"`
+and `title` (without prohibited `aria-label` on `generic` role per WAI-ARIA 1.2).
+Dashboard titles and URL slugs stay numbered so existing bookmarks remain stable.
 Grafana 13 removes ARIA attributes and `flex:1 1 0` when sanitizing text panels.
-The preloaded `bioetl-compactchrome-app` restores the navigation landmark, full
-names, current page, adaptive Dark/Light WCAG AAA tokens, reset/active visual
-cues (`↺` dashed cue on `Runs`, bottom indicator bar + `●` on active page), and
-semantic catalog status states (`FRESH`/`STALE`/`UNAVAILABLE`) on the five
+The preloaded `bioetl-compactchrome-app` restores the navigation landmark, link
+accessible names, current page (`aria-current="page"` + `title`), adaptive
+Dark/Light WCAG AAA tokens, decorative reset/active cues (`↺` dashed cue on
+`Runs`, bottom indicator bar + `●` on active page with empty CSS alt-text),
+dual-ring focus indicators, and live semantic catalog status states + synced
+`aria-label` (`FRESH`/`STALE`/`UNAVAILABLE`/`CHECK UNAVAILABLE`) on the five
 operator routes after each render. It leaves the sanitized markup, URLs and
 keyboard order intact. Check the accessibility tree after a refresh as well as
 the generated HTML. Fail-closed `grafana/dashboards-prometheus-only/*.json`
-notices also publish static links to the portfolio and Prometheus/Grafana
-service dashboards without queries or datasources.
+notices publish static links strictly to the five provisioned portfolio notices
+without queries, datasources, or unprovisioned service-dashboard routes.
 
 URL slugs are the Grafana title slugs (`1-run-explorer`,
 `2-replay-readiness`, `3-run-overview`, `4-data-quality`,

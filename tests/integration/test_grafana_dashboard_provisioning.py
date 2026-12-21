@@ -141,6 +141,23 @@ def test_prometheus_only_profile_preserves_uids_without_query_targets() -> None:
             assert "datasource" not in item
             assert not item.get("targets")
 
+    import re
+
+    provisioned_uids = {d["uid"] for d in fallback_dashboards.values()}
+    for name, fallback in fallback_dashboards.items():
+        for link in fallback.get("links", []):
+            url = str(link.get("url", ""))
+            match = re.match(r"^/d/([^/?#]+)", url)
+            assert match is not None, f"{name}: unexpected link url {url!r}"
+            assert match.group(1) in provisioned_uids, (
+                f"{name}: link targets unprovisioned UID {match.group(1)!r}"
+            )
+        content = fallback["panels"][0]["options"]["content"]
+        for uid in re.findall(r"/d/([^/?#)\s]+)", content):
+            assert uid in provisioned_uids, (
+                f"{name}: markdown link targets unprovisioned UID {uid!r}"
+            )
+
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-prometheus-only"])
 def test_grafana_home_opens_the_provisioned_run_explorer(profile: str) -> None:

@@ -72,7 +72,11 @@ const source = readFileSync(process.argv[1], 'utf8');
       const box = document.createElement("div");
       box.innerHTML = html;
       for (const el of box.querySelectorAll("*")) {
-        for (const attr of ["role", "aria-label", "aria-current"]) el.removeAttribute(attr);
+        for (const attr of ["role", "aria-label", "aria-current", "title"]) {
+          if (el.matches("span.bioetl-nav-current") || attr !== "title") {
+            el.removeAttribute(attr);
+          }
+        }
       }
       document.getElementById("pageContent").replaceChildren(box);
     }, nav);
@@ -80,25 +84,38 @@ const source = readFileSync(process.argv[1], 'utf8');
       await redraw();
       const bus = page.getByRole("navigation", { name: "BioETL dashboards" });
       const current = bus.locator('[aria-current="page"]');
-      assert.equal(await current.getAttribute("aria-label"), "1. Run Explorer");
+      // WAI-ARIA 1.2: span.bioetl-nav-current has implicit role generic (Naming Prohibited).
+      assert.equal(await current.getAttribute("aria-label"), null);
+      assert.equal(await current.getAttribute("title"), "1. Run Explorer");
       assert.equal(await current.getAttribute("role"), null);
       assert.equal(await current.getAttribute("href"), null);
       assert.deepEqual(await bus.locator("a.bioetl-nav-link").evaluateAll(
         links => links.map(link => link.getAttribute("aria-label"))
       ), ["2. Replay Readiness", "3. Run Overview", "4. Data Quality", "5. Incident Workspace"]);
+      // Decorative ::before markers must not leak into the accessibility tree.
+      const a11yTree = JSON.stringify(await page.accessibility.snapshot({interestingOnly: false}));
+      assert.ok(!a11yTree.includes("●"), "decorative current dot leaked to a11y tree");
+      assert.ok(!a11yTree.includes("↺"), "decorative reset glyph leaked to a11y tree");
+
       const statusEl = bus.getByRole("status");
       assert.equal(await statusEl.count(), 1);
       assert.ok((await statusEl.getAttribute("aria-label") || "").length > 0);
       assert.equal(await bus.getByRole("link", {name:"Retry catalog"}).count(), 1);
-      // Verify live catalog state classification & theme detection
-      for (const [sample, expectedState] of [
-        ["FRESH", "fresh"],
-        ["STALE · 2026-12-15 10:12 UTC", "stale"],
-        ["UNAVAILABLE", "error"],
-        ["N/A", "neutral"],
+      // Verify live catalog state classification, CHECK UNAVAILABLE, and aria-label sync
+      for (const [sample, title, expectedState, expectedAria] of [
+        ["FRESH", "Catalog fresh", "fresh", "Catalog fresh"],
+        ["STALE · 2026-12-15 10:12 UTC", "Catalog stale since 2026-12-15 10:12 UTC", "stale", "Catalog stale since 2026-12-15 10:12 UTC"],
+        ["UNAVAILABLE", "Catalog unavailable", "error", "Catalog unavailable"],
+        ["CHECK UNAVAILABLE", "${selector_catalog_availability:raw}", "error", "CHECK UNAVAILABLE"],
+        ["N/A", "", "neutral", "N/A"],
       ]) {
-        await statusEl.evaluate((el, text) => { el.textContent = text; }, sample);
-        assert.equal(await statusEl.getAttribute("data-catalog-state"), expectedState);
+        await statusEl.evaluate((el, payload) => {
+          el.textContent = payload.sample;
+          if (payload.title) el.setAttribute("title", payload.title);
+          else el.removeAttribute("title");
+        }, {sample, title});
+        assert.equal(await statusEl.getAttribute("data-catalog-state"), expectedState, sample);
+        assert.equal(await statusEl.getAttribute("aria-label"), expectedAria, sample);
       }
       assert.ok(["light", "dark"].includes(
         await page.evaluate(() => document.documentElement.dataset.bioetlTheme || "")
@@ -167,17 +184,25 @@ const source = readFileSync(process.argv[1], 'utf8');
 
 
 def test_catalog_text_and_keyboard_retry_fit_each_clip_ancestor(browser_runtime):
-    """#14370: exercise the live capture gate at both browser scales and themes."""
+    """#14370: exercise the live capture gate at all scales, themes, and with compactchrome plugin."""
     node, env = browser_runtime
     program = r"""
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const {chromium} = require("playwright");
 const renderer = require("./scripts/ops/observability/grafana/rerender_grafana_screenshots.cjs");
+const pluginSource = fs.readFileSync(process.argv[1], "utf8");
 const models = ["dashboards", "dashboards-adaptive"].flatMap(profile =>
   fs.readdirSync("grafana/" + profile).filter(name => /^bioetl-.*\.json$/.test(name))
     .map(name => JSON.parse(fs.readFileSync("grafana/" + profile + "/" + name, "utf8"))));
 assert.equal(models.length, 10);
+const expectedCatalogStates = [
+  ["FRESH", "fresh"],
+  ["N/A", "neutral"],
+  ["UNAVAILABLE", "error"],
+  ["CHECK UNAVAILABLE", "error"],
+  ["STALE · 2026-12-15 10:12 UTC", "stale"],
+];
 (async () => {
   const browser = await chromium.launch({headless:true,
     executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH || undefined});
@@ -192,14 +217,33 @@ assert.equal(models.length, 10);
       const width = zoom === 100
         ? Math.round(viewport.width * 930 / 1366)
         : Math.round(viewport.width * 567 / 683);
+      const bodyClass = colorScheme === "light" ? "theme-light" : "theme-dark";
       await page.setContent('<style>html{color-scheme:light dark}body{margin:0}</style>' +
         '<div data-panelid="1000" style="height:54px;width:' + width + 'px;overflow:hidden"></div>' +
         '<div style="position:absolute;top:0;left:' + (width-100) +
         'px;width:100px;height:25px;background:gray">Toolbar</div>');
-      await page.evaluate("globalThis.__bioetlProbeEllipsis=(" + renderer.probeEllipsis + ")");
+      await page.evaluate(cls => { document.body.className = cls; }, bodyClass);
+      await page.addScriptTag({content: [
+        '(function (define) {', pluginSource, '})((deps, factory) => {',
+        'const locationService = {',
+        "  getLocation: () => ({pathname: '/d/bioetl-overview-v2/3-run-overview'}),",
+        '  getLocationObservable: () => ({subscribe: () => {}}),',
+        '};',
+        'factory({AppPlugin: class {}}, {locationService}).plugin.init();',
+        '});',
+      ].join(String.fromCharCode(10))});
+      assert.equal(
+        await page.evaluate(() => document.documentElement.dataset.bioetlTheme),
+        colorScheme,
+      );
+      await page.evaluate(
+        "globalThis.__bioetlProbeEllipsis=(" + renderer.probeEllipsis + ");" +
+        "globalThis.__bioetlValidateNav=(" + renderer.navigationValidationFromDom + ");"
+      );
       for (const model of models) {
         const {navigationHtml:html} = renderer.dashboardEntryFromPayload(model);
-        await page.locator("[data-panelid]").evaluate((panel, html) => {
+        const stateChecks = await page.evaluate(async ({html, states}) => {
+          const panel = document.querySelector("[data-panelid]");
           panel.innerHTML = html;
           // Grafana drops these declarations on the shipped text panel.
           // Chromium serializes flex:1 1 0 as "1 1 0px", so match prefix.
@@ -208,28 +252,60 @@ assert.equal(models.length, 10);
             el.style.removeProperty("overflow");
             if (el.style.flex && el.style.flex.startsWith("1 1 0")) el.style.removeProperty("flex");
           }
-        }, html);
-        const retry = page.locator(".bioetl-run-catalog-retry");
-        const check = () => page.evaluate(renderer.navigationValidationFromDom,
-          {expectedNavigationHtml:html});
-        for (const state of ["FRESH", "N/A", "UNAVAILABLE", "STALE · 2026-12-15 10:12 UTC"]) {
-          await page.locator(".bioetl-run-catalog-status").evaluate((el,s) => el.textContent=s, state);
-          // The floating Grafana toolbar covers the top right on focus.
-          await retry.focus();
-          assert.ok(await page.locator(".bioetl-nav a").evaluateAll(anchors =>
-            anchors.every(el => {
+          for (const el of panel.querySelectorAll("*")) {
+            for (const attr of ["role", "aria-label", "aria-current"]) el.removeAttribute(attr);
+          }
+          await Promise.resolve();
+          const statusEl = panel.querySelector(".bioetl-run-catalog-status");
+          const retry = panel.querySelector(".bioetl-run-catalog-retry");
+          const out = [];
+          for (const [state, expectedCatalogState] of states) {
+            statusEl.textContent = state;
+            statusEl.setAttribute("title", state);
+            await Promise.resolve();
+            retry.focus();
+            const anchorsClickable = Array.from(panel.querySelectorAll(".bioetl-nav a")).every(el => {
               const r = el.getBoundingClientRect();
               return [r.left + 2, r.right - 2].every(x =>
-                document.elementFromPoint(x, r.top + r.height/2) === el);
-            })), model.uid + " " + state);
-          const result = await check();
-          const context = JSON.stringify({uid:model.uid, colorScheme, zoom, state, result});
-          assert.equal(result.catalogVisible, true, context);
-          assert.equal(result.status, "ok", context);
+                document.elementFromPoint(x, r.top + r.height / 2) === el);
+            });
+            const result = globalThis.__bioetlValidateNav({expectedNavigationHtml: html});
+            out.push({
+              state,
+              expectedCatalogState,
+              actualCatalogState: statusEl.getAttribute("data-catalog-state"),
+              actualAriaLabel: statusEl.getAttribute("aria-label"),
+              anchorsClickable,
+              result,
+            });
+          }
+          return out;
+        }, {html, states: expectedCatalogStates});
+        for (const item of stateChecks) {
+          const context = JSON.stringify({
+            uid: model.uid, colorScheme, dashboardWidth, zoom, ...item,
+          });
+          assert.equal(item.actualCatalogState, item.expectedCatalogState, context);
+          assert.equal(item.actualAriaLabel, item.state, context);
+          assert.equal(item.anchorsClickable, true, context);
+          assert.equal(item.result.catalogVisible, true, context);
+          assert.equal(item.result.status, "ok", context);
         }
+        const retry = page.locator(".bioetl-run-catalog-retry");
         await page.locator("a.bioetl-nav-link").last().focus();
         await page.keyboard.press("Tab");
         assert.ok(await retry.evaluate(el => el === document.activeElement));
+        // Verify :focus-visible outline uses the adaptive theme token, not hardcoded #0284c7.
+        const focusStyle = await retry.evaluate(el => {
+          const cs = getComputedStyle(el);
+          return {outlineColor: cs.outlineColor, outlineStyle: cs.outlineStyle};
+        });
+        assert.equal(focusStyle.outlineStyle, "solid");
+        assert.equal(
+          focusStyle.outlineColor,
+          colorScheme === "light" ? "rgb(15, 23, 42)" : "rgb(56, 189, 248)",
+          JSON.stringify({colorScheme, focusStyle}),
+        );
         await retry.evaluate(el => {
           window.activated = null;
           el.addEventListener("click", e => {
@@ -239,13 +315,14 @@ assert.equal(models.length, 10);
         await page.keyboard.press("Enter");
         assert.equal(await page.evaluate(() => window.activated), await retry.getAttribute("href"));
         // The outer scroll measurements still pass when a nested box clips Retry.
-        await retry.evaluate(el => {
+        const clipped = await page.evaluate(expectedNavigationHtml => {
+          const el = document.querySelector(".bioetl-run-catalog-retry");
           const clip = document.createElement("span");
           clip.style.cssText = "height:8px;overflow:hidden;align-self:center";
           el.replaceWith(clip);
           clip.append(el);
-        });
-        const clipped = await check();
+          return globalThis.__bioetlValidateNav({expectedNavigationHtml});
+        }, html);
         assert.equal(clipped.busFits, true);
         assert.equal(clipped.catalogVisible, false);
         assert.equal(clipped.status, "error");
@@ -258,7 +335,7 @@ assert.equal(models.length, 10);
 })().catch(error => { console.error(error); process.exitCode = 1; });
 """
     completed = subprocess.run(
-        [node, "-e", program],
+        [node, "-e", program, str(_PLUGIN.resolve())],
         capture_output=True,
         env=env,
         timeout=180,

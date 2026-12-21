@@ -475,7 +475,8 @@ _RECOVERY_ACTION_HTML = (
 _RUN_EXPLORER_UID = "bioetl-run-explorer-v1"
 CHIP_BASE = (
     "box-sizing:border-box;flex:1 1 0;min-width:0;max-width:100%;"
-    "text-align:center;padding:1px 4px;border-radius:4px;font:600 16px/18px Arial,Liberation Sans,sans-serif;"
+    "text-align:center;padding:1px 4px;border-radius:4px;"
+    "font:600 16px/18px Arial,Liberation Sans,sans-serif;"
     "font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal"
 )
 # Theme-safe fallback chips (WCAG AAA text >=7:1, AA non-text >=3:1 on dark and light);
@@ -512,13 +513,13 @@ NAV_DESCRIPTION = (
     "Sanitizer-compatible Unified Top Command Rail v4 with native keyboard focus. "
     "Pinned at (x=0, y=0, w=24, h=2) across all five operator dashboards in canonical order: "
     "Runs | Replay | Overview | Quality | Incidents. Visible labels omit numeric prefixes; "
-    "accessible names keep the full dashboard titles. Slugs are the Grafana title slugs. "
-    'Current workspace is a non-interactive <span class="bioetl-nav-current"> '
-    "(aria-current=page, active indicator bar and dot) so active state is not color-only and is "
-    "not a link. Catalog status and Retry stay right-aligned on desktop and wrap cleanly at 200% zoom. "
-    "Handoffs open same-tab, preserve current time range, and "
-    "document scope reset or context mapping on cross-scope transitions. "
-    "Chip and status colors adapt cleanly to Grafana dark and light themes."
+    "interactive links carry full dashboard titles in aria-label and title, while the "
+    'non-interactive <span class="bioetl-nav-current"> carries aria-current=page, title, '
+    "and an inline bottom indicator bar (enhanced with adaptive dark/light tokens, active dot, "
+    "and reset cue by bioetl-compactchrome-app) so active state is not color-only and is not a link. "
+    "Slugs are the Grafana title slugs. Catalog status and Retry stay right-aligned on desktop and "
+    "wrap cleanly at 200% zoom. Handoffs open same-tab, preserve current time range, and "
+    "document scope reset or context mapping on cross-scope transitions."
 )
 
 
@@ -565,7 +566,7 @@ def _chip_html(item: dict[str, str], *, current_uid: str, source_uid: str) -> st
     if item["uid"] == current_uid:
         return (
             f'<span class="bioetl-nav-current" aria-current="page" '
-            f'data-current="page" title="{accessible}" aria-label="{accessible}" '
+            f'data-current="page" title="{accessible}" '
             f'style="{CURRENT_STYLE}">{visible}</span>'
         )
     tooltip = nav_link_tooltip(source_uid=source_uid, target=item)
