@@ -32,6 +32,7 @@ const nextActions = {
   UNSUPPORTED: 'Review the supported replay modes',
   'QUERY ERROR': 'Retry the evidence query',
 };
+const freshCache = { state: 'fresh', age_seconds: 0, maximum_age_seconds: 90, last_refresh_error: null };
 const originalFetch = globalThis.fetch;
 const request = jest.fn();
 const refreshes = new Subject<void>();
@@ -58,7 +59,7 @@ it('directs a missing selection to the catalog without reading run evidence', ()
 
 it('shows loading until the exact run has returned its saved assessment', async () => {
   request.mockResolvedValue({
-    ok: true, json: async () => ({ replay_readiness: [{ verdict: 'READY' }] }),
+    ok: true, json: async () => ({ replay_readiness: [{ verdict: 'READY' }], status_cache: freshCache }),
   });
   render(<ReplayVerdict {...props(RUN)} />);
   expect(screen.getByRole('status')).toHaveTextContent('Loading saved readiness');
@@ -91,7 +92,7 @@ it('keeps source failure distinct from a successful response without an assessme
 
 it('refreshes the same Run ID after a source failure', async () => {
   request.mockResolvedValueOnce({ ok: false }).mockResolvedValueOnce({
-    ok: true, json: async () => ({ replay_readiness: [{ verdict: 'READY' }] }),
+    ok: true, json: async () => ({ replay_readiness: [{ verdict: 'READY' }], status_cache: freshCache }),
   });
   render(<ReplayVerdict {...props(RUN)} />);
   expect(await screen.findByRole('alert')).toHaveTextContent(nextActions['QUERY ERROR']);
@@ -116,6 +117,7 @@ it.each([
       ok: true,
       json: async () => ({
         replay_readiness: [{ verdict, blockers: 'terminal_status, another_check' }],
+        status_cache: freshCache,
       }),
     });
     const { container } = render(<ReplayVerdict {...props(RUN)} />);
@@ -143,6 +145,23 @@ it('keeps a long first blocker readable without changing the blocked verdict', a
   expect(await screen.findByText('BLOCKED')).toBeInTheDocument();
   expect(screen.getByText(`First blocker: ${blocker.replaceAll('_', ' ')}`)).toBeInTheDocument();
   expect(screen.getByText(nextActions.BLOCKED)).toBeInTheDocument();
+});
+
+it.each([
+  undefined,
+  { ...freshCache, state: 'unavailable' },
+  { ...freshCache, age_seconds: 90 },
+  { ...freshCache, last_refresh_error: 'deadline_exceeded' },
+  { ...freshCache, revoked_reason: 'identity_mismatch' },
+])('does not show READY without a usable cache (%j)', async (status_cache) => {
+  request.mockResolvedValue({
+    ok: true,
+    json: async () => ({ replay_readiness: [{ verdict: 'READY' }], status_cache }),
+  });
+  render(<ReplayVerdict {...props(RUN)} />);
+  expect(await screen.findByRole('alert')).toHaveTextContent('SOURCE ERROR');
+  expect(screen.queryByText('READY')).not.toBeInTheDocument();
+  expect(screen.queryByRole('link')).not.toBeInTheDocument();
 });
 
 it('shows a fetch timeout as SOURCE TIMEOUT without a checks link', async () => {

@@ -218,7 +218,13 @@ async def test_query_error_payload_does_not_poison_fresh_cache(
 
 
 @pytest.mark.parametrize(
-    "reason", ["evidence_corrupt", "identity_mismatch", "revision_missing"]
+    "reason",
+    [
+        "evidence_corrupt",
+        "identity_mismatch",
+        "revision_missing",
+        "selector_context_mismatch",
+    ],
 )
 async def test_integrity_error_reaches_caller_without_poisoning_cache(
     monkeypatch: pytest.MonkeyPatch, reason: str
@@ -245,6 +251,84 @@ async def test_integrity_error_reaches_caller_without_poisoning_cache(
     # Prior successful snapshot remains stored separately for a later hit.
     stored = cache._entries[module.selected_run_status_key(QUERY)].payload
     assert stored == PAYLOAD
+
+
+@pytest.mark.parametrize("reason", sorted(module._INTEGRITY_REASONS))
+@pytest.mark.parametrize("integrity_exception", [False, True])
+@pytest.mark.parametrize("timeout_exception", [False, True])
+@pytest.mark.parametrize("elapsed", [30.0, 31.0, 89.0, 90.0, 91.0])
+async def test_integrity_revocation_survives_transport_failure(
+    monkeypatch: pytest.MonkeyPatch,
+    reason: str,
+    integrity_exception: bool,
+    timeout_exception: bool,
+    elapsed: float,
+) -> None:
+    now = [0.0]
+    monkeypatch.setattr(module, "monotonic", lambda: now[0])
+    cache = module.SelectedRunStatusCache()
+    success = AsyncMock(return_value=dict(PAYLOAD))
+    await _read(cache, success)
+    # Fresh hits remain valid before the refresh boundary.
+    now[0] = 29.0
+    assert (await _read(cache, success))["verdict"] == "OK"
+    success.assert_awaited_once()
+
+    now[0] = elapsed
+    integrity = (
+        AsyncMock(
+            side_effect=ForensicEndpointUnavailable(reason=reason, status_code=409)
+        )
+        if integrity_exception
+        else AsyncMock(return_value={**PAYLOAD, "verdict": "ERROR", "reason": reason})
+    )
+    if elapsed < module.MAX_AGE_SECONDS:
+        await _read(cache, integrity)
+        await asyncio.gather(*tuple(cache._tasks.values()), return_exceptions=True)
+    elif integrity_exception:
+        with pytest.raises(ForensicEndpointUnavailable):
+            await _read(cache, integrity)
+    else:
+        assert (await _read(cache, integrity))["reason"] == reason
+
+    assert cache.status(QUERY)["state"] == "unavailable"
+    assert cache.status(QUERY)["revoked_reason"] == reason
+    now[0] += 1
+    timeout = (
+        AsyncMock(
+            side_effect=ForensicEndpointUnavailable(
+                reason="deadline_exceeded", status_code=504
+            )
+        )
+        if timeout_exception
+        else AsyncMock(
+            return_value={
+                **PAYLOAD,
+                "verdict": "QUERY ERROR",
+                "reason": "deadline_exceeded",
+            }
+        )
+    )
+    if integrity_exception and timeout_exception:
+        with pytest.raises(ForensicEndpointUnavailable):
+            await _read(cache, timeout)
+    else:
+        observed = await cache.read_view(QUERY, timeout)
+        assert observed["verdict"] != "OK"
+        assert observed["status_cache"]["revoked_reason"] == reason
+        assert observed["status_cache"]["age_seconds"] == now[0]
+
+    other_query = {**QUERY, "run_id": "run-2"}
+    other_payload = {**PAYLOAD, "run_id": "run-2"}
+    assert (
+        await _read(cache, AsyncMock(return_value=other_payload), other_query)
+        == other_payload
+    )
+    assert cache.status(other_query)["state"] == "fresh"
+    now[0] += 1
+    assert await _read(cache, success) == PAYLOAD
+    assert cache.status(QUERY)["state"] == "fresh"
+    assert "revoked_reason" not in cache.status(QUERY)
 
 
 async def test_loader_exception_keeps_last_good_snapshot(
