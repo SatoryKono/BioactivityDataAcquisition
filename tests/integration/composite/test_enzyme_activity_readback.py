@@ -190,10 +190,13 @@ async def _strict(root, projected, schema, denied):
     for key in denied:
         assert projected[key]["effective_source"] == "channel_priority"
         writer = GoldWriter(base_path=root / key, logger=NoOpLogger())
-        with pytest.raises(GoldContractValidationError, match="effective_source"):
+        with pytest.raises(
+            GoldContractValidationError, match="effective_source"
+        ) as caught:
             await writer.write_gold_merged(
                 "composite/target", [projected[key]], schema=schema
             )
+        assert caught.value.original.schema.name == "effective_source"
         assert not (root / key / "composite/target/_delta_log").exists()
     writer = GoldWriter(base_path=root / "gold", logger=NoOpLogger())
     accepted = projected.keys() - denied
