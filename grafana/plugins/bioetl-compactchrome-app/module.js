@@ -1,3 +1,55 @@
+const RGB_COLOR_PATTERN = /rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\s*\)/i;
+
+function detectLightTheme() {
+  const body = document.body;
+  if (body) {
+    if (body.classList.contains('theme-light')) return true;
+    if (body.classList.contains('theme-dark')) return false;
+    const bg = getComputedStyle(body).backgroundColor || '';
+    const match = RGB_COLOR_PATTERN.exec(bg);
+    if (match) {
+      const alpha = match[4] === undefined ? 1 : Number(match[4]);
+      if (alpha > 0.1) {
+        const r = Number(match[1]) / 255;
+        const g = Number(match[2]) / 255;
+        const b = Number(match[3]) / 255;
+        const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        return luminance > 0.5;
+      }
+    }
+  }
+  return Boolean(window.matchMedia?.('(prefers-color-scheme: light)').matches);
+}
+
+function classifyCatalogStatus(status) {
+  const text = (status.textContent || '').trim().toUpperCase();
+  let state = 'neutral';
+  if (text.startsWith('FRESH')) {
+    state = 'fresh';
+  } else if (text.startsWith('STALE')) {
+    state = 'stale';
+  } else if (text.startsWith('UNAVAILABLE') || text.includes('ERROR')) {
+    state = 'error';
+  }
+  if (status.dataset.catalogState !== state) {
+    status.dataset.catalogState = state;
+  }
+}
+
+function syncCatalogStatusFromTarget(target) {
+  const element = target instanceof Element ? target : target?.parentElement;
+  const status = element?.closest?.('.bioetl-run-catalog-status');
+  if (status) classifyCatalogStatus(status);
+}
+
+function applyNavMutations(addedNodes, onNav) {
+  for (const node of addedNodes) {
+    if (!(node instanceof Element)) continue;
+    const nav = node.closest('.bioetl-nav') || node.querySelector('.bioetl-nav');
+    if (nav) onNav(nav);
+  }
+}
+
 define(['@grafana/data', '@grafana/runtime'], function (data, runtime) {
   'use strict';
 
@@ -14,26 +66,39 @@ define(['@grafana/data', '@grafana/runtime'], function (data, runtime) {
     ['Incidents', '5. Incident Workspace'],
   ]);
 
-  function detectLightTheme() {
-    const body = document.body;
-    if (body) {
-      if (body.classList.contains('theme-light')) return true;
-      if (body.classList.contains('theme-dark')) return false;
-      const bg = getComputedStyle(body).backgroundColor || '';
-      const match = bg.match(/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\s*\)/i);
-      if (match) {
-        const alpha = match[4] === undefined ? 1 : Number(match[4]);
-        if (alpha > 0.1) {
-          const r = Number(match[1]) / 255;
-          const g = Number(match[2]) / 255;
-          const b = Number(match[3]) / 255;
-          const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-          return luminance > 0.5;
-        }
-      }
-    }
-    return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
-  }
+  const lightThemeTokens = `
+          --bioetl-nav-link-bg: #f1f5f9;
+          --bioetl-nav-link-fg: #0f172a;
+          --bioetl-nav-link-border: #64748b;
+          --bioetl-nav-link-hover-bg: #e2e8f0;
+          --bioetl-nav-link-hover-fg: #020617;
+          --bioetl-nav-link-hover-border: #334155;
+          --bioetl-nav-current-bg: #e0f2fe;
+          --bioetl-nav-current-fg: #0c4a6e;
+          --bioetl-nav-current-border: #0284c7;
+          --bioetl-nav-current-bar: #0284c7;
+          --bioetl-nav-reset-border: #475569;
+          --bioetl-nav-retry-bg: #f8fafc;
+          --bioetl-nav-retry-fg: #0f172a;
+          --bioetl-nav-retry-border: #64748b;
+          --bioetl-nav-retry-hover-bg: #e0f2fe;
+          --bioetl-nav-retry-hover-fg: #0c4a6e;
+          --bioetl-nav-retry-hover-border: #0284c7;
+          --bioetl-nav-focus-inner: #ffffff;
+          --bioetl-nav-focus-outer: #0f172a;
+          --bioetl-nav-status-fresh-bg: #dcfce7;
+          --bioetl-nav-status-fresh-fg: #14532d;
+          --bioetl-nav-status-fresh-border: #16a34a;
+          --bioetl-nav-status-stale-bg: #fef3c7;
+          --bioetl-nav-status-stale-fg: #78350f;
+          --bioetl-nav-status-stale-border: #d97706;
+          --bioetl-nav-status-error-bg: #fee2e2;
+          --bioetl-nav-status-error-fg: #7f1d1d;
+          --bioetl-nav-status-error-border: #dc2626;
+          --bioetl-nav-status-neutral-bg: #f1f5f9;
+          --bioetl-nav-status-neutral-fg: #334155;
+          --bioetl-nav-status-neutral-border: #64748b;
+  `;
 
   function syncTheme() {
     const active = document.documentElement.classList.contains(rootClass);
@@ -42,21 +107,6 @@ define(['@grafana/data', '@grafana/runtime'], function (data, runtime) {
       return;
     }
     document.documentElement.dataset.bioetlTheme = detectLightTheme() ? 'light' : 'dark';
-  }
-
-  function classifyCatalogStatus(status) {
-    const text = (status.textContent || '').trim().toUpperCase();
-    let state = 'neutral';
-    if (text.startsWith('FRESH')) {
-      state = 'fresh';
-    } else if (text.startsWith('STALE')) {
-      state = 'stale';
-    } else if (text.startsWith('UNAVAILABLE') || text.includes('ERROR')) {
-      state = 'error';
-    }
-    if (status.dataset.catalogState !== state) {
-      status.dataset.catalogState = state;
-    }
   }
 
   function nameNavigation(nav) {
@@ -78,6 +128,21 @@ define(['@grafana/data', '@grafana/runtime'], function (data, runtime) {
       classifyCatalogStatus(status);
     }
     nav.querySelector('.bioetl-run-catalog-retry')?.setAttribute('aria-label', 'Retry catalog');
+  }
+
+  function handleMutationRecord(record) {
+    if (record.type === 'characterData') {
+      syncCatalogStatusFromTarget(record.target);
+      return;
+    }
+    if (record.type === 'attributes') {
+      if (record.target === document.body) syncTheme();
+      return;
+    }
+    if (record.type === 'childList') {
+      syncCatalogStatusFromTarget(record.target);
+      applyNavMutations(record.addedNodes, nameNavigation);
+    }
   }
 
   class CompactDashboardPlugin extends data.AppPlugin {
@@ -123,71 +188,11 @@ define(['@grafana/data', '@grafana/runtime'], function (data, runtime) {
         }
         @media (prefers-color-scheme: light) {
           html.bioetl-compact-dashboard:not([data-bioetl-theme="dark"]) {
-            --bioetl-nav-link-bg: #f1f5f9;
-            --bioetl-nav-link-fg: #0f172a;
-            --bioetl-nav-link-border: #64748b;
-            --bioetl-nav-link-hover-bg: #e2e8f0;
-            --bioetl-nav-link-hover-fg: #020617;
-            --bioetl-nav-link-hover-border: #334155;
-            --bioetl-nav-current-bg: #e0f2fe;
-            --bioetl-nav-current-fg: #0c4a6e;
-            --bioetl-nav-current-border: #0284c7;
-            --bioetl-nav-current-bar: #0284c7;
-            --bioetl-nav-reset-border: #475569;
-            --bioetl-nav-retry-bg: #f8fafc;
-            --bioetl-nav-retry-fg: #0f172a;
-            --bioetl-nav-retry-border: #64748b;
-            --bioetl-nav-retry-hover-bg: #e0f2fe;
-            --bioetl-nav-retry-hover-fg: #0c4a6e;
-            --bioetl-nav-retry-hover-border: #0284c7;
-            --bioetl-nav-focus-inner: #ffffff;
-            --bioetl-nav-focus-outer: #0f172a;
-            --bioetl-nav-status-fresh-bg: #dcfce7;
-            --bioetl-nav-status-fresh-fg: #14532d;
-            --bioetl-nav-status-fresh-border: #16a34a;
-            --bioetl-nav-status-stale-bg: #fef3c7;
-            --bioetl-nav-status-stale-fg: #78350f;
-            --bioetl-nav-status-stale-border: #d97706;
-            --bioetl-nav-status-error-bg: #fee2e2;
-            --bioetl-nav-status-error-fg: #7f1d1d;
-            --bioetl-nav-status-error-border: #dc2626;
-            --bioetl-nav-status-neutral-bg: #f1f5f9;
-            --bioetl-nav-status-neutral-fg: #334155;
-            --bioetl-nav-status-neutral-border: #64748b;
+${lightThemeTokens}
           }
         }
         html.bioetl-compact-dashboard[data-bioetl-theme="light"] {
-          --bioetl-nav-link-bg: #f1f5f9;
-          --bioetl-nav-link-fg: #0f172a;
-          --bioetl-nav-link-border: #64748b;
-          --bioetl-nav-link-hover-bg: #e2e8f0;
-          --bioetl-nav-link-hover-fg: #020617;
-          --bioetl-nav-link-hover-border: #334155;
-          --bioetl-nav-current-bg: #e0f2fe;
-          --bioetl-nav-current-fg: #0c4a6e;
-          --bioetl-nav-current-border: #0284c7;
-          --bioetl-nav-current-bar: #0284c7;
-          --bioetl-nav-reset-border: #475569;
-          --bioetl-nav-retry-bg: #f8fafc;
-          --bioetl-nav-retry-fg: #0f172a;
-          --bioetl-nav-retry-border: #64748b;
-          --bioetl-nav-retry-hover-bg: #e0f2fe;
-          --bioetl-nav-retry-hover-fg: #0c4a6e;
-          --bioetl-nav-retry-hover-border: #0284c7;
-          --bioetl-nav-focus-inner: #ffffff;
-          --bioetl-nav-focus-outer: #0f172a;
-          --bioetl-nav-status-fresh-bg: #dcfce7;
-          --bioetl-nav-status-fresh-fg: #14532d;
-          --bioetl-nav-status-fresh-border: #16a34a;
-          --bioetl-nav-status-stale-bg: #fef3c7;
-          --bioetl-nav-status-stale-fg: #78350f;
-          --bioetl-nav-status-stale-border: #d97706;
-          --bioetl-nav-status-error-bg: #fee2e2;
-          --bioetl-nav-status-error-fg: #7f1d1d;
-          --bioetl-nav-status-error-border: #dc2626;
-          --bioetl-nav-status-neutral-bg: #f1f5f9;
-          --bioetl-nav-status-neutral-fg: #334155;
-          --bioetl-nav-status-neutral-border: #64748b;
+${lightThemeTokens}
         }
         html.bioetl-compact-dashboard .bioetl-nav .bioetl-nav-row {
           flex: 1 1 390px;
@@ -358,31 +363,9 @@ define(['@grafana/data', '@grafana/runtime'], function (data, runtime) {
       document.head.appendChild(style);
 
       const observer = new MutationObserver(records => {
-        for (const record of records) {
-          if (record.type === 'characterData') {
-            const parent = record.target.parentElement;
-            const status = parent?.closest?.('.bioetl-run-catalog-status');
-            if (status) classifyCatalogStatus(status);
-            continue;
-          }
-          if (record.type === 'attributes' && record.target === document.body) {
-            syncTheme();
-            continue;
-          }
-          if (record.type === 'childList' && record.target instanceof Element) {
-            const status = record.target.closest?.('.bioetl-run-catalog-status');
-            if (status) classifyCatalogStatus(status);
-          }
-          for (const node of record.addedNodes) {
-            if (!(node instanceof Element)) continue;
-            const nav = node.closest('.bioetl-nav') || node.querySelector('.bioetl-nav');
-            if (nav) nameNavigation(nav);
-          }
-        }
+        for (const record of records) handleMutationRecord(record);
       });
-      if (window.matchMedia) {
-        window.matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', syncTheme);
-      }
+      window.matchMedia?.('(prefers-color-scheme: light)').addEventListener?.('change', syncTheme);
       const applyLayout = ({ pathname }) => {
         const active = dashboardPath.test(pathname);
         document.documentElement.classList.toggle(rootClass, active);

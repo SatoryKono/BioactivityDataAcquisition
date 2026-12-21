@@ -591,7 +591,9 @@ def render_html(*, current_uid: str) -> str:
             for uid in row
             if uid not in _NAV_HIDDEN_UIDS
         )
-        parts.append(f'<div class="bioetl-nav-row" style="{NAV_ROW_STYLE}">{chips}</div>')
+        parts.append(
+            f'<div class="bioetl-nav-row" style="{NAV_ROW_STYLE}">{chips}</div>'
+        )
     extras = None
     if current_uid == _RUN_EXPLORER_UID:
         extras = {"lookup_run_id": "$lookup_run_id"}
