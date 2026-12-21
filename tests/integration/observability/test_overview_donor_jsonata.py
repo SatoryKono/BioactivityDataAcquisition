@@ -95,6 +95,40 @@ def evaluate_donor(payload, expression=_OV_DONOR, *, offset_date_only=False):
     return json.loads(result.stdout)
 
 
+@pytest.mark.parametrize(
+    "availability, cached, expected_link",
+    [
+        ("AVAILABLE", False, True),
+        ("legacy_no_snapshot", True, True),
+        ("UNAVAILABLE", False, False),
+        ("UNAVAILABLE", True, False),
+    ],
+)
+def test_provider_report_action_requires_saved_report(
+    availability, cached, expected_link
+):
+    run_id = "9e36e5b0-f44e-4d11-b8bf-1f888a7b62ca"
+    payload = donor_payload("2026-11-11T09:00:00Z", "2026-11-11T09:10:00Z")
+    payload.update(
+        run_id=run_id, pipeline="chembl_assay", evidence_availability=availability
+    )
+    if cached:
+        payload["presentation_domains"].append(
+            {"domain": "Provider", "reason": "cached_bronze_no_remote_probe"}
+        )
+    rows = evaluate_donor(payload)
+    provider = next(row for row in rows if row.get("_bioetl_frame") == "provider")
+    label = provider["report_label"]
+    if expected_link:
+        assert label == (
+            "[Open report](/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/"
+            f"pipeline-run-report-artifact?pipeline=chembl_assay&run_id={run_id}"
+            "&format=pipeline_run_report_json)"
+        )
+    else:
+        assert label == "No saved report"
+
+
 @pytest.mark.parametrize("scope", ["All", "$__all", ".*", "chembl_assay"])
 def test_failed_request_scope_is_not_an_indexed_pipeline(scope):
     from bioetl.interfaces.http._selected_run_unavailable import unavailable_status

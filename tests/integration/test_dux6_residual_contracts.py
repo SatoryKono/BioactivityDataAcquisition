@@ -293,19 +293,24 @@ def test_pfill_10_provider_missing_series_has_reason_and_action() -> None:
     assert "not live fleet health" in description
     evidence_description = str(evidence.get("description") or "").lower()
     assert "unknown" in evidence_description or "valid empty" in evidence_description
-    report_links = next(
-        prop["value"]
+    report_properties = {
+        prop["id"]: prop["value"]
         for override in evidence["fieldConfig"]["overrides"]
         if override["matcher"] == {"id": "byName", "options": "Evidence"}
         for prop in override["properties"]
-        if prop["id"] == "links"
-    )
-    assert len(report_links) == 1
+    }
+    assert report_properties["links"] == []
+    assert report_properties["custom.cellOptions"]["type"] == "markdown"
+    donor = panels[evidence["targets"][0]["panelId"]]["targets"][0]
+    assert "require_exact_run=1" in donor["url"]
+    selector = donor["root_selector"]
+    assert "$reportLabel := $saved and" in selector
     assert (
-        "pipeline-run-report-artifact?pipeline=${selected_pipeline:percentencode}"
-        in report_links[0]["url"]
+        "pipeline-run-report-artifact?pipeline=' & $encodeUrlComponent(pipeline)"
+        in selector
     )
-    assert "run_id=${selected_run_id:percentencode}" in report_links[0]["url"]
+    assert "'&run_id=' & $encodeUrlComponent(run_id)" in selector
+    assert "'&format=pipeline_run_report_json)' : 'No saved report'" in selector
 
 
 def test_percent_scores_integer_precision() -> None:

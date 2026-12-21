@@ -74,6 +74,30 @@ def test_overview_readme_matches_shipped_panel_inventory(profile: str) -> None:
     assert "table 9481 (Review Provider Check)" in readme
 
 
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_provider_http_detail_navigation_is_conditional_markdown(profile):
+    dashboard = load_dashboard(Path("grafana") / profile / "bioetl-overview-v2.json")
+    panels = {panel["id"]: panel for panel in get_dashboard_panels(dashboard)}
+    provider = panels[9480]
+    row = next(panel for panel in dashboard["panels"] if panel["id"] == 9520)
+    assert row["title"] == "Review Provider Evidence & Checks"
+    description = provider["description"]
+    assert row["title"] in description and "Open report" in description
+    assert (
+        "No saved report" in description
+        and "Expand Provider HTTP details" not in description
+    )
+    properties = {
+        item["id"]: item["value"]
+        for override in provider["fieldConfig"]["overrides"]
+        if override["matcher"].get("options") == "Evidence"
+        for item in override["properties"]
+    }
+    assert properties.get("links", []) == []
+    assert provider["fieldConfig"]["defaults"].get("links", []) == []
+    assert properties["custom.cellOptions"]["type"] == "markdown"
+
+
 def test_overview_stages_and_quality_are_outside_saved_evidence() -> None:
     """Collapsing saved identity must not hide stages or their quality assessment."""
     import json

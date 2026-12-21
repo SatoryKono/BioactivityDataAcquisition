@@ -427,8 +427,8 @@ _TUNED_ALERT_EXPECTATIONS: dict[str, dict[str, object]] = {
         "for": "10m",
         "fragments": [
             "bioetl_memory_pressure_state",
-            "max_over_time",
-            "[15m]",
+            "max by (pipeline)",
+            'monitor_mode!="disabled"',
             "> 0",
         ],
     },
@@ -451,7 +451,9 @@ _TUNED_ALERT_EXPECTATIONS: dict[str, dict[str, object]] = {
         "severity": "warning",
         "for": "15m",
         "fragments": [
-            "clamp_min(time() - max by (pipeline, entity) (bioetl_data_freshness_seconds), 0)",
+            "clamp_min(time() - max by (pipeline, entity) "
+            "((bioetl_data_freshness_seconds > 0) and "
+            "(bioetl_data_freshness_seconds <= time())), 0)",
             "> 86400",
             "<= 259200",
         ],
@@ -460,7 +462,9 @@ _TUNED_ALERT_EXPECTATIONS: dict[str, dict[str, object]] = {
         "severity": "critical",
         "for": "15m",
         "fragments": [
-            "clamp_min(time() - max by (pipeline, entity) (bioetl_data_freshness_seconds), 0)",
+            "clamp_min(time() - max by (pipeline, entity) "
+            "((bioetl_data_freshness_seconds > 0) and "
+            "(bioetl_data_freshness_seconds <= time())), 0)",
             "> 259200",
         ],
     },

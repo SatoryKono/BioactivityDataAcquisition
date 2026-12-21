@@ -211,7 +211,9 @@ tests:
     interval: 1m
     input_series:
       - series: 'bioetl_memory_pressure_state{pipeline="chembl",stage="bronze",reason="rss_limit",monitor_mode="psutil",status="resize"}'
-        values: "1 1 1 1 1 1 1 1 1 1 1 1 1 1 1"
+        values: "1+0x15 stale stale"
+      - series: 'bioetl_memory_pressure_state{pipeline="chembl",stage="bronze",reason="disabled",monitor_mode="disabled",status="unknown"}'
+        values: "_x15 0 0"
     alert_rule_test:
       - eval_time: 15m
         alertname: BioETLMemoryPressureActive
@@ -223,6 +225,9 @@ tests:
               summary: Adaptive memory pressure is active
               description: Latest observed memory pressure stayed active for pipeline=chembl for 10m.
               runbook: docs/05-operations/runbooks/observability-checklist.md
+      - eval_time: 17m
+        alertname: BioETLMemoryPressureActive
+        exp_alerts: []
 
   - name: circuit-breaker-stuck-open
     interval: 1m
