@@ -24,20 +24,27 @@ ROLES = {
 
 
 def _digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    payload = path.read_bytes().replace(b"\r\n", b"\n")
+    hasher = hashlib.sha256()
+    hasher.update(payload)
+    return hasher.hexdigest()
 
 
 def _ids_digest(ids: set[str] | list[str]) -> str:
-    return hashlib.sha256(
-        "".join(f"{key}\n" for key in sorted(ids)).encode()
-    ).hexdigest()
+    ordered = sorted(ids)
+    blob = "\n".join(ordered)
+    if ordered:
+        blob += "\n"
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
 
 def _keyed(path: Path) -> dict[str, dict[str, str]]:
+    keyed: dict[str, dict[str, str]] = {}
     with path.open(encoding="utf-8-sig", newline="") as stream:
-        rows = list(csv.DictReader(stream))
-    keyed = {row["target_id"]: row for row in rows}
-    assert len(rows) == len(keyed)
+        for row in csv.DictReader(stream):
+            target_id = row["target_id"]
+            assert target_id not in keyed
+            keyed[target_id] = row
     return keyed
 
 
