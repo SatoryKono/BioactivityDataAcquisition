@@ -1,0 +1,100 @@
+{
+  "base": "2a8189eadcf99bc5e9d35c731858f5adb516c68f",
+  "case_results_sha256": "65bc2be29c78ea8c5ce74150b3d6dcf4a1a2fcef491fb9097a6b0fbe0f04402f",
+  "committed_sha256_lf": {
+    "14814/passport.json": "d5ab2b82850d32ad86b658d28fdac8245e5a42ff41fa62d8cbe20bbcaab897f0",
+    "14827/manifest.json": "b8d5c1c44419f5f6a5e3488b4750c01ab1cc0855f2a9b102aaed2ae8baa0d2f6",
+    "14829/passport.json": "a70e56467b22f4d8ae21fa3636b41d60223e42da4e21bed43c3edf0dcf784b38",
+    "14830/manifest.json": "80016e1272fd9f144e5f086f9daf2403c23a46967f0560d855ca6915160972ce",
+    "target-gold-v13/rf115-inputs.json": "fc98aa14edea04aa6d30f8144787ce12c83ee6bcc55b268be24196d388b7b838"
+  },
+  "coordinator_sha256": {
+    "activity_annotation": "b51e00f9b836e6b4c59ff02206c1fd01b690ec687957dda9c7fd3e13bc8eeeaa",
+    "review_required": "37cfd0a112a834ffca33554cc7619dd9250fddce2b795567c0c34a654a0bafc2"
+  },
+  "fields": [
+    "target_id",
+    "entity_id",
+    "target_type",
+    "pref_name",
+    "taxonomy_id",
+    "primary_component_id",
+    "component_accessions",
+    "component_descriptions",
+    "component_ids",
+    "component_types",
+    "component_relationships",
+    "target_components",
+    "iuphar_target_id",
+    "iuphar_class",
+    "iuphar_match_status",
+    "iuphar_annotation_status",
+    "iuphar_family_ids",
+    "iuphar_family_paths",
+    "iuphar_subclasses",
+    "local_class",
+    "local_status",
+    "local_subclasses",
+    "local_rule_ids",
+    "effective_class",
+    "effective_source",
+    "decision_status",
+    "effective_subclasses",
+    "conflict_codes",
+    "classification_evidence_refs",
+    "target_class_profile_sha256",
+    "target_working_subclass",
+    "target_subgroup",
+    "target_subclass_status",
+    "target_subclass_evidence",
+    "ec_top_level_categories",
+    "ec_assignment_status",
+    "ec_evidence",
+    "effective_subclass_projection_version"
+  ],
+  "fields_sha256": {
+    "gold": "232fde8fbbdfa2e8e3ba1b7ce101c9fc01c4c025e3225e1a63d655fe5661336d",
+    "silver": "215632de7e1b7e9c3cc1ca834415e2978c6b8a2dc1e781f3192d0907cebc9c83"
+  },
+  "inputs": {
+    "gold": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "file": "part-00001-45cc172d-d7f9-4d1b-8164-3b7275a2f8c9-c000.snappy.parquet",
+      "file_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+      "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+      "rows": 9142,
+      "sorted_ids_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "version": 13
+    },
+    "silver": {
+      "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "file": "part-00001-e137617f-7f63-4b64-8da0-d6486cacb99c-c000.snappy.parquet",
+      "file_sha256": "c68c77c9d78fb9722df1ee2bae5619f0b6695c58b96498160734354f6590c119",
+      "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+      "rows": 10714,
+      "sorted_ids_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "version": 24
+    }
+  },
+  "issue": 14840,
+  "operations": [],
+  "outcome": "NO-GO",
+  "parent": 14657,
+  "production_admitted": false,
+  "qualification_runs": [],
+  "reason": "NOT_RELEASED / NO_INDEPENDENT_REVIEW",
+  "refused": 29,
+  "rf207_dispositions": {
+    "HOLD": 17,
+    "PRESERVE": 12
+  },
+  "rollback": "NOT_RUN",
+  "routes": {
+    "activity_annotation": 11,
+    "review_required": 18
+  },
+  "scientific_review": "NOT_RUN",
+  "scope": "historical 005 technical check only",
+  "unaccounted": 0,
+  "version": "TC-RF-210-withheld-v1"
+}

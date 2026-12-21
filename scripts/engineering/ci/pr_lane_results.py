@@ -4352,6 +4352,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14903/": (IUPHAR_REVIEWED_PROFILE_TEST,),
     "reports/evidence/14904/": (IUPHAR_REVIEWED_PROFILE_TEST,),
     "reports/evidence/14905/": (IUPHAR_REVIEWED_PROFILE_TEST,),
+    "reports/evidence/14840/": ("tests/contract/test_l3a_qualification.py",),
 }
 
 FAST_GOVERNANCE = "fast-governance"
