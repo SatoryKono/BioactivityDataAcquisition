@@ -37,6 +37,7 @@ pytestmark = pytest.mark.unit
 _ROOT = Path(__file__).resolve().parents[3]
 _OUT = _ROOT / EVIDENCE
 _WHEN = "2026-12-21T00:00:00Z"
+_HYDROLASE = "CHEMBL4105913"
 _HISTORIC = {
     "CHEMBL1250349": '["Basic helix-loop-helix (BHLH) TFs"]',
     "CHEMBL2311237": '["High Mobility Group (HMG) proteins"]',
@@ -156,9 +157,7 @@ def test_l2c_replay_and_l2d_do_not_transfer_historical_labels(bundle: Path) -> N
     observed = {}
     for key in _HISTORIC:
         item = (
-            test_v37_l2a._input()
-            if key == "CHEMBL4105913"
-            else test_v37_l2b._input(key)[0]
+            test_v37_l2a._input() if key == _HYDROLASE else test_v37_l2b._input(key)[0]
         )
         historical = l2c.classify_record(
             item, input_row_id=key, run_id="l2c", run_started_at=_WHEN
