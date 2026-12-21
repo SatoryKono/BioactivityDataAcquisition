@@ -329,6 +329,9 @@ PROTEIN_FAMILY_AXIS_TEST = "tests/contract/test_protein_family_axis.py"
 PROTEIN_ACTIVITY_TEST = "tests/contract/test_protein_activity_axis.py"
 MOLECULAR_FUNCTION_TEST = "tests/contract/test_molecular_function_axis.py"
 TAXONOMY_FAMILY_AUDIT_TEST = "tests/contract/test_taxonomy_family_audit.py"
+RECEPTOR_DECISION_PROFILE_TEST = (
+    "tests/unit/iuphar_target_class/test_receptor_decision_profile.py"
+)
 TAXONOMY_COMPONENT_ROLE_REVIEW_TEST = (
     "tests/contract/test_taxonomy_component_role_review.py"
 )
@@ -403,6 +406,7 @@ IUPHAR_HIERARCHY_TEST = "tests/unit/iuphar_target_class/test_hierarchy.py"
 IUPHAR_RF005A_SUBCLASS_LOSSES_TEST = (
     "tests/unit/iuphar_target_class/test_rf005a_subclass_losses.py"
 )
+IUPHAR_REVIEWED_PROFILE_TEST = "tests/unit/iuphar_target_class/test_reviewed_profile.py"
 IUPHAR_RF100_READINESS_TEST = "tests/unit/iuphar_target_class/test_rf100_readiness.py"
 AI_MEMORY_PROGRAM_TEST = "tests/architecture/test_ai_memory_program_contracts.py"
 CODEX_TASK_ROUTING_TEST = "tests/architecture/test_codex_task_routing.py"
@@ -1687,7 +1691,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_addressed_profile.py",
     ),
     "src/iuphar_target_class/receptor_decision_profile.py": (
-        "tests/unit/iuphar_target_class/test_receptor_decision_profile.py",
+        RECEPTOR_DECISION_PROFILE_TEST,
     ),
     "src/iuphar_target_class/rf115_inputs.py": (
         "tests/unit/iuphar_target_class/test_rf115_inputs.py",
@@ -1702,9 +1706,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/taxonomy_cohort_profile.py": (
         "tests/unit/iuphar_target_class/test_taxonomy_cohort_profile.py",
     ),
-    "src/iuphar_target_class/reviewed_profile.py": (
-        "tests/unit/iuphar_target_class/test_reviewed_profile.py",
-    ),
+    "src/iuphar_target_class/reviewed_profile.py": (IUPHAR_REVIEWED_PROFILE_TEST,),
     "src/iuphar_target_class/reference_coverage.py": (
         "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
     ),
@@ -4195,12 +4197,10 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14818/": (
         "tests/unit/iuphar_target_class/test_receptor_cohort_14818.py",
     ),
-    "reports/evidence/14819/": (
-        "tests/unit/iuphar_target_class/test_receptor_decision_profile.py",
-    ),
+    "reports/evidence/14819/": (RECEPTOR_DECISION_PROFILE_TEST,),
     "reports/evidence/14820/": (
         "tests/integration/composite/test_receptor_gold_readback.py",
-        "tests/unit/iuphar_target_class/test_receptor_decision_profile.py",
+        RECEPTOR_DECISION_PROFILE_TEST,
     ),
     "reports/evidence/14813/": (
         "tests/unit/iuphar_target_class/test_addressed_profile.py",
@@ -4226,9 +4226,8 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14833/": (
         "tests/unit/iuphar_target_class/test_gpcr_review_14833.py",
     ),
-    "reports/evidence/14834/": (
-        "tests/unit/iuphar_target_class/test_reviewed_profile.py",
-    ),
+    "reports/evidence/14834/": (IUPHAR_REVIEWED_PROFILE_TEST,),
+    "reports/evidence/14816/": (IUPHAR_REVIEWED_PROFILE_TEST,),
     "reports/evidence/target-gold-v13/": (
         IUPHAR_RF005A_SUBCLASS_LOSSES_TEST,
         IUPHAR_RF100_READINESS_TEST,
