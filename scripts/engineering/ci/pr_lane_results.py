@@ -336,6 +336,15 @@ TAXONOMY_COMPONENT_ROLE_PROFILE_TESTS = (
     TAXONOMY_COMPONENT_ROLE_REVIEW_TEST,
     "tests/unit/iuphar_target_class/test_component_role_profile.py",
 )
+OTHER_PROTEIN_GROUP_READBACK_TEST = (
+    "tests/integration/composite/test_other_protein_group_readback.py"
+)
+TAXONOMY_COMPONENT_ROLE_READBACK_TESTS = (
+    *TAXONOMY_COMPONENT_ROLE_PROFILE_TESTS,
+    "tests/integration/composite/test_component_role_history.py",
+    "tests/integration/composite/test_component_role_readback.py",
+    OTHER_PROTEIN_GROUP_READBACK_TEST,
+)
 IUPHAR_PIPELINE_TEST = "tests/unit/iuphar_target_class/test_pipeline.py"
 IUPHAR_INTEGRATION_ACCEPTANCE_TEST = (
     "tests/unit/iuphar_target_class/test_integration_acceptance.py"
@@ -1080,7 +1089,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "src/iuphar_target_class/other_protein_groups.py",
             "tests/integration/composite/other_protein_group_controls.json",
         ),
-        ("tests/integration/composite/test_other_protein_group_readback.py",),
+        (OTHER_PROTEIN_GROUP_READBACK_TEST,),
     ),
     **dict.fromkeys(
         (
@@ -1093,7 +1102,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         (
             "tests/unit/iuphar_target_class/test_subclass_review.py",
             _TARGET_EC_INTEGRATION_TEST,
-            "tests/integration/composite/test_other_protein_group_readback.py",
+            OTHER_PROTEIN_GROUP_READBACK_TEST,
         ),
     ),
     "src/iuphar_target_class/receptor_groups.py": (
@@ -1685,6 +1694,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_rf115_inputs.py",
     ),
     "src/iuphar_target_class/component_role_profile.py": TAXONOMY_COMPONENT_ROLE_PROFILE_TESTS,
+    "src/iuphar_target_class/component_role_readback.py": TAXONOMY_COMPONENT_ROLE_READBACK_TESTS,
     "src/iuphar_target_class/taxonomy_profile.py": _RF217_TESTS,
     "src/iuphar_target_class/enzyme_activity_profile.py": (
         "tests/unit/iuphar_target_class/test_enzyme_activity_profile.py",
@@ -4300,6 +4310,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14850/": TAXONOMY_STABILITY_TESTS,
     "reports/evidence/14851/": TAXONOMY_STABILITY_TESTS,
     "reports/evidence/14831/": TAXONOMY_COMPONENT_ROLE_PROFILE_TESTS,
+    "reports/evidence/14832/": TAXONOMY_COMPONENT_ROLE_READBACK_TESTS,
     "reports/evidence/14830/": (
         TAXONOMY_COMPONENT_ROLE_REVIEW_TEST,
         *TAXONOMY_STABILITY_TESTS,

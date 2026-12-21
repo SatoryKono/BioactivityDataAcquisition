@@ -313,6 +313,8 @@ tracked_suite_inventory:
       - tests/integration/test_prometheus_scrape_topology.py
     composite_config_and_merge:
     - tests/integration/composite/test_column_naming_integration.py
+    - tests/integration/composite/test_component_role_history.py
+    - tests/integration/composite/test_component_role_readback.py
     - tests/integration/composite/test_composite_config_schema_contract.py
     - tests/integration/composite/test_composite_cross_validation.py
     - tests/integration/composite/test_molecule_pipeline.py
