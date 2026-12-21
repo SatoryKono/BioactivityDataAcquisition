@@ -58,6 +58,24 @@ const runToken = css`
   white-space: nowrap;
   overflow-wrap: normal;
 `;
+const runIdentityLink = css`
+  position: relative;
+  &:focus-visible::after {
+    content: attr(data-run-id);
+    position: absolute;
+    z-index: 5;
+    top: 100%;
+    left: 0;
+    width: max-content;
+    max-width: min(70vw, 42ch);
+    padding: 4px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid currentColor;
+  }
+`;
 const RUN_COMPARISON_MIN_WIDTH = 800;
 
 const compactResult = css`display: flex; flex-wrap: wrap; gap: 0 6px;`;
@@ -199,8 +217,8 @@ function pipelineText(value: string) {
   return text;
 }
 
-function Value({ field, row, preview = false, allLinks = false, wrapPipeline = false }: Readonly<{
-  field: Field; row: number; preview?: boolean; allLinks?: boolean; wrapPipeline?: boolean;
+function Value({ field, row, preview = false, allLinks = false, wrapPipeline = false, fullRunId }: Readonly<{
+  field: Field; row: number; preview?: boolean; allLinks?: boolean; wrapPipeline?: boolean; fullRunId?: string;
 }>) {
   const theme = useTheme2();
   const full = valueText(field, row);
@@ -210,6 +228,8 @@ function Value({ field, row, preview = false, allLinks = false, wrapPipeline = f
   const color = colored ? field.display?.(field.values[row])?.color : undefined;
   const links = field.getLinks?.({ valueRowIndex: row })?.filter(usableLink) ?? [];
   const link = links[0];
+  const selectsRun = fullRunId && label(field) === 'Run ID' && link?.title === 'Select this run';
+  const reportLink = links.find((item) => /Open report|REPORT MISSING/.test(item.title ?? ''));
   const dot = color ? (
     <span
       aria-hidden="true"
@@ -225,7 +245,10 @@ function Value({ field, row, preview = false, allLinks = false, wrapPipeline = f
   ) : null;
   return <>
     {link ? (
-      <a href={link.href} title={full} target={link.target} rel="noopener noreferrer">
+      <a href={link.href} title={selectsRun ? `Select this run · ${fullRunId}` : full}
+        aria-label={selectsRun ? `Select this run ${fullRunId}` : undefined}
+        data-run-id={selectsRun ? fullRunId : undefined} className={selectsRun ? runIdentityLink : undefined}
+        target={link.target} rel="noopener noreferrer">
         {dot}{text}
       </a>
     ) : (
@@ -234,8 +257,11 @@ function Value({ field, row, preview = false, allLinks = false, wrapPipeline = f
       </span>
     )}
     {allLinks ? links.slice(1).map((item) => <React.Fragment key={`${item.title}:${item.href}`}>
-      {' · '}<a href={item.href} target={item.target} rel="noopener noreferrer">{item.title}</a>
+      {' · '}{selectsRun && item.title?.includes('REPORT MISSING') ? <><span>REPORT MISSING — final report unavailable</span>{' · '}
+        <a href={item.href} target={item.target} rel="noopener noreferrer">Check report availability</a></> :
+        <a href={item.href} target={item.target} rel="noopener noreferrer">{item.title}</a>}
     </React.Fragment>) : null}
+    {allLinks && selectsRun && !reportLink ? <span> · Final report unavailable</span> : null}
   </>;
 }
 
@@ -278,9 +304,10 @@ type CompactRowsProps = Readonly<{
   currentPage: number; rowCount: number;
   onPageChange: (page: number) => void; onDetails: (row: number) => void;
   onReasonDetails?: (row: number, opener: HTMLButtonElement) => void;
+  fullRunId?: string;
 }>;
 
-function CompactRows({fields, row, isRuns, isPaged, title, currentPage, rowCount, onPageChange, onDetails, onReasonDetails}: CompactRowsProps) {
+function CompactRows({fields, row, isRuns, isPaged, title, currentPage, rowCount, onPageChange, onDetails, onReasonDetails, fullRunId}: CompactRowsProps) {
   return (
         <>
           <table aria-label={isRuns ? 'Selected catalog row' : title}>
@@ -295,7 +322,7 @@ function CompactRows({fields, row, isRuns, isPaged, title, currentPage, rowCount
                 ) : null}</th>
                 <td>{isRuns && label(field) === 'Overview'
                   ? <div className={compactResult}><RunStatus field={field} row={row} /><OverviewAction field={field} row={row} /></div>
-                  : <Value field={field} row={row} preview={!isRuns} wrapPipeline={isRuns && label(field) === 'Pipeline'} />}</td>
+                  : <Value field={field} row={row} preview={!isRuns} wrapPipeline={isRuns && label(field) === 'Pipeline'} fullRunId={fullRunId} />}</td>
               </tr>
             ))}</tbody>
           </table>
@@ -343,7 +370,7 @@ function RunComparison({ frame, rows, onDetails }: Readonly<{
           <tr key={row}>
             <td>{display(started, row)}</td>
             <td>{pipelineText(display(pipeline, row))}</td>
-            <td className={runToken}>{id ? <Value field={id} row={row} /> : runLabel}</td>
+            <td className={runToken}>{id ? <Value field={id} row={row} fullRunId={fullRunIdentity(frame.fields, row)} /> : runLabel}</td>
             <td className={runToken}><RunStatus field={overview} row={row} /></td>
             <td><OverviewAction field={overview} row={row} /></td>
             <td><Button size="sm" variant="secondary" aria-label={`Details for ${runLabel}`} onClick={() => onDetails(row)}>Details</Button></td>
@@ -388,7 +415,7 @@ function RunDetails({fields, row, isRuns, onDismiss}: Readonly<{
         <dl>{fields.filter((field) => field !== originalStart).map((field) => (
           <React.Fragment key={field.name}>
             <dt>{detailNames[field.name] ?? label(field)}</dt>
-            <dd><Value field={field} row={row} allLinks /></dd>
+            <dd><Value field={field} row={row} allLinks fullRunId={isRuns ? fullRunIdentity(fields, row) : undefined} /></dd>
           </React.Fragment>
         ))}
           {utc && <><dt>Started (UTC)</dt><dd><code>{utc}</code></dd></>}
@@ -403,6 +430,11 @@ function hasRunIdentity(frame: DataFrame): boolean {
   return Boolean(frame.fields.find((field) => field.name === 'run_id')?.values.some(
     (value) => typeof value === 'string' && value !== '' && value !== '-',
   ));
+}
+
+function fullRunIdentity(fields: Field[], row: number): string | undefined {
+  const value = fields.find((field) => field.name === 'run_id')?.values[row];
+  return typeof value === 'string' && value && value !== '-' ? value : undefined;
 }
 
 function staleCatalogNotice(frame: DataFrame): string | undefined {
@@ -610,6 +642,7 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
     table = (
       <CompactRows fields={summaryFields} row={row} isRuns={isRuns} isPaged={isPaged}
         title={props.title} currentPage={currentPage} rowCount={rowOrder.length}
+        fullRunId={isRuns ? fullRunIdentity(frame.fields, row) : undefined}
         onPageChange={setPage} onDetails={selectRow} onReasonDetails={hasLongReason ? openReasonDetails : undefined} />
     );
   } else {
