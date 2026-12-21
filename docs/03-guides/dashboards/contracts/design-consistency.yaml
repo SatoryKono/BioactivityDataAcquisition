@@ -74,27 +74,5 @@ invariants:
       hover-only description to learn what to do.
     contract: docs/03-guides/dashboards/contracts/action-affordances.yaml
 allowlists:
-  link_label_addressees:
-  - dashboard: bioetl-control-plane-v1.json
-    uid: bioetl-control-plane-v1
-    panel: 9423
-    labels:
-    - Open Replay Safety Diagnostics
-    - View replay checks
-    owner: '@bioetl-observability'
-    rationale: 'The replay-checks addressee carries two inherited labels from before the canonical
-      vocabulary shipped in issue 14306. The addressee is the same panel in both cases, so the drift
-      is a naming defect and not two different destinations.'
-    retire_when: 'One label wins for the replay-checks addressee on the Replay Readiness board.'
-  - dashboard: bioetl-control-plane-v1.json
-    uid: bioetl-control-plane-v1
-    panel: 9418
-    labels:
-    - Inspect all trust reasons
-    - Open Selected-Run Trust
-    - View trust reasons
-    owner: '@bioetl-observability'
-    rationale: 'The trust addressee carries three inherited labels for one panel. Every label points
-      at the same trust-reasons table, so the drift is a naming defect and not two destinations.'
-    retire_when: 'One label wins for the trust addressee on the Replay Readiness board.'
+  link_label_addressees: []
   first_window_cell_gaps: []

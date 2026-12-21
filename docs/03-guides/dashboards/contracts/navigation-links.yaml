@@ -441,6 +441,7 @@ navigation_transition_contract:
     - bioetl-incident-v1
   - - bioetl-overview-v2
     - bioetl-incident-v1
+  # DASH-CTA-003 exemption (OBS-fleet-2): panel 9002 intentionally exposes 3 domain CTAs.
   first_action_contract:
     bioetl-overview-v2:
       panel_id: 9002

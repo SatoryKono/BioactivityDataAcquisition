@@ -359,7 +359,7 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
             "UNKNOWN — required launch evidence is unavailable. "
             "QUERY ERROR means the backend request failed, not an empty fleet."
         ),
-        color={"mode": "fixed", "fixedColor": "#E5E7EB"},
+        color={"mode": "fixed", "fixedColor": "text"},
     )
     defaults["custom"].update(
         minWidth=50, wrapText=False, cellOptions={"type": "auto", "wrapText": False}
@@ -496,7 +496,7 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
             )
         elif name in links:
             properties.append(
-                {"id": "color", "value": {"mode": "fixed", "fixedColor": "#93C5FD"}}
+                {"id": "color", "value": {"mode": "fixed", "fixedColor": "blue"}}
             )
         if name == _STARTED_LABEL:
             properties.append({"id": "unit", "value": "time:YYYY-MM-DD HH:mm [UTC]Z"})

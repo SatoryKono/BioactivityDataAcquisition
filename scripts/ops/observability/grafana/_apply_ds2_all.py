@@ -543,7 +543,7 @@ def fix_trust() -> None:
             )
             p["options"]["dataLinks"] = [
                 {
-                    "title": "Open Replay Safety Diagnostics",
+                    "title": "View replay checks",
                     "url": (
                         "/d/bioetl-control-plane-v1/bioetl-control-plane-v1"
                         "?viewPanel=130&var-pipeline=$pipeline&var-run_type=$run_type"

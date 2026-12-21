@@ -1789,10 +1789,7 @@ def apply_incident(data: dict[str, Any]) -> None:
         _by_id(data, 9452),
         title="Inspect Selected Run Identity · Run Overview",
         description=("SELECTED RUN · Canonical identity is Overview 9300 (rev7 §2.4)."),
-        content=(
-            "**Canonical identity:** [Open Review Run Identity on Overview]"
-            f"({OV_IDENTITY})"
-        ),
+        content=(f"**Canonical identity:** [Open Review Run Identity]({OV_IDENTITY})"),
     )
 
     # Keep the collapsed row focused on saved data. The two canonical handoffs

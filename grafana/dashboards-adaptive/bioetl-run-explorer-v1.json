@@ -644,7 +644,7 @@
       "description": "Browse the latest 20 launches across All pipelines by start time. Workflow and Run Type filter the list. The dashboard time picker does not filter this table. Reset filters clears Workflow, Pipeline, Run Type, Run ID and lookup Run ID, and keeps the time range. Running means a recorded start without a terminal event, not a live health probe. REPORT MISSING means no final report is available. Defaults All / All / All and run_id=- select no exact run. A selected row is saved evidence, not a verified quality or replay verdict. Effective refresh: 60s; timezone: browser.",
       "links": [
         {
-          "title": "Run-manifest inspection runbook",
+          "title": "Open Run Manifest Inspection",
           "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md",
           "targetBlank": true,
           "includeVars": false
@@ -683,7 +683,7 @@
           "links": [],
           "color": {
             "mode": "fixed",
-            "fixedColor": "#E5E7EB"
+            "fixedColor": "text"
           }
         },
         "overrides": [
@@ -712,7 +712,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#93C5FD"
+                  "fixedColor": "blue"
                 }
               },
               {
@@ -765,7 +765,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#93C5FD"
+                  "fixedColor": "blue"
                 }
               },
               {
@@ -811,7 +811,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#93C5FD"
+                  "fixedColor": "blue"
                 }
               },
               {
@@ -914,7 +914,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#93C5FD"
+                  "fixedColor": "blue"
                 }
               }
             ]
@@ -2111,12 +2111,6 @@
           "title": "Open Run Explorer",
           "url": "/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=.*&var-pipeline=.*&var-run_type=.*&var-run_id=-&var-lookup_run_id=&${__url_time_range}",
           "targetBlank": false,
-          "includeVars": false
-        },
-        {
-          "title": "Run-manifest inspection runbook",
-          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md",
-          "targetBlank": true,
           "includeVars": false
         }
       ]

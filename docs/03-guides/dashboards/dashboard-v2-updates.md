@@ -4,9 +4,22 @@ Version: 1.0.0
 Status: active
 Class: published
 Owner: BioETL Team
-Last verified: '2026-12-15'
+Last verified: '2026-12-21'
 
 ______________________________________________________________________
+## Static design-audit remediation and theme-token parity, 2026-12-21
+
+Retired `allowlists.link_label_addressees` in `design-consistency.yaml` by unifying
+Replay Readiness `#9423` (`View replay checks`) and `#9418` (`Open Selected-Run Trust`),
+aligned fleet link labels (`Inspect Telemetry Coverage`, `Open saved run report`,
+`Open Review Run Identity`, `Open Run Manifest Inspection`), removed the duplicate
+runbook panel link from Run Explorer `3010`, switched hardcoded hex colors on
+`bioetl-run-explorer-v1` (`3010`) and `bioetl-incident-v1` (`240`, `238`, `9105`, `8806`)
+to named Grafana theme tokens, enabled `colorMode=value` on below-fold severity stats
+(`205`, `237`, `220`), mapped `-1` to `UNKNOWN` on Overview `9606`, synced audit-prompt
+fold `first_window_y=16`, and closed the `DASH-LINK-001` / `DASH-META-001` test gaps.
+Static gate evidence is recorded in `docs/reports/dashboard-ux-checks/2026-12-21.md`.
+
 ## Visible next steps and list completeness, 2026-12-15
 
 Every answer panel of the shipped fleet exposes a visible next step, and

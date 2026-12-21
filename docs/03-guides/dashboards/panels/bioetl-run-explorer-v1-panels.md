@@ -87,7 +87,7 @@ Cells keep the normal row background. Only OK, N/A and ERROR remain uppercase
 in the table; API assessment values retain their original spelling.
 Replay Readiness has a 125px column. The installed native table has no per-column
 font-size option, so Started and Replay Readiness retain the native font size.
-Ordinary links use #93C5FD and ordinary values #E5E7EB.
+Ordinary links use the named Grafana theme token `blue` and ordinary values use `text`, keeping contrast consistent across Dark and Light themes.
 
 ## Generation and verification
 

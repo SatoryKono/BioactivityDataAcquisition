@@ -934,7 +934,7 @@ def _correct_control_plane_trust(uid: str, panels: dict[int, dict[str, Any]]) ->
         "links",
         [
             {
-                "title": "View trust reasons",
+                "title": "Open Selected-Run Trust",
                 "url": (
                     "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}"
                     "&${pipeline:queryparam}&${run_type:queryparam}"

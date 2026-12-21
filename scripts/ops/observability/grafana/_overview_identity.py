@@ -686,7 +686,7 @@ def _ingestion_age_card() -> dict:
         ],
     ]
     coverage = {
-        "title": "Open Telemetry Coverage",
+        "title": "Inspect Telemetry Coverage",
         "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9491"
         "&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}"
         "&${run_id:queryparam}&${__url_time_range}",
@@ -731,7 +731,7 @@ def _ingestion_age_card() -> dict:
             "Per-entity duplicate sources use max timestamp, matching the alert rules. "
             "WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. "
             "Freshness among observed entities does not imply full coverage. "
-            "Entities with missing/invalid/future timestamps are unverified. Open Telemetry Coverage for missing entities. Evaluation time is the query clock."
+            "Entities with missing/invalid/future timestamps are unverified. Inspect Telemetry Coverage for missing entities. Evaluation time is the query clock."
         ),
         "fieldConfig": {
             "defaults": {
@@ -741,7 +741,7 @@ def _ingestion_age_card() -> dict:
                 "mappings": [
                     {
                         "type": "value",
-                        "options": {"-1": {"text": "—", "color": "text"}},
+                        "options": {"-1": {"text": "UNKNOWN", "color": "text"}},
                     }
                 ],
                 "color": {"mode": "thresholds", "fixedColor": "text"},

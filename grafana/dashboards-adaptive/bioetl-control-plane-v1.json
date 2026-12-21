@@ -704,7 +704,7 @@
       "transparent": true,
       "links": [
         {
-          "title": "Open Replay Safety Diagnostics",
+          "title": "View replay checks",
           "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9423&${__url_time_range}",
           "targetBlank": false,
           "includeVars": false
@@ -1499,7 +1499,7 @@
                 "id": "links",
                 "value": [
                   {
-                    "title": "View trust reasons",
+                    "title": "Open Selected-Run Trust",
                     "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9418&${__url_time_range}",
                     "includeVars": false,
                     "targetBlank": false
@@ -1638,7 +1638,7 @@
       ],
       "links": [
         {
-          "title": "Inspect all trust reasons",
+          "title": "Open Selected-Run Trust",
           "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9418&${__url_time_range}",
           "includeVars": false,
           "targetBlank": false
