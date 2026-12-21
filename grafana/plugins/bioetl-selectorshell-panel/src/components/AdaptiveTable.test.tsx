@@ -306,7 +306,7 @@ it('keeps all ten fields and every returned run accessible without widening the 
   for (const name of names) {
     expect(within(table).getByRole('rowheader', { name })).toBeInTheDocument();
   }
-  expect(screen.getByRole('link', { name: ids[0].slice(0, 8) })).toHaveAttribute('href', `/d/run?var-run_id=${ids[0]}`);
+  expect(screen.getByRole('link', { name: `Select this run ${ids[0]}` })).toHaveAttribute('href', `/d/run?var-run_id=${ids[0]}`);
   expect(screen.getByRole('button', { name: 'Previous run' })).toBeDisabled();
   fireEvent.click(screen.getByRole('button', { name: 'Next run' }));
   fireEvent.click(screen.getByRole('button', { name: 'Next run' }));
@@ -318,8 +318,35 @@ it('keeps all ten fields and every returned run accessible without widening the 
   expect(within(modal).getByText('backfill')).toBeInTheDocument();
   expect(within(modal).getByText('Full pipeline')).toBeInTheDocument();
   expect(within(modal).getByText('chembl_assay')).toBeInTheDocument();
-  expect(within(modal).getByRole('link', { name: ids[2].slice(0, 8) })).toHaveAttribute('href', `/d/run?var-run_id=${ids[2]}`);
+  expect(within(modal).getByRole('link', { name: `Select this run ${ids[2]}` })).toHaveAttribute('href', `/d/run?var-run_id=${ids[2]}`);
   expect(within(modal).getByRole('link', { name: 'Open report' })).toHaveAttribute('href', `/report/${ids[2]}`);
+});
+
+it.each([true, false])('separates selecting a run from the report action when report available=%s', (available) => {
+  viewport(662);
+  const panel = props();
+  const frame = panel.data.series[0];
+  const runField = frame.fields.find((field) => field.name === 'Run ID')!;
+  runField.getLinks = () => [
+    { href: `/d/run?var-run_id=${ids[0]}`, title: 'Select this run', target: '_self', origin: runField },
+    { href: `/report/${ids[0]}`, title: available ? 'Open report' : 'REPORT MISSING', target: '_self', origin: runField },
+  ];
+  render(<AdaptiveTable {...panel} width={600} />);
+  const selection = screen.getByRole('link', { name: `Select this run ${ids[0]}` });
+  expect(selection).toHaveAttribute('href', `/d/run?var-run_id=${ids[0]}`);
+  selection.focus();
+  expect(selection).toHaveFocus();
+  expect(selection).toHaveAttribute('data-run-id', ids[0]);
+  expect(selection).toHaveAttribute('title', `Select this run · ${ids[0]}`);
+  fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+  const dialog = within(screen.getByRole('dialog', { name: 'Run details' }));
+  if (available) {
+    expect(dialog.getByRole('link', { name: 'Open report' })).toHaveAttribute('href', `/report/${ids[0]}`);
+  } else {
+    expect(dialog.getByText('REPORT MISSING — final report unavailable')).toBeInTheDocument();
+    expect(dialog.queryByRole('link', { name: 'Open report' })).not.toBeInTheDocument();
+    expect(dialog.getByRole('link', { name: 'Check report availability' })).toHaveAttribute('href', `/report/${ids[0]}`);
+  }
 });
 
 it('keeps a 1920-pixel display at 200 percent zoom readable at 960 CSS pixels', () => {
@@ -531,7 +558,7 @@ describe.each([[662, 600], [1280, 1050], [1920, 1550]])('catalog refresh status 
     expect(screen.getByRole('status')).toHaveTextContent(`STALE · REFRESH FAILED · Last success ${at}`);
     if (screenWidth < 1366) {
       expect(screen.getByText('STALE · chembl_assay')).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: ids[0].slice(0, 8) })).toHaveAttribute('href', `/d/run?var-run_id=${ids[0]}`);
+      expect(screen.getByRole('link', { name: `Select this run ${ids[0]}` })).toHaveAttribute('href', `/d/run?var-run_id=${ids[0]}`);
     }
     const freshFrame = {
       ...frame,
@@ -637,7 +664,7 @@ it('keeps a nonserializable value unknown without crashing the remaining record'
   panelProps.data.series[0].fields.find((field) => field.name === 'Pipeline')!.values[0] = cyclic;
   render(<AdaptiveTable {...panelProps} />);
   expect(screen.getByText('UNKNOWN')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: ids[0].slice(0, 8) })).toHaveAttribute('href', `/d/run?var-run_id=${ids[0]}`);
+  expect(screen.getByRole('link', { name: `Select this run ${ids[0]}` })).toHaveAttribute('href', `/d/run?var-run_id=${ids[0]}`);
 });
 
 it.each([
@@ -726,7 +753,7 @@ it.each([
   const passport = within(dialog).queryByRole('link', { name: 'Workflow passport' });
   if (valid) { expect(passport).toHaveAttribute('href', href); }
   else { expect(passport).not.toBeInTheDocument(); }
-  expect(within(dialog).getByRole('link', { name: ids[0].slice(0, 8) })).toHaveAttribute('href', '/d/run?var-run_id=' + ids[0]);
+  expect(within(dialog).getByRole('link', { name: `Select this run ${ids[0]}` })).toHaveAttribute('href', '/d/run?var-run_id=' + ids[0]);
 });
 
 it('keeps the primary Overview action and copyable UTC start in the narrow catalog', () => {
