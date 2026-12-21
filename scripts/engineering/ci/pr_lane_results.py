@@ -4391,6 +4391,9 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/contract/test_l3a_qualification.py",
         "tests/contract/test_l3a_rollback.py",
     ),
+    "reports/evidence/14810/": (
+        "tests/unit/iuphar_target_class/test_rf115_technical_14810.py",
+    ),
     "reports/evidence/14664/": (*_RF217_TESTS, *IUPHAR_DECISION_TESTS),
     "reports/evidence/14864/": (
         "tests/contract/test_rule_retention.py",

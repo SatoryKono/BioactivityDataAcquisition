@@ -1,0 +1,47 @@
+{
+  "issue": 14810,
+  "parent": 14634,
+  "base": "8d9cf32e481e693bb78b00129e5257b8cca3e401",
+  "protocol": "RF-115-inputs-v2",
+  "delivery": "revision-02",
+  "release": "ChEMBL 37",
+  "gold": {
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "excluded": {
+      "acellular": 245,
+      "multicomponent_target_id": "CHEMBL3390824",
+      "unicellular": 1326
+    },
+    "rows": 9142,
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "version": 13
+  },
+  "blind_ids_sha256": "0301b0962142fe369cc5a001f2dd553de1b03b138eca654362a07479f74add89",
+  "packet_sha256": "b62c819ee060fd372a6bd019d7502bb8731fd59f58dcd3aed4c65693a430a657",
+  "sha256": {
+    "target-gold-v13/rf115-inputs.json": "fc98aa14edea04aa6d30f8144787ce12c83ee6bcc55b268be24196d388b7b838",
+    "14798/rf115-cases.csv": "0ce0addd96f33ee71432d2bcb89ec44cbf80416826e585d9ad399b9c480b94d5",
+    "14798/run.json": "cf1a973756846d27cf3baa444491fe9a922d81a97b7a37e361ebb2e8bc918fb8",
+    "14810/eligibility.csv": "e6171cd2c5c906c4aa95318ef60c0e35fba90c74e834adf2c9d475265079b62f"
+  },
+  "summary_sha256": {
+    "7908158787": "4c145e13852de8411fbae96e28203d189365521fe48c8cd94f9ea0b0fa608fc0",
+    "7909174177": "dadf4e13e10a05b394a72792bb92af0db66bd5964d5563643bf4dd3c2e21781a"
+  },
+  "panels": {
+    "registry_and_added": 228,
+    "registry_979": 751,
+    "added_685": 457,
+    "outside_control": 100
+  },
+  "counts": {
+    "blank": 1536,
+    "unfrozen": 1536,
+    "approved": 0
+  },
+  "decision": "NO-GO",
+  "freeze": "BLOCKED",
+  "scientific_acceptance": false,
+  "handoff_to_14617": false,
+  "write_authorized": false
+}
