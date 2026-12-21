@@ -876,7 +876,11 @@
               },
               {
                 "id": "custom.width",
-                "value": 52
+                "value": 80
+              },
+              {
+                "id": "custom.minWidth",
+                "value": 80
               }
             ]
           },
@@ -1772,7 +1776,11 @@
               },
               {
                 "id": "custom.width",
-                "value": 203
+                "value": 256
+              },
+              {
+                "id": "custom.minWidth",
+                "value": 256
               }
             ]
           },
@@ -13115,7 +13123,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows global read failure severity over the last 30 minutes. Status mapping: 0=OK at <=5%, 1=WARN at >5%, 2=CRIT at >10%, null=UNKNOWN. Role: 30m fail-rate gate (ratio), not the selected-range count in Track Global Read Failures (4). No observations means this outcome has no samples in the selected window; it does not prove zero failures. A measured zero is displayed numerically.",
+          "description": "TIME RANGE · Shows global read failure severity over the last 30 minutes. Status mapping: 0=OK at <=5%, 1=WARN at >5%, 2=CRIT at >10%, null=UNKNOWN. Role: 30m fail-rate gate (ratio), not the selected-range count in Track Global Read Failures (8804). No observations means this outcome has no samples in the selected window; it does not prove zero failures. A measured zero is displayed numerically.",
           "fieldConfig": {
             "defaults": {
               "color": {

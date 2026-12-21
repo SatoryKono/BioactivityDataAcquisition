@@ -51,6 +51,29 @@ from tests.integration.test_dashboard_units_decimals import (
 pytestmark = pytest.mark.integration
 
 
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_overview_readme_matches_shipped_panel_inventory(profile: str) -> None:
+    """#15100: documentation reflects both exact-run and fleet evidence."""
+    dashboard = load_dashboard(Path(f"grafana/{profile}/bioetl-overview-v2.json"))
+    panels = {p["id"]: p for p in get_dashboard_panels(dashboard)}
+    readme = Path("grafana/README.md").read_text(encoding="utf-8")
+    section = readme.split("## 9. Дашборд: 3. Run Overview", 1)[1].split("## 11.", 1)[0]
+    documented_ids = {int(x) for x in re.findall(r"^\| (\d+) \|", section, re.M)}
+    assert documented_ids == panels.keys() - {1000}
+    assert dashboard["title"] == "3. Run Overview" and dashboard["refresh"] == "1m"
+    assert "**Refresh:** 1 минута" in section
+    for panel_id in documented_ids:
+        assert panels[panel_id]["title"].split(" · ${", 1)[0] in section
+    assert "require_exact_run=1" in panels[9002]["targets"][0]["url"]
+    assert "require_exact_run=1" in section and "topk(4" not in section
+    assert 9031 not in panels and "9031" not in section
+    assert (
+        panels[9481]["type"] == "table" and "Canvas" not in panels[9481]["description"]
+    )
+    assert "собственные часы и обновляются каждые 30 секунд" in section
+    assert "table 9481 (Review Provider Check)" in readme
+
+
 def test_overview_stages_and_quality_are_outside_saved_evidence() -> None:
     """Collapsing saved identity must not hide stages or their quality assessment."""
     import json

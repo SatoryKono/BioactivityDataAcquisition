@@ -27,6 +27,7 @@ from xml.etree import ElementTree
 import pytest
 
 from tests.integration._dashboard_layout_budgets import (
+    FIRST_LOAD_Y_MAX,
     FIRST_WINDOW_CONTAINMENT_TYPES,
     FIRST_WINDOW_OVERFLOW_ALLOWLIST,
     FIRST_WINDOW_Y,
@@ -55,6 +56,28 @@ _THIS_TEST = "tests/integration/test_dashboard_first_window_noscroll.py"
 
 def _root_panels(dashboard: dict[str, Any]) -> list[dict[str, Any]]:
     return [panel for panel in dashboard.get("panels") or [] if isinstance(panel, dict)]
+
+
+@pytest.mark.parametrize("profile", LAYOUT_PROFILES)
+def test_visual_fold_and_first_load_have_distinct_boundaries(profile: str) -> None:
+    """#15091: area fills and first-window fit both end at y=16."""
+    for y in (15, 16, 17, 18, 27, 28):
+        panel = {"type": "table", "gridPos": {"y": y}}
+        assert is_first_window_panel(panel) == (y == 15)
+        assert is_first_window_panel(panel, first_window_y=FIRST_LOAD_Y_MAX) == (y < 28)
+        assert not is_first_window_panel({**panel, "type": "row"})
+    for path in layout_dashboard_files(profile):
+        panels = _root_panels(load_layout_dashboard(path))
+        assert select_first_window_panels(panels) == [
+            p for p in panels if p.get("type") != "row" and p["gridPos"]["y"] < 16
+        ]
+    rules = Path("docs/00-project/RULES.md").read_text(encoding="utf-8")
+    audit_prompt = Path(
+        "docs/00-project/ai/prompts/library/audit/grafana-layout.md"
+    ).read_text(encoding="utf-8")
+    assert "`gridPos.y < FIRST_WINDOW_Y` = `16`" in rules
+    assert "`FIRST_LOAD_Y_MAX` = `28`" in rules
+    assert "`y < FIRST_WINDOW_Y` (`16`)" in audit_prompt
 
 
 def test_bounded_incident_comparisons_show_three_rows_without_pagination() -> None:

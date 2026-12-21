@@ -962,7 +962,7 @@ pmid → pmid → pubmed-id
 - `REQ-DASH-002`: operator-visible текст **MUST** быть не меньше `12pt`
   (`16px`), а заголовки панелей — не меньше `14pt` (`18.6667px`).
 - `REQ-DASH-003`: area fills **MUST** использоваться только в первом окне
-  (`gridPos.y < FIRST_WINDOW_Y` = `18`,
+  (`gridPos.y < FIRST_WINDOW_Y` = `16`,
   `docs/03-guides/dashboards/contracts/layout-budgets.yaml`);
   дополнительные группы и панели ниже первого окна
   **MUST** использовать только text/line color encoding. Окно отбора
