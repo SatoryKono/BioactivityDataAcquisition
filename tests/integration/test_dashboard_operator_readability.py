@@ -98,7 +98,6 @@ def test_provider_http_detail_navigation_is_conditional_markdown(profile):
     assert properties["custom.cellOptions"]["type"] == "markdown"
 
 
-
 def test_overview_stages_and_quality_are_outside_saved_evidence() -> None:
     """Collapsing saved identity must not hide stages or their quality assessment."""
     import json
