@@ -447,11 +447,25 @@ _MERGED_PRR = (
     "}]))}))"
 )
 _OV_STAGES = _MERGED_PRR
+_OV_SOURCE_STATE = (
+    "$reasonCode := reason ? reason : (summary[0].reason ? summary[0].reason : ''); "
+    "$sourceFailed := verdict = 'QUERY ERROR' or execution_state = 'QUERY ERROR'; "
+    "$sourceLabel := $reasonCode = 'deadline_exceeded' ? 'SOURCE TIMEOUT' : "
+    "($reasonCode = 'capacity_exhausted' or $reasonCode = 'shutting_down' ? 'SOURCE QUEUE' : 'SOURCE ERROR'); "
+    "$sourceDetail := $sourceLabel & ($reasonCode != '' ? ' — ' & $reasonCode : ''); "
+)
 # A missing or empty reconciliation array must not throw (that blanks the whole
 # donor) and must not render as a silent empty table.
 _OV_RECON = (
     "($recon := $type(reconciliation_display) = 'array' ? reconciliation_display : []; "
-    "$count($recon) > 0 ? "
+    + _OV_SOURCE_STATE
+    + "$gap := verdict = 'SELECT RUN' ? 'N/A' : (verdict = 'NO RUNS' ? 'NO RECORDS' : "
+    "($sourceFailed ? $sourceLabel : ($reasonCode = 'ledger_missing' ? 'UNKNOWN' : null))); "
+    "$gap != null ? [{'step_id':'—', 'mode':'NO DATA', 'scope':'—', 'pins':'—', 'limit':'—', "
+    "'result':$gap, 'meaning': $gap = 'N/A' ? 'N/A — no Run ID selected' : "
+    "($gap = 'NO RECORDS' ? 'NO RECORDS — no runs in scope' : "
+    "($sourceFailed ? $sourceDetail : 'UNKNOWN — run ledger missing')), "
+    "'_bioetl_frame':'reconciliation'}] : $count($recon) > 0 ? "
     "$map($recon, function($row){$merge([$row, "
     "($row.result = 'UNKNOWN' and $row.meaning = 'no_runs_in_scope') ? "
     "{'result': 'NO RECORDS', 'meaning': 'NO RECORDS — no runs in scope'} : {}, "
@@ -467,16 +481,19 @@ _OV_RECON = (
 _OV_EXCL = (
     "($hasLimits := $type(contract_exclusions_soft_limit) = 'number' "
     "and $type(contract_exclusions_hard_limit) = 'number'; "
-    "$bronzeOut := quality_evidence.funnel[stage_id='bronze'][0].records_out; "
+    + _OV_SOURCE_STATE
+    + "$bronzeOut := quality_evidence.funnel[stage_id='bronze'][0].records_out; "
     f"[{{'status': (verdict='{_SELECT_RUN}' or verdict='{_NO_RUNS}') ? verdict : "
+    f"($sourceFailed ? $sourceLabel : ($reasonCode = 'ledger_missing' ? 'UNKNOWN' : "
     f"($exists(contract_exclusions_status) and contract_exclusions_status != '' "
-    f"? contract_exclusions_status : 'NO DATA'), "
-    f"'detail': $type(contract_exclusions_rate) = 'number' ? "
+    f"? contract_exclusions_status : 'NO DATA'))), "
+    f"'detail': verdict='{_SELECT_RUN}' ? 'N/A — Choose a run' : "
+    f"(verdict='{_NO_RUNS}' ? 'NO RECORDS — No runs in scope' : "
+    f"($sourceFailed ? $sourceDetail : "
+    f"($reasonCode = 'ledger_missing' ? 'Run ledger missing' : ($type(contract_exclusions_rate) = 'number' ? "
     f"($bronzeOut = 0 and contract_exclusions_rate = 0 ? '0% · empty Bronze output' : "
     f"$string($round(contract_exclusions_rate*100,6)) & '% of Bronze output') : "
-    f"(verdict='{_SELECT_RUN}' ? 'N/A — Choose a run' : "
-    f"(verdict='{_NO_RUNS}' ? 'NO RECORDS — No runs in scope' : "
-    f"($hasLimits ? 'Accounting incomplete; inspect stages' : 'Limits unavailable; check config'))), "
+    f"($hasLimits ? 'Accounting incomplete; inspect stages' : 'Limits unavailable; check config'))))), "
     f"'limits': $hasLimits ? "
     f"'Config: WARN ≥ ' & $string($round(contract_exclusions_soft_limit*100,6)) "
     f"& '% · CRIT ≥ ' & $string($round(contract_exclusions_hard_limit*100,6)) "
@@ -760,10 +777,23 @@ _INC_DURATION = (
     "$end := $b ? $secs($b) : null; "
     # Compare only after both ends exist: this backend evaluates `>=` on null
     # and fails the whole donor (QUERY ERROR) instead of leaving the stat empty.
-    f"[{{'Run duration': $start != null and $end != null ? "
-    f"($end >= $start ? $end - $start : null) : null, '{FRAME}': 'duration'}}])"
+    "$duration := $start != null and $end != null ? ($end >= $start ? $end - $start : null) : null; "
+    "$reason := reason ? reason : $s.reason; "
+    "$state := verdict = 'SELECT RUN' or execution_state = 'SELECT RUN' ? 'SELECT RUN' : "
+    "(verdict = 'NO RUNS' or execution_state = 'NO RUNS' ? 'NO RUNS' : "
+    "(verdict = 'QUERY ERROR' or execution_state = 'QUERY ERROR' ? "
+    "($reason = 'deadline_exceeded' ? 'SOURCE TIMEOUT' : "
+    "($reason = 'capacity_exhausted' or $reason = 'shutting_down' ? 'SOURCE QUEUE' : 'SOURCE ERROR')) : "
+    "($duration = null ? 'UNKNOWN · missing or invalid timestamps' : null))); "
+    "[{'Run duration': $state = null ? $duration : null, 'Duration status': $state, "
+    f"'Duration display': $state = null ? $duration : $state, '{FRAME}': 'duration'}}])"
 )
-_INC_DONOR = _normalized_donor(_INC_STATUS, _INC_DOMAINS, _INC_DURATION)
+_INC_DONOR = _normalized_donor(
+    _INC_STATUS,
+    _INC_DOMAINS,
+    _INC_DURATION,
+    extra_fields=("Duration status", "Duration display"),
+)
 
 # --- Control Plane donor --------------------------------------------------
 
@@ -1498,6 +1528,7 @@ def _add_dq_ledger_outcomes(data: dict[str, Any]) -> None:
         "quarantined": "Quarantined",
         "filtered": "Filtered out",
         "deduplicated": "Deduplicated",
+        "deduplication_source": "Silver dedup evidence",
         "skipped": "Skipped",
     }
     children.append(
@@ -1508,7 +1539,8 @@ def _add_dq_ledger_outcomes(data: dict[str, Any]) -> None:
             "description": (
                 "SELECTED RUN · Ledger outcome counts in records. UNKNOWN means missing "
                 "evidence. N/A means the outcome does not apply. QUERY ERROR means the "
-                "accounting source could not be read. The saved stage report "
+                "accounting source could not be read. Silver dedup evidence distinguishes "
+                "a measured count from a calculated difference. The saved stage report "
                 "has its own removal counts in Inspect Selected Run Stages."
             ),
             "gridPos": {"x": 0, "y": bottom, "w": 24, "h": 6},
@@ -1776,6 +1808,13 @@ def apply_incident(data: dict[str, Any]) -> None:
         panel["datasource"] = dict(DASH_DS)
         panel["targets"] = [_dash_target(2101)]
         _prepend_frame_filter(panel, frame)
+
+    duration = _by_id(data, 9463)
+    duration["transformations"] = [
+        _filter_frame("duration"),
+        _project_fields(("Duration display",)),
+    ]
+    duration["options"]["reduceOptions"]["fields"] = "/^Duration display$/"
 
     _replace_with_handoff(
         _by_id(data, 9460),

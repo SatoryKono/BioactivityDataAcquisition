@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "c4712ef799fa94d63e39e27f0e06fdafe9cb556d",
+  "source_ref": "2d1d6d39baa137d653260dec70854ec902c97486",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/processed_records_table.py": "Issue #15080: reviewed the pure ledger count projection. The three-line removal prevents a calculated zero difference from being marked as a measured Silver deduplication count. Existing resource acquisitions, ownership, shutdown, and creation-site expressions are unchanged. Static review preserves the existing runtime qualification."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {}
+}

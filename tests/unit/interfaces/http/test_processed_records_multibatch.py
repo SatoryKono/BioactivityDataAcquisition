@@ -79,7 +79,7 @@ def test_silver_deduplicated_is_estimate_not_measured(rows):
     assert rows["06 silver_deduplicated_records"]["percentage"].strip() == "UNKNOWN"
 
 
-def test_silver_deduplicated_zero_stays_zero():
+def test_silver_deduplicated_zero_estimate_stays_unknown():
     from datetime import UTC, datetime
 
     run_id = deterministic_run_uuid_from_callsite("zero_dedup")
@@ -112,7 +112,11 @@ def test_silver_deduplicated_zero_stays_zero():
         ledger_entries=entries, pipeline="chembl_assay", run_type="backfill"
     )
     rows_local = {r["parameter"]: r for r in payload["rows"]}
-    assert rows_local["06 silver_deduplicated_records"]["value"].strip() == "0"
+    assert rows_local["06 silver_deduplicated_records"]["value"].strip() == "UNKNOWN"
+    assert (
+        rows_local["06 silver_deduplicated_records"]["percentage"].strip() == "UNKNOWN"
+    )
+    assert payload["silver_deduplicated_source"] == "estimate"
     assert payload["silver_deduplicated_estimate"] == 0
 
 
