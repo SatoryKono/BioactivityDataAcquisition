@@ -113,6 +113,23 @@ def _is_transient_source_failure(payload: Mapping[str, object]) -> bool:
     return False
 
 
+def _record_error_payload(
+    entry: _Entry, payload: dict[str, object]
+) -> dict[str, object]:
+    """Keep the prior successful snapshot as history after revocation."""
+    reason = _payload_reason(payload) or "QUERY_ERROR"
+    entry.error = reason
+    if reason in _INTEGRITY_REASONS:
+        entry.revoked_reason = reason
+        entry.revoked_payload = deepcopy(payload)
+    if _is_transient_source_failure(payload) and entry.payload is not None:
+        if entry.revoked_reason is not None:
+            return deepcopy(entry.revoked_payload or payload)
+        # Temporary source failure: serve known verdict (F-02).
+        return deepcopy(entry.payload)
+    return deepcopy(payload)
+
+
 class SelectedRunStatusCache:
     """Deduplicate concurrent selected-run-status loads per scope key."""
 
@@ -248,20 +265,7 @@ class SelectedRunStatusCache:
         try:
             payload = await loader()
             if _is_query_error_payload(payload):
-                # Keep last good snapshot; do not promote error frames to fresh.
-                reason = _payload_reason(payload) or "QUERY_ERROR"
-                entry.error = reason
-                if reason in _INTEGRITY_REASONS:
-                    entry.revoked_reason = reason
-                    entry.revoked_payload = deepcopy(payload)
-                if _is_transient_source_failure(payload) and entry.payload is not None:
-                    if entry.revoked_reason is not None:
-                        return deepcopy(entry.revoked_payload or payload)
-                    # Temporary source failure: serve known verdict (F-02).
-                    return deepcopy(entry.payload)
-                # Integrity / confirmed assessment errors reach the caller;
-                # the prior snapshot is history until a successful refresh.
-                return deepcopy(payload)
+                return _record_error_payload(entry, payload)
             entry.payload = deepcopy(payload)
             entry.completed_at = monotonic()
             entry.error = None
