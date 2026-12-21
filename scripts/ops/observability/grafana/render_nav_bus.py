@@ -2545,6 +2545,87 @@ def _wrap_overview_below_fold_rows(payload: dict[str, Any]) -> None:
     panels.extend(rows)
 
 
+def _collect_row_children(
+    rows: dict[Any, dict[str, Any]], source_ids: tuple[int, ...]
+) -> dict[int, dict[str, Any]]:
+    """Collect integer-keyed child panels from the specified collapsed row shells."""
+    collected: dict[int, dict[str, Any]] = {}
+    for src_id in source_ids:
+        src = rows.get(src_id)
+        if not isinstance(src, dict):
+            continue
+        for child in src.get("panels") or []:
+            if isinstance(child, dict) and isinstance(child.get("id"), int):
+                collected[child["id"]] = child
+    return collected
+
+
+def _stack_full_width_children(children: list[dict[str, Any]], y_start: int) -> int:
+    """Place panels full-width vertically starting at y_start; return next y."""
+    y_cursor = y_start
+    for child in children:
+        grid = child.setdefault("gridPos", {})
+        h = int(grid.get("h") or 6)
+        grid.update(x=0, y=y_cursor, w=24, h=h)
+        y_cursor += h
+    return y_cursor
+
+
+def _consolidate_incident_alert_row(rows: dict[Any, dict[str, Any]]) -> None:
+    """Consolidate global alert, suspect, and domain evidence into row 2020."""
+    row_2020 = rows.get(2020)
+    if row_2020 is None:
+        return
+    children_by_id = _collect_row_children(rows, (32010, 32005, 2020, 2099))
+    order_2020 = (22010, 22005, 2006, 2007, 2002, 2003, 2004, 22011, 22012)
+    ordered = [children_by_id[pid] for pid in order_2020 if pid in children_by_id]
+    ordered.extend(
+        child for pid, child in children_by_id.items() if pid not in order_2020
+    )
+    row_2020["title"] = "Inspect Global Alerts, Suspects & Domain Evidence"
+    row_2020["description"] = (
+        "Expand for full global suspects, global alerts, alert state history, "
+        "and domain suspect measurements across the fleet."
+    )
+    row_2020["collapsed"] = True
+    y_start = int((row_2020.get("gridPos") or {}).get("y") or 24) + 1
+    _stack_full_width_children(ordered, y_start)
+    row_2020["panels"] = ordered
+
+
+def _consolidate_incident_run_workflow_row(rows: dict[Any, dict[str, Any]]) -> None:
+    """Consolidate selected-run and workflow evidence into row 2100."""
+    row_2100 = rows.get(2100)
+    if row_2100 is None:
+        return
+    children_by_id = _collect_row_children(rows, (2100, 9450, 9700))
+    row_2100["title"] = "Inspect Selected Run & Workflow Evidence"
+    row_2100["description"] = (
+        "Expand for saved selected-run verdict, domain trust reasons, canonical "
+        "handoffs, and current workflow evidence."
+    )
+    row_2100["collapsed"] = True
+    y_start = int((row_2100.get("gridPos") or {}).get("y") or 25) + 1
+    primary = [
+        children_by_id[pid] for pid in (2101, 9451, 9701) if pid in children_by_id
+    ]
+    y_cursor = _stack_full_width_children(primary, y_start)
+    handoff_ids = [pid for pid in (9452, 9460) if pid in children_by_id]
+    packed = list(primary)
+    for idx, pid in enumerate(handoff_ids):
+        child = children_by_id[pid]
+        child.setdefault("gridPos", {}).update(
+            x=idx * 12,
+            y=y_cursor,
+            w=12 if len(handoff_ids) == 2 else 24,
+            h=3,
+        )
+        packed.append(child)
+    known = {2101, 9451, 9701, 9452, 9460}
+    packed.extend(child for pid, child in children_by_id.items() if pid not in known)
+    row_2100["panels"] = packed
+
+
 def _consolidate_incident_detail_rows(payload: dict[str, Any]) -> None:
     """Consolidate Incident detail rows from 16 to 7 thematic rows (DASH-AUD-003)."""
     panels = payload.get("panels")
@@ -2555,84 +2636,9 @@ def _consolidate_incident_detail_rows(payload: dict[str, Any]) -> None:
         for panel in panels
         if isinstance(panel, dict) and panel.get("type") == "row"
     }
-    # 1. Consolidate global alert/suspect/domain evidence into row 2020
-    if 2020 in rows:
-        alert_children_by_id: dict[int, dict[str, Any]] = {}
-        for src_id in (32010, 32005, 2020, 2099):
-            src = rows.get(src_id)
-            if not isinstance(src, dict):
-                continue
-            for child in src.get("panels") or []:
-                if isinstance(child, dict) and isinstance(child.get("id"), int):
-                    alert_children_by_id[child["id"]] = child
-        order_2020 = (22010, 22005, 2006, 2007, 2002, 2003, 2004, 22011, 22012)
-        ordered_2020 = [
-            alert_children_by_id[pid]
-            for pid in order_2020
-            if pid in alert_children_by_id
-        ]
-        for pid, child in alert_children_by_id.items():
-            if pid not in order_2020:
-                ordered_2020.append(child)
-        row_2020 = rows[2020]
-        row_2020["title"] = "Inspect Global Alerts, Suspects & Domain Evidence"
-        row_2020["description"] = (
-            "Expand for full global suspects, global alerts, alert state history, "
-            "and domain suspect measurements across the fleet."
-        )
-        row_2020["collapsed"] = True
-        y_cursor = int((row_2020.get("gridPos") or {}).get("y") or 24) + 1
-        for child in ordered_2020:
-            grid = child.setdefault("gridPos", {})
-            h = int(grid.get("h") or 6)
-            grid.update(x=0, y=y_cursor, w=24, h=h)
-            y_cursor += h
-        row_2020["panels"] = ordered_2020
-
+    _consolidate_incident_alert_row(rows)
     _group_incident_saved_run_actions(panels)
-    # 2. Consolidate selected-run & workflow evidence into row 2100
-    if 2100 in rows:
-        run_children_by_id: dict[int, dict[str, Any]] = {}
-        for src_id in (2100, 9450, 9700):
-            src = rows.get(src_id)
-            if not isinstance(src, dict):
-                continue
-            for child in src.get("panels") or []:
-                if isinstance(child, dict) and isinstance(child.get("id"), int):
-                    run_children_by_id[child["id"]] = child
-        row_2100 = rows[2100]
-        row_2100["title"] = "Inspect Selected Run & Workflow Evidence"
-        row_2100["description"] = (
-            "Expand for saved selected-run verdict, domain trust reasons, canonical "
-            "handoffs, and current workflow evidence."
-        )
-        row_2100["collapsed"] = True
-        y_cursor = int((row_2100.get("gridPos") or {}).get("y") or 25) + 1
-        packed_2100: list[dict[str, Any]] = []
-        for pid in (2101, 9451, 9701):
-            if pid in run_children_by_id:
-                child = run_children_by_id[pid]
-                grid = child.setdefault("gridPos", {})
-                h = int(grid.get("h") or 6)
-                grid.update(x=0, y=y_cursor, w=24, h=h)
-                packed_2100.append(child)
-                y_cursor += h
-        handoff_ids = [pid for pid in (9452, 9460) if pid in run_children_by_id]
-        for idx, pid in enumerate(handoff_ids):
-            child = run_children_by_id[pid]
-            child.setdefault("gridPos", {}).update(
-                x=idx * 12,
-                y=y_cursor,
-                w=12 if len(handoff_ids) == 2 else 24,
-                h=3,
-            )
-            packed_2100.append(child)
-        for pid, child in run_children_by_id.items():
-            if pid not in {2101, 9451, 9701, 9452, 9460}:
-                packed_2100.append(child)
-        row_2100["panels"] = packed_2100
-
-    # 3. Drop retired detail row shells and re-reflow fleet rows so all bands sum to 24
+    _consolidate_incident_run_workflow_row(rows)
     retired_detail_rows = {32010, 32005, 2099, 9450, 9700, 9451, 9452, 9460, 9701}
     panels[:] = [
         panel
@@ -2642,11 +2648,9 @@ def _consolidate_incident_detail_rows(payload: dict[str, Any]) -> None:
     from scripts.ops.observability.grafana._incident_fleet_rows import FLEET_ROW_THEMES
     from scripts.ops.observability.grafana.apply_phase4_reflow import reflow_fleet_row
 
+    by_id = {panel.get("id"): panel for panel in panels if isinstance(panel, dict)}
     for theme in FLEET_ROW_THEMES:
-        fleet_row = next(
-            (p for p in panels if isinstance(p, dict) and p.get("id") == theme.row_id),
-            None,
-        )
+        fleet_row = by_id.get(theme.row_id)
         if fleet_row is not None:
             reflow_fleet_row(fleet_row, description=theme.description)
 
