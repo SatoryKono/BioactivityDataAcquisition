@@ -1,0 +1,311 @@
+{
+  "accepted": 0,
+  "base": "e9c311bd842ce561c51ae7cd27581e49a442ea06",
+  "builds": 2,
+  "catalog": {
+    "included": false,
+    "issue": 14678,
+    "reason": "L2D pins the same snapshot and family source as L2C",
+    "sha256": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3"
+  },
+  "counts": {
+    "checked": 979,
+    "denied": 979,
+    "historical": 6,
+    "packets": {
+      "Enzyme": 366,
+      "Ion Channel": 4,
+      "Other Protein Target": 496,
+      "Receptor": 86,
+      "Transporter": 21,
+      "historic": 6
+    },
+    "primary_reasons": {
+      "NO_L2D_REAUTHORIZATION": 2,
+      "RF102_FLAGS": 356,
+      "RF102_PARENT_HOLD": 123,
+      "RF107_FORM_MISMATCH": 1,
+      "RF115_NOT_FROZEN": 497
+    }
+  },
+  "hashes": {
+    "release_with_receipt": null,
+    "research_profile": "e1ad32a8dd861809e8d7608a79617d63ed2341e4d5b014b717100081cae0e1cf",
+    "rf008_input": "d9214a5177a8b607b219ea73c20a802cb5c940d5b22a79a7fe7f83b8d8dfddb4"
+  },
+  "historical": {
+    "CHEMBL1250349": {
+      "l2c": "[\"Basic helix-loop-helix (BHLH) TFs\"]",
+      "l2d_admission": "DENIED",
+      "reason": "RF102_PARENT_HOLD"
+    },
+    "CHEMBL2311237": {
+      "l2c": "[\"High Mobility Group (HMG) proteins\"]",
+      "l2d_admission": "DENIED",
+      "reason": "RF102_PARENT_HOLD"
+    },
+    "CHEMBL4105913": {
+      "l2c": "[\"Hydrolase\"]",
+      "l2d_admission": "DENIED",
+      "reason": "RF102_PARENT_HOLD"
+    },
+    "CHEMBL4630804": {
+      "l2c": "[\"Ataxin proteins\"]",
+      "l2d_admission": "DENIED",
+      "reason": "RF102_PARENT_HOLD"
+    },
+    "CHEMBL4680035": {
+      "l2c": "[\"TEAD (transcriptional enhanced associate domain) transcription factors\"]",
+      "l2d_admission": "DENIED",
+      "reason": "NO_L2D_REAUTHORIZATION"
+    },
+    "CHEMBL5045": {
+      "l2c": "[\"STAT transcription factors\"]",
+      "l2d_admission": "DENIED",
+      "reason": "NO_L2D_REAUTHORIZATION"
+    }
+  },
+  "input_recheck": [
+    {
+      "path": "configs/composites/target.yaml",
+      "reason": "PIN_14803",
+      "sha256_14803": "803057210fa38f67f46dee0128b2003c48a6d93ef196a6bb99309a9d21ca6ec3",
+      "sha256_current": "803057210fa38f67f46dee0128b2003c48a6d93ef196a6bb99309a9d21ca6ec3",
+      "status": "MATCH"
+    },
+    {
+      "path": "configs/entities/chembl/target.yaml",
+      "reason": "PIN_14803",
+      "sha256_14803": "fc44efe9e3556003ef3ba1f48f47a8a5cbb60f88e32cf3f96422363d0cb6c337",
+      "sha256_current": "fc44efe9e3556003ef3ba1f48f47a8a5cbb60f88e32cf3f96422363d0cb6c337",
+      "status": "MATCH"
+    },
+    {
+      "path": "configs/reference/iuphar/operational-admission.json",
+      "reason": "PIN_14803",
+      "sha256_14803": "9a174d707a658f29c61aeca72ab526b7dbc50104b4f158486c27759105306014",
+      "sha256_current": "9a174d707a658f29c61aeca72ab526b7dbc50104b4f158486c27759105306014",
+      "status": "MATCH"
+    },
+    {
+      "path": "configs/reference/iuphar/reviewed-subclasses/v1/manifest.json",
+      "reason": "PIN_14803",
+      "sha256_14803": "3ed77b58d85d8af035add98847f49231ca3211aeae815f61344c4e742ce5e2ad",
+      "sha256_current": "3ed77b58d85d8af035add98847f49231ca3211aeae815f61344c4e742ce5e2ad",
+      "status": "MATCH"
+    },
+    {
+      "path": "configs/reference/iuphar/v37-offline-005/profile-offline.template.json",
+      "reason": "PIN_14803",
+      "sha256_14803": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+      "sha256_current": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+      "status": "MATCH"
+    },
+    {
+      "path": "configs/reference/iuphar/v37-offline-l2c/profile-offline.template.json",
+      "reason": "PIN_14803",
+      "sha256_14803": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+      "sha256_current": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+      "status": "MATCH"
+    },
+    {
+      "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
+      "reason": "RECHECKED_RUNBOOK_APPEND",
+      "sha256_14803": "cc04323acb59d92db98ca28ba2da6536a46755a390ef137dd8612456183e8e2d",
+      "sha256_current": "231a8ffe56131bde5763ac57606f1af72ee9f074cb6b6f1f1dbd5e43f953f15e",
+      "status": "REPINNED"
+    },
+    {
+      "path": "reports/evidence/14782/decisions-979.csv",
+      "reason": "PIN_14803",
+      "sha256_14803": "2af71ed6a4c0eee0921660d4ef927ac1d2bf48021c15aee90bc26409305098e4",
+      "sha256_current": "2af71ed6a4c0eee0921660d4ef927ac1d2bf48021c15aee90bc26409305098e4",
+      "status": "MATCH"
+    },
+    {
+      "path": "reports/evidence/14782/summary.json",
+      "reason": "PIN_14803",
+      "sha256_14803": "c70809d603d4d3666ad07bfd01d8d5f2d6649a5f32039c63bf91978fbcea20ad",
+      "sha256_current": "c70809d603d4d3666ad07bfd01d8d5f2d6649a5f32039c63bf91978fbcea20ad",
+      "status": "MATCH"
+    },
+    {
+      "path": "reports/evidence/target-gold-v13/rf004c-regression.json",
+      "reason": "PIN_14803",
+      "sha256_14803": "82ce77e72e578526285775e53cb575ffa0e58f7ab4b2fa5ecf5fb41067c12521",
+      "sha256_current": "82ce77e72e578526285775e53cb575ffa0e58f7ab4b2fa5ecf5fb41067c12521",
+      "status": "MATCH"
+    },
+    {
+      "path": "reports/evidence/target-gold-v13/rf005b-qualification.json",
+      "reason": "PIN_14803",
+      "sha256_14803": "296bfe86ae2d9606ce35769c8385403b5af5dfffd5f12e4643419fd739f0955f",
+      "sha256_current": "296bfe86ae2d9606ce35769c8385403b5af5dfffd5f12e4643419fd739f0955f",
+      "status": "MATCH"
+    },
+    {
+      "path": "reports/evidence/target-gold-v13/rf005c-coverage.json",
+      "reason": "PIN_14803",
+      "sha256_14803": "ecdf961f74a4d45fcc0b5d9536bc9a3e3afd0df75866721d7108929517cb56f8",
+      "sha256_current": "ecdf961f74a4d45fcc0b5d9536bc9a3e3afd0df75866721d7108929517cb56f8",
+      "status": "MATCH"
+    },
+    {
+      "path": "reports/evidence/target-gold-v13/rf100-bronze-manifest.csv",
+      "reason": "PIN_14803",
+      "sha256_14803": "95062156e85dae995cc34d517af207da63dacc10ff78bc987d8cb2ba10016d51",
+      "sha256_current": "95062156e85dae995cc34d517af207da63dacc10ff78bc987d8cb2ba10016d51",
+      "status": "MATCH"
+    },
+    {
+      "path": "reports/evidence/target-gold-v13/rf100-readiness.json",
+      "reason": "PIN_14803",
+      "sha256_14803": "390b31dca1393316f9da830a90e0f30cb1c6a2052bb1099e3d07cb4cf0188855",
+      "sha256_current": "390b31dca1393316f9da830a90e0f30cb1c6a2052bb1099e3d07cb4cf0188855",
+      "status": "MATCH"
+    },
+    {
+      "path": "src/bioetl/infrastructure/adapters/iuphar/_receipt_validation.py",
+      "reason": "PIN_14803",
+      "sha256_14803": "80112cdd98442b0c67e7fd13cc9e690d469d28146343fded6a967e126023987a",
+      "sha256_current": "80112cdd98442b0c67e7fd13cc9e690d469d28146343fded6a967e126023987a",
+      "status": "MATCH"
+    },
+    {
+      "path": "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py",
+      "reason": "PIN_14803",
+      "sha256_14803": "022d7ff2781802cdcc1edc614fc40d01394317a79e5c379271556b6f8f35d9b9",
+      "sha256_current": "022d7ff2781802cdcc1edc614fc40d01394317a79e5c379271556b6f8f35d9b9",
+      "status": "MATCH"
+    },
+    {
+      "path": "src/bioetl/infrastructure/adapters/iuphar/admission_policy.py",
+      "reason": "PIN_14803",
+      "sha256_14803": "3b1d959d59fc49e42bd07336deb81ef50cb6d5a99c660ecb9efcbe6132c89a5c",
+      "sha256_current": "3b1d959d59fc49e42bd07336deb81ef50cb6d5a99c660ecb9efcbe6132c89a5c",
+      "status": "MATCH"
+    },
+    {
+      "path": "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py",
+      "reason": "RECHECKED_L2D_CANDIDATE_REGISTRATION",
+      "sha256_14803": "a055c60d91d91e0c4b185dc342d0a7bb58b628d02de432e3dffec47f7e708985",
+      "sha256_current": "8bf8d5a55449d81b32edff4c08cdbf8504adc17684410348d14486cbf2d802dd",
+      "status": "REPINNED"
+    },
+    {
+      "path": "tests/unit/infrastructure/adapters/iuphar/test_admission_policy.py",
+      "reason": "PIN_14803",
+      "sha256_14803": "84ef34a57148f2bc4c067c2b665028a1c749095cfe266ae5a4472a2fe35d3093",
+      "sha256_current": "84ef34a57148f2bc4c067c2b665028a1c749095cfe266ae5a4472a2fe35d3093",
+      "status": "MATCH"
+    },
+    {
+      "path": "tests/unit/infrastructure/adapters/iuphar/test_v37_l2a.py",
+      "reason": "PIN_14803",
+      "sha256_14803": "904cc69d357d4acf3412901e99a4190c411a119b0251d007d062596b071a416f",
+      "sha256_current": "904cc69d357d4acf3412901e99a4190c411a119b0251d007d062596b071a416f",
+      "status": "MATCH"
+    },
+    {
+      "path": "tests/unit/infrastructure/adapters/iuphar/test_v37_l2b.py",
+      "reason": "PIN_14803",
+      "sha256_14803": "0553acbe0c9cfec17b994e866e2280b8aae4e7869e871fe391309b20ec126448",
+      "sha256_current": "0553acbe0c9cfec17b994e866e2280b8aae4e7869e871fe391309b20ec126448",
+      "status": "MATCH"
+    }
+  ],
+  "inputs": {
+    "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_family.csv": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3",
+    "configs/reference/iuphar/operational-admission.json": "9a174d707a658f29c61aeca72ab526b7dbc50104b4f158486c27759105306014",
+    "configs/reference/iuphar/reviewed-subclasses/v1/manifest.json": "3ed77b58d85d8af035add98847f49231ca3211aeae815f61344c4e742ce5e2ad",
+    "configs/reference/iuphar/rf107-transporter-ion-channel-decisions.csv": "77795bc298ff5ff6dab88ed94b894ee3ee4d1d370ebc16b30cb91ea8e8a06211",
+    "configs/reference/iuphar/v37-offline-l2c/profile-offline.template.json": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+    "configs/reference/iuphar/v37-offline-l2d/profile-offline.template.json": "e1ad32a8dd861809e8d7608a79617d63ed2341e4d5b014b717100081cae0e1cf",
+    "docs/05-operations/runbooks/iuphar-target-classification.md": "231a8ffe56131bde5763ac57606f1af72ee9f074cb6b6f1f1dbd5e43f953f15e",
+    "reports/evidence/14782/decisions-979.csv": "2af71ed6a4c0eee0921660d4ef927ac1d2bf48021c15aee90bc26409305098e4",
+    "reports/evidence/14803/input-manifest.json": "8c012ff2bca93ed1ec9c43ce49bc6ee45818b08d94ee7234f9501fc5256a250f",
+    "reports/evidence/14803/protocol.md": "e68d25e3b992ba7c23ff4cc398beae08786aa5b4c7318ec2cab70ff3adc89317",
+    "reports/evidence/14812/eligibility.csv": "8aae23e5990c1c980f7ec3a6c6f672047ed00d735813381fba37babedfa5d571",
+    "reports/evidence/14812/summary.json": "091d2d5319ab42ffc3581990ace09b4c92725709bb2ebaf1762f36b27d0c5273",
+    "reports/evidence/14813/controls.json": "c8d5c4ef0782f7320bead544f489011ddaa214b09a9039f73ea3552ae11f928e",
+    "reports/evidence/14813/historical.json": "31dcf52870f127098bc1b72ec34c49b0baf8ac15e4d457fc19f98b9c5adb109d",
+    "reports/evidence/14813/readback.csv": "b129b18ff77fa8aad1e33ce821603e97144fa84a182a6061d0b3b5c641c34b2e",
+    "reports/evidence/14846/dictionary.csv": "6cec3a6b0fa3000d4049e3df40f2f0a5575b505081308fdf9e197c10b5d22006",
+    "src/bioetl/infrastructure/adapters/iuphar/_receipt_validation.py": "80112cdd98442b0c67e7fd13cc9e690d469d28146343fded6a967e126023987a",
+    "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py": "022d7ff2781802cdcc1edc614fc40d01394317a79e5c379271556b6f8f35d9b9",
+    "src/bioetl/infrastructure/adapters/iuphar/admission_policy.py": "3b1d959d59fc49e42bd07336deb81ef50cb6d5a99c660ecb9efcbe6132c89a5c",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "8bf8d5a55449d81b32edff4c08cdbf8504adc17684410348d14486cbf2d802dd"
+  },
+  "issue": 14804,
+  "parent": 14624,
+  "production_admitted": 0,
+  "protocol": "RF-109-l2d-run-v1",
+  "qualification": "NOT_RUN",
+  "release_authorized": false,
+  "remainder": [
+    {
+      "case": "RELEASE_HASH",
+      "reason": "RF008_RECEIPT_ABSENT",
+      "status": "NOT_ISSUED"
+    },
+    {
+      "case": "CORRECT_RECEIPT_LOAD",
+      "reason": "RF008_RECEIPT_ABSENT",
+      "status": "NOT_RUN"
+    },
+    {
+      "case": "PHYSICAL_GOLD_V13_REREAD",
+      "reason": "DELTA_ABSENT_PINNED_14812_14813",
+      "status": "RECONSTRUCTED"
+    },
+    {
+      "case": "INDEPENDENT_STATUS_RECOUNT",
+      "reason": "ISSUE_14805",
+      "status": "HANDOFF"
+    },
+    {
+      "case": "OPEN_14617",
+      "reason": "RF103_ADDRESSED_PROJECTION_UNFINISHED",
+      "status": "OPEN"
+    },
+    {
+      "case": "OPEN_14618",
+      "reason": "RF108_EC_COMPOSITE_UNFINISHED",
+      "status": "OPEN"
+    },
+    {
+      "case": "OPEN_14635",
+      "reason": "RF116_FIVE_CLASS_GUARD_UNFINISHED",
+      "status": "OPEN"
+    }
+  ],
+  "rules_version": "local-rules-2026.12.21-l2d-candidate",
+  "runbook_14803_pin": "cc04323acb59d92db98ca28ba2da6536a46755a390ef137dd8612456183e8e2d",
+  "scope_checks": {
+    "14676": "INCLUDED_CURRENT_KERNEL",
+    "14677": "INCLUDED_CURRENT_KERNEL",
+    "14678": "NOT_APPLIED_SAME_SNAPSHOT"
+  },
+  "versions": {
+    "chembl": 37,
+    "composite_gold_contract": "1.7.0",
+    "gold": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "excluded": {
+        "acellular": 245,
+        "multicomponent_target_id": "CHEMBL3390824",
+        "unicellular": 1326
+      },
+      "rows": 9142,
+      "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "version": 13
+    },
+    "silver": {
+      "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "rows": 10714,
+      "version": 24
+    },
+    "target_contract": "3.7.0"
+  },
+  "writes": 0
+}

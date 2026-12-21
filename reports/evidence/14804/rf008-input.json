@@ -1,0 +1,8 @@
+{
+  "acceptance": null,
+  "artifact": "rf109_l2d_rf008_input",
+  "decisions_sha256": "255167c7d473d4e3948a8149ef7f43f81c72d016f6ce2e395ebb941428d91094",
+  "profile_sha256": "e1ad32a8dd861809e8d7608a79617d63ed2341e4d5b014b717100081cae0e1cf",
+  "qualification": "NOT_RUN",
+  "rules_version": "local-rules-2026.12.21-l2d-candidate"
+}

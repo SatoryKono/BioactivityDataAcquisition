@@ -308,3 +308,7 @@ b07a3cf4d9be870a98f507b2a7f0b4794157c3ee:configs/quality/external_resource_inven
 
 # PR #14454: verified public Git blob OID for pipeline_config_api.py in source_files.
 0c2c88eda7774c456501180d68cf616afd632cb4:configs/quality/external_resource_inventory.json:generic-api-key:4363
+
+# PR #15037: ChEMBL target ID in the L2D replay test, not a credential.
+# Exact historical fingerprint only; the current comparison no longer uses this shape.
+27ae11e68e51ce46fd584c0848a277d61b7eba68:tests/unit/iuphar_target_class/test_l2d_candidate.py:generic-api-key:160

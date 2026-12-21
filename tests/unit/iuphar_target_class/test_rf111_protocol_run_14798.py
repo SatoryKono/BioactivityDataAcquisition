@@ -158,7 +158,17 @@ def test_committed_run_replays_pinned_cohorts_and_stays_blocked() -> None:
     assert prerequisites["new_rf008_command"] == "NOT_RUN"
     assert blind_doc["freeze"] == "BLOCKED"
     assert blind_doc["independent_review"] == "PENDING"
-    assert not list((_ROOT / "configs/reference/iuphar").glob("*l2d*"))
+    # RF-109 may stage the pinned, unadmitted template after the RF-111 run.
+    catalog = _ROOT / "configs/reference/iuphar"
+    directory = catalog / "v37-offline-l2d"
+    template = directory / "profile-offline.template.json"
+    assert list(catalog.glob("*l2d*")) == [directory]
+    assert list(directory.iterdir()) == [template]
+    assert template.resolve() == template
+    assert _sha(template) == (
+        "e1ad32a8dd861809e8d7608a79617d63ed2341e4d5b014b717100081cae0e1cf"
+    )
+    assert json.loads(template.read_bytes())["acceptance"] is None
 
 
 def test_historical_receipts_are_rebound_and_not_reused() -> None:
