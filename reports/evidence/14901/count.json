@@ -1,0 +1,953 @@
+{
+  "accepted": [],
+  "accepted_count": 0,
+  "base": "4990be950332adbdedaeb5d655e3b07c6271fd4d",
+  "cohort": [
+    "CHEMBL1075029",
+    "CHEMBL1075058",
+    "CHEMBL1075061",
+    "CHEMBL1075071",
+    "CHEMBL1075094",
+    "CHEMBL1075104",
+    "CHEMBL1075125",
+    "CHEMBL1075132",
+    "CHEMBL1075139",
+    "CHEMBL1075141",
+    "CHEMBL1075142",
+    "CHEMBL1075148",
+    "CHEMBL1075150",
+    "CHEMBL1075183",
+    "CHEMBL1075186",
+    "CHEMBL1075194",
+    "CHEMBL1075198",
+    "CHEMBL1075199",
+    "CHEMBL1075219",
+    "CHEMBL1075234",
+    "CHEMBL1075236",
+    "CHEMBL1075237",
+    "CHEMBL1075262",
+    "CHEMBL1075263",
+    "CHEMBL1075292",
+    "CHEMBL1075301",
+    "CHEMBL1075306",
+    "CHEMBL1075316",
+    "CHEMBL1075317",
+    "CHEMBL1075323",
+    "CHEMBL1163101",
+    "CHEMBL1163111",
+    "CHEMBL1163119",
+    "CHEMBL1163122",
+    "CHEMBL1163125",
+    "CHEMBL1169600",
+    "CHEMBL1229013",
+    "CHEMBL1250348",
+    "CHEMBL1250363",
+    "CHEMBL1250366",
+    "CHEMBL1250378",
+    "CHEMBL1250379",
+    "CHEMBL1250405",
+    "CHEMBL1255129",
+    "CHEMBL1255132",
+    "CHEMBL1255137",
+    "CHEMBL1255148",
+    "CHEMBL1255160",
+    "CHEMBL1275217",
+    "CHEMBL1275219",
+    "CHEMBL1275223",
+    "CHEMBL1287622",
+    "CHEMBL1287625",
+    "CHEMBL1287626",
+    "CHEMBL1293205",
+    "CHEMBL1293206",
+    "CHEMBL1293230",
+    "CHEMBL1293256",
+    "CHEMBL1293286",
+    "CHEMBL1293289",
+    "CHEMBL1293302",
+    "CHEMBL1293304",
+    "CHEMBL1293317",
+    "CHEMBL1293319",
+    "CHEMBL1293321",
+    "CHEMBL1641353",
+    "CHEMBL1641359",
+    "CHEMBL1649052",
+    "CHEMBL1649058",
+    "CHEMBL1649060",
+    "CHEMBL1667666",
+    "CHEMBL1671611",
+    "CHEMBL2111",
+    "CHEMBL2169735",
+    "CHEMBL3039",
+    "CHEMBL3225",
+    "CHEMBL3522",
+    "CHEMBL3600279",
+    "CHEMBL3687",
+    "CHEMBL3817718",
+    "CHEMBL4745",
+    "CHEMBL5132",
+    "CHEMBL5291533"
+  ],
+  "cohort_count": 83,
+  "cohort_ids_sha256": "52bcd4b5de3b90c81fd209b51957b4ddfc8108a9affcb1879f25b58ab80f4376",
+  "count": {
+    "denominator": 9142,
+    "integer_rule": "10 * n_concrete >= 9 * 9142",
+    "met": false,
+    "missing_concrete": 3617,
+    "n_concrete": 5525,
+    "needed": 2703,
+    "observed_numerator": 55250,
+    "required_numerator": 82278,
+    "threshold": 8228
+  },
+  "depends_on": 14900,
+  "gain": 0,
+  "gold": {
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "denominator": 9142,
+    "file_sha256_14830": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+    "keys_source": "reports/evidence/14801/targets.csv",
+    "parquet_sha256_coverage": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "specific_ids_sha256": "ed30a254210516fe965ef4793c5e56dcaca13c912bb89f30d08b776dc42d2487",
+    "version": 13
+  },
+  "inputs_sha256": {
+    "configs/reference/iuphar/v37-subclass-review-provenance.json": "e934cb31ad1602565126322d77d563908aa8045853e9eb3a2b794d244b97b429",
+    "reports/evidence/14801/targets.csv": "ece0f11f3bb28f52b574192802058bd4dbfe9eabf76c1593dec27ef8b4439899",
+    "reports/evidence/14830/manifest.json": "80016e1272fd9f144e5f086f9daf2403c23a46967f0560d855ca6915160972ce",
+    "reports/evidence/14899/method-union.json": "48da135ef45b285f3a252d455316a809c4b1280faf9ae0b751f212460232d0e5",
+    "reports/evidence/14900/classification.json": "7caa211b040abd3eb806fd6115dbe715eed97ff2ba3dd920a0c3ced2c9716d97",
+    "reports/evidence/14900/readback.csv": "47d82cef26749e9806fb515bcb846e9a2c669f143852965fd2fd3e10fffe8ec3",
+    "reports/evidence/target-gold-v13/rf005c-coverage.json": "ecdf961f74a4d45fcc0b5d9536bc9a3e3afd0df75866721d7108929517cb56f8",
+    "reports/evidence/target-gold-v13/rf005c-remaining.csv": "b3501210932cb87052b4f086ad3fe5c49e17f4bf86584382c6b0011baf6e9521"
+  },
+  "issue": 14901,
+  "l2c": {
+    "counted_in_specific": false,
+    "ids": [
+      "CHEMBL1250349",
+      "CHEMBL2311237",
+      "CHEMBL4105913",
+      "CHEMBL4630804",
+      "CHEMBL4680035",
+      "CHEMBL5045"
+    ],
+    "in_remaining": true
+  },
+  "limits": [
+    "Live Gold v13 and Silver v24 Delta tables are absent; UUID parquet hashes from reports/evidence/14830/manifest.json were not re-read.",
+    "The 9142 Gold keys are reconstructed from reports/evidence/14801/targets.csv rows with gold=True and match the pinned Gold v13 key hash.",
+    "Concrete subclass membership is the Gold key set minus the pinned RF-005c remaining ledger.",
+    "Independent live Delta verification is not fabricated.",
+    "Qualification runs of #14627 are outside this subtask.",
+    "Parent #14790 and epic #14669 stay open. Threshold 8228 is not met."
+  ],
+  "losses": 0,
+  "outputs_sha256": {
+    "reports/evidence/14901/README.md": "ea1e12f333711d063ebc996f3fc8877cb14a8dd5f4a254438685eeb4dfe4432f",
+    "reports/evidence/14901/regression.csv": "0cb33d77b124bce7a4d7c6cf2dc76c37c3da16b68ca4ff83d9a640ac43fccfd2"
+  },
+  "parent": 14790,
+  "production_writes": 0,
+  "refused": [
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Receptor",
+      "proposals": "G protein-coupled receptors",
+      "reason": "HOLD_NO_ADMISSION;UNREVIEWED_HOLD;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1075029"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Receptor",
+      "proposals": "G protein-coupled receptors",
+      "reason": "HOLD_NO_ADMISSION;UNREVIEWED_HOLD;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1075058"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Receptor",
+      "proposals": "G protein-coupled receptors",
+      "reason": "HOLD_NO_ADMISSION;UNREVIEWED_HOLD;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1075061"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Receptor",
+      "proposals": "G protein-coupled receptors",
+      "reason": "HOLD_NO_ADMISSION;UNREVIEWED_HOLD;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1075071"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Other protein targets\"]",
+      "gold_tier": "generic",
+      "parent": "Other Protein Target",
+      "proposals": "Basic leucine zipper domain TFs",
+      "reason": "HOLD_NO_ADMISSION;MEMBERSHIP_ONLY;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1075094"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Multifunctional (Transferase; Hydrolase)",
+      "reason": "HOLD_NO_ADMISSION;CASE_HOLD;HOLD;RF102_FLAGS;GOLD_READ;RF103_ADMISSION_DENIED",
+      "target_id": "CHEMBL1075104"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Oxidoreductase",
+      "reason": "HOLD_NO_ADMISSION;FORM_HOLD;HOLD;RF102_FLAGS;GOLD_READ;RF103_ADMISSION_DENIED",
+      "target_id": "CHEMBL1075125"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Other protein targets\"]",
+      "gold_tier": "generic",
+      "parent": "Other Protein Target",
+      "proposals": "Heat shock proteins",
+      "reason": "HOLD_NO_ADMISSION;PROPOSE_NODE;PROPOSAL_PENDING;RF115_NOT_FROZEN;GOLD_READ",
+      "target_id": "CHEMBL1075132"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "RNA-binding proteins (RBPs)",
+      "reason": "HOLD_NO_ADMISSION;HOLD_CASE;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1075139"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Other protein targets\"]",
+      "gold_tier": "generic",
+      "parent": "Other Protein Target",
+      "proposals": "Basic leucine zipper domain TFs",
+      "reason": "HOLD_NO_ADMISSION;MEMBERSHIP_ONLY;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1075141"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "Basic helix-loop-helix (BHLH) TFs",
+      "reason": "HOLD_NO_ADMISSION;LOCAL_PROPOSAL;PROPOSAL_PENDING;RF115_NOT_FROZEN;GOLD_READ",
+      "target_id": "CHEMBL1075142"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Other protein targets\"]",
+      "gold_tier": "generic",
+      "parent": "Other Protein Target",
+      "proposals": "Basic leucine zipper domain TFs",
+      "reason": "HOLD_NO_ADMISSION;MEMBERSHIP_ONLY;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1075148"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Receptor",
+      "proposals": "Nuclear receptor",
+      "reason": "HOLD_NO_ADMISSION;UNREVIEWED_HOLD;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1075150"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Ion Channel",
+      "proposals": "Voltage-gated ion channels",
+      "reason": "HOLD_NO_ADMISSION;UNREVIEWED_HOLD;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1075183"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Receptor",
+      "proposals": "G protein-coupled receptors",
+      "reason": "HOLD_NO_ADMISSION;UNREVIEWED_HOLD;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1075186"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Receptor",
+      "proposals": "G protein-coupled receptors",
+      "reason": "HOLD_NO_ADMISSION;FUNCTION_HOLD;HOLD;RF102_FLAGS;GOLD_READ",
+      "target_id": "CHEMBL1075194"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Receptor",
+      "proposals": "G protein-coupled receptors",
+      "reason": "HOLD_NO_ADMISSION;FUNCTION_HOLD;HOLD;RF102_FLAGS;GOLD_READ",
+      "target_id": "CHEMBL1075198"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Multifunctional (Oxidoreductase; Transferase)",
+      "reason": "HOLD_NO_ADMISSION;FORM_HOLD;HOLD;RF102_FLAGS;GOLD_READ;RF103_ADMISSION_DENIED",
+      "target_id": "CHEMBL1075199"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Multifunctional (Oxidoreductase; Lyase)",
+      "reason": "HOLD_NO_ADMISSION;FORM_HOLD;HOLD;RF102_FLAGS;GOLD_READ;RF103_ADMISSION_DENIED",
+      "target_id": "CHEMBL1075219"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Multifunctional (Transferase; Lyase)",
+      "reason": "HOLD_NO_ADMISSION;FORM_HOLD;HOLD;RF102_FLAGS;GOLD_READ;RF103_ADMISSION_DENIED",
+      "target_id": "CHEMBL1075234"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Ion Channel",
+      "proposals": "Voltage-gated ion channels",
+      "reason": "HOLD_NO_ADMISSION;UNREVIEWED_HOLD;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1075236"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Hydrolase",
+      "reason": "HOLD_NO_ADMISSION;EVIDENCE_HOLD;HOLD;RF102_FLAGS;GOLD_READ;RF103_ADMISSION_DENIED",
+      "target_id": "CHEMBL1075237"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Receptor",
+      "proposals": "G protein-coupled receptors",
+      "reason": "HOLD_NO_ADMISSION;FUNCTION_HOLD;HOLD;RF102_FLAGS;GOLD_READ",
+      "target_id": "CHEMBL1075262"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Receptor",
+      "proposals": "G protein-coupled receptors",
+      "reason": "HOLD_NO_ADMISSION;FUNCTION_HOLD;HOLD;RF102_FLAGS;GOLD_READ",
+      "target_id": "CHEMBL1075263"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "Basic helix-loop-helix (BHLH) TFs",
+      "reason": "HOLD_NO_ADMISSION;LOCAL_PROPOSAL;PROPOSAL_PENDING;RF102_PARENT_HOLD;GOLD_READ",
+      "target_id": "CHEMBL1075292"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "Ribosomal proteins",
+      "reason": "HOLD_NO_ADMISSION;AMBIGUOUS;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1075301"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Multifunctional (Lyase; Isomerase)",
+      "reason": "HOLD_NO_ADMISSION;LOCAL_PROPOSAL;PROPOSAL_PENDING;RF115_NOT_FROZEN;GOLD_READ;RF103_ADMISSION_DENIED",
+      "target_id": "CHEMBL1075306"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Receptor",
+      "proposals": "G protein-coupled receptors",
+      "reason": "HOLD_NO_ADMISSION;SUPPORTED;PROPOSAL_PENDING;RF115_NOT_FROZEN;GOLD_READ",
+      "target_id": "CHEMBL1075316"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Other protein targets\"]",
+      "gold_tier": "generic",
+      "parent": "Other Protein Target",
+      "proposals": "Methyllysine reader proteins",
+      "reason": "HOLD_NO_ADMISSION;HOLD_BROAD;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1075317"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Other protein targets\"]",
+      "gold_tier": "generic",
+      "parent": "Other Protein Target",
+      "proposals": "Heat shock proteins",
+      "reason": "HOLD_NO_ADMISSION;CONFLICTING_EVIDENCE;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1075323"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Transferase",
+      "reason": "HOLD_NO_ADMISSION;FORM_HOLD;HOLD;RF102_FLAGS;GOLD_READ;RF103_ADMISSION_DENIED",
+      "target_id": "CHEMBL1163101"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "Cytokines",
+      "reason": "HOLD_NO_ADMISSION;LOCAL_PROPOSAL;PROPOSAL_PENDING;RF115_NOT_FROZEN;GOLD_READ",
+      "target_id": "CHEMBL1163111"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "RNA-binding proteins (RBPs)",
+      "reason": "HOLD_NO_ADMISSION;HOLD_AMBIGUOUS;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1163119"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Receptor",
+      "proposals": "G protein-coupled receptors",
+      "reason": "HOLD_NO_ADMISSION;UNREVIEWED_HOLD;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1163122"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Transferase",
+      "reason": "HOLD_NO_ADMISSION;EVIDENCE_HOLD;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1163125"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "Cytokines",
+      "reason": "HOLD_NO_ADMISSION;LOCAL_PROPOSAL;PROPOSAL_PENDING;RF115_NOT_FROZEN;GOLD_READ",
+      "target_id": "CHEMBL1169600"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "RNA-binding proteins (RBPs)",
+      "reason": "HOLD_NO_ADMISSION;HOLD_CASE;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1229013"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Other protein targets\"]",
+      "gold_tier": "generic",
+      "parent": "Other Protein Target",
+      "proposals": "Basic helix-loop-helix (BHLH) TFs",
+      "reason": "HOLD_NO_ADMISSION;HOLD_CATALOG;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1250348"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "Basic helix-loop-helix (BHLH) TFs",
+      "reason": "HOLD_NO_ADMISSION;LOCAL_PROPOSAL;PROPOSAL_PENDING;RF115_NOT_FROZEN;GOLD_READ",
+      "target_id": "CHEMBL1250363"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Receptor",
+      "proposals": "G protein-coupled receptors",
+      "reason": "HOLD_NO_ADMISSION;FUNCTION_HOLD;HOLD;RF102_FLAGS;GOLD_READ",
+      "target_id": "CHEMBL1250366"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "RNA-binding proteins (RBPs)",
+      "reason": "HOLD_NO_ADMISSION;HOLD;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1250378"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "RNA-binding proteins (RBPs)",
+      "reason": "HOLD_NO_ADMISSION;LOCAL_PROPOSAL;PROPOSAL_PENDING;RF115_NOT_FROZEN;GOLD_READ",
+      "target_id": "CHEMBL1250379"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Receptor",
+      "proposals": "G protein-coupled receptors",
+      "reason": "HOLD_NO_ADMISSION;FUNCTION_HOLD;HOLD;RF102_FLAGS;GOLD_READ",
+      "target_id": "CHEMBL1250405"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "Cytokines",
+      "reason": "HOLD_NO_ADMISSION;AMBIGUOUS;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1255129"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "Cytokines",
+      "reason": "HOLD_NO_ADMISSION;HOLD_AMBIGUOUS;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1255132"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "Cytokines",
+      "reason": "HOLD_NO_ADMISSION;NO_VALIDATED_MAPPING;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1255137"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "Cytokines",
+      "reason": "HOLD_NO_ADMISSION;HOLD_EVIDENCE;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1255148"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Receptor",
+      "proposals": "G protein-coupled receptors",
+      "reason": "HOLD_NO_ADMISSION;UNREVIEWED_HOLD;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1255160"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "Chemokines",
+      "reason": "HOLD_NO_ADMISSION;LOCAL_PROPOSAL;PROPOSAL_PENDING;RF115_NOT_FROZEN;GOLD_READ",
+      "target_id": "CHEMBL1275217"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Multifunctional (Transferase; Hydrolase)",
+      "reason": "HOLD_NO_ADMISSION;FORM_HOLD;HOLD;RF102_FLAGS;GOLD_READ;RF103_ADMISSION_DENIED",
+      "target_id": "CHEMBL1275219"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Other protein targets\"]",
+      "gold_tier": "generic",
+      "parent": "Other Protein Target",
+      "proposals": "Heat shock proteins",
+      "reason": "HOLD_NO_ADMISSION;CONFLICTING_EVIDENCE;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1275223"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "Methyllysine reader proteins",
+      "reason": "HOLD_NO_ADMISSION;PROPOSE;PROPOSAL_PENDING;RF115_NOT_FROZEN;GOLD_READ",
+      "target_id": "CHEMBL1287622"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "Methyllysine reader proteins",
+      "reason": "HOLD_NO_ADMISSION;PROPOSE;PROPOSAL_PENDING;RF115_NOT_FROZEN;GOLD_READ",
+      "target_id": "CHEMBL1287625"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Receptor",
+      "proposals": "G protein-coupled receptors",
+      "reason": "HOLD_NO_ADMISSION;FUNCTION_HOLD;HOLD;RF102_FLAGS;GOLD_READ",
+      "target_id": "CHEMBL1287626"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Receptor",
+      "proposals": "G protein-coupled receptors",
+      "reason": "HOLD_NO_ADMISSION;UNREVIEWED_HOLD;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1293205"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Receptor",
+      "proposals": "G protein-coupled receptors",
+      "reason": "HOLD_NO_ADMISSION;UNREVIEWED_HOLD;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1293206"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "RNA-binding proteins (RBPs)",
+      "reason": "HOLD_NO_ADMISSION;LOCAL_PROPOSAL;PROPOSAL_PENDING;RF115_NOT_FROZEN;GOLD_READ",
+      "target_id": "CHEMBL1293230"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "Cytokines | Growth factors",
+      "reason": "HOLD_NO_ADMISSION;LOCAL_PROPOSAL;PROPOSAL_PENDING;RF115_NOT_FROZEN;GOLD_READ",
+      "target_id": "CHEMBL1293256"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "RNA-binding proteins (RBPs)",
+      "reason": "HOLD_NO_ADMISSION;LOCAL_PROPOSAL;PROPOSAL_PENDING;RF115_NOT_FROZEN;GOLD_READ",
+      "target_id": "CHEMBL1293286"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Transferase",
+      "reason": "HOLD_NO_ADMISSION;EVIDENCE_HOLD;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1293289"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "RNA-binding proteins (RBPs)",
+      "reason": "HOLD_NO_ADMISSION;LOCAL_PROPOSAL;PROPOSAL_PENDING;RF115_NOT_FROZEN;GOLD_READ",
+      "target_id": "CHEMBL1293302"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "RNA-binding proteins (RBPs)",
+      "reason": "HOLD_NO_ADMISSION;PROPOSE;PROPOSAL_PENDING;RF115_NOT_FROZEN;GOLD_READ",
+      "target_id": "CHEMBL1293304"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "RNA-binding proteins (RBPs)",
+      "reason": "HOLD_NO_ADMISSION;LOCAL_PROPOSAL;PROPOSAL_PENDING;RF115_NOT_FROZEN;GOLD_READ",
+      "target_id": "CHEMBL1293317"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "RNA-binding proteins (RBPs)",
+      "reason": "HOLD_NO_ADMISSION;PROPOSE;PROPOSAL_PENDING;RF102_PARENT_HOLD;GOLD_READ",
+      "target_id": "CHEMBL1293319"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "RNA-binding proteins (RBPs)",
+      "reason": "HOLD_NO_ADMISSION;LOCAL_PROPOSAL;PROPOSAL_PENDING;RF115_NOT_FROZEN;GOLD_READ",
+      "target_id": "CHEMBL1293321"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Transferase",
+      "reason": "HOLD_NO_ADMISSION;FORM_HOLD;HOLD;RF102_FLAGS;GOLD_READ;RF103_ADMISSION_DENIED",
+      "target_id": "CHEMBL1641353"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Oxidoreductase",
+      "reason": "HOLD_NO_ADMISSION;EVIDENCE_HOLD;HOLD;RF102_FLAGS;GOLD_READ;RF103_ADMISSION_DENIED",
+      "target_id": "CHEMBL1641359"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "Chemokines",
+      "reason": "HOLD_NO_ADMISSION;LOCAL_PROPOSAL;PROPOSAL_PENDING;RF115_NOT_FROZEN;GOLD_READ",
+      "target_id": "CHEMBL1649052"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Other Protein Target",
+      "proposals": "Growth factors",
+      "reason": "HOLD_NO_ADMISSION;HOLD;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1649058"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Receptor",
+      "proposals": "G protein-coupled receptors",
+      "reason": "HOLD_NO_ADMISSION;NAME_EXCLUDED;NAME_EXCLUDED;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL1649060"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Hydrolase",
+      "reason": "HOLD_NO_ADMISSION;EVIDENCE_HOLD;HOLD;RF102_FLAGS;GOLD_READ;RF103_ADMISSION_DENIED",
+      "target_id": "CHEMBL1667666"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Oxidoreductase",
+      "reason": "HOLD_NO_ADMISSION;FORM_HOLD;HOLD;RF102_FLAGS;GOLD_READ;RF103_ADMISSION_DENIED",
+      "target_id": "CHEMBL1671611"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Translocase",
+      "reason": "HOLD_NO_ADMISSION;DECISION_HOLD;HOLD;RF102_PARENT_HOLD;GOLD_READ;RF103_ADMISSION_DENIED",
+      "target_id": "CHEMBL2111"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Oxidoreductase",
+      "reason": "HOLD_NO_ADMISSION;FORM_HOLD;HOLD;RF102_FLAGS;GOLD_READ;RF103_ADMISSION_DENIED",
+      "target_id": "CHEMBL2169735"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Translocase",
+      "reason": "HOLD_NO_ADMISSION;DECISION_HOLD;HOLD;RF102_PARENT_HOLD;GOLD_READ;RF103_ADMISSION_DENIED",
+      "target_id": "CHEMBL3039"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Oxidoreductase",
+      "reason": "HOLD_NO_ADMISSION;FORM_HOLD;HOLD;RF102_FLAGS;GOLD_READ;RF103_ADMISSION_DENIED",
+      "target_id": "CHEMBL3225"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Oxidoreductase",
+      "reason": "HOLD_NO_ADMISSION;DECISION_HOLD;HOLD;RF102_FLAGS;GOLD_READ;RF103_ADMISSION_DENIED",
+      "target_id": "CHEMBL3522"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Transferase",
+      "reason": "HOLD_NO_ADMISSION;DECISION_HOLD;HOLD;RF102_FLAGS;GOLD_READ;RF103_ADMISSION_DENIED",
+      "target_id": "CHEMBL3600279"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[\"Unresolved enzyme subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Enzyme",
+      "proposals": "Oxidoreductase",
+      "reason": "HOLD_NO_ADMISSION;FORM_HOLD;HOLD;RF102_FLAGS;GOLD_READ;RF103_ADMISSION_DENIED",
+      "target_id": "CHEMBL3687"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Ion Channel",
+      "proposals": "Voltage-gated ion channels",
+      "reason": "HOLD_NO_ADMISSION;CASE_HOLD;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL3817718"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Ion Channel",
+      "proposals": "Voltage-gated ion channels",
+      "reason": "HOLD_NO_ADMISSION;DECISION_HOLD;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL4745"
+    },
+    {
+      "composite_result": "GOLD_READ",
+      "effective_subclasses": "[]",
+      "gold_tier": "empty",
+      "parent": "Ion Channel",
+      "proposals": "Voltage-gated ion channels",
+      "reason": "HOLD_NO_ADMISSION;CASE_HOLD;HOLD;OUTSIDE_RF101;GOLD_READ",
+      "target_id": "CHEMBL5132"
+    },
+    {
+      "composite_result": "SUBCLASS_DRIFT",
+      "effective_subclasses": "[\"Unresolved transporter subclass\"]",
+      "gold_tier": "unresolved",
+      "parent": "Transporter",
+      "proposals": "SLC",
+      "reason": "HOLD_NO_ADMISSION;LOCAL_PROPOSAL;PROPOSAL_PENDING;RF115_NOT_FROZEN;SUBCLASS_DRIFT;REPLAY_SLC_NOT_ADMITTED",
+      "target_id": "CHEMBL5291533"
+    }
+  ],
+  "refused_count": 83,
+  "regression": {
+    "gained": 0,
+    "lost": 0,
+    "replaced": 0,
+    "unchanged": 83
+  },
+  "remainder": {
+    "count": 3617,
+    "file": "reports/evidence/target-gold-v13/rf005c-remaining.csv",
+    "ids_sha256": "0472f10c7a59e823ec20d7c2c93a5f80d760024c1742893237d9498d022fe7b8",
+    "outside_cohort_count": 3534,
+    "outside_cohort_ids_sha256": "9fdfdd061545af6a9e657fbc5236536d2c81b0cf195bd0c71c975c3ceb32e81d"
+  },
+  "role_only_control": {
+    "ids": [
+      "CHEMBL1950",
+      "CHEMBL2117",
+      "CHEMBL2393",
+      "CHEMBL2453",
+      "CHEMBL2506",
+      "CHEMBL3143",
+      "CHEMBL3847",
+      "CHEMBL3860",
+      "CHEMBL4928"
+    ],
+    "n_if_excluded": 5516,
+    "needed_to_8228": 2712,
+    "source": "configs/reference/iuphar/v37-subclass-review-provenance.json",
+    "subclasses": {
+      "CHEMBL1950": "Enzyme inhibitor",
+      "CHEMBL2117": "Regulatory enzyme subunit",
+      "CHEMBL2393": "Regulatory enzyme subunit",
+      "CHEMBL2453": "Regulatory enzyme subunit",
+      "CHEMBL2506": "Regulatory enzyme subunit",
+      "CHEMBL3143": "Enzyme cofactor",
+      "CHEMBL3847": "Regulatory enzyme subunit",
+      "CHEMBL3860": "Enzyme-associated protein",
+      "CHEMBL4928": "Regulatory enzyme subunit"
+    }
+  },
+  "silver": {
+    "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+    "version": 24
+  },
+  "tiers_remaining": {
+    "empty": 2867,
+    "generic": 272,
+    "unresolved": 478
+  }
+}
