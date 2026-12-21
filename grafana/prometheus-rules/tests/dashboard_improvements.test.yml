@@ -81,13 +81,13 @@ tests:
   - name: critical-pending-precedes-warning-firing
     interval: 1m
     input_series:
-      - series: 'ALERTS{alertname="AuditCritical",alertstate="pending",severity="critical",pipeline="audit"}'
+      - series: 'ALERTS{alertname="BioETLAuditCritical",alertstate="pending",severity="critical",pipeline="audit"}'
         values: '1+0x3'
-      - series: 'ALERTS{alertname="AuditWarning",alertstate="firing",severity="warning",pipeline="audit"}'
+      - series: 'ALERTS{alertname="BioETLAuditWarning",alertstate="firing",severity="warning",pipeline="audit"}'
         values: '1+0x3'
     promql_expr_test:
-      - expr: topk(1,bioetl_incident_alert_priority{alertname=~"Audit.*"})
+      - expr: topk(1,bioetl_incident_alert_priority{alertname=~"BioETLAudit.*"})
         eval_time: 1m
         exp_samples:
-          - labels: '{__name__="bioetl_incident_alert_priority",alertname="AuditCritical",alertstate="pending",severity="critical",pipeline="audit"}'
+          - labels: '{__name__="bioetl_incident_alert_priority",alertname="BioETLAuditCritical",alertstate="pending",severity="critical",pipeline="audit",history_key="BioETLAuditCritical;audit;;;;critical;;;;;;;;;;;;;;;;;;;;;;;"}'
             value: 50

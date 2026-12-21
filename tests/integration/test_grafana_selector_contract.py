@@ -201,9 +201,10 @@ def test_pipeline_universe_relations_follow_recording_rule_sources() -> None:
     for source in (
         "bioetl_control_plane_manifest_writes_total",
         "bioetl_workflow_pipeline_expected",
+        "bioetl_pipeline_runs_total",
+        "bioetl_scope_publication_status",
     ):
         assert source in control_plane_expr
-    assert "bioetl_pipeline_runs_total" not in control_plane_expr
     assert "bioetl_records_processed_total" not in control_plane_expr
 
 

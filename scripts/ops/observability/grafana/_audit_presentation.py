@@ -374,6 +374,28 @@ def restore_native_current_presentation(
             options.pop(_CURRENT_PRESENTATION)
 
 
+def _native_snapshot_description(panel: dict) -> str:
+    description = (
+        _SNAPSHOT_PREFIX
+        + "Evaluated at the selected period end. "
+        + panel["description"]
+    )
+    if panel["id"] not in {9606, 9491, 2460}:
+        return description
+    return (
+        description.replace("CURRENT · ", "")
+        .replace(", and the historical range", "")
+        .replace(
+            "the historical dashboard range does not set this clock",
+            "the selected period end anchors the queries",
+        )
+        .replace(
+            "Run ID and dashboard time range do not change these fixed-window checks.",
+            "Run ID does not filter these checks. The selected period end anchors the fixed window.",
+        )
+    )
+
+
 def mark_native_snapshot_clocks(dashboard: dict) -> None:
     """Native Grafana instant queries use the selected end, including absolute ranges.
 
@@ -432,11 +454,7 @@ def mark_native_snapshot_clocks(dashboard: dict) -> None:
             )
             title = "Review Fleet Alerts"
         else:
-            panel["description"] = (
-                _SNAPSHOT_PREFIX
-                + "Evaluated at the selected period end. "
-                + panel["description"]
-            )
+            panel["description"] = _native_snapshot_description(panel)
         panel["title"] = title + PERIOD_END_TITLE_SUFFIX
     _rename_clock_actions(dashboard, period_end=True)
 
@@ -508,6 +526,17 @@ def _wrap_current_panel(panel: dict, queries: list[dict]) -> None:
         "transformations": deepcopy(transforms),
         "options": deepcopy(panel.get("options", {})),
     }
+    if panel["id"] in {2005, 22005} and panel["type"] == "table":
+        view["coverageRefId"] = "Coverage"
+        view["queries"].append(
+            {
+                "refId": "Coverage",
+                "expr": "max(bioetl_alert_rules_coverage and (time() - timestamp(bioetl_alert_rules_coverage) < 45)) or vector(0)",
+                "instant": True,
+                "format": "time_series",
+                "datasource": {"type": "prometheus", "uid": "prometheus"},
+            }
+        )
     panel["type"] = "bioetl-selectorshell-panel"
     panel["options"] = {"viewMode": "current", "currentView": view}
     # The host must not also execute a historical request or duplicate queries.

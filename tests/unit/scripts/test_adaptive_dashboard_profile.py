@@ -357,7 +357,7 @@ def test_overview_saved_status_is_first_when_columns_stack():
     ):
         if after.get("options", {}).get("viewMode") == "current":
             view = after["options"]["currentView"]
-            assert view["queries"] == before["targets"]
+            _assert_current_queries(view, before["targets"], before["id"])
             transforms = before.get("transformations", [])
             if before["id"] == 9606:
                 transforms = [
@@ -396,6 +396,22 @@ def test_overview_saved_status_is_first_when_columns_stack():
             )
 
 
+def _assert_current_queries(view, original, panel_id):
+    if panel_id not in {2005, 22005}:
+        assert "coverageRefId" not in view
+        assert view["queries"] == original
+        return
+    assert view["coverageRefId"] == "Coverage"
+    assert view["queries"][:-1] == original
+    assert view["queries"][-1] == {
+        "refId": "Coverage",
+        "expr": "max(bioetl_alert_rules_coverage and (time() - timestamp(bioetl_alert_rules_coverage) < 45)) or vector(0)",
+        "instant": True,
+        "format": "time_series",
+        "datasource": {"type": "prometheus", "uid": "prometheus"},
+    }
+
+
 def test_current_consumer_uses_raw_donor_queries_and_preserves_its_own_transforms():
     import json
     from pathlib import Path
@@ -413,7 +429,7 @@ def test_current_consumer_uses_raw_donor_queries_and_preserves_its_own_transform
     before = {p["id"]: p for p in walk(source["panels"])}
     after = {p["id"]: p for p in walk(project(source)["panels"])}
     view = after[22005]["options"]["currentView"]
-    assert view["queries"] == before[2005]["targets"]
+    _assert_current_queries(view, before[2005]["targets"], 22005)
     assert view["transformations"] == before[22005]["transformations"]
     assert after[22005]["fieldConfig"] == before[22005]["fieldConfig"]
     assert after[9701]["title"] == "Review Current Workflow Evidence · threshold 24h"
@@ -625,7 +641,7 @@ def test_all_native_period_clocks_and_adaptive_current_queries_match_scope() -> 
             if len(original) == 1 and "panelId" in original[0]:
                 original = native[original[0]["panelId"]]["targets"]
             assert second["targets"] == []
-            assert current_views[i]["queries"] == original
+            _assert_current_queries(current_views[i], original, i)
             expected_scope = "global" if i in global_scope[uid] else "selected"
             assert current_views[i]["clockScope"] == expected_scope
             assert first["gridPos"] == second["gridPos"]

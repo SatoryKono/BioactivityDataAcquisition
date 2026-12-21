@@ -74,11 +74,34 @@ function CurrentClock({ evaluatedAt, rowCount, scope, layout }: Readonly<{
   );
 }
 
-type Snapshot = { data?: PanelData; evaluatedAt?: number; error?: string };
+type Snapshot = { data?: PanelData; evaluatedAt?: number; error?: string; coverageVerified?: boolean };
 
-const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => {
-  const theme = useTheme2();
-  const view = props.options.currentView;
+function splitObservationFrames(data: PanelData, coverageRefId?: string) {
+  const coverage = coverageRefId ? data.series.filter((frame) => frame.refId === coverageRefId) : [];
+  const coverageVerified = coverage.some((frame) => frame.fields.some((field) =>
+    field.type === "number" && field.values.length > 0 && field.values[field.values.length - 1] === 7
+  ));
+  return {
+    coverageVerified,
+    observations: data.series.filter((frame) => !coverageRefId || frame.refId !== coverageRefId),
+  };
+}
+
+function verifyResponse(data: PanelData, evaluatedAt: number, fail: (message: string) => void): boolean {
+  if (data.state === LoadingState.Error || (data.errors?.length ?? 0) > 0) {
+    fail('CURRENT source unavailable — query failed');
+    return false;
+  }
+  if (data.state !== LoadingState.Done) { return false; }
+  const responseTime = data.request?.range?.to.valueOf() ?? data.timeRange?.to.valueOf();
+  if (responseTime !== evaluatedAt) {
+    fail('UNKNOWN — current query time could not be verified');
+    return false;
+  }
+  return true;
+}
+
+function useCurrentSnapshot(props: PanelProps<AdaptiveTableOptions>, view: AdaptiveTableOptions["currentView"]): Snapshot {
   const [snapshot, setSnapshot] = useState<Snapshot>({});
   // QueryRunner resolves Grafana variables normally. This key only detects scope changes.
   const scope = props.replaceVariables(JSON.stringify(view?.queries ?? []));
@@ -137,18 +160,10 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
         subscription = runner.get().subscribe({
           next: (data) => {
             if (stopped || failed || active !== generation) { return; }
-            if (data.state === LoadingState.Error || (data.errors?.length ?? 0) > 0) {
-              fail('CURRENT source unavailable — query failed');
-              return;
-            }
-            if (data.state !== LoadingState.Done) { return; }
-            const responseTime = data.request?.range?.to.valueOf() ?? data.timeRange?.to.valueOf();
-            if (responseTime !== evaluatedAt) {
-              fail('UNKNOWN — current query time could not be verified');
-              return;
-            }
+            if (!verifyResponse(data, evaluatedAt, fail)) { return; }
             transformed?.unsubscribe();
-            transformed = transformDataFrame(view.transformations, data.series, {
+            const { coverageVerified, observations } = splitObservationFrames(data, view.coverageRefId);
+            transformed = transformDataFrame(view.transformations, observations, {
               interpolate: props.replaceVariables,
             }).subscribe({
               next: (series) => {
@@ -158,7 +173,7 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
                   fail('UNKNOWN — current response is stale');
                   return;
                 }
-                setSnapshot({ data: { ...data, series, timeRange: range }, evaluatedAt });
+                setSnapshot({ data: { ...data, series, timeRange: range }, evaluatedAt, coverageVerified });
               },
               error: () => fail('CURRENT source unavailable — transformation failed'),
             });
@@ -195,18 +210,11 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
   // The selected historical time range never becomes the current query range.
   }, [view, scope, requestId, windowMs, props.id, props.timeZone, props.replaceVariables]);
 
-  const errorBoxStyle: React.CSSProperties = {
-    backgroundColor: theme.colors.error.transparent,
-    borderLeft: `3px solid ${theme.colors.error.border}`,
-    borderRadius: 4,
-    color: theme.colors.text.primary,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 2,
-    padding: '6px 10px',
-    fontSize: 14,
-    lineHeight: '18px',
-  };
+  return snapshot;
+}
+
+function CurrentEmptyState({ verified }: Readonly<{ verified: boolean }>) {
+  const theme = useTheme2();
   const emptyBoxStyle: React.CSSProperties = {
     backgroundColor: theme.colors.background.secondary,
     borderLeft: `3px solid ${theme.colors.border.medium}`,
@@ -221,6 +229,83 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
     lineHeight: '18px',
   };
 
+  return (
+    <div data-bioetl-current-state={verified ? 'valid-empty' : 'empty'} style={emptyBoxStyle}>
+      <strong style={{ color: theme.colors.text.primary }}>{verified ? 'VALID_EMPTY — no active alerts' : 'UNKNOWN — no current observations'}</strong>
+      <span style={{ fontSize: 12 }}>{verified ? 'All seven alert rule groups have verified coverage.' : 'No Prometheus observations with verified coverage returned for the current window.'}</span>
+    </div>
+  );
+}
+
+function CurrentObservationBody({ props, view, data, evaluatedAt, coverageVerified }: Readonly<{
+  props: PanelProps<AdaptiveTableOptions>;
+  view: NonNullable<AdaptiveTableOptions["currentView"]>;
+  data: PanelData;
+  evaluatedAt: number;
+  coverageVerified?: boolean;
+}>) {
+  const theme = useTheme2();
+  const empty = !data.series.some((frame) => frame.length > 0);
+  const verifiedEmpty = empty && Boolean(view.coverageRefId && coverageVerified);
+  const incomplete = !empty && Boolean(view.coverageRefId && !coverageVerified);
+  const rowCount = view.pluginId === 'table' && data.series.length === 1
+    ? data.series[0].length : undefined;
+  const layout = currentPanelLayout(view.pluginId, props.width, props.height);
+  const pluginId = view.pluginId === 'table' && view.compactFields ? 'bioetl-selectorshell-panel' : view.pluginId;
+  const options = view.compactFields
+    ? { ...view.options, viewMode: 'rows', compactFields: view.compactFields, compactViewportOnly: true }
+    : view.options;
+  const height = Math.max(0, layout.panelHeight - (incomplete ? HEADER_HEIGHT : 0));
+  return (
+    <div
+      data-bioetl-current-query="verified"
+      style={{ width: '100%', height: '100%', display: 'flex', flexDirection: layout.direction, minHeight: 0 }}
+    >
+      <CurrentClock
+        evaluatedAt={evaluatedAt}
+        rowCount={rowCount}
+        scope={view.clockScope === 'global' ? 'GLOBAL NOW' : 'CURRENT'}
+        layout={layout}
+      />
+      <div style={{ flex: 1, minHeight: 0, minWidth: 0 }}>
+        {incomplete && (
+          <output data-bioetl-current-state="incomplete" style={{ color: theme.colors.text.secondary }}>
+            INCOMPLETE — observed alerts only
+          </output>
+        )}
+        {empty ? (
+          <CurrentEmptyState verified={verifiedEmpty} />
+        ) : <PanelRenderer
+          pluginId={pluginId}
+          data={data}
+          title={props.title}
+          options={options}
+          fieldConfig={props.fieldConfig}
+          timeZone={props.timeZone}
+          width={layout.panelWidth}
+          height={height}
+        />}
+      </div>
+    </div>
+  );
+}
+
+const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => {
+  const theme = useTheme2();
+  const view = props.options.currentView;
+  const snapshot = useCurrentSnapshot(props, view);
+  const errorBoxStyle: React.CSSProperties = {
+    backgroundColor: theme.colors.error.transparent,
+    borderLeft: `3px solid ${theme.colors.error.border}`,
+    borderRadius: 4,
+    color: theme.colors.text.primary,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 2,
+    padding: '6px 10px',
+    fontSize: 14,
+    lineHeight: '18px',
+  };
   if (!view) {
     return (
       <div role="alert" data-bioetl-current-state="error" style={errorBoxStyle}>
@@ -241,50 +326,16 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
   if (!snapshot.data || snapshot.evaluatedAt === undefined) {
     return <output style={{ color: theme.colors.text.secondary }}>Loading CURRENT observations…</output>;
   }
-  const empty = !snapshot.data.series.some((frame) => frame.length > 0);
-  if (!empty && !PanelRenderer) {
+  if (snapshot.data.series.some((frame) => frame.length > 0) && !PanelRenderer) {
     return (
       <div role="alert" data-bioetl-current-state="error" style={errorBoxStyle}>
         <strong>CURRENT source unavailable — renderer unavailable</strong>
       </div>
     );
   }
-  const rowCount = view.pluginId === 'table' && snapshot.data.series.length === 1
-    ? snapshot.data.series[0].length : undefined;
-  const layout = currentPanelLayout(view.pluginId, props.width, props.height);
-  return (
-    <div
-      data-bioetl-current-query="verified"
-      style={{ width: '100%', height: '100%', display: 'flex', flexDirection: layout.direction, minHeight: 0 }}
-    >
-      <CurrentClock
-        evaluatedAt={snapshot.evaluatedAt}
-        rowCount={rowCount}
-        scope={view.clockScope === 'global' ? 'GLOBAL NOW' : 'CURRENT'}
-        layout={layout}
-      />
-      <div style={{ flex: 1, minHeight: 0, minWidth: 0 }}>
-        {empty ? (
-          <div data-bioetl-current-state="empty" style={emptyBoxStyle}>
-            <strong style={{ color: theme.colors.text.primary }}>UNKNOWN — no current observations</strong>
-            <span style={{ fontSize: 12 }}>No Prometheus series returned for the verified current window.</span>
-          </div>
-        ) : <PanelRenderer
-          pluginId={view.pluginId === 'table' && view.compactFields ? 'bioetl-selectorshell-panel' : view.pluginId}
-          data={snapshot.data}
-          title={props.title}
-          options={view.compactFields
-            ? { ...view.options, viewMode: 'rows', compactFields: view.compactFields, compactViewportOnly: true }
-            : view.options}
-          fieldConfig={props.fieldConfig}
-          timeZone={props.timeZone}
-          width={layout.panelWidth}
-          height={layout.panelHeight}
-        />}
-      </div>
-    </div>
-  );
+  return <CurrentObservationBody props={props} view={view} data={snapshot.data} evaluatedAt={snapshot.evaluatedAt} coverageVerified={snapshot.coverageVerified} />;
 };
+
 
 export const CurrentPanel: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => {
   const view = props.options.currentView;

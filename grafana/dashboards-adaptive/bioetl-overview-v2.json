@@ -2340,7 +2340,7 @@
           },
           "targets": [],
           "transformations": [],
-          "description": "CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. This measures processing start. Source-data freshness and provider check time are separate signals. Per-entity duplicate sources use max timestamp, matching the alert rules. WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. Freshness among observed entities does not imply full coverage. Entities with missing/invalid/future timestamps are unverified. Inspect Telemetry Coverage for missing entities. Evaluation time is the query clock. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
+          "description": "CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type, and the historical range. Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. This measures processing start. Source-data freshness and provider check time are separate signals. Per-entity duplicate sources use max timestamp, matching the alert rules. WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. Freshness among observed entities does not imply full coverage. Entities with missing/invalid/future timestamps are unverified. Use the Inspect required metric families panel link to open Telemetry Coverage; the expected entity list is unavailable, so entity completeness cannot be established. Evaluation time is the query clock. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
           "fieldConfig": {
             "defaults": {
               "unit": "suffix: h",
@@ -2449,39 +2449,6 @@
                     }
                   }
                 ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Telemetry Coverage"
-                },
-                "properties": [
-                  {
-                    "id": "mappings",
-                    "value": [
-                      {
-                        "type": "value",
-                        "options": {
-                          "1": {
-                            "text": "Open",
-                            "color": "text"
-                          }
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "id": "links",
-                    "value": [
-                      {
-                        "title": "Inspect Telemetry Coverage",
-                        "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9491&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-                        "includeVars": false,
-                        "targetBlank": false
-                      }
-                    ]
-                  }
-                ]
               }
             ]
           },
@@ -2495,12 +2462,12 @@
                   "refId": "A",
                   "instant": true,
                   "format": "time_series",
-                  "legendFormat": "Oldest observed success",
+                  "legendFormat": "Oldest observed start",
                   "datasource": {
                     "type": "prometheus",
                     "uid": "prometheus"
                   },
-                  "expr": "(max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0) / 3600) or vector(-1)"
+                  "expr": "(max(time() - max by (pipeline, entity) ((bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"} > 0) and (bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"} <= time()))) / 3600) or vector(-1)"
                 }
               ],
               "transformations": [
@@ -2510,19 +2477,7 @@
                     "mode": "binary",
                     "alias": "Threshold",
                     "binary": {
-                      "left": "Oldest observed success",
-                      "operator": "+",
-                      "right": "0"
-                    }
-                  }
-                },
-                {
-                  "id": "calculateField",
-                  "options": {
-                    "mode": "binary",
-                    "alias": "Telemetry Coverage",
-                    "binary": {
-                      "left": "1",
+                      "left": "Oldest observed start",
                       "operator": "+",
                       "right": "0"
                     }
@@ -2551,8 +2506,8 @@
           },
           "links": [
             {
-              "title": "Open Incident Workspace",
-              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+              "title": "Inspect required metric families",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9491&${__url_time_range}",
               "includeVars": false,
               "targetBlank": false
             }
@@ -2886,6 +2841,16 @@
                     "type": "prometheus",
                     "uid": "prometheus"
                   }
+                },
+                {
+                  "refId": "Coverage",
+                  "expr": "max(bioetl_alert_rules_coverage and (time() - timestamp(bioetl_alert_rules_coverage) < 45)) or vector(0)",
+                  "instant": true,
+                  "format": "time_series",
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  }
                 }
               ],
               "transformations": [
@@ -2911,14 +2876,38 @@
                       "alert_runbook": true,
                       "pipeline_context": true,
                       "owner": true,
-                      "next_step": true
+                      "next_step": true,
+                      "history_key": true,
+                      "stage": true,
+                      "invariant": true,
+                      "event_type": true,
+                      "operation": true,
+                      "replay_capability": true,
+                      "strict_requirement": true,
+                      "status": true,
+                      "drift_type": true,
+                      "layer": true,
+                      "ref_type": true,
+                      "store": true,
+                      "metric": true,
+                      "anomaly_type": true,
+                      "table": true,
+                      "adapter": true,
+                      "rule_group": true,
+                      "workflow": true,
+                      "reason": true,
+                      "service": true,
+                      "container": true,
+                      "name": true
                     },
                     "indexByName": {
                       "severity": 0,
                       "alertname": 1,
                       "pipeline": 2,
                       "provider": 3,
-                      "alertstate": 4
+                      "alertstate": 4,
+                      "run_type": 5,
+                      "entity": 6
                     }
                   }
                 }
@@ -2935,7 +2924,8 @@
                 },
                 "cellHeight": "sm",
                 "enablePagination": true
-              }
+              },
+              "coverageRefId": "Coverage"
             }
           },
           "transformations": [],

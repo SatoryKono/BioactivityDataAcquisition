@@ -170,7 +170,7 @@ def embed_global_alerts(overview: dict[str, Any], incident: dict[str, Any]) -> N
     # This existing recording rule evaluates the Incident donor expression.
     # Reuse its samples instead of recomputing the long expression on first load.
     target = summary["targets"][0]
-    target["expr"] = "topk(2, bioetl_incident_global_alerts)"
+    target["expr"] = "bioetl_incident_global_alerts"
     summary["targets"] = [target]
     summary["options"]["enablePagination"] = True
     summary["options"]["footer"]["enablePagination"] = True
@@ -200,13 +200,43 @@ def embed_global_alerts(overview: dict[str, Any], incident: dict[str, Any]) -> N
                         "pipeline_context",
                         "owner",
                         "next_step",
+                        "history_key",
+                        "stage",
+                        "invariant",
+                        "event_type",
+                        "operation",
+                        "replay_capability",
+                        "strict_requirement",
+                        "status",
+                        "drift_type",
+                        "layer",
+                        "ref_type",
+                        "store",
+                        "metric",
+                        "anomaly_type",
+                        "table",
+                        "adapter",
+                        "rule_group",
+                        "workflow",
+                        "reason",
+                        "service",
+                        "container",
+                        "name",
                     ),
                     True,
                 ),
                 "indexByName": {
                     name: index
                     for index, name in enumerate(
-                        ("severity", "alertname", "pipeline", "provider", "alertstate")
+                        (
+                            "severity",
+                            "alertname",
+                            "pipeline",
+                            "provider",
+                            "alertstate",
+                            "run_type",
+                            "entity",
+                        )
                     )
                 },
             },

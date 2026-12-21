@@ -331,15 +331,15 @@ def test_runtime_alert_condition_summaries_are_telemetry_anchored() -> None:
             'run_type=~"$run_type"',
         ),
         "Inspect DQ Alert Conditions": (
-            "bioetl_runtime_pipeline_run_type_universe",
+            "bioetl_runtime_dq_alert_complete",
             'pipeline=~"$pipeline"',
         ),
         "Inspect Control Plane Alerts": (
-            "bioetl_runtime_pipeline_run_type_universe",
+            "bioetl_runtime_control_plane_alert_complete",
             'run_type=~"$run_type"',
         ),
         "Inspect Provider Alerts": (
-            "bioetl_provider_current_status",
+            "bioetl_runtime_provider_alert_complete",
             'provider=~"$provider"',
         ),
         "Inspect Global Provider Alert Conditions": (
@@ -483,7 +483,7 @@ def test_count_like_summary_panels_use_rounding_or_boolean_conditions() -> None:
     expected_panel_snippets = {
         "bioetl-incident-v1.json": {
             "Monitor Pipeline Alerts": "bioetl_runtime_pipeline_alert_count",
-            "Inspect DQ Alert Conditions": "bioetl_runtime_alert_condition_dq_soft_threshold_15m",
+            "Inspect DQ Alert Conditions": "bioetl_runtime_dq_alert_count",
             "Inspect Control Plane Alerts": "bioetl_runtime_control_plane_alert_count",
             "Inspect Provider Alerts": "bioetl_runtime_provider_alert_count",
             "Inspect Global Provider Alert Conditions": (
@@ -729,9 +729,12 @@ def test_runtime_freshness_handoff_preserves_missing_telemetry() -> None:
     assert all("or vector(0)" not in expr for expr in expressions), (
         "Freshness handoff must preserve UNKNOWN/NO DATA instead of synthetic OK"
     )
-    assert any("count(bioetl_data_freshness_seconds" in expr for expr in expressions), (
-        "Freshness handoff must anchor zero only to existing freshness telemetry"
-    )
+    assert any(
+        "bioetl_data_freshness_seconds" in expr
+        and "> 0" in expr
+        and "<= time()" in expr
+        for expr in expressions
+    ), "Freshness handoff must anchor zero only to existing freshness telemetry"
     defaults = panel.get("fieldConfig", {}).get("defaults", {})
     assert defaults.get("noValue") == "UNKNOWN · no samples"
 

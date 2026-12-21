@@ -972,6 +972,7 @@ def test_incident_suspect_rank_uses_stable_tie_breakers() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
     panels = {panel["id"]: panel for panel in get_dashboard_panels(dashboard)}
     expected = [
+        {"desc": False, "field": "run_type"},
         {"desc": False, "field": "domain"},
         {"desc": False, "field": "signal"},
         {"desc": False, "field": "object"},

@@ -221,3 +221,35 @@ it('shows the full returned row count and retains the third signal for the rende
   expect(screen.getByText('2026-11-13 20:00 UTC').parentElement).toHaveTextContent('CURRENT · 2026-11-13 20:00 UTC · 3 rows');
   expect(screen.getByTestId('current-native')).toHaveTextContent('stage-lag');
 });
+
+it.each([
+  [7, false, 'VALID_EMPTY — no active alerts'],
+  [0, false, 'UNKNOWN — no current observations'],
+  [6, false, 'UNKNOWN — no current observations'],
+  [7, true, undefined],
+  [0, true, 'INCOMPLETE — observed alerts only'],
+  [6, true, 'INCOMPLETE — observed alerts only'],
+])('keeps alert coverage and rows independent (%s, rows=%s)', (coverage, rows, text) => {
+  const panel = props();
+  panel.options.currentView!.coverageRefId = 'Coverage';
+  const { container } = render(<CurrentPanel {...panel} />);
+  expect(screen.getByText('Loading CURRENT observations…')).toBeInTheDocument();
+  const range = (runners[0].run.mock.calls[0][0] as QueryRunnerOptions).timeRange;
+  act(() => runners[0].events.next({
+    state: LoadingState.Done, timeRange: range,
+    series: [
+      { refId: 'Coverage', length: 1, fields: [{ name: 'Value', type: 'number', values: [coverage], config: {} }] },
+      { refId: 'A', length: rows ? 1 : 0, fields: [{ name: 'Value', type: 'number', values: rows ? [1] : [], config: {} }] },
+    ],
+  } as PanelData));
+  if (text) {
+    expect(screen.getByText(text)).toBeInTheDocument();
+  }
+  if (rows) {
+    expect(screen.getByTestId('current-native')).toHaveTextContent('"values":[1]');
+    expect(screen.getByTestId('current-native')).not.toHaveTextContent('Coverage');
+  } else {
+    expect(screen.queryByTestId('current-native')).not.toBeInTheDocument();
+    expect(container.querySelector('[data-bioetl-current-state]')).toBeInTheDocument();
+  }
+});

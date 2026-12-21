@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "879f69da39bcdd4976454962e3f577ddc347fe76",
+  "source_ref": "4225301990145d49def4b13deac946e4000fea8a",
+  "source_reviews": {
+    "src/bioetl/application/core/batch_memory_metrics.py": "An unavailable pressure decision is emitted as NaN through the existing injected MetricsPort. The invocation, resource ownership, and lifetime are unchanged.",
+    "src/bioetl/infrastructure/observability/_metrics_defs_pipeline_memory.py": "The existing registered gauge replaces a prior bounded child when a pipeline/stage decision changes. A process-local threading lock serializes replacement; no network, filesystem, external handle, or shutdown acquisition is introduced.",
+    "src/bioetl/infrastructure/observability/prometheus_metrics.py": "Route the existing memory-pressure gauge dispatch to its process-local child replacement. No new external resource, acquisition, or shutdown path is introduced."
+  }
+}

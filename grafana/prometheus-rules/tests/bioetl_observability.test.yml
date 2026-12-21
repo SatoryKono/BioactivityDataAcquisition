@@ -211,7 +211,9 @@ tests:
     interval: 1m
     input_series:
       - series: 'bioetl_memory_pressure_state{pipeline="chembl",stage="bronze",reason="rss_limit",monitor_mode="psutil",status="resize"}'
-        values: "1 1 1 1 1 1 1 1 1 1 1 1 1 1 1"
+        values: "1+0x15 stale stale"
+      - series: 'bioetl_memory_pressure_state{pipeline="chembl",stage="bronze",reason="disabled",monitor_mode="disabled",status="unknown"}'
+        values: "_x15 0 0"
     alert_rule_test:
       - eval_time: 15m
         alertname: BioETLMemoryPressureActive
@@ -221,8 +223,11 @@ tests:
               pipeline: chembl
             exp_annotations:
               summary: Adaptive memory pressure is active
-              description: bioetl_memory_pressure_state stayed active for pipeline=chembl within the last 15m.
+              description: Latest observed memory pressure stayed active for pipeline=chembl for 10m.
               runbook: docs/05-operations/runbooks/observability-checklist.md
+      - eval_time: 17m
+        alertname: BioETLMemoryPressureActive
+        exp_alerts: []
 
   - name: circuit-breaker-stuck-open
     interval: 1m
@@ -600,9 +605,10 @@ tests:
 
   - name: data-freshness-warning
     interval: 1m
+    start_timestamp: 2026-01-01T00:00:00Z
     input_series:
       - series: 'bioetl_data_freshness_seconds{pipeline="chembl",entity="activity"}'
-        values: "-90000x40"
+        values: "1767135600+0x40"
     alert_rule_test:
       - eval_time: 20m
         alertname: BioETLDataFreshnessLagHigh
@@ -618,9 +624,10 @@ tests:
 
   - name: data-freshness-critical
     interval: 1m
+    start_timestamp: 2026-01-01T00:00:00Z
     input_series:
       - series: 'bioetl_data_freshness_seconds{pipeline="chembl",entity="activity"}'
-        values: "-260000x40"
+        values: "1766965600+0x40"
     alert_rule_test:
       - eval_time: 20m
         alertname: BioETLDataFreshnessLagCritical
@@ -1308,6 +1315,8 @@ tests:
   - name: control-plane-trusted-status-ok-with-complete-fresh-evidence
     interval: 1m
     input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl",run_type="incremental"}'
+        values: "1+0x80"
       - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl",run_type="incremental",status="success"}'
         values: "0+1x10"
       - series: 'bioetl_control_plane_manifest_present{pipeline="chembl",run_type="incremental"}'
@@ -1805,6 +1814,8 @@ tests:
   - name: control-plane-replay-write-risk-blocks-trusted-status
     interval: 1m
     input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl",run_type="incremental"}'
+        values: "1+0x80"
       - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl",run_type="incremental",status="success"}'
         values: "0+1x10"
       - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl",status="success"}'
@@ -1834,6 +1845,8 @@ tests:
   - name: control-plane-inconsistent-manifest-ledger-reference-fails-closed
     interval: 1m
     input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl",run_type="incremental"}'
+        values: "1+0x80"
       - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl",run_type="incremental",status="success"}'
         values: "0+1x10"
       - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl",status="success"}'
@@ -1884,6 +1897,8 @@ tests:
   - name: control-plane-telemetry-fails-closed-when-one-risk-series-is-missing
     interval: 1m
     input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl",run_type="incremental"}'
+        values: "1+0x80"
       - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl",run_type="incremental",status="success"}'
         values: "0+1x10"
       - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl",status="success"}'
@@ -1911,6 +1926,8 @@ tests:
   - name: control-plane-trusted-status-incomplete-with-missing-checkpoint
     interval: 1m
     input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl",run_type="incremental"}'
+        values: "1+0x80"
       - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl",run_type="incremental",status="success"}'
         values: "0+1x10"
       - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl",status="success"}'
@@ -1933,6 +1950,8 @@ tests:
   - name: control-plane-trusted-status-ok-with-old-checkpoint
     interval: 1m
     input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl",run_type="incremental"}'
+        values: "1+0x80"
       - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl",run_type="incremental",status="success"}'
         values: "0+1x70"
       - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl",status="success"}'
@@ -2993,6 +3012,8 @@ tests:
   - name: measured-zero-is-present
     interval: 1m
     input_series:
+    - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+      values: "1+0x80"
     - series: bioetl_workflow_pipeline_expected{pipeline="chembl_assay",run_type="backfill"}
       values: 1+0x20
     - series: bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="success"}
@@ -3016,6 +3037,8 @@ tests:
   - name: missing-manifest_writes
     interval: 1m
     input_series:
+    - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+      values: "1+0x80"
     - series: bioetl_workflow_pipeline_expected{pipeline="chembl_assay",run_type="backfill"}
       values: 1+0x20
     - series: bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_finished",status="success"}
@@ -3037,6 +3060,8 @@ tests:
   - name: missing-ledger_appends
     interval: 1m
     input_series:
+    - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+      values: "1+0x80"
     - series: bioetl_workflow_pipeline_expected{pipeline="chembl_assay",run_type="backfill"}
       values: 1+0x20
     - series: bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="success"}
@@ -3058,6 +3083,8 @@ tests:
   - name: missing-risk_type="duplicate"
     interval: 1m
     input_series:
+    - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+      values: "1+0x80"
     - series: bioetl_workflow_pipeline_expected{pipeline="chembl_assay",run_type="backfill"}
       values: 1+0x20
     - series: bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="success"}
@@ -3079,6 +3106,8 @@ tests:
   - name: missing-risk_type="overwrite"
     interval: 1m
     input_series:
+    - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+      values: "1+0x80"
     - series: bioetl_workflow_pipeline_expected{pipeline="chembl_assay",run_type="backfill"}
       values: 1+0x20
     - series: bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="success"}
@@ -3100,6 +3129,8 @@ tests:
   - name: missing-integrity_type="consistent"
     interval: 1m
     input_series:
+    - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+      values: "1+0x80"
     - series: bioetl_workflow_pipeline_expected{pipeline="chembl_assay",run_type="backfill"}
       values: 1+0x20
     - series: bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="success"}
@@ -3121,6 +3152,8 @@ tests:
   - name: missing-integrity_type="inconsistent"
     interval: 1m
     input_series:
+    - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+      values: "1+0x80"
     - series: bioetl_workflow_pipeline_expected{pipeline="chembl_assay",run_type="backfill"}
       values: 1+0x20
     - series: bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="success"}
@@ -3142,6 +3175,8 @@ tests:
   - name: ledger-disappears-after-valid-zero
     interval: 1m
     input_series:
+    - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+      values: "1+0x80"
     - series: bioetl_workflow_pipeline_expected{pipeline="chembl_assay",run_type="backfill"}
       values: 1+0x20
     - series: bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="success"}
@@ -3172,10 +3207,12 @@ tests:
       eval_time: 10m
       exp_samples:
       - labels: '{__name__="bioetl_control_plane_telemetry_missing_5m",pipeline="chembl_assay",run_type="backfill"}'
-        value: 4
+        value: 5
   - name: duplicate-scrape-sources-do-not-count-as-missing
     interval: 1m
     input_series:
+    - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+      values: "1+0x80"
     - series: bioetl_workflow_pipeline_expected{pipeline="chembl_assay",run_type="backfill",job="bioetl"}
       values: 1+0x20
     - series: bioetl_workflow_pipeline_expected{pipeline="chembl_assay",run_type="backfill",job="pushgateway"}
@@ -3379,71 +3416,100 @@ tests:
       exp_samples: []
 
   - name: runtime-stale-entity-count-mixed
-    interval: 1m
+    interval: 1h
     input_series:
     - series: bioetl_data_freshness_seconds{pipeline="chembl_assay",entity="a",job="one"}
-      values: -100000+0x2
+      values: 10000+0x48
     - series: bioetl_data_freshness_seconds{pipeline="chembl_assay",entity="b",job="one"}
-      values: -200000+0x2
+      values: 80000+0x48
     - series: bioetl_data_freshness_seconds{pipeline="chembl_assay",entity="c",job="one"}
-      values: 0+0x2
+      values: 170000+0x48
     promql_expr_test:
-    - expr: sum(clamp_min(time() - max by (pipeline, entity) (bioetl_data_freshness_seconds{pipeline=~"chembl_assay"}), 0) > bool 86400) or (count(bioetl_data_freshness_seconds{pipeline=~"chembl_assay"})
-        * 0)
-      eval_time: 0m
+    - expr: sum((time() - max by (pipeline, entity) ((bioetl_data_freshness_seconds{pipeline=~"chembl_assay"} > 0) and (bioetl_data_freshness_seconds{pipeline=~"chembl_assay"} <= time()))) > bool 86400)
+      eval_time: 48h
       exp_samples:
       - labels: '{}'
         value: 2
 
   - name: runtime-stale-entity-count-fresh-zero
-    interval: 1m
+    interval: 1h
     input_series:
     - series: bioetl_data_freshness_seconds{pipeline="chembl_assay",entity="a",job="one"}
-      values: 0+0x2
+      values: 170000+0x48
     promql_expr_test:
-    - expr: sum(clamp_min(time() - max by (pipeline, entity) (bioetl_data_freshness_seconds{pipeline=~"chembl_assay"}), 0) > bool 86400) or (count(bioetl_data_freshness_seconds{pipeline=~"chembl_assay"})
-        * 0)
-      eval_time: 0m
+    - expr: sum((time() - max by (pipeline, entity) ((bioetl_data_freshness_seconds{pipeline=~"chembl_assay"} > 0) and (bioetl_data_freshness_seconds{pipeline=~"chembl_assay"} <= time()))) > bool 86400)
+      eval_time: 48h
       exp_samples:
       - labels: '{}'
         value: 0
 
   - name: runtime-stale-entity-count-missing
-    interval: 1m
+    interval: 1h
     input_series: []
     promql_expr_test:
-    - expr: sum(clamp_min(time() - max by (pipeline, entity) (bioetl_data_freshness_seconds{pipeline=~"chembl_assay"}), 0) > bool 86400) or (count(bioetl_data_freshness_seconds{pipeline=~"chembl_assay"})
-        * 0)
-      eval_time: 0m
+    - expr: sum((time() - max by (pipeline, entity) ((bioetl_data_freshness_seconds{pipeline=~"chembl_assay"} > 0) and (bioetl_data_freshness_seconds{pipeline=~"chembl_assay"} <= time()))) > bool 86400)
+      eval_time: 48h
       exp_samples: []
 
   - name: runtime-stale-entity-count-duplicate-exporters
-    interval: 1m
+    interval: 1h
     input_series:
     - series: bioetl_data_freshness_seconds{pipeline="chembl_assay",entity="a",job="one"}
-      values: -100000+0x2
+      values: 10000+0x48
     - series: bioetl_data_freshness_seconds{pipeline="chembl_assay",entity="a",job="two"}
-      values: -100000+0x2
+      values: 80000+0x48
     promql_expr_test:
-    - expr: sum(clamp_min(time() - max by (pipeline, entity) (bioetl_data_freshness_seconds{pipeline=~"chembl_assay"}), 0) > bool 86400) or (count(bioetl_data_freshness_seconds{pipeline=~"chembl_assay"})
-        * 0)
-      eval_time: 0m
+    - expr: sum((time() - max by (pipeline, entity) ((bioetl_data_freshness_seconds{pipeline=~"chembl_assay"} > 0) and (bioetl_data_freshness_seconds{pipeline=~"chembl_assay"} <= time()))) > bool 86400)
+      eval_time: 48h
       exp_samples:
       - labels: '{}'
         value: 1
 
   - name: runtime-stale-entity-count-boundary
-    interval: 1m
+    interval: 1h
     input_series:
     - series: bioetl_data_freshness_seconds{pipeline="chembl_assay",entity="a",job="one"}
-      values: -86400+0x2
+      values: 86400+0x48
     promql_expr_test:
-    - expr: sum(clamp_min(time() - max by (pipeline, entity) (bioetl_data_freshness_seconds{pipeline=~"chembl_assay"}), 0) > bool 86400) or (count(bioetl_data_freshness_seconds{pipeline=~"chembl_assay"})
-        * 0)
-      eval_time: 0m
+    - expr: sum((time() - max by (pipeline, entity) ((bioetl_data_freshness_seconds{pipeline=~"chembl_assay"} > 0) and (bioetl_data_freshness_seconds{pipeline=~"chembl_assay"} <= time()))) > bool 86400)
+      eval_time: 48h
       exp_samples:
       - labels: '{}'
         value: 0
+
+  - name: runtime-stale-entity-count-invalid-only
+    interval: 1h
+    input_series:
+    - series: bioetl_data_freshness_seconds{pipeline="chembl_assay",entity="a",job="one"}
+      values: 0+0x48
+    - series: bioetl_data_freshness_seconds{pipeline="chembl_assay",entity="b",job="one"}
+      values: -1000+0x48
+    - series: bioetl_data_freshness_seconds{pipeline="chembl_assay",entity="c",job="one"}
+      values: 172801+0x48
+    promql_expr_test:
+    - expr: sum((time() - max by (pipeline, entity) ((bioetl_data_freshness_seconds{pipeline=~"chembl_assay"} > 0) and (bioetl_data_freshness_seconds{pipeline=~"chembl_assay"} <= time()))) > bool 86400)
+      eval_time: 48h
+      exp_samples: []
+
+  - name: runtime-stale-entity-count-invalid-and-valid
+    interval: 1h
+    input_series:
+    - series: bioetl_data_freshness_seconds{pipeline="chembl_assay",entity="a",job="one"}
+      values: 10000+0x48
+    - series: bioetl_data_freshness_seconds{pipeline="chembl_assay",entity="a",job="two"}
+      values: 172801+0x48
+    - series: bioetl_data_freshness_seconds{pipeline="chembl_assay",entity="b",job="one"}
+      values: 0+0x48
+    - series: bioetl_data_freshness_seconds{pipeline="chembl_assay",entity="c",job="one"}
+      values: -1000+0x48
+    - series: bioetl_data_freshness_seconds{pipeline="chembl_assay",entity="d",job="one"}
+      values: 170000+0x48
+    promql_expr_test:
+    - expr: sum((time() - max by (pipeline, entity) ((bioetl_data_freshness_seconds{pipeline=~"chembl_assay"} > 0) and (bioetl_data_freshness_seconds{pipeline=~"chembl_assay"} <= time()))) > bool 86400)
+      eval_time: 48h
+      exp_samples:
+      - labels: '{}'
+        value: 1
 
   - name: thresholds, missing and stale samples
     interval: 1m
@@ -4780,3 +4846,115 @@ tests:
           - labels: '{__name__="bioetl_cpt",pipeline="chembl",run_type="incremental"}'
             value: 1
 
+
+  - name: r2-alert-identity-and-fleet-mask
+    interval: 1m
+    input_series:
+      - series: 'ALERTS{alertname="BioETLPipelineRunFailed",alertstate="firing",severity="critical",pipeline="audit",run_type="backfill"}'
+        values: "1+0x3"
+      - series: 'ALERTS{alertname="BioETLPipelineRunFailed",alertstate="firing",severity="critical",pipeline="audit",run_type="incremental"}'
+        values: "1+0x3"
+      - series: 'ALERTS{alertname="BioETLDataFreshnessLagHigh",alertstate="pending",severity="warning",pipeline="audit",entity="one"}'
+        values: "1+0x3"
+      - series: 'ALERTS{alertname="BioETLDataFreshnessLagHigh",alertstate="pending",severity="warning",pipeline="audit",entity="two"}'
+        values: "1+0x3"
+      - series: 'ALERTS{alertname="ExternalAlert",alertstate="firing",severity="critical"}'
+        values: "1+0x3"
+    promql_expr_test:
+      - expr: count by (alertstate) (bioetl_incident_alert_priority{alertname=~"BioETLPipelineRunFailed|BioETLDataFreshnessLagHigh"})
+        eval_time: 2m
+        exp_samples:
+          - labels: '{alertstate="firing"}'
+            value: 2
+          - labels: '{alertstate="pending"}'
+            value: 2
+      - expr: count(bioetl_incident_alert_priority{alertname="ExternalAlert"})
+        eval_time: 2m
+        exp_samples: []
+      - expr: count by (alertstate) (bioetl_incident_alert_priority) == on(alertstate) bioetl_fleet_alerts
+        eval_time: 2m
+        exp_samples:
+          - labels: '{alertstate="firing"}'
+            value: 3
+          - labels: '{alertstate="pending"}'
+            value: 3
+
+  - name: r2-partial-control-plane-keeps-positive-manifest-condition
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="audit",run_type="incremental"}'
+        values: "0+0x30"
+      - series: 'bioetl_pipeline_runs_total{pipeline="audit",run_type="backfill"}'
+        values: "0+0x30"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="audit",run_type="incremental",status="failed"}'
+        values: "0x25 1+0x5"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="audit",run_type="backfill",status="failed"}'
+        values: "0+0x30"
+    promql_expr_test:
+      - expr: sum(bioetl_runtime_control_plane_alert_count{pipeline="audit"})
+        eval_time: 30m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: max(bioetl_runtime_control_plane_alert_complete{pipeline="audit"})
+        eval_time: 30m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+
+  - name: r2-publication-gap-without-run-counter
+    interval: 1m
+    input_series:
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="audit",run_type="incremental",status="failed"}'
+        values: "0+0x10"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="audit",status="failed"}'
+        values: "0+0x10"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="audit",run_type="incremental",risk_type="duplicate"}'
+        values: "0+0x10"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="audit",run_type="incremental",risk_type="overwrite"}'
+        values: "0+0x10"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="audit",run_type="incremental",integrity_type="consistent"}'
+        values: "1+0x10"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="audit",run_type="incremental",integrity_type="inconsistent"}'
+        values: "0+0x10"
+    promql_expr_test:
+      - expr: bioetl_control_plane_telemetry_missing_5m{pipeline="audit",run_type="incremental"}
+        eval_time: 10m
+        exp_samples:
+          - labels: '{__name__="bioetl_control_plane_telemetry_missing_5m",pipeline="audit",run_type="incremental"}'
+            value: 1
+      - expr: max(bioetl_control_plane_telemetry_gap{pipeline="audit",family="publication"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: count(bioetl_trust_replay_blocker_expected{pipeline="audit"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 8
+      - expr: max(bioetl_trust_replay_blocker_family_complete{pipeline="audit",family="manifest_write_failed"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: max(bioetl_trust_replay_blocker_family_complete{pipeline="audit",family="replay_drift"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: max(bioetl_trb_e{pipeline="audit",family="manifest_write_failed"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: max(bioetl_trb_i{pipeline="audit"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: min(bioetl_trb_c{pipeline="audit"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0

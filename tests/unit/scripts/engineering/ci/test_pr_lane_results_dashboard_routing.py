@@ -13,6 +13,26 @@ from scripts.engineering.ci.pr_lane_results import (
 pytestmark = pytest.mark.unit
 
 
+@pytest.mark.parametrize(
+    "fixture",
+    [
+        "dashboard_improvements.test.yml",
+        "dashboard_state_followup.test.yml",
+        "telemetry_coverage_panel.test.yml",
+    ],
+)
+def test_monitoring_rule_fixtures_route_to_prometheus_gates(fixture: str) -> None:
+    root = Path(__file__).resolve().parents[5]
+    changed = f"grafana/prometheus-rules/tests/{fixture}"
+    report = build_shadow_compare([changed], repo_root=root)
+    assert {
+        "tests/integration/test_prometheus_rules_config.py",
+        "tests/integration/test_grafana_dashboard_metric_semantics.py",
+        "tests/architecture/test_observability_metric_governance.py",
+    } <= set(report["selected"])
+    assert report["covers_full_suite"] is False
+
+
 def test_dashboard_query_duplicate_allowlist_routes_to_promql_gates() -> None:
     root = Path(__file__).resolve().parents[5]
     changed = "configs/quality/dashboard_query_duplicate_allowlist.yaml"

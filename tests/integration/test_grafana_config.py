@@ -999,7 +999,10 @@ def test_overview_exposes_actual_alert_state_triage_surface() -> None:
         for rule in group["rules"]
         if rule.get("record") == "bioetl_incident_alert_priority"
     )
-    assert 'ALERTS{severity="critical",alertstate="firing"}' in alert_rule["expr"]
+    assert (
+        'ALERTS{alertname=~"BioETL.*",severity="critical",alertstate="firing"}'
+        in alert_rule["expr"]
+    )
     assert 'alertstate="pending"' in alert_rule["expr"]
 
 
@@ -1231,14 +1234,13 @@ def test_control_plane_l1_has_single_next_step_panel_with_expected_target() -> N
 
 def test_control_plane_has_replay_resume_blockers_panel() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
-    panel = next(
-        p
-        for p in get_dashboard_panels(dashboard)
-        if p["title"] == "Track Replay Blockers"
-    )
+    panels = {p["id"]: p for p in get_dashboard_panels(dashboard)}
+    panel = panels[130]
+    assert panel["title"] == "Track Replay Blockers"
     expr = "\n".join(t["expr"] for t in panel["targets"])
-    assert "bioetl_trust_replay_blocker_events_total" in expr
-    assert "bioetl_trust_replay_blocker_integrity" in expr
+    assert all(
+        metric in expr for metric in ("bioetl_trb_e", "bioetl_trb_i", "bioetl_trb_c")
+    )
     assert "[$__range]" in expr
     assert "increase(" in expr and "max_over_time(" in expr
     assert "bioetl_control_plane_manifest_writes_total" not in expr
@@ -1578,8 +1580,8 @@ def test_incident_provider_alert_conditions_use_declared_provider_scope():
     assert "${workflow}" in variables["provider"]["definition"]
     assert "$provider_hint" not in expr
     assert "bioetl_runtime_provider_alert_count" in expr
-    assert expr.count('provider=~"$provider"') == 2
-    assert "bioetl_provider_current_status" in expr
+    assert expr.count('provider=~"$provider"') == 3
+    assert "bioetl_runtime_provider_alert_complete" in expr
     assert "unless on()" not in expr
     assert "bioetl_runtime_alert_condition_provider_" not in expr
 

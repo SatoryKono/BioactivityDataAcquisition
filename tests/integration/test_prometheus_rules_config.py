@@ -19,6 +19,7 @@ import re
 import pytest
 from scripts.engineering.qa import check_prometheus_rules
 import yaml
+from tests.integration._prometheus_rules_helpers import infer_raw_alert_history_labels
 
 from tests.integration._prometheus_exposure_labels import add_exposure_scrape_label
 from tests.integration._prometheus_rules_helpers import (
@@ -144,7 +145,7 @@ def _infer_recording_rule_labels(expr: str) -> frozenset[str]:
         else set()
     )
     labels.update(re.findall(r',\s*"(\w+)"\s*,\s*"[^"\n]*"\s*,', expr))
-    return frozenset(labels)
+    return frozenset(labels) | infer_raw_alert_history_labels(expr)
 
 
 def _extract_selector_labels(selector_body: str) -> set[str]:
@@ -426,8 +427,8 @@ _TUNED_ALERT_EXPECTATIONS: dict[str, dict[str, object]] = {
         "for": "10m",
         "fragments": [
             "bioetl_memory_pressure_state",
-            "max_over_time",
-            "[15m]",
+            "max by (pipeline)",
+            'monitor_mode!="disabled"',
             "> 0",
         ],
     },
@@ -450,7 +451,9 @@ _TUNED_ALERT_EXPECTATIONS: dict[str, dict[str, object]] = {
         "severity": "warning",
         "for": "15m",
         "fragments": [
-            "clamp_min(time() - max by (pipeline, entity) (bioetl_data_freshness_seconds), 0)",
+            "clamp_min(time() - max by (pipeline, entity) "
+            "((bioetl_data_freshness_seconds > 0) and "
+            "(bioetl_data_freshness_seconds <= time())), 0)",
             "> 86400",
             "<= 259200",
         ],
@@ -459,7 +462,9 @@ _TUNED_ALERT_EXPECTATIONS: dict[str, dict[str, object]] = {
         "severity": "critical",
         "for": "15m",
         "fragments": [
-            "clamp_min(time() - max by (pipeline, entity) (bioetl_data_freshness_seconds), 0)",
+            "clamp_min(time() - max by (pipeline, entity) "
+            "((bioetl_data_freshness_seconds > 0) and "
+            "(bioetl_data_freshness_seconds <= time())), 0)",
             "> 259200",
         ],
     },
@@ -916,7 +921,7 @@ def test_control_plane_current_status_recording_rules_exist_and_reference_source
         "bioetl_control_plane_run_type_universe": "bioetl_control_plane_manifest_writes_total",
         "bioetl_replay_safety_blockers_15m": "bioetl_replay_drift_events_total",
         "bioetl_manifest_ledger_failures_15m": "bioetl_control_plane_ledger_appends_total",
-        "bioetl_control_plane_telemetry_missing_5m": "bioetl_control_plane_manifest_writes_total",
+        "bioetl_control_plane_telemetry_missing_5m": "bioetl_control_plane_telemetry_gap",
         "bioetl_checkpoint_age_seconds": "bioetl_checkpoint_saved_at_seconds",
         "bioetl_terminal_events_15m": "bioetl_control_plane_terminal_events_total",
         "bioetl_trust_replay_blocker_integrity": "bioetl_manifest_ledger_integrity_ratio",
@@ -1361,8 +1366,11 @@ def test_control_plane_current_status_rules_project_pipeline_signals_to_run_type
 
     replay_expr = record_map["bioetl_replay_safety_blockers_15m"].get("expr", "")
     failures_expr = record_map["bioetl_manifest_ledger_failures_15m"].get("expr", "")
-    telemetry_expr = record_map["bioetl_control_plane_telemetry_missing_5m"].get(
-        "expr", ""
+    telemetry_expr = "\n".join(
+        str(rule["expr"])
+        for group in payload["groups"]
+        for rule in group["rules"]
+        if rule.get("record") == "bioetl_control_plane_telemetry_gap"
     )
     checkpoint_age_expr = record_map["bioetl_checkpoint_age_seconds"].get("expr", "")
 
@@ -1385,7 +1393,12 @@ def test_control_plane_rules_require_replay_risk_and_integrity_telemetry() -> No
     universe_expr = record_map["bioetl_control_plane_run_type_universe"]["expr"]
     replay_expr = record_map["bioetl_replay_safety_blockers_15m"]["expr"]
     failures_expr = record_map["bioetl_manifest_ledger_failures_15m"]["expr"]
-    telemetry_expr = record_map["bioetl_control_plane_telemetry_missing_5m"]["expr"]
+    telemetry_expr = "\n".join(
+        str(rule["expr"])
+        for group in payload["groups"]
+        for rule in group["rules"]
+        if rule.get("record") == "bioetl_control_plane_telemetry_gap"
+    )
 
     assert "bioetl_manifest_ledger_integrity_ratio" in universe_expr
     assert "increase(bioetl_replay_duplicate_overwrite_risk_total[15m])" in (
@@ -1396,7 +1409,9 @@ def test_control_plane_rules_require_replay_risk_and_integrity_telemetry() -> No
     assert 'risk_type=~"duplicate|overwrite"' in telemetry_expr
     assert 'integrity_type=~"consistent|inconsistent"' in telemetry_expr
     assert telemetry_expr.count("== 2") == 2
-    assert re.search(r",\s*4\s*\)", telemetry_expr)
+    assert "push_time_seconds" in telemetry_expr
+    summary = record_map["bioetl_control_plane_telemetry_missing_5m"]["expr"]
+    assert "sum by (pipeline, run_type)" in summary
 
 
 def test_dq_current_status_splits_hard_failures_from_degraded_warnings() -> None:
@@ -1509,11 +1524,17 @@ def test_runtime_collapsed_alert_count_recordings_sum_component_conditions() -> 
     pipeline_expr = str(
         record_map["bioetl_runtime_pipeline_alert_count"].get("expr", "")
     )
-    control_expr = str(
-        record_map["bioetl_runtime_control_plane_alert_count"].get("expr", "")
+    control_expr = "\n".join(
+        str(rule.get("expr", ""))
+        for group in payload["groups"]
+        for rule in group["rules"]
+        if rule.get("record") == "bioetl_runtime_control_plane_alert_observation"
     )
-    provider_expr = str(
-        record_map["bioetl_runtime_provider_alert_count"].get("expr", "")
+    provider_expr = "\n".join(
+        str(rule.get("expr", ""))
+        for group in payload["groups"]
+        for rule in group["rules"]
+        if rule.get("record") == "bioetl_runtime_provider_alert_observation"
     )
     assert (
         "bioetl_runtime_alert_condition_pipeline_preflight_failed_15m" in pipeline_expr

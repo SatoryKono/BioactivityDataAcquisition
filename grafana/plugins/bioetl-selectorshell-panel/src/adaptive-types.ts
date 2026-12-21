@@ -17,6 +17,7 @@ export interface AdaptiveTableOptions extends SelectorShellOptions {
     transformations: DataTransformerConfig[];
     options: Record<string, unknown>;
     compactFields?: string[];
+    coverageRefId?: string;
   };
   showHeader?: boolean;
   cellHeight?: TableCellHeight;

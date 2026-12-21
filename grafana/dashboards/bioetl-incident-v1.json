@@ -880,6 +880,18 @@
             "sort": [
               {
                 "desc": false,
+                "field": "run_type"
+              }
+            ]
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "desc": false,
                 "field": "domain"
               }
             ]
@@ -1657,7 +1669,7 @@
       "id": 2005,
       "type": "table",
       "title": "Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the earliest active start in the matching state bucket using the dashboard timezone (browser time). Source start time can be Unknown.",
+      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the active start for the raw alert scope using the dashboard timezone (browser time). Source start time can be Unknown.",
       "gridPos": {
         "h": 7,
         "w": 24,
@@ -1670,7 +1682,7 @@
       },
       "targets": [
         {
-          "expr": "label_join(label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace((label_replace(label_join((label_join(bioetl_incident_alert_priority{provider!=\"\"},\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") or (label_join((bioetl_incident_alert_priority{provider=\"\"} unless bioetl_incident_alert_priority{provider=\"\",pipeline=\"\",alertname=\"BioETLDockerRuntimeProbeMissing\"}),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") * on(pipeline) group_left(provider) (group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0) and on(pipeline) (count by(pipeline)(group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0)) == 1))) or (label_join((bioetl_incident_alert_priority{provider=\"\"} unless bioetl_incident_alert_priority{provider=\"\",pipeline=\"\",alertname=\"BioETLDockerRuntimeProbeMissing\"}),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") unless on(pipeline) (group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0) and on(pipeline) (count by(pipeline)(group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0)) == 1))) or label_replace(label_join(bioetl_incident_alert_priority{provider=\"\",pipeline=\"\",alertname=\"BioETLDockerRuntimeProbeMissing\"},\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"provider\",\"N/A — Infrastructure\",\"\",\"\")),\"pipeline_context\",\";\",\"alertname\",\"pipeline\"),\"pipeline\",\"N/A — Docker infrastructure\",\"pipeline_context\",\"BioETLDockerRuntimeProbeMissing;\")),\"pipeline\",\"Not provided\",\"pipeline\",\"^$\"),\"provider\",\"Not provided\",\"provider\",\"^$\"),\"alert_runbook\",\"incident-response\",\"\",\"\"),\"alert_runbook\",\"docker-stability\",\"alertname\",\"BioETLDockerRuntimeProbeMissing\"),\"alert_runbook\",\"pipeline-failure-critical\",\"alertname\",\"BioETLPipelineInfrastructureValidationFailed\"),\"alert_runbook\",\"pipeline-failure-dq\",\"alertname\",\"BioETLDataFreshnessLagCritical\"),\"owner\",\"BioETL Team\",\"alertname\",\"BioETLPipelineInfrastructureValidationFailed|BioETLDataFreshnessLagCritical\"),\"next_step\",\"Open pipeline-failure-critical.md\",\"alertname\",\"BioETLPipelineInfrastructureValidationFailed\"),\"next_step\",\"Open pipeline-failure-dq.md\",\"alertname\",\"BioETLDataFreshnessLagCritical\"),\"scope_object\",\" / \",\"pipeline\",\"provider\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")",
+          "expr": "label_join(label_replace(label_replace(label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace((label_replace(label_join((label_join(bioetl_incident_alert_priority{provider!=\"\"},\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\") or (label_join((bioetl_incident_alert_priority{provider=\"\"} unless bioetl_incident_alert_priority{provider=\"\",pipeline=\"\",alertname=\"BioETLDockerRuntimeProbeMissing\"}),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\") * on(pipeline) group_left(provider) (group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0) and on(pipeline) (count by(pipeline)(group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0)) == 1))) or (label_join((bioetl_incident_alert_priority{provider=\"\"} unless bioetl_incident_alert_priority{provider=\"\",pipeline=\"\",alertname=\"BioETLDockerRuntimeProbeMissing\"}),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\") unless on(pipeline) (group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0) and on(pipeline) (count by(pipeline)(group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0)) == 1))) or label_replace(label_join(bioetl_incident_alert_priority{provider=\"\",pipeline=\"\",alertname=\"BioETLDockerRuntimeProbeMissing\"},\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\"),\"provider\",\"N/A — Infrastructure\",\"\",\"\")),\"pipeline_context\",\";\",\"alertname\",\"pipeline\"),\"pipeline\",\"N/A — Docker infrastructure\",\"pipeline_context\",\"BioETLDockerRuntimeProbeMissing;\")),\"pipeline\",\"Not provided\",\"pipeline\",\"^$\"),\"provider\",\"Not provided\",\"provider\",\"^$\"),\"alert_runbook\",\"incident-response\",\"\",\"\"),\"alert_runbook\",\"docker-stability\",\"alertname\",\"BioETLDockerRuntimeProbeMissing\"),\"alert_runbook\",\"pipeline-failure-critical\",\"alertname\",\"BioETLPipelineInfrastructureValidationFailed\"),\"alert_runbook\",\"pipeline-failure-dq\",\"alertname\",\"BioETLDataFreshnessLagCritical\"),\"owner\",\"BioETL Team\",\"alertname\",\"BioETLPipelineInfrastructureValidationFailed|BioETLDataFreshnessLagCritical\"),\"next_step\",\"Open pipeline-failure-critical.md\",\"alertname\",\"BioETLPipelineInfrastructureValidationFailed\"),\"next_step\",\"Open pipeline-failure-dq.md\",\"alertname\",\"BioETLDataFreshnessLagCritical\"),\"scope_object\",\" / \",\"pipeline\",\"provider\",\"run_type\",\"entity\"),\"scope_object\",\"$1\",\"scope_object\",\"(.*?)( / )+$\"),\"scope_object\",\"$1 / $2\",\"scope_object\",\"^(.*) /  / (.*)$\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")",
           "format": "table",
           "instant": true,
           "refId": "A",
@@ -1680,7 +1692,7 @@
           }
         },
         {
-          "expr": "((1000 * min by (alert_clock_key) (label_join(label_join((ALERTS * ignoring(alertstate) group_left() ALERTS_FOR_STATE),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\"))) and on (alert_clock_key) label_join(label_join(bioetl_incident_alert_priority,\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")) or on (alert_clock_key) (group by (alert_clock_key) (label_join(label_join(bioetl_incident_alert_priority,\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")) * 0)",
+          "expr": "((1000 * min by (alert_clock_key) (label_join(label_join((ALERTS * ignoring(alertstate) group_left() ALERTS_FOR_STATE),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\"))) and on (alert_clock_key) label_join(label_join(bioetl_incident_alert_priority,\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")) or on (alert_clock_key) (group by (alert_clock_key) (label_join(label_join(bioetl_incident_alert_priority,\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")) * 0)",
           "format": "table",
           "instant": true,
           "refId": "B",
@@ -2113,7 +2125,7 @@
         "cellHeight": "sm",
         "bioetlCurrentPresentation": {
           "title": "Monitor Global Alerts",
-          "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the earliest active start in the matching state bucket using the dashboard timezone (browser time). Source start time can be Unknown."
+          "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the active start for the raw alert scope using the dashboard timezone (browser time). Source start time can be Unknown."
         },
         "enablePagination": false
       },
@@ -2161,6 +2173,52 @@
               "provider": true,
               "owner": true,
               "next_step": true,
+              "run_type": true,
+              "run_type A": true,
+              "entity": true,
+              "entity A": true,
+              "stage": true,
+              "stage A": true,
+              "invariant": true,
+              "invariant A": true,
+              "event_type": true,
+              "event_type A": true,
+              "operation": true,
+              "operation A": true,
+              "replay_capability": true,
+              "replay_capability A": true,
+              "strict_requirement": true,
+              "strict_requirement A": true,
+              "status": true,
+              "status A": true,
+              "drift_type": true,
+              "drift_type A": true,
+              "layer": true,
+              "layer A": true,
+              "ref_type": true,
+              "ref_type A": true,
+              "store": true,
+              "store A": true,
+              "metric": true,
+              "metric A": true,
+              "anomaly_type": true,
+              "anomaly_type A": true,
+              "table": true,
+              "table A": true,
+              "adapter": true,
+              "adapter A": true,
+              "rule_group": true,
+              "rule_group A": true,
+              "workflow": true,
+              "workflow A": true,
+              "reason": true,
+              "reason A": true,
+              "service": true,
+              "service A": true,
+              "container": true,
+              "container A": true,
+              "name": true,
+              "name A": true,
               "alert_runbook": true,
               "pipeline_context": true,
               "instance": true,
@@ -2686,7 +2744,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT · Worst coverage in selected pipeline/run type scope. PRESENT means series observed, not successful processing. Publication requires an original positive timestamp no later than now; age alone is informational. Run ID and dashboard time range do not change these fixed-window checks.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. Worst coverage in selected pipeline/run type scope. PRESENT means series observed, not successful processing. Publication requires an original positive timestamp no later than the evaluation time; age alone is informational. Run ID does not filter these checks. The selected period end anchors the fixed window.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2755,14 +2813,14 @@
             },
             "bioetlCurrentPresentation": {
               "title": "Inspect Telemetry Coverage",
-              "description": "CURRENT · Worst coverage in selected pipeline/run type scope. PRESENT means series observed, not successful processing. Publication requires an original positive timestamp no later than now; age alone is informational. Run ID and dashboard time range do not change these fixed-window checks."
+              "description": "CURRENT · Worst coverage in selected pipeline/run type scope. PRESENT means series observed, not successful processing. Publication requires an original positive timestamp no later than the evaluation time; age alone is informational. Run ID and dashboard time range do not change these fixed-window checks."
             }
           },
           "pluginVersion": "9.5.0",
           "targets": [
             {
               "refId": "A",
-              "expr": "max((bioetl_control_plane_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} unless on(pipeline,run_type) sum by(pipeline,run_type) (count_over_time(bioetl_control_plane_manifest_writes_total[5m]))) or (bioetl_control_plane_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} * 0))",
+              "expr": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"manifest\"})",
               "instant": true,
               "legendFormat": "Manifest writes (5m)",
               "datasource": {
@@ -2772,7 +2830,7 @@
             },
             {
               "refId": "B",
-              "expr": "max((bioetl_control_plane_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} unless on(pipeline) sum by(pipeline) (count_over_time(bioetl_control_plane_ledger_appends_total[5m]))) or (bioetl_control_plane_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} * 0))",
+              "expr": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"ledger\"})",
               "instant": true,
               "legendFormat": "Ledger appends (5m)",
               "datasource": {
@@ -2782,7 +2840,7 @@
             },
             {
               "refId": "C",
-              "expr": "max((bioetl_control_plane_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} unless on(pipeline,run_type) (count by(pipeline,run_type) (group by(pipeline,run_type,risk_type) (count_over_time(bioetl_replay_duplicate_overwrite_risk_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\",risk_type=~\"duplicate|overwrite\"}[5m]))) == 2)) or (bioetl_control_plane_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} * 0))",
+              "expr": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"risk\"})",
               "instant": true,
               "legendFormat": "Replay risk pair (5m)",
               "datasource": {
@@ -2792,7 +2850,7 @@
             },
             {
               "refId": "D",
-              "expr": "max((bioetl_control_plane_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} unless on(pipeline,run_type) (count by(pipeline,run_type) (group by(pipeline,run_type,integrity_type) (count_over_time(bioetl_manifest_ledger_integrity_ratio{pipeline=~\"$pipeline\",run_type=~\"$run_type\",integrity_type=~\"consistent|inconsistent\"}[5m]))) == 2)) or (bioetl_control_plane_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} * 0))",
+              "expr": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"integrity\"})",
               "instant": true,
               "legendFormat": "Integrity pair (5m)",
               "datasource": {
@@ -2802,7 +2860,7 @@
             },
             {
               "refId": "E",
-              "expr": "max((bioetl_control_plane_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} unless on(pipeline,run_type) (push_time_seconds{job=\"bioetl\",pipeline!=\"\",run_type!=\"\"} > 0 and push_time_seconds{job=\"bioetl\",pipeline!=\"\",run_type!=\"\"} <= time())) or (bioetl_control_plane_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} * 0))",
+              "expr": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"publication\"})",
               "instant": true,
               "legendFormat": "Publication timestamp",
               "datasource": {
@@ -2908,6 +2966,18 @@
                 ],
                 "match": "any",
                 "type": "include"
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "fields": {},
+                "sort": [
+                  {
+                    "desc": false,
+                    "field": "run_type"
+                  }
+                ]
               }
             },
             {
@@ -3689,7 +3759,7 @@
           "id": 22005,
           "type": "table",
           "title": "Monitor Global Alerts (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the earliest active start in the matching state bucket using the dashboard timezone (browser time). Source start time can be Unknown.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the active start for the raw alert scope using the dashboard timezone (browser time). Source start time can be Unknown.",
           "gridPos": {
             "x": 0,
             "y": 37,
@@ -4148,7 +4218,7 @@
             "cellHeight": "sm",
             "bioetlCurrentPresentation": {
               "title": "Monitor Global Alerts (Full)",
-              "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the earliest active start in the matching state bucket using the dashboard timezone (browser time). Source start time can be Unknown."
+              "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the active start for the raw alert scope using the dashboard timezone (browser time). Source start time can be Unknown."
             },
             "enablePagination": true
           },
@@ -4191,7 +4261,53 @@
                   "Time B": true,
                   "__name__": true,
                   "Value": true,
-                  "Value #A": true
+                  "Value #A": true,
+                  "run_type": true,
+                  "run_type A": true,
+                  "entity": true,
+                  "entity A": true,
+                  "stage": true,
+                  "stage A": true,
+                  "invariant": true,
+                  "invariant A": true,
+                  "event_type": true,
+                  "event_type A": true,
+                  "operation": true,
+                  "operation A": true,
+                  "replay_capability": true,
+                  "replay_capability A": true,
+                  "strict_requirement": true,
+                  "strict_requirement A": true,
+                  "status": true,
+                  "status A": true,
+                  "drift_type": true,
+                  "drift_type A": true,
+                  "layer": true,
+                  "layer A": true,
+                  "ref_type": true,
+                  "ref_type A": true,
+                  "store": true,
+                  "store A": true,
+                  "metric": true,
+                  "metric A": true,
+                  "anomaly_type": true,
+                  "anomaly_type A": true,
+                  "table": true,
+                  "table A": true,
+                  "adapter": true,
+                  "adapter A": true,
+                  "rule_group": true,
+                  "rule_group A": true,
+                  "workflow": true,
+                  "workflow A": true,
+                  "reason": true,
+                  "reason A": true,
+                  "service": true,
+                  "service A": true,
+                  "container": true,
+                  "container A": true,
+                  "name": true,
+                  "name A": true
                 },
                 "indexByName": {
                   "severity": 0,
@@ -4267,7 +4383,7 @@
           },
           "targets": [
             {
-              "expr": "(((label_join((ALERTS{alertstate=\"firing\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\")) or (label_join((ALERTS{alertstate=\"firing\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on() (label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\") and on(history_key) vector(1)))) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1)) or ((((label_join((ALERTS{alertstate=\"pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\")) or (label_join((ALERTS{alertstate=\"pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on() (label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\") and on(history_key) vector(1)))) * 2) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1))",
+              "expr": "(((label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=\"firing\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\")) or (label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=\"firing\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\") and on() (label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\") and on(history_key) vector(1)))) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1)) or ((((label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=\"pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\")) or (label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=\"pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\") and on() (label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\") and on(history_key) vector(1)))) * 2) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1))",
               "legendFormat": "{{alertname}} · {{pipeline}} / {{entity}} {{provider}} · {{alertstate}}",
               "refId": "A",
               "instant": false,
@@ -4279,7 +4395,7 @@
               "interval": "30s"
             },
             {
-              "expr": "(((count(((label_join((ALERTS{alertstate=~\"firing|pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\")) or (label_join((ALERTS{alertstate=~\"firing|pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on() (label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\") and on(history_key) vector(1))))) > 0) * 0 + 3) or vector(4)) and on() (((count(group by (rule_group) ((time() - prometheus_rule_group_last_evaluation_timestamp_seconds{job=\"prometheus\",rule_group=~\".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)\"} < 75) and on(rule_group, job, instance) (increase(prometheus_rule_evaluation_failures_total{job=\"prometheus\",rule_group=~\".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)\"}[1m]) == 0))) == 7) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1))) or on() vector(5)",
+              "expr": "(((count(((label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=~\"firing|pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\")) or (label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=~\"firing|pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\") and on() (label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\") and on(history_key) vector(1))))) > 0) * 0 + 3) or vector(4)) and on() ((bioetl_alert_rules_coverage and (time() - timestamp(bioetl_alert_rules_coverage) < 45))) or on() vector(5)",
               "legendFormat": "Alert history coverage",
               "refId": "B",
               "instant": false,
@@ -7014,7 +7130,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows Data Quality handoff conditions for the selected Pipeline. A numeric 0 requires direct DQ condition samples (including Silver validation counters). Planned workflow/pipeline membership alone stays UNKNOWN · no samples, not a healthy zero. Open Data Quality for rule, threshold, and Silver reject evidence.",
+          "description": "TIME RANGE · Shows Data Quality handoff conditions for the selected Pipeline. A numeric 0 requires direct DQ condition samples (including Silver validation counters). Planned workflow/pipeline membership alone stays UNKNOWN · no samples, not a healthy zero. Open Data Quality for rule, threshold, and Silver reject evidence. Positive counts are observed lower bounds when telemetry is INCOMPLETE; a measured zero requires complete coverage. Evaluated at the selected period end.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7050,10 +7166,44 @@
                   }
                 ]
               },
-              "unit": "short",
-              "displayName": "Inspect DQ Alert Conditions"
+              "unit": "short"
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Coverage"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "0": {
+                            "text": "INCOMPLETE",
+                            "color": "orange"
+                          },
+                          "1": {
+                            "text": "COMPLETE",
+                            "color": "green"
+                          },
+                          "-1": {
+                            "text": "INCOMPLETE",
+                            "color": "orange"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "displayName",
+                    "value": "Coverage"
+                  }
+                ]
+              }
+            ]
           },
           "gridPos": {
             "x": 0,
@@ -7069,12 +7219,12 @@
             "orientation": "auto",
             "reduceOptions": {
               "calcs": [
-                "lastNotNull"
+                "last"
               ],
               "fields": "",
               "values": false
             },
-            "textMode": "value",
+            "textMode": "value_and_name",
             "dataLinks": [
               {
                 "title": "Open DQ Failure Runbook",
@@ -7094,12 +7244,26 @@
           },
           "targets": [
             {
-              "expr": "sum({__name__=~\"bioetl_runtime_alert_condition_dq_soft_threshold_15m|bioetl_runtime_alert_condition_dq_hard_fail_15m|bioetl_runtime_alert_condition_dq_critical_anomaly_30m|bioetl_runtime_alert_condition_silver_validation_failures_30m\",pipeline=~\"$pipeline\"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\"}) > bool 0)",
+              "expr": "(sum(bioetl_runtime_dq_alert_count{pipeline=~\"$pipeline\"}) > 0) or (sum(bioetl_runtime_dq_alert_count{pipeline=~\"$pipeline\"}) and on() (min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) == 1))",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
-              }
+              },
+              "legendFormat": "Observed count",
+              "instant": true,
+              "range": false
+            },
+            {
+              "expr": "min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) or vector(-1)",
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "legendFormat": "Coverage",
+              "instant": true,
+              "range": false
             }
           ],
           "title": "Inspect DQ Alert Conditions",
@@ -7118,7 +7282,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows Trust handoff conditions for manifest, checkpoint, replay, and lineage evidence for Pipeline and Run Type. A numeric 0 requires direct source evidence for every counted operand; expected-only pairs and partial telemetry stay UNKNOWN · no samples. Open Trust to decide replay or resume safety.",
+          "description": "TIME RANGE · Shows Trust handoff conditions for manifest, checkpoint, replay, and lineage evidence for Pipeline and Run Type. A numeric 0 requires direct source evidence for every counted operand; expected-only pairs and partial telemetry stay UNKNOWN · no samples. Open Trust to decide replay or resume safety. Positive counts are observed lower bounds when telemetry is INCOMPLETE; a measured zero requires complete coverage. Evaluated at the selected period end.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7154,10 +7318,44 @@
                   }
                 ]
               },
-              "unit": "short",
-              "displayName": "Inspect Control Plane Alert Conditions"
+              "unit": "short"
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Coverage"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "0": {
+                            "text": "INCOMPLETE",
+                            "color": "orange"
+                          },
+                          "1": {
+                            "text": "COMPLETE",
+                            "color": "green"
+                          },
+                          "-1": {
+                            "text": "INCOMPLETE",
+                            "color": "orange"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "displayName",
+                    "value": "Coverage"
+                  }
+                ]
+              }
+            ]
           },
           "gridPos": {
             "x": 12,
@@ -7173,12 +7371,12 @@
             "orientation": "auto",
             "reduceOptions": {
               "calcs": [
-                "lastNotNull"
+                "last"
               ],
               "fields": "",
               "values": false
             },
-            "textMode": "value",
+            "textMode": "value_and_name",
             "text": {
               "valueSize": 20,
               "titleSize": 14
@@ -7186,12 +7384,26 @@
           },
           "targets": [
             {
-              "expr": "sum(bioetl_runtime_control_plane_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0)",
+              "expr": "(sum(bioetl_runtime_control_plane_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > 0) or (sum(bioetl_runtime_control_plane_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 1))",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
-              }
+              },
+              "legendFormat": "Observed count",
+              "instant": true,
+              "range": false
+            },
+            {
+              "expr": "min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) or vector(-1)",
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "legendFormat": "Coverage",
+              "instant": true,
+              "range": false
             }
           ],
           "title": "Inspect Control Plane Alerts",
@@ -7301,7 +7513,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows provider conditions for the provider inferred from the selected Pipeline. Provider status UNKNOWN (3) is not evidence for a measured alert zero; each condition needs its own source samples. Incomplete operands stay UNKNOWN · no samples. Open Provider Evidence for diagnosis.",
+          "description": "TIME RANGE · Shows provider conditions for the provider inferred from the selected Pipeline. Provider status UNKNOWN (3) is not evidence for a measured alert zero; each condition needs its own source samples. Incomplete operands stay UNKNOWN · no samples. Open Provider Evidence for diagnosis. Positive counts are observed lower bounds when telemetry is INCOMPLETE; a measured zero requires complete coverage. Evaluated at the selected period end.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7337,10 +7549,44 @@
                   }
                 ]
               },
-              "unit": "short",
-              "displayName": "Inspect Provider Alert Conditions"
+              "unit": "short"
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Coverage"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "0": {
+                            "text": "INCOMPLETE",
+                            "color": "orange"
+                          },
+                          "1": {
+                            "text": "COMPLETE",
+                            "color": "green"
+                          },
+                          "-1": {
+                            "text": "INCOMPLETE",
+                            "color": "orange"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "displayName",
+                    "value": "Coverage"
+                  }
+                ]
+              }
+            ]
           },
           "gridPos": {
             "x": 0,
@@ -7356,12 +7602,12 @@
             "orientation": "auto",
             "reduceOptions": {
               "calcs": [
-                "lastNotNull"
+                "last"
               ],
               "fields": "",
               "values": false
             },
-            "textMode": "value",
+            "textMode": "value_and_name",
             "dataLinks": [
               {
                 "title": "Open Incident Response Runbook",
@@ -7382,12 +7628,26 @@
           },
           "targets": [
             {
-              "expr": "sum(bioetl_runtime_provider_alert_count{provider=~\"$provider\"}) and on() (count(bioetl_provider_current_status{provider=~\"$provider\"}) > bool 0)",
+              "expr": "(sum(bioetl_runtime_provider_alert_count{provider=~\"$provider\"}) > 0) or (sum(bioetl_runtime_provider_alert_count{provider=~\"$provider\"}) and on() (min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) == 1))",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
-              }
+              },
+              "legendFormat": "Observed count",
+              "instant": true,
+              "range": false
+            },
+            {
+              "expr": "min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) or vector(-1)",
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "legendFormat": "Coverage",
+              "instant": true,
+              "range": false
             }
           ],
           "title": "Inspect Provider Alerts",
@@ -8977,7 +9237,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT · Stage snapshots and fixed 5m throughput; the historical dashboard range does not set this clock. One row per observed pipeline / run type / stage. All returned groups remain available through pagination, sorted by lag; missing measures stay UNKNOWN. Inspect Selected Run separately for exact-run evidence. Missing signals remain UNKNOWN. An active blocker is not established by missing evidence. INCOMPLETE: inspect expected-stage evidence; no observed blocker is not proof of coverage.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. Stage snapshots and fixed 5m throughput; the selected period end anchors the queries. One row per observed pipeline / run type / stage. All returned groups remain available through pagination, sorted by lag; missing measures stay UNKNOWN. Inspect Selected Run separately for exact-run evidence. Missing signals remain UNKNOWN. An active blocker is not established by missing evidence. INCOMPLETE: inspect expected-stage evidence; no observed blocker is not proof of coverage.",
           "fieldConfig": {
             "defaults": {
               "noValue": "UNKNOWN",
@@ -9676,7 +9936,7 @@
             "orientation": "auto",
             "reduceOptions": {
               "calcs": [
-                "lastNotNull"
+                "last"
               ],
               "fields": "",
               "values": false
@@ -9687,15 +9947,17 @@
               "titleSize": 14
             }
           },
-          "description": "TIME RANGE · Shows current memory-pressure state by Pipeline and Stage. Mapping: 0=OK, 1=WARN, >=2=CRIT, null=UNKNOWN; Run Type does not affect this panel. Review structured report files and checkpoint/resume pressure before retrying",
+          "description": "TIME RANGE · Shows the latest sampled memory-pressure state at the selected period end by Pipeline and Stage. Mapping: 0=OK, 1=WARN, >=2=CRIT, null=UNKNOWN; Run Type does not affect this panel. Review structured report files and checkpoint/resume pressure before retrying",
           "targets": [
             {
-              "expr": "max(max_over_time(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\"}[15m]))",
+              "expr": "max((bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) > 0) or (max(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\"} unless (bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0)))",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
-              }
+              },
+              "instant": true,
+              "range": false
             }
           ],
           "title": "Monitor Memory Pressure",
@@ -10416,7 +10678,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Two separate measurements: 30-minute live cumulative rate by Pipeline, and latest terminal run ratio by Pipeline and Run Type. Both require at least 20 Bronze records. Terminal samples expire 30 minutes after completion; they are never summed or differenced. Missing or insufficient exposure is UNKNOWN. Review errors by Stage and code next",
+          "description": "TIME RANGE · Two separate measurements: 30-minute live cumulative rate by Pipeline, and latest terminal run ratio selected by completion time across the visible scope (ties between pipeline/run type pairs are shown separately; within one pair the largest ratio at the tied completion time is displayed). Both require at least 20 Bronze records. Terminal samples expire 30 minutes after completion; they are never summed or differenced. Missing or insufficient exposure is UNKNOWN. Review errors by Stage and code next",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -10496,7 +10758,7 @@
           },
           "targets": [
             {
-              "expr": "label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) or vector(NaN), \"basis\", \"Live · 30m cumulative\", \"__name__\", \".*\") or label_replace(max(bioetl_runtime_terminal_run_error_rate{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) or vector(NaN), \"basis\", \"Latest terminal run\", \"__name__\", \".*\")",
+              "expr": "label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) or vector(NaN), \"basis\", \"Live · 30m cumulative\", \"__name__\", \".*\") or label_join(label_replace((bioetl_runtime_terminal_run_error_rate{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} == on() group_left max(bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))) or vector(NaN), \"basis\", \"Latest terminal run\", \"__name__\", \".*\"), \"basis\", \" · \", \"basis\", \"pipeline\", \"run_type\")",
               "refId": "A",
               "instant": true,
               "range": false,
@@ -10818,7 +11080,7 @@
           "pluginVersion": "9.5.0",
           "targets": [
             {
-              "expr": "(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})unless(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0))",
+              "expr": "(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0)",
               "instant": true,
               "refId": "A",
               "datasource": {
@@ -11241,7 +11503,7 @@
           "pluginVersion": "9.5.0",
           "targets": [
             {
-              "expr": "(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})unless(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0))",
+              "expr": "(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0)",
               "instant": true,
               "refId": "A",
               "datasource": {
@@ -11621,7 +11883,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Counts replay write risk, manifest/ledger integrity, checkpoint, manifest, ledger, drift, and lineage blockers during the selected time range. Counting scope: ledger_append_failed, checkpoint_incompatible, not_reconstructable, and lineage_refs_missing are pipeline-scoped (run_type=unattributed); they count once under Run type=All and are not attributed to a concrete run_type. Families with a native run_type stay run_type-scoped. A numeric 0 requires present source series for the counted families; expected-only pairs stay UNKNOWN · no samples. Measured 0 requires present series; No data means metric/series absence and must not be treated as healthy zero.",
+          "description": "TIME RANGE · Counts replay write risk, manifest/ledger integrity, checkpoint, manifest, ledger, drift, and lineage blockers during the selected time range. Counting scope: ledger_append_failed, checkpoint_incompatible, not_reconstructable, and lineage_refs_missing are pipeline-scoped (run_type=unattributed); they count once under Run type=All and are not attributed to a concrete run_type. Families with a native run_type stay run_type-scoped. A numeric 0 requires present source series for the counted families; expected-only pairs stay UNKNOWN · no samples. Measured 0 requires present series; No data means metric/series absence and must not be treated as healthy zero. Positive counts are observed lower bounds when telemetry is INCOMPLETE; a measured zero requires complete coverage. Evaluated at the selected period end.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11657,10 +11919,44 @@
                 ]
               },
               "unit": "short",
-              "noValue": "UNKNOWN · no samples",
-              "displayName": "Track Replay Blockers"
+              "noValue": "UNKNOWN · no samples"
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Coverage"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "0": {
+                            "text": "INCOMPLETE",
+                            "color": "orange"
+                          },
+                          "1": {
+                            "text": "COMPLETE",
+                            "color": "green"
+                          },
+                          "-1": {
+                            "text": "INCOMPLETE",
+                            "color": "orange"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "displayName",
+                    "value": "Coverage"
+                  }
+                ]
+              }
+            ]
           },
           "gridPos": {
             "x": 0,
@@ -11676,12 +11972,12 @@
             "orientation": "auto",
             "reduceOptions": {
               "calcs": [
-                "lastNotNull"
+                "last"
               ],
               "fields": "",
               "values": false
             },
-            "textMode": "value",
+            "textMode": "value_and_name",
             "text": {
               "valueSize": 20,
               "titleSize": 14
@@ -11690,13 +11986,26 @@
           "pluginVersion": "9.5.0",
           "targets": [
             {
-              "expr": "round((sum(increase(bioetl_trust_replay_blocker_events_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])) + sum(max_over_time(bioetl_trust_replay_blocker_integrity{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]) > bool 0)))",
+              "expr": "round(sum(increase(bioetl_trb_e{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>0 or (max_over_time(bioetl_trb_i{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]))==1)*0",
               "instant": true,
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
-              }
+              },
+              "legendFormat": "Observed count",
+              "range": false
+            },
+            {
+              "expr": "min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])) or vector(-1)",
+              "instant": true,
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "legendFormat": "Coverage",
+              "range": false
             }
           ],
           "title": "Track Replay Blockers",
@@ -12750,7 +13059,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Instant snapshot at the selected range end. Count of distinct pipeline/entity pairs whose last successful ingestion is over 24h old. Each entity contributes 0 or 1, never its age in seconds. Missing freshness telemetry stays UNKNOWN; an observed fresh entity gives zero. Pipeline applies; Run ID and Run Type do not. Use a range ending now for current age. Open Data Quality for diagnosis. INC-08 14594: anchor processing start, threshold 24h, future/zero/missing distinct.",
+          "description": "TIME RANGE · Instant snapshot at the selected range end. Count of distinct pipeline/entity pairs whose last observed start of successful processing is over 24h old. Each entity contributes 0 or 1, never its age in seconds. Missing freshness telemetry stays UNKNOWN; an observed fresh entity gives zero. Pipeline applies; Run ID and Run Type do not. Use a range ending now for current age. Open Data Quality for diagnosis. INC-08 14594: anchor processing start, threshold 24h, future/zero/missing distinct.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -12831,7 +13140,7 @@
           },
           "targets": [
             {
-              "expr": "sum(clamp_min(time() - max by (pipeline, entity) (bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}), 0) > bool 86400) or (count(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}) * 0)",
+              "expr": "sum((time() - max by (pipeline, entity) ((bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"} > 0) and (bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"} <= time()))) > bool 86400)",
               "refId": "A",
               "instant": true,
               "range": false,

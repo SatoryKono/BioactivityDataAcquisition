@@ -654,17 +654,16 @@ def _provider_card(panels):
     )
 
 
-_PROCESSING_AGE_LABEL = "Oldest observed success"
+_PROCESSING_AGE_LABEL = "Oldest observed start"
 _PROCESSING_EVALUATION_LABEL = "Evaluated at"
-_PROCESSING_COVERAGE_LABEL = "Telemetry Coverage"
 _PROCESSING_SOURCE = {"type": "prometheus", "uid": "prometheus"}
 
 
 def _ingestion_age_card() -> dict:
     """Show observed processing start age and its evaluation scope."""
     metric = 'bioetl_data_freshness_seconds{pipeline=~"$pipeline"}'
-    # Match per-entity deduplication in the alert rules before rejecting future timestamps.
-    age = f"max((time()-max by(pipeline,entity)({metric}>0))>=0)"
+    # Discard invalid anchors before selecting the latest valid source per entity.
+    age = f"max(time() - max by (pipeline, entity) (({metric} > 0) and ({metric} <= time())))"
     # Mappings are tried in order and include both bounds.
     bands = [
         (0, 24, "≤24h", "text"),
@@ -686,7 +685,7 @@ def _ingestion_age_card() -> dict:
         ],
     ]
     coverage = {
-        "title": "Inspect Telemetry Coverage",
+        "title": "Inspect required metric families",
         "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9491"
         "&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}"
         "&${run_id:queryparam}&${__url_time_range}",
@@ -721,17 +720,16 @@ def _ingestion_age_card() -> dict:
             for label, source in (
                 ("Threshold", _PROCESSING_AGE_LABEL),
                 (_PROCESSING_EVALUATION_LABEL, "Time"),
-                (_PROCESSING_COVERAGE_LABEL, "1"),
             )
         ],
         "description": (
-            "CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. "
+            "CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type, and the historical range. "
             "Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. "
             "This measures processing start. Source-data freshness and provider check time are separate signals. "
             "Per-entity duplicate sources use max timestamp, matching the alert rules. "
             "WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. "
             "Freshness among observed entities does not imply full coverage. "
-            "Entities with missing/invalid/future timestamps are unverified. Inspect Telemetry Coverage for missing entities. Evaluation time is the query clock."
+            "Entities with missing/invalid/future timestamps are unverified. Use the Inspect required metric families panel link to open Telemetry Coverage; the expected entity list is unavailable, so entity completeness cannot be established. Evaluation time is the query clock."
         ),
         "fieldConfig": {
             "defaults": {
@@ -767,21 +765,6 @@ def _ingestion_age_card() -> dict:
                         },
                     ],
                 },
-                {
-                    "matcher": {"id": "byName", "options": _PROCESSING_COVERAGE_LABEL},
-                    "properties": [
-                        {
-                            "id": "mappings",
-                            "value": [
-                                {
-                                    "type": "value",
-                                    "options": {"1": {"text": "Open", "color": "text"}},
-                                }
-                            ],
-                        },
-                        {"id": "links", "value": [coverage]},
-                    ],
-                },
             ],
         },
         "options": {
@@ -793,9 +776,7 @@ def _ingestion_age_card() -> dict:
             "text": {"valueSize": 16, "titleSize": 14},
             "reduceOptions": {"calcs": ["last"], "fields": "", "values": False},
         },
-        # Keep the Telemetry Coverage handoff only as a field data-link so the
-        # dashboard-to-dashboard UID gate does not see a duplicate panel.links copy.
-        "links": [],
+        "links": [coverage],
     }
 
 

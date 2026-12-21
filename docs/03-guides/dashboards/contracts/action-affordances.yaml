@@ -109,9 +109,10 @@ cta_links:
       uid: bioetl-control-plane-v1
   - dashboard: bioetl-overview-v2.json
     id: 9606
-    label: Open Incident Workspace
+    label: Inspect required metric families
     target:
       uid: bioetl-incident-v1
+      panel: 9491
   - dashboard: bioetl-overview-v2.json
     id: 9480
     label: Open Data Quality
