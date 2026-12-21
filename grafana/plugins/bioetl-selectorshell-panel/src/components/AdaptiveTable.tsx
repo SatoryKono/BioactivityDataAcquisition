@@ -12,6 +12,10 @@ const shell = css`
   font-size: 16px;
   line-height: 20px;
   & a, & button, & [role='gridcell'], & [role='columnheader'] { font-size: 16px; }
+  & a:focus-visible, & button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
 `;
 const nativeShell = css`
   width: 100%;
@@ -68,13 +72,30 @@ const details = css`
   & dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 `;
 const more = css`
-  border: 0;
+  border: 1px solid transparent;
   background: transparent;
   color: inherit;
-  padding: 0 4px;
-  line-height: 20px;
+  min-width: 24px;
+  min-height: 24px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin-left: 4px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
   font-size: 16px;
+  vertical-align: middle;
   cursor: pointer;
+  &:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
 `;
 const detailNames: Record<string, string> = { run_id: 'Full Run ID', pipeline: 'Full pipeline', run_type: 'Run Type', workflow_scope: 'Workflow scope' };
 
@@ -147,6 +168,7 @@ function pipelineText(value: string) {
 function Value({ field, row, preview = false, allLinks = false, wrapPipeline = false }: Readonly<{
   field: Field; row: number; preview?: boolean; allLinks?: boolean; wrapPipeline?: boolean;
 }>) {
+  const theme = useTheme2();
   const full = valueText(field, row);
   // The full value remains in the explicit details view. Do not CSS-clip data.
   const text = wrapPipeline ? pipelineText(full) : previewText(label(field), full, preview);
@@ -154,9 +176,29 @@ function Value({ field, row, preview = false, allLinks = false, wrapPipeline = f
   const color = colored ? field.display?.(field.values[row])?.color : undefined;
   const links = field.getLinks?.({ valueRowIndex: row })?.filter(usableLink) ?? [];
   const link = links[0];
+  const dot = color ? (
+    <span
+      aria-hidden="true"
+      style={{
+        display: 'inline-block',
+        width: 8,
+        height: 8,
+        marginRight: 4,
+        borderRadius: '50%',
+        backgroundColor: color,
+      }}
+    />
+  ) : null;
   return <>
-    {link ? <a href={link.href} title={full} target={link.target} rel="noopener noreferrer" style={{ color }}>{text}</a>
-      : <span title={full} style={{ color }}>{text}</span>}
+    {link ? (
+      <a href={link.href} title={full} target={link.target} rel="noopener noreferrer">
+        {dot}{text}
+      </a>
+    ) : (
+      <span title={full} style={color ? { color: theme.colors.text.primary } : undefined}>
+        {dot}{text}
+      </span>
+    )}
     {allLinks ? links.slice(1).map((item) => <React.Fragment key={`${item.title}:${item.href}`}>
       {' · '}<a href={item.href} target={item.target} rel="noopener noreferrer">{item.title}</a>
     </React.Fragment>) : null}

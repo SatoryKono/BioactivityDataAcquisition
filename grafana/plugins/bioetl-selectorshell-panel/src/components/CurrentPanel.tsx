@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { dateTime, LoadingState, transformDataFrame, type PanelData, type PanelProps, type QueryRunner } from '@grafana/data';
 import { createQueryRunner, PanelRenderer } from '@grafana/runtime';
+import { useTheme2 } from '@grafana/ui';
 import type { Subscription } from 'rxjs';
 
 import type { AdaptiveTableOptions } from '../adaptive-types';
@@ -41,9 +42,11 @@ function CurrentClock({ evaluatedAt, rowCount, scope, layout }: Readonly<{
   scope: 'GLOBAL NOW' | 'CURRENT';
   layout: ReturnType<typeof currentPanelLayout>;
 }>) {
+  const theme = useTheme2();
   const clock = new Date(evaluatedAt).toISOString();
   const rowUnit = rowCount === 1 ? 'row' : 'rows';
   const rowSummary = rowCount === undefined ? null : ` · ${rowCount} ${rowUnit}`;
+  const scopeColor = scope === 'GLOBAL NOW' ? theme.colors.info.text : theme.colors.primary.text;
   return (
     <div
       title={'Query evaluated at ' + clock + ' · ' + scope + (rowSummary ?? '') + '. Publication time is separate.'}
@@ -55,9 +58,13 @@ function CurrentClock({ evaluatedAt, rowCount, scope, layout }: Readonly<{
         height: layout.clockHeight,
         flexShrink: 0,
         whiteSpace: 'nowrap',
+        color: theme.colors.text.secondary,
+        boxSizing: 'border-box',
+        borderBottom: layout.direction === 'column' ? `1px solid ${theme.colors.border.weak}` : undefined,
       }}
     >
-      {scope}{layout.wrap ? <br /> : ' · '}
+      <span style={{ fontWeight: 600, color: scopeColor }}>{scope}</span>
+      {layout.wrap ? <br /> : ' · '}
       <time dateTime={clock}>
         {layout.splitTime ? <>{clock.slice(0, 10)}<br />{clock.slice(11, 16)} UTC</>
           : clock.slice(0, 16).replace('T', ' ') + ' UTC'}
@@ -70,6 +77,7 @@ function CurrentClock({ evaluatedAt, rowCount, scope, layout }: Readonly<{
 type Snapshot = { data?: PanelData; evaluatedAt?: number; error?: string };
 
 const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => {
+  const theme = useTheme2();
   const view = props.options.currentView;
   const [snapshot, setSnapshot] = useState<Snapshot>({});
   // QueryRunner resolves Grafana variables normally. This key only detects scope changes.
@@ -187,11 +195,60 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
   // The selected historical time range never becomes the current query range.
   }, [view, scope, requestId, windowMs, props.id, props.timeZone, props.replaceVariables]);
 
-  if (!view) { return <div role="alert">UNKNOWN — current view is not configured</div>; }
-  if (snapshot.error) { return <div role="alert">{snapshot.error}</div>; }
-  if (!snapshot.data || snapshot.evaluatedAt === undefined) { return <output>Loading CURRENT observations…</output>; }
+  const errorBoxStyle: React.CSSProperties = {
+    backgroundColor: theme.colors.error.transparent,
+    borderLeft: `3px solid ${theme.colors.error.border}`,
+    borderRadius: 4,
+    color: theme.colors.text.primary,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 2,
+    padding: '6px 10px',
+    fontSize: 14,
+    lineHeight: '18px',
+  };
+  const emptyBoxStyle: React.CSSProperties = {
+    backgroundColor: theme.colors.background.secondary,
+    borderLeft: `3px solid ${theme.colors.border.medium}`,
+    borderRadius: 4,
+    color: theme.colors.text.secondary,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 2,
+    marginTop: 4,
+    padding: '6px 10px',
+    fontSize: 14,
+    lineHeight: '18px',
+  };
+
+  if (!view) {
+    return (
+      <div role="alert" data-bioetl-current-state="error" style={errorBoxStyle}>
+        <strong>UNKNOWN — current view is not configured</strong>
+      </div>
+    );
+  }
+  if (snapshot.error) {
+    return (
+      <div role="alert" data-bioetl-current-state="error" style={errorBoxStyle}>
+        <strong>{snapshot.error}</strong>
+        <span style={{ color: theme.colors.text.secondary, fontSize: 12 }}>
+          Do not interpret as zero observations. Refresh or inspect Incident Observability Signals.
+        </span>
+      </div>
+    );
+  }
+  if (!snapshot.data || snapshot.evaluatedAt === undefined) {
+    return <output style={{ color: theme.colors.text.secondary }}>Loading CURRENT observations…</output>;
+  }
   const empty = !snapshot.data.series.some((frame) => frame.length > 0);
-  if (!empty && !PanelRenderer) { return <div role="alert">CURRENT source unavailable — renderer unavailable</div>; }
+  if (!empty && !PanelRenderer) {
+    return (
+      <div role="alert" data-bioetl-current-state="error" style={errorBoxStyle}>
+        <strong>CURRENT source unavailable — renderer unavailable</strong>
+      </div>
+    );
+  }
   const rowCount = view.pluginId === 'table' && snapshot.data.series.length === 1
     ? snapshot.data.series[0].length : undefined;
   const layout = currentPanelLayout(view.pluginId, props.width, props.height);
@@ -207,7 +264,12 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
         layout={layout}
       />
       <div style={{ flex: 1, minHeight: 0, minWidth: 0 }}>
-        {empty ? <div>UNKNOWN — no current observations</div> : <PanelRenderer
+        {empty ? (
+          <div data-bioetl-current-state="empty" style={emptyBoxStyle}>
+            <strong style={{ color: theme.colors.text.primary }}>UNKNOWN — no current observations</strong>
+            <span style={{ fontSize: 12 }}>No Prometheus series returned for the verified current window.</span>
+          </div>
+        ) : <PanelRenderer
           pluginId={view.pluginId === 'table' && view.compactFields ? 'bioetl-selectorshell-panel' : view.pluginId}
           data={snapshot.data}
           title={props.title}

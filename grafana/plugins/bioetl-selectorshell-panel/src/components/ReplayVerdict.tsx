@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import type { PanelProps } from '@grafana/data';
+import type { GrafanaTheme2, PanelProps } from '@grafana/data';
 import { RefreshEvent } from '@grafana/runtime';
+import { useTheme2 } from '@grafana/ui';
 import type { AdaptiveTableOptions } from '../adaptive-types';
 
 const messageStyle: React.CSSProperties = {
@@ -8,7 +9,7 @@ const messageStyle: React.CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
   fontSize: 14,
-  gap: 2,
+  gap: 4,
   height: '100%',
   justifyContent: 'safe center',
   overflowY: 'auto',
@@ -17,6 +18,83 @@ const messageStyle: React.CSSProperties = {
   textAlign: 'center',
   whiteSpace: 'normal',
 };
+
+type SemanticTone = {
+  marker: string;
+  color: string;
+  bg: string;
+  border: string;
+  dashed?: boolean;
+};
+
+function verdictTone(key: string | undefined, theme: GrafanaTheme2): SemanticTone {
+  const normalized = (key ?? '').toUpperCase();
+  if (normalized === 'READY') {
+    return {
+      marker: '●',
+      color: theme.colors.success.text,
+      bg: theme.colors.success.transparent,
+      border: theme.colors.success.border,
+    };
+  }
+  if (normalized === 'BLOCKED') {
+    return {
+      marker: '■',
+      color: theme.colors.error.text,
+      bg: theme.colors.error.transparent,
+      border: theme.colors.error.border,
+    };
+  }
+  if (normalized === 'INSUFFICIENT' || normalized === 'UNSUPPORTED') {
+    return {
+      marker: normalized === 'INSUFFICIENT' ? '▲' : '◆',
+      color: theme.colors.warning.text,
+      bg: theme.colors.warning.transparent,
+      border: theme.colors.warning.border,
+    };
+  }
+  if (normalized === 'SELECT RUN') {
+    return {
+      marker: '○',
+      color: theme.colors.info.text,
+      bg: theme.colors.info.transparent,
+      border: theme.colors.info.border,
+    };
+  }
+  if (
+    normalized === 'QUERY ERROR'
+    || normalized.includes('ERROR')
+    || normalized.includes('TIMEOUT')
+    || normalized.includes('QUEUE')
+  ) {
+    return {
+      marker: '✕',
+      color: theme.colors.error.text,
+      bg: theme.colors.error.transparent,
+      border: theme.colors.error.border,
+      dashed: true,
+    };
+  }
+  return {
+    marker: '◇',
+    color: theme.colors.text.secondary,
+    bg: theme.colors.background.secondary,
+    border: theme.colors.border.medium,
+  };
+}
+
+function pillStyle(tone: SemanticTone): React.CSSProperties {
+  return {
+    alignItems: 'center',
+    backgroundColor: tone.bg,
+    border: `1px ${tone.dashed ? 'dashed' : 'solid'} ${tone.border}`,
+    borderRadius: 6,
+    color: tone.color,
+    display: 'inline-flex',
+    gap: 6,
+    padding: '2px 10px',
+  };
+}
 
 type SavedVerdict = {
   verdict?: string;
@@ -38,6 +116,7 @@ const SavedReadiness: React.FC<{
   eventBus: VerdictProps['eventBus'];
   nextActions?: Readonly<Record<string, string>>;
 }> = ({ requestHref, checksHref, eventBus, nextActions }) => {
+  const theme = useTheme2();
   const [result, setResult] = useState<VerdictState>({ status: 'loading' });
 
   useEffect(() => {
@@ -88,21 +167,39 @@ const SavedReadiness: React.FC<{
     return <output style={messageStyle}>Loading saved readiness</output>;
   }
   if (result.status === 'error') {
+    const label = result.timedOut ? 'SOURCE TIMEOUT' : 'SOURCE ERROR';
+    const tone = verdictTone(label, theme);
     return (
-      <div role="alert" style={messageStyle}>
-        <strong>{result.timedOut ? 'SOURCE TIMEOUT' : 'SOURCE ERROR'}</strong>
+      <div role="alert" style={messageStyle} data-bioetl-verdict-tone={label}>
+        <span style={pillStyle(tone)}>
+          <span aria-hidden="true">{tone.marker}</span>
+          <strong>{label}</strong>
+        </span>
         <span>{nextActions?.['QUERY ERROR'] ?? 'Saved readiness unavailable'}</span>
       </div>
     );
   }
   if (result.status === 'empty') {
-    return <output style={messageStyle}>Unknown · no saved readiness</output>;
+    const tone = verdictTone('UNKNOWN', theme);
+    return (
+      <output style={messageStyle} data-bioetl-verdict-tone="UNKNOWN">
+        <span style={pillStyle(tone)}>
+          <span aria-hidden="true">{tone.marker}</span>
+          <span>Unknown · no saved readiness</span>
+        </span>
+      </output>
+    );
   }
-  const action = nextActions?.[result.verdict ?? result.value];
+  const toneKey = result.verdict ?? result.value;
+  const tone = verdictTone(toneKey, theme);
+  const action = nextActions?.[toneKey];
   const firstBlocker = result.firstBlocker;
   return (
-    <div style={messageStyle}>
-      <output><strong style={{ fontSize: 22 }}>{result.value}</strong></output>
+    <div style={messageStyle} data-bioetl-verdict-tone={toneKey}>
+      <output style={pillStyle(tone)}>
+        <span aria-hidden="true">{tone.marker}</span>
+        <strong style={{ fontSize: 22 }}>{result.value}</strong>
+      </output>
       {firstBlocker && firstBlocker !== '—' && <span>First blocker: {firstBlocker.replaceAll('_', ' ')}</span>}
       {result.verdict === 'QUERY ERROR' ? (
         <span>{action}</span>
@@ -114,13 +211,28 @@ const SavedReadiness: React.FC<{
 };
 
 export const ReplayVerdict: React.FC<VerdictProps> = ({ eventBus, options, replaceVariables }) => {
+  const theme = useTheme2();
   const replay = options.replayVerdict;
-  if (!replay) { return <div role="alert" style={messageStyle}>Saved readiness unavailable</div>; }
+  if (!replay) {
+    const tone = verdictTone('SOURCE ERROR', theme);
+    return (
+      <div role="alert" style={messageStyle} data-bioetl-verdict-tone="SOURCE ERROR">
+        <span style={pillStyle(tone)}>
+          <span aria-hidden="true">{tone.marker}</span>
+          <span>Saved readiness unavailable</span>
+        </span>
+      </div>
+    );
+  }
   const runId = replaceVariables('${run_id}');
   if (!runId || runId === '-' || runId === '${run_id}') {
+    const tone = verdictTone('SELECT RUN', theme);
     return (
-      <div style={messageStyle}>
-        <output><strong>SELECT RUN</strong></output>
+      <div style={messageStyle} data-bioetl-verdict-tone="SELECT RUN">
+        <output style={pillStyle(tone)}>
+          <span aria-hidden="true">{tone.marker}</span>
+          <strong style={{ fontSize: 22 }}>SELECT RUN</strong>
+        </output>
         <a href={replaceVariables(replay.catalogHref)}>{replay.nextActions?.['SELECT RUN'] ?? 'Select run'}</a>
       </div>
     );

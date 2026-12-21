@@ -422,7 +422,7 @@
         "description": "Run ID from the control-plane catalog. See the badge for the state of this options snapshot. Labels show the short Run ID; the full ID is retained. Run dates describe execution.",
         "hide": 0,
         "includeAll": false,
-        "label": "Selected Run",
+        "label": "Run ID",
         "multi": false,
         "name": "run_id",
         "options": [

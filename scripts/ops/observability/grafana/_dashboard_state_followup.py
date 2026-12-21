@@ -270,7 +270,7 @@ def _rename_timing_transform(transform: dict[str, Any]) -> None:
 def _relabel_run_variables(dashboard: dict[str, Any]) -> None:
     for variable in dashboard["templating"]["list"]:
         if variable["name"] == "run_id":
-            variable["label"] = "Selected Run"
+            variable["label"] = "Run ID"
         elif variable["name"] == "lookup_run_id":
             variable["label"] = "Find exact Run ID"
 

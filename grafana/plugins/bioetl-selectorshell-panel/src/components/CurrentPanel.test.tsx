@@ -19,6 +19,18 @@ jest.mock('@grafana/runtime', () => ({
   PanelRenderer: ({ data, fieldConfig, pluginId, options }: { data: PanelData; fieldConfig: unknown; pluginId: string; options: unknown }) =>
     <div data-testid="current-native">{JSON.stringify({ series: data.series, fieldConfig, pluginId, options })}</div>,
 }));
+jest.mock('@grafana/ui', () => ({
+  useTheme2: () => ({
+    colors: {
+      primary: { text: '#38bdf8' },
+      info: { text: '#60a5fa' },
+      error: { transparent: 'rgba(239, 68, 68, 0.15)', border: '#dc2626' },
+      text: { primary: '#f8fafc', secondary: '#94a3b8' },
+      background: { secondary: '#1e293b' },
+      border: { weak: '#334155', medium: '#64748b' },
+    },
+  }),
+}));
 
 const now = Date.parse('2026-11-13T20:00:00Z');
 const runners: Array<{ events: Subject<PanelData>; run: jest.Mock; destroy: jest.Mock }> = [];
@@ -140,19 +152,22 @@ it('clears a previous scope before accepting the replacement scope', () => {
 it('keeps an empty fleet response unknown and displays its verified UTC clock', () => {
   const panel = props();
   panel.options.currentView!.clockScope = 'global';
-  render(<CurrentPanel {...panel} />);
+  const { container } = render(<CurrentPanel {...panel} />);
   const range = (runners[0].run.mock.calls[0][0] as QueryRunnerOptions).timeRange;
   act(() => runners[0].events.next({ state: LoadingState.Done, series: [], timeRange: range }));
   expect(screen.getByText('UNKNOWN — no current observations')).toBeInTheDocument();
+  expect(container.querySelector('[data-bioetl-current-state="empty"]')).toBeInTheDocument();
   const time = screen.getByText('2026-11-13 20:00 UTC');
   expect(time.parentElement).toHaveTextContent('GLOBAL NOW');
   expect(time).toHaveAttribute('datetime', '2026-11-13T20:00:00.000Z');
 });
 it('clears an error without exposing backend details or accepting late data', () => {
-  render(<CurrentPanel {...props()} />);
+  const { container } = render(<CurrentPanel {...props()} />);
   act(() => done(0, 42));
   act(() => runners[0].events.next({ state: LoadingState.Error, series: [], errors: [{ message: 'private backend details' }] } as unknown as PanelData));
   expect(screen.getByRole('alert')).toHaveTextContent('CURRENT source unavailable');
+  expect(screen.getByRole('alert')).toHaveTextContent('Do not interpret as zero observations.');
+  expect(container.querySelector('[data-bioetl-current-state="error"]')).toBeInTheDocument();
   expect(screen.queryByText('private backend details')).not.toBeInTheDocument();
   act(() => done(0, 0));
   expect(screen.queryByTestId('current-native')).not.toBeInTheDocument();

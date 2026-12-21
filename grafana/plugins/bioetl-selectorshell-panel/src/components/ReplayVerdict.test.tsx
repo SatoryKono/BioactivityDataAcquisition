@@ -6,6 +6,19 @@ import type { AdaptiveTableOptions } from '../adaptive-types';
 import { ReplayVerdict } from './ReplayVerdict';
 
 jest.mock('@grafana/runtime', () => ({ RefreshEvent: class RefreshEvent {} }));
+jest.mock('@grafana/ui', () => ({
+  useTheme2: () => ({
+    colors: {
+      success: { text: '#22c55e', transparent: 'rgba(34, 197, 94, 0.15)', border: '#16a34a' },
+      error: { text: '#ef4444', transparent: 'rgba(239, 68, 68, 0.15)', border: '#dc2626' },
+      warning: { text: '#f59e0b', transparent: 'rgba(245, 158, 11, 0.15)', border: '#d97706' },
+      info: { text: '#38bdf8', transparent: 'rgba(56, 189, 248, 0.15)', border: '#0284c7' },
+      text: { primary: '#f8fafc', secondary: '#94a3b8' },
+      background: { secondary: '#1e293b' },
+      border: { medium: '#64748b' },
+    },
+  }),
+}));
 
 const RUN = '8a7c8000-396c-5244-9436-27ff1ccbd95f';
 const requestHref = '/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/selected-run-status?run_id=${run_id}';
@@ -36,8 +49,9 @@ beforeEach(() => {
 afterEach(() => { globalThis.fetch = originalFetch; });
 
 it('directs a missing selection to the catalog without reading run evidence', () => {
-  render(<ReplayVerdict {...props('-')} />);
+  const { container } = render(<ReplayVerdict {...props('-')} />);
   expect(screen.getByText('SELECT RUN')).toBeInTheDocument();
+  expect(container.querySelector('[data-bioetl-verdict-tone="SELECT RUN"]')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: nextActions['SELECT RUN'] })).toHaveAttribute('href', catalogHref);
   expect(request).not.toHaveBeenCalled();
 });
@@ -90,17 +104,25 @@ it('refreshes the same Run ID after a source failure', async () => {
   expect(request.mock.calls[0][0]).toBe(request.mock.calls[1][0]);
 });
 
-it.each(['READY', 'BLOCKED', 'INSUFFICIENT', 'UNSUPPORTED'] as const)(
-  'shows the configured action for %s without changing the verdict',
-  async (verdict) => {
+it.each([
+  ['READY', '●'],
+  ['BLOCKED', '■'],
+  ['INSUFFICIENT', '▲'],
+  ['UNSUPPORTED', '◆'],
+] as const)(
+  'shows the configured action and non-color marker for %s without changing the verdict',
+  async (verdict, marker) => {
     request.mockResolvedValue({
       ok: true,
       json: async () => ({
         replay_readiness: [{ verdict, blockers: 'terminal_status, another_check' }],
       }),
     });
-    render(<ReplayVerdict {...props(RUN)} />);
+    const { container } = render(<ReplayVerdict {...props(RUN)} />);
     expect(await screen.findByText(verdict)).toBeInTheDocument();
+    const badgeHost = container.querySelector(`[data-bioetl-verdict-tone="${verdict}"]`);
+    expect(badgeHost).toBeInTheDocument();
+    expect(badgeHost?.querySelector('[aria-hidden="true"]')?.textContent).toBe(marker);
     expect(screen.getByText(nextActions[verdict])).toBeInTheDocument();
     if (verdict === 'BLOCKED') {
       const blocker = screen.getByText('First blocker: terminal status');

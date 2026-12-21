@@ -341,7 +341,7 @@ def _explain_ranked_suspects(panels: dict[int, dict], override) -> None:
             panel["links"] = [
                 {
                     "title": "Show all rows and total (summary: up to 2)",
-                    "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=22010&from=${__from}&to=${__to}",
+                    "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=22010&${__url_time_range}",
                     "targetBlank": False,
                     "includeVars": False,
                 }
