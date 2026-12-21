@@ -74,6 +74,42 @@ def _check_roles(roles: tuple[tuple[str, str], ...], reference: str) -> None:
         raise ValueError("missing role evidence or unknown reason")
 
 
+def _subject_forms(row: Mapping[str, object]) -> dict[Component, str | None]:
+    """Validate cardinality independently of the role vocabulary."""
+    forms = _component_forms(row["target_components"])
+    if len({obj.component_id for obj in forms}) != len(forms):
+        raise ValueError("ambiguous component identity")
+    if row.get("target_type") == "SINGLE PROTEIN":
+        if len(forms) != 1:
+            raise ValueError("unexpected component count")
+    elif row.get("target_type") != "PROTEIN COMPLEX" or len(forms) < 2:
+        raise ValueError("unsupported assembly")
+    return forms
+
+
+def _verify_assembly(
+    assembly: ComplexReview,
+    row: Mapping[str, object],
+    forms: Mapping[Component, str | None],
+    target: str,
+    taxon: str,
+    version: str,
+) -> None:
+    """Require a named assembly and all of its reviewed forms."""
+    if (
+        row.get("target_type") != "PROTEIN COMPLEX"
+        or not assembly.complex_id.strip()
+        or assembly.complex_id != row.get("complex_id")
+        or assembly.version != version
+        or assembly.target_id != target
+        or assembly.taxon != taxon
+        or any(not isinstance(form, str) or not form.strip() for form in forms.values())
+        or assembly.members
+        != frozenset(Member(obj, form) for obj, form in forms.items() if form)
+    ):
+        raise ValueError("inapplicable complex review")
+
+
 def role_links(
     profile: ComponentRoleProfile,
     row: Mapping[str, object],
@@ -90,14 +126,7 @@ def role_links(
         raise ValueError("withheld assembly")
     if not profile.version.strip() or not taxon.isdecimal() or not target.strip():
         raise ValueError("incomplete role subject")
-    forms = _component_forms(row["target_components"])
-    if len({obj.component_id for obj in forms}) != len(forms):
-        raise ValueError("ambiguous component identity")
-    if row.get("target_type") == "SINGLE PROTEIN":
-        if len(forms) != 1:
-            raise ValueError("unexpected component count")
-    elif row.get("target_type") != "PROTEIN COMPLEX" or len(forms) < 2:
-        raise ValueError("unsupported assembly")
+    forms = _subject_forms(row)
     for review in projection.component_role_refs:
         _check_roles(review.roles, review.reference)
         member = Member(review.component, review.form)
@@ -105,20 +134,7 @@ def role_links(
             key = Assertion(target, taxon, profile.version, member, name)
             links[key].add((review.reference, reason))
     if assembly is not None:
-        if (
-            row.get("target_type") != "PROTEIN COMPLEX"
-            or not assembly.complex_id.strip()
-            or assembly.complex_id != row.get("complex_id")
-            or assembly.version != profile.version
-            or assembly.target_id != target
-            or assembly.taxon != taxon
-            or any(
-                not isinstance(form, str) or not form.strip() for form in forms.values()
-            )
-            or assembly.members
-            != frozenset(Member(obj, form) for obj, form in forms.items() if form)
-        ):
-            raise ValueError("inapplicable complex review")
+        _verify_assembly(assembly, row, forms, target, taxon, profile.version)
         _check_roles(assembly.roles, assembly.reference)
         for name, reason in assembly.roles:
             key = Assertion(target, taxon, profile.version, assembly.complex_id, name)
