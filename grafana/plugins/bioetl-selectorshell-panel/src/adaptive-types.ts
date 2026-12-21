@@ -8,6 +8,8 @@ export interface AdaptiveTableOptions extends SelectorShellOptions {
     requestHref: string;
     catalogHref: string;
     checksHref: string;
+    catalogLabel?: string;
+    checksLabel?: string;
     nextActions?: Readonly<Record<string, string>>;
   };
   currentView?: {
@@ -24,6 +26,7 @@ export interface AdaptiveTableOptions extends SelectorShellOptions {
   enablePagination?: boolean;
   footer?: { enablePagination?: boolean };
   compactFields?: string[];
+  reasonDetailFields?: string[];
   compactViewportOnly?: boolean;
   hiddenDetailFields?: string[];
   sortBy?: Array<{ displayName: string; desc: boolean }>;

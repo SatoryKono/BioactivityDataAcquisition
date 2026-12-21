@@ -1132,7 +1132,7 @@
         "type": "yesoreyeram-infinity-datasource",
         "uid": "bioetl-ops-http"
       },
-      "description": "SELECTED RUN · Data Quality is the saved verdict of the Data Quality domain. Run verdict is the overall assessment of this Run ID. Processing is the ETL outcome. Trust is the saved Trust verdict and does not authorize replay. DQ reason explains the domain. Run reason covers the run. Saved evidence for this Run ID. Missing checks are INCOMPLETE; missing selection is SELECT RUN. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. N/A means explicitly inapplicable. VALID EMPTY is an empty successful query. This saved verdict does not authorize replay. Missing archive evidence remains INCOMPLETE. Evidence completeness remains available in the saved report. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response.",
+      "description": "SELECTED RUN · Data Quality is the saved verdict of the Data Quality domain. Run verdict is the overall assessment of this Run ID. Processing is the ETL outcome. Trust is the saved Trust verdict and does not authorize replay. DQ reason explains the domain. Run reason covers the run. Inspect a long reason cell to read its complete explanation. Saved evidence for this Run ID. Missing checks are INCOMPLETE; missing selection is SELECT RUN. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. N/A means explicitly inapplicable. VALID EMPTY is an empty successful query. This saved verdict does not authorize replay. Missing archive evidence remains INCOMPLETE. Evidence completeness remains available in the saved report. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. For long explanations, select Full reasons to read the complete DQ and Run reason in a keyboard-accessible detail view.",
       "fieldConfig": {
         "defaults": {
           "noValue": "UNKNOWN",
@@ -1541,6 +1541,10 @@
           "show": false
         },
         "viewMode": "record",
+        "reasonDetailFields": [
+          "DQ reason",
+          "Run reason"
+        ],
         "compactFields": [
           "Data Quality",
           "DQ reason",

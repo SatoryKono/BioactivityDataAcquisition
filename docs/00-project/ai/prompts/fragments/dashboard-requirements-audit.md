@@ -83,7 +83,7 @@ HTML copy roles (`DASH-COPY-008`): `<b>` numbered dashboard name, `<em>` panel t
 ### 0. Run Explorer `bioetl-run-explorer-v1`
 - Question: Which pipelines ran most recently, and where are their reports?
 - Answer panel: 3010 Inspect Recent Runs (last 20) · independent of time range
-- Next action token: opens the persisted Report
+- Next action tokens: Run ID selects the launch. Open report is a separate action.
 - Basis tokens: no exact run; VALID EMPTY
 - Data: HTTP index. No Prometheus run_id label. Empty index is VALID EMPTY, not a healthy fleet. Picker 3010 only; identity/records are on destination dashboards.
 - Snapshot panels: 3. Refresh `60s`, timezone `browser`.
@@ -97,7 +97,7 @@ HTML copy roles (`DASH-COPY-008`): `<b>` numbered dashboard name, `<em>` panel t
 ### 1. Trust `bioetl-control-plane-v1`
 - Question: Can the selected run be exactly replayed from saved inputs?
 - Answer panel: 9422 Review Exact Replay Readiness
-- Next action token: View replay checks
+- Next action token: Review Exact Replay Checks
 - Basis tokens: CURRENT; processing_status; trust_status
 - Data: Exact-run HTTP. CURRENT 9401 is not this answer. INCOMPLETE when checkpoint/scrape evidence is missing. processing_status is not trust_status.
 - Snapshot panels: 13. Refresh `60s`, timezone `browser`.

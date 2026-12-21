@@ -23,6 +23,7 @@ import yaml
 from bs4 import BeautifulSoup, Tag
 
 from scripts.ops.observability.grafana._action_affordances import (
+    apply_action_affordances,
     board_link_url,
     load_action_affordances,
 )
@@ -527,3 +528,33 @@ def test_contract_is_loadable_by_the_generator() -> None:
     """The generator and the gate read the same shipped contract."""
     contract = load_action_affordances()
     assert contract.get("cta_links"), "the shipped contract must declare next steps"
+
+
+def test_contracted_cta_relabel_replaces_old_link_to_same_destination() -> None:
+    """A label migration cannot append a second action to the same panel."""
+    dashboard = "bioetl-control-plane-v1.json"
+    uid = "bioetl-control-plane-v1"
+    url = board_link_url(uid, 9423)
+    payload = {
+        "panels": [{"id": 9406, "links": [{"title": "View replay checks", "url": url}]}]
+    }
+    contract = {
+        "cta_links": [
+            {
+                "dashboard": dashboard,
+                "id": 9406,
+                "label": "Review Exact Replay Checks",
+                "target": {"uid": uid, "panel": 9423},
+            }
+        ],
+    }
+    apply_action_affordances(payload, dashboard_name=dashboard, contract=contract)
+    apply_action_affordances(payload, dashboard_name=dashboard, contract=contract)
+    assert payload["panels"][0]["links"] == [
+        {
+            "title": "Review Exact Replay Checks",
+            "url": url,
+            "includeVars": False,
+            "targetBlank": False,
+        }
+    ]

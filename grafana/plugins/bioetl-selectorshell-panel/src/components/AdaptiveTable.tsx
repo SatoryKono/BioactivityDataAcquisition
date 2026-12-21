@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { DataFrame, Field, PanelProps } from '@grafana/data';
 import { Button, Modal, useTheme2 } from '@grafana/ui';
 import { TableNG as Table } from '@grafana/ui/unstable';
@@ -23,6 +23,12 @@ const nativeShell = css`
   display: flex;
   flex-direction: column;
   min-height: 0;
+`;
+const catalogNoticeStyle = css`
+  display: block;
+  flex: 0 0 auto;
+  padding: 2px 4px;
+  overflow-wrap: anywhere;
 `;
 const compact = css`
   display: flex;
@@ -52,6 +58,25 @@ const comparisonWidths = ['23%', 'auto', '110px', '128px', '132px', '85px'];
 const runToken = css`
   white-space: nowrap;
   overflow-wrap: normal;
+`;
+const runIdentityLink = css`
+  position: relative;
+  &:focus-visible::after {
+    content: attr(data-run-id);
+    position: absolute;
+    pointer-events: none;
+    z-index: 5;
+    top: 100%;
+    left: 0;
+    width: max-content;
+    max-width: min(70vw, 42ch);
+    padding: 4px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid currentColor;
+  }
 `;
 const RUN_COMPARISON_MIN_WIDTH = 800;
 
@@ -97,7 +122,36 @@ const more = css`
     outline-offset: 2px;
   }
 `;
+const reasonButton = css`
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 2px 6px;
+  min-height: 24px;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 20px;
+  white-space: normal;
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+`;
+const reasonActionBar = css`display: flex; align-items: center; min-height: 32px; padding: 2px 4px; box-sizing: border-box;`;
+const REASON_ACTION_HEIGHT = 32;
+const LONG_REASON_CHARACTERS = 80;
 const detailNames: Record<string, string> = { run_id: 'Full Run ID', pipeline: 'Full pipeline', run_type: 'Run Type', workflow_scope: 'Workflow scope' };
+
+function ReasonDetailsButton({row, onOpen}: Readonly<{
+  row: number; onOpen: (row: number, opener: HTMLButtonElement) => void;
+}>) {
+  return (
+    <button className={reasonButton} aria-label="Read full reasons" onClick={(event) => onOpen(row, event.currentTarget)}>
+      Full reasons
+    </button>
+  );
+}
 
 function hidden(field: Field): boolean {
   return field.config.custom?.hidden === true || field.config.custom?.hideFrom?.viz === true;
@@ -165,8 +219,22 @@ function pipelineText(value: string) {
   return text;
 }
 
-function Value({ field, row, preview = false, allLinks = false, wrapPipeline = false }: Readonly<{
-  field: Field; row: number; preview?: boolean; allLinks?: boolean; wrapPipeline?: boolean;
+type FieldLink = ReturnType<NonNullable<Field['getLinks']>>[number];
+
+function ValueDetailLinks({links, selectsRun}: Readonly<{links: FieldLink[]; selectsRun: boolean}>) {
+  const hasReportLink = links.some((item) => /Open report|REPORT MISSING/.test(item.title ?? ''));
+  return <>
+    {links.slice(1).map((item) => <React.Fragment key={`${item.title}:${item.href}`}>
+      {' · '}{selectsRun && item.title?.includes('REPORT MISSING') ? <><span>REPORT MISSING — final report unavailable</span>{' · '}
+        <a href={item.href} target={item.target} rel="noopener noreferrer">Check report availability</a></> :
+        <a href={item.href} target={item.target} rel="noopener noreferrer">{item.title}</a>}
+    </React.Fragment>)}
+    {selectsRun && !hasReportLink && <span> · Final report unavailable</span>}
+  </>;
+}
+
+function Value({ field, row, preview = false, allLinks = false, wrapPipeline = false, fullRunId }: Readonly<{
+  field: Field; row: number; preview?: boolean; allLinks?: boolean; wrapPipeline?: boolean; fullRunId?: string;
 }>) {
   const theme = useTheme2();
   const full = valueText(field, row);
@@ -176,6 +244,11 @@ function Value({ field, row, preview = false, allLinks = false, wrapPipeline = f
   const color = colored ? field.display?.(field.values[row])?.color : undefined;
   const links = field.getLinks?.({ valueRowIndex: row })?.filter(usableLink) ?? [];
   const link = links[0];
+  const selectsRun = Boolean(fullRunId) && label(field) === 'Run ID' && link?.title === 'Select this run';
+  const linkAttributes = selectsRun ? {
+    title: `Select this run · ${fullRunId}`, 'aria-label': `Select this run ${fullRunId}`,
+    'data-run-id': fullRunId, className: runIdentityLink,
+  } : {title: full};
   const dot = color ? (
     <span
       aria-hidden="true"
@@ -191,7 +264,7 @@ function Value({ field, row, preview = false, allLinks = false, wrapPipeline = f
   ) : null;
   return <>
     {link ? (
-      <a href={link.href} title={full} target={link.target} rel="noopener noreferrer">
+      <a href={link.href} {...linkAttributes} target={link.target} rel="noopener noreferrer">
         {dot}{text}
       </a>
     ) : (
@@ -199,9 +272,7 @@ function Value({ field, row, preview = false, allLinks = false, wrapPipeline = f
         {dot}{text}
       </span>
     )}
-    {allLinks ? links.slice(1).map((item) => <React.Fragment key={`${item.title}:${item.href}`}>
-      {' · '}<a href={item.href} target={item.target} rel="noopener noreferrer">{item.title}</a>
-    </React.Fragment>) : null}
+    {allLinks && <ValueDetailLinks links={links} selectsRun={selectsRun} />}
   </>;
 }
 
@@ -221,7 +292,7 @@ function RunStatus({ field, row }: Readonly<{ field?: Field; row: number }>) {
 
 function OverviewAction({ field, row }: Readonly<{ field?: Field; row: number }>) {
   const link = field?.getLinks?.({ valueRowIndex: row })?.[0];
-  return link ? <a href={link.href} target={link.target} rel="noopener noreferrer">Open Overview</a> : null;
+  return link ? <a href={link.href} target={link.target} rel="noopener noreferrer">{link.title || 'Open Run Overview'}</a> : null;
 }
 
 function orderedRows(frame: DataFrame | undefined, sortBy: AdaptiveTableOptions['sortBy']): number[] {
@@ -243,20 +314,23 @@ type CompactRowsProps = Readonly<{
   fields: Field[]; row: number; isRuns: boolean; isPaged: boolean; title: string;
   currentPage: number; rowCount: number;
   onPageChange: (page: number) => void; onDetails: (row: number) => void;
+  onReasonDetails?: (row: number, opener: HTMLButtonElement) => void;
+  fullRunId?: string;
 }>;
 
-function CompactRows({fields, row, isRuns, isPaged, title, currentPage, rowCount, onPageChange, onDetails}: CompactRowsProps) {
+function CompactRows({fields, row, isRuns, isPaged, title, currentPage, rowCount, onPageChange, onDetails, onReasonDetails, fullRunId}: CompactRowsProps) {
+  const detailAction = onReasonDetails
+    ? <ReasonDetailsButton row={row} onOpen={onReasonDetails} />
+    : <button className={more} aria-label="Open full details" title="Full details" onClick={() => onDetails(row)}>⋯</button>;
   return (
         <>
           <table aria-label={isRuns ? 'Selected catalog row' : title}>
             <tbody>{fields.map((field, index) => (
               <tr key={field.name}>
-                <th scope="row">{label(field)}{!isPaged && index === 0 ? (
-                  <button className={more} aria-label="Open full details" title="Full details" onClick={() => onDetails(row)}>⋯</button>
-                ) : null}</th>
+                <th scope="row">{label(field)}{!isPaged && index === 0 && detailAction}</th>
                 <td>{isRuns && label(field) === 'Overview'
                   ? <div className={compactResult}><RunStatus field={field} row={row} /><OverviewAction field={field} row={row} /></div>
-                  : <Value field={field} row={row} preview={!isRuns} wrapPipeline={isRuns && label(field) === 'Pipeline'} />}</td>
+                  : <Value field={field} row={row} preview={!isRuns} wrapPipeline={isRuns && label(field) === 'Pipeline'} fullRunId={fullRunId} />}</td>
               </tr>
             ))}</tbody>
           </table>
@@ -277,7 +351,10 @@ function RunComparison({ frame, rows, onDetails }: Readonly<{
 }>) {
   const find = (name: string) => frame.fields.find((field) => field.name === name || label(field) === name);
   const started = find('Started (browser time)') ?? find('Started');
-  const pipeline = find('pipeline') ?? find('Pipeline');
+  const visiblePipeline = frame.fields.find((field) => field.name === 'pipeline_label' || field.name === 'catalog_label')
+    ?? find('Pipeline');
+  const pipeline = visiblePipeline?.values.some((value) => typeof value === 'string' && value.startsWith('STALE · '))
+    ? visiblePipeline : find('pipeline') ?? visiblePipeline;
   const overview = find('Overview');
   const id = find('Run ID');
   const display = (field: Field | undefined, row: number) => field ? valueText(field, row) : 'UNKNOWN';
@@ -301,7 +378,7 @@ function RunComparison({ frame, rows, onDetails }: Readonly<{
           <tr key={row}>
             <td>{display(started, row)}</td>
             <td>{pipelineText(display(pipeline, row))}</td>
-            <td className={runToken}>{id ? <Value field={id} row={row} /> : runLabel}</td>
+            <td className={runToken}>{id ? <Value field={id} row={row} fullRunId={fullRunIdentity(frame.fields, row)} /> : runLabel}</td>
             <td className={runToken}><RunStatus field={overview} row={row} /></td>
             <td><OverviewAction field={overview} row={row} /></td>
             <td><Button size="sm" variant="secondary" aria-label={`Details for ${runLabel}`} onClick={() => onDetails(row)}>Details</Button></td>
@@ -346,7 +423,7 @@ function RunDetails({fields, row, isRuns, onDismiss}: Readonly<{
         <dl>{fields.filter((field) => field !== originalStart).map((field) => (
           <React.Fragment key={field.name}>
             <dt>{detailNames[field.name] ?? label(field)}</dt>
-            <dd><Value field={field} row={row} allLinks /></dd>
+            <dd><Value field={field} row={row} allLinks fullRunId={isRuns ? fullRunIdentity(fields, row) : undefined} /></dd>
           </React.Fragment>
         ))}
           {utc && <><dt>Started (UTC)</dt><dd><code>{utc}</code></dd></>}
@@ -363,9 +440,38 @@ function hasRunIdentity(frame: DataFrame): boolean {
   ));
 }
 
-function runsCatalogStatus(frame: DataFrame, isRuns: boolean): React.ReactNode {
+function fullRunIdentity(fields: Field[], row: number): string | undefined {
+  const value = fields.find((field) => field.name === 'run_id')?.values[row];
+  return typeof value === 'string' && value && value !== '-' ? value : undefined;
+}
+
+function staleCatalogNotice(frame: DataFrame): string | undefined {
+  const catalog = frame.fields.find((field) => field.name === 'catalog_label')
+    ?? frame.fields.find((field) => label(field) === 'Pipeline');
+  const emptyStale = catalog?.values[0] === 'STALE · REFRESH FAILED';
+  if (emptyStale) {
+    const index = frame.fields.find((field) => field.name === 'index_label')
+      ?? frame.fields.find((field) => label(field) === 'Overview');
+    const lastSuccess = index?.values[0];
+    if (typeof lastSuccess === 'string' && lastSuccess) {
+      return `STALE · REFRESH FAILED · ${lastSuccess}`;
+    }
+    return 'STALE · REFRESH FAILED';
+  }
+  // The projection keeps refresh provenance in report_label even when it is
+  // hidden from the table. Do not infer freshness from the run identity.
+  const notice = frame.fields.find((field) => field.name === 'report_label')?.values.find(
+    (value) => typeof value === 'string' && value.startsWith('REFRESH FAILED · Last success '),
+  );
+  return typeof notice === 'string' ? `STALE · ${notice.split(' · ', 2).join(' · ')}` : undefined;
+}
+
+function runsCatalogStatus(frame: DataFrame, isRuns: boolean, staleNotice?: string): React.ReactNode {
   if (!isRuns || hasRunIdentity(frame)) {
     return null;
+  }
+  if (staleNotice) {
+    return <output className={shell} style={{ display: 'block' }}>{staleNotice}</output>;
   }
   const pipeline = frame.fields.find((field) => label(field) === 'Pipeline')?.values[0];
   if (pipeline === 'VALID EMPTY') {
@@ -474,11 +580,92 @@ function useTableBounds() {
   return { setHost, bounds };
 }
 
+function useReasonDetails(detailRow: number | null, selectRow: (row: number | null) => void) {
+  const opener = useRef<HTMLButtonElement | null>(null);
+  useLayoutEffect(() => {
+    if (detailRow === null && opener.current) {
+      opener.current.focus();
+      opener.current = null;
+    }
+  }, [detailRow]);
+  return (row: number, button: HTMLButtonElement) => {
+    opener.current = button;
+    selectRow(row);
+  };
+}
+
+function extendedReasonAvailable(
+  fields: Field[], reasonFields: string[] | undefined, row: number, isPaged: boolean
+): boolean {
+  return !isPaged && fields.some((field) =>
+    reasonFields?.includes(label(field)) && valueText(field, row).length > LONG_REASON_CHARACTERS
+  );
+}
+
+type WideTableProps = Readonly<{
+  panel: PanelProps<AdaptiveTableOptions>;
+  frame: DataFrame;
+  bounds: {width: number; height: number} | null;
+  showReason: boolean;
+  staleNotice?: string;
+  row: number;
+  openReasonDetails: (row: number, button: HTMLButtonElement) => void;
+  compactOnPanelWidth: boolean;
+  isRuns: boolean;
+}>;
+
+function WideTable({panel, frame, bounds, showReason, staleNotice, row, openReasonDetails, compactOnPanelWidth, isRuns}: WideTableProps) {
+  const {width, height, options, fieldConfig, timeRange} = panel;
+  const reservedHeight = (showReason ? REASON_ACTION_HEIGHT : 0) + (staleNotice ? 24 : 0);
+  return (
+    <>
+      {showReason && (
+        <div className={reasonActionBar}>
+          <ReasonDetailsButton row={row} onOpen={openReasonDetails} />
+        </div>
+      )}
+      <Table
+        data={frame}
+        // PanelProps include the host border. Size the grid from the actual
+        // content box, retaining its one-pixel border on each side.
+        width={Math.max(0, (bounds?.width ?? width) - 2)}
+        height={Math.max(0, (bounds?.height ?? height) - 2 - reservedHeight)}
+        fieldConfig={fieldConfig}
+        enablePagination={(compactOnPanelWidth && !isRuns) || options.enablePagination === true || options.footer?.enablePagination === true}
+        cellHeight={options.cellHeight}
+        noHeader={options.showHeader === false}
+        sortBy={options.sortBy}
+        noPanelPadding
+        contentAwareWidthsEnabled
+        preventHorizontalOverflow
+        timeRange={timeRange}
+      />
+    </>
+  );
+}
+
+function resolveTableLayout(
+  options: AdaptiveTableOptions,
+  bounds: {width: number; borderWidth: number} | null,
+  viewport: number,
+  width: number
+) {
+  const isRuns = options.viewMode === 'runs';
+  // The docked menu can constrain a desktop panel below the readable ten-column width.
+  const isPaged = isRuns || options.viewMode === 'rows';
+  // The comparison grid can gain a vertical scrollbar. Its border box stays stable.
+  const layoutWidth = isRuns ? bounds?.borderWidth : bounds?.width;
+  const compactOnPanelWidth = isPaged && !options.compactViewportOnly;
+  const mode = tableMode(isRuns, compactOnPanelWidth, viewport, layoutWidth ?? width);
+  return {isRuns, isPaged, compactOnPanelWidth, mode};
+}
+
 const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => {
-  const { data, width, height, options, fieldConfig, timeRange } = props;
+  const { data, width, options } = props;
   const rawFrame = data.series.find((item) => item.length > 0);
   const [page, setPage] = useState(0);
   const { detailRow, selectRow } = useDetailSelection(rawFrame);
+  const openReasonDetails = useReasonDetails(detailRow, selectRow);
   const { setHost, bounds } = useTableBounds();
   const viewport = useSyncExternalStore(subscribeViewport, () => window.innerWidth, () => 1920);
   const frame = useMemo(() => rawFrame ? {
@@ -497,13 +684,7 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
   const rowOrder = useMemo(() => orderedRows(frame, options.sortBy), [frame, options.sortBy]);
   const currentPage = Math.min(page, Math.max(0, rowOrder.length - 1));
   const row = rowOrder[currentPage] ?? 0;
-  const isRuns = options.viewMode === 'runs';
-  // The docked menu can constrain a desktop panel below the readable ten-column width.
-  const isPaged = isRuns || options.viewMode === 'rows';
-  // The comparison grid can gain a vertical scrollbar. Its border box stays stable.
-  const layoutWidth = isRuns ? bounds?.borderWidth : bounds?.width;
-  const compactOnPanelWidth = isPaged && !options.compactViewportOnly;
-  const mode = tableMode(isRuns, compactOnPanelWidth, viewport, layoutWidth ?? width);
+  const {isRuns, isPaged, compactOnPanelWidth, mode} = resolveTableLayout(options, bounds, viewport, width);
 
   // Supported Grafana versions expose query details through errors. A failed
   // request remains unavailable even when no details accompany its state.
@@ -512,7 +693,8 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
   if (!frame || fields.length === 0) {
     return <div className={shell}>UNKNOWN · No matching data</div>;
   }
-  const catalogStatus = runsCatalogStatus(frame, isRuns);
+  const staleNotice = isRuns ? staleCatalogNotice(frame) : undefined;
+  const catalogStatus = runsCatalogStatus(frame, isRuns, staleNotice);
   if (catalogStatus !== null) { return catalogStatus; }
   // Explicit compact summaries may use metadata hidden from the wide table.
   const summaryFields = resolveSummaryFields(frame, fields, options.compactFields);
@@ -520,6 +702,7 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
     return <div className={shell}>UNKNOWN · Required fields unavailable</div>;
   }
 
+  const hasLongReason = extendedReasonAvailable(fields, options.reasonDetailFields, row, isPaged);
   let table: React.ReactNode;
   if (mode === 'comparison') {
     table = <RunComparison frame={frame} rows={rowOrder} onDetails={selectRow} />;
@@ -527,32 +710,21 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
     table = (
       <CompactRows fields={summaryFields} row={row} isRuns={isRuns} isPaged={isPaged}
         title={props.title} currentPage={currentPage} rowCount={rowOrder.length}
-        onPageChange={setPage} onDetails={selectRow} />
+        fullRunId={isRuns ? fullRunIdentity(frame.fields, row) : undefined}
+        onPageChange={setPage} onDetails={selectRow} onReasonDetails={hasLongReason ? openReasonDetails : undefined} />
     );
   } else {
     table = (
-      <Table
-        data={displayFrame as DataFrame}
-        // PanelProps include the host border. Size the grid from the actual
-        // content box, retaining its one-pixel border on each side.
-        width={Math.max(0, (bounds?.width ?? width) - 2)}
-        height={Math.max(0, (bounds?.height ?? height) - 2)}
-        fieldConfig={fieldConfig}
-        enablePagination={(compactOnPanelWidth && !isRuns) || options.enablePagination === true || options.footer?.enablePagination === true}
-        cellHeight={options.cellHeight}
-        noHeader={options.showHeader === false}
-        sortBy={options.sortBy}
-        noPanelPadding
-        contentAwareWidthsEnabled
-        preventHorizontalOverflow
-        timeRange={timeRange}
-      />
+      <WideTable panel={props} frame={displayFrame as DataFrame} bounds={bounds} showReason={hasLongReason}
+        staleNotice={staleNotice} row={row} openReasonDetails={openReasonDetails}
+        compactOnPanelWidth={compactOnPanelWidth} isRuns={isRuns} />
     );
   }
 
   const detailFields = selectDetailFields(frame, fields, options.viewMode, isRuns, options.hiddenDetailFields);
   return (
     <div ref={setHost} className={tableClassName[mode]} data-bioetl-adaptive-table={mode}>
+      {staleNotice && <output className={catalogNoticeStyle}>{staleNotice}</output>}
       {table}
       <RunDetails fields={detailFields} row={detailRow} isRuns={isRuns}
         onDismiss={() => selectRow(null)} />

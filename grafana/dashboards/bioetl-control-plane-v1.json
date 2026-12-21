@@ -738,7 +738,7 @@
           },
           "links": [
             {
-              "title": "View replay checks",
+              "title": "Review Exact Replay Checks",
               "includeVars": false,
               "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9423&${__url_time_range}",
               "targetBlank": false
@@ -806,7 +806,7 @@
       ],
       "links": [
         {
-          "title": "View replay checks",
+          "title": "Review Exact Replay Checks",
           "includeVars": false,
           "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9423&${__url_time_range}",
           "targetBlank": false
@@ -832,7 +832,7 @@
       "transparent": true,
       "links": [
         {
-          "title": "View replay checks",
+          "title": "Review Exact Replay Checks",
           "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9423&${__url_time_range}",
           "targetBlank": false,
           "includeVars": false
@@ -2078,7 +2078,7 @@
           ],
           "links": [
             {
-              "title": "View replay checks",
+              "title": "Review Exact Replay Checks",
               "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9423&${__url_time_range}",
               "includeVars": false,
               "targetBlank": false
@@ -2463,7 +2463,7 @@
           ],
           "links": [
             {
-              "title": "View replay checks",
+              "title": "Review Exact Replay Checks",
               "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9423&${__url_time_range}",
               "includeVars": false,
               "targetBlank": false
@@ -3255,7 +3255,7 @@
           ],
           "links": [
             {
-              "title": "View replay checks",
+              "title": "Review Exact Replay Checks",
               "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9423&${__url_time_range}",
               "includeVars": false,
               "targetBlank": false
@@ -3637,7 +3637,7 @@
           ],
           "links": [
             {
-              "title": "View replay checks",
+              "title": "Review Exact Replay Checks",
               "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9423&${__url_time_range}",
               "includeVars": false,
               "targetBlank": false
@@ -4314,7 +4314,7 @@
           ],
           "links": [
             {
-              "title": "View replay checks",
+              "title": "Review Exact Replay Checks",
               "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9423&${__url_time_range}",
               "includeVars": false,
               "targetBlank": false

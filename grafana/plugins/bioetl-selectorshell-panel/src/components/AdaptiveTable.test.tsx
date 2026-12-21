@@ -108,7 +108,7 @@ it('compares twenty recent runs at the audit width with exact row actions', () =
       return 'success';
     }),
     getLinks: field.name === 'Overview' ? (({ valueRowIndex }: { valueRowIndex: number }) => [
-      { href: `/d/bioetl-overview-v2/3-run-overview?var-run_id=${runIds[valueRowIndex]}`, title: 'Run Overview', target: '_self' },
+      { href: `/d/bioetl-overview-v2/3-run-overview?var-run_id=${runIds[valueRowIndex]}`, title: 'Open Run Overview', target: '_self' },
     ]) as Field['getLinks'] : undefined,
   }));
   const options = { ...panel.options, sortBy: [{ displayName: 'Started (browser time)', desc: true }] };
@@ -123,7 +123,7 @@ it('compares twenty recent runs at the audit width with exact row actions', () =
   expect(rows[19]).toHaveTextContent('chembl_pipeline_0');
   expect(rows[4]).toHaveTextContent('1015');
   expect(rows[4]).toHaveTextContent('success');
-  expect(within(rows[4]).getByRole('link', { name: 'Open Overview' })).toHaveAttribute(
+  expect(within(rows[4]).getByRole('link', { name: 'Open Run Overview' })).toHaveAttribute(
     'href', `/d/bioetl-overview-v2/3-run-overview?var-run_id=${runIds[15]}`
   );
   fireEvent.click(within(rows[4]).getByRole('button', { name: 'Details for 00000015' }));
@@ -294,7 +294,7 @@ it('keeps complete provider-qualified pipelines and links across compact catalog
     for (const br of cell.querySelectorAll('wbr')) {
       expect(br.previousSibling?.textContent).toMatch(/_$/);
     }
-    expect(screen.getByRole('link', { name: 'Open Overview' })).toHaveAttribute('href', overviewUrl(index));
+    expect(screen.getByRole('link', { name: 'Open Run Overview' })).toHaveAttribute('href', overviewUrl(index));
   }
   expect(screen.getByRole('button', { name: 'Next run' })).toBeDisabled();
   expect(frame.fields.find(field => field.name === 'pipeline')!.values).toEqual(pipelines);
@@ -306,7 +306,7 @@ it('keeps all ten fields and every returned run accessible without widening the 
   for (const name of names) {
     expect(within(table).getByRole('rowheader', { name })).toBeInTheDocument();
   }
-  expect(screen.getByRole('link', { name: ids[0].slice(0, 8) })).toHaveAttribute('href', `/d/run?var-run_id=${ids[0]}`);
+  expect(screen.getByRole('link', { name: `Select this run ${ids[0]}` })).toHaveAttribute('href', `/d/run?var-run_id=${ids[0]}`);
   expect(screen.getByRole('button', { name: 'Previous run' })).toBeDisabled();
   fireEvent.click(screen.getByRole('button', { name: 'Next run' }));
   fireEvent.click(screen.getByRole('button', { name: 'Next run' }));
@@ -318,8 +318,35 @@ it('keeps all ten fields and every returned run accessible without widening the 
   expect(within(modal).getByText('backfill')).toBeInTheDocument();
   expect(within(modal).getByText('Full pipeline')).toBeInTheDocument();
   expect(within(modal).getByText('chembl_assay')).toBeInTheDocument();
-  expect(within(modal).getByRole('link', { name: ids[2].slice(0, 8) })).toHaveAttribute('href', `/d/run?var-run_id=${ids[2]}`);
+  expect(within(modal).getByRole('link', { name: `Select this run ${ids[2]}` })).toHaveAttribute('href', `/d/run?var-run_id=${ids[2]}`);
   expect(within(modal).getByRole('link', { name: 'Open report' })).toHaveAttribute('href', `/report/${ids[2]}`);
+});
+
+it.each([true, false])('separates selecting a run from the report action when report available=%s', (available) => {
+  viewport(662);
+  const panel = props();
+  const frame = panel.data.series[0];
+  const runField = frame.fields.find((field) => field.name === 'Run ID')!;
+  runField.getLinks = () => [
+    { href: `/d/run?var-run_id=${ids[0]}`, title: 'Select this run', target: '_self', origin: runField },
+    { href: `/report/${ids[0]}`, title: available ? 'Open report' : 'REPORT MISSING', target: '_self', origin: runField },
+  ];
+  render(<AdaptiveTable {...panel} width={600} />);
+  const selection = screen.getByRole('link', { name: `Select this run ${ids[0]}` });
+  expect(selection).toHaveAttribute('href', `/d/run?var-run_id=${ids[0]}`);
+  selection.focus();
+  expect(selection).toHaveFocus();
+  expect(selection).toHaveAttribute('data-run-id', ids[0]);
+  expect(selection).toHaveAttribute('title', `Select this run · ${ids[0]}`);
+  fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+  const dialog = within(screen.getByRole('dialog', { name: 'Run details' }));
+  if (available) {
+    expect(dialog.getByRole('link', { name: 'Open report' })).toHaveAttribute('href', `/report/${ids[0]}`);
+  } else {
+    expect(dialog.getByText('REPORT MISSING — final report unavailable')).toBeInTheDocument();
+    expect(dialog.queryByRole('link', { name: 'Open report' })).not.toBeInTheDocument();
+    expect(dialog.getByRole('link', { name: 'Check report availability' })).toHaveAttribute('href', `/report/${ids[0]}`);
+  }
 });
 
 it('keeps a 1920-pixel display at 200 percent zoom readable at 960 CSS pixels', () => {
@@ -495,6 +522,55 @@ it('does not count a valid-empty sentinel as a launch or offer actions for a mis
   expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
 });
 
+describe.each([[662, 600], [1280, 1050], [1920, 1550]])('catalog refresh status at viewport %i', (screenWidth, width) => {
+  const at = '2026-12-21T12:00:00+00:00';
+
+  it('shows the stale empty sentinel and its timestamp without run actions', () => {
+    viewport(screenWidth);
+    const panel = props();
+    panel.data.series[0] = {
+      length: 1,
+      fields: [
+        { name: 'catalog_label', type: 'string' as FieldType, config: { displayName: 'Pipeline' }, values: ['STALE · REFRESH FAILED'] },
+        { name: 'index_label', type: 'string' as FieldType, config: { displayName: 'Overview' }, values: [`Last success ${at}`] },
+      ],
+    };
+    render(<AdaptiveTable {...panel} width={width} />);
+    expect(screen.getByRole('status')).toHaveTextContent(`STALE · REFRESH FAILED · Last success ${at}`);
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+  });
+
+  it('retains the timestamp with an existing run and clears it on successful refresh', () => {
+    viewport(screenWidth);
+    const panel = props();
+    const frame = panel.data.series[0];
+    frame.length = 1;
+    frame.fields = frame.fields.map((field) => ({ ...field, values: [field.values[0]] }));
+    const pipeline = frame.fields.find((field) => field.name === 'Pipeline')!;
+    pipeline.values = ['STALE · chembl_assay'];
+    const metadata: Field = {
+      name: 'report_label', type: 'string' as FieldType, config: { custom: { hidden: true } },
+      values: [`REFRESH FAILED · Last success ${at} · Open report`],
+    };
+    frame.fields.push(metadata);
+    const view = render(<AdaptiveTable {...panel} width={width} />);
+    expect(screen.getByRole('status')).toHaveTextContent(`STALE · REFRESH FAILED · Last success ${at}`);
+    if (screenWidth < 1366) {
+      expect(screen.getByText('STALE · chembl_assay')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: `Select this run ${ids[0]}` })).toHaveAttribute('href', `/d/run?var-run_id=${ids[0]}`);
+    }
+    const freshFrame = {
+      ...frame,
+      fields: frame.fields.map((field) => field === pipeline
+        ? { ...field, values: ['chembl_assay'] }
+        : field === metadata ? { ...field, values: ['Open report'] } : field),
+    };
+    view.rerender(<AdaptiveTable {...panel} data={{ ...panel.data, series: [freshFrame] }} width={width} />);
+    expect(screen.queryByText(/STALE · REFRESH FAILED/)).not.toBeInTheDocument();
+  });
+});
+
 describe.each([683, 1920])('run index at viewport %i', (width) => {
   it.each(['TREE_MISSING', 'LAYOUT_UNHEALTHY', 'IDENTITY_UNHEALTHY'])('retains %s without offering an action', (reason) => {
     viewport(width);
@@ -588,7 +664,7 @@ it('keeps a nonserializable value unknown without crashing the remaining record'
   panelProps.data.series[0].fields.find((field) => field.name === 'Pipeline')!.values[0] = cyclic;
   render(<AdaptiveTable {...panelProps} />);
   expect(screen.getByText('UNKNOWN')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: ids[0].slice(0, 8) })).toHaveAttribute('href', `/d/run?var-run_id=${ids[0]}`);
+  expect(screen.getByRole('link', { name: `Select this run ${ids[0]}` })).toHaveAttribute('href', `/d/run?var-run_id=${ids[0]}`);
 });
 
 it.each([
@@ -617,6 +693,42 @@ it('keeps DQ status and its full reason accessible at 200 percent CSS width', ()
   expect(within(screen.getByRole('dialog')).getByText('Saved run evidence; CURRENT coverage is separate')).toBeInTheDocument();
 });
 
+it.each([1484, 683])('provides an explicit long-reason action and restores focus at width %i', (width) => {
+  viewport(width);
+  const panel = props();
+  const reasons = ['Runtime: no ledger', 'Control Plane: no manifest', 'Data Quality: absent checks',
+    'Provider: no observation', 'Gold: unknown counts', 'Workflow: no saved result'].join('; ');
+  panel.options = { ...panel.options, viewMode: 'record', compactFields: ['Data Quality', 'DQ reason'],
+    reasonDetailFields: ['DQ reason', 'Run reason'] };
+  panel.data.series[0] = { length: 1, fields: [
+    { name: 'Data Quality', type: 'string' as FieldType, config: {}, values: ['INCOMPLETE'] },
+    { name: 'DQ reason', type: 'string' as FieldType, config: {}, values: ['Missing journal'] },
+    { name: 'Run reason', type: 'string' as FieldType, config: {}, values: [reasons] },
+  ] };
+  render(<AdaptiveTable {...panel} width={width - 80} height={190} />);
+  const action = screen.getByRole('button', { name: 'Read full reasons' });
+  action.focus();
+  fireEvent.click(action);
+  const dialog = within(screen.getByRole('dialog'));
+  expect(dialog.getByText(reasons)).toBeInTheDocument();
+  expect(dialog.getByText('Missing journal')).toBeInTheDocument();
+  fireEvent.click(dialog.getByRole('button', { name: 'Close' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(action).toHaveFocus();
+});
+
+it.each([1484, 683])('does not add a full-reason action for short explanations at width %i', (width) => {
+  viewport(width);
+  const panel = props();
+  panel.options = { ...panel.options, viewMode: 'record', compactFields: ['DQ reason'],
+    reasonDetailFields: ['DQ reason', 'Run reason'] };
+  panel.data.series[0] = { length: 1, fields: ['DQ reason', 'Run reason'].map((name) => ({
+    name, type: 'string' as FieldType, config: {}, values: ['Processing completed'],
+  })) };
+  render(<AdaptiveTable {...panel} width={width - 80} height={190} />);
+  expect(screen.queryByRole('button', { name: 'Read full reasons' })).not.toBeInTheDocument();
+});
+
 it.each([
   ['https://github.com/SatoryKono/BioactivityDataAcquisition/UNKNOWN%20required%20evidence', false],
   ['', false],
@@ -641,7 +753,7 @@ it.each([
   const passport = within(dialog).queryByRole('link', { name: 'Workflow passport' });
   if (valid) { expect(passport).toHaveAttribute('href', href); }
   else { expect(passport).not.toBeInTheDocument(); }
-  expect(within(dialog).getByRole('link', { name: ids[0].slice(0, 8) })).toHaveAttribute('href', '/d/run?var-run_id=' + ids[0]);
+  expect(within(dialog).getByRole('link', { name: `Select this run ${ids[0]}` })).toHaveAttribute('href', '/d/run?var-run_id=' + ids[0]);
 });
 
 it('keeps the primary Overview action and copyable UTC start in the narrow catalog', () => {
@@ -656,11 +768,11 @@ it('keeps the primary Overview action and copyable UTC start in the narrow catal
     config: { custom: { hidden: true } },
   });
   const overview = fields.find((field) => field.name === 'Overview')!;
-  overview.getLinks = () => [{ href: '/d/overview?var-run_id=' + ids[0], title: 'Run Overview', target: '_self', origin: overview }];
+  overview.getLinks = () => [{ href: '/d/overview?var-run_id=' + ids[0], title: 'Open Run Overview', target: '_self', origin: overview }];
   panel.options.compactFields = ['Started (browser time)', 'Pipeline', 'Run ID', 'Overview'];
 
   render(<AdaptiveTable {...panel} />);
-  expect(screen.getByRole('link', { name: 'Open Overview' }))
+  expect(screen.getByRole('link', { name: 'Open Run Overview' }))
     .toHaveAttribute('href', '/d/overview?var-run_id=' + ids[0]);
   fireEvent.click(screen.getByRole('button', { name: 'Details' }));
   const dialog = within(screen.getByRole('dialog', { name: 'Run details' }));

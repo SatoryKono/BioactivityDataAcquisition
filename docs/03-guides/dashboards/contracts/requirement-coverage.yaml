@@ -10,7 +10,7 @@ dashboards:
     answer_panel_ids:
     - 9422
     next_action_tokens:
-    - View replay checks
+    - Review Exact Replay Checks
     basis_tokens:
     - SELECTED RUN
     - UNKNOWN
@@ -51,7 +51,8 @@ dashboards:
     answer_panel_ids:
     - 3010
     next_action_tokens:
-    - opens the persisted Report
+    - Run ID selects the launch
+    - Open report is a separate action
     basis_tokens:
     - no exact run
     - VALID EMPTY
