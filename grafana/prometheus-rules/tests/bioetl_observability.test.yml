@@ -2102,13 +2102,73 @@ tests:
   - name: dq-current-status-missing
     interval: 1m
     input_series:
-      - series: 'bioetl_dq_monitor_enabled{pipeline="chembl_target"}'
+      - series: 'bioetl_dq_monitor_enabled{pipeline="chembl_target",entity="target"}'
         values: "1+0x20"
+      - series: 'bioetl_dq_monitor_enabled{pipeline="chembl_target",entity="target_component"}'
+        values: "1+0x20"
+      - series: 'bioetl_dq_monitor_enabled{pipeline="chembl_assay"}'
+        values: "1+0x20"
+      - series: 'bioetl_records_processed_total{pipeline="chembl_assay",stage="bronze"}'
+        values: "1+0x20"
+      - series: 'bioetl_dq_monitor_enabled{pipeline="chembl_molecule"}'
+        values: "0+0x20"
+      - series: 'bioetl_records_processed_total{pipeline="chembl_publication",stage="bronze"}'
+        values: "1+0x20"
+      - series: 'bioetl_records_processed_total{pipeline="chembl_target",stage="bronze"}'
+        values: "_x18 1+0x2"
     alert_rule_test:
+      - eval_time: 14m
+        alertname: BioETLDQCurrentStatusMissing
+        exp_alerts: []
       - eval_time: 16m
         alertname: BioETLDQCurrentStatusMissing
         exp_alerts:
           - exp_labels:
+              pipeline: chembl_target
+              severity: warning
+            exp_annotations:
+              summary: "DQ current-status recording rule is missing"
+              description: "DQ monitoring is enabled but bioetl_dq_current_status is absent for at least one pipeline; first-screen DQ verdict panels may read UNKNOWN without raising threshold alerts."
+              runbook: "docs/05-operations/runbooks/pipeline-failure-dq.md"
+      - eval_time: 20m
+        alertname: BioETLDQCurrentStatusMissing
+        exp_alerts: []
+
+  - name: dq-current-status-missing-two-pipelines
+    interval: 1m
+    input_series:
+      - series: 'bioetl_dq_monitor_enabled{pipeline="chembl_target"}'
+        values: "1+0x20"
+      - series: 'bioetl_dq_monitor_enabled{pipeline="chembl_assay"}'
+        values: "1+0x20"
+      - series: 'bioetl_records_processed_total{pipeline="chembl_assay",stage="bronze"}'
+        values: "_x18 1+0x2"
+    alert_rule_test:
+      - eval_time: 14m
+        alertname: BioETLDQCurrentStatusMissing
+        exp_alerts: []
+      - eval_time: 16m
+        alertname: BioETLDQCurrentStatusMissing
+        exp_alerts:
+          - exp_labels:
+              pipeline: chembl_target
+              severity: warning
+            exp_annotations:
+              summary: "DQ current-status recording rule is missing"
+              description: "DQ monitoring is enabled but bioetl_dq_current_status is absent for at least one pipeline; first-screen DQ verdict panels may read UNKNOWN without raising threshold alerts."
+              runbook: "docs/05-operations/runbooks/pipeline-failure-dq.md"
+          - exp_labels:
+              pipeline: chembl_assay
+              severity: warning
+            exp_annotations:
+              summary: "DQ current-status recording rule is missing"
+              description: "DQ monitoring is enabled but bioetl_dq_current_status is absent for at least one pipeline; first-screen DQ verdict panels may read UNKNOWN without raising threshold alerts."
+              runbook: "docs/05-operations/runbooks/pipeline-failure-dq.md"
+      - eval_time: 20m
+        alertname: BioETLDQCurrentStatusMissing
+        exp_alerts:
+          - exp_labels:
+              pipeline: chembl_target
               severity: warning
             exp_annotations:
               summary: "DQ current-status recording rule is missing"
