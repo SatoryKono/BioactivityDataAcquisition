@@ -303,8 +303,22 @@ def test_explicit_status_mappings_use_semantic_or_neutral_foreground_colors(
             ) in {"rows", "record", "runs"}:
                 visual_type = "table"
             visual_options = current_view.get("options", options)
-            for status, color in mappings(panel.get("fieldConfig", {})):
-                if status in expected:
+            config = panel.get("fieldConfig", {})
+            defaults = config.get("defaults", {})
+            default_mode = defaults.get("custom", {}).get("cellOptions", {}).get("type")
+            groups = [(defaults.get("mappings", []), default_mode)]
+            for override in config.get("overrides", []):
+                properties = {
+                    prop["id"]: prop["value"] for prop in override["properties"]
+                }
+                mode = properties.get("custom.cellOptions", {}).get(
+                    "type", default_mode
+                )
+                groups.append((properties.get("mappings", []), mode))
+            for value_mappings, mode in groups:
+                for status, color in mappings(value_mappings):
+                    if status not in expected:
+                        continue
                     observed.add(status)
                     assert color in expected[status], (
                         profile,
@@ -313,8 +327,11 @@ def test_explicit_status_mappings_use_semantic_or_neutral_foreground_colors(
                         status,
                         color,
                     )
-                    if status == "WARN" and color == "text":
-                        assert visual_type == "table" or (
+                    if (status, color) in {
+                        ("WARN", "text"),
+                        ("OK", "semi-dark-green"),
+                    }:
+                        assert (visual_type == "table" and mode == "color-text") or (
                             visual_type == "stat"
                             and visual_options.get("colorMode") == "value"
                             and visual_options.get("text", {}).get("valueSize", 0) < 24
