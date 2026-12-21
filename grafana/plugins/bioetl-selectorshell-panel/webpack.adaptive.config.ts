@@ -15,7 +15,7 @@ export default async function adaptiveWebpackConfig(env: Env) {
         dir: path.resolve('dist-adaptive'),
         test: [/(^|\/)plugin\.json$/, /(^|\/)README\.md$/],
         rules: [
-          { search: /%VERSION%/g, replace: '1.1.12' },
+          { search: /%VERSION%/g, replace: '1.1.13' },
           { search: /%TODAY%/g, replace: '2026-12-21' },
           { search: /%PLUGIN_ID%/g, replace: 'bioetl-selectorshell-panel' },
           { search: /"keywords":\s*\[\s*"panel"\s*\]/g, replace: '"keywords": ["panel", "adaptive-table-v1"]' },
