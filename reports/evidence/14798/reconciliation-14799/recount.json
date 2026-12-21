@@ -1,0 +1,127 @@
+{
+  "issue": 14799,
+  "parent": 14626,
+  "protocol": "RF-111-inputs-v1",
+  "base": "021a735017302a5c82aeb97a220dbec84410c0cd",
+  "scope": "technical reconciliation of 14798 only",
+  "input_sha256": {
+    "14798/run.json": "cf1a973756846d27cf3baa444491fe9a922d81a97b7a37e361ebb2e8bc918fb8",
+    "14801/run.json": "5a0812fb74e3108753f4b14073aad3f657ba6174666e3e19c9e5d1ad388eaccd",
+    "14801/targets.csv": "ece0f11f3bb28f52b574192802058bd4dbfe9eabf76c1593dec27ef8b4439899",
+    "14798/rf008-cases.csv": "fb539fdff939f0030f0f3bfa73f02adb19eaea94327574ab6af40d104bf88c1f",
+    "14798/rf115-cases.csv": "0ce0addd96f33ee71432d2bcb89ec44cbf80416826e585d9ad399b9c480b94d5",
+    "14797/input-manifest.json": "48ed6d10f909555be8441d478da2db3c702bb09d9e578c65d65c3eee88829467",
+    "target-gold-v13/qualification.json": "c9395bfed6d0c41710471056f71e681643e2d91f2988a802c35e5dbe8ce9611f",
+    "14878/integration.json": "47540fb48c56fe77909b5b81c9e3c357eb486766ed28ae321cf73508f88caccc",
+    "target-gold-v13/rf003b-pairs.csv": "8a3c32fd7afef286ef15835e3afb59308c2b684c797553602ff9d49af53453d0",
+    "14797/protocol.md": "c4b91bf0a772b373ba0561238b5e69c0a20722f30aa34cf15f0a7fb8cfa50888"
+  },
+  "panels": {
+    "rf008": {
+      "source": "14798/rf008-cases.csv",
+      "named": 112,
+      "gold_eligible": 92,
+      "excluded": {
+        "unicellular": 19,
+        "acellular": 1
+      },
+      "source_links": 206,
+      "distinct_source_hashes": 14,
+      "scientific_remainder": 112
+    },
+    "rf115": {
+      "source": "14798/rf115-cases.csv",
+      "named": 1536,
+      "scientific_remainder": 1536
+    },
+    "intersection": 19,
+    "union": 1629,
+    "union_in_gold": 1609
+  },
+  "frames": {
+    "source": "14801/targets.csv",
+    "silver": 10714,
+    "gold": 9142,
+    "silver_only": 1572,
+    "unverified_candidate_evidence": 10714,
+    "unsampled_gold": 9142
+  },
+  "known_links": {
+    "pairs": 380,
+    "recipients": 150,
+    "donors": 251,
+    "linked_groups": 12,
+    "groups_including_singletons": 8753,
+    "complete": false,
+    "donors_on_panels": 5,
+    "recipients_on_panels": 70
+  },
+  "synthetic": {
+    "archived_design_check": "FAIL",
+    "reason": "stratum_b: n/N != recorded inclusion_probability",
+    "replays": [
+      {
+        "name": "recorded_sizes",
+        "populations": [
+          4,
+          4
+        ],
+        "selected": [
+          2,
+          2
+        ],
+        "probabilities": [
+          "1/2",
+          "1/2"
+        ],
+        "weights": [
+          "2",
+          "2"
+        ],
+        "numerator": "4",
+        "denominator": "6",
+        "known_share": "2/3",
+        "lower": "1/2",
+        "upper": "3/4",
+        "variance": "5/81"
+      },
+      {
+        "name": "unequal_weight_fixture",
+        "populations": [
+          4,
+          3
+        ],
+        "selected": [
+          2,
+          2
+        ],
+        "probabilities": [
+          "1/2",
+          "2/3"
+        ],
+        "weights": [
+          "2",
+          "3/2"
+        ],
+        "numerator": "7/2",
+        "denominator": "11/2",
+        "known_share": "7/11",
+        "lower": "1/2",
+        "upper": "5/7",
+        "variance": "1016/14641"
+      }
+    ]
+  },
+  "qualification": {
+    "candidate_sha256": null,
+    "rf008": "BLOCKED",
+    "rf115": "BLOCKED",
+    "receipt": null,
+    "approved_reference": null,
+    "seed": null,
+    "accuracy": null,
+    "decision": "NO-GO",
+    "parent_ready": false,
+    "production_admitted": false
+  }
+}
