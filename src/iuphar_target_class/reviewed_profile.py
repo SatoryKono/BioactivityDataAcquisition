@@ -25,6 +25,7 @@ class Assessment:
     source: str
     position: int
     record: Record
+    previous_labels: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,11 +64,14 @@ class ReviewedProfile:
             != record["form_sha256"]
             or json.loads(str(row["target_components"]))["accession"]
             != record["accession"]
+            or observed.effective_subclasses != review.previous_labels
             or observed.effective_subclasses != row["effective_subclasses"]
             or observed.target_subclass_evidence != row["target_subclass_evidence"]
         ):
             raise ValueError(f"review and Gold form disagree for {target}")
-        if (
+        if "gold_evidence_sha256" in record:
+            _verify_packet(record, row, observed.target_subclass_evidence)
+        elif (
             observed.reason != record["reason"]
             or observed.effective_subclasses != "[]"
             or row["effective_class"] != "Receptor"
@@ -141,8 +145,102 @@ def load_gpcr_profile(root: Path) -> ReviewedProfile:
         ):
             raise ValueError("inconsistent GPCR review")
         reviews[key] = Assessment(
-            "14833/review.csv", position, MappingProxyType(record)
+            "14833/review.csv",
+            position,
+            MappingProxyType(record),
+            original["previous_labels"],
         )
     if reviews.keys() != registry.keys() or len(reviews) != 86:
         raise ValueError("incomplete GPCR evidence")
     return ReviewedProfile(addressed, MappingProxyType(reviews))
+
+
+def _verify_packet(record: Record, row: Row, proof: str) -> None:
+    historical = json.loads(proof)
+    if (
+        sha256(proof.encode()).hexdigest() != record["gold_evidence_sha256"]
+        or historical["reason"] != record["gold_v13_reason"]
+        or row["entity_id"] != record["entity_id"]
+        or row["effective_class"] != record["parent"]
+    ):
+        raise ValueError("packet and Gold evidence disagree")
+    if record["parent"] != "Enzyme":
+        raise ValueError("unknown packet parent")
+    assignment = historical["effective_subclass"]
+    ec = json.loads(str(row["ec_evidence"]))
+    expected_sources = None if record["reason"] == "no_bound_ec" else ec["sources"]
+    if (
+        historical.get("ec_sources") != expected_sources
+        or assignment["reason"] != record["reason"]
+        or assignment["kind"] != "unresolved"
+        or row["effective_subclasses"] != '["Unresolved enzyme subclass"]'
+    ):
+        raise ValueError("unresolved EC evidence changed")
+
+
+_ENZYME_PACKETS = {
+    14906: "c3643fcd68b60c79366c56ad9c342905619ec2a29cf9f16bee37be26e724f312",
+    14907: "110aae56e44d0f6389fbfb5436115c3a17e3f1fde3a1e49574be61492bf01840",
+    14908: "f2984098ec5d7a1c36000adb82ec026feae20cf72a69b2beeb2b94d81c8e9c60",
+}
+
+
+def _packet_profile(
+    root: Path, parent: str, packets: Mapping[int, str]
+) -> ReviewedProfile:
+    addressed = load_addressed_profile(root)
+    evidence = root / "reports/evidence"
+    reviews: dict[str, Assessment] = {}
+    originals: dict[str, dict[str, str]] = {}
+    ordered: list[str] = []
+    registry = b""
+    for packet, (issue, pin) in enumerate(packets.items(), 1):
+        manifest = json.loads(_checked(evidence / str(issue) / "manifest.json", pin))
+        registry_digest = manifest["source_sha256"]["decisions-979.csv"]
+        if not reviews:
+            registry = _checked(evidence / "14782/decisions-979.csv", registry_digest)
+            originals = {
+                r["target_id"]: r
+                for r in read_csv_records(registry)[1]
+                if r["parent"] == parent and r["in_l2c"] == "0"
+            }
+            ordered = sorted(originals)
+        if (
+            manifest["revision"] != 2
+            or manifest["parent"] != parent
+            or manifest["start_index"] != len(reviews)
+            or manifest["cohort_total"] != len(ordered)
+            or sha256(registry).hexdigest() != registry_digest
+        ):
+            raise ValueError("unexpected scientific review revision")
+        name = f"{issue}/packet{packet}-review.csv"
+        _, rows = read_csv_records(_checked(evidence / name, manifest["csv_sha256"]))
+        if len(rows) != manifest["packet_total"]:
+            raise ValueError("incomplete packet")
+        for pos, item in enumerate(rows, 1):
+            target = item["target_id"]
+            original = originals[target]
+            _match(item, original)
+            if (
+                target != ordered[len(reviews)]
+                or item["seq"] != str(pos)
+                or any(
+                    item[k] != original[k]
+                    for k in ("parent", "entity_id", "approved_label")
+                )
+                or item["verdict"] != "HOLD"
+                or item["gate"] != "PENDING_INDEPENDENT_REVIEW"
+                or item["production_admitted"] != "0"
+            ):
+                raise ValueError("unverified packet row")
+            reviews[target] = Assessment(
+                name, pos, MappingProxyType(item), original["previous_labels"]
+            )
+    if not reviews or reviews.keys() != originals.keys():
+        raise ValueError("incomplete reviewed cohort")
+    return ReviewedProfile(addressed, MappingProxyType(reviews))
+
+
+def load_enzyme_profile(root: Path) -> ReviewedProfile:
+    """Use the reviewed EC cohort only, excluding all historical assignments."""
+    return _packet_profile(root, "Enzyme", _ENZYME_PACKETS)
