@@ -4329,6 +4329,10 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         TAXONOMY_COMPONENT_ROLE_REVIEW_TEST,
         *TAXONOMY_STABILITY_TESTS,
     ),
+    "reports/evidence/14826/": (
+        "tests/integration/composite/test_reviewed_other_protein_readback.py",
+        IUPHAR_REVIEWED_PROFILE_TEST,
+    ),
     "reports/evidence/14827/": (
         "tests/contract/test_enzyme_activity_cohort.py",
         ENZYME_ACTIVITY_READBACK_TEST,

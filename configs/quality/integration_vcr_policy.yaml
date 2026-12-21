@@ -322,6 +322,7 @@ tracked_suite_inventory:
     - tests/integration/composite/test_molecule_pipeline.py
     - tests/integration/composite/test_other_protein_group_readback.py
     - tests/integration/composite/test_receptor_gold_readback.py
+    - tests/integration/composite/test_reviewed_other_protein_readback.py
     - tests/integration/composite/test_target_candidate_post_join.py
     - tests/integration/composite/test_target_classification_post_join.py
     - tests/integration/composite/test_target_classification_restore.py
