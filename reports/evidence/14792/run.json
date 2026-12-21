@@ -1,0 +1,120 @@
+{
+  "issue": 14792,
+  "parent": 14618,
+  "decision": "NO-GO",
+  "qualified": false,
+  "release_authorized": false,
+  "scientific_acceptance": false,
+  "write_authorized": false,
+  "base": "8d9cf32e481e693bb78b00129e5257b8cca3e401",
+  "original_experiment_base": "4819a4ce933169c8c09d520bc0dce912bb7fcdf8",
+  "archived_candidate": "1b48e256b66a2962435124b3294810c879105e86",
+  "versions": {
+    "chembl": 37,
+    "target_contract": "3.7.0",
+    "composite_gold_contract": "1.7.0",
+    "silver": {
+      "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "rows": 10714,
+      "version": 24
+    },
+    "gold": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "excluded": {
+        "acellular": 245,
+        "multicomponent_target_id": "CHEMBL3390824",
+        "unicellular": 1326
+      },
+      "rows": 9142,
+      "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "version": 13
+    }
+  },
+  "profiles": {
+    "base": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "l2c": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2"
+  },
+  "control_source": {
+    "accession": "O75747",
+    "codes": [
+      "2.7.1.137",
+      "2.7.1.154"
+    ],
+    "column": "target_components.target_component_synonyms.EC_NUMBER",
+    "component_id": 4785,
+    "document_sha256": "6ff3b3aa4d0378b29e20dbdf4ca4cf99d519bb20cbe537881d0c8fac721221e0",
+    "file": "batch_2026-12-16_9c9cf933-3ed5-5bc7-bec2-853041336e3f.jsonl.zst",
+    "file_sha256": "234ba66854d59262feb60bc4eb728d9370ccd4d3e36bebe8f97528515ac5302a",
+    "form": "Phosphatidylinositol 3-kinase C2 domain-containing subunit gamma",
+    "jsonl_sha256": "ecf8f5fc65918a1ab00c41b580ebc06f737cd1aa0541871dbbcfda5cbd9de56f",
+    "line": 338,
+    "provider": "chembl",
+    "release": "37",
+    "serialization": "original UTF-8 JSON bytes excluding CR and LF",
+    "target_id": "CHEMBL1163120",
+    "taxon": 9606
+  },
+  "original_probe": {
+    "expected_mutations": 60,
+    "confirmed": 0,
+    "reason": "ORIGINAL_SERIES_NOT_RECOVERED"
+  },
+  "supplemental": {
+    "synthetic_schema_envelope": true,
+    "controls": 6,
+    "mutations": 78,
+    "structural_false_admissions": 54,
+    "bound_false_admissions": 0
+  },
+  "regression": {
+    "all": 39712,
+    "controls_a": 84,
+    "changed_a": 24,
+    "controls_b": 24,
+    "compact_rejected_b": 12
+  },
+  "projection": {
+    "rows": 6,
+    "deletion_or_replacement_refused": 576,
+    "different_key_refused": 30,
+    "physical_rf112": "NOT_RUN"
+  },
+  "blockers": [
+    "RF103_NOT_QUALIFIED",
+    "ORIGINAL_SERIES_NOT_RECOVERED",
+    "HISTORICAL_UNIPROT_NOT_PINNED",
+    "EXPERIMENT_ONLY",
+    "RF112_NOT_RUN"
+  ],
+  "local_sha256": {
+    "rf108-diagnostic-20261221/SHA256SUMS": "dcedc30960d96a7cac6129841b65c42501ec610210d78f3be35f05a10535909e",
+    "rf108-diagnostic-20261221/bound-controls.json": "b97a2e4a00f39ca685760a059b37f815b667e5bc71ef8c3e9587e6273ca0238c",
+    "rf108-diagnostic-20261221/bound-source.json": "c19a78bb282ea70246f6a523938a7e01865545b120e5703d0b621d3cf2ba76ac",
+    "rf108-diagnostic-20261221/historical-recheck.csv": "39e2e7b93ce8783dfd12719e486c44ac4ba29b27c80bca9490a4c35089bc145f",
+    "rf108-diagnostic-20261221/readback-v2.py": "55746aa09a26c196ffa029714883559b9fed3377ea80386d2127440e7ca4ec1a",
+    "rf108-diagnostic-20261221/readback.json": "3dbcbb808cc091bd4eba9cf51c758fb0d80b45e6e1d90d647b52171c3b43f1c9",
+    "rf108-diagnostic-20261221/regression.csv": "5198629ead50a8103aade1efa63a3306ca8388b79409d5f537fa56ad7bdc5ead",
+    "rf108-diagnostic-20261221/binding.json": "c555c04bcafab7e6ed3e45a132c80c64e5eaf9d308e996ca9b776773d547436a",
+    "rf108-diagnostic-20261221/projection-pin-v2.json": "feaf95e10009cbaef6cde41d3c98b827f29c7db9d5b671471139c486bf1023cf",
+    "rf108-diagnostic-20261221/controls-base-silver.json": "df5647b1fe823b4f476edc0452abea5f426fb83626c19f9fab1ea2bb78952e1a",
+    "rf108-diagnostic-20261221/controls-base-gold.json": "6b730570f1bf16045d800886ecde436657445379f921a4a62ad3122d9adb2fc3",
+    "rf108-diagnostic-20261221/controls-l2c-silver.json": "c1c4f31c270887cdb0bc5fec6e919a571b26b21295149959bf65f177ca4f5f32",
+    "rf108-diagnostic-20261221/controls-l2c-gold.json": "5628415a774c50b9e8f11cfa751f5c86300561f54d874474434c473152a92080",
+    "etl-16-15037-20261221/source-recovery.json": "75b8b0d0e8f98008af079d9cd980f6208b2997d241ba332b36ee3cf5c8194e54",
+    "target-etl-16-20261221/ec.csv": "dd51e118461289e3e0970a98664cbebe278e0a6000adfa794fb61e35ae230dda"
+  },
+  "input_sha256": {
+    "14791/input-manifest.json": "b4180d66e37aabfb6f03b635eabdfcd50de5e505b6ac13b2a32499325b558aa4",
+    "14791/protocol.md": "b6cd78b9ee9407a23d94ebb5c9d9a955492000548348071bc8abe1506cb03243",
+    "14801/targets.csv": "ece0f11f3bb28f52b574192802058bd4dbfe9eabf76c1593dec27ef8b4439899",
+    "14801/scenarios.csv": "e855990d09931ccce3b3c4bfecd646f0ed5d3b96821a682f23aa6a0373af05bb"
+  },
+  "output_sha256": {
+    "cases.csv": "340d2ebe6717b785750639c9771b6804510da90e3c2623f8aad92c3d38394a56",
+    "ec.csv": "c3600b67ac900817387eb1ac7b671c199e69b55aaa6410bc08920ad2cdfdabfa",
+    "historical.csv": "57113a78dc772c680326a1d11138529fc51947ee6631acb70a2dce013567bfa1",
+    "population.csv": "e83af82098e004f0224ba7bb61dc2461df420736bd08f4f5792653798c86c947",
+    "projection.json": "5f5a0a3633fe0f97a21894d3b253be6be7259f84297e462758810428baa2e928",
+    "readback.json": "d24180a9f0e1e897a1ddd3926d1c334ad260c3068c0c5f57a5e41dca5c109d31"
+  }
+}
