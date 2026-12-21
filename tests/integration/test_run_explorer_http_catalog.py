@@ -41,7 +41,7 @@ _BARE_VAR_RE = re.compile(
 )
 _RAW_PASSPORT_MARKERS = (
     "pipeline_passport_url:raw",
-    "workflow_passport_path:raw",
+    "workflow_passport_url:raw",
     "report_url:raw",
 )
 
@@ -178,8 +178,7 @@ def test_recent_report_link_preserves_row_url_through_transforms(profile: str) -
     assert footer["fields"] == [organize["renameByName"]["run_label"]]
     assert footer["reducer"] == ["count"]
     assert any(
-        link["url"].endswith("/${__data.fields.workflow_passport_path:raw}")
-        for link in links
+        link["url"] == "${__data.fields.workflow_passport_url:raw}" for link in links
     )
     overview = urlparse(overrides["Overview"]["links"][0]["url"])
     assert overview.path.startswith("/d/bioetl-overview-v2/")
