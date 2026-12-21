@@ -4061,7 +4061,7 @@ dashboards:
         - backend_error
         render_profiles: *id012
         service_observation:
-          purpose: Use Refresh to request a new snapshot. The 5m window applies to HTTP rates only. Completed HTTP codes 100–599 for job=grafana. 5xx is a percentage of the same requests. No telemetry includes an undefined ratio with zero traffic. The raw -1 label is outside the HTTP denominator.
+          purpose: Use Refresh to request a new snapshot. The 5m window applies to HTTP rates only. Completed HTTP codes 100–599 for job=grafana. 5xx is a percentage of the same requests. HTTP 5xx is INCOMPLETE if any observed HTTP series has fewer than two samples in 5m; N/A means no telemetry or zero traffic. The raw -1 label is outside the HTTP denominator.
           datasource:
             type: prometheus
             uid: prometheus

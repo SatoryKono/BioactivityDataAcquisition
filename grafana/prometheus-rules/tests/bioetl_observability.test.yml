@@ -3963,10 +3963,7 @@ tests:
       - series: grafana_http_request_duration_seconds_count{job="grafana",status_code="-1"}
         values: 0+20x6
     promql_expr_test:
-      - expr: round(((100 * ((sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"5[0-9][0-9]"}[5m])))
-          or (0 * sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m]))))
-          / (sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])) >
-          0)) or vector(NaN)), 0.000001)
+      - expr: round(((100 * ((sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"5[0-9][0-9]"}[5m]))) or (0 * sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])))) / (sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])) > 0) unless on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m]) < 2) > 0)) or (vector(-1) and on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m]) < 2) > 0)) or vector(NaN)), 0.000001)
         eval_time: 5m
         exp_samples:
           - labels: '{}'
@@ -3977,17 +3974,149 @@ tests:
       - series: grafana_http_request_duration_seconds_count{job="grafana",status_code="200"}
         values: '0x6'
     promql_expr_test:
-      - expr: ((100 * ((sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"5[0-9][0-9]"}[5m])))
-          or (0 * sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m]))))
-          / (sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])) >
-          0)) or vector(NaN)) != bool ((100 * ((sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"5[0-9][0-9]"}[5m])))
-          or (0 * sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m]))))
-          / (sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])) >
-          0)) or vector(NaN))
+      - expr: ((100 * ((sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"5[0-9][0-9]"}[5m]))) or (0 * sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])))) / (sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])) > 0) unless on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m]) < 2) > 0)) or (vector(-1) and on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m]) < 2) > 0)) or vector(NaN)) != bool ((100 * ((sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"5[0-9][0-9]"}[5m]))) or (0 * sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])))) / (sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])) > 0) unless on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m]) < 2) > 0)) or (vector(-1) and on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m]) < 2) > 0)) or vector(NaN))
         eval_time: 5m
         exp_samples:
           - labels: '{}'
             value: 1
+  - name: grafana-http-5xx-one-5xx-observation
+    interval: 1m
+    input_series:
+    - &id001
+      series: grafana_http_request_duration_seconds_count{job="grafana",status_code="200",instance="a"}
+      values: _ _ _ _ 0 99
+    - series: grafana_http_request_duration_seconds_count{job="grafana",status_code="500",instance="a"}
+      values: _ _ _ _ _ 1
+    promql_expr_test:
+    - expr: (100 * ((sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"5[0-9][0-9]"}[5m]))) or
+        (0 * sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])))) / (sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m]))
+        > 0) unless on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])
+        < 2) > 0)) or (vector(-1) and on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])
+        < 2) > 0)) or vector(NaN)
+      eval_time: 5m
+      exp_samples:
+      - labels: '{}'
+        value: -1
+  - name: grafana-http-5xx-confirmed-zero
+    interval: 1m
+    input_series:
+    - *id001
+    - series: grafana_http_request_duration_seconds_count{job="grafana",status_code="500",instance="a"}
+      values: _ _ _ _ 1 1
+    promql_expr_test:
+    - expr: (100 * ((sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"5[0-9][0-9]"}[5m]))) or
+        (0 * sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])))) / (sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m]))
+        > 0) unless on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])
+        < 2) > 0)) or (vector(-1) and on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])
+        < 2) > 0)) or vector(NaN)
+      eval_time: 5m
+      exp_samples:
+      - labels: '{}'
+        value: 0
+  - name: grafana-http-5xx-confirmed-one-percent
+    interval: 1m
+    input_series:
+    - *id001
+    - series: grafana_http_request_duration_seconds_count{job="grafana",status_code="500",instance="a"}
+      values: _ _ _ _ 0 1
+    promql_expr_test:
+    - expr: (100 * ((sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"5[0-9][0-9]"}[5m]))) or
+        (0 * sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])))) / (sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m]))
+        > 0) unless on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])
+        < 2) > 0)) or (vector(-1) and on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])
+        < 2) > 0)) or vector(NaN)
+      eval_time: 5m
+      exp_samples:
+      - labels: '{}'
+        value: 1
+  - name: grafana-http-5xx-absent-5xx
+    interval: 1m
+    input_series:
+    - *id001
+    promql_expr_test:
+    - expr: (100 * ((sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"5[0-9][0-9]"}[5m]))) or
+        (0 * sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])))) / (sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m]))
+        > 0) unless on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])
+        < 2) > 0)) or (vector(-1) and on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])
+        < 2) > 0)) or vector(NaN)
+      eval_time: 5m
+      exp_samples:
+      - labels: '{}'
+        value: 0
+  - name: grafana-http-5xx-no-traffic
+    interval: 1m
+    input_series:
+    - series: grafana_http_request_duration_seconds_count{job="grafana",status_code="200",instance="a"}
+      values: _ _ _ _ 1 1
+    promql_expr_test:
+    - expr: ((100 * ((sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"5[0-9][0-9]"}[5m])))
+        or (0 * sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])))) /
+        (sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])) > 0) unless
+        on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])
+        < 2) > 0)) or (vector(-1) and on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])
+        < 2) > 0)) or vector(NaN)) != bool ((100 * ((sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"5[0-9][0-9]"}[5m])))
+        or (0 * sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])))) /
+        (sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])) > 0) unless
+        on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])
+        < 2) > 0)) or (vector(-1) and on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])
+        < 2) > 0)) or vector(NaN))
+      eval_time: 5m
+      exp_samples:
+      - labels: '{}'
+        value: 1
+  - name: grafana-http-5xx-no-telemetry
+    interval: 1m
+    input_series: []
+    promql_expr_test:
+    - expr: ((100 * ((sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"5[0-9][0-9]"}[5m])))
+        or (0 * sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])))) /
+        (sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])) > 0) unless
+        on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])
+        < 2) > 0)) or (vector(-1) and on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])
+        < 2) > 0)) or vector(NaN)) != bool ((100 * ((sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"5[0-9][0-9]"}[5m])))
+        or (0 * sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])))) /
+        (sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])) > 0) unless
+        on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])
+        < 2) > 0)) or (vector(-1) and on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])
+        < 2) > 0)) or vector(NaN))
+      eval_time: 5m
+      exp_samples:
+      - labels: '{}'
+        value: 1
+  - name: grafana-http-5xx-reset-5xx
+    interval: 1m
+    input_series:
+    - *id001
+    - series: grafana_http_request_duration_seconds_count{job="grafana",status_code="500",instance="a"}
+      values: _ _ _ _ 10 0
+    promql_expr_test:
+    - expr: (100 * ((sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"5[0-9][0-9]"}[5m]))) or
+        (0 * sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])))) / (sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m]))
+        > 0) unless on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])
+        < 2) > 0)) or (vector(-1) and on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])
+        < 2) > 0)) or vector(NaN)
+      eval_time: 5m
+      exp_samples:
+      - labels: '{}'
+        value: 0
+  - name: grafana-http-5xx-mixed-instances
+    interval: 1m
+    input_series:
+    - *id001
+    - series: grafana_http_request_duration_seconds_count{job="grafana",status_code="500",instance="a"}
+      values: _ _ _ _ 0 1
+    - series: grafana_http_request_duration_seconds_count{job="grafana",status_code="200",instance="b"}
+      values: _ _ _ _ _ 10
+    promql_expr_test:
+    - expr: (100 * ((sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"5[0-9][0-9]"}[5m]))) or
+        (0 * sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])))) / (sum(rate(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m]))
+        > 0) unless on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])
+        < 2) > 0)) or (vector(-1) and on() (count(count_over_time(grafana_http_request_duration_seconds_count{job="grafana",status_code=~"[1-5][0-9][0-9]"}[5m])
+        < 2) > 0)) or vector(NaN)
+      eval_time: 5m
+      exp_samples:
+      - labels: '{}'
+        value: -1
   - name: service-dashboard-missing-scrape-target
     interval: 1m
     input_series:
