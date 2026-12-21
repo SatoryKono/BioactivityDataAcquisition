@@ -7285,7 +7285,7 @@
                         "options": {
                           "0": {
                             "text": "INCOMPLETE",
-                            "color": "orange"
+                            "color": "text"
                           },
                           "1": {
                             "text": "COMPLETE",
@@ -7433,7 +7433,7 @@
                         "options": {
                           "0": {
                             "text": "INCOMPLETE",
-                            "color": "orange"
+                            "color": "text"
                           },
                           "1": {
                             "text": "COMPLETE",
@@ -7660,7 +7660,7 @@
                         "options": {
                           "0": {
                             "text": "INCOMPLETE",
-                            "color": "orange"
+                            "color": "text"
                           },
                           "1": {
                             "text": "COMPLETE",
@@ -12054,7 +12054,7 @@
                         "options": {
                           "0": {
                             "text": "INCOMPLETE",
-                            "color": "orange"
+                            "color": "text"
                           },
                           "1": {
                             "text": "COMPLETE",
