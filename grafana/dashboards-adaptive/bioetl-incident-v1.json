@@ -2960,7 +2960,7 @@
           "id": 22010,
           "type": "bioetl-selectorshell-panel",
           "title": "Inspect Global Suspects (Full)",
-          "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. Unverified suspects are not verified causes. VALID EMPTY is an empty suspect list, not proof of a healthy fleet. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Choose run opens the catalog for the signal pipeline. The ranked metrics do not identify a run. For exact run evidence, use Inspect Selected Run. Inspect signals opens global measurements when no pipeline is identified. Browser Back restores the previous Incident filters. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
+          "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. Unverified suspects are not verified causes. VALID EMPTY is an empty suspect list, not proof of a healthy fleet. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Choose run opens the catalog for the signal pipeline. The ranked metrics do not identify a run. For exact run evidence, use Inspect Selected Run. Inspect signals opens global measurements when no pipeline is identified. Browser Back restores the previous Incident filters. Run Type is the recorded row scope; All / unspecified means no run type was recorded. Choose run uses that row's pipeline and run type (All when unspecified). Rank distinguishes each returned observation; repeated Object, Signal, Run Type and Domain rows show repeated observations, whose multiplicity is the number of matching ranks, not unique causes. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
           "gridPos": {
             "x": 0,
             "y": 25,
@@ -3247,12 +3247,12 @@
                     }
                   },
                   {
-                    "id": "custom.hidden",
-                    "value": true
-                  },
-                  {
                     "id": "custom.width",
                     "value": 100
+                  },
+                  {
+                    "id": "custom.hidden",
+                    "value": false
                   }
                 ]
               },
@@ -3594,6 +3594,22 @@
                     }
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Run Type"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": false
+                  },
+                  {
+                    "id": "noValue",
+                    "value": "All / unspecified"
+                  }
+                ]
               }
             ]
           },
@@ -3746,25 +3762,27 @@
                       "object": false,
                       "reason": true,
                       "row_index": true,
-                      "run_type": true,
+                      "run_type": false,
                       "severity": true,
                       "route_context": true,
-                      "action_dashboard_uid": false,
+                      "action_dashboard_uid": true,
                       "incident_scope": true,
-                      "route_pipeline": true
+                      "route_pipeline": true,
+                      "action_scope": true
                     },
                     "indexByName": {
                       "Rank": 0,
                       "object": 1,
                       "signal": 2,
-                      "confidence": 3,
-                      "freshness": 4,
-                      "action": 5,
-                      "Value": 6,
-                      "pipeline": 7,
-                      "provider": 8,
-                      "action_detail": 9,
-                      "domain": 10
+                      "run_type": 3,
+                      "domain": 4,
+                      "confidence": 5,
+                      "freshness": 6,
+                      "action": 7,
+                      "Value": 8,
+                      "pipeline": 9,
+                      "provider": 10,
+                      "action_detail": 11
                     },
                     "renameByName": {
                       "Value": "Severity",
@@ -3776,7 +3794,8 @@
                       "object": "Object",
                       "pipeline": "Pipeline",
                       "provider": "Provider",
-                      "signal": "Signal"
+                      "signal": "Signal",
+                      "run_type": "Run Type"
                     }
                   }
                 }

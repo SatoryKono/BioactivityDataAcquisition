@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-21T23:00:20.724658+00:00",
+  "generated_at": "2026-12-21T23:09:04.456039+00:00",
   "summary": {
     "total_scripts": 811,
     "status_counts": {
@@ -26235,7 +26235,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_incident_explanations.py",
-          "line": 845,
+          "line": 851,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._dashboard_state_followup import override"
         },
