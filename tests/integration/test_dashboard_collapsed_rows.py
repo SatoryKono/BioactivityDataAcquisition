@@ -214,15 +214,15 @@ def test_dq_saved_evidence_drops_identity_and_keeps_expanded_geometry(
     dashboard = load_dashboard(Path("grafana") / profile / "bioetl-dq-v2.json")
     panels = {panel["id"]: panel for panel in get_dashboard_panels(dashboard)}
     assert 9452 not in panels
-    assert panels[9400]["gridPos"] == {"x": 0, "y": 0, "w": 14, "h": 4}
-    assert panels[9402]["gridPos"] == {"x": 14, "y": 0, "w": 10, "h": 7}
-    assert panels[1000]["gridPos"] == {"x": 0, "y": 4, "w": 14, "h": 3}
-    assert (
-        panels[9400]["gridPos"]["y"] + panels[9400]["gridPos"]["h"]
-        == panels[1000]["gridPos"]["y"]
-    )
+    assert panels[1000]["gridPos"] == {"x": 0, "y": 0, "w": 24, "h": 2}
+    assert panels[9400]["gridPos"] == {"x": 0, "y": 2, "w": 14, "h": 5}
+    assert panels[9402]["gridPos"] == {"x": 14, "y": 2, "w": 10, "h": 5}
     assert (
         panels[1000]["gridPos"]["y"] + panels[1000]["gridPos"]["h"]
+        == panels[9400]["gridPos"]["y"]
+    )
+    assert (
+        panels[9400]["gridPos"]["y"] + panels[9400]["gridPos"]["h"]
         == panels[9402]["gridPos"]["y"] + panels[9402]["gridPos"]["h"]
     )
     row = next(panel for panel in dashboard["panels"] if panel.get("id") == 9450)

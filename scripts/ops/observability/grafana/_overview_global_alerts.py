@@ -25,7 +25,7 @@ _INCIDENT_URL = build_handoff_url(
 
 OVERVIEW_ALERT_SUBTITLE_ID = 1001  # legacy id; panel is removed on rebuild
 OVERVIEW_ALERT_TABLE_TITLE = "Monitor Global Alert Snapshot"
-OVERVIEW_NAV_HEIGHT = 3
+OVERVIEW_NAV_HEIGHT = 2  # Unified Top Command Rail v4: panel 1000 is h=2
 _OVERVIEW_ALERT_GUIDANCE = (
     "Choose a Run ID to inspect its saved assessment. "
     "Fleet alerts have their own time and scope."

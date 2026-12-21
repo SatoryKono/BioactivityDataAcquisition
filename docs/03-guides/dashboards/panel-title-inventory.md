@@ -14,9 +14,9 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 
 | Dashboard | Panel ID | Title |
 | --- | ---: | --- |
+| bioetl-control-plane-v1.json | 1000 | Navigate Dashboards |
 | bioetl-control-plane-v1.json | 9422 | Review Exact Replay Readiness |
 | bioetl-control-plane-v1.json | 9400 | Inspect Scope & Evidence |
-| bioetl-control-plane-v1.json | 1000 | Navigate Dashboards |
 | bioetl-control-plane-v1.json | 9423 | Review Exact Replay Checks |
 | bioetl-control-plane-v1.json | 9408 | Review Replay Evidence |
 | bioetl-control-plane-v1.json | 9418 | Review Selected-Run Trust |
@@ -27,18 +27,18 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-control-plane-v1.json | 9431 | Inspect Resume / Checkpoint |
 | bioetl-control-plane-v1.json | 9413 | Review Checkpoint Validation |
 | bioetl-control-plane-v1.json | 9406 | Compare Checkpoint Anchors |
+| bioetl-dq-v2.json | 1000 | Navigate Dashboards |
 | bioetl-dq-v2.json | 9400 | Review Selected Run Context |
 | bioetl-dq-v2.json | 9402 | Inspect Run Identity |
-| bioetl-dq-v2.json | 1000 | Navigate Dashboards |
 | bioetl-dq-v2.json | 9406 | Review Selected Run Quality |
 | bioetl-dq-v2.json | 9403 | Inspect Processed Records |
 | bioetl-dq-v2.json | 9450 | Inspect Saved Run Evidence |
 | bioetl-dq-v2.json | 9460 | Inspect Selected Run Stages |
 | bioetl-dq-v2.json | 9451 | Inspect Selected Run Domains |
 | bioetl-dq-v2.json | 9473 | Inspect Recorded Losses |
+| bioetl-incident-v1.json | 1000 | Navigate Dashboards |
 | bioetl-incident-v1.json | 9401 | Monitor Scope Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-incident-v1.json | 9400 | Understand Incident Scope |
-| bioetl-incident-v1.json | 1000 | Navigate Dashboards |
 | bioetl-incident-v1.json | 2010 | Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-incident-v1.json | 2001 | Start Incident Triage |
 | bioetl-incident-v1.json | 2005 | Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
@@ -146,9 +146,9 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-incident-v1.json | 108 | Compare Global Audit Query Outcomes |
 | bioetl-incident-v1.json | 109 | Track Global Audit Write Latency |
 | bioetl-incident-v1.json | 110 | Track Global Audit Query Latency |
+| bioetl-overview-v2.json | 1000 | Navigate Dashboards |
 | bioetl-overview-v2.json | 9603 | Review Selected Run Status |
 | bioetl-overview-v2.json | 9604 | Inspect Run Details |
-| bioetl-overview-v2.json | 1000 | Navigate Dashboards |
 | bioetl-overview-v2.json | 99 | Review Run Context |
 | bioetl-overview-v2.json | 9002 | Review Run Domains |
 | bioetl-overview-v2.json | 9300 | Review Run Identity |

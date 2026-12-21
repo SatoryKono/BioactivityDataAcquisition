@@ -602,15 +602,82 @@
   "style": "dark",
   "panels": [
     {
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1000,
+      "options": {
+        "mode": "html",
+        "bioetlDisplayTitle": "Navigate Dashboards",
+        "content": "<div class=\"bioetl-nav\" role=\"navigation\" aria-label=\"BioETL dashboards\" style=\"display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;box-sizing:border-box;padding:0 100px 0 2px;overflow:visible;white-space:normal;font-size:16px\"><div class=\"bioetl-nav-row\" style=\"display:flex;flex:1 1 390px;max-width:520px;min-width:0;gap:4px;align-items:stretch\"><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 0;min-width:0;max-width:100%;text-align:center;padding:1px 4px;border-radius:4px;font:600 16px/18px Arial,Liberation Sans,sans-serif;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#1e293b;border:2px solid #718096;text-decoration:none\" title=\"1. Run Explorer. Scope reset: Workflow, Pipeline and Run Type return to All. Clears the selected Run ID and search. Preserves the time range.\" aria-label=\"1. Run Explorer\" href=\"/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=.*&amp;var-pipeline=.*&amp;var-run_type=.*&amp;var-run_id=-&amp;var-lookup_run_id=&amp;${__url_time_range}\">Runs</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 0;min-width:0;max-width:100%;text-align:center;padding:1px 4px;border-radius:4px;font:600 16px/18px Arial,Liberation Sans,sans-serif;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#1e293b;border:2px solid #718096;text-decoration:none\" title=\"2. Replay Readiness. Preserves selected scope and time range.\" aria-label=\"2. Replay Readiness\" href=\"/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">Replay</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 0;min-width:0;max-width:100%;text-align:center;padding:1px 4px;border-radius:4px;font:600 16px/18px Arial,Liberation Sans,sans-serif;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#1e293b;border:2px solid #718096;text-decoration:none\" title=\"3. Run Overview. Preserves selected scope and time range.\" aria-label=\"3. Run Overview\" href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">Overview</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 0;min-width:0;max-width:100%;text-align:center;padding:1px 4px;border-radius:4px;font:600 16px/18px Arial,Liberation Sans,sans-serif;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#1e293b;border:2px solid #718096;text-decoration:none\" title=\"4. Data Quality. Preserves selected scope and time range.\" aria-label=\"4. Data Quality\" href=\"/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">Quality</a><span class=\"bioetl-nav-current\" aria-current=\"page\" data-current=\"page\" title=\"5. Incident Workspace\" aria-label=\"5. Incident Workspace\" style=\"box-sizing:border-box;flex:1 1 0;min-width:0;max-width:100%;text-align:center;padding:1px 4px;border-radius:4px;font:600 16px/18px Arial,Liberation Sans,sans-serif;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#0c4a6e;background:#e0f2fe;border:2px solid #0284c7;box-shadow:inset 0 -3px 0 #0284c7;font-weight:700;cursor:default;pointer-events:none;display:block\">Incidents</span></div><div class=\"bioetl-run-catalog\" style=\"display:flex;align-items:center;gap:6px;margin-left:auto;max-width:100%\"><span class=\"bioetl-run-catalog-status\" role=\"status\" title=\"${selector_catalog_availability:raw}\" aria-label=\"${selector_catalog_availability:raw}\" style=\"display:inline-block;min-width:72px;padding:1px 6px;box-sizing:border-box;align-self:center;text-align:center;white-space:normal;font:600 16px/18px Arial,Liberation Sans,sans-serif;border:1px solid currentColor;border-radius:4px\">${selector_catalog_availability:text}</span><a class=\"bioetl-run-catalog-retry\" aria-label=\"Retry catalog\" title=\"Retry catalog while preserving the selected run and time range\" href=\"/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${provider:queryparam}&amp;${alert_history:queryparam}&amp;${read_latency_quantile:queryparam}&amp;${__url_time_range}\" target=\"_top\" style=\"display:inline-block;padding:2px 4px;align-self:center;box-sizing:border-box;border-radius:4px;font:600 16px/20px Arial,Liberation Sans,sans-serif;text-decoration:underline\">Retry</a></div></div>"
+      },
+      "title": "",
+      "description": "Sanitizer-compatible Unified Top Command Rail v4 with native keyboard focus. Pinned at (x=0, y=0, w=24, h=2) across all five operator dashboards in canonical order: Runs | Replay | Overview | Quality | Incidents. Visible labels omit numeric prefixes; accessible names keep the full dashboard titles. Slugs are the Grafana title slugs. Current workspace is a non-interactive <span class=\"bioetl-nav-current\"> (aria-current=page, active indicator bar and dot) so active state is not color-only and is not a link. Catalog status and Retry stay right-aligned on desktop and wrap cleanly at 200% zoom. Handoffs open same-tab, preserve current time range, and document scope reset or context mapping on cross-scope transitions. Chip and status colors adapt cleanly to Grafana dark and light themes.",
+      "type": "text",
+      "links": [
+        {
+          "title": "Runs",
+          "url": "/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=.*&var-pipeline=.*&var-run_type=.*&var-run_id=-&var-lookup_run_id=&${__url_time_range}",
+          "tooltip": "1. Run Explorer. Scope reset: Workflow, Pipeline and Run Type return to All. Clears the selected Run ID and search. Preserves the time range.",
+          "type": "link",
+          "icon": "dashboard",
+          "targetBlank": false,
+          "keepTime": false,
+          "includeVars": false,
+          "asDropdown": false,
+          "tags": []
+        },
+        {
+          "title": "Replay",
+          "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+          "tooltip": "2. Replay Readiness. Preserves selected scope and time range.",
+          "type": "link",
+          "icon": "dashboard",
+          "targetBlank": false,
+          "keepTime": false,
+          "includeVars": false,
+          "asDropdown": false,
+          "tags": []
+        },
+        {
+          "title": "Overview",
+          "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+          "tooltip": "3. Run Overview. Preserves selected scope and time range.",
+          "type": "link",
+          "icon": "dashboard",
+          "targetBlank": false,
+          "keepTime": false,
+          "includeVars": false,
+          "asDropdown": false,
+          "tags": []
+        },
+        {
+          "title": "Quality",
+          "url": "/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+          "tooltip": "4. Data Quality. Preserves selected scope and time range.",
+          "type": "link",
+          "icon": "dashboard",
+          "targetBlank": false,
+          "keepTime": false,
+          "includeVars": false,
+          "asDropdown": false,
+          "tags": []
+        }
+      ]
+    },
+    {
       "id": 9401,
       "type": "stat",
       "title": "Monitor Scope Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. SELECTED SCOPE · CURRENT · Worst domain in the selected workflow/pipeline/run-type scope; Run ID does not filter this card. Mapping: 0=OK, 1=UNKNOWN, 2=WARN, 3=CRIT. The label identifies one highest-priority workflow and domain (ties may exist). Long workflow and input labels wrap. Missing or stale telemetry stays UNKNOWN. Open the card for workflow evidence and its publication clock; a workflow-wide failure does not prove this pipeline failed. GLOBAL Ranked Suspects stay fleet-wide and are not this selected-scope verdict.",
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 14,
         "x": 0,
-        "y": 0
+        "y": 2
       },
       "datasource": {
         "type": "prometheus",
@@ -726,10 +793,10 @@
       "title": "",
       "description": "SELECTED SCOPE versus GLOBAL Ranked Suspects. PERIOD END SNAPSHOT Scope Status uses the selected workflow, pipeline and run type; Run ID does not filter this Prometheus card. GLOBAL Ranked Suspects stay fleet-wide: Pipeline and Run ID changes do not narrow them. The derived Provider selector does not filter Scope Status or Ranked Suspects. Inspect Provider Alerts keeps its existing provider filter. SELECTED RUN uses HTTP-backed evidence for one exact run; run_id never filters Prometheus. Suspects are not verified causes. VALID EMPTY is an empty suspect list, not proof of a healthy fleet. Telemetry gaps remain UNKNOWN. Run coverage: IN RANGE / OUT OF RANGE / UNKNOWN. Set range to run when OUT OF RANGE. Effective refresh: 60s · timezone: browser.",
       "gridPos": {
-        "h": 7,
+        "h": 5,
         "w": 10,
         "x": 14,
-        "y": 0
+        "y": 2
       },
       "options": {
         "mode": "html",
@@ -747,73 +814,6 @@
           "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=2010&${__url_time_range}",
           "includeVars": false,
           "targetBlank": false
-        }
-      ]
-    },
-    {
-      "gridPos": {
-        "h": 3,
-        "w": 14,
-        "x": 0,
-        "y": 4
-      },
-      "id": 1000,
-      "options": {
-        "mode": "html",
-        "bioetlDisplayTitle": "Navigate Dashboards",
-        "content": "<div class=\"bioetl-nav\" role=\"navigation\" aria-label=\"BioETL dashboards\" style=\"display:flex;flex-direction:column;flex-wrap:wrap;gap:3px;align-items:stretch;padding:0 0 0 2px;overflow:visible;white-space:normal;font-size:16px\"><div class=\"bioetl-nav-row\" style=\"display:flex;gap:4px;width:100%;min-width:0;align-items:stretch;box-sizing:border-box;padding-right:100px\"><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 0;min-width:0;max-width:100%;text-align:center;padding:1px 0;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#1e293b;border:2px solid #718096;text-decoration:none\" title=\"1. Run Explorer. Scope reset: Workflow, Pipeline and Run Type return to All. Clears the selected Run ID and search. Preserves the time range.\" aria-label=\"1. Run Explorer\" href=\"/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=.*&amp;var-pipeline=.*&amp;var-run_type=.*&amp;var-run_id=-&amp;var-lookup_run_id=&amp;${__url_time_range}\">Runs</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 0;min-width:0;max-width:100%;text-align:center;padding:1px 0;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#1e293b;border:2px solid #718096;text-decoration:none\" title=\"2. Replay Readiness. Preserves selected scope and time range.\" aria-label=\"2. Replay Readiness\" href=\"/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">Replay</a></div><div class=\"bioetl-nav-row\" style=\"display:flex;gap:4px;width:100%;min-width:0;align-items:stretch\"><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 0;min-width:0;max-width:100%;text-align:center;padding:1px 0;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#1e293b;border:2px solid #718096;text-decoration:none\" title=\"3. Run Overview. Preserves selected scope and time range.\" aria-label=\"3. Run Overview\" href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">Overview</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 0;min-width:0;max-width:100%;text-align:center;padding:1px 0;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#1e293b;border:2px solid #718096;text-decoration:none\" title=\"4. Data Quality. Preserves selected scope and time range.\" aria-label=\"4. Data Quality\" href=\"/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">Quality</a><span class=\"bioetl-nav-current\" aria-current=\"page\" data-current=\"page\" title=\"5. Incident Workspace\" aria-label=\"5. Incident Workspace\" style=\"box-sizing:border-box;flex:1 1 0;min-width:0;max-width:100%;text-align:center;padding:1px 0;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#0c4a6e;background:#e0f2fe;border:2px solid #0284c7;cursor:default;text-decoration:underline;pointer-events:none;display:block\">Incidents</span></div><div class=\"bioetl-run-catalog\" style=\"display:flex;align-items:center;gap:4px;min-width:44%;max-width:100%\"><span class=\"bioetl-run-catalog-status\" role=\"status\" title=\"${selector_catalog_availability:raw}\" aria-label=\"${selector_catalog_availability:raw}\" style=\"display:inline-block;min-width:94px;padding:0 2px;box-sizing:border-box;align-self:center;text-align:center;white-space:normal;font:600 16px/18px Arial,Liberation Sans,sans-serif;border:1px solid currentColor;border-radius:3px\">${selector_catalog_availability:text}</span><a class=\"bioetl-run-catalog-retry\" aria-label=\"Retry catalog\" title=\"Retry catalog while preserving the selected run and time range\" href=\"/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${provider:queryparam}&amp;${alert_history:queryparam}&amp;${read_latency_quantile:queryparam}&amp;${__url_time_range}\" target=\"_top\" style=\"display:inline-block;padding:2px 4px;align-self:center;font:600 16px/20px Arial,Liberation Sans,sans-serif;text-decoration:underline\">Retry</a></div></div>"
-      },
-      "title": "",
-      "description": "Sanitizer-compatible navigation bus with native keyboard focus. Shared five-dashboard bus in two rows: Runs | Replay; Overview | Quality | Incidents. Visible labels omit numeric prefixes; accessible names keep the full dashboard titles. Slugs are the Grafana title slugs. Current workspace is a non-interactive <span class=\"bioetl-nav-current\"> (aria-current=page, underlined) so active state is not color-only and is not a link. Catalog status and Retry stay separate actions. Handoffs open same-tab, preserve current time range, and document scope reset or context mapping on cross-scope transitions. Chip colors are theme-safe for dark and light.",
-      "type": "text",
-      "links": [
-        {
-          "title": "Runs",
-          "url": "/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=.*&var-pipeline=.*&var-run_type=.*&var-run_id=-&var-lookup_run_id=&${__url_time_range}",
-          "tooltip": "1. Run Explorer. Scope reset: Workflow, Pipeline and Run Type return to All. Clears the selected Run ID and search. Preserves the time range.",
-          "type": "link",
-          "icon": "dashboard",
-          "targetBlank": false,
-          "keepTime": false,
-          "includeVars": false,
-          "asDropdown": false,
-          "tags": []
-        },
-        {
-          "title": "Replay",
-          "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-          "tooltip": "2. Replay Readiness. Preserves selected scope and time range.",
-          "type": "link",
-          "icon": "dashboard",
-          "targetBlank": false,
-          "keepTime": false,
-          "includeVars": false,
-          "asDropdown": false,
-          "tags": []
-        },
-        {
-          "title": "Overview",
-          "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-          "tooltip": "3. Run Overview. Preserves selected scope and time range.",
-          "type": "link",
-          "icon": "dashboard",
-          "targetBlank": false,
-          "keepTime": false,
-          "includeVars": false,
-          "asDropdown": false,
-          "tags": []
-        },
-        {
-          "title": "Quality",
-          "url": "/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-          "tooltip": "4. Data Quality. Preserves selected scope and time range.",
-          "type": "link",
-          "icon": "dashboard",
-          "targetBlank": false,
-          "keepTime": false,
-          "includeVars": false,
-          "asDropdown": false,
-          "tags": []
         }
       ]
     },

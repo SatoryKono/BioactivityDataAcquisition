@@ -334,8 +334,9 @@ def test_control_plane_first_evidence_panel_stays_close_to_answer_row() -> None:
     answer, checks, evidence = panels[9422], panels[9423], panels[9408]
     assert checks["type"] == "table"
     nav = panels[1000]["gridPos"]
-    assert nav["y"] == answer["gridPos"]["y"] + answer["gridPos"]["h"]
-    assert checks["gridPos"]["y"] == nav["y"] + nav["h"]
+    assert nav["y"] == 0
+    assert answer["gridPos"]["y"] == nav["y"] + nav["h"]
+    assert checks["gridPos"]["y"] == answer["gridPos"]["y"] + answer["gridPos"]["h"]
     checks_bottom = checks["gridPos"]["y"] + checks["gridPos"]["h"]
     assert checks_bottom == evidence["gridPos"]["y"]
     assert checks_bottom == FIRST_WINDOW_Y

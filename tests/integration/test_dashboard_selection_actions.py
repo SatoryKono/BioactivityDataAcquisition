@@ -48,8 +48,8 @@ def test_run_explorer_has_explicit_header_reset(profile: str) -> None:
     assert header["type"] == "text"
     assert header["options"]["mode"] == "html"
     assert header["options"]["bioetlDisplayTitle"] == "Understand Run Scope"
-    # Scope banner sits in the right header cell beside navigation.
-    assert header["gridPos"] == {"x": 14, "y": 0, "w": 10, "h": 4}
+    # Scope banner sits full-width directly beneath the Unified Top Command Rail v4.
+    assert header["gridPos"] == {"x": 0, "y": 2, "w": 24, "h": 2}
     assert catalog["gridPos"]["y"] == header["gridPos"]["y"] + header["gridPos"]["h"]
     html = unescape(header["options"]["content"])
     assert "Reset filters" in html
@@ -72,7 +72,7 @@ def test_run_explorer_has_explicit_header_reset(profile: str) -> None:
     assert "independent of the time range" in html
     assert html.index("Reset filters") < html.index("Last 20 launches")
     assert html.index("Last 20 launches") < html.index("Run ID / Details")
-    assert html.count("<br>") >= 2
+    assert html.count("<br>") >= 1
     description = header["description"]
     assert "Running means a recorded start" in description
     assert "REPORT MISSING means no final report" in description

@@ -290,7 +290,7 @@ def test_navigation_bus_uses_full_width_short_band(profile: str) -> None:
         assert "flex-wrap:wrap" in content
         assert "flex-wrap:nowrap" not in content
         assert "flex:1 1 0" in content
-        assert content.count('class="bioetl-nav-row"') == 2
+        assert content.count('class="bioetl-nav-row"') == 1
         assert "width:19.5%" not in content
         assert "line-height:18px" in content
         assert "min-width:0" in content

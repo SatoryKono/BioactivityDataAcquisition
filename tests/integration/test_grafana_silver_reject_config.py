@@ -83,7 +83,7 @@ def test_context_and_balance_follow_the_same_exact_run(profile: str) -> None:
     panels = {p["id"]: p for p in model["panels"]}
     for pid in (9400, 9402):
         assert panels[pid]["targets"][0]["panelId"] == 9406
-        assert panels[pid]["gridPos"]["y"] == 0
+        assert panels[pid]["gridPos"]["y"] == 2
     for pid, token in ((9406, "${run_id}"), (9403, "${run_id:percentencode}")):
         (target,) = panels[pid]["targets"]
         params = target["url"].split("?", 1)[1].split("&")

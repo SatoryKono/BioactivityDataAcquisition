@@ -1383,7 +1383,9 @@ def test_control_plane_remaining_replay_safety_text_is_not_stale() -> None:
 
 def test_review_and_context_panels_use_no_scroll_layout_contract() -> None:
     specs = {
-        "bioetl-control-plane-v1.json": {9400: 7},
+        "bioetl-control-plane-v1.json": {
+            9400: ROOT_PANEL_GEOMETRY["bioetl-control-plane-v1.json"][9400]["h"]
+        },
         "bioetl-overview-v2.json": {
             99: ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][99]["h"]
         },

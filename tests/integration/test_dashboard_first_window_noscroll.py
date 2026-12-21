@@ -189,7 +189,7 @@ def test_catalog_retry_wraps_with_status_and_preserves_scope(profile: str) -> No
         (retry,) = group.findall("./a[@class='bioetl-run-catalog-retry']")
         assert badge.text == "${selector_catalog_availability:text}", path.name
         assert retry.text == "Retry" and retry.get("tabindex", "0") == "0", path.name
-        assert "min-width:44%" in group.attrib["style"], path.name
+        assert "margin-left:auto" in group.attrib["style"], path.name
 
 
 def test_first_window_overflow_allowlists_stay_empty() -> None:
