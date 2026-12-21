@@ -111,6 +111,7 @@ def test_docs_workflow_runs_lightweight_docs_governance_profile() -> None:
     )
     assert 'git fetch --no-tags --depth=1 origin "$BASE_SHA"' in mermaid_job
     assert '--change-range "$BASE_SHA" "$TESTED_SHA"' in mermaid_job
+    assert "--include-embedded --jobs 4" in mermaid_job
     assert '"${BASE_SHA}" "${TESTED_SHA}" --' in mermaid_job
     assert "outputs.syntax_scope != 'none'" in mermaid_job
     assert "generate_package_family_class_diagrams.py --check" not in workflow
