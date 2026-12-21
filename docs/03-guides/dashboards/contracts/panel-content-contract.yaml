@@ -4319,7 +4319,8 @@ dashboards:
               uid: prometheus
             instant: false
             range: true
-            lookbacks: []
+            lookbacks:
+            - 5m
           - ref: C
             datasource:
               type: prometheus
