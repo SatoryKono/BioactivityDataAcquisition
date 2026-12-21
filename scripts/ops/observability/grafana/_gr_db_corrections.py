@@ -446,7 +446,7 @@ def _correct_provider_fleet_panel(
                 "type": "value",
                 "options": {
                     "-1": {"text": "VALID EMPTY", "color": "text"},
-                    "1": {"text": "WARN", "color": "yellow"},
+                    "1": {"text": "WARN", "color": "orange"},
                     "2": {"text": "CRIT", "color": "red"},
                     "3": {"text": "UNKNOWN", "color": "gray"},
                 },

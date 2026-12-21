@@ -665,7 +665,7 @@
                 },
                 "INSUFFICIENT": {
                   "text": "INSUFFICIENT",
-                  "color": "orange"
+                  "color": "dark-orange"
                 },
                 "UNSUPPORTED": {
                   "text": "UNSUPPORTED",
@@ -689,11 +689,11 @@
                 },
                 "SOURCE TIMEOUT": {
                   "text": "SOURCE TIMEOUT",
-                  "color": "orange"
+                  "color": "dark-orange"
                 },
                 "SOURCE QUEUE": {
                   "text": "SOURCE QUEUE",
-                  "color": "orange"
+                  "color": "dark-orange"
                 },
                 "SOURCE ERROR": {
                   "text": "SOURCE ERROR",
@@ -1397,7 +1397,7 @@
                         "text": "NO RUNS"
                       },
                       "OK": {
-                        "color": "green",
+                        "color": "semi-dark-green",
                         "text": "OK"
                       },
                       "QUERY ERROR": {
@@ -1413,11 +1413,11 @@
                         "text": "UNKNOWN"
                       },
                       "WARN": {
-                        "color": "orange",
+                        "color": "text",
                         "text": "WARN"
                       },
                       "WARNING": {
-                        "color": "orange",
+                        "color": "text",
                         "text": "WARN"
                       },
                       "НЕТ ЗАПУСКОВ": {
@@ -2507,15 +2507,15 @@
                         "options": {
                           "OK": {
                             "text": "OK",
-                            "color": "green"
+                            "color": "semi-dark-green"
                           },
                           "WARN": {
                             "text": "WARN",
-                            "color": "orange"
+                            "color": "text"
                           },
                           "WARNING": {
                             "text": "WARN",
-                            "color": "orange"
+                            "color": "text"
                           },
                           "ERROR": {
                             "text": "ERROR",

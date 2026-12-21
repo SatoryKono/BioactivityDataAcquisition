@@ -36,9 +36,9 @@ _QUERY_ERROR = "QUERY ERROR"
 # status keeps its hue in Dark and Light instead of a frozen literal.
 _COLORS = {
     "OK": "green",
-    "WARN": "yellow",
+    "WARN": "orange",
     "ERROR": "red",
-    "INCOMPLETE": "orange",
+    "INCOMPLETE": "text",
     "IN PROGRESS": "blue",
     "N/A": "gray",
     _QUERY_ERROR: "red",
@@ -50,7 +50,7 @@ _COLORS = {
     "unfinished": "orange",
     "shutdown": "yellow",
     "dry_run": "purple",
-    "unknown": "gray",
+    "unknown": "text",
     "TREE_MISSING": "red",
     "LAYOUT_UNHEALTHY": "red",
     "IDENTITY_UNHEALTHY": "red",
@@ -130,7 +130,7 @@ def apply_overall_verdict(payload: dict) -> None:
                             }
                             for value, color in {
                                 "OK": "green",
-                                "WARN": "yellow",
+                                "WARN": "orange",
                                 "ERROR": "red",
                                 "INCOMPLETE": "text",
                                 "UNKNOWN": "gray",

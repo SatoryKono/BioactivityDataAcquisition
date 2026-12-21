@@ -607,6 +607,51 @@ def _adjust_status_colors(value: object, palette: dict[str, str]) -> None:
             _adjust_status_colors(child, palette)
 
 
+def _adjust_text_verdicts(value: object, palette: dict[str, str]) -> None:
+    if isinstance(value, dict):
+        label = str(value.get("text", "")).upper()
+        if label in palette and "color" in value:
+            value["color"] = palette[label]
+        for child in value.values():
+            _adjust_text_verdicts(child, palette)
+    elif isinstance(value, list):
+        for child in value:
+            _adjust_text_verdicts(child, palette)
+
+
+def _apply_status_text_palette(panel: dict) -> None:
+    """Keep text contrast without introducing a new status or area fill."""
+    config = panel.get("fieldConfig", {})
+    options = panel.get("options", {})
+    normal = {"OK": "semi-dark-green", "WARN": "text"}
+    if panel.get("type") == "stat" and options.get("colorMode") == "value":
+        large = options.get("text", {}).get("valueSize", 0) >= 24
+        palette = {"WARN": "dark-orange"} if large else normal
+        if panel["id"] == 9422:
+            palette = {
+                **palette,
+                "INSUFFICIENT": palette["WARN"],
+                "SOURCE TIMEOUT": palette["WARN"],
+                "SOURCE QUEUE": palette["WARN"],
+            }
+        _adjust_text_verdicts(config, palette)
+    elif panel.get("type") == "table":
+        defaults = config.get("defaults", {})
+        mode = defaults.get("custom", {}).get("cellOptions", {}).get("type")
+        if mode == "color-text":
+            _adjust_text_verdicts(defaults.get("mappings", []), normal)
+        for entry in config.get("overrides", []):
+            props = {item["id"]: item["value"] for item in entry["properties"]}
+            if props.get(_CELL, {}).get("type", mode) == "color-text":
+                _adjust_text_verdicts(props.get("mappings", []), normal)
+
+
+def _apply_coverage_text_palette(panel: dict) -> None:
+    for entry in panel.get("fieldConfig", {}).get("overrides", []):
+        if entry.get("matcher") == {"id": "byName", "options": "Coverage"}:
+            _adjust_text_verdicts(entry, {"INCOMPLETE": "text", "UNKNOWN": "text"})
+
+
 _ACCESSIBLE_STATUS_PANELS = {
     "bioetl-incident-v1": None,
     "bioetl-overview-v2": None,
@@ -618,10 +663,13 @@ _ACCESSIBLE_STATUS_PANELS = {
 def apply_accessible_status_colors(payload: dict) -> None:
     """Use theme text for neutral states while preserving semantic colors."""
     uid = payload.get("uid")
-    if uid not in _ACCESSIBLE_STATUS_PANELS:
+    if uid not in _ACCESSIBLE_STATUS_PANELS and uid != "bioetl-run-explorer-v1":
         return
-    panel_ids = _ACCESSIBLE_STATUS_PANELS[uid]
+    panel_ids = _ACCESSIBLE_STATUS_PANELS.get(uid, set())
     for panel in walk(payload["panels"]):
+        _apply_status_text_palette(panel)
+        if uid == "bioetl-incident-v1" and panel["id"] in {4, 5, 6, 130}:
+            _apply_coverage_text_palette(panel)
         if panel_ids is not None and panel["id"] not in panel_ids:
             continue
         background = panel.get("options", {}).get("colorMode") in {

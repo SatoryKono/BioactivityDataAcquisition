@@ -1049,11 +1049,11 @@
                     "options": {
                       "OK": {
                         "text": "OK",
-                        "color": "green"
+                        "color": "semi-dark-green"
                       },
                       "WARN": {
                         "text": "warn",
-                        "color": "yellow"
+                        "color": "text"
                       },
                       "ERROR": {
                         "text": "ERROR",
@@ -1061,7 +1061,7 @@
                       },
                       "INCOMPLETE": {
                         "text": "incomplete",
-                        "color": "orange"
+                        "color": "text"
                       },
                       "IN PROGRESS": {
                         "text": "in progress",
@@ -1109,7 +1109,7 @@
                       },
                       "unknown": {
                         "text": "unknown",
-                        "color": "gray"
+                        "color": "text"
                       },
                       "TREE_MISSING": {
                         "text": "tree_missing",
@@ -1167,11 +1167,11 @@
                     "options": {
                       "OK": {
                         "text": "OK",
-                        "color": "green"
+                        "color": "semi-dark-green"
                       },
                       "WARN": {
                         "text": "warn",
-                        "color": "yellow"
+                        "color": "text"
                       },
                       "ERROR": {
                         "text": "ERROR",
@@ -1179,7 +1179,7 @@
                       },
                       "INCOMPLETE": {
                         "text": "incomplete",
-                        "color": "orange"
+                        "color": "text"
                       },
                       "IN PROGRESS": {
                         "text": "in progress",
@@ -1227,7 +1227,7 @@
                       },
                       "unknown": {
                         "text": "unknown",
-                        "color": "gray"
+                        "color": "text"
                       },
                       "TREE_MISSING": {
                         "text": "tree_missing",
@@ -1293,11 +1293,11 @@
                     "options": {
                       "OK": {
                         "text": "OK",
-                        "color": "green"
+                        "color": "semi-dark-green"
                       },
                       "WARN": {
                         "text": "warn",
-                        "color": "yellow"
+                        "color": "text"
                       },
                       "ERROR": {
                         "text": "ERROR",
@@ -1305,7 +1305,7 @@
                       },
                       "INCOMPLETE": {
                         "text": "incomplete",
-                        "color": "orange"
+                        "color": "text"
                       },
                       "IN PROGRESS": {
                         "text": "in progress",
@@ -1353,7 +1353,7 @@
                       },
                       "unknown": {
                         "text": "unknown",
-                        "color": "gray"
+                        "color": "text"
                       },
                       "TREE_MISSING": {
                         "text": "tree_missing",
@@ -1430,11 +1430,11 @@
                     "options": {
                       "OK": {
                         "text": "OK",
-                        "color": "green"
+                        "color": "semi-dark-green"
                       },
                       "WARN": {
                         "text": "warn",
-                        "color": "yellow"
+                        "color": "text"
                       },
                       "ERROR": {
                         "text": "ERROR",
@@ -1442,7 +1442,7 @@
                       },
                       "INCOMPLETE": {
                         "text": "incomplete",
-                        "color": "orange"
+                        "color": "text"
                       },
                       "IN PROGRESS": {
                         "text": "in progress",
@@ -1490,7 +1490,7 @@
                       },
                       "unknown": {
                         "text": "unknown",
-                        "color": "gray"
+                        "color": "text"
                       },
                       "TREE_MISSING": {
                         "text": "tree_missing",
@@ -1829,7 +1829,7 @@
                       },
                       "WARN": {
                         "text": "WARN",
-                        "color": "yellow"
+                        "color": "orange"
                       },
                       "ERROR": {
                         "text": "ERROR",
@@ -1837,7 +1837,7 @@
                       },
                       "INCOMPLETE": {
                         "text": "INCOMPLETE",
-                        "color": "orange"
+                        "color": "text"
                       },
                       "IN PROGRESS": {
                         "text": "IN PROGRESS",
@@ -1885,7 +1885,7 @@
                       },
                       "unknown": {
                         "text": "unknown",
-                        "color": "gray"
+                        "color": "text"
                       },
                       "TREE_MISSING": {
                         "text": "TREE_MISSING",
