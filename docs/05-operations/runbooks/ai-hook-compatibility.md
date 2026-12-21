@@ -87,6 +87,31 @@ vendor evidence. Missing dependencies, unknown versions and skipped execution
 are not success. Runtime adapters are separate from Git hooks, command wrappers
 and CI; none of those layers proves another layer ran.
 
+### Codex `SessionStart`: isolated WSL observation
+
+On 2026-12-20, the official Codex CLI `0.179.0` Linux x86-64 musl release
+binary ran on Ubuntu 24.04 under WSL2 (kernel `6.18.58.1`). The release archive
+matched the published SHA-256; the extracted binary SHA-256 was
+`edfc602904a8b44824d8741ee1c38574ba880734157e17181de72aa56deac316`.
+The fixture used an isolated `CODEX_HOME`, a user-scoped `hooks.json`, a
+read-only `codex exec` invocation, and a loopback Responses API stub. For each
+trusted case the fixture approved the current hook hash reported by
+`hooks/list`; it did not bypass hook trust.
+
+| Case | Observed behavior | Fixture `hooks.json` SHA-256 |
+| --- | --- | --- |
+| No hook | Stub received one request and the turn completed. | Not applicable |
+| Untrusted | Hook did not write its marker; the turn completed. | `048d035d0ccc49d3c63dd2b1532b606fcb047dc813acb2abc3261a0b01faf237` |
+| Trusted success | Hook wrote its marker; the turn completed. | `d0fc9f3ded2f1ba507eb59e19565f6d2541661e16ffb8035c5db007722de4e05` |
+| Trusted refusal (`continue: false`) | Hook ran; no request reached the stub. CLI still exited `0`. | `819f6cafd4cade486b7de8a2a4a1aa090be1352ca104f7864c625b9adb4bb168` |
+| Trusted timeout (1 s) | Hook wrote its start marker, but the second marker, due after 7 s, was still absent after 37 s. The turn completed. | `8f9836689493db0f752301748e64e05c1dc12d13b80cbf83b5fab23f433d1708` |
+
+Use marker and request evidence rather than CLI exit status to distinguish
+refusal from success. The timeout did not block the model request; do not use
+this hook as a fail-closed gate. The observation does not qualify Windows,
+the project hook location, or a BioETL adapter. Project adapter execution
+remains `NOT_PROVEN`; this observation does not enable any hook.
+
 ## Shared command-wrapper guards
 
 These are internal structured operations, not vendor lifecycle event names.
