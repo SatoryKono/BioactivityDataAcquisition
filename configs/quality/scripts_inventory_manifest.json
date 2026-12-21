@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-21T22:15:28.162384+00:00",
+  "generated_at": "2026-12-21T22:19:01.281636+00:00",
   "summary": {
     "total_scripts": 811,
     "status_counts": {
@@ -26321,7 +26321,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/_audit_presentation.py",
-          "line": 655,
+          "line": 663,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._evidence_readability import _table"
         },
@@ -26433,7 +26433,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/_audit_presentation.py",
-          "line": 656,
+          "line": 664,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._incident_alert_history import ("
         },
@@ -26790,7 +26790,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_audit_presentation.py",
-          "line": 738,
+          "line": 746,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_readiness_design import ("
         },
@@ -26915,7 +26915,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/_audit_presentation.py",
-          "line": 194,
+          "line": 196,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._selected_run_panels import ("
         },
@@ -26945,7 +26945,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 2138,
+          "line": 2156,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._selected_run_panels import ("
         },
