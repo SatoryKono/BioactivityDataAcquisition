@@ -4360,6 +4360,10 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/contract/test_l3a_rollback.py",
     ),
     "reports/evidence/14664/": (*_RF217_TESTS, *IUPHAR_DECISION_TESTS),
+    "reports/evidence/14864/": (
+        "tests/contract/test_rule_retention.py",
+        "tests/unit/iuphar_target_class/test_tc_rf_218_duplicate_registry.py",
+    ),
 }
 
 FAST_GOVERNANCE = "fast-governance"
