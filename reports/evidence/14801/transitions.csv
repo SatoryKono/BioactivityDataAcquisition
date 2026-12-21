@@ -1,0 +1,105 @@
+profile,previous_parent,previous_labels,current_parent,current_labels,count
+joint1,Receptor,[],Receptor,[],355
+joint1,Enzyme,"[""Hydrolase""]",Enzyme,"[""Hydrolase""]",1444
+joint1,Enzyme,"[""Lyase""]",Enzyme,"[""Lyase""]",114
+joint1,Enzyme,"[""Oxidoreductase""]",Enzyme,"[""Oxidoreductase""]",624
+joint1,Other Protein Target,[],Other Protein Target,[],2371
+joint1,Enzyme,"[""Transferase""]",Enzyme,"[""Transferase""]",1364
+joint1,Ion Channel,"[""Ligand-gated ion channels""]",Ion Channel,"[""Ligand-gated ion channels""]",124
+joint1,Other Protein Target,"[""Other protein targets""]",Other Protein Target,"[""Other protein targets""]",272
+joint1,Receptor,"[""Catalytic receptors""]",Receptor,"[""Catalytic receptors""]",252
+joint1,Receptor,"[""G protein-coupled receptors""]",Receptor,"[""G protein-coupled receptors""]",710
+joint1,Enzyme,"[""Unresolved enzyme subclass""]",Enzyme,"[""Unresolved enzyme subclass""]",428
+joint1,Transporter,"[""SLC""]",Transporter,"[""SLC""]",292
+joint1,Enzyme,"[""Translocase""]",Enzyme,"[""Translocase""]",14
+joint1,Enzyme,"[""Isomerase""]",Enzyme,"[""Isomerase""]",88
+joint1,Ion Channel,[],Ion Channel,[],89
+joint1,Ion Channel,"[""Voltage-gated ion channels""]",Ion Channel,"[""Voltage-gated ion channels""]",189
+joint1,Other Protein Target,"[""Basic helix-loop-helix (BHLH) TFs""]",Other Protein Target,"[""Basic helix-loop-helix (BHLH) TFs""]",1
+joint1,,[],,[],43
+joint1,Transporter,"[""ABC""]",Transporter,"[""ABC""]",38
+joint1,Receptor,"[""Nuclear receptor""]",Receptor,"[""Nuclear receptor""]",96
+joint1,Ion Channel,"[""Other ion channels""]",Ion Channel,"[""Other ion channels""]",31
+joint1,Enzyme,"[""Ligase""]",Enzyme,"[""Ligase""]",93
+joint1,Transporter,"[""Unresolved transporter subclass""]",Transporter,"[""Unresolved transporter subclass""]",28
+joint1,Transporter,"[""Unresolved transporter subclass""]",Transporter,"[""SLC""]",20
+joint1,Transporter,"[""P-type ATPases""]",Transporter,"[""P-type ATPases""]",18
+joint1,Enzyme,"[""Multifunctional""]",Enzyme,"[""Multifunctional""]",6
+joint1,Enzyme,"[""Enzyme inhibitor""]",Enzyme,"[""Enzyme inhibitor""]",1
+joint1,Transporter,"[""F-type ATPases""]",Transporter,"[""F-type ATPases""]",12
+joint1,Enzyme,"[""Regulatory enzyme subunit""]",Enzyme,"[""Regulatory enzyme subunit""]",6
+joint1,Other Protein Target,"[""High Mobility Group (HMG) proteins""]",Other Protein Target,"[""High Mobility Group (HMG) proteins""]",1
+joint1,Ion Channel,[],Ion Channel,"[""Voltage-gated ion channels""]",4
+joint1,Transporter,"[""Unresolved transporter subclass""]",Transporter,"[""V-type ATPases""]",1
+joint1,Enzyme,"[""Enzyme cofactor""]",Enzyme,"[""Enzyme cofactor""]",1
+joint1,Transporter,"[""V-type ATPases""]",Transporter,"[""V-type ATPases""]",8
+joint1,Enzyme,"[""Enzyme-associated protein""]",Enzyme,"[""Enzyme-associated protein""]",1
+joint1,Other Protein Target,"[""Ataxin proteins""]",Other Protein Target,"[""Ataxin proteins""]",1
+joint1,Other Protein Target,"[""TEAD (transcriptional enhanced associate domain) transcription factors""]",Other Protein Target,"[""TEAD (transcriptional enhanced associate domain) transcription factors""]",1
+joint1,Other Protein Target,"[""STAT transcription factors""]",Other Protein Target,"[""STAT transcription factors""]",1
+control,Receptor,[],Receptor,[],355
+control,Enzyme,"[""Hydrolase""]",Enzyme,"[""Hydrolase""]",1443
+control,Enzyme,"[""Lyase""]",Enzyme,"[""Lyase""]",114
+control,Enzyme,"[""Oxidoreductase""]",Enzyme,"[""Oxidoreductase""]",624
+control,Other Protein Target,[],Other Protein Target,[],2376
+control,Enzyme,"[""Transferase""]",Enzyme,"[""Transferase""]",1364
+control,Ion Channel,"[""Ligand-gated ion channels""]",Ion Channel,"[""Ligand-gated ion channels""]",124
+control,Other Protein Target,"[""Other protein targets""]",Other Protein Target,"[""Other protein targets""]",272
+control,Receptor,"[""Catalytic receptors""]",Receptor,"[""Catalytic receptors""]",252
+control,Receptor,"[""G protein-coupled receptors""]",Receptor,"[""G protein-coupled receptors""]",710
+control,Enzyme,"[""Unresolved enzyme subclass""]",Enzyme,"[""Unresolved enzyme subclass""]",429
+control,Transporter,"[""SLC""]",Transporter,"[""SLC""]",292
+control,Enzyme,"[""Translocase""]",Enzyme,"[""Translocase""]",14
+control,Enzyme,"[""Isomerase""]",Enzyme,"[""Isomerase""]",88
+control,Ion Channel,[],Ion Channel,[],89
+control,Ion Channel,"[""Voltage-gated ion channels""]",Ion Channel,"[""Voltage-gated ion channels""]",189
+control,,[],,[],43
+control,Transporter,"[""ABC""]",Transporter,"[""ABC""]",38
+control,Receptor,"[""Nuclear receptor""]",Receptor,"[""Nuclear receptor""]",96
+control,Ion Channel,"[""Other ion channels""]",Ion Channel,"[""Other ion channels""]",31
+control,Enzyme,"[""Ligase""]",Enzyme,"[""Ligase""]",93
+control,Transporter,"[""Unresolved transporter subclass""]",Transporter,"[""Unresolved transporter subclass""]",28
+control,Transporter,"[""Unresolved transporter subclass""]",Transporter,"[""SLC""]",20
+control,Transporter,"[""P-type ATPases""]",Transporter,"[""P-type ATPases""]",18
+control,Enzyme,"[""Multifunctional""]",Enzyme,"[""Multifunctional""]",6
+control,Enzyme,"[""Enzyme inhibitor""]",Enzyme,"[""Enzyme inhibitor""]",1
+control,Transporter,"[""F-type ATPases""]",Transporter,"[""F-type ATPases""]",12
+control,Enzyme,"[""Regulatory enzyme subunit""]",Enzyme,"[""Regulatory enzyme subunit""]",6
+control,Ion Channel,[],Ion Channel,"[""Voltage-gated ion channels""]",4
+control,Transporter,"[""Unresolved transporter subclass""]",Transporter,"[""V-type ATPases""]",1
+control,Enzyme,"[""Enzyme cofactor""]",Enzyme,"[""Enzyme cofactor""]",1
+control,Transporter,"[""V-type ATPases""]",Transporter,"[""V-type ATPases""]",8
+control,Enzyme,"[""Enzyme-associated protein""]",Enzyme,"[""Enzyme-associated protein""]",1
+active,Receptor,[],Receptor,[],371
+active,Enzyme,"[""Hydrolase""]",Enzyme,"[""Hydrolase""]",1442
+active,Enzyme,"[""Lyase""]",Enzyme,"[""Lyase""]",114
+active,Enzyme,"[""Oxidoreductase""]",Enzyme,"[""Oxidoreductase""]",625
+active,Other Protein Target,[],Other Protein Target,[],1768
+active,Enzyme,"[""Transferase""]",Enzyme,"[""Transferase""]",1363
+active,,[],,[],733
+active,Ion Channel,"[""Ligand-gated ion channels""]",Ion Channel,"[""Ligand-gated ion channels""]",124
+active,Other Protein Target,"[""Other protein targets""]",Other Protein Target,"[""Other protein targets""]",272
+active,Receptor,"[""Catalytic receptors""]",Receptor,"[""Catalytic receptors""]",252
+active,Receptor,"[""G protein-coupled receptors""]",Receptor,"[""G protein-coupled receptors""]",710
+active,Enzyme,"[""Unresolved enzyme subclass""]",Enzyme,"[""Unresolved enzyme subclass""]",347
+active,Transporter,"[""SLC""]",Transporter,"[""SLC""]",292
+active,Enzyme,"[""Translocase""]",Enzyme,"[""Translocase""]",14
+active,Enzyme,"[""Isomerase""]",Enzyme,"[""Isomerase""]",88
+active,Ion Channel,[],Ion Channel,[],77
+active,Ion Channel,"[""Voltage-gated ion channels""]",Ion Channel,"[""Voltage-gated ion channels""]",189
+active,Transporter,"[""ABC""]",Transporter,"[""ABC""]",38
+active,Receptor,"[""Nuclear receptor""]",Receptor,"[""Nuclear receptor""]",96
+active,Ion Channel,"[""Other ion channels""]",Ion Channel,"[""Other ion channels""]",31
+active,Enzyme,"[""Ligase""]",Enzyme,"[""Ligase""]",93
+active,Transporter,"[""Unresolved transporter subclass""]",Transporter,"[""Unresolved transporter subclass""]",25
+active,Transporter,"[""Unresolved transporter subclass""]",Transporter,"[""SLC""]",20
+active,Transporter,"[""P-type ATPases""]",Transporter,"[""P-type ATPases""]",18
+active,Enzyme,"[""Multifunctional""]",Enzyme,"[""Multifunctional""]",6
+active,Enzyme,"[""Enzyme inhibitor""]",Enzyme,"[""Enzyme inhibitor""]",1
+active,Transporter,"[""F-type ATPases""]",Transporter,"[""F-type ATPases""]",12
+active,Enzyme,"[""Regulatory enzyme subunit""]",Enzyme,"[""Regulatory enzyme subunit""]",6
+active,Ion Channel,[],Ion Channel,"[""Voltage-gated ion channels""]",4
+active,Transporter,"[""Unresolved transporter subclass""]",Transporter,"[""V-type ATPases""]",1
+active,Enzyme,"[""Enzyme cofactor""]",Enzyme,"[""Enzyme cofactor""]",1
+active,Transporter,"[""V-type ATPases""]",Transporter,"[""V-type ATPases""]",8
+active,Enzyme,"[""Enzyme-associated protein""]",Enzyme,"[""Enzyme-associated protein""]",1

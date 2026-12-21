@@ -1,0 +1,7 @@
+target_id,expected_l2c,observed_l2c,archive_005,l2d_research,parent_state,reason,new_admission
+CHEMBL1250349,"[""Basic helix-loop-helix (BHLH) TFs""]","[""Basic helix-loop-helix (BHLH) TFs""]",[],[],HOLD,RF102_PARENT_HOLD,False
+CHEMBL2311237,"[""High Mobility Group (HMG) proteins""]","[""High Mobility Group (HMG) proteins""]",[],[],HOLD,RF102_PARENT_HOLD,False
+CHEMBL4105913,"[""Hydrolase""]","[""Hydrolase""]","[""Unresolved enzyme subclass""]","[""Unresolved enzyme subclass""]",HOLD,RF102_PARENT_HOLD,False
+CHEMBL4630804,"[""Ataxin proteins""]","[""Ataxin proteins""]",[],[],HOLD,RF102_PARENT_HOLD,False
+CHEMBL4680035,"[""TEAD (transcriptional enhanced associate domain) transcription factors""]","[""TEAD (transcriptional enhanced associate domain) transcription factors""]",[],[],SUPPORTED,NO_L2D_REAUTHORIZATION,False
+CHEMBL5045,"[""STAT transcription factors""]","[""STAT transcription factors""]",[],[],SUPPORTED,NO_L2D_REAUTHORIZATION,False

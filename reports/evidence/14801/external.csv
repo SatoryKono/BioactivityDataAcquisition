@@ -1,0 +1,101 @@
+target_id,control,anchor,original,observed,unchanged,anchor_label_added,plain,reference,compact,prewrite,l2d
+CHEMBL1937,preserve_existing,CHEMBL3101,"[""Hydrolase""]","[""Hydrolase""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL6066380,no_transfer,CHEMBL4879485,"[""Unresolved enzyme subclass""]","[""Unresolved enzyme subclass""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL4411,preserve_existing,CHEMBL2046261,"[""Isomerase""]","[""Isomerase""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL6066235,no_transfer,CHEMBL6066282,"[""Unresolved enzyme subclass""]","[""Unresolved enzyme subclass""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL5291502,preserve_existing,CHEMBL5291523,"[""Ligase""]","[""Ligase""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL4523393,no_transfer,CHEMBL5575,"[""Unresolved enzyme subclass""]","[""Unresolved enzyme subclass""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL2172,preserve_existing,CHEMBL1743183,"[""Lyase""]","[""Lyase""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL6067029,no_transfer,CHEMBL3153,"[""Unresolved enzyme subclass""]","[""Unresolved enzyme subclass""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL4310,preserve_existing,CHEMBL1163101,"[""Transferase""]","[""Transferase""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL3879824,no_transfer,CHEMBL4295741,"[""Unresolved enzyme subclass""]","[""Unresolved enzyme subclass""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL3592,preserve_existing,CHEMBL2364679,"[""Oxidoreductase""]","[""Oxidoreductase""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL6066372,no_transfer,CHEMBL4739698,"[""Unresolved enzyme subclass""]","[""Unresolved enzyme subclass""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL4928,preserve_existing,CHEMBL2221,"[""Regulatory enzyme subunit""]","[""Regulatory enzyme subunit""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL4095,no_transfer,CHEMBL2358,"[""Unresolved enzyme subclass""]","[""Unresolved enzyme subclass""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL2392,preserve_existing,CHEMBL4343,"[""Multifunctional""]","[""Multifunctional""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL4879437,no_transfer,CHEMBL5975,"[""Unresolved enzyme subclass""]","[""Unresolved enzyme subclass""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL3293,preserve_existing,CHEMBL6011,"[""Oxidoreductase""]","[""Oxidoreductase""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL3559702,no_transfer,CHEMBL2366425,"[""Unresolved enzyme subclass""]","[""Unresolved enzyme subclass""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL4108,preserve_existing,CHEMBL4169,"[""Voltage-gated ion channels""]","[""Voltage-gated ion channels""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL2216746,no_transfer,CHEMBL3085616,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL6067217,no_transfer,CHEMBL1293296,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL4630888,no_transfer,CHEMBL4105899,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL5724641,no_transfer,CHEMBL4296261,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL6067457,no_transfer,CHEMBL4296261,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL4295633,no_transfer,CHEMBL3308972,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL1795109,no_transfer,CHEMBL3308972,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL1795085,no_transfer,CHEMBL4630804,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL1293240,no_transfer,CHEMBL4630804,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL4860,no_transfer,CHEMBL3414407,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL3309111,no_transfer,CHEMBL5318,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL4630829,no_transfer,CHEMBL5291528,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL5069365,no_transfer,CHEMBL5069370,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL4105894,no_transfer,CHEMBL1250349,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL1250348,no_transfer,CHEMBL1250349,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL4523273,no_transfer,CHEMBL1075084,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL5533,no_transfer,CHEMBL1075084,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL4105758,no_transfer,CHEMBL6067598,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL6067099,no_transfer,CHEMBL6067598,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL3712927,no_transfer,CHEMBL1842,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL2040,no_transfer,CHEMBL1842,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL3137294,no_transfer,CHEMBL3286075,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL3108633,no_transfer,CHEMBL3286075,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL2165,no_transfer,CHEMBL2346490,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL2093,no_transfer,CHEMBL3723,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL2157,no_transfer,CHEMBL1163111,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL3580484,no_transfer,CHEMBL5069361,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL5480,no_transfer,CHEMBL5169116,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL5725162,no_transfer,CHEMBL5169116,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL6067261,no_transfer,CHEMBL5465348,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL5169165,no_transfer,CHEMBL4739852,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL2366461,no_transfer,CHEMBL4523247,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL3091,no_transfer,CHEMBL4523446,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL2139,no_transfer,CHEMBL2310,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL3712957,no_transfer,CHEMBL2310,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL1667702,no_transfer,CHEMBL3880,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL4303,no_transfer,CHEMBL4197,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL2311236,no_transfer,CHEMBL2311237,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL6067426,no_transfer,CHEMBL2311237,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL6067085,no_transfer,CHEMBL2176818,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL5465550,no_transfer,CHEMBL5725029,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL4662938,no_transfer,CHEMBL6046,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL6066508,no_transfer,CHEMBL6046,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL5989,no_transfer,CHEMBL1075127,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL5851,no_transfer,CHEMBL1075127,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL4879412,no_transfer,CHEMBL6066296,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL4879433,no_transfer,CHEMBL6066296,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL3779762,no_transfer,CHEMBL3826868,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL4295790,no_transfer,CHEMBL2424509,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL5169187,no_transfer,CHEMBL4295992,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL3217394,no_transfer,CHEMBL5465263,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL3163,no_transfer,CHEMBL1949489,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL5725193,no_transfer,CHEMBL1949489,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL5465339,no_transfer,CHEMBL2362981,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL4879482,no_transfer,CHEMBL4523314,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL4524041,no_transfer,CHEMBL4523334,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL2079846,no_transfer,CHEMBL4523334,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL6067311,no_transfer,CHEMBL1932893,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL1075301,no_transfer,CHEMBL1932893,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL2582,no_transfer,CHEMBL4296263,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL3124741,no_transfer,CHEMBL4296263,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL4295778,no_transfer,CHEMBL3218,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL4630895,no_transfer,CHEMBL3218,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL5402,no_transfer,CHEMBL4523239,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL1764933,no_transfer,CHEMBL4523239,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL5902,no_transfer,CHEMBL1687681,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL6066940,no_transfer,CHEMBL1687681,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL4523435,no_transfer,CHEMBL4680035,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL3334416,no_transfer,CHEMBL4680035,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL5169111,no_transfer,CHEMBL4295539,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL2151,no_transfer,CHEMBL4295539,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL4024,no_transfer,CHEMBL2424501,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL5444,no_transfer,CHEMBL2424501,"[""Other protein targets""]","[""Other protein targets""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL3175,no_transfer,CHEMBL4739685,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL4295879,no_transfer,CHEMBL5007,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL3071,preserve_existing,CHEMBL5067,"[""G protein-coupled receptors""]","[""G protein-coupled receptors""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL4401,no_transfer,CHEMBL2259248,[],[],True,False,True,True,True,True,NOT_RUN
+CHEMBL2052034,preserve_existing,CHEMBL5465311,"[""SLC""]","[""SLC""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL3886063,no_transfer,CHEMBL6197,"[""Unresolved transporter subclass""]","[""Unresolved transporter subclass""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL6067014,preserve_existing,CHEMBL2683,"[""V-type ATPases""]","[""V-type ATPases""]",True,False,True,True,True,True,NOT_RUN
+CHEMBL6066488,no_transfer,CHEMBL2683,"[""Unresolved transporter subclass""]","[""Unresolved transporter subclass""]",True,False,True,True,True,True,NOT_RUN
