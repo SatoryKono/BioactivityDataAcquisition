@@ -317,6 +317,7 @@ tracked_suite_inventory:
     - tests/integration/composite/test_component_role_readback.py
     - tests/integration/composite/test_composite_config_schema_contract.py
     - tests/integration/composite/test_composite_cross_validation.py
+    - tests/integration/composite/test_enzyme_review_history.py
     - tests/integration/composite/test_gpcr_history.py
     - tests/integration/composite/test_molecule_pipeline.py
     - tests/integration/composite/test_other_protein_group_readback.py

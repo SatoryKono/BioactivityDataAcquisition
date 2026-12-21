@@ -112,6 +112,19 @@ entries:
       Full RF-215 replay needs the external Target Silver v24, Gold v13
       and offline profile 005. Partial configuration fails the replay.
       CI checks the complete ID partition and the synthetic Delta round trip.
+  - path: tests/integration/composite/test_enzyme_review_history.py
+    suite: integration
+    category: optional_local_fixture_absence
+    owner: "@bioetl-platform"
+    linked_issue: "#14817"
+    lifecycle: permanent_policy
+    reviewed_skip_calls: 1
+    vcr_related: false
+    review_date: "2026-12-21"
+    rationale: >
+      RF106_ARCHIVES enables the full replay with the external Silver v24
+      and Gold v13 tables. Both tables are then required. CI verifies the pinned
+      decisions and protection against unapproved label changes.
   - path: tests/integration/composite/test_gpcr_history.py
     suite: integration
     category: optional_local_fixture_absence

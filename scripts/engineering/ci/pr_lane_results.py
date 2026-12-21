@@ -4303,6 +4303,8 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
+    "tests/contract/_rf103_": ("tests/contract/test_rf103_readback.py",),
+    "reports/evidence/14814/": ("tests/contract/test_rf103_readback.py",),
     "reports/evidence/14852/": (PROTEIN_FAMILY_AXIS_TEST,),
     "reports/evidence/14854/": (PROTEIN_ACTIVITY_TEST,),
     "reports/evidence/14853/": (MOLECULAR_FUNCTION_TEST,),
@@ -4322,6 +4324,11 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         *TAXONOMY_STABILITY_TESTS,
     ),
     "reports/evidence/14827/": ("tests/contract/test_enzyme_activity_cohort.py",),
+    "reports/evidence/14825/": (IUPHAR_REVIEWED_PROFILE_TEST,),
+    "reports/evidence/14902/": (IUPHAR_REVIEWED_PROFILE_TEST,),
+    "reports/evidence/14903/": (IUPHAR_REVIEWED_PROFILE_TEST,),
+    "reports/evidence/14904/": (IUPHAR_REVIEWED_PROFILE_TEST,),
+    "reports/evidence/14905/": (IUPHAR_REVIEWED_PROFILE_TEST,),
 }
 
 FAST_GOVERNANCE = "fast-governance"
