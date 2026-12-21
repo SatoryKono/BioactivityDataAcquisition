@@ -23,11 +23,21 @@ def _load(name: str) -> dict:
     )
 
 
+def _all_panels(dashboard: dict) -> dict[int, dict]:
+    found: dict[int, dict] = {}
+    for panel in dashboard["panels"]:
+        found[panel["id"]] = panel
+        for child in panel.get("panels") or []:
+            if isinstance(child, dict) and isinstance(child.get("id"), int):
+                found[child["id"]] = child
+    return found
+
+
 def test_global_alerts_retain_donor_query_and_complete_list() -> None:
     """Keep one independent complete list, without duplicate queries or truncation."""
     overview = _load("overview-v2")
     incident = _load("incident-v1")
-    panels = {p["id"]: p for p in overview["panels"]}
+    panels = _all_panels(overview)
     donor = next(p for p in incident["panels"] if p["id"] == 2005)
     summary = panels[2005]
     metric = "bioetl_incident_global_alerts"
@@ -91,9 +101,15 @@ def test_embedding_preserves_local_queries_and_relative_layout() -> None:
     assert incident == donor_before
     after = {p["id"]: p for p in overview["panels"]}
     for panel in before["panels"]:
-        if panel["id"] in {99, 2005, 32005, 1000}:
+        if panel["id"] in {99, 2005, 32005, 1000, 9510}:
             continue
         assert after[panel["id"]] == panel
+    before_fleet = next(p for p in before["panels"] if p["id"] == 9510)
+    after_fleet = after[9510]
+    assert after_fleet["gridPos"] == before_fleet["gridPos"]
+    before_children = {c["id"]: c for c in before_fleet["panels"] if c["id"] != 2005}
+    after_children = {c["id"]: c for c in after_fleet["panels"] if c["id"] != 2005}
+    assert after_children == before_children
     # No two root panels occupy the same grid cells (collapsed children excluded).
     roots = overview["panels"]
     for index, panel in enumerate(roots):
@@ -134,6 +150,11 @@ def test_generator_rebuilds_global_alerts_without_changing_saved_run_queries(
     original = json.loads(target.read_text(encoding="utf-8"))
     drifted = deepcopy(original)
     drifted["panels"] = [p for p in drifted["panels"] if p["id"] not in {2005, 32005}]
+    for panel in drifted["panels"]:
+        if isinstance(panel.get("panels"), list):
+            panel["panels"] = [
+                c for c in panel["panels"] if c.get("id") not in {2005, 32005}
+            ]
     target.write_text(json.dumps(drifted), encoding="utf-8")
     monkeypatch.setattr(nav, "DASH_DIR", tmp_path)
     assert not nav.apply_to_dashboard(

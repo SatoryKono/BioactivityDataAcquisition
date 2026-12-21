@@ -416,7 +416,7 @@ def _retain_selected_run_overview(payload: dict) -> None:
     status = next(panel for panel in payload["panels"] if panel.get("id") == 9603)
     # The shipped Overview already leads with the saved status. Repacking that
     # layout as if it were a legacy dashboard moves the evidence on every pass.
-    if status.get("gridPos", {}).get("y") != 0:
+    if status.get("gridPos", {}).get("y") not in (0, 2):
         from scripts.ops.observability.grafana._overview_identity import (
             apply_overview_identity,
             place_overview_evidence,
@@ -435,6 +435,44 @@ def _retain_selected_run_overview(payload: dict) -> None:
     domains = next(panel for panel in payload["panels"] if panel.get("id") == 9002)
     handoff = domains.get("fieldConfig", {}).get("defaults", {}).get("links") or []
     domains["links"] = [dict(link) for link in handoff]
+
+
+def _find_consolidated_evidence_row(panels: list[dict]) -> dict | None:
+    """Return row 2100 when panel 9701 is already consolidated inside it."""
+    for panel in panels:
+        if not isinstance(panel, dict) or panel.get("id") != 2100:
+            continue
+        children = panel.get("panels") or []
+        if any(isinstance(c, dict) and c.get("id") == 9701 for c in children):
+            return panel
+    return None
+
+
+def _apply_incident_evidence_row(payload: dict, source: dict) -> None:
+    """Stamp panel 9701 in place inside row 2100 when consolidated, else row 9700."""
+    from scripts.ops.observability.grafana._workflow_freshness import (
+        apply_workflow_freshness,
+    )
+
+    row_2100 = _find_consolidated_evidence_row(payload["panels"])
+    if row_2100 is None:
+        _evidence_row(payload, source)
+        apply_workflow_freshness(payload, payload["panels"][-1], _SCOPE)
+        return
+    existing_9701 = next(c for c in row_2100["panels"] if c.get("id") == 9701)
+    saved_grid = deepcopy(
+        existing_9701.get("gridPos") or {"x": 0, "y": 39, "w": 24, "h": 9}
+    )
+    scratch = {"panels": [{"id": 0, "gridPos": {"x": 0, "y": 0, "w": 24, "h": 1}}]}
+    _evidence_row(scratch, source)
+    holder = scratch["panels"][-1]
+    apply_workflow_freshness(payload, holder, _SCOPE)
+    rebuilt_9701 = holder["panels"][0]
+    rebuilt_9701["gridPos"] = saved_grid
+    row_2100["panels"] = [
+        rebuilt_9701 if child.get("id") == 9701 else child
+        for child in row_2100["panels"]
+    ]
 
 
 def apply_workflow_scope(payload: dict) -> None:
@@ -627,9 +665,4 @@ def apply_workflow_scope(payload: dict) -> None:
         _retain_selected_run_overview(payload)
         return
     source = next(p for p in panels if p.get("type") == "table")
-    _evidence_row(payload, source)
-    from scripts.ops.observability.grafana._workflow_freshness import (
-        apply_workflow_freshness,
-    )
-
-    apply_workflow_freshness(payload, payload["panels"][-1], _SCOPE)
+    _apply_incident_evidence_row(payload, source)
