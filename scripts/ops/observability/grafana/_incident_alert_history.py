@@ -8,7 +8,10 @@ _HIDDEN = "custom.hidden"
 _WIDTH = "custom.width"
 _HISTORY_KEY = "history_key"
 _CLOCK_KEY = "alert_clock_key"
-_SCOPE_FIELDS = '"alertname","pipeline","provider","instance","job","severity"'
+_SCOPE_FIELDS = (
+    '"alertname","pipeline","provider","instance","job","severity","run_type","entity",'
+    '"stage","invariant","event_type","operation","replay_capability","strict_requirement","status","drift_type","layer","ref_type","store","metric","anomaly_type","table","adapter","rule_group","workflow","reason","service","container","name"'
+)
 _SCOPE_VARIABLE = "alert_history"
 _CAPTION_VARIABLE = "alert_history_caption"
 _HISTORY_TITLE = "Alert State History"
@@ -27,15 +30,6 @@ _HISTORY_LINK = (
     "&var-alert_history=${__data.fields.history_key:percentencode}"
     "&viewPanel=2006&${__url_time_range}"
 )
-_ALERT_GROUPS = (
-    "bioetl",
-    "bioetl_monitoring_stack_observability",
-    "bioetl_optional_docker_runtime_stability",
-    "bioetl_pipeline_runtime_observability",
-    "bioetl_control_plane_traceability_observability",
-    "bioetl_dq_observability",
-    "bioetl_provider_health_observability",
-)
 _ALERT_HISTORY_DESCRIPTION = (
     "TIME RANGE · Alert states in the selected raw alert scope, or all alerts. "
     "The heading shows the alert rule and the object recorded in its scope. "
@@ -48,7 +42,7 @@ _ALERT_HISTORY_DESCRIPTION = (
 )
 _ALERT_TABLE_DESCRIPTION = (
     " Select an alert name to open its history with the same raw alert scope and period. "
-    "Since shows the earliest active start in the matching state bucket using "
+    "Since shows the active start for the raw alert scope using "
     "the dashboard timezone (browser time). Source start time can be Unknown."
 )
 
@@ -64,7 +58,9 @@ def _alert_clock_key(expression: str) -> str:
 
 def scope_current_alerts(expression: str) -> str:
     """Retain the raw identity for the activation time lookup."""
-    scope = f'label_join({expression},"scope_object"," / ","pipeline","provider")'
+    scope = f'label_join({expression},"scope_object"," / ","pipeline","provider","run_type","entity")'
+    scope = f'label_replace({scope},"scope_object","$1","scope_object","(.*?)( / )+$")'
+    scope = f'label_replace({scope},"scope_object","$1 / $2","scope_object","^(.*) /  / (.*)$")'
     return _alert_clock_key(scope)
 
 
@@ -126,14 +122,7 @@ def _self_scrape() -> str:
 
 
 def _history_coverage() -> str:
-    # Self-scrape: 15 s. Alert evaluation: 30 s.
-    names = "|".join(_ALERT_GROUPS)
-    groups = f'{{job="prometheus",rule_group=~".*;({names})"}}'
-    evaluated = f"(time() - prometheus_rule_group_last_evaluation_timestamp_seconds{groups} < 75)"
-    healthy = f"(increase(prometheus_rule_evaluation_failures_total{groups}[1m]) == 0)"
-    healthy_groups = f"({evaluated} and on(rule_group, job, instance) {healthy})"
-    seen = f"count(group by (rule_group) {healthy_groups})"
-    return f"(({seen} == {len(_ALERT_GROUPS)}) and on() {_self_scrape()})"
+    return "(bioetl_alert_rules_coverage and (time() - timestamp(bioetl_alert_rules_coverage) < 45))"
 
 
 def _update_field(
@@ -210,6 +199,38 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
                     "Value": True,
                     "Value #A": True,
                     **compact_excludes,
+                    **dict.fromkeys(
+                        (
+                            field
+                            for label in (
+                                "run_type",
+                                "entity",
+                                "stage",
+                                "invariant",
+                                "event_type",
+                                "operation",
+                                "replay_capability",
+                                "strict_requirement",
+                                "status",
+                                "drift_type",
+                                "layer",
+                                "ref_type",
+                                "store",
+                                "metric",
+                                "anomaly_type",
+                                "table",
+                                "adapter",
+                                "rule_group",
+                                "workflow",
+                                "reason",
+                                "service",
+                                "container",
+                                "name",
+                            )
+                            for field in (label, f"{label} A")
+                        ),
+                        True,
+                    ),
                 },
                 "indexByName": {
                     **indices,
@@ -314,9 +335,15 @@ def _limit_comparison(panel: dict) -> None:
 
 def _stamp_alert_range(history: dict) -> None:
     target = history["targets"][0]
-    active = _focused_alerts(_recent_alerts('ALERTS{alertstate=~"firing|pending"}'))
-    firing = _focused_alerts(_recent_alerts('ALERTS{alertstate="firing"}'))
-    pending = _focused_alerts(_recent_alerts('ALERTS{alertstate="pending"}'))
+    active = _focused_alerts(
+        _recent_alerts('ALERTS{alertname=~"BioETL.*",alertstate=~"firing|pending"}')
+    )
+    firing = _focused_alerts(
+        _recent_alerts('ALERTS{alertname=~"BioETL.*",alertstate="firing"}')
+    )
+    pending = _focused_alerts(
+        _recent_alerts('ALERTS{alertname=~"BioETL.*",alertstate="pending"}')
+    )
     coverage = _history_coverage()
     scrape = _self_scrape()
     target["expr"] = (

@@ -54,16 +54,21 @@ groups:
 
       # Explicitly distinct from the cumulative 30-minute live rate. Only the
       # latest completed run for this pipeline/run_type can supply exposure.
+      - record: bioetl_runtime_terminal_run_timestamp
+        expr: >-
+          max by (pipeline, run_type) (
+            (bioetl_terminal_run_exposure_timestamp_seconds{exposure_source="terminal"} > time() - 1800)
+            and (bioetl_terminal_run_exposure_timestamp_seconds{exposure_source="terminal"} <= time())
+            and (bioetl_terminal_run_exposure_timestamp_seconds{exposure_source="terminal"} > 0)
+          )
       - record: bioetl_runtime_terminal_run_error_rate
         expr: >-
           max by (pipeline, run_type) (
             (bioetl_terminal_run_error_events{exposure_source="terminal"}
               / (bioetl_terminal_run_bronze_records{exposure_source="terminal"} >= 20))
             and on (pipeline, run_type, job, instance)
-              topk by (pipeline, run_type) (1,
-                (bioetl_terminal_run_exposure_timestamp_seconds{exposure_source="terminal"} > time() - 1800)
-                  and (bioetl_terminal_run_exposure_timestamp_seconds{exposure_source="terminal"} <= time())
-                  and (bioetl_terminal_run_exposure_timestamp_seconds{exposure_source="terminal"} > 0))
+              (bioetl_terminal_run_exposure_timestamp_seconds{exposure_source="terminal"}
+                == on (pipeline, run_type) group_left() bioetl_runtime_terminal_run_timestamp)
           )
 
       - record: bioetl_runtime_alert_condition_record_flow_invariant_violated_15m
@@ -723,7 +728,7 @@ groups:
           measure: Throughput
         expr: label_replace(sum by (pipeline, run_type, stage) (rate(bioetl_records_processed_total{stage="bronze"}[5m])), "stage", "ingestion", "", "") or label_replace(sum by (pipeline, run_type, stage) (rate(bioetl_records_processed_total{stage="silver"}[5m])), "stage", "validation", "", "") or label_replace(sum by (pipeline, run_type, stage) (rate(bioetl_records_processed_total{stage="gold"}[5m])), "stage", "output", "", "")
       - record: bioetl_incident_alert_priority
-        expr: (count by (alertname, alertstate, severity, pipeline, provider, instance, job) (ALERTS{severity="critical",alertstate="firing"}) * 0 + 60) or (count by (alertname, alertstate, severity, pipeline, provider, instance, job) (ALERTS{severity="critical",alertstate="pending"}) * 0 + 50) or (count by (alertname, alertstate, severity, pipeline, provider, instance, job) (ALERTS{severity="warning",alertstate="firing"}) * 0 + 40) or (count by (alertname, alertstate, severity, pipeline, provider, instance, job) (ALERTS{severity="warning",alertstate="pending"}) * 0 + 30) or (count by (alertname, alertstate, severity, pipeline, provider, instance, job) (ALERTS{severity!~"critical|warning",alertstate="firing"}) * 0 + 20) or (count by (alertname, alertstate, severity, pipeline, provider, instance, job) (ALERTS{severity!~"critical|warning",alertstate="pending"}) * 0 + 10)
+        expr: label_join((((ALERTS{alertname=~"BioETL.*",severity="critical",alertstate="firing"} and (time() - timestamp(ALERTS) < 75)) * 0 + 60) or ((ALERTS{alertname=~"BioETL.*",severity="critical",alertstate="pending"} and (time() - timestamp(ALERTS) < 75)) * 0 + 50) or ((ALERTS{alertname=~"BioETL.*",severity="warning",alertstate="firing"} and (time() - timestamp(ALERTS) < 75)) * 0 + 40) or ((ALERTS{alertname=~"BioETL.*",severity="warning",alertstate="pending"} and (time() - timestamp(ALERTS) < 75)) * 0 + 30) or ((ALERTS{alertname=~"BioETL.*",severity!~"critical|warning",alertstate="firing"} and (time() - timestamp(ALERTS) < 75)) * 0 + 20) or ((ALERTS{alertname=~"BioETL.*",severity!~"critical|warning",alertstate="pending"} and (time() - timestamp(ALERTS) < 75)) * 0 + 10)),"history_key",";","alertname","pipeline","provider","instance","job","severity","run_type","entity","stage","invariant","event_type","operation","replay_capability","strict_requirement","status","drift_type","layer","ref_type","store","metric","anomaly_type","table","adapter","rule_group","workflow","reason","service","container","name")
       - record: bioetl_incident_global_alerts
         expr: label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace((label_replace(label_join((bioetl_incident_alert_priority{provider!=""} or ((bioetl_incident_alert_priority{provider=""} unless bioetl_incident_alert_priority{provider="",pipeline="",alertname="BioETLDockerRuntimeProbeMissing"}) * on(pipeline) group_left(provider) (group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!="",provider!="",provider!="unknown"} > 0) and on(pipeline) (count by(pipeline)(group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!="",provider!="",provider!="unknown"} > 0)) == 1))) or ((bioetl_incident_alert_priority{provider=""} unless bioetl_incident_alert_priority{provider="",pipeline="",alertname="BioETLDockerRuntimeProbeMissing"}) unless on(pipeline) (group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!="",provider!="",provider!="unknown"} > 0) and on(pipeline) (count by(pipeline)(group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!="",provider!="",provider!="unknown"} > 0)) == 1))) or label_replace(bioetl_incident_alert_priority{provider="",pipeline="",alertname="BioETLDockerRuntimeProbeMissing"},"provider","N/A — Infrastructure","","")),"pipeline_context",";","alertname","pipeline"),"pipeline","N/A — Docker infrastructure","pipeline_context","BioETLDockerRuntimeProbeMissing;")),"pipeline","Not provided","pipeline","^$"),"provider","Not provided","provider","^$"),"alert_runbook","incident-response","",""),"alert_runbook","docker-stability","alertname","BioETLDockerRuntimeProbeMissing"),"alert_runbook","pipeline-failure-critical","alertname","BioETLPipelineInfrastructureValidationFailed"),"alert_runbook","pipeline-failure-dq","alertname","BioETLDataFreshnessLagCritical"),"owner","BioETL Team","alertname","BioETLPipelineInfrastructureValidationFailed|BioETLDataFreshnessLagCritical"),"next_step","Open pipeline-failure-critical.md","alertname","BioETLPipelineInfrastructureValidationFailed"),"next_step","Open pipeline-failure-dq.md","alertname","BioETLDataFreshnessLagCritical")
 
@@ -1281,113 +1286,113 @@ groups:
             )
           )
 
-      # #14579: zero-fill only with direct source evidence. Expected-only
-      # universe or incomplete operands stay empty (UNKNOWN), not healthy 0.
+      # Alert counts are lower bounds. A measured zero also requires every condition.
+      - record: bioetl_runtime_dq_alert_observation
+        labels:
+          condition: dq_soft_threshold_15m
+        expr: >-
+          sum by (pipeline) (bioetl_runtime_alert_condition_dq_soft_threshold_15m)
+      - record: bioetl_runtime_dq_alert_observation
+        labels:
+          condition: dq_hard_fail_15m
+        expr: >-
+          sum by (pipeline) (bioetl_runtime_alert_condition_dq_hard_fail_15m)
+      - record: bioetl_runtime_dq_alert_observation
+        labels:
+          condition: dq_critical_anomaly_30m
+        expr: >-
+          sum by (pipeline) (bioetl_runtime_alert_condition_dq_critical_anomaly_30m)
+      - record: bioetl_runtime_dq_alert_observation
+        labels:
+          condition: silver_validation_failures_30m
+        expr: >-
+          sum by (pipeline) (bioetl_runtime_alert_condition_silver_validation_failures_30m)
+      - record: bioetl_runtime_dq_alert_complete
+        expr: >-
+          (count by (pipeline) (bioetl_runtime_dq_alert_observation) == bool 4)
+          or (group by (pipeline) (bioetl_runtime_pipeline_run_type_universe) * 0)
+      - record: bioetl_runtime_dq_alert_count
+        expr: >-
+          (sum by (pipeline) (bioetl_runtime_dq_alert_observation) > 0)
+          or (sum by (pipeline) (bioetl_runtime_dq_alert_observation) and on (pipeline) (bioetl_runtime_dq_alert_complete == 1))
+
+      - record: bioetl_runtime_control_plane_alert_observation
+        labels:
+          condition: manifest_write_failed_15m
+        expr: >-
+          sum by (pipeline, run_type) (bioetl_runtime_alert_condition_manifest_write_failed_15m) or ((count by (pipeline, run_type) (count_over_time(bioetl_control_plane_manifest_writes_total[15m]) >= 2) * 0) unless on (pipeline, run_type) group by (pipeline, run_type) (count_over_time(bioetl_control_plane_manifest_writes_total{status="failed"}[15m])))
+      - record: bioetl_runtime_control_plane_alert_observation
+        labels:
+          condition: replay_lag_high_15m
+        expr: >-
+          sum by (pipeline, run_type) (bioetl_runtime_alert_condition_replay_lag_high_15m)
+      - record: bioetl_runtime_control_plane_alert_observation
+        labels:
+          condition: replay_drift_detected_30m
+        expr: >-
+          sum by (pipeline, run_type) (bioetl_runtime_alert_condition_replay_drift_detected_30m)
+      - record: bioetl_runtime_control_plane_alert_observation
+        labels:
+          condition: ledger_append_failed_15m
+        expr: >-
+          bioetl_runtime_pipeline_run_type_universe * on (pipeline) group_left() (sum by (pipeline) (bioetl_runtime_alert_condition_ledger_append_failed_15m) or ((count by (pipeline) (count_over_time(bioetl_control_plane_ledger_appends_total[15m]) >= 2) * 0) unless on (pipeline) group by (pipeline) (count_over_time(bioetl_control_plane_ledger_appends_total{status="failed"}[15m]))))
+      - record: bioetl_runtime_control_plane_alert_observation
+        labels:
+          condition: checkpoint_incompatible_30m
+        expr: >-
+          bioetl_runtime_pipeline_run_type_universe * on (pipeline) group_left() (sum by (pipeline) (bioetl_runtime_alert_condition_checkpoint_incompatible_30m) or ((count by (pipeline) (count_over_time(bioetl_checkpoint_compatibility_events_total[30m]) >= 2) * 0) unless on (pipeline) group by (pipeline) (count_over_time(bioetl_checkpoint_compatibility_events_total{disposition=~".*_incompatible"}[30m]))))
+      - record: bioetl_runtime_control_plane_alert_observation
+        labels:
+          condition: lineage_refs_missing_15m
+        expr: >-
+          bioetl_runtime_pipeline_run_type_universe * on (pipeline) group_left() (sum by (pipeline) (bioetl_runtime_alert_condition_lineage_refs_missing_15m))
+      - record: bioetl_runtime_control_plane_alert_complete
+        expr: >-
+          (count by (pipeline, run_type) (bioetl_runtime_control_plane_alert_observation) == bool 6)
+          or (bioetl_runtime_pipeline_run_type_universe * 0)
       - record: bioetl_runtime_control_plane_alert_count
         expr: >-
-          sum by (pipeline, run_type) (
-            (
-              sum by (pipeline, run_type) (bioetl_runtime_alert_condition_manifest_write_failed_15m)
-              or (
-                (count by (pipeline, run_type) (bioetl_control_plane_manifest_writes_total) > bool 0) * 0
-              )
-            )
-            +
-            (
-              sum by (pipeline, run_type) (bioetl_runtime_alert_condition_replay_lag_high_15m)
-              or (
-                (count by (pipeline, run_type) (bioetl_replay_lag_seconds) > bool 0) * 0
-              )
-            )
-            +
-            (
-              sum by (pipeline, run_type) (bioetl_runtime_alert_condition_replay_drift_detected_30m)
-              or (
-                (count by (pipeline, run_type) (bioetl_replay_drift_events_total) > bool 0) * 0
-              )
-            )
-            +
-            (
-              bioetl_runtime_pipeline_run_type_universe
-              * on (pipeline) group_left()
-              (
-                max by (pipeline) (bioetl_runtime_alert_condition_ledger_append_failed_15m)
-                or (
-                  (count by (pipeline) (bioetl_control_plane_ledger_appends_total) > bool 0) * 0
-                )
-              )
-            )
-            +
-            (
-              bioetl_runtime_pipeline_run_type_universe
-              * on (pipeline) group_left()
-              (
-                max by (pipeline) (bioetl_runtime_alert_condition_checkpoint_incompatible_30m)
-                or (
-                  (count by (pipeline) (bioetl_checkpoint_compatibility_events_total) > bool 0) * 0
-                )
-              )
-            )
-            +
-            (
-              bioetl_runtime_pipeline_run_type_universe
-              * on (pipeline) group_left()
-              (
-                max by (pipeline) (bioetl_runtime_alert_condition_lineage_refs_missing_15m)
-                or (
-                  (count by (pipeline) (bioetl_lineage_refs_missing_total) > bool 0) * 0
-                )
-              )
-            )
-          )
+          (sum by (pipeline, run_type) (bioetl_runtime_control_plane_alert_observation) > 0)
+          or (sum by (pipeline, run_type) (bioetl_runtime_control_plane_alert_observation) and on (pipeline, run_type) (bioetl_runtime_control_plane_alert_complete == 1))
 
-      # #14579: provider status/UNKNOWN is not evidence for condition zeros.
+      - record: bioetl_runtime_provider_alert_observation
+        labels:
+          condition: provider_failure_rate_high_15m
+        expr: >-
+          sum by (provider) (bioetl_runtime_alert_condition_provider_failure_rate_high_15m)
+      - record: bioetl_runtime_provider_alert_observation
+        labels:
+          condition: provider_retries_exhausted_1h
+        expr: >-
+          sum by (provider) (bioetl_runtime_alert_condition_provider_retries_exhausted_1h)
+      - record: bioetl_runtime_provider_alert_observation
+        labels:
+          condition: provider_http_error_rate_high_15m
+        expr: >-
+          sum by (provider) (bioetl_runtime_alert_condition_provider_http_error_rate_high_15m)
+      - record: bioetl_runtime_provider_alert_observation
+        labels:
+          condition: provider_rate_limiter_tokens_depleted_15m
+        expr: >-
+          sum by (provider) (bioetl_runtime_alert_condition_provider_rate_limiter_tokens_depleted_15m)
+      - record: bioetl_runtime_provider_alert_observation
+        labels:
+          condition: provider_adapter_latency_high_30m
+        expr: >-
+          sum by (provider) (bioetl_runtime_alert_condition_provider_adapter_latency_high_30m)
+      - record: bioetl_runtime_provider_alert_observation
+        labels:
+          condition: provider_rate_limiter_wait_high_30m
+        expr: >-
+          sum by (provider) (bioetl_runtime_alert_condition_provider_rate_limiter_wait_high_30m)
+      - record: bioetl_runtime_provider_alert_complete
+        expr: >-
+          (count by (provider) (bioetl_runtime_provider_alert_observation) == bool 6)
+          or (group by (provider) (bioetl_provider_current_status) * 0)
       - record: bioetl_runtime_provider_alert_count
         expr: >-
-          (
-            (
-              sum by (provider) (bioetl_runtime_alert_condition_provider_failure_rate_high_15m)
-              or (
-                (count by (provider) (bioetl_provider_health_check_provider_universe_15m) > bool 0) * 0
-              )
-            )
-            +
-            (
-              sum by (provider) (bioetl_runtime_alert_condition_provider_retries_exhausted_1h)
-              or (
-                (count by (provider) (bioetl_data_source_retry_exhausted_total) > bool 0) * 0
-              )
-            )
-            +
-            (
-              sum by (provider) (bioetl_runtime_alert_condition_provider_http_error_rate_high_15m)
-              or (
-                (count by (provider) (bioetl_http_request_duration_seconds_count) > bool 0) * 0
-              )
-            )
-            +
-            (
-              sum by (provider) (bioetl_runtime_alert_condition_provider_rate_limiter_tokens_depleted_15m)
-              or (
-                (count by (provider) (bioetl_rate_limiter_tokens_available) > bool 0) * 0
-              )
-            )
-            +
-            (
-              sum by (provider) (bioetl_runtime_alert_condition_provider_adapter_latency_high_30m)
-              or (
-                (count by (provider) (bioetl_adapter_request_duration_seconds_bucket) > bool 0) * 0
-              )
-            )
-            +
-            (
-              sum by (provider) (bioetl_runtime_alert_condition_provider_rate_limiter_wait_high_30m)
-              or (
-                (count by (provider) (bioetl_rate_limiter_wait_seconds_bucket) > bool 0) * 0
-              )
-            )
-          )
-
+          (sum by (provider) (bioetl_runtime_provider_alert_observation) > 0)
+          or (sum by (provider) (bioetl_runtime_provider_alert_observation) and on (provider) (bioetl_runtime_provider_alert_complete == 1))
 
       - record: bioetl_incident_ranked_runtime
         expr: |-
@@ -1396,7 +1401,7 @@ groups:
               label_replace(
                 (
                   (
-                    topk(20,
+                    (
                       label_replace(
                         label_replace(
                           label_replace(
@@ -1445,7 +1450,7 @@ groups:
               label_replace(
                 (
                   (
-                    topk(20,
+                    (
                       label_replace(
                         label_replace(
                           label_replace(
@@ -1492,7 +1497,7 @@ groups:
           label_replace(
             (
               (
-                topk(20,
+                (
                   label_replace(
                     label_replace(
                       label_replace(
@@ -1550,6 +1555,29 @@ groups:
             "action_scope", "var-provider=$$__all&viewPanel=9104", "provider", "unknown")
       # Overview 9605. Count distinct alert groups on one scraped Prometheus.
       # A partial scrape can prove the presence of an alert, never its absence.
+      - record: bioetl_alert_rules_coverage
+        expr: >-
+          (
+            count by (job, instance) (
+              group by (job, instance, alert_group) (
+                label_replace(
+                  (
+                    (time() - prometheus_rule_group_last_evaluation_timestamp_seconds{
+                      job="prometheus",
+                      rule_group=~".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)"
+                    } >= 0) < 75
+                  )
+                  and on (job, instance, rule_group)
+                    (increase(prometheus_rule_evaluation_failures_total{job="prometheus"}[1m]) == 0)
+                  and on (job, instance, rule_group)
+                    (time() - timestamp(prometheus_rule_evaluation_failures_total{job="prometheus"}) < 45),
+                  "alert_group", "$1", "rule_group", ".*;([^;]+)"
+                )
+              )
+            ) == 7
+          )
+          and on(job, instance) (up{job="prometheus"} == 1)
+          and on(job, instance) (time() - timestamp(up{job="prometheus"}) < 45)
       - record: bioetl_fleet_alerts
         expr: >-
           label_replace(
@@ -1561,29 +1589,7 @@ groups:
               or label_replace(vector(0), "alertstate", "firing", "", "")
               or label_replace(vector(0), "alertstate", "pending", "", "")
             )
-            and on() (
-              (
-                count by (job, instance) (
-                  group by (job, instance, alert_group) (
-                    label_replace(
-                      (
-                        (time() - prometheus_rule_group_last_evaluation_timestamp_seconds{
-                          job="prometheus",
-                          rule_group=~".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)"
-                        } >= 0) < 75
-                      )
-                      and on (job, instance, rule_group)
-                        (increase(prometheus_rule_evaluation_failures_total{job="prometheus"}[1m]) == 0)
-                      and on (job, instance, rule_group)
-                        (time() - timestamp(prometheus_rule_evaluation_failures_total{job="prometheus"}) < 45),
-                      "alert_group", "$1", "rule_group", ".*;([^;]+)"
-                    )
-                  )
-                ) == 7
-              )
-              and on(job, instance) (up{job="prometheus"} == 1)
-              and on(job, instance) (time() - timestamp(up{job="prometheus"}) < 45)
-            ),
+            and on() bioetl_alert_rules_coverage,
             "coverage", "verified", "", ""
           )
           or on(alertstate)
@@ -1884,13 +1890,13 @@ groups:
           runbook: "docs/05-operations/runbooks/observability-checklist.md"
 
       - alert: BioETLMemoryPressureActive
-        expr: max by (pipeline) (max_over_time(bioetl_memory_pressure_state[15m])) > 0
+        expr: max by (pipeline) (bioetl_memory_pressure_state{monitor_mode!="disabled"}) > 0
         for: 10m
         labels:
           severity: warning
         annotations:
           summary: "Adaptive memory pressure is active"
-          description: "bioetl_memory_pressure_state stayed active for pipeline={{ $labels.pipeline }} within the last 15m."
+          description: "Latest observed memory pressure stayed active for pipeline={{ $labels.pipeline }} for 10m."
           runbook: "docs/05-operations/runbooks/observability-checklist.md"
 
       - alert: BioETLTerminalRunErrorRateHigh
@@ -2150,7 +2156,7 @@ groups:
           runbook: "docs/05-operations/runbooks/pipeline-failure-dq.md"
 
       - alert: BioETLDataFreshnessLagHigh
-        expr: (clamp_min(time() - max by (pipeline, entity) (bioetl_data_freshness_seconds), 0) > 86400) and (clamp_min(time() - max by (pipeline, entity) (bioetl_data_freshness_seconds), 0) <= 259200)
+        expr: (clamp_min(time() - max by (pipeline, entity) ((bioetl_data_freshness_seconds > 0) and (bioetl_data_freshness_seconds <= time())), 0) > 86400) and (clamp_min(time() - max by (pipeline, entity) ((bioetl_data_freshness_seconds > 0) and (bioetl_data_freshness_seconds <= time())), 0) <= 259200)
         for: 15m
         labels:
           severity: warning
@@ -2160,7 +2166,7 @@ groups:
           runbook: "docs/05-operations/runbooks/pipeline-failure-dq.md"
 
       - alert: BioETLDataFreshnessLagCritical
-        expr: clamp_min(time() - max by (pipeline, entity) (bioetl_data_freshness_seconds), 0) > 259200
+        expr: clamp_min(time() - max by (pipeline, entity) ((bioetl_data_freshness_seconds > 0) and (bioetl_data_freshness_seconds <= time())), 0) > 259200
         for: 15m
         labels:
           severity: critical

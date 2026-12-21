@@ -918,7 +918,8 @@ def test_incident_ranked_suspects_comparison_preserves_rank_and_full_list() -> N
         for expr in domain.values()
     )
     assert all("telemetry_gap" in expr for expr in domain.values())
-    assert all(" > 0" not in expr.split("topk", 1)[0] for expr in domain.values())
+    assert all("topk(" not in expr for expr in domain.values())
+    assert all(" > 0" in expr for expr in domain.values())
 
 
 def test_incident_alert_history_has_readable_full_width_layout() -> None:
@@ -973,8 +974,8 @@ def test_incident_alert_history_has_readable_full_width_layout() -> None:
         "properties": [{"id": "noValue", "value": "No alert sample"}],
     } in history["fieldConfig"]["overrides"]
     coverage = history["targets"][1]["expr"]
-    assert "prometheus_rule_group_last_evaluation_timestamp_seconds" in coverage
-    assert "prometheus_rule_evaluation_failures_total" in coverage
+    assert "bioetl_alert_rules_coverage" in coverage
+    assert "timestamp(bioetl_alert_rules_coverage)" in coverage
     link = next(
         item["value"][0]
         for override in current_alerts["fieldConfig"]["overrides"]

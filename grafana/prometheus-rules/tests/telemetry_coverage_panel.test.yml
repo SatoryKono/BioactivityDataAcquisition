@@ -1,93 +1,66 @@
-rule_files: []
+rule_files:
+- ../bioetl_control_plane_current_status.yml
 evaluation_interval: 1m
 tests:
 - name: empty
   interval: 1m
   input_series: []
   promql_expr_test:
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) sum by(pipeline,run_type) (count_over_time(bioetl_control_plane_manifest_writes_total[5m])))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="manifest"})
     eval_time: 10m
     exp_samples: []
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline) sum by(pipeline) (count_over_time(bioetl_control_plane_ledger_appends_total[5m])))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="ledger"})
     eval_time: 10m
     exp_samples: []
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (count by(pipeline,run_type) (group by(pipeline,run_type,risk_type)
-      (count_over_time(bioetl_replay_duplicate_overwrite_risk_total{pipeline=~"uniprot_protein",run_type=~"incremental",risk_type=~"duplicate|overwrite"}[5m])))
-      == 2)) or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="risk"})
     eval_time: 10m
     exp_samples: []
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (count by(pipeline,run_type) (group by(pipeline,run_type,integrity_type)
-      (count_over_time(bioetl_manifest_ledger_integrity_ratio{pipeline=~"uniprot_protein",run_type=~"incremental",integrity_type=~"consistent|inconsistent"}[5m])))
-      == 2)) or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="integrity"})
     eval_time: 10m
     exp_samples: []
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (push_time_seconds{job="bioetl",pipeline!="",run_type!=""}
-      > 0 and push_time_seconds{job="bioetl",pipeline!="",run_type!=""} <= time()))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="publication"})
+    eval_time: 10m
+    exp_samples: []
+  - expr: max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"uniprot_protein",run_type=~"incremental"})
     eval_time: 10m
     exp_samples: []
 - name: missing
   interval: 1m
   input_series:
   - &id001
-    series: bioetl_control_plane_run_type_universe{pipeline="uniprot_protein",run_type="incremental"}
+    series: bioetl_workflow_pipeline_expected{pipeline="uniprot_protein",run_type="incremental"}
     values: 1+0x10
   promql_expr_test:
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) sum by(pipeline,run_type) (count_over_time(bioetl_control_plane_manifest_writes_total[5m])))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="manifest"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 1
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline) sum by(pipeline) (count_over_time(bioetl_control_plane_ledger_appends_total[5m])))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="ledger"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 1
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (count by(pipeline,run_type) (group by(pipeline,run_type,risk_type)
-      (count_over_time(bioetl_replay_duplicate_overwrite_risk_total{pipeline=~"uniprot_protein",run_type=~"incremental",risk_type=~"duplicate|overwrite"}[5m])))
-      == 2)) or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="risk"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 1
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (count by(pipeline,run_type) (group by(pipeline,run_type,integrity_type)
-      (count_over_time(bioetl_manifest_ledger_integrity_ratio{pipeline=~"uniprot_protein",run_type=~"incremental",integrity_type=~"consistent|inconsistent"}[5m])))
-      == 2)) or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="integrity"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 1
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (push_time_seconds{job="bioetl",pipeline!="",run_type!=""}
-      > 0 and push_time_seconds{job="bioetl",pipeline!="",run_type!=""} <= time()))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="publication"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 1
+  - expr: max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"uniprot_protein",run_type=~"incremental"})
+    eval_time: 10m
+    exp_samples:
+    - labels: '{}'
+      value: 5
 - name: complete
   interval: 1m
   input_series:
@@ -114,45 +87,32 @@ tests:
     series: push_time_seconds{job="bioetl",pipeline="uniprot_protein",run_type="incremental"}
     values: 60+0x10
   promql_expr_test:
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) sum by(pipeline,run_type) (count_over_time(bioetl_control_plane_manifest_writes_total[5m])))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="manifest"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline) sum by(pipeline) (count_over_time(bioetl_control_plane_ledger_appends_total[5m])))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="ledger"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (count by(pipeline,run_type) (group by(pipeline,run_type,risk_type)
-      (count_over_time(bioetl_replay_duplicate_overwrite_risk_total{pipeline=~"uniprot_protein",run_type=~"incremental",risk_type=~"duplicate|overwrite"}[5m])))
-      == 2)) or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="risk"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (count by(pipeline,run_type) (group by(pipeline,run_type,integrity_type)
-      (count_over_time(bioetl_manifest_ledger_integrity_ratio{pipeline=~"uniprot_protein",run_type=~"incremental",integrity_type=~"consistent|inconsistent"}[5m])))
-      == 2)) or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="integrity"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (push_time_seconds{job="bioetl",pipeline!="",run_type!=""}
-      > 0 and push_time_seconds{job="bioetl",pipeline!="",run_type!=""} <= time()))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="publication"})
+    eval_time: 10m
+    exp_samples:
+    - labels: '{}'
+      value: 0
+  - expr: max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"uniprot_protein",run_type=~"incremental"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
@@ -168,49 +128,36 @@ tests:
   - *id006
   - *id007
   promql_expr_test:
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) sum by(pipeline,run_type) (count_over_time(bioetl_control_plane_manifest_writes_total[5m])))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="manifest"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 1
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline) sum by(pipeline) (count_over_time(bioetl_control_plane_ledger_appends_total[5m])))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="ledger"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (count by(pipeline,run_type) (group by(pipeline,run_type,risk_type)
-      (count_over_time(bioetl_replay_duplicate_overwrite_risk_total{pipeline=~"uniprot_protein",run_type=~"incremental",risk_type=~"duplicate|overwrite"}[5m])))
-      == 2)) or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="risk"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (count by(pipeline,run_type) (group by(pipeline,run_type,integrity_type)
-      (count_over_time(bioetl_manifest_ledger_integrity_ratio{pipeline=~"uniprot_protein",run_type=~"incremental",integrity_type=~"consistent|inconsistent"}[5m])))
-      == 2)) or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="integrity"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (push_time_seconds{job="bioetl",pipeline!="",run_type!=""}
-      > 0 and push_time_seconds{job="bioetl",pipeline!="",run_type!=""} <= time()))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="publication"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
+  - expr: max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"uniprot_protein",run_type=~"incremental"})
+    eval_time: 10m
+    exp_samples:
+    - labels: '{}'
+      value: 1
 - name: missing_1
   interval: 1m
   input_series:
@@ -222,49 +169,36 @@ tests:
   - *id006
   - *id007
   promql_expr_test:
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) sum by(pipeline,run_type) (count_over_time(bioetl_control_plane_manifest_writes_total[5m])))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="manifest"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline) sum by(pipeline) (count_over_time(bioetl_control_plane_ledger_appends_total[5m])))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="ledger"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 1
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (count by(pipeline,run_type) (group by(pipeline,run_type,risk_type)
-      (count_over_time(bioetl_replay_duplicate_overwrite_risk_total{pipeline=~"uniprot_protein",run_type=~"incremental",risk_type=~"duplicate|overwrite"}[5m])))
-      == 2)) or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="risk"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (count by(pipeline,run_type) (group by(pipeline,run_type,integrity_type)
-      (count_over_time(bioetl_manifest_ledger_integrity_ratio{pipeline=~"uniprot_protein",run_type=~"incremental",integrity_type=~"consistent|inconsistent"}[5m])))
-      == 2)) or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="integrity"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (push_time_seconds{job="bioetl",pipeline!="",run_type!=""}
-      > 0 and push_time_seconds{job="bioetl",pipeline!="",run_type!=""} <= time()))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="publication"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
+  - expr: max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"uniprot_protein",run_type=~"incremental"})
+    eval_time: 10m
+    exp_samples:
+    - labels: '{}'
+      value: 1
 - name: missing_2
   interval: 1m
   input_series:
@@ -276,49 +210,36 @@ tests:
   - *id006
   - *id007
   promql_expr_test:
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) sum by(pipeline,run_type) (count_over_time(bioetl_control_plane_manifest_writes_total[5m])))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="manifest"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline) sum by(pipeline) (count_over_time(bioetl_control_plane_ledger_appends_total[5m])))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="ledger"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (count by(pipeline,run_type) (group by(pipeline,run_type,risk_type)
-      (count_over_time(bioetl_replay_duplicate_overwrite_risk_total{pipeline=~"uniprot_protein",run_type=~"incremental",risk_type=~"duplicate|overwrite"}[5m])))
-      == 2)) or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="risk"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 1
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (count by(pipeline,run_type) (group by(pipeline,run_type,integrity_type)
-      (count_over_time(bioetl_manifest_ledger_integrity_ratio{pipeline=~"uniprot_protein",run_type=~"incremental",integrity_type=~"consistent|inconsistent"}[5m])))
-      == 2)) or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="integrity"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (push_time_seconds{job="bioetl",pipeline!="",run_type!=""}
-      > 0 and push_time_seconds{job="bioetl",pipeline!="",run_type!=""} <= time()))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="publication"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
+  - expr: max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"uniprot_protein",run_type=~"incremental"})
+    eval_time: 10m
+    exp_samples:
+    - labels: '{}'
+      value: 1
 - name: missing_3
   interval: 1m
   input_series:
@@ -330,49 +251,36 @@ tests:
   - *id006
   - *id007
   promql_expr_test:
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) sum by(pipeline,run_type) (count_over_time(bioetl_control_plane_manifest_writes_total[5m])))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="manifest"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline) sum by(pipeline) (count_over_time(bioetl_control_plane_ledger_appends_total[5m])))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="ledger"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (count by(pipeline,run_type) (group by(pipeline,run_type,risk_type)
-      (count_over_time(bioetl_replay_duplicate_overwrite_risk_total{pipeline=~"uniprot_protein",run_type=~"incremental",risk_type=~"duplicate|overwrite"}[5m])))
-      == 2)) or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="risk"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (count by(pipeline,run_type) (group by(pipeline,run_type,integrity_type)
-      (count_over_time(bioetl_manifest_ledger_integrity_ratio{pipeline=~"uniprot_protein",run_type=~"incremental",integrity_type=~"consistent|inconsistent"}[5m])))
-      == 2)) or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="integrity"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 1
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (push_time_seconds{job="bioetl",pipeline!="",run_type!=""}
-      > 0 and push_time_seconds{job="bioetl",pipeline!="",run_type!=""} <= time()))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="publication"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
+  - expr: max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"uniprot_protein",run_type=~"incremental"})
+    eval_time: 10m
+    exp_samples:
+    - labels: '{}'
+      value: 1
 - name: missing_4
   interval: 1m
   input_series:
@@ -384,45 +292,32 @@ tests:
   - *id005
   - *id006
   promql_expr_test:
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) sum by(pipeline,run_type) (count_over_time(bioetl_control_plane_manifest_writes_total[5m])))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="manifest"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline) sum by(pipeline) (count_over_time(bioetl_control_plane_ledger_appends_total[5m])))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="ledger"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (count by(pipeline,run_type) (group by(pipeline,run_type,risk_type)
-      (count_over_time(bioetl_replay_duplicate_overwrite_risk_total{pipeline=~"uniprot_protein",run_type=~"incremental",risk_type=~"duplicate|overwrite"}[5m])))
-      == 2)) or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="risk"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (count by(pipeline,run_type) (group by(pipeline,run_type,integrity_type)
-      (count_over_time(bioetl_manifest_ledger_integrity_ratio{pipeline=~"uniprot_protein",run_type=~"incremental",integrity_type=~"consistent|inconsistent"}[5m])))
-      == 2)) or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="integrity"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
       value: 0
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (push_time_seconds{job="bioetl",pipeline!="",run_type!=""}
-      > 0 and push_time_seconds{job="bioetl",pipeline!="",run_type!=""} <= time()))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="publication"})
+    eval_time: 10m
+    exp_samples:
+    - labels: '{}'
+      value: 1
+  - expr: max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"uniprot_protein",run_type=~"incremental"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
@@ -430,7 +325,7 @@ tests:
 - name: invalid_timestamp_0
   interval: 1m
   input_series:
-  - series: bioetl_control_plane_run_type_universe{pipeline="uniprot_protein",run_type="incremental"}
+  - series: bioetl_workflow_pipeline_expected{pipeline="uniprot_protein",run_type="incremental"}
     values: 1+0x10
   - series: bioetl_control_plane_manifest_writes_total{pipeline="uniprot_protein",run_type="incremental",status="success"}
     values: 0+0x10
@@ -447,11 +342,7 @@ tests:
   - series: push_time_seconds{job="bioetl",pipeline="uniprot_protein",run_type="incremental"}
     values: 0+0x10
   promql_expr_test:
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (push_time_seconds{job="bioetl",pipeline!="",run_type!=""}
-      > 0 and push_time_seconds{job="bioetl",pipeline!="",run_type!=""} <= time()))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="publication"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'
@@ -459,7 +350,7 @@ tests:
 - name: invalid_timestamp_9999
   interval: 1m
   input_series:
-  - series: bioetl_control_plane_run_type_universe{pipeline="uniprot_protein",run_type="incremental"}
+  - series: bioetl_workflow_pipeline_expected{pipeline="uniprot_protein",run_type="incremental"}
     values: 1+0x10
   - series: bioetl_control_plane_manifest_writes_total{pipeline="uniprot_protein",run_type="incremental",status="success"}
     values: 0+0x10
@@ -476,11 +367,7 @@ tests:
   - series: push_time_seconds{job="bioetl",pipeline="uniprot_protein",run_type="incremental"}
     values: 9999+0x10
   promql_expr_test:
-  - expr: max((bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      unless on(pipeline,run_type) (push_time_seconds{job="bioetl",pipeline!="",run_type!=""}
-      > 0 and push_time_seconds{job="bioetl",pipeline!="",run_type!=""} <= time()))
-      or (bioetl_control_plane_run_type_universe{pipeline=~"uniprot_protein",run_type=~"incremental"}
-      * 0))
+  - expr: max(bioetl_control_plane_telemetry_gap{pipeline=~"uniprot_protein",run_type=~"incremental",family="publication"})
     eval_time: 10m
     exp_samples:
     - labels: '{}'

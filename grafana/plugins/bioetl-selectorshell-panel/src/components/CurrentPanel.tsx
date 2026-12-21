@@ -74,7 +74,7 @@ function CurrentClock({ evaluatedAt, rowCount, scope, layout }: Readonly<{
   );
 }
 
-type Snapshot = { data?: PanelData; evaluatedAt?: number; error?: string };
+type Snapshot = { data?: PanelData; evaluatedAt?: number; error?: string; coverageVerified?: boolean };
 
 const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => {
   const theme = useTheme2();
@@ -148,7 +148,14 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
               return;
             }
             transformed?.unsubscribe();
-            transformed = transformDataFrame(view.transformations, data.series, {
+            const coverage = view.coverageRefId
+              ? data.series.filter((frame) => frame.refId === view.coverageRefId)
+              : [];
+            const coverageVerified = coverage.some((frame) => frame.fields.some((field) =>
+              field.type === 'number' && field.values.length > 0 && field.values[field.values.length - 1] === 7
+            ));
+            const observations = data.series.filter((frame) => frame.refId !== view.coverageRefId || !view.coverageRefId);
+            transformed = transformDataFrame(view.transformations, observations, {
               interpolate: props.replaceVariables,
             }).subscribe({
               next: (series) => {
@@ -158,7 +165,7 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
                   fail('UNKNOWN — current response is stale');
                   return;
                 }
-                setSnapshot({ data: { ...data, series, timeRange: range }, evaluatedAt });
+                setSnapshot({ data: { ...data, series, timeRange: range }, evaluatedAt, coverageVerified });
               },
               error: () => fail('CURRENT source unavailable — transformation failed'),
             });
@@ -242,6 +249,8 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
     return <output style={{ color: theme.colors.text.secondary }}>Loading CURRENT observations…</output>;
   }
   const empty = !snapshot.data.series.some((frame) => frame.length > 0);
+  const verifiedEmpty = empty && Boolean(view.coverageRefId && snapshot.coverageVerified);
+  const incomplete = !empty && Boolean(view.coverageRefId && !snapshot.coverageVerified);
   if (!empty && !PanelRenderer) {
     return (
       <div role="alert" data-bioetl-current-state="error" style={errorBoxStyle}>
@@ -264,10 +273,15 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
         layout={layout}
       />
       <div style={{ flex: 1, minHeight: 0, minWidth: 0 }}>
+        {incomplete && (
+          <output data-bioetl-current-state="incomplete" style={{ color: theme.colors.text.secondary }}>
+            INCOMPLETE — observed alerts only
+          </output>
+        )}
         {empty ? (
-          <div data-bioetl-current-state="empty" style={emptyBoxStyle}>
-            <strong style={{ color: theme.colors.text.primary }}>UNKNOWN — no current observations</strong>
-            <span style={{ fontSize: 12 }}>No Prometheus series returned for the verified current window.</span>
+          <div data-bioetl-current-state={verifiedEmpty ? 'valid-empty' : 'empty'} style={emptyBoxStyle}>
+            <strong style={{ color: theme.colors.text.primary }}>{verifiedEmpty ? 'VALID_EMPTY — no active alerts' : 'UNKNOWN — no current observations'}</strong>
+            <span style={{ fontSize: 12 }}>{verifiedEmpty ? 'All seven alert rule groups have verified coverage.' : 'No Prometheus observations with verified coverage returned for the current window.'}</span>
           </div>
         ) : <PanelRenderer
           pluginId={view.pluginId === 'table' && view.compactFields ? 'bioetl-selectorshell-panel' : view.pluginId}
@@ -279,7 +293,7 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
           fieldConfig={props.fieldConfig}
           timeZone={props.timeZone}
           width={layout.panelWidth}
-          height={layout.panelHeight}
+          height={Math.max(0, layout.panelHeight - (incomplete ? HEADER_HEIGHT : 0))}
         />}
       </div>
     </div>

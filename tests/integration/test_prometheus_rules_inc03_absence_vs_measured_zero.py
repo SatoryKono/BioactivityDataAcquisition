@@ -26,28 +26,35 @@ pytestmark = pytest.mark.integration
 
 def test_incident_alert_counts_require_source_evidence_before_zero_fill() -> None:
     """#14579: expected pairs / UNKNOWN provider status must not synthesize zeros."""
-    record_map = build_record_map(load_observability_rules())
-    control_expr = str(
-        record_map["bioetl_runtime_control_plane_alert_count"].get("expr", "")
+    payload = load_observability_rules()
+    record_map = build_record_map(payload)
+    for domain, count in (("dq", 4), ("control_plane", 6), ("provider", 6)):
+        name = f"bioetl_runtime_{domain}_alert"
+        observations = recording_rules_named(payload, f"{name}_observation")
+        assert len(observations) == count
+        assert len({rule["labels"]["condition"] for rule in observations}) == count
+        assert all("or vector(0)" not in rule["expr"] for rule in observations)
+        completeness = record_map[f"{name}_complete"]["expr"]
+        total = record_map[f"{name}_count"]["expr"]
+        assert f"== bool {count}" in completeness
+        assert f"{name}_observation" in total
+        assert f"{name}_complete == 1" in total
+        assert "> 0" in total
+    provider = recording_rules_named(
+        payload, "bioetl_runtime_provider_alert_observation"
     )
-    provider_expr = str(
-        record_map["bioetl_runtime_provider_alert_count"].get("expr", "")
+    retries = next(
+        rule
+        for rule in provider
+        if rule["labels"]["condition"] == "provider_retries_exhausted_1h"
     )
-    assert "bioetl_runtime_pipeline_run_type_universe * 0" not in control_expr
-    assert "bioetl_overview_pipeline_universe * 0" not in control_expr
-    assert "bioetl_control_plane_manifest_writes_total" in control_expr
-    assert "bioetl_replay_lag_seconds" in control_expr
-    assert "bioetl_replay_drift_events_total" in control_expr
-    assert "bioetl_control_plane_ledger_appends_total" in control_expr
-    assert "bioetl_checkpoint_compatibility_events_total" in control_expr
-    assert "bioetl_lineage_refs_missing_total" in control_expr
-    assert "bioetl_provider_current_status * 0" not in provider_expr
-    assert "bioetl_provider_health_check_provider_universe_15m" in provider_expr
-    assert "bioetl_data_source_retry_exhausted_total" in provider_expr
-    assert "bioetl_http_request_duration_seconds_count" in provider_expr
-    assert "bioetl_rate_limiter_tokens_available" in provider_expr
-    assert "bioetl_adapter_request_duration_seconds_bucket" in provider_expr
-    assert "bioetl_rate_limiter_wait_seconds_bucket" in provider_expr
+    assert (
+        "bioetl_runtime_alert_condition_provider_retries_exhausted_1h"
+        in retries["expr"]
+    )
+    assert "or" not in retries["expr"].replace("provider", "").replace(
+        "alert_condition", ""
+    )
 
 
 def test_trust_replay_blocker_pipeline_scoped_families_avoid_run_type_fanout() -> None:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 from typing import Any
 
 import yaml
@@ -54,3 +55,16 @@ def recording_rules_named(
             if rule.get("record") == record_name:
                 rules.append(rule)
     return rules
+
+
+def infer_raw_alert_history_labels(expr: str) -> frozenset[str]:
+    """A raw ALERTS projection keeps the labels named in its history key."""
+    if "ALERTS{" not in expr:
+        return frozenset()
+    match = re.search(r',\s*"history_key"\s*,\s*";"\s*,([^)]*)\)', expr)
+    if match is None:
+        return frozenset()
+    return frozenset(re.findall(r'"(\w+)"', match.group(1))) | {
+        "history_key",
+        "alertstate",
+    }

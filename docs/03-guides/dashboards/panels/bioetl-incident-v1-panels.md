@@ -24,6 +24,20 @@ signals, and audit storage. Runtime blocker detail (242) has its own collapsed
 row. Open an individual topic to load its panels while the other topics stay
 collapsed.
 
+## Monitoring reliability
+
+The alert snapshot and fleet totals count raw BioETL alert instances, including
+run type and entity. Adaptive marks an empty snapshot VALID_EMPTY only when
+all seven alert rule groups have fresh evaluation and failure-counter evidence
+from one Prometheus target. Partial coverage retains visible alert rows and
+displays INCOMPLETE. The same coverage rule provides the history coverage row.
+
+The full suspect list retains every eligible ranked row. The first-window list
+contains the first three rows after sorting. Panels 4, 5, 6 and 130 retain
+observed positive counts and show the completeness of their input series. Panel
+220 selects the newest terminal completion in scope before displaying its error
+ratio. Equal completion times across pairs are displayed separately.
+
 ## Key Panels
 
 ### 2. Understand Incident Scope

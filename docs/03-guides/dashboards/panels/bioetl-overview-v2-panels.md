@@ -54,11 +54,12 @@ Panel `9606` shows the age in hours of the oldest observed successful processing
 start for the selected Pipeline. Changing Run ID keeps the same scope. WARN
 starts above 24 hours and CRIT above 72 hours. The corresponding alerts also
 require 15 minutes pending. A missing or future anchor yields UNKNOWN when no
-valid start is observed. Open Telemetry Coverage to check which entities
-reported evidence.
+valid start is observed. Both Telemetry Coverage links open Incident panel 9491
+with the selected scope and period. Its five required metric-family checks do
+not establish completeness of the expected entity list, which is unavailable.
 
 The Native panel evaluates at the selected period end and displays the
-dashboard's UTC offset. Adaptive evaluates at Global Now and displays UTC.
+dashboard's UTC offset. Adaptive evaluates at CURRENT for the selected pipeline and displays UTC.
 In Review Run Context, Read at is the query clock and Saved at is the persisted
 assessment clock. Both display their effective UTC offset.
 

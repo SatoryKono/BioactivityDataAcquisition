@@ -56,7 +56,7 @@ def emit_decision_metrics(
     }
     metrics.set_gauge(
         _MEMORY_PRESSURE_STATE_METRIC,
-        1.0 if pressure_state is True else 0.0,
+        float(pressure_state) if pressure_state is not None else float("nan"),
         labels,
     )
     if pressure_state is True:

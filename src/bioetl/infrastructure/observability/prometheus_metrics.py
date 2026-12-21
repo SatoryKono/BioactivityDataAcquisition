@@ -10,6 +10,9 @@ from collections.abc import Mapping
 from typing import Protocol, override
 
 from bioetl.domain.ports import MetricLabels, MetricsPort, resolve_metric_labels
+from bioetl.infrastructure.observability._metrics_defs_pipeline_memory import (
+    set_memory_pressure_state,
+)
 from bioetl.infrastructure.observability.prometheus_metric_label_dispatch import (
     normalize_metric_dispatch_labels,
 )
@@ -213,6 +216,9 @@ class PrometheusMetrics(MetricsPort):
         resolved_labels = resolve_metric_labels(
             normalize_metric_dispatch_labels(name, labels or {})
         )
+        if name == "bioetl_memory_pressure_state":
+            set_memory_pressure_state(value, resolved_labels)
+            return
         if _has_declared_labels(gauge) is False:
             _reject_unexpected_labels(name, resolved_labels)
             gauge.set(value)

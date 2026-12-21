@@ -563,3 +563,49 @@ def test_audit_metrics_use_bounded_labels() -> None:
         actual_labels = set(HISTOGRAMS[metric_name]._labelnames)
         assert actual_labels == labels
         assert _FORBIDDEN_LABELS.isdisjoint(actual_labels)
+
+
+@pytest.mark.unit
+def test_memory_pressure_gauge_replaces_previous_mode_and_decision():
+    import math
+
+    from bioetl.infrastructure.observability.prometheus_metrics import PrometheusMetrics
+
+    adapter = PrometheusMetrics()
+    metric = GAUGES["bioetl_memory_pressure_state"]
+    pipeline = "audit_memory_current"
+    labels = {
+        "pipeline": pipeline,
+        "stage": "pressure_check",
+        "reason": "active",
+        "monitor_mode": "psutil",
+        "status": "reduced",
+    }
+    adapter.set_gauge("bioetl_memory_pressure_state", 1, labels)
+    adapter.set_gauge(
+        "bioetl_memory_pressure_state",
+        0,
+        dict(labels, reason="recovered", status="unchanged"),
+    )
+    samples = [
+        s
+        for family in metric.collect()
+        for s in family.samples
+        if s.labels["pipeline"] == pipeline
+    ]
+    assert len(samples) == 1
+    assert samples[0].value == 0
+    adapter.set_gauge(
+        "bioetl_memory_pressure_state",
+        float("nan"),
+        dict(labels, monitor_mode="disabled", reason="disabled", status="unchanged"),
+    )
+    samples = [
+        s
+        for family in metric.collect()
+        for s in family.samples
+        if s.labels["pipeline"] == pipeline
+    ]
+    assert len(samples) == 1
+    assert samples[0].labels["monitor_mode"] == "disabled"
+    assert math.isnan(samples[0].value)

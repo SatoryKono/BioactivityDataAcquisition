@@ -35,6 +35,8 @@ groups:
             bioetl_workflow_pipeline_expected
             or on (pipeline, run_type)
             bioetl_scope_publication_status
+            or on (pipeline, run_type)
+            bioetl_pipeline_runs_total
           )
 
       - record: bioetl_replay_safety_blockers_15m
@@ -152,74 +154,38 @@ groups:
       # positive event signal > OK only when every selected scope is covered >
       # UNKNOWN. Do not filter `telemetry_missing_5m == 0` before max — that drops
       # positive scopes under partial telemetry and yields a false OK (INC-05).
+      - record: bioetl_control_plane_telemetry_gap
+        labels:
+          family: manifest
+        expr: >-
+          (bioetl_control_plane_run_type_universe unless on (pipeline, run_type) (sum by (pipeline, run_type) (count_over_time(bioetl_control_plane_manifest_writes_total[5m]))))
+          or (bioetl_control_plane_run_type_universe * 0)
+      - record: bioetl_control_plane_telemetry_gap
+        labels:
+          family: ledger
+        expr: >-
+          (bioetl_control_plane_run_type_universe unless on (pipeline) (sum by (pipeline) (count_over_time(bioetl_control_plane_ledger_appends_total[5m]))))
+          or (bioetl_control_plane_run_type_universe * 0)
+      - record: bioetl_control_plane_telemetry_gap
+        labels:
+          family: risk
+        expr: >-
+          (bioetl_control_plane_run_type_universe unless on (pipeline, run_type) (count by (pipeline, run_type) (group by (pipeline, run_type, risk_type) (count_over_time(bioetl_replay_duplicate_overwrite_risk_total{risk_type=~"duplicate|overwrite"}[5m]))) == 2))
+          or (bioetl_control_plane_run_type_universe * 0)
+      - record: bioetl_control_plane_telemetry_gap
+        labels:
+          family: integrity
+        expr: >-
+          (bioetl_control_plane_run_type_universe unless on (pipeline, run_type) (count by (pipeline, run_type) (group by (pipeline, run_type, integrity_type) (count_over_time(bioetl_manifest_ledger_integrity_ratio{integrity_type=~"consistent|inconsistent"}[5m]))) == 2))
+          or (bioetl_control_plane_run_type_universe * 0)
+      - record: bioetl_control_plane_telemetry_gap
+        labels:
+          family: publication
+        expr: >-
+          (bioetl_control_plane_run_type_universe unless on (pipeline, run_type) ((push_time_seconds{job="bioetl",pipeline!="",run_type!=""} > 0 and push_time_seconds{job="bioetl",pipeline!="",run_type!=""} <= time())))
+          or (bioetl_control_plane_run_type_universe * 0)
       - record: bioetl_control_plane_telemetry_missing_5m
-        expr: |
-          max by (pipeline, run_type) (
-           label_replace((clamp_max(
-                      sum by (pipeline, run_type) (
-                        (
-                          (
-                            bioetl_control_plane_run_type_universe
-                            unless on (pipeline, run_type)
-                            sum by (pipeline, run_type) (
-                              count_over_time(bioetl_control_plane_manifest_writes_total[5m])
-                            )
-                          )
-                          or (bioetl_control_plane_run_type_universe * 0)
-                        )
-                        +
-                        (
-                          (
-                            # Measured 0 on ledger_appends_total is coverage; missing child
-                            # is a publication fault. Do not treat `or universe*0` as a
-                            # substitute for the source series.
-                            bioetl_control_plane_run_type_universe
-                            unless on (pipeline)
-                            sum by (pipeline) (
-                              count_over_time(bioetl_control_plane_ledger_appends_total[5m])
-                            )
-                          )
-                          or (bioetl_control_plane_run_type_universe * 0)
-                        )
-                        +
-                        (
-                          (
-                            bioetl_control_plane_run_type_universe
-                            unless on (pipeline, run_type)
-                            (
-                              count by (pipeline, run_type) (
-                                group by (pipeline, run_type, risk_type) (
-                                  count_over_time(
-                                    bioetl_replay_duplicate_overwrite_risk_total{risk_type=~"duplicate|overwrite"}[5m]
-                                  )
-                                )
-                              ) == 2
-                            )
-                          )
-                          or (bioetl_control_plane_run_type_universe * 0)
-                        )
-                        +
-                        (
-                          (
-                            bioetl_control_plane_run_type_universe
-                            unless on (pipeline, run_type)
-                            (
-                              count by (pipeline, run_type) (
-                                group by (pipeline, run_type, integrity_type) (
-                                  count_over_time(
-                                    bioetl_manifest_ledger_integrity_ratio{integrity_type=~"consistent|inconsistent"}[5m]
-                                  )
-                                )
-                              ) == 2
-                            )
-                          )
-                          or (bioetl_control_plane_run_type_universe * 0)
-                        )
-                      ),
-                      4
-                    )), "evidence_source", "series", "", "")
-           or label_replace((bioetl_scope_publication_status > bool 0), "evidence_source", "publication", "", "")
-          )
+        expr: sum by (pipeline, run_type) (bioetl_control_plane_telemetry_gap)
 
       # INC-05 short aliases for Incident panels 891/893 (expr budget <=200 chars).
       # Panel display priority:
@@ -232,7 +198,7 @@ groups:
         expr: clamp_max(bioetl_manifest_ledger_failures_15m, 2)
 
       - record: bioetl_cpt
-        expr: bioetl_control_plane_telemetry_missing_5m > bool 0
+        expr: (bioetl_control_plane_telemetry_missing_5m > bool 0) or bioetl_control_plane_run_type_universe
 
       - record: bioetl_checkpoint_age_seconds
         expr: >-
@@ -493,3 +459,102 @@ groups:
               )
             ) > bool 0.1
           )
+
+      # Expected families for the historical replay-blocker count.
+      - record: bioetl_trust_replay_blocker_expected
+        labels:
+          family: manifest_write_failed
+        expr: >-
+          bioetl_control_plane_run_type_universe
+      - record: bioetl_trust_replay_blocker_expected
+        labels:
+          family: replay_drift
+        expr: >-
+          bioetl_control_plane_run_type_universe
+      - record: bioetl_trust_replay_blocker_expected
+        labels:
+          family: duplicate_overwrite_risk
+        expr: >-
+          bioetl_control_plane_run_type_universe
+      - record: bioetl_trust_replay_blocker_expected
+        labels:
+          family: ledger_append_failed
+        expr: >-
+          label_replace(group by (pipeline) (bioetl_control_plane_run_type_universe), "run_type", "unattributed", "", "")
+      - record: bioetl_trust_replay_blocker_expected
+        labels:
+          family: checkpoint_incompatible
+        expr: >-
+          label_replace(group by (pipeline) (bioetl_control_plane_run_type_universe), "run_type", "unattributed", "", "")
+      - record: bioetl_trust_replay_blocker_expected
+        labels:
+          family: not_reconstructable
+        expr: >-
+          label_replace(group by (pipeline) (bioetl_control_plane_run_type_universe), "run_type", "unattributed", "", "")
+      - record: bioetl_trust_replay_blocker_expected
+        labels:
+          family: lineage_refs_missing
+        expr: >-
+          label_replace(group by (pipeline) (bioetl_control_plane_run_type_universe), "run_type", "unattributed", "", "")
+      - record: bioetl_trust_replay_blocker_expected
+        labels:
+          family: integrity
+        expr: >-
+          bioetl_control_plane_run_type_universe
+      - record: bioetl_trust_replay_blocker_family_complete
+        labels:
+          family: manifest_write_failed
+        expr: >-
+          (bioetl_trust_replay_blocker_expected{family="manifest_write_failed"} and on (pipeline, run_type) (count by(pipeline,run_type)(count_over_time(bioetl_control_plane_manifest_writes_total[5m]) >= 2)))
+          or (bioetl_trust_replay_blocker_expected{family="manifest_write_failed"} * 0)
+      - record: bioetl_trust_replay_blocker_family_complete
+        labels:
+          family: replay_drift
+        expr: >-
+          (bioetl_trust_replay_blocker_expected{family="replay_drift"} and on (pipeline, run_type) (count by(pipeline,run_type)(count_over_time(bioetl_replay_drift_events_total[5m]) >= 2)))
+          or (bioetl_trust_replay_blocker_expected{family="replay_drift"} * 0)
+      - record: bioetl_trust_replay_blocker_family_complete
+        labels:
+          family: duplicate_overwrite_risk
+        expr: >-
+          (bioetl_trust_replay_blocker_expected{family="duplicate_overwrite_risk"} and on (pipeline, run_type) (count by(pipeline,run_type)(group by(pipeline,run_type,risk_type)(count_over_time(bioetl_replay_duplicate_overwrite_risk_total{risk_type=~"duplicate|overwrite"}[5m]) >= 2)) == 2))
+          or (bioetl_trust_replay_blocker_expected{family="duplicate_overwrite_risk"} * 0)
+      - record: bioetl_trust_replay_blocker_family_complete
+        labels:
+          family: ledger_append_failed
+        expr: >-
+          (bioetl_trust_replay_blocker_expected{family="ledger_append_failed"} and on (pipeline) (count by(pipeline)(count_over_time(bioetl_control_plane_ledger_appends_total[5m]) >= 2)))
+          or (bioetl_trust_replay_blocker_expected{family="ledger_append_failed"} * 0)
+      - record: bioetl_trust_replay_blocker_family_complete
+        labels:
+          family: checkpoint_incompatible
+        expr: >-
+          (bioetl_trust_replay_blocker_expected{family="checkpoint_incompatible"} and on (pipeline) (count by(pipeline)(count_over_time(bioetl_checkpoint_compatibility_events_total[5m]) >= 2)))
+          or (bioetl_trust_replay_blocker_expected{family="checkpoint_incompatible"} * 0)
+      - record: bioetl_trust_replay_blocker_family_complete
+        labels:
+          family: not_reconstructable
+        expr: >-
+          (bioetl_trust_replay_blocker_expected{family="not_reconstructable"} and on (pipeline) (count by(pipeline)(count_over_time(bioetl_replay_reconstructability_events_total[5m]) >= 2)))
+          or (bioetl_trust_replay_blocker_expected{family="not_reconstructable"} * 0)
+      - record: bioetl_trust_replay_blocker_family_complete
+        labels:
+          family: lineage_refs_missing
+        expr: >-
+          (bioetl_trust_replay_blocker_expected{family="lineage_refs_missing"} and on (pipeline) (count by(pipeline)(count_over_time(bioetl_lineage_refs_missing_total[5m]) >= 2)))
+          or (bioetl_trust_replay_blocker_expected{family="lineage_refs_missing"} * 0)
+      - record: bioetl_trust_replay_blocker_family_complete
+        labels:
+          family: integrity
+        expr: >-
+          (bioetl_trust_replay_blocker_expected{family="integrity"} and on (pipeline, run_type) (count by(pipeline,run_type)(group by(pipeline,run_type,integrity_type)(count_over_time(bioetl_manifest_ledger_integrity_ratio{integrity_type=~"consistent|inconsistent"}[5m]))) == 2))
+          or (bioetl_trust_replay_blocker_expected{family="integrity"} * 0)
+      # Short aliases keep the range query within the dashboard's expression budget.
+      - record: bioetl_trb_e
+        expr: sum by (pipeline, run_type, family, counting_scope) (bioetl_trust_replay_blocker_events_total)
+      - record: bioetl_trb_i
+        labels:
+          family: integrity
+        expr: max by (pipeline, run_type) (bioetl_trust_replay_blocker_integrity)
+      - record: bioetl_trb_c
+        expr: min by(pipeline, run_type) (bioetl_trust_replay_blocker_family_complete)

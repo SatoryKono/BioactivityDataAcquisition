@@ -75,12 +75,12 @@ tests:
 - name: alert-instances-remain-distinct
   interval: 1m
   input_series:
-  - series: ALERTS{alertname="Example",alertstate="firing",severity="critical",instance="one",job="bioetl"}
+  - series: ALERTS{alertname="BioETLExample",alertstate="firing",severity="critical",instance="one",job="bioetl"}
     values: 1+0x3
-  - series: ALERTS{alertname="Example",alertstate="firing",severity="critical",instance="two",job="bioetl"}
+  - series: ALERTS{alertname="BioETLExample",alertstate="firing",severity="critical",instance="two",job="bioetl"}
     values: 1+0x3
   promql_expr_test:
-  - expr: count(bioetl_incident_alert_priority{alertname="Example"})
+  - expr: count(bioetl_incident_alert_priority{alertname="BioETLExample"})
     eval_time: 1m
     exp_samples:
     - labels: '{}'
@@ -102,3 +102,55 @@ tests:
   - expr: bioetl_incident_ranked_evidence{provider="unknown",signal="telemetry_gap"}
     eval_time: 1m
     exp_samples: []
+
+- name: r2-all-ranked-suspects-remain-available
+  interval: 1m
+  input_series:
+  - series: bioetl_runtime_current_blocker_reason{pipeline="audit_0",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}
+    values: 1+0x3
+  - series: bioetl_runtime_current_blocker_reason{pipeline="audit_1",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}
+    values: 1+0x3
+  - series: bioetl_runtime_current_blocker_reason{pipeline="audit_2",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}
+    values: 1+0x3
+  - series: bioetl_runtime_current_blocker_reason{pipeline="audit_3",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}
+    values: 1+0x3
+  - series: bioetl_runtime_current_blocker_reason{pipeline="audit_4",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}
+    values: 1+0x3
+  - series: bioetl_runtime_current_blocker_reason{pipeline="audit_5",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}
+    values: 1+0x3
+  - series: bioetl_runtime_current_blocker_reason{pipeline="audit_6",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}
+    values: 1+0x3
+  - series: bioetl_runtime_current_blocker_reason{pipeline="audit_7",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}
+    values: 1+0x3
+  - series: bioetl_runtime_current_blocker_reason{pipeline="audit_8",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}
+    values: 1+0x3
+  - series: bioetl_runtime_current_blocker_reason{pipeline="audit_9",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}
+    values: 1+0x3
+  - series: bioetl_runtime_current_blocker_reason{pipeline="audit_10",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}
+    values: 1+0x3
+  - series: bioetl_runtime_current_blocker_reason{pipeline="audit_11",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}
+    values: 1+0x3
+  - series: bioetl_runtime_current_blocker_reason{pipeline="audit_12",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}
+    values: 1+0x3
+  - series: bioetl_runtime_current_blocker_reason{pipeline="audit_13",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}
+    values: 1+0x3
+  - series: bioetl_runtime_current_blocker_reason{pipeline="audit_14",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}
+    values: 1+0x3
+  - series: bioetl_runtime_current_blocker_reason{pipeline="audit_15",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}
+    values: 1+0x3
+  - series: bioetl_runtime_current_blocker_reason{pipeline="audit_16",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}
+    values: 1+0x3
+  - series: bioetl_runtime_current_blocker_reason{pipeline="audit_17",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}
+    values: 1+0x3
+  - series: bioetl_runtime_current_blocker_reason{pipeline="audit_18",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}
+    values: 1+0x3
+  - series: bioetl_runtime_current_blocker_reason{pipeline="audit_19",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}
+    values: 1+0x3
+  - series: bioetl_runtime_current_blocker_reason{pipeline="audit_20",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}
+    values: 1+0x3
+  promql_expr_test:
+  - expr: count(bioetl_incident_ranked_evidence{domain="runtime",signal="failed_run"})
+    eval_time: 1m
+    exp_samples:
+    - labels: '{}'
+      value: 21

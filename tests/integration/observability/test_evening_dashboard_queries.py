@@ -547,7 +547,9 @@ def _fleet_telemetry(groups, scenario):
             {
                 "series": "prometheus_rule_group_last_evaluation_timestamp_seconds"
                 + labels,
-                "values": "0+0x4" if stale else "0+30x4",
+                "values": "180+0x4"
+                if scenario == "future_rule" and not index
+                else ("0+0x4" if stale else "0+30x4"),
             }
         )
         if scenario != "missing_failures" or index:
@@ -571,6 +573,7 @@ def _fleet_telemetry(groups, scenario):
         "missing",
         "partial",
         "stale_rules",
+        "future_rule",
         "failure",
         "missing_failures",
     ],
@@ -593,6 +596,13 @@ def test_current_alert_counts_do_not_turn_missing_scrape_into_zero(
         for r in g["rules"]
         if r.get("record") == "bioetl_fleet_alerts"
     )
+    coverage_expr = next(
+        r["expr"]
+        for g in groups
+        for r in g["rules"]
+        if r.get("record") == "bioetl_alert_rules_coverage"
+    )
+    expr = expr.replace("bioetl_alert_rules_coverage", f"({coverage_expr})")
     inputs = _fleet_telemetry(alert_groups, scenario)
     inputs.append(
         {
@@ -666,4 +676,284 @@ def test_fleet_panels_show_unknown_on_missing_or_stale_recording(tmp_path):
             }
         )
     result = _evaluate(tmp_path, {"rule_files": [], "tests": cases})
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+@pytest.mark.parametrize("age", [86399, 86400, 86401, -60, 864000, None])
+def test_incident_stale_entities_filters_invalid_timestamps_before_aggregation(
+    tmp_path, profile, age
+):
+    dashboard = json.loads(
+        Path("grafana", profile, "bioetl-incident-v1.json").read_bytes()
+    )
+    panel = next(p for p in _walk_panels(dashboard["panels"]) if p["id"] == 7)
+    t = 864000
+    inputs = []
+    if age is not None:
+        inputs.append(
+            {
+                "series": 'bioetl_data_freshness_seconds{pipeline="audit",entity="one",instance="valid"}',
+                "values": f"{t - age}+0x240",
+            }
+        )
+        # A future duplicate must not conceal the valid observation of this entity.
+        inputs.append(
+            {
+                "series": 'bioetl_data_freshness_seconds{pipeline="audit",entity="one",instance="future"}',
+                "values": f"{t + 3600}+0x240",
+            }
+        )
+    samples = (
+        [{"labels": "{}", "value": int(age > 86400)}]
+        if age is not None and 0 <= age < t
+        else []
+    )
+    result = _evaluate(
+        tmp_path,
+        {
+            "rule_files": [],
+            "evaluation_interval": "1h",
+            "tests": [
+                {
+                    "interval": "1h",
+                    "input_series": inputs,
+                    "promql_expr_test": [
+                        {
+                            "expr": panel["targets"][0]["expr"].replace(
+                                "$pipeline", "audit"
+                            ),
+                            "eval_time": "240h",
+                            "exp_samples": samples,
+                        }
+                    ],
+                }
+            ],
+        },
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+@pytest.mark.parametrize("latest", ["incremental", "backfill"])
+def test_incident_terminal_ratio_follows_completion_clock(tmp_path, profile, latest):
+    dashboard = json.loads(
+        Path("grafana", profile, "bioetl-incident-v1.json").read_bytes()
+    )
+    panel = next(p for p in _walk_panels(dashboard["panels"]) if p["id"] == 220)
+    inputs = []
+    for run_type, ratio in (("incremental", 0), ("backfill", 0.4)):
+        labels = f'pipeline="audit",run_type="{run_type}"'
+        inputs.extend(
+            [
+                {
+                    "series": f"bioetl_runtime_terminal_run_error_rate{{{labels}}}",
+                    "values": str(ratio) + "+0x30",
+                },
+                {
+                    "series": f"bioetl_runtime_terminal_run_timestamp{{{labels}}}",
+                    "values": ("1740" if run_type == latest else "1200") + "+0x30",
+                },
+            ]
+        )
+    expr = (
+        panel["targets"][0]["expr"]
+        .replace("$pipeline", "audit")
+        .replace("$run_type", ".*")
+    )
+    result = _evaluate(
+        tmp_path,
+        {
+            "rule_files": [],
+            "evaluation_interval": "1m",
+            "tests": [
+                {
+                    "interval": "1m",
+                    "input_series": inputs,
+                    "promql_expr_test": [
+                        {
+                            "expr": f"sum(({expr}) and on(run_type) bioetl_runtime_terminal_run_timestamp)",
+                            "eval_time": "30m",
+                            "exp_samples": [
+                                {
+                                    "labels": "{}",
+                                    "value": 0 if latest == "incremental" else 0.4,
+                                }
+                            ],
+                        }
+                    ],
+                }
+            ],
+        },
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+@pytest.mark.parametrize(
+    "coverage,events,expected",
+    [(True, False, 4), (True, True, 3), (False, False, 5), (False, True, 5)],
+)
+def test_alert_history_uses_shared_verified_coverage(
+    tmp_path, profile, coverage, events, expected
+):
+    dashboard = json.loads(
+        Path("grafana", profile, "bioetl-incident-v1.json").read_bytes()
+    )
+    panel = next(p for p in _walk_panels(dashboard["panels"]) if p["id"] == 2006)
+    inputs = []
+    if coverage:
+        inputs.append(
+            {
+                "series": 'bioetl_alert_rules_coverage{instance="local",job="prometheus"}',
+                "values": "7+0x2",
+            }
+        )
+    if events:
+        inputs.append(
+            {
+                "series": 'ALERTS{alertname="BioETLTest",alertstate="firing"}',
+                "values": "1+0x2",
+            }
+        )
+    expression = panel["targets"][1]["expr"].replace(
+        "${alert_history:doublequote}", '""'
+    )
+    result = _evaluate(
+        tmp_path,
+        {
+            "rule_files": [],
+            "evaluation_interval": "30s",
+            "tests": [
+                {
+                    "interval": "30s",
+                    "input_series": inputs,
+                    "promql_expr_test": [
+                        {
+                            "expr": expression,
+                            "eval_time": "1m",
+                            "exp_samples": [{"labels": "{}", "value": expected}],
+                        }
+                    ],
+                }
+            ],
+        },
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+@pytest.mark.parametrize(
+    "signal,gap,expected",
+    [(0, None, None), (0, 0, 0), (0, 1, None), (1, None, 1), (1, 1, 1)],
+)
+def test_replay_and_ledger_require_coverage_for_zero(
+    tmp_path, profile, signal, gap, expected
+):
+    dashboard = json.loads(
+        Path("grafana", profile, "bioetl-incident-v1.json").read_bytes()
+    )
+    inputs = [
+        {
+            "series": f'{metric}{{pipeline="audit",run_type="backfill"}}',
+            "values": str(signal),
+        }
+        for metric in ("bioetl_cpr", "bioetl_cpl")
+    ]
+    if gap is not None:
+        inputs.append(
+            {
+                "series": 'bioetl_cpt{pipeline="audit",run_type="backfill"}',
+                "values": str(gap),
+            }
+        )
+    queries = []
+    for panel_id in (891, 893):
+        panel = next(
+            p for p in _walk_panels(dashboard["panels"]) if p["id"] == panel_id
+        )
+        targets = (
+            panel["targets"]
+            if profile == "dashboards"
+            else panel["options"]["currentView"]["queries"]
+        )
+        expr = (
+            targets[0]["expr"]
+            .replace("$pipeline", "audit")
+            .replace("$run_type", "backfill")
+        )
+        queries.append(
+            {
+                "expr": expr,
+                "eval_time": "0m",
+                "exp_samples": []
+                if expected is None
+                else [{"labels": "{}", "value": expected}],
+            }
+        )
+    result = _evaluate(
+        tmp_path,
+        {
+            "rule_files": [],
+            "tests": [
+                {
+                    "interval": "1m",
+                    "input_series": inputs,
+                    "promql_expr_test": queries,
+                }
+            ],
+        },
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+@pytest.mark.parametrize(
+    "observations,expected",
+    [
+        ([], None),
+        ([("pressure_check", "disabled", "0")], None),
+        ([("pressure_check", "psutil", "0")], 0),
+        ([("pressure_check", "psutil", "1")], 1),
+        ([("pressure_check", "psutil", "1 0")], 0),
+        ([("pressure_check", "disabled", "0"), ("recovery", "psutil", "0")], None),
+        ([("pressure_check", "psutil", "1"), ("recovery", "disabled", "0")], 1),
+    ],
+)
+def test_memory_pressure_uses_latest_measured_stage(
+    tmp_path, profile, observations, expected
+):
+    dashboard = json.loads(
+        Path("grafana", profile, "bioetl-incident-v1.json").read_bytes()
+    )
+    panel = next(p for p in _walk_panels(dashboard["panels"]) if p["id"] == 21)
+    inputs = [
+        {
+            "series": f'bioetl_memory_pressure_state{{pipeline="audit",stage="{stage}",monitor_mode="{mode}"}}',
+            "values": values,
+        }
+        for stage, mode, values in observations
+    ]
+    expression = panel["targets"][0]["expr"].replace("${pipeline:regex}", "audit")
+    result = _evaluate(
+        tmp_path,
+        {
+            "rule_files": [],
+            "tests": [
+                {
+                    "interval": "1m",
+                    "input_series": inputs,
+                    "promql_expr_test": [
+                        {
+                            "expr": expression,
+                            "eval_time": "1m",
+                            "exp_samples": []
+                            if expected is None
+                            else [{"labels": "{}", "value": expected}],
+                        }
+                    ],
+                }
+            ],
+        },
+    )
     assert result.returncode == 0, result.stdout + result.stderr

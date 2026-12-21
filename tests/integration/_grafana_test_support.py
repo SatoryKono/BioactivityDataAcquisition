@@ -39,6 +39,7 @@ from scripts.ops.observability.grafana._selected_run_panels import (
 from typing import Any
 
 import yaml
+from tests.integration._prometheus_rules_helpers import infer_raw_alert_history_labels
 
 _PROMQL_METRIC_SELECTOR_RE = re.compile(r"([a-zA-Z_:][a-zA-Z0-9_:]*)\{([^{}]*)\}")
 _PROMQL_LABEL_MATCHER_RE = re.compile(r'([a-zA-Z_]\w*)\s*(=~|=|!=|!~)\s*"')
@@ -568,7 +569,7 @@ def _infer_recording_rule_labels(expr: str) -> frozenset[str]:
         labels.update(label.strip() for label in match.split(",") if label.strip())
     for match in re.findall(r"\bon\s*\(([^)]*)\)", expr):
         labels.update(label.strip() for label in match.split(",") if label.strip())
-    return frozenset(labels)
+    return frozenset(labels) | infer_raw_alert_history_labels(expr)
 
 
 def _extract_selector_labels(selector_body: str) -> set[str]:
