@@ -765,6 +765,8 @@ def _adapt_replay_verdict(dashboard: dict) -> None:
                 )
             ),
             "checksHref": verdict["links"][0]["url"],
+            "checksLabel": verdict["links"][0]["title"],
+            "catalogLabel": "Open Run Explorer",
             "catalogHref": (
                 "/d/bioetl-run-explorer-v1/1-run-explorer?"
                 "${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}"

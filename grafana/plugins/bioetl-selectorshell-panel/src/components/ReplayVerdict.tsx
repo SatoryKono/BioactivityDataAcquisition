@@ -132,9 +132,10 @@ type VerdictProps = PanelProps<AdaptiveTableOptions>;
 const SavedReadiness: React.FC<{
   requestHref: string;
   checksHref: string;
+  checksLabel: string;
   eventBus: VerdictProps['eventBus'];
   nextActions?: Readonly<Record<string, string>>;
-}> = ({ requestHref, checksHref, eventBus, nextActions }) => {
+}> = ({ requestHref, checksHref, checksLabel, eventBus, nextActions }) => {
   const theme = useTheme2();
   const [result, setResult] = useState<VerdictState>({ status: 'loading' });
 
@@ -227,7 +228,7 @@ const SavedReadiness: React.FC<{
       {result.verdict === 'QUERY ERROR' ? (
         <span>{action}</span>
       ) : (
-        <a href={checksHref}>{action ?? 'View replay checks'}</a>
+        <span>{action && <><span>{action}</span>{' · '}</>}<a href={checksHref}>{checksLabel}</a></span>
       )}
     </div>
   );
@@ -256,7 +257,8 @@ export const ReplayVerdict: React.FC<VerdictProps> = ({ eventBus, options, repla
           <span aria-hidden="true">{tone.marker}</span>
           <strong style={{ fontSize: 22 }}>SELECT RUN</strong>
         </output>
-        <a href={replaceVariables(replay.catalogHref)}>{replay.nextActions?.['SELECT RUN'] ?? 'Select run'}</a>
+        <span>{replay.nextActions?.['SELECT RUN'] && <><span>{replay.nextActions['SELECT RUN']}</span>{' · '}</>}
+          <a href={replaceVariables(replay.catalogHref)}>{replay.catalogLabel ?? 'Open Run Explorer'}</a></span>
       </div>
     );
   }
@@ -266,6 +268,7 @@ export const ReplayVerdict: React.FC<VerdictProps> = ({ eventBus, options, repla
       key={requestHref}
       requestHref={requestHref}
       checksHref={replaceVariables(replay.checksHref)}
+      checksLabel={replay.checksLabel ?? 'Review Exact Replay Checks'}
       eventBus={eventBus}
       nextActions={replay.nextActions}
     />

@@ -296,7 +296,7 @@ def visualization_upgrades() -> None:
             "dataLinks",
             [
                 {
-                    "title": "View replay checks",
+                    "title": "Review Exact Replay Checks",
                     "url": (
                         "/d/bioetl-control-plane-v1/bioetl-control-plane-v1"
                         "?viewPanel=130&var-pipeline=$pipeline&var-run_type=$run_type"

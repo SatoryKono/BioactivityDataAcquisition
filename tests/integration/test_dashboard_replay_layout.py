@@ -172,7 +172,18 @@ def test_recovery_guidance_reuses_the_readiness_frame(profile):
         assert parse_qs(request.query)["run_id"] == ["${run_id:percentencode}"]
         assert "var-run_id=-" in links["catalogHref"]
         assert "${run_id:queryparam}" in links["checksHref"]
+        assert links["checksLabel"] == "Review Exact Replay Checks"
+        assert links["catalogLabel"] == "Open Run Explorer"
     assert any("viewPanel=9423" in link["url"] for link in guidance["links"])
+    checks_url = next(
+        link["url"] for link in guidance["links"] if "viewPanel=9423" in link["url"]
+    )
+    assert {
+        link["title"]
+        for panel in panels.values()
+        for link in panel.get("links", [])
+        if link.get("url") == checks_url
+    } == {"Review Exact Replay Checks"}
     content = guidance["options"]["content"]
     assert "${pipeline:text}<br>" in content
     assert "${run_id}" in content

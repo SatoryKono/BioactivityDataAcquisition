@@ -255,7 +255,7 @@ function RunStatus({ field, row }: Readonly<{ field?: Field; row: number }>) {
 
 function OverviewAction({ field, row }: Readonly<{ field?: Field; row: number }>) {
   const link = field?.getLinks?.({ valueRowIndex: row })?.[0];
-  return link ? <a href={link.href} target={link.target} rel="noopener noreferrer">Open Overview</a> : null;
+  return link ? <a href={link.href} target={link.target} rel="noopener noreferrer">{link.title || 'Open Run Overview'}</a> : null;
 }
 
 function orderedRows(frame: DataFrame | undefined, sortBy: AdaptiveTableOptions['sortBy']): number[] {
