@@ -495,6 +495,55 @@ it('does not count a valid-empty sentinel as a launch or offer actions for a mis
   expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
 });
 
+describe.each([[662, 600], [1280, 1050], [1920, 1550]])('catalog refresh status at viewport %i', (screenWidth, width) => {
+  const at = '2026-12-21T12:00:00+00:00';
+
+  it('shows the stale empty sentinel and its timestamp without run actions', () => {
+    viewport(screenWidth);
+    const panel = props();
+    panel.data.series[0] = {
+      length: 1,
+      fields: [
+        { name: 'catalog_label', type: 'string' as FieldType, config: { displayName: 'Pipeline' }, values: ['STALE · REFRESH FAILED'] },
+        { name: 'index_label', type: 'string' as FieldType, config: { displayName: 'Overview' }, values: [`Last success ${at}`] },
+      ],
+    };
+    render(<AdaptiveTable {...panel} width={width} />);
+    expect(screen.getByRole('status')).toHaveTextContent(`STALE · REFRESH FAILED · Last success ${at}`);
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+  });
+
+  it('retains the timestamp with an existing run and clears it on successful refresh', () => {
+    viewport(screenWidth);
+    const panel = props();
+    const frame = panel.data.series[0];
+    frame.length = 1;
+    frame.fields = frame.fields.map((field) => ({ ...field, values: [field.values[0]] }));
+    const pipeline = frame.fields.find((field) => field.name === 'Pipeline')!;
+    pipeline.values = ['STALE · chembl_assay'];
+    const metadata: Field = {
+      name: 'report_label', type: 'string' as FieldType, config: { custom: { hidden: true } },
+      values: [`REFRESH FAILED · Last success ${at} · Open report`],
+    };
+    frame.fields.push(metadata);
+    const view = render(<AdaptiveTable {...panel} width={width} />);
+    expect(screen.getByRole('status')).toHaveTextContent(`STALE · REFRESH FAILED · Last success ${at}`);
+    if (screenWidth < 1366) {
+      expect(screen.getByText('STALE · chembl_assay')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: ids[0].slice(0, 8) })).toHaveAttribute('href', `/d/run?var-run_id=${ids[0]}`);
+    }
+    const freshFrame = {
+      ...frame,
+      fields: frame.fields.map((field) => field === pipeline
+        ? { ...field, values: ['chembl_assay'] }
+        : field === metadata ? { ...field, values: ['Open report'] } : field),
+    };
+    view.rerender(<AdaptiveTable {...panel} data={{ ...panel.data, series: [freshFrame] }} width={width} />);
+    expect(screen.queryByText(/STALE · REFRESH FAILED/)).not.toBeInTheDocument();
+  });
+});
+
 describe.each([683, 1920])('run index at viewport %i', (width) => {
   it.each(['TREE_MISSING', 'LAYOUT_UNHEALTHY', 'IDENTITY_UNHEALTHY'])('retains %s without offering an action', (reason) => {
     viewport(width);
