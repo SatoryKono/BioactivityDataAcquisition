@@ -640,10 +640,16 @@ def _apply_status_text_palette(panel: dict) -> None:
         mode = defaults.get("custom", {}).get("cellOptions", {}).get("type")
         if mode == "color-text":
             _adjust_text_verdicts(defaults.get("mappings", []), normal)
-        for override in config.get("overrides", []):
-            props = {item["id"]: item["value"] for item in override["properties"]}
+        for entry in config.get("overrides", []):
+            props = {item["id"]: item["value"] for item in entry["properties"]}
             if props.get(_CELL, {}).get("type", mode) == "color-text":
                 _adjust_text_verdicts(props.get("mappings", []), normal)
+
+
+def _apply_coverage_text_palette(panel: dict) -> None:
+    for entry in panel.get("fieldConfig", {}).get("overrides", []):
+        if entry.get("matcher") == {"id": "byName", "options": "Coverage"}:
+            _adjust_text_verdicts(entry, {"INCOMPLETE": "text", "UNKNOWN": "text"})
 
 
 _ACCESSIBLE_STATUS_PANELS = {
@@ -662,6 +668,8 @@ def apply_accessible_status_colors(payload: dict) -> None:
     panel_ids = _ACCESSIBLE_STATUS_PANELS.get(uid, set())
     for panel in walk(payload["panels"]):
         _apply_status_text_palette(panel)
+        if uid == "bioetl-incident-v1" and panel["id"] in {4, 5, 6, 130}:
+            _apply_coverage_text_palette(panel)
         if panel_ids is not None and panel["id"] not in panel_ids:
             continue
         background = panel.get("options", {}).get("colorMode") in {

@@ -340,27 +340,6 @@ def _correct_incident(uid: str, panels: dict[int, dict[str, Any]]) -> None:
     _correct_incident_stat_thresholds(panels)
     _correct_incident_table_no_value(panels)
     _correct_incident_table_widths(panels)
-    for panel_id in (4, 5, 6, 130):
-        coverage = next(
-            (
-                override
-                for override in panels[panel_id]["fieldConfig"]["overrides"]
-                if override["matcher"] == {"id": "byName", "options": "Coverage"}
-            ),
-            None,
-        )
-        if coverage is None:
-            continue
-        for prop in coverage["properties"]:
-            if prop["id"] != "mappings":
-                continue
-            for mapping in prop["value"]:
-                for value in mapping.get("options", {}).values():
-                    if isinstance(value, dict) and value.get("text") in {
-                        "INCOMPLETE",
-                        "UNKNOWN",
-                    }:
-                        value["color"] = "text"
     # An old zero in a range must not outlive the trusted CURRENT status.
     for target in panels.get(16, {}).get("targets", []):
         target["instant"] = True
