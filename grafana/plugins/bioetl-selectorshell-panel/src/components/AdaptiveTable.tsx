@@ -63,6 +63,7 @@ const runIdentityLink = css`
   &:focus-visible::after {
     content: attr(data-run-id);
     position: absolute;
+    pointer-events: none;
     z-index: 5;
     top: 100%;
     left: 0;
