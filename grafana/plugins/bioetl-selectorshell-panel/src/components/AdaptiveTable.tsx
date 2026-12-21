@@ -24,6 +24,11 @@ const nativeShell = css`
   flex-direction: column;
   min-height: 0;
 `;
+const catalogNoticeStyle = css`
+  flex: 0 0 auto;
+  padding: 2px 4px;
+  overflow-wrap: anywhere;
+`;
 const compact = css`
   display: flex;
   flex-direction: column;
@@ -311,7 +316,10 @@ function RunComparison({ frame, rows, onDetails }: Readonly<{
 }>) {
   const find = (name: string) => frame.fields.find((field) => field.name === name || label(field) === name);
   const started = find('Started (browser time)') ?? find('Started');
-  const pipeline = find('pipeline') ?? find('Pipeline');
+  const visiblePipeline = frame.fields.find((field) => field.name === 'pipeline_label' || field.name === 'catalog_label')
+    ?? find('Pipeline');
+  const pipeline = visiblePipeline?.values.some((value) => typeof value === 'string' && value.startsWith('STALE · '))
+    ? visiblePipeline : find('pipeline') ?? visiblePipeline;
   const overview = find('Overview');
   const id = find('Run ID');
   const display = (field: Field | undefined, row: number) => field ? valueText(field, row) : 'UNKNOWN';
@@ -397,9 +405,30 @@ function hasRunIdentity(frame: DataFrame): boolean {
   ));
 }
 
-function runsCatalogStatus(frame: DataFrame, isRuns: boolean): React.ReactNode {
+function staleCatalogNotice(frame: DataFrame): string | undefined {
+  const catalog = frame.fields.find((field) => field.name === 'catalog_label')
+    ?? frame.fields.find((field) => label(field) === 'Pipeline');
+  const emptyStale = catalog?.values[0] === 'STALE · REFRESH FAILED';
+  if (emptyStale) {
+    const index = frame.fields.find((field) => field.name === 'index_label')
+      ?? frame.fields.find((field) => label(field) === 'Overview');
+    const lastSuccess = index?.values[0];
+    return `STALE · REFRESH FAILED${typeof lastSuccess === 'string' && lastSuccess ? ` · ${lastSuccess}` : ''}`;
+  }
+  // The projection keeps refresh provenance in report_label even when it is
+  // hidden from the table. Do not infer freshness from the run identity.
+  const notice = frame.fields.find((field) => field.name === 'report_label')?.values.find(
+    (value) => typeof value === 'string' && value.startsWith('REFRESH FAILED · Last success '),
+  );
+  return typeof notice === 'string' ? `STALE · ${notice.split(' · ', 2).join(' · ')}` : undefined;
+}
+
+function runsCatalogStatus(frame: DataFrame, isRuns: boolean, staleNotice?: string): React.ReactNode {
   if (!isRuns || hasRunIdentity(frame)) {
     return null;
+  }
+  if (staleNotice) {
+    return <div className={shell} role="status">{staleNotice}</div>;
   }
   const pipeline = frame.fields.find((field) => label(field) === 'Pipeline')?.values[0];
   if (pipeline === 'VALID EMPTY') {
@@ -561,7 +590,8 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
   if (!frame || fields.length === 0) {
     return <div className={shell}>UNKNOWN · No matching data</div>;
   }
-  const catalogStatus = runsCatalogStatus(frame, isRuns);
+  const staleNotice = isRuns ? staleCatalogNotice(frame) : undefined;
+  const catalogStatus = runsCatalogStatus(frame, isRuns, staleNotice);
   if (catalogStatus !== null) { return catalogStatus; }
   // Explicit compact summaries may use metadata hidden from the wide table.
   const summaryFields = resolveSummaryFields(frame, fields, options.compactFields);
@@ -595,7 +625,7 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
         // PanelProps include the host border. Size the grid from the actual
         // content box, retaining its one-pixel border on each side.
         width={Math.max(0, (bounds?.width ?? width) - 2)}
-        height={Math.max(0, (bounds?.height ?? height) - 2 - (wideReasonAction ? REASON_ACTION_HEIGHT : 0))}
+        height={Math.max(0, (bounds?.height ?? height) - 2 - (wideReasonAction ? REASON_ACTION_HEIGHT : 0) - (staleNotice ? 24 : 0))}
         fieldConfig={fieldConfig}
         enablePagination={(compactOnPanelWidth && !isRuns) || options.enablePagination === true || options.footer?.enablePagination === true}
         cellHeight={options.cellHeight}
@@ -613,6 +643,7 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
   const detailFields = selectDetailFields(frame, fields, options.viewMode, isRuns, options.hiddenDetailFields);
   return (
     <div ref={setHost} className={tableClassName[mode]} data-bioetl-adaptive-table={mode}>
+      {staleNotice && <div className={catalogNoticeStyle} role="status">{staleNotice}</div>}
       {table}
       <RunDetails fields={detailFields} row={detailRow} isRuns={isRuns}
         onDismiss={() => selectRow(null)} />
