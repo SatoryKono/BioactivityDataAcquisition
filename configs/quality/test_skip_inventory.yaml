@@ -125,6 +125,19 @@ entries:
       RF106_ARCHIVES enables the full replay with the external Silver v24
       and Gold v13 tables. Both tables are then required. CI verifies the pinned
       decisions and protection against unapproved label changes.
+  - path: tests/integration/composite/test_gpcr_history.py
+    suite: integration
+    category: optional_local_fixture_absence
+    owner: "@bioetl-platform"
+    linked_issue: "#14835"
+    lifecycle: permanent_policy
+    reviewed_skip_calls: 1
+    vcr_related: false
+    review_date: "2026-12-21"
+    rationale: >
+      Physical RF-105 replay requires pinned Target Silver v24, Gold v13
+      and offline profile 005. CI verifies the ledger and the 86 archived
+      receptor decisions without those external tables.
   - path: tests/integration/ide/test_zed_portability.py
     suite: integration
     category: conditional_environment_guard

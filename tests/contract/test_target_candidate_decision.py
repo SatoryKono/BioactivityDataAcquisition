@@ -8,6 +8,8 @@ from pathlib import Path
 import pandas as pd
 import pandera.pandas as pa
 import pytest
+from iuphar_target_class.resolution import ResolutionInput, select_effective_class
+from iuphar_target_class.reviewed_profile import load_gpcr_profile
 
 from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV37,
@@ -15,6 +17,13 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
 )
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
+)
+from bioetl.domain.normalization.target_composite_gold_validation import (
+    valid_projected_effective_subclasses,
+)
+from bioetl.domain.normalization.target_effective_subclass import (
+    EFFECTIVE_SUBCLASS_VERSION,
+    valid_effective_subclasses,
 )
 from bioetl.domain.schemas.chembl.target import build_candidate_decision_model
 from bioetl.infrastructure.adapters.iuphar import IupharTargetClassificationAdapter
@@ -25,6 +34,9 @@ from tests.unit.iuphar_target_class.class_review_helpers import load_review_prof
 pytestmark = [pytest.mark.contracts, pytest.mark.no_api]
 _CONTROLS = Path("tests/fixtures/iuphar/target-classification-rf002/business.jsonl")
 _NO_GO = "CHEMBL3610"
+_ROOT = Path(__file__).resolve().parents[2]
+_CONNECTION = _ROOT / "reports/evidence/14834/connection.json"
+_GPCR = "G protein-coupled receptors"
 
 
 @pytest.fixture(scope="module")
@@ -134,3 +146,122 @@ def test_candidate_requires_explicit_nulls_in_the_reference(contract, replay) ->
     assert incomplete.pop("target_subgroup") is None
     candidate = build_candidate_decision_model(base, {**accepted, _NO_GO: incomplete})
     _reject(candidate, frame)
+
+
+@pytest.mark.parametrize(
+    ("parent", "source", "field", "labels"),
+    [
+        (
+            "Ion Channel",
+            "iuphar_normalized",
+            "iuphar_subclasses",
+            '["Other ion channels"]',
+        ),
+        (
+            "Receptor",
+            "iuphar_normalized",
+            "iuphar_subclasses",
+            '["G protein-coupled receptors"]',
+        ),
+        ("Ion Channel", "local_rule", "local_subclasses", '["a","b"]'),
+        ("Receptor", "local_rule", "local_subclasses", '["a","b"]'),
+    ],
+)
+def test_unprojected_preserves_the_selected_source_only(
+    parent: str, source: str, field: str, labels: str
+) -> None:
+    row = {
+        "effective_class": parent,
+        "effective_source": source,
+        "effective_subclass_projection_version": EFFECTIVE_SUBCLASS_VERSION,
+        "effective_subclasses": labels,
+        "iuphar_class": parent,
+        field: labels,
+    }
+    assert valid_effective_subclasses(row)
+    assert valid_projected_effective_subclasses(row)
+    for crossed in ("keyword_rule", "channel_priority"):
+        assert not valid_effective_subclasses({**row, "effective_source": crossed})
+    for changed in ("[]", '["a"]', '["a","b","c"]', '["Hydrolase"]'):
+        assert not valid_effective_subclasses({**row, "effective_subclasses": changed})
+    del row[field]
+    assert not valid_projected_effective_subclasses(row)
+    assert not valid_effective_subclasses(row)
+
+
+@pytest.mark.parametrize(
+    ("review", "supported"),
+    [
+        ("REVIEW_DISAGREEMENT", ()),
+        ("synthetic_cleared", ()),
+        ("synthetic_cleared", (_GPCR,)),
+    ],
+)
+def test_gpcr_import_is_invariant_across_synthetic_states(
+    review: str, supported: tuple[str, ...]
+) -> None:
+    """Exercise supplied local inputs, without issuing a grant for CHEMBL4892."""
+    target = "CHEMBL4892"
+    profile = load_gpcr_profile(_ROOT)
+    original = json.loads(_CONNECTION.read_bytes())["examples"][target]
+    historical = profile.project(target, original)
+    record = historical.assessment.record
+    assert record["review"] == "REVIEW_DISAGREEMENT" and record["disposition"] == "HOLD"
+    assert historical.readback.l2d_admission == "DENIED"
+    # The counterfactuals cover local resolution, not a new version of RF-103.
+    row = {**original}
+    if review == "synthetic_cleared":
+        source = select_effective_class(
+            ResolutionInput(
+                match_status="not_found",
+                iuphar_annotation_status=None,
+                local_status="supported",
+                local_class="Receptor",
+                local_subclasses=supported,
+                local_vocabulary=frozenset({record["canonical"]}),
+            )
+        )
+        assert (
+            source.decision_status == "resolved"
+            and source.effective_class == "Receptor"
+        )
+        row.update(
+            effective_source=source.effective_source,
+            local_subclasses=json.dumps(source.local_subclasses),
+            effective_subclasses=json.dumps(source.effective_subclasses),
+        )
+        with pytest.raises(ValueError, match="unverified"):
+            profile.project(target, row)
+    del row["target_subgroup"]
+    assert valid_effective_subclasses(row)
+    assert json.loads(row["effective_subclasses"]) == list(supported)
+    assert not valid_effective_subclasses({**row, "effective_subclasses": '["GPCR"]'})
+    assert (record["raw"], record["canonical"]) == ("GPCR", _GPCR)
+    assert row["iuphar_target_id"] is None and row["iuphar_subclasses"] == "[]"
+    assert all(row[f] == v for f, v in original.items() if f.startswith("iuphar_"))
+    assert profile.project(target, original).readback.effective_subclasses == "[]"
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"taxonomy_id": 9606},
+        {"primary_component_id": 0},
+        {"effective_class": "Other Protein Target"},
+        {"pref_name": "Receptor ligand"},
+        {"pref_name": "Receptor-associated auxiliary subunit"},
+        {"iuphar_class": "Receptor", "iuphar_subclasses": '["Catalytic receptors"]'},
+        {
+            "iuphar_class": "Receptor",
+            "iuphar_subclasses": '["Nuclear hormone receptors"]',
+        },
+    ],
+)
+def test_gpcr_review_cannot_transfer_to_a_different_target(
+    change: dict[str, object],
+) -> None:
+    profile = load_gpcr_profile(_ROOT)
+    key = "CHEMBL4892"
+    row = json.loads(_CONNECTION.read_bytes())["examples"][key]
+    with pytest.raises(ValueError, match="unverified"):
+        profile.project(key, {**row, **change})

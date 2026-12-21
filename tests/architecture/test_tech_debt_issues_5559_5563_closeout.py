@@ -185,6 +185,8 @@ def test_issue_5562_skip_inventory_entries_are_individually_accountable() -> Non
         "#14832": 1,
         # RF-106 uses external EC submissions and the pinned 005 Delta inputs.
         "#14817": 1,
+        # RF-105 uses the pinned 005 Delta inputs for physical replay.
+        "#14835": 1,
     }
 
 
