@@ -1683,9 +1683,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         (IUPHAR_INTEGRATION_ACCEPTANCE_TEST,),
     ),
-    "tests/contract/_rf103_delta.py": (
-        "tests/contract/test_rf103_readback.py",
-    ),
+    "tests/contract/_rf103_delta.py": ("tests/contract/test_rf103_readback.py",),
     "src/iuphar_target_class/addressed_profile.py": (
         "tests/unit/iuphar_target_class/test_addressed_profile.py",
     ),
@@ -4201,9 +4199,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14819/": (
         "tests/unit/iuphar_target_class/test_receptor_decision_profile.py",
     ),
-    "reports/evidence/14814/": (
-        "tests/contract/test_rf103_readback.py",
-    ),
+    "reports/evidence/14814/": ("tests/contract/test_rf103_readback.py",),
     "reports/evidence/14813/": (
         "tests/unit/iuphar_target_class/test_addressed_profile.py",
     ),
