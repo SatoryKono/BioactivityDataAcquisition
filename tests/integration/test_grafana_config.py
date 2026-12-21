@@ -1234,15 +1234,13 @@ def test_control_plane_l1_has_single_next_step_panel_with_expected_target() -> N
 
 def test_control_plane_has_replay_resume_blockers_panel() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
-    panel = next(
-        p
-        for p in get_dashboard_panels(dashboard)
-        if p["title"] == "Track Replay Blockers"
-    )
+    panels = {p["id"]: p for p in get_dashboard_panels(dashboard)}
+    panel = panels[130]
+    assert panel["title"] == "Track Replay Blockers"
     expr = "\n".join(t["expr"] for t in panel["targets"])
-    assert "bioetl_trb_e" in expr
-    assert "bioetl_trb_i" in expr
-    assert "bioetl_trb_c" in expr
+    assert all(
+        metric in expr for metric in ("bioetl_trb_e", "bioetl_trb_i", "bioetl_trb_c")
+    )
     assert "[$__range]" in expr
     assert "increase(" in expr and "max_over_time(" in expr
     assert "bioetl_control_plane_manifest_writes_total" not in expr

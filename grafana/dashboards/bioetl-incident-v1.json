@@ -7130,7 +7130,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows Data Quality handoff conditions for the selected Pipeline. A numeric 0 requires direct DQ condition samples (including Silver validation counters). Planned workflow/pipeline membership alone stays UNKNOWN · no samples, not a healthy zero. Open Data Quality for rule, threshold, and Silver reject evidence. Positive counts are observed lower bounds when telemetry is INCOMPLETE; a measured zero requires complete coverage.",
+          "description": "TIME RANGE · Shows Data Quality handoff conditions for the selected Pipeline. A numeric 0 requires direct DQ condition samples (including Silver validation counters). Planned workflow/pipeline membership alone stays UNKNOWN · no samples, not a healthy zero. Open Data Quality for rule, threshold, and Silver reject evidence. Positive counts are observed lower bounds when telemetry is INCOMPLETE; a measured zero requires complete coverage. Evaluated at the selected period end.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7215,7 +7215,7 @@
             "orientation": "auto",
             "reduceOptions": {
               "calcs": [
-                "lastNotNull"
+                "last"
               ],
               "fields": "",
               "values": false
@@ -7246,7 +7246,9 @@
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "legendFormat": "Observed count"
+              "legendFormat": "Observed count",
+              "instant": true,
+              "range": false
             },
             {
               "expr": "((min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) == 1) * 0 + 1) or vector(0)",
@@ -7255,7 +7257,9 @@
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "legendFormat": "Coverage"
+              "legendFormat": "Coverage",
+              "instant": true,
+              "range": false
             }
           ],
           "title": "Inspect DQ Alert Conditions",
@@ -7274,7 +7278,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows Trust handoff conditions for manifest, checkpoint, replay, and lineage evidence for Pipeline and Run Type. A numeric 0 requires direct source evidence for every counted operand; expected-only pairs and partial telemetry stay UNKNOWN · no samples. Open Trust to decide replay or resume safety. Positive counts are observed lower bounds when telemetry is INCOMPLETE; a measured zero requires complete coverage.",
+          "description": "TIME RANGE · Shows Trust handoff conditions for manifest, checkpoint, replay, and lineage evidence for Pipeline and Run Type. A numeric 0 requires direct source evidence for every counted operand; expected-only pairs and partial telemetry stay UNKNOWN · no samples. Open Trust to decide replay or resume safety. Positive counts are observed lower bounds when telemetry is INCOMPLETE; a measured zero requires complete coverage. Evaluated at the selected period end.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7359,7 +7363,7 @@
             "orientation": "auto",
             "reduceOptions": {
               "calcs": [
-                "lastNotNull"
+                "last"
               ],
               "fields": "",
               "values": false
@@ -7378,7 +7382,9 @@
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "legendFormat": "Observed count"
+              "legendFormat": "Observed count",
+              "instant": true,
+              "range": false
             },
             {
               "expr": "((min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 1) * 0 + 1) or vector(0)",
@@ -7387,7 +7393,9 @@
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "legendFormat": "Coverage"
+              "legendFormat": "Coverage",
+              "instant": true,
+              "range": false
             }
           ],
           "title": "Inspect Control Plane Alerts",
@@ -7497,7 +7505,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows provider conditions for the provider inferred from the selected Pipeline. Provider status UNKNOWN (3) is not evidence for a measured alert zero; each condition needs its own source samples. Incomplete operands stay UNKNOWN · no samples. Open Provider Evidence for diagnosis. Positive counts are observed lower bounds when telemetry is INCOMPLETE; a measured zero requires complete coverage.",
+          "description": "TIME RANGE · Shows provider conditions for the provider inferred from the selected Pipeline. Provider status UNKNOWN (3) is not evidence for a measured alert zero; each condition needs its own source samples. Incomplete operands stay UNKNOWN · no samples. Open Provider Evidence for diagnosis. Positive counts are observed lower bounds when telemetry is INCOMPLETE; a measured zero requires complete coverage. Evaluated at the selected period end.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7582,7 +7590,7 @@
             "orientation": "auto",
             "reduceOptions": {
               "calcs": [
-                "lastNotNull"
+                "last"
               ],
               "fields": "",
               "values": false
@@ -7614,7 +7622,9 @@
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "legendFormat": "Observed count"
+              "legendFormat": "Observed count",
+              "instant": true,
+              "range": false
             },
             {
               "expr": "((min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) == 1) * 0 + 1) or vector(0)",
@@ -7623,7 +7633,9 @@
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "legendFormat": "Coverage"
+              "legendFormat": "Coverage",
+              "instant": true,
+              "range": false
             }
           ],
           "title": "Inspect Provider Alerts",
@@ -9912,7 +9924,7 @@
             "orientation": "auto",
             "reduceOptions": {
               "calcs": [
-                "lastNotNull"
+                "last"
               ],
               "fields": "",
               "values": false
@@ -9931,7 +9943,9 @@
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
-              }
+              },
+              "instant": true,
+              "range": false
             }
           ],
           "title": "Monitor Memory Pressure",
@@ -11857,7 +11871,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Counts replay write risk, manifest/ledger integrity, checkpoint, manifest, ledger, drift, and lineage blockers during the selected time range. Counting scope: ledger_append_failed, checkpoint_incompatible, not_reconstructable, and lineage_refs_missing are pipeline-scoped (run_type=unattributed); they count once under Run type=All and are not attributed to a concrete run_type. Families with a native run_type stay run_type-scoped. A numeric 0 requires present source series for the counted families; expected-only pairs stay UNKNOWN · no samples. Measured 0 requires present series; No data means metric/series absence and must not be treated as healthy zero. Positive counts are observed lower bounds when telemetry is INCOMPLETE; a measured zero requires complete coverage.",
+          "description": "TIME RANGE · Counts replay write risk, manifest/ledger integrity, checkpoint, manifest, ledger, drift, and lineage blockers during the selected time range. Counting scope: ledger_append_failed, checkpoint_incompatible, not_reconstructable, and lineage_refs_missing are pipeline-scoped (run_type=unattributed); they count once under Run type=All and are not attributed to a concrete run_type. Families with a native run_type stay run_type-scoped. A numeric 0 requires present source series for the counted families; expected-only pairs stay UNKNOWN · no samples. Measured 0 requires present series; No data means metric/series absence and must not be treated as healthy zero. Positive counts are observed lower bounds when telemetry is INCOMPLETE; a measured zero requires complete coverage. Evaluated at the selected period end.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11942,7 +11956,7 @@
             "orientation": "auto",
             "reduceOptions": {
               "calcs": [
-                "lastNotNull"
+                "last"
               ],
               "fields": "",
               "values": false
@@ -11963,7 +11977,8 @@
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "legendFormat": "Observed count"
+              "legendFormat": "Observed count",
+              "range": false
             },
             {
               "expr": "min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])) or vector(0)",
@@ -11973,7 +11988,8 @@
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "legendFormat": "Coverage"
+              "legendFormat": "Coverage",
+              "range": false
             }
           ],
           "title": "Track Replay Blockers",

@@ -349,6 +349,28 @@ def restore_native_current_presentation(
             options.pop(_CURRENT_PRESENTATION)
 
 
+def _native_snapshot_description(panel: dict) -> str:
+    description = (
+        _SNAPSHOT_PREFIX
+        + "Evaluated at the selected period end. "
+        + panel["description"]
+    )
+    if panel["id"] not in {9606, 9491, 2460}:
+        return description
+    return (
+        description.replace("CURRENT · ", "")
+        .replace(", and the historical range", "")
+        .replace(
+            "the historical dashboard range does not set this clock",
+            "the selected period end anchors the queries",
+        )
+        .replace(
+            "Run ID and dashboard time range do not change these fixed-window checks.",
+            "Run ID does not filter these checks. The selected period end anchors the fixed window.",
+        )
+    )
+
+
 def mark_native_snapshot_clocks(dashboard: dict) -> None:
     """Native Grafana instant queries use the selected end, including absolute ranges.
 
@@ -407,25 +429,7 @@ def mark_native_snapshot_clocks(dashboard: dict) -> None:
             )
             title = "Review Fleet Alerts"
         else:
-            panel["description"] = (
-                _SNAPSHOT_PREFIX
-                + "Evaluated at the selected period end. "
-                + panel["description"]
-            )
-            if panel["id"] in {9606, 9491, 2460}:
-                panel["description"] = (
-                    panel["description"]
-                    .replace("CURRENT · ", "")
-                    .replace(", and the historical range", "")
-                    .replace(
-                        "the historical dashboard range does not set this clock",
-                        "the selected period end anchors the queries",
-                    )
-                    .replace(
-                        "Run ID and dashboard time range do not change these fixed-window checks.",
-                        "Run ID does not filter these checks. The selected period end anchors the fixed window.",
-                    )
-                )
+            panel["description"] = _native_snapshot_description(panel)
         panel["title"] = title + PERIOD_END_TITLE_SUFFIX
     _rename_clock_actions(dashboard, period_end=True)
 

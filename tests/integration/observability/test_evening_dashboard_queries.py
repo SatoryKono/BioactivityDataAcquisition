@@ -957,3 +957,285 @@ def test_memory_pressure_uses_latest_measured_stage(
         },
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+@pytest.mark.parametrize(
+    "panel_id,domain,scope",
+    [
+        (4, "dq", 'pipeline="audit"'),
+        (5, "control_plane", 'pipeline="audit",run_type="backfill"'),
+        (6, "provider", 'provider="audit"'),
+    ],
+)
+def test_incident_observed_count_and_coverage_share_period_end(
+    tmp_path, profile, panel_id, domain, scope
+):
+    dashboard = json.loads(
+        Path("grafana", profile, "bioetl-incident-v1.json").read_bytes()
+    )
+    panel = next(p for p in _walk_panels(dashboard["panels"]) if p["id"] == panel_id)
+    assert panel["options"]["reduceOptions"]["calcs"] == ["last"]
+    for target in panel["targets"]:
+        assert target["instant"] is True and target["range"] is False
+
+    expressions = [
+        target["expr"]
+        .replace("$pipeline", "audit")
+        .replace("$provider", "audit")
+        .replace("$run_type", "backfill")
+        for target in panel["targets"]
+    ]
+    cases = []
+    for final, expected in (("stale", None), ("1", 1)):
+        inputs = [
+            {
+                "series": f"bioetl_runtime_{domain}_alert_count{{{scope}}}",
+                "values": f"0 {final}",
+            },
+            {
+                "series": f"bioetl_runtime_{domain}_alert_complete{{{scope}}}",
+                "values": "1 0",
+            },
+        ]
+        cases.append(
+            {
+                "interval": "1m",
+                "input_series": inputs,
+                "promql_expr_test": [
+                    {
+                        "expr": expressions[0],
+                        "eval_time": "0m",
+                        "exp_samples": [{"labels": "{}", "value": 0}],
+                    },
+                    {
+                        "expr": expressions[0],
+                        "eval_time": "1m",
+                        "exp_samples": []
+                        if expected is None
+                        else [{"labels": "{}", "value": expected}],
+                    },
+                    {
+                        "expr": expressions[1],
+                        "eval_time": "1m",
+                        "exp_samples": [{"labels": "{}", "value": 0}],
+                    },
+                ],
+            }
+        )
+    result = _evaluate(tmp_path, {"rule_files": [], "tests": cases})
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_memory_pressure_does_not_reuse_earlier_ok_when_disabled(tmp_path, profile):
+    dashboard = json.loads(
+        Path("grafana", profile, "bioetl-incident-v1.json").read_bytes()
+    )
+    panel = next(p for p in _walk_panels(dashboard["panels"]) if p["id"] == 21)
+    assert panel["targets"][0]["instant"] is True
+    assert panel["targets"][0]["range"] is False
+    assert panel["options"]["reduceOptions"]["calcs"] == ["last"]
+    inputs = [
+        {
+            "series": 'bioetl_memory_pressure_state{pipeline="audit",stage="pressure_check",monitor_mode="psutil"}',
+            "values": "0 stale",
+        },
+        {
+            "series": 'bioetl_memory_pressure_state{pipeline="audit",stage="pressure_check",monitor_mode="disabled"}',
+            "values": "_ 0",
+        },
+    ]
+    expression = panel["targets"][0]["expr"].replace("${pipeline:regex}", "audit")
+    result = _evaluate(
+        tmp_path,
+        {
+            "rule_files": [],
+            "tests": [
+                {
+                    "interval": "1m",
+                    "input_series": inputs,
+                    "promql_expr_test": [
+                        {
+                            "expr": expression,
+                            "eval_time": "0m",
+                            "exp_samples": [{"labels": "{}", "value": 0}],
+                        },
+                        {"expr": expression, "eval_time": "1m", "exp_samples": []},
+                    ],
+                }
+            ],
+        },
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("count", [0, 3, 6, 11, 20, 21, 50])
+def test_ranked_rules_retain_all_equal_priority_suspects(tmp_path, count):
+    rules = yaml.safe_load(
+        Path("grafana/prometheus-rules/bioetl_observability.yml").read_bytes()
+    )
+    expression = next(
+        rule["expr"]
+        for group in rules["groups"]
+        for rule in group["rules"]
+        if rule.get("record") == "bioetl_incident_ranked_runtime"
+    )
+    inputs = [
+        {
+            "series": f'bioetl_runtime_current_blocker_reason{{pipeline="audit_{index}",run_type="backfill",reason="failed_run",severity="failing",action_target="runtime"}}',
+            "values": "1",
+        }
+        for index in range(count)
+    ]
+    result = _evaluate(
+        tmp_path,
+        {
+            "rule_files": [],
+            "tests": [
+                {
+                    "interval": "1m",
+                    "input_series": inputs,
+                    "promql_expr_test": [
+                        {
+                            "expr": f"count(({expression}) > 0)",
+                            "eval_time": "0m",
+                            "exp_samples": [{"labels": "{}", "value": count}]
+                            if count
+                            else [],
+                        }
+                    ],
+                }
+            ],
+        },
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize(
+    "age,bronze,expected", [(1799, 20, 0.4), (1800, 20, None), (1799, 19, None)]
+)
+def test_terminal_exposure_uses_exact_age_and_record_floor(
+    tmp_path, age, bronze, expected
+):
+    rules = yaml.safe_load(
+        Path("grafana/prometheus-rules/bioetl_observability.yml").read_bytes()
+    )
+    recordings = {
+        rule["record"]: rule["expr"]
+        for group in rules["groups"]
+        for rule in group["rules"]
+        if "record" in rule
+    }
+    timestamp = recordings["bioetl_runtime_terminal_run_timestamp"]
+    ratio = recordings["bioetl_runtime_terminal_run_error_rate"].replace(
+        "bioetl_runtime_terminal_run_timestamp", f"({timestamp})"
+    )
+    labels = 'pipeline="audit",run_type="backfill",exposure_source="terminal"'
+    inputs = [
+        {
+            "series": f"bioetl_terminal_run_exposure_timestamp_seconds{{{labels}}}",
+            "values": str(3600 - age) + "+0x60",
+        },
+        {
+            "series": f"bioetl_terminal_run_bronze_records{{{labels}}}",
+            "values": str(bronze) + "+0x60",
+        },
+        {"series": f"bioetl_terminal_run_error_events{{{labels}}}", "values": "8+0x60"},
+    ]
+    result = _evaluate(
+        tmp_path,
+        {
+            "rule_files": [],
+            "tests": [
+                {
+                    "interval": "1m",
+                    "input_series": inputs,
+                    "promql_expr_test": [
+                        {
+                            "expr": ratio,
+                            "eval_time": "60m",
+                            "exp_samples": []
+                            if expected is None
+                            else [
+                                {
+                                    "labels": '{pipeline="audit",run_type="backfill"}',
+                                    "value": expected,
+                                }
+                            ],
+                        }
+                    ],
+                }
+            ],
+        },
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize(
+    "age,counter_age,verified",
+    [(-60, 0, False), (0, 44, True), (74, 44, True), (75, 44, False), (0, 45, False)],
+)
+def test_alert_rule_coverage_uses_exact_freshness_boundaries(
+    tmp_path, age, counter_age, verified
+):
+    groups = [
+        group
+        for path in sorted(Path("grafana/prometheus-rules").glob("*.yml"))
+        for group in yaml.safe_load(path.read_bytes())["groups"]
+    ]
+    alert_groups = [
+        group["name"]
+        for group in groups
+        if any("alert" in rule for rule in group["rules"])
+    ]
+    expression = next(
+        rule["expr"]
+        for group in groups
+        for rule in group["rules"]
+        if rule.get("record") == "bioetl_alert_rules_coverage"
+    )
+    assert len(alert_groups) == 7
+    inputs = [{"series": 'up{job="prometheus",instance="local"}', "values": "1+0x120"}]
+    for index, group in enumerate(alert_groups):
+        labels = f'job="prometheus",instance="local",rule_group="rules.yml;{group}"'
+        inputs.extend(
+            [
+                {
+                    "series": f"prometheus_rule_group_last_evaluation_timestamp_seconds{{{labels}}}",
+                    "values": f"{120 - age if index == 0 else 120}+0x120",
+                },
+                {
+                    "series": f"prometheus_rule_evaluation_failures_total{{{labels}}}",
+                    "values": f"0+0x{120 - counter_age if index == 0 else 120}",
+                },
+            ]
+        )
+    result = _evaluate(
+        tmp_path,
+        {
+            "rule_files": [],
+            "evaluation_interval": "1s",
+            "tests": [
+                {
+                    "interval": "1s",
+                    "input_series": inputs,
+                    "promql_expr_test": [
+                        {
+                            "expr": expression,
+                            "eval_time": "2m",
+                            "exp_samples": [
+                                {
+                                    "labels": '{instance="local",job="prometheus"}',
+                                    "value": 7,
+                                }
+                            ]
+                            if verified
+                            else [],
+                        }
+                    ],
+                }
+            ],
+        },
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
