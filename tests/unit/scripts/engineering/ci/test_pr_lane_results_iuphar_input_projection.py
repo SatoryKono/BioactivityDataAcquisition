@@ -23,7 +23,8 @@ def test_iuphar_batch_pipeline_keeps_bounded_owners(tmp_path: Path) -> None:
         "tests/unit/iuphar_target_class/test_candidate_class_review.py",
         "tests/unit/iuphar_target_class/test_class_review_cohort.py",
     ]
-    for name in (*owners, *matching_owners, *review_owners):
+    l2d_owner = "tests/unit/iuphar_target_class/test_l2d_candidate.py"
+    for name in (*owners, *matching_owners, *review_owners, l2d_owner):
         owner = tmp_path / name
         owner.parent.mkdir(parents=True, exist_ok=True)
         owner.write_text("def test_owner():\n    assert True\n", encoding="utf-8")
@@ -35,7 +36,7 @@ def test_iuphar_batch_pipeline_keeps_bounded_owners(tmp_path: Path) -> None:
     ):
         report = build_shadow_compare([path], repo_root=tmp_path)
         expected = (
-            owners
+            [*owners, l2d_owner]
             if path.endswith("effective_policy.py")
             else [*owners, *matching_owners]
         )
