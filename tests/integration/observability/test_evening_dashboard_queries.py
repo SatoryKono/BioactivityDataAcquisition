@@ -14,6 +14,10 @@ import yaml
 pytestmark = pytest.mark.integration
 
 
+def _walk_panels(items):
+    return [p for item in items for p in [item, *_walk_panels(item.get("panels", []))]]
+
+
 def _evaluate(tmp_path, fixture):
     fixture = yaml.safe_dump(fixture)
     executable = os.environ.get("PROMTOOL") or shutil.which("promtool")
@@ -50,7 +54,7 @@ def test_overview_alert_list_keeps_more_than_two_firing_alerts(tmp_path):
     dashboard = json.loads(
         Path("grafana/dashboards/bioetl-overview-v2.json").read_text()
     )
-    panel = next(p for p in dashboard["panels"] if p["id"] == 2005)
+    panel = next(p for p in _walk_panels(dashboard["panels"]) if p["id"] == 2005)
     query = panel["targets"][0]["expr"]
     result = _evaluate(
         tmp_path,
@@ -377,7 +381,7 @@ def test_ingestion_age_obeys_alert_boundary_and_preserves_invalid_or_missing(
     dashboard = json.loads(
         Path("grafana/dashboards/bioetl-overview-v2.json").read_text()
     )
-    panel = next(p for p in dashboard["panels"] if p["id"] == 9606)
+    panel = next(p for p in _walk_panels(dashboard["panels"]) if p["id"] == 9606)
     inputs = [
         {
             "series": 'bioetl_data_freshness_seconds{pipeline="other",entity="outside"}',
@@ -420,7 +424,7 @@ def test_ingestion_age_thresholds_share_one_prometheus_result():
     dashboard = json.loads(
         Path("grafana/dashboards/bioetl-overview-v2.json").read_text()
     )
-    panel = next(p for p in dashboard["panels"] if p["id"] == 9606)
+    panel = next(p for p in _walk_panels(dashboard["panels"]) if p["id"] == 9606)
     (age,) = panel["targets"]
     assert "bioetl_data_freshness_seconds" in age["expr"]
     calculations = {
@@ -456,7 +460,7 @@ def test_ingestion_age_deduplicates_sources_before_taking_oldest_entity(tmp_path
     dashboard = json.loads(
         Path("grafana/dashboards/bioetl-overview-v2.json").read_text()
     )
-    panel = next(p for p in dashboard["panels"] if p["id"] == 9606)
+    panel = next(p for p in _walk_panels(dashboard["panels"]) if p["id"] == 9606)
     inputs = [
         {
             "series": f'bioetl_data_freshness_seconds{{pipeline="chosen",entity="same",job="{job}"}}',
@@ -497,7 +501,7 @@ def _fleet_targets(profile):
     dashboard = json.loads(
         Path("grafana", profile, "bioetl-overview-v2.json").read_bytes()
     )
-    panel = next(p for p in dashboard["panels"] if p["id"] == 9605)
+    panel = next(p for p in _walk_panels(dashboard["panels"]) if p["id"] == 9605)
     if profile == "dashboards":
         assert "selected period end" in panel["description"]
         return panel["targets"]
@@ -517,7 +521,7 @@ def test_fleet_profiles_share_short_queries_and_identify_incomplete_totals():
         dashboard = json.loads(
             Path("grafana", profile, "bioetl-overview-v2.json").read_bytes()
         )
-        panel = next(p for p in dashboard["panels"] if p["id"] == 9605)
+        panel = next(p for p in _walk_panels(dashboard["panels"]) if p["id"] == 9605)
         mappings = panel["fieldConfig"]["defaults"]["mappings"]
         assert any(
             m["options"].get("-1", {}).get("text") == "UNKNOWN" for m in mappings

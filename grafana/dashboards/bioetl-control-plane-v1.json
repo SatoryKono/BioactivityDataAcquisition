@@ -640,7 +640,7 @@
         "graphMode": "none",
         "justifyMode": "center",
         "text": {
-          "valueSize": 28,
+          "valueSize": 24,
           "titleSize": 16
         },
         "reduceOptions": {

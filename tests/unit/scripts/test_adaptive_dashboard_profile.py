@@ -470,9 +470,8 @@ def test_current_consumer_uses_raw_donor_queries_and_preserves_its_own_transform
     assert status["x"] == 0 and status["w"] == 14
     assert scope["x"] == 14 and scope["w"] == 10
     assert ranked["gridPos"]["y"] == status["y"] + status["h"]
-    action = after[2001]["gridPos"]
-    assert action["y"] == ranked["gridPos"]["y"] + ranked["gridPos"]["h"]
-    assert alerts["gridPos"]["y"] == action["y"] + action["h"]
+    assert 2001 not in after
+    assert alerts["gridPos"]["y"] == ranked["gridPos"]["y"] + ranked["gridPos"]["h"]
     for panel in (ranked, alerts):
         assert panel["gridPos"]["w"] == 24
 

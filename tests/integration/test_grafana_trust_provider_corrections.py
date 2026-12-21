@@ -71,12 +71,17 @@ def test_provider_status_uses_filtered_vectors_in_severity_order():
     assert "SOURCE ERROR" in description or "SOURCE TIMEOUT" in description
     assert "VALID EMPTY" in description
     assert "SELECT RUN" in description
-    # The canvas displays the saved categorical result and a separate probe
-    # reason/time note. Cached Bronze is NOT PROBED, never a healthy probe.
-    assert panel["type"] == "canvas"
-    assert {
-        e["config"]["text"]["field"] for e in panel["options"]["root"]["elements"]
-    } == {"check_result_display", "provider_check_note", "provider_check_scope"}
+    # Workspace v5: accessible 1-row table replaces canvas while preserving the
+    # saved categorical result and probe reason/time note.
+    assert panel["type"] == "table"
+    organize = next(
+        t for t in panel.get("transformations") or [] if t.get("id") == "organize"
+    )
+    assert organize["options"]["renameByName"] == {
+        "check_result_display": "Verdict",
+        "provider_check_scope": "Scope",
+        "provider_check_note": "Note",
+    }
     assert any(
         t.get("id") == "filterFieldsByName"
         and t.get("options", {}).get("include", {}).get("names")

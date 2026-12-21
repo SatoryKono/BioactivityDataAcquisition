@@ -24,11 +24,6 @@ expected_deltas:
     adaptive_title: "Inspect Current Missing Stage Signals"
     reason: Snapshot→Current for managed adaptive CURRENT view
   - uid: bioetl-incident-v1
-    panel_id: 9700
-    native_title: "Inspect Current Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h"
-    adaptive_title: "Inspect Current Workflow Evidence · threshold 24h"
-    reason: adaptive projection strips removed workflow_evidence_freshness template token
-  - uid: bioetl-incident-v1
     panel_id: 9701
     native_title: "Review Snapshot Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h"
     adaptive_title: "Review Current Workflow Evidence · threshold 24h"

@@ -120,7 +120,7 @@ Below-fold: walk the shipped JSON, not this fragment.
 - Next action token: Open Run Explorer
 - Basis tokens: SELECTED RUN; QUERY ERROR
 - Data: Saved HTTP evidence. CURRENT fleet chips must not replace 9603/9002. QUERY ERROR is not OK.
-- Snapshot panels: 14. Refresh `60s`, timezone `browser`.
+- Snapshot panels: 17. Refresh `60s`, timezone `browser`.
 
 | id | y | band | type | title | datasource | role |
 | ---: | ---: | --- | --- | --- | --- | --- |
@@ -130,8 +130,15 @@ Below-fold: walk the shipped JSON, not this fragment.
 | 99 | 7 | first-window | table | Review Run Context | -- Dashboard -- | data |
 | 9002 | 7 | first-window | table | Review Run Domains | BioETL Ops HTTP | data |
 | 9300 | 16 | first-load | table | Review Run Identity | -- Dashboard -- | data |
-| 9605 | 22 | first-load | stat | Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
-| 9606 | 22 | first-load | stat | Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 9510 | 22 | first-load | row | Monitor Fleet & Global Alerts |  | chrome |
+| 9520 | 23 | first-load | row | Review Provider Evidence & Checks |  | chrome |
+| 9605 | 23 | first-load | stat | Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 9606 | 23 | first-load | stat | Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 9480 | 24 | first-load | table | Review Provider Evidence | -- Dashboard -- | data |
+| 9530 | 24 | first-load | row | Review Stages, Contract Exclusions & FK Scope |  | chrome |
+| 9481 | 24 | first-load | table | Review Provider Check | -- Dashboard -- | data |
+| 9460 | 25 | first-load | table | Review Selected Run Stages | -- Dashboard -- | data |
+| 9482 | 25 | first-load | table | Review Contract Exclusions | -- Dashboard -- | data |
 | 2005 | 27 | first-load | table | Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
 
 ### 5. Data Quality `bioetl-dq-v2`
@@ -160,7 +167,7 @@ Below-fold: walk the shipped JSON, not this fragment.
 - Next action token: Open domain diagnostics
 - Basis tokens: TIME RANGE; VALID EMPTY
 - Data: Suspects are GLOBAL. VALID_EMPTY is not a healthy fleet. Scope status palette is OK/WARN/CRIT/UNKNOWN. CRIT is rule urgency, not confirmed cause.
-- Snapshot panels: 110. Refresh `60s`, timezone `browser`.
+- Snapshot panels: 100. Refresh `60s`, timezone `browser`.
 
 | id | y | band | type | title | datasource | role |
 | ---: | ---: | --- | --- | --- | --- | --- |
@@ -168,13 +175,20 @@ Below-fold: walk the shipped JSON, not this fragment.
 | 9401 | 2 | first-window | stat | Monitor Scope Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
 | 9400 | 2 | first-window | text | (empty in JSON) |  | chrome |
 | 2010 | 7 | first-window | table | Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
-| 2001 | 16 | first-load | text | (empty in JSON) |  | chrome |
-| 2005 | 18 | first-load | table | Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
-| 8809 | 25 | first-load | row | Observability Signals |  | chrome |
-| 8810 | 26 | first-load | text | Review Observability States |  | chrome |
-| 32010 | 26 | first-load | row | Browse Global Suspects |  | chrome |
-| 894 | 26 | first-load | text | Review Coverage Limits |  | chrome |
-| 22010 | 27 | first-load | table | Inspect Global Suspects (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | -- Dashboard -- | data |
-| 32005 | 27 | first-load | row | Browse Global Alerts |  | chrome |
+| 2005 | 16 | first-load | table | Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 8809 | 23 | first-load | row | Observability Signals |  | chrome |
+| 2020 | 24 | first-load | row | Inspect Global Alerts, Suspects & Domain Evidence |  | chrome |
+| 8810 | 24 | first-load | text | Review Observability States |  | chrome |
+| 894 | 24 | first-load | text | Review Coverage Limits |  | chrome |
+| 2100 | 25 | first-load | row | Inspect Selected Run & Workflow Evidence |  | chrome |
+| 22010 | 25 | first-load | table | Inspect Global Suspects (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | -- Dashboard -- | data |
+| 2101 | 26 | first-load | table | Review Selected Run Verdict | BioETL Ops HTTP | data |
+| 8808 | 26 | first-load | row | Inspect Fleet Outcomes & Provider Alerts |  | chrome |
+| 9102 | 26 | first-load | stat | Monitor Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 907 | 26 | first-load | stat | Monitor Telemetry · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 9491 | 26 | first-load | stat | Inspect Telemetry Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 8813 | 27 | first-load | row | Inspect Fleet Stages, Errors & Blockers |  | chrome |
+| 18940 | 27 | first-load | stat | Monitor Pipeline Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 9101 | 27 | first-load | table | Review Runtime Blockers · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
 
 Below-fold: walk the shipped JSON, not this fragment.

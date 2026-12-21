@@ -57,8 +57,10 @@ _INCIDENT_SCOPE_BANNER = (
     "border-left:4px solid #6b7280;font-size:16px;line-height:20px;"
     'word-wrap:break-word;overflow-wrap:anywhere">'
     "SELECTED SCOPE · CURRENT: ${workflow:text} / ${pipeline:text} / ${run_type:text}. "
-    "Run ID does not filter Scope Status. GLOBAL Ranked Suspects stay fleet-wide. "
-    "Unverified signals.</div>"
+    "Run ID does not filter Scope Status. GLOBAL Ranked Suspects stay fleet-wide. Unverified signals.<br>"
+    '<a href="/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9491&amp;${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}">Inspect Telemetry Coverage</a> · '
+    '<a href="/d/bioetl-incident-v1/5-incident-workspace?viewPanel=22011&amp;${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}">Stage metrics</a>'
+    "</div>"
 )
 _INCIDENT_SCOPE_DESCRIPTION = (
     "SELECTED SCOPE versus GLOBAL Ranked Suspects. "
@@ -85,22 +87,23 @@ def stamp_incident_scope_banner(panel: dict) -> None:
 def explain_incident(panels: dict[int, dict], override) -> None:
     """Keep global evidence and row navigation independent of selected history."""
     stamp_incident_scope_banner(panels[9400])
-    panels[2001]["description"] = (
-        "The ranked suspect is the first answer. Cause is not confirmed. "
-        "PENDING has not fired. Check telemetry coverage before interpreting gaps. "
-        "Open Runtime blocker diagnostics for fleet blockers. The first collapsed "
-        "rows lead to coverage and the full global lists."
-    )
-    incident = "/d/bioetl-incident-v1/5-incident-workspace"
-    context = (
-        "&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}"
-        "&${run_id:queryparam}&${__url_time_range}"
-    )
-    panels[2001]["options"]["content"] = (
-        '<div style="font-size:16px;line-height:1.2">Inspect ranked suspects. '
-        f'<a href="{incident}?viewPanel=9491{context}">Inspect Telemetry Coverage</a> · '
-        f'<a href="{incident}?viewPanel=22011{context}">Stage metrics</a>.</div>'
-    )
+    if 2001 in panels:
+        panels[2001]["description"] = (
+            "The ranked suspect is the first answer. Cause is not confirmed. "
+            "PENDING has not fired. Check telemetry coverage before interpreting gaps. "
+            "Open Runtime blocker diagnostics for fleet blockers. The first collapsed "
+            "rows lead to coverage and the full global lists."
+        )
+        incident = "/d/bioetl-incident-v1/5-incident-workspace"
+        context = (
+            "&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}"
+            "&${run_id:queryparam}&${__url_time_range}"
+        )
+        panels[2001]["options"]["content"] = (
+            '<div style="font-size:16px;line-height:1.2">Inspect ranked suspects. '
+            f'<a href="{incident}?viewPanel=9491{context}">Inspect Telemetry Coverage</a> · '
+            f'<a href="{incident}?viewPanel=22011{context}">Stage metrics</a>.</div>'
+        )
     for panel_id, description in (
         (
             2020,
@@ -126,8 +129,10 @@ def explain_incident(panels: dict[int, dict], override) -> None:
         row = panels.get(panel_id)
         if isinstance(row, dict):
             row["description"] = description
-    panels[32010]["title"] = "Browse Global Suspects"
-    panels[32005]["title"] = "Browse Global Alerts"
+    if 32010 in panels:
+        panels[32010]["title"] = "Browse Global Suspects"
+    if 32005 in panels:
+        panels[32005]["title"] = "Browse Global Alerts"
     _explain_ranked_suspects(panels, override)
     _explain_global_alerts(panels, override)
     _measurements(panels)
@@ -572,7 +577,7 @@ def _measurements(panels: dict[int, dict]) -> None:
             },
         ]
     )
-    row = panels[2099]
+    row = panels.get(2099) or panels[2020]
     row["panels"] = [p for p in row["panels"] if p["id"] != 22011] + [detail]
 
 
@@ -709,7 +714,9 @@ def add_stage_source_clocks(payload: dict) -> None:
             "footer": {"enablePagination": True},
         },
     }
-    row = next(p for p in payload["panels"] if p["id"] == 2099)
+    row = next((p for p in payload["panels"] if p["id"] == 2099), None) or next(
+        p for p in payload["panels"] if p["id"] == 2020
+    )
     row["panels"] = [p for p in row["panels"] if p["id"] != 22012] + [detail]
     measurements = next(p for p in row["panels"] if p["id"] == 22011)
     measurements["links"] = [

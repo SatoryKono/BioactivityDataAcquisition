@@ -415,7 +415,6 @@ _RUNTIME_SELECTED_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
     9403: (12, 7, 12, 7),
 }
 _INCIDENT_FIRST_WINDOW_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
-    2001: (0, 6, 24, 2),
     2010: (0, 8, 24, 5),
     2005: (0, 13, 24, 4),
 }
@@ -1300,14 +1299,10 @@ _INCIDENT_TAIL_ROW_ORDER = (
     2100,
     9450,
     9700,
-    8817,
     8808,
     8813,
     8811,
-    8814,
-    8812,
     8815,
-    8816,
 )
 _INCIDENT_SAVED_RUN_ACTION_IDS = (9460, 9452)
 _INCIDENT_SUMMARY_ROW_ID = 2100
@@ -2325,6 +2320,354 @@ def _stamp_operator_header(
         grid.update({"x": x, "y": y, "w": width, "h": height})
 
 
+_OVERVIEW_BELOW_FOLD_ROW_SPECS: tuple[dict[str, Any], ...] = (
+    {
+        "id": 9510,
+        "y": 22,
+        "title": "Monitor Fleet & Global Alerts",
+        "description": (
+            "Expand for fleet alert counts, run processing state, and the global "
+            "alert table across the portfolio."
+        ),
+        "children": (
+            (9605, 0, 23, 12, 4),
+            (9606, 12, 23, 12, 4),
+            (2005, 0, 27, 24, 7),
+        ),
+    },
+    {
+        "id": 9520,
+        "y": 23,
+        "title": "Review Provider Evidence & Checks",
+        "description": (
+            "Expand for saved provider probe evidence and check summary for the "
+            "selected Run ID."
+        ),
+        "children": (
+            (9480, 0, 24, 15, 6),
+            (9481, 15, 24, 9, 6),
+        ),
+    },
+    {
+        "id": 9530,
+        "y": 24,
+        "title": "Review Stages, Contract Exclusions & FK Scope",
+        "description": (
+            "Expand for stage accounting, contract exclusions, and FK comparison "
+            "scope for the selected Run ID."
+        ),
+        "children": (
+            (9460, 0, 25, 15, 6),
+            (9482, 15, 25, 9, 6),
+            (9483, 0, 31, 24, 6),
+        ),
+    },
+)
+_OVERVIEW_BELOW_FOLD_ROW_IDS = frozenset(
+    int(spec["id"]) for spec in _OVERVIEW_BELOW_FOLD_ROW_SPECS
+)
+
+_V5_HERO_TYPOGRAPHY: dict[str, dict[int, dict[str, int]]] = {
+    "bioetl-control-plane-v1": {9422: {"titleSize": 16, "valueSize": 24}},
+    "bioetl-overview-v2": {9604: {"titleSize": 16, "valueSize": 16}},
+    "bioetl-dq-v2": {
+        9400: {"titleSize": 16, "valueSize": 16},
+        9402: {"titleSize": 16, "valueSize": 16},
+    },
+    "bioetl-incident-v1": {9401: {"titleSize": 16, "valueSize": 24}},
+}
+
+
+def _unwrap_overview_below_fold_rows(payload: dict[str, Any]) -> None:
+    """Flatten v5 Overview collapsed rows before earlier builders run."""
+    panels = payload.get("panels")
+    if not isinstance(panels, list):
+        return
+    unwrapped: list[dict[str, Any]] = []
+    for panel in panels:
+        if (
+            isinstance(panel, dict)
+            and panel.get("type") == "row"
+            and panel.get("id") in _OVERVIEW_BELOW_FOLD_ROW_IDS
+        ):
+            unwrapped.extend(
+                child for child in panel.get("panels") or [] if isinstance(child, dict)
+            )
+            continue
+        unwrapped.append(panel)
+    payload["panels"] = unwrapped
+
+
+def _convert_overview_canvas_to_table(payload: dict[str, Any]) -> None:
+    """Replace Overview canvas summary cards 9481/9482 with accessible native tables (DASH-AUD-005)."""
+    specs = {
+        9481: {
+            "fields": [
+                "check_result_display",
+                "provider_check_note",
+                "provider_check_scope",
+            ],
+            "index": {
+                "check_result_display": 0,
+                "provider_check_scope": 1,
+                "provider_check_note": 2,
+            },
+            "rename": {
+                "check_result_display": "Verdict",
+                "provider_check_scope": "Scope",
+                "provider_check_note": "Note",
+            },
+            "status_col": "Verdict",
+            "widths": {"Verdict": 110, "Scope": 130},
+            "limit": 1,
+        },
+        9482: {
+            "fields": ["status", "detail", "limits"],
+            "index": {"status": 0, "detail": 1, "limits": 2},
+            "rename": {"status": "Status", "detail": "Detail", "limits": "Limits"},
+            "status_col": "Status",
+            "widths": {"Status": 110, "Detail": 180},
+            "limit": 1,
+        },
+    }
+    for panel in _walk_panels(payload.get("panels", [])):
+        spec = specs.get(panel.get("id"))
+        if spec is None:
+            continue
+        panel["type"] = "table"
+        panel["options"] = {
+            "showHeader": True,
+            "cellHeight": "sm",
+            "footer": {
+                "show": False,
+                "reducer": ["sum"],
+                "fields": "",
+                "countRows": False,
+            },
+        }
+        keep_transforms = [
+            t
+            for t in panel.get("transformations") or []
+            if isinstance(t, dict) and t.get("id") == "filterByValue"
+        ]
+        if spec["limit"] is not None:
+            keep_transforms.append(
+                {"id": "limit", "options": {"limitField": spec["limit"]}}
+            )
+        keep_transforms.append(
+            {
+                "id": "filterFieldsByName",
+                "options": {"include": {"names": list(spec["fields"])}},
+            }
+        )
+        keep_transforms.append(
+            {
+                "id": "organize",
+                "options": {
+                    "excludeByName": {},
+                    "indexByName": dict(spec["index"]),
+                    "renameByName": dict(spec["rename"]),
+                },
+            }
+        )
+        panel["transformations"] = keep_transforms
+        fc = panel.setdefault("fieldConfig", {})
+        defaults = fc.setdefault("defaults", {})
+        defaults["custom"] = {
+            "align": "left",
+            "cellOptions": {"type": "auto", "wrapText": True},
+            "inspect": True,
+            "minWidth": 50,
+            "wrapText": True,
+        }
+        overrides: list[dict[str, Any]] = []
+        for col, width in spec["widths"].items():
+            props: list[dict[str, Any]] = [{"id": "custom.width", "value": width}]
+            if col == spec["status_col"]:
+                props.append(
+                    {
+                        "id": "custom.cellOptions",
+                        "value": {
+                            "type": "color-text",
+                            "wrapText": False,
+                        },
+                    }
+                )
+            overrides.append(
+                {"matcher": {"id": "byName", "options": col}, "properties": props}
+            )
+        fc["overrides"] = overrides
+
+
+def _wrap_overview_below_fold_rows(payload: dict[str, Any]) -> None:
+    """Group Overview below-fold panels (y>=22) into 3 thematic collapsed rows (DASH-AUD-003)."""
+    panels = payload.get("panels")
+    if not isinstance(panels, list):
+        return
+    by_id = {
+        panel.get("id"): panel
+        for panel in panels
+        if isinstance(panel, dict) and isinstance(panel.get("id"), int)
+    }
+    moved_ids: set[int] = set()
+    rows: list[dict[str, Any]] = []
+    for spec in _OVERVIEW_BELOW_FOLD_ROW_SPECS:
+        children: list[dict[str, Any]] = []
+        for child_id, x, y, w, h in spec["children"]:
+            child = by_id.get(child_id)
+            if child is None:
+                continue
+            child.setdefault("gridPos", {}).update(x=x, y=y, w=w, h=h)
+            children.append(child)
+            moved_ids.add(child_id)
+        rows.append(
+            {
+                "id": spec["id"],
+                "type": "row",
+                "title": spec["title"],
+                "description": spec["description"],
+                "collapsed": True,
+                "gridPos": {"x": 0, "y": spec["y"], "w": 24, "h": 1},
+                "panels": children,
+            }
+        )
+    panels[:] = [
+        panel
+        for panel in panels
+        if not (
+            isinstance(panel, dict)
+            and (
+                panel.get("id") in moved_ids
+                or panel.get("id") in _OVERVIEW_BELOW_FOLD_ROW_IDS
+            )
+        )
+    ]
+    panels.extend(rows)
+
+
+def _consolidate_incident_detail_rows(payload: dict[str, Any]) -> None:
+    """Consolidate Incident detail rows from 16 to 7 thematic rows (DASH-AUD-003)."""
+    panels = payload.get("panels")
+    if not isinstance(panels, list):
+        return
+    rows = {
+        panel.get("id"): panel
+        for panel in panels
+        if isinstance(panel, dict) and panel.get("type") == "row"
+    }
+    # 1. Consolidate global alert/suspect/domain evidence into row 2020
+    if 2020 in rows:
+        alert_children_by_id: dict[int, dict[str, Any]] = {}
+        for src_id in (32010, 32005, 2020, 2099):
+            src = rows.get(src_id)
+            if not isinstance(src, dict):
+                continue
+            for child in src.get("panels") or []:
+                if isinstance(child, dict) and isinstance(child.get("id"), int):
+                    alert_children_by_id[child["id"]] = child
+        order_2020 = (22010, 22005, 2006, 2007, 2002, 2003, 2004, 22011, 22012)
+        ordered_2020 = [
+            alert_children_by_id[pid]
+            for pid in order_2020
+            if pid in alert_children_by_id
+        ]
+        for pid, child in alert_children_by_id.items():
+            if pid not in order_2020:
+                ordered_2020.append(child)
+        row_2020 = rows[2020]
+        row_2020["title"] = "Inspect Global Alerts, Suspects & Domain Evidence"
+        row_2020["description"] = (
+            "Expand for full global suspects, global alerts, alert state history, "
+            "and domain suspect measurements across the fleet."
+        )
+        row_2020["collapsed"] = True
+        y_cursor = int((row_2020.get("gridPos") or {}).get("y") or 24) + 1
+        for child in ordered_2020:
+            grid = child.setdefault("gridPos", {})
+            h = int(grid.get("h") or 6)
+            grid.update(x=0, y=y_cursor, w=24, h=h)
+            y_cursor += h
+        row_2020["panels"] = ordered_2020
+
+    _group_incident_saved_run_actions(panels)
+    # 2. Consolidate selected-run & workflow evidence into row 2100
+    if 2100 in rows:
+        run_children_by_id: dict[int, dict[str, Any]] = {}
+        for src_id in (2100, 9450, 9700):
+            src = rows.get(src_id)
+            if not isinstance(src, dict):
+                continue
+            for child in src.get("panels") or []:
+                if isinstance(child, dict) and isinstance(child.get("id"), int):
+                    run_children_by_id[child["id"]] = child
+        row_2100 = rows[2100]
+        row_2100["title"] = "Inspect Selected Run & Workflow Evidence"
+        row_2100["description"] = (
+            "Expand for saved selected-run verdict, domain trust reasons, canonical "
+            "handoffs, and current workflow evidence."
+        )
+        row_2100["collapsed"] = True
+        y_cursor = int((row_2100.get("gridPos") or {}).get("y") or 25) + 1
+        packed_2100: list[dict[str, Any]] = []
+        for pid in (2101, 9451, 9701):
+            if pid in run_children_by_id:
+                child = run_children_by_id[pid]
+                grid = child.setdefault("gridPos", {})
+                h = int(grid.get("h") or 6)
+                grid.update(x=0, y=y_cursor, w=24, h=h)
+                packed_2100.append(child)
+                y_cursor += h
+        handoff_ids = [pid for pid in (9452, 9460) if pid in run_children_by_id]
+        for idx, pid in enumerate(handoff_ids):
+            child = run_children_by_id[pid]
+            child.setdefault("gridPos", {}).update(
+                x=idx * 12,
+                y=y_cursor,
+                w=12 if len(handoff_ids) == 2 else 24,
+                h=3,
+            )
+            packed_2100.append(child)
+        for pid, child in run_children_by_id.items():
+            if pid not in {2101, 9451, 9701, 9452, 9460}:
+                packed_2100.append(child)
+        row_2100["panels"] = packed_2100
+
+    # 3. Drop retired detail row shells and re-reflow fleet rows so all bands sum to 24
+    retired_detail_rows = {32010, 32005, 2099, 9450, 9700, 9451, 9452, 9460, 9701}
+    panels[:] = [
+        panel
+        for panel in panels
+        if not (isinstance(panel, dict) and panel.get("id") in retired_detail_rows)
+    ]
+    from scripts.ops.observability.grafana._incident_fleet_rows import FLEET_ROW_THEMES
+    from scripts.ops.observability.grafana.apply_phase4_reflow import reflow_fleet_row
+
+    for theme in FLEET_ROW_THEMES:
+        fleet_row = next(
+            (p for p in panels if isinstance(p, dict) and p.get("id") == theme.row_id),
+            None,
+        )
+        if fleet_row is not None:
+            reflow_fleet_row(fleet_row, description=theme.description)
+
+
+def _apply_v5_hero_typography(payload: dict[str, Any]) -> None:
+    """Unify Hero stat card typography scale across detail boards (DASH-AUD-010)."""
+    uid = str(payload.get("uid") or "")
+    specs = _V5_HERO_TYPOGRAPHY.get(uid)
+    if not specs:
+        return
+    for panel in payload.get("panels") or []:
+        if not isinstance(panel, dict):
+            continue
+        text_spec = specs.get(panel.get("id"))
+        if text_spec is None:
+            continue
+        options = panel.setdefault("options", {})
+        text_opts = options.setdefault("text", {})
+        text_opts.update(text_spec)
+
+
 def _apply_operator_header_geometry(payload: dict[str, Any]) -> None:
     """Stamp the shared v3 header and shift later panels once."""
     uid = str(payload.get("uid") or "")
@@ -2889,6 +3232,7 @@ def _apply_fleet_row_themes(payload: dict[str, Any]) -> None:
     from scripts.ops.observability.grafana._incident_fleet_rows import (
         FLEET_PARENT_ROW_ID,
         FLEET_ROW_THEMES,
+        RETIRED_FLEET_ROW_IDS,
         partition_fleet_children,
     )
 
@@ -2919,12 +3263,25 @@ def _apply_fleet_row_themes(payload: dict[str, Any]) -> None:
     # A regenerated shelf already carries the themed rows, so collect the
     # fleet panels from every themed row before regrouping them.
     fleet_children: list[dict[str, Any]] = []
-    for themed in themed_rows.values():
+    seen_fleet_ids: set[int] = set()
+    source_rows: list[Any] = list(themed_rows.values()) + [
+        panel
+        for panel in panels
+        if isinstance(panel, dict) and panel.get("id") in RETIRED_FLEET_ROW_IDS
+    ]
+    for themed in source_rows:
         if not isinstance(themed, dict):
             continue
-        fleet_children.extend(
-            child for child in themed.get("panels") or [] if isinstance(child, dict)
-        )
+        for child in themed.get("panels") or []:
+            if isinstance(child, dict) and child.get("id") not in seen_fleet_ids:
+                fleet_children.append(child)
+                if isinstance(child.get("id"), int):
+                    seen_fleet_ids.add(child["id"])
+    panels[:] = [
+        panel
+        for panel in panels
+        if not (isinstance(panel, dict) and panel.get("id") in RETIRED_FLEET_ROW_IDS)
+    ]
     fleet_children.sort(
         key=lambda child: (
             int((child.get("gridPos") or {}).get("y") or 0),
@@ -2983,6 +3340,7 @@ def apply_to_dashboard(
 
     restore_native_current_presentation(payload)
     if current_uid == "bioetl-overview-v2":
+        _unwrap_overview_below_fold_rows(payload)
         payload["panels"] = [
             panel
             for panel in payload["panels"]
@@ -3039,6 +3397,17 @@ def apply_to_dashboard(
     payload["panels"] = [
         panel for panel in payload.get("panels", []) if panel.get("id") != 9450
     ]
+    if current_uid == "bioetl-incident-v1":
+        for row in payload.get("panels", []):
+            if isinstance(row, dict) and row.get("id") == 2100:
+                row["panels"] = [
+                    child
+                    for child in row.get("panels", [])
+                    if not (
+                        isinstance(child, dict)
+                        and child.get("id") in {9451, 9452, 9460, 9701}
+                    )
+                ]
     from scripts.ops.observability.grafana.dashboard_context_links import (
         _rewrite_links,
         normalize_dashboard_actions,
@@ -3428,6 +3797,7 @@ def apply_to_dashboard(
         )
 
         align_native_incident_fold(payload)
+        _consolidate_incident_detail_rows(payload)
         _pack_incident_tail_rows(payload)
         payload["panels"].sort(
             key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"])
@@ -3435,6 +3805,8 @@ def apply_to_dashboard(
     if current_uid == "bioetl-overview-v2":
         panels = payload["panels"]
         _apply_first_window_geometry(panels, _OVERVIEW_ANSWER_GEOMETRY, uid=current_uid)
+        _convert_overview_canvas_to_table(payload)
+        _wrap_overview_below_fold_rows(payload)
         panels.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))
     if current_uid in _BUS_UIDS:
         contract = yaml.safe_load(_SELECTOR_CONTRACT_PATH.read_text(encoding="utf-8"))
@@ -3455,6 +3827,7 @@ def apply_to_dashboard(
         apply_global_suspect_handoffs(payload)
     mark_native_snapshot_clocks(payload)
     _apply_operator_header_geometry(payload)
+    _apply_v5_hero_typography(payload)
     serialized = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
     current = safe_path.read_text(encoding="utf-8")
     if check:

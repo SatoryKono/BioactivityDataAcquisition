@@ -437,20 +437,20 @@ def test_f03_overview_provider_check_maps_query_error() -> None:
 
 
 def test_f05_canvas_halves_do_not_overlap() -> None:
-    """F-05 / §1.3: Canvas 9482 status/detail occupy non-overlapping top halves."""
+    """F-05 / Workspace v5: panel 9482 is an accessible 1-row table (no overlapping canvas)."""
     panel = _panel_by_id(
         json.loads(Path("grafana/dashboards/bioetl-overview-v2.json").read_text()),
         9482,
     )
-    assert panel.get("type") == "canvas"
-    elements = panel["options"]["root"]["elements"]
-    by_name = {element["name"]: element for element in elements}
-    status = by_name["status"]["placement"]
-    detail = by_name["detail"]["placement"]
-    assert by_name["status"]["constraint"]["vertical"] == "top"
-    assert by_name["detail"]["constraint"]["vertical"] == "top"
-    assert status["top"] < detail["top"]
-    assert status["top"] + status["height"] <= detail["top"]
+    assert panel.get("type") == "table"
+    organize = next(
+        t for t in panel.get("transformations", []) if t.get("id") == "organize"
+    )
+    assert organize["options"]["indexByName"] == {
+        "status": 0,
+        "detail": 1,
+        "limits": 2,
+    }
 
 
 def test_f30_domains_panel_heights_match_their_layout() -> None:

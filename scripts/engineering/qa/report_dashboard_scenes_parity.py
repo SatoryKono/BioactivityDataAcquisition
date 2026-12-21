@@ -49,7 +49,7 @@ _V1_PRIMARY_PANELS = {
     ("operations-home", "bioetl-overview-v2"): (9604, 9002, 9300),
     ("dependency-health", "bioetl-overview-v2"): (9480, 9481),
     ("pipeline-flow", "bioetl-incident-v1"): (9101, 9102, 9105, 9991),
-    ("incident-console", "bioetl-incident-v1"): (2001, 2005, 2006, 2010),
+    ("incident-console", "bioetl-incident-v1"): (9400, 2005, 2006, 2010),
     ("data-trust-recovery", "bioetl-control-plane-v1"): (9422, 9423),
     ("data-trust-recovery", "bioetl-dq-v2"): (9403,),
     ("run-explorer", "bioetl-run-explorer-v1"): (3010,),

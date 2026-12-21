@@ -617,11 +617,19 @@ def align_native_incident_fold(dashboard: dict) -> None:
             "Event freshness": 112,
         },
     )
+    root[:] = [panel for panel in root if panel.get("id") != 2001]
+    panels = {panel["id"]: panel for panel in root}
     detail_start = panels[2020]["gridPos"]["y"]
-    _move_detail_rows(root, detail_start, 25)
+    _move_detail_rows(root, detail_start, 23)
     # Pair provider counts like their DQ/control-plane neighbours. This keeps
     # the fleet section denser than the visible scope status (DASH-DENSITY-002).
-    fleet = panels[8812]["panels"]
+    provider_row = next(
+        panel
+        for panel in root
+        if panel.get("type") == "row"
+        and any(child.get("id") == 6 for child in panel.get("panels", []))
+    )
+    fleet = provider_row["panels"]
     positions = {child["id"]: child["gridPos"] for child in fleet}
     provider_y = positions[6]["y"]
     _move_detail_rows(fleet, positions[908]["y"], provider_y + 4)
@@ -629,12 +637,11 @@ def align_native_incident_fold(dashboard: dict) -> None:
     positions[259].update(x=12, y=provider_y, w=12)
     panels[9400]["gridPos"].update(x=14, y=0, w=10, h=7)
     panels[2010]["gridPos"].update(x=0, y=7, w=24, h=9)
-    panels[2005]["gridPos"].update(x=0, y=18, w=24, h=7)
+    panels[2005]["gridPos"].update(x=0, y=16, w=24, h=7)
     panels[1000]["gridPos"].update(x=0, y=4, w=14, h=3)
     panels[9401]["gridPos"].update(x=0, y=0, w=14, h=4)
     # Severity status card: background fill matches visual-semantics allowlist.
     panels[9401]["options"]["colorMode"] = "background"
-    panels[2001]["gridPos"].update(x=0, y=16, w=24, h=2)
     apply_alert_history(dashboard, {panel["id"]: panel for panel in _walk_panels(root)})
     align_incident_link_titles(root)
     _clarify_incident_chart_axes(dashboard)

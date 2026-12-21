@@ -857,8 +857,8 @@ def test_incident_scope_precedes_ranked_signals_when_stacked() -> None:
             9401,
             9400,
             2010,
-            2001,
             2005,
+            8809,
         ]
         scope = next(panel for panel in ordered if panel["id"] == 9400)
         assert "Unverified signals" in scope["options"]["content"]

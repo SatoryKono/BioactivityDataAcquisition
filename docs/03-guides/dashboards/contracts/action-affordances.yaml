@@ -69,6 +69,17 @@ cta_links:
     target:
       uid: bioetl-dq-v2
       panel: 9460
+  - dashboard: bioetl-dq-v2.json
+    id: 9451
+    label: Open Run Domains
+    target:
+      uid: bioetl-overview-v2
+      panel: 9002
+  - dashboard: bioetl-dq-v2.json
+    id: 9460
+    label: Open Incident Workspace
+    target:
+      uid: bioetl-incident-v1
   - dashboard: bioetl-overview-v2.json
     id: 99
     label: Open Run Explorer
@@ -96,6 +107,22 @@ cta_links:
     label: Open Replay Readiness
     target:
       uid: bioetl-control-plane-v1
+  - dashboard: bioetl-overview-v2.json
+    id: 9606
+    label: Open Incident Workspace
+    target:
+      uid: bioetl-incident-v1
+  - dashboard: bioetl-overview-v2.json
+    id: 9480
+    label: Open Data Quality
+    target:
+      uid: bioetl-dq-v2
+  - dashboard: bioetl-overview-v2.json
+    id: 9460
+    label: Open stage details
+    target:
+      uid: bioetl-dq-v2
+      panel: 9460
   - dashboard: bioetl-incident-v1.json
     id: 4
     label: Open Data Quality

@@ -31,15 +31,17 @@ def test_fk_comparison_uses_a_compact_paginated_band_without_a_gap(profile) -> N
 
     root = Path(__file__).resolve().parents[2]
     dashboard = load_dashboard(root / "grafana" / profile / "bioetl-overview-v2.json")
-    panels = {panel["id"]: panel for panel in dashboard["panels"]}
-    comparison = panels[9483]
+    all_panels = {panel["id"]: panel for panel in get_dashboard_panels(dashboard)}
+    row = next(p for p in dashboard["panels"] if p.get("id") == 9530)
+    assert row.get("collapsed") is True
+    comparison = all_panels[9483]
     grid = comparison["gridPos"]
     assert 5 <= grid["h"] <= 6, (
         "Single-row FK evidence must not reserve a tall blank band"
     )
     assert comparison["options"]["footer"]["enablePagination"] is True
     assert (
-        max(p["gridPos"]["y"] + p["gridPos"]["h"] for p in panels.values())
+        max(p["gridPos"]["y"] + p["gridPos"]["h"] for p in row["panels"])
         == grid["y"] + grid["h"]
     )
     properties = {
@@ -111,8 +113,8 @@ def test_dashboard_rows_match_flat_and_forensic_surfaces() -> None:
     expected_rows = {
         "bioetl-control-plane-v1.json": 2,
         "bioetl-dq-v2.json": 1,
-        "bioetl-incident-v1.json": 16,
-        "bioetl-overview-v2.json": 0,
+        "bioetl-incident-v1.json": 7,
+        "bioetl-overview-v2.json": 3,
         "bioetl-run-explorer-v1.json": 0,
     }
     observed = {}
@@ -131,7 +133,7 @@ def test_dashboard_rows_match_flat_and_forensic_surfaces() -> None:
                 3010,
             ]
         if dashboard_path.stem == "bioetl-overview-v2":
-            assert rows == []
+            assert [row["id"] for row in rows] == [9510, 9520, 9530]
             comparison = next(
                 panel
                 for panel in get_dashboard_panels(dashboard)
@@ -178,7 +180,7 @@ def test_row_groups_materialize_expanded_for_test_stage() -> None:
         materialized = materialize_expanded(shipped)
         root_panels = materialized["panels"]
         rows = [panel for panel in root_panels if panel.get("type") == "row"]
-        if dashboard_path.stem in {"bioetl-run-explorer-v1", "bioetl-overview-v2"}:
+        if dashboard_path.stem == "bioetl-run-explorer-v1":
             assert rows == []
             assert len(get_dashboard_panels(materialized)) == shipped_total
             continue

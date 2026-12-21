@@ -146,9 +146,12 @@ def test_global_context_and_row_action_do_not_inherit_selected_history():
 
 def test_verification_is_presentation_only_and_not_health():
     panels = _panels()
-    description = panels[2001]["description"]
-    assert "Cause is not confirmed." in description
-    assert "PENDING has not fired." in description
+    description = panels[9400]["description"]
+    assert "Suspects are not verified causes." in description
+    assert (
+        "FIRING and PENDING retain their original alert state."
+        in panels[2005]["description"]
+    )
     confidence = _properties(panels[2010], "Confidence")
     assert confidence["displayName"] == "Verification"
     assert confidence["mappings"][0]["options"]["UNVERIFIED"]["text"] == "Not verified"
@@ -188,15 +191,15 @@ def test_measurements_keep_stage_and_do_not_claim_event_freshness():
 
 def test_triage_points_at_the_fleet_row_on_this_page() -> None:
     panels = _panels()
-    content = panels[2001]["options"]["content"]
-    assert "Inspect ranked suspects" in content
+    assert 2001 not in panels
+    content = panels[9400]["options"]["content"]
+    assert "Unverified signals." in content
     assert "Stage metrics" in content
     assert "viewPanel=22011" in content
     assert "Open Pipeline Diagnostics" not in content
     assert "Inspect Telemetry Coverage" in content
     assert "viewPanel=9491" in content
-    assert "Runtime blocker diagnostics" in panels[2001]["description"]
-    for panel_id in (2020, 32010, 32005, 9700):
+    for panel_id in (8809, 2020, 2100, 8808, 8813, 8811, 8815):
         assert panels[panel_id]["description"]
 
 

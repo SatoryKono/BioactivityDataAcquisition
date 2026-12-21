@@ -35,7 +35,7 @@ MIN_DATA_AREA_DENSITY = 0.60
 MIN_DATA_COUNT_DENSITY = 0.50
 MIN_BODY_FONT_PX = 16.0
 MIN_PANEL_TITLE_FONT_PX = 14.0 * 4.0 / 3.0
-OPERATOR_GROUPS_PER_PROFILE = 19
+OPERATOR_GROUPS_PER_PROFILE = 13
 
 _FONT_SIZE_DECLARATION = re.compile(
     r"font-size\s*:\s*(?P<value>\d+(?:\.\d+)?)\s*(?P<unit>px|pt|rem)\b",

@@ -1463,7 +1463,8 @@
         "graphMode": "none",
         "justifyMode": "center",
         "text": {
-          "valueSize": 18
+          "valueSize": 16,
+          "titleSize": 16
         }
       },
       "links": [
@@ -2160,2204 +2161,2202 @@
       ]
     },
     {
-      "id": 9605,
-      "type": "stat",
-      "title": "Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "id": 9510,
+      "type": "row",
+      "title": "Monitor Fleet & Global Alerts",
+      "description": "Expand for fleet alert counts, run processing state, and the global alert table across the portfolio.",
+      "collapsed": true,
       "gridPos": {
         "x": 0,
         "y": 22,
-        "w": 12,
-        "h": 5
+        "w": 24,
+        "h": 1
       },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
+      "panels": [
         {
-          "refId": "A",
-          "instant": true,
-          "format": "time_series",
-          "legendFormat": "FIRING · {{coverage}}",
-          "expr": "(bioetl_fleet_alerts{alertstate=\"firing\"} and (time() - timestamp(bioetl_fleet_alerts) < 45)) or on() label_replace(vector(-1), \"coverage\", \"unverified\", \"\", \"\")",
+          "id": 9605,
+          "type": "stat",
+          "title": "Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+          "gridPos": {
+            "x": 0,
+            "y": 23,
+            "w": 12,
+            "h": 4
+          },
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
-          }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "instant": true,
+              "format": "time_series",
+              "legendFormat": "FIRING · {{coverage}}",
+              "expr": "(bioetl_fleet_alerts{alertstate=\"firing\"} and (time() - timestamp(bioetl_fleet_alerts) < 45)) or on() label_replace(vector(-1), \"coverage\", \"unverified\", \"\", \"\")",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "B",
+              "instant": true,
+              "format": "time_series",
+              "legendFormat": "PENDING · {{coverage}}",
+              "expr": "(bioetl_fleet_alerts{alertstate=\"pending\"} and (time() - timestamp(bioetl_fleet_alerts) < 45)) or on() label_replace(vector(-1), \"coverage\", \"unverified\", \"\", \"\")",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            }
+          ],
+          "transformations": [],
+          "description": "TIME RANGE SNAPSHOT · Global FIRING and PENDING counts at the selected period end. Independent of Run ID and other selectors. A verified zero requires a fresh scrape and successful recent evaluations of all alert groups. INCOMPLETE counts are lower bounds. Missing evidence is UNKNOWN. Open Incident Workspace for triage. Adaptive uses Global Now.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 0,
+              "noValue": "UNKNOWN",
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "-1": {
+                      "text": "UNKNOWN",
+                      "color": "text"
+                    }
+                  }
+                },
+                {
+                  "type": "special",
+                  "options": {
+                    "match": "null",
+                    "result": {
+                      "text": "UNKNOWN",
+                      "color": "text"
+                    }
+                  }
+                }
+              ],
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  },
+                  {
+                    "color": "orange",
+                    "value": 1
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^FIRING · "
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "thresholds"
+                    }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "value": null,
+                          "color": "text"
+                        },
+                        {
+                          "value": 1,
+                          "color": "red"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value_and_name",
+            "orientation": "horizontal",
+            "text": {
+              "valueSize": 24,
+              "titleSize": 14
+            },
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "bioetlCurrentPresentation": {
+              "title": "Review Fleet Alerts · Global Now",
+              "description": "GLOBAL / CURRENT · BioETL FIRING and PENDING counts ignore all run selectors. A verified zero requires a fresh Prometheus scrape and successful recent evaluations of all alert groups. INCOMPLETE counts are observed lower bounds. Missing evidence is UNKNOWN. Open Incident Workspace for triage."
+            }
+          },
+          "links": [
+            {
+              "title": "Inspect alerts at period end",
+              "url": "/d/bioetl-overview-v2/3-run-overview?viewPanel=2005&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
-          "refId": "B",
-          "instant": true,
-          "format": "time_series",
-          "legendFormat": "PENDING · {{coverage}}",
-          "expr": "(bioetl_fleet_alerts{alertstate=\"pending\"} and (time() - timestamp(bioetl_fleet_alerts) < 45)) or on() label_replace(vector(-1), \"coverage\", \"unverified\", \"\", \"\")",
+          "id": 9606,
+          "type": "stat",
+          "title": "Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+          "gridPos": {
+            "x": 12,
+            "y": 23,
+            "w": 12,
+            "h": 4
+          },
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
-          }
-        }
-      ],
-      "transformations": [],
-      "description": "TIME RANGE SNAPSHOT · Global FIRING and PENDING counts at the selected period end. Independent of Run ID and other selectors. A verified zero requires a fresh scrape and successful recent evaluations of all alert groups. INCOMPLETE counts are lower bounds. Missing evidence is UNKNOWN. Open Incident Workspace for triage. Adaptive uses Global Now.",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "decimals": 0,
-          "noValue": "UNKNOWN",
-          "mappings": [
+          },
+          "targets": [
             {
-              "type": "value",
+              "refId": "A",
+              "instant": true,
+              "format": "time_series",
+              "legendFormat": "Oldest observed success",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "(max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0) / 3600) or vector(-1)"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "calculateField",
               "options": {
-                "-1": {
-                  "text": "UNKNOWN",
-                  "color": "text"
+                "mode": "binary",
+                "alias": "Threshold",
+                "binary": {
+                  "left": "Oldest observed success",
+                  "operator": "+",
+                  "right": "0"
                 }
               }
             },
             {
-              "type": "special",
+              "id": "calculateField",
               "options": {
-                "match": "null",
-                "result": {
-                  "text": "UNKNOWN",
-                  "color": "text"
+                "mode": "binary",
+                "alias": "Evaluated at",
+                "binary": {
+                  "left": "Time",
+                  "operator": "+",
+                  "right": "0"
+                }
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "mode": "binary",
+                "alias": "Telemetry Coverage",
+                "binary": {
+                  "left": "1",
+                  "operator": "+",
+                  "right": "0"
                 }
               }
             }
           ],
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. This measures processing start. Source-data freshness and provider check time are separate signals. Per-entity duplicate sources use max timestamp, matching the alert rules. WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. Freshness among observed entities does not imply full coverage. Entities with missing/invalid/future timestamps are unverified. Inspect Telemetry Coverage for missing entities. Evaluation time is the query clock.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix: h",
+              "decimals": 1,
+              "noValue": "UNKNOWN",
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "-1": {
+                      "text": "UNKNOWN",
+                      "color": "text"
+                    }
+                  }
+                }
+              ],
+              "color": {
+                "mode": "thresholds",
+                "fixedColor": "text"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "value": null,
+                    "color": "text"
+                  }
+                ]
+              }
+            },
+            "overrides": [
               {
-                "color": "text",
-                "value": null
+                "matcher": {
+                  "id": "byName",
+                  "options": "Threshold"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "none"
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "-1": {
+                            "text": "UNKNOWN",
+                            "color": "text"
+                          }
+                        }
+                      },
+                      {
+                        "type": "range",
+                        "options": {
+                          "from": 0,
+                          "to": 24,
+                          "result": {
+                            "text": "≤24h",
+                            "color": "text"
+                          }
+                        }
+                      },
+                      {
+                        "type": "range",
+                        "options": {
+                          "from": 24,
+                          "to": 72,
+                          "result": {
+                            "text": "WARN",
+                            "color": "orange"
+                          }
+                        }
+                      },
+                      {
+                        "type": "range",
+                        "options": {
+                          "from": 72,
+                          "to": null,
+                          "result": {
+                            "text": "CRIT",
+                            "color": "red"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
               },
               {
-                "color": "orange",
-                "value": 1
+                "matcher": {
+                  "id": "byName",
+                  "options": "Evaluated at"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "time:YYYY-MM-DD HH:mm [UTC]Z"
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "text"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Telemetry Coverage"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "1": {
+                            "text": "Open",
+                            "color": "text"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Inspect Telemetry Coverage",
+                        "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9491&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+                        "includeVars": false,
+                        "targetBlank": false
+                      }
+                    ]
+                  }
+                ]
               }
             ]
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "^FIRING · "
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "orientation": "vertical",
+            "wideLayout": true,
+            "textMode": "value_and_name",
+            "text": {
+              "valueSize": 16,
+              "titleSize": 14
             },
-            "properties": [
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "bioetlCurrentPresentation": {
+              "title": "Track Processing Start Age",
+              "description": "CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. This measures processing start. Source-data freshness and provider check time are separate signals. Per-entity duplicate sources use max timestamp, matching the alert rules. WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. Freshness among observed entities does not imply full coverage. Entities with missing/invalid/future timestamps are unverified. Inspect Telemetry Coverage for missing entities. Evaluation time is the query clock."
+            }
+          },
+          "links": [
+            {
+              "title": "Open Incident Workspace",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
+        },
+        {
+          "id": 2005,
+          "type": "table",
+          "title": "Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state.",
+          "gridPos": {
+            "x": 0,
+            "y": 27,
+            "w": 24,
+            "h": 7
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "expr": "bioetl_incident_global_alerts",
+              "format": "table",
+              "instant": true,
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "NO MATCHING SIGNALS",
+              "custom": {
+                "align": "left",
+                "cellOptions": {
+                  "type": "auto",
+                  "wrapText": false
+                },
+                "inspect": true,
+                "minWidth": 50,
+                "wrapText": false,
+                "wrapHeaderText": true
+              },
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "text"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  },
+                  {
+                    "color": "orange",
+                    "value": 1
+                  },
+                  {
+                    "color": "red",
+                    "value": 2
+                  }
+                ]
+              },
+              "links": [],
+              "unit": "none"
+            },
+            "overrides": [
               {
-                "id": "color",
-                "value": {
-                  "mode": "thresholds"
-                }
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^(Value|#Value|Value \\(.*\\)|value)$"
+                },
+                "properties": [
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text",
+                      "wrapText": false
+                    }
+                  },
+                  {
+                    "id": "custom.align",
+                    "value": "right"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 120
+                  },
+                  {
+                    "id": "displayName",
+                    "value": "Active Alerts"
+                  }
+                ]
               },
               {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "value": null,
-                      "color": "text"
-                    },
-                    {
-                      "value": 1,
-                      "color": "red"
+                "matcher": {
+                  "id": "byName",
+                  "options": "alertname"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Alert"
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "auto",
+                      "wrapText": false
                     }
+                  },
+                  {
+                    "id": "custom.inspect",
+                    "value": false
+                  },
+                  {
+                    "id": "links",
+                    "value": []
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 203
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "alertstate"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "firing": {
+                            "text": "FIRING",
+                            "color": "red"
+                          },
+                          "pending": {
+                            "text": "PENDING",
+                            "color": "dark-orange"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text",
+                      "wrapText": false
+                    }
+                  },
+                  {
+                    "id": "displayName",
+                    "value": "State"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 75
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "instance"
+                },
+                "properties": [
+                  {
+                    "id": "noValue",
+                    "value": "NOT PROVIDED"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "job"
+                },
+                "properties": [
+                  {
+                    "id": "noValue",
+                    "value": "NOT PROVIDED"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "severity"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Severity"
+                  },
+                  {
+                    "id": "links",
+                    "value": []
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 62
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "provider"
+                },
+                "properties": [
+                  {
+                    "id": "noValue",
+                    "value": "Not provided"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 190
+                  },
+                  {
+                    "id": "displayName",
+                    "value": "Provider"
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "chembl": {
+                            "text": "ChEMBL"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "pipeline"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Pipeline"
+                  },
+                  {
+                    "id": "noValue",
+                    "value": "Not provided"
+                  },
+                  {
+                    "id": "links",
+                    "value": []
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "alert_runbook"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "pipeline_context"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "owner"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Owner"
+                  },
+                  {
+                    "id": "noValue",
+                    "value": "See runbook"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "next_step"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Next step"
+                  },
+                  {
+                    "id": "noValue",
+                    "value": "See runbook"
+                  },
+                  {
+                    "id": "links",
+                    "value": []
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "footer": {
+              "show": true,
+              "enablePagination": true,
+              "countRows": true,
+              "reducer": [
+                "count"
+              ]
+            },
+            "cellHeight": "sm",
+            "bioetlCurrentPresentation": {
+              "title": "Monitor Global Alert Snapshot",
+              "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state."
+            },
+            "enablePagination": true
+          },
+          "transformations": [
+            {
+              "id": "sortBy",
+              "options": {
+                "fields": {},
+                "sort": [
+                  {
+                    "field": "Value",
+                    "desc": true
+                  }
+                ]
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true,
+                  "Value": true,
+                  "__name__": true,
+                  "alert_runbook": true,
+                  "pipeline_context": true,
+                  "owner": true,
+                  "next_step": true
+                },
+                "indexByName": {
+                  "severity": 0,
+                  "alertname": 1,
+                  "pipeline": 2,
+                  "provider": 3,
+                  "alertstate": 4
+                }
+              }
+            }
+          ],
+          "links": [
+            {
+              "title": "Open Incident Workspace (all global alerts)",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?var-workflow=$__all&var-pipeline=$__all&var-run_type=$__all&var-run_id=-&viewPanel=22005&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 9520,
+      "type": "row",
+      "title": "Review Provider Evidence & Checks",
+      "description": "Expand for saved provider probe evidence and check summary for the selected Run ID.",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 9480,
+          "type": "table",
+          "title": "Review Provider Evidence",
+          "gridPos": {
+            "x": 0,
+            "y": 24,
+            "w": 15,
+            "h": 6
+          },
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "description": "SELECTED RUN · Table of saved provider evidence for this Run ID (provider, data source, performed, result, reason, since completed, evidence). Provider evidence is saved evidence, not live state. Cached Bronze means the provider API was not called: Check performed is No and Check result is —. UNKNOWN means the performed state or result is unknown. Since completed is elapsed wall time from the saved completion timestamp, updated on refresh. Expand Provider HTTP details for recorded response time, HTTP status and endpoint; missing details are not invented. VALID EMPTY is an empty successful response. SELECT RUN requires context; QUERY ERROR is a failed request. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response.",
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm",
+            "footer": {
+              "show": true,
+              "enablePagination": true,
+              "countRows": true,
+              "reducer": [
+                "count"
+              ]
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "No result · inspect source panel 9002",
+              "unit": "none",
+              "custom": {
+                "align": "left",
+                "cellOptions": {
+                  "type": "auto",
+                  "wrapText": true
+                },
+                "inspect": true,
+                "minWidth": 50,
+                "wrapHeaderText": true
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Provider"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 75
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Data source"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 105
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Performed"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 90
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Result"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 75
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Since completed"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 155
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Evidence"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 95
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Evidence"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open report",
+                        "url": "/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/pipeline-run-report-artifact?pipeline=${selected_pipeline:percentencode}&run_id=${selected_run_id:percentencode}&format=pipeline_run_report_json",
+                        "targetBlank": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "targets": [
+            {
+              "panelId": 9002,
+              "refId": "A",
+              "withTransforms": false,
+              "datasource": {
+                "type": "datasource",
+                "uid": "-- Dashboard --"
+              }
+            }
+          ],
+          "transformations": [
+            {
+              "id": "filterByValue",
+              "options": {
+                "type": "include",
+                "match": "all",
+                "filters": [
+                  {
+                    "fieldName": "_bioetl_frame",
+                    "config": {
+                      "id": "equal",
+                      "options": {
+                        "value": "provider"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "provider",
+                    "data_source",
+                    "check_performed",
+                    "check_result_display",
+                    "reason",
+                    "observed_display",
+                    "report_label"
                   ]
                 }
               }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value_and_name",
-        "orientation": "horizontal",
-        "text": {
-          "valueSize": 24,
-          "titleSize": 14
-        },
-        "reduceOptions": {
-          "calcs": [
-            "last"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "bioetlCurrentPresentation": {
-          "title": "Review Fleet Alerts · Global Now",
-          "description": "GLOBAL / CURRENT · BioETL FIRING and PENDING counts ignore all run selectors. A verified zero requires a fresh Prometheus scrape and successful recent evaluations of all alert groups. INCOMPLETE counts are observed lower bounds. Missing evidence is UNKNOWN. Open Incident Workspace for triage."
-        }
-      },
-      "links": [
-        {
-          "title": "Inspect alerts at period end",
-          "url": "/d/bioetl-overview-v2/3-run-overview?viewPanel=2005&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-          "includeVars": false,
-          "targetBlank": false
-        }
-      ]
-    },
-    {
-      "id": 9606,
-      "type": "stat",
-      "title": "Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "gridPos": {
-        "x": 12,
-        "y": 22,
-        "w": 12,
-        "h": 5
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "instant": true,
-          "format": "time_series",
-          "legendFormat": "Oldest observed success",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "(max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0) / 3600) or vector(-1)"
-        }
-      ],
-      "transformations": [
-        {
-          "id": "calculateField",
-          "options": {
-            "mode": "binary",
-            "alias": "Threshold",
-            "binary": {
-              "left": "Oldest observed success",
-              "operator": "+",
-              "right": "0"
-            }
-          }
-        },
-        {
-          "id": "calculateField",
-          "options": {
-            "mode": "binary",
-            "alias": "Evaluated at",
-            "binary": {
-              "left": "Time",
-              "operator": "+",
-              "right": "0"
-            }
-          }
-        },
-        {
-          "id": "calculateField",
-          "options": {
-            "mode": "binary",
-            "alias": "Telemetry Coverage",
-            "binary": {
-              "left": "1",
-              "operator": "+",
-              "right": "0"
-            }
-          }
-        }
-      ],
-      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. This measures processing start. Source-data freshness and provider check time are separate signals. Per-entity duplicate sources use max timestamp, matching the alert rules. WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. Freshness among observed entities does not imply full coverage. Entities with missing/invalid/future timestamps are unverified. Inspect Telemetry Coverage for missing entities. Evaluation time is the query clock.",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "suffix: h",
-          "decimals": 1,
-          "noValue": "UNKNOWN",
-          "mappings": [
+            },
             {
-              "type": "value",
+              "id": "organize",
               "options": {
-                "-1": {
-                  "text": "UNKNOWN",
-                  "color": "text"
+                "indexByName": {
+                  "provider": 0,
+                  "data_source": 1,
+                  "check_performed": 2,
+                  "check_result_display": 3,
+                  "reason": 4,
+                  "observed_display": 5,
+                  "report_label": 6
+                },
+                "renameByName": {
+                  "provider": "Provider",
+                  "data_source": "Data source",
+                  "check_performed": "Performed",
+                  "check_result_display": "Result",
+                  "reason": "Reason",
+                  "observed_display": "Since completed",
+                  "report_label": "Evidence"
                 }
               }
             }
           ],
-          "color": {
-            "mode": "thresholds",
-            "fixedColor": "text"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "text"
-              }
-            ]
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Threshold"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "none"
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "-1": {
-                        "text": "UNKNOWN",
-                        "color": "text"
-                      }
-                    }
-                  },
-                  {
-                    "type": "range",
-                    "options": {
-                      "from": 0,
-                      "to": 24,
-                      "result": {
-                        "text": "≤24h",
-                        "color": "text"
-                      }
-                    }
-                  },
-                  {
-                    "type": "range",
-                    "options": {
-                      "from": 24,
-                      "to": 72,
-                      "result": {
-                        "text": "WARN",
-                        "color": "orange"
-                      }
-                    }
-                  },
-                  {
-                    "type": "range",
-                    "options": {
-                      "from": 72,
-                      "to": null,
-                      "result": {
-                        "text": "CRIT",
-                        "color": "red"
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Evaluated at"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "time:YYYY-MM-DD HH:mm [UTC]Z"
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "text"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Telemetry Coverage"
-            },
-            "properties": [
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "1": {
-                        "text": "Open",
-                        "color": "text"
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "links",
-                "value": [
-                  {
-                    "title": "Inspect Telemetry Coverage",
-                    "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9491&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-                    "includeVars": false,
-                    "targetBlank": false
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "orientation": "vertical",
-        "wideLayout": true,
-        "textMode": "value_and_name",
-        "text": {
-          "valueSize": 16,
-          "titleSize": 14
-        },
-        "reduceOptions": {
-          "calcs": [
-            "last"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "bioetlCurrentPresentation": {
-          "title": "Track Processing Start Age",
-          "description": "CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. This measures processing start. Source-data freshness and provider check time are separate signals. Per-entity duplicate sources use max timestamp, matching the alert rules. WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. Freshness among observed entities does not imply full coverage. Entities with missing/invalid/future timestamps are unverified. Inspect Telemetry Coverage for missing entities. Evaluation time is the query clock."
-        }
-      },
-      "links": []
-    },
-    {
-      "id": 2005,
-      "type": "table",
-      "title": "Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state.",
-      "gridPos": {
-        "x": 0,
-        "y": 27,
-        "w": 24,
-        "h": 7
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "expr": "bioetl_incident_global_alerts",
-          "format": "table",
-          "instant": true,
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "NO MATCHING SIGNALS",
-          "custom": {
-            "align": "left",
-            "cellOptions": {
-              "type": "auto",
-              "wrapText": false
-            },
-            "inspect": true,
-            "minWidth": 50,
-            "wrapText": false,
-            "wrapHeaderText": true
-          },
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "text"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 1
-              },
-              {
-                "color": "red",
-                "value": 2
-              }
-            ]
-          },
-          "links": [],
-          "unit": "none"
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "^(Value|#Value|Value \\(.*\\)|value)$"
-            },
-            "properties": [
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-text",
-                  "wrapText": false
-                }
-              },
-              {
-                "id": "custom.align",
-                "value": "right"
-              },
-              {
-                "id": "custom.width",
-                "value": 120
-              },
-              {
-                "id": "displayName",
-                "value": "Active Alerts"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "alertname"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Alert"
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "auto",
-                  "wrapText": false
-                }
-              },
-              {
-                "id": "custom.inspect",
-                "value": false
-              },
-              {
-                "id": "links",
-                "value": []
-              },
-              {
-                "id": "custom.width",
-                "value": 203
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "alertstate"
-            },
-            "properties": [
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "firing": {
-                        "text": "FIRING",
-                        "color": "red"
-                      },
-                      "pending": {
-                        "text": "PENDING",
-                        "color": "dark-orange"
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-text",
-                  "wrapText": false
-                }
-              },
-              {
-                "id": "displayName",
-                "value": "State"
-              },
-              {
-                "id": "custom.width",
-                "value": 75
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "instance"
-            },
-            "properties": [
-              {
-                "id": "noValue",
-                "value": "NOT PROVIDED"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "job"
-            },
-            "properties": [
-              {
-                "id": "noValue",
-                "value": "NOT PROVIDED"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "severity"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Severity"
-              },
-              {
-                "id": "links",
-                "value": []
-              },
-              {
-                "id": "custom.width",
-                "value": 62
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "provider"
-            },
-            "properties": [
-              {
-                "id": "noValue",
-                "value": "Not provided"
-              },
-              {
-                "id": "custom.width",
-                "value": 190
-              },
-              {
-                "id": "displayName",
-                "value": "Provider"
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "chembl": {
-                        "text": "ChEMBL"
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "pipeline"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Pipeline"
-              },
-              {
-                "id": "noValue",
-                "value": "Not provided"
-              },
-              {
-                "id": "links",
-                "value": []
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "alert_runbook"
-            },
-            "properties": [
-              {
-                "id": "custom.hidden",
-                "value": true
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "pipeline_context"
-            },
-            "properties": [
-              {
-                "id": "custom.hidden",
-                "value": true
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "owner"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Owner"
-              },
-              {
-                "id": "noValue",
-                "value": "See runbook"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "next_step"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Next step"
-              },
-              {
-                "id": "noValue",
-                "value": "See runbook"
-              },
-              {
-                "id": "links",
-                "value": []
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "showHeader": true,
-        "footer": {
-          "show": true,
-          "enablePagination": true,
-          "countRows": true,
-          "reducer": [
-            "count"
-          ]
-        },
-        "cellHeight": "sm",
-        "bioetlCurrentPresentation": {
-          "title": "Monitor Global Alert Snapshot",
-          "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state."
-        },
-        "enablePagination": true
-      },
-      "transformations": [
-        {
-          "id": "sortBy",
-          "options": {
-            "fields": {},
-            "sort": [
-              {
-                "field": "Value",
-                "desc": true
-              }
-            ]
-          }
-        },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true,
-              "Value": true,
-              "__name__": true,
-              "alert_runbook": true,
-              "pipeline_context": true,
-              "owner": true,
-              "next_step": true
-            },
-            "indexByName": {
-              "severity": 0,
-              "alertname": 1,
-              "pipeline": 2,
-              "provider": 3,
-              "alertstate": 4
+          "links": [
+            {
+              "title": "Open Data Quality",
+              "url": "/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
             }
-          }
-        }
-      ],
-      "links": [
-        {
-          "title": "Open Incident Workspace (all global alerts)",
-          "url": "/d/bioetl-incident-v1/5-incident-workspace?var-workflow=$__all&var-pipeline=$__all&var-run_type=$__all&var-run_id=-&viewPanel=22005&${__url_time_range}",
-          "includeVars": false,
-          "targetBlank": false
-        }
-      ]
-    },
-    {
-      "id": 9480,
-      "type": "table",
-      "title": "Review Provider Evidence",
-      "gridPos": {
-        "x": 0,
-        "y": 34,
-        "w": 15,
-        "h": 6
-      },
-      "datasource": {
-        "type": "datasource",
-        "uid": "-- Dashboard --"
-      },
-      "description": "SELECTED RUN · Table of saved provider evidence for this Run ID (provider, data source, performed, result, reason, since completed, evidence). Provider evidence is saved evidence, not live state. Cached Bronze means the provider API was not called: Check performed is No and Check result is —. UNKNOWN means the performed state or result is unknown. Since completed is elapsed wall time from the saved completion timestamp, updated on refresh. Expand Provider HTTP details for recorded response time, HTTP status and endpoint; missing details are not invented. VALID EMPTY is an empty successful response. SELECT RUN requires context; QUERY ERROR is a failed request. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response.",
-      "options": {
-        "showHeader": true,
-        "cellHeight": "sm",
-        "footer": {
-          "show": true,
-          "enablePagination": true,
-          "countRows": true,
-          "reducer": [
-            "count"
           ]
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "No result · inspect source panel 9002",
-          "unit": "none",
-          "custom": {
-            "align": "left",
-            "cellOptions": {
-              "type": "auto",
-              "wrapText": true
-            },
-            "inspect": true,
-            "minWidth": 50,
-            "wrapHeaderText": true
-          }
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Provider"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 75
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Data source"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 105
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Performed"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 90
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Result"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 75
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Since completed"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 155
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Evidence"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 95
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Evidence"
-            },
-            "properties": [
-              {
-                "id": "links",
-                "value": [
-                  {
-                    "title": "Open report",
-                    "url": "/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/pipeline-run-report-artifact?pipeline=${selected_pipeline:percentencode}&run_id=${selected_run_id:percentencode}&format=pipeline_run_report_json",
-                    "targetBlank": true
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      "targets": [
         {
-          "panelId": 9002,
-          "refId": "A",
-          "withTransforms": false,
+          "id": 9481,
+          "type": "table",
+          "title": "Review Provider Check",
+          "gridPos": {
+            "x": 15,
+            "y": 24,
+            "w": 9,
+            "h": 6
+          },
           "datasource": {
             "type": "datasource",
             "uid": "-- Dashboard --"
-          }
-        }
-      ],
-      "transformations": [
-        {
-          "id": "filterByValue",
+          },
+          "description": "SELECTED RUN · Canvas visual check of saved provider evidence for this Run ID (verdict via check_result_display). Provider evidence is saved evidence, not live state. Cached Bronze (provider API not called) shows NOT PROBED. Missing evidence stays UNKNOWN. OK/WARN/CRIT color the saved check verdict, not live fleet health. SELECT RUN means no Run ID is selected. VALID EMPTY means no saved provider check. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. This card shows the first provider returned for the selected run. Open Provider Evidence to review every provider. The visible note distinguishes a deliberately skipped provider probe from absent evidence; only the recorded provider observation is labelled Probe time. Run completion is not probe time.",
           "options": {
-            "type": "include",
-            "match": "all",
-            "filters": [
-              {
-                "fieldName": "_bioetl_frame",
-                "config": {
-                  "id": "equal",
+            "showHeader": true,
+            "cellHeight": "sm",
+            "footer": {
+              "show": false,
+              "reducer": [
+                "sum"
+              ],
+              "fields": "",
+              "countRows": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "No result · inspect source panel 9002",
+              "mappings": [
+                {
+                  "type": "value",
                   "options": {
-                    "value": "provider"
+                    "OK": {
+                      "text": "OK",
+                      "color": "green"
+                    },
+                    "HEALTHY": {
+                      "text": "HEALTHY",
+                      "color": "green"
+                    },
+                    "WARN": {
+                      "text": "WARN",
+                      "color": "orange"
+                    },
+                    "DEGRADED": {
+                      "text": "DEGRADED",
+                      "color": "orange"
+                    },
+                    "ERROR": {
+                      "text": "ERROR",
+                      "color": "red"
+                    },
+                    "FAIL": {
+                      "text": "FAIL",
+                      "color": "red"
+                    },
+                    "FAILING": {
+                      "text": "FAILING",
+                      "color": "red"
+                    },
+                    "CRIT": {
+                      "text": "CRIT",
+                      "color": "red"
+                    },
+                    "UNKNOWN": {
+                      "text": "UNKNOWN",
+                      "color": "text"
+                    },
+                    "N/A": {
+                      "text": "N/A",
+                      "color": "text"
+                    },
+                    "—": {
+                      "text": "NOT PROBED",
+                      "color": "text"
+                    },
+                    "SELECT RUN": {
+                      "text": "SELECT RUN",
+                      "color": "text"
+                    },
+                    "NO RUNS": {
+                      "text": "NO RUNS",
+                      "color": "text"
+                    },
+                    "INCOMPLETE": {
+                      "text": "INCOMPLETE",
+                      "color": "text"
+                    },
+                    "SOURCE TIMEOUT": {
+                      "text": "SOURCE TIMEOUT",
+                      "color": "orange"
+                    },
+                    "SOURCE QUEUE": {
+                      "text": "SOURCE QUEUE",
+                      "color": "orange"
+                    },
+                    "SOURCE ERROR": {
+                      "text": "SOURCE ERROR",
+                      "color": "red"
+                    },
+                    "QUERY ERROR": {
+                      "text": "SOURCE ERROR",
+                      "color": "red"
+                    },
+                    "Source unavailable": {
+                      "text": "SOURCE ERROR",
+                      "color": "red"
+                    }
+                  }
+                },
+                {
+                  "type": "special",
+                  "options": {
+                    "match": "null",
+                    "result": {
+                      "text": "UNKNOWN",
+                      "color": "text"
+                    }
                   }
                 }
-              }
-            ]
-          }
-        },
-        {
-          "id": "filterFieldsByName",
-          "options": {
-            "include": {
-              "names": [
-                "provider",
-                "data_source",
-                "check_performed",
-                "check_result_display",
-                "reason",
-                "observed_display",
-                "report_label"
-              ]
-            }
-          }
-        },
-        {
-          "id": "organize",
-          "options": {
-            "indexByName": {
-              "provider": 0,
-              "data_source": 1,
-              "check_performed": 2,
-              "check_result_display": 3,
-              "reason": 4,
-              "observed_display": 5,
-              "report_label": 6
-            },
-            "renameByName": {
-              "provider": "Provider",
-              "data_source": "Data source",
-              "check_performed": "Performed",
-              "check_result_display": "Result",
-              "reason": "Reason",
-              "observed_display": "Since completed",
-              "report_label": "Evidence"
-            }
-          }
-        }
-      ],
-      "links": []
-    },
-    {
-      "id": 9481,
-      "type": "canvas",
-      "title": "Review Provider Check",
-      "gridPos": {
-        "x": 15,
-        "y": 34,
-        "w": 9,
-        "h": 6
-      },
-      "datasource": {
-        "type": "datasource",
-        "uid": "-- Dashboard --"
-      },
-      "description": "SELECTED RUN · Canvas visual check of saved provider evidence for this Run ID (verdict via check_result_display). Provider evidence is saved evidence, not live state. Cached Bronze (provider API not called) shows NOT PROBED. Missing evidence stays UNKNOWN. OK/WARN/CRIT color the saved check verdict, not live fleet health. SELECT RUN means no Run ID is selected. VALID EMPTY means no saved provider check. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. This card shows the first provider returned for the selected run. Open Provider Evidence to review every provider. The visible note distinguishes a deliberately skipped provider probe from absent evidence; only the recorded provider observation is labelled Probe time. Run completion is not probe time.",
-      "options": {
-        "inlineEditing": false,
-        "panZoom": false,
-        "zoomToContent": false,
-        "tooltip": {
-          "mode": "none"
-        },
-        "root": {
-          "name": "Quality assessment",
-          "type": "frame",
-          "elements": [
-            {
-              "name": "check_result_display",
-              "type": "metric-value",
-              "config": {
-                "align": "center",
-                "valign": "middle",
-                "size": 24,
-                "text": {
-                  "mode": "field",
-                  "field": "check_result_display",
-                  "fixed": ""
-                },
-                "color": {
-                  "field": "check_result_display",
-                  "fixed": "gray"
-                }
+              ],
+              "color": {
+                "mode": "thresholds"
               },
-              "constraint": {
-                "horizontal": "leftright",
-                "vertical": "top"
-              },
-              "placement": {
-                "left": 8,
-                "right": 8,
-                "top": 45,
-                "height": 36
-              },
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              }
-            },
-            {
-              "name": "provider_check_note",
-              "type": "metric-value",
-              "config": {
-                "align": "center",
-                "valign": "middle",
-                "size": 14,
-                "text": {
-                  "mode": "field",
-                  "field": "provider_check_note",
-                  "fixed": ""
-                },
-                "color": {
-                  "field": "check_result_display",
-                  "fixed": "gray"
-                }
-              },
-              "constraint": {
-                "horizontal": "leftright",
-                "vertical": "top"
-              },
-              "placement": {
-                "left": 8,
-                "right": 8,
-                "top": 84,
-                "height": 65
-              },
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              }
-            },
-            {
-              "name": "provider_check_scope",
-              "type": "metric-value",
-              "config": {
-                "align": "center",
-                "valign": "middle",
-                "size": 14,
-                "text": {
-                  "mode": "field",
-                  "field": "provider_check_scope",
-                  "fixed": ""
-                },
-                "color": {
-                  "field": "check_result_display",
-                  "fixed": "gray"
-                }
-              },
-              "constraint": {
-                "horizontal": "leftright",
-                "vertical": "top"
-              },
-              "placement": {
-                "left": 8,
-                "right": 8,
-                "top": 2,
-                "height": 40
-              },
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              }
-            }
-          ]
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "No result · inspect source panel 9002",
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "OK": {
-                  "text": "OK",
-                  "color": "green"
-                },
-                "HEALTHY": {
-                  "text": "HEALTHY",
-                  "color": "green"
-                },
-                "WARN": {
-                  "text": "WARN",
-                  "color": "orange"
-                },
-                "DEGRADED": {
-                  "text": "DEGRADED",
-                  "color": "orange"
-                },
-                "ERROR": {
-                  "text": "ERROR",
-                  "color": "red"
-                },
-                "FAIL": {
-                  "text": "FAIL",
-                  "color": "red"
-                },
-                "FAILING": {
-                  "text": "FAILING",
-                  "color": "red"
-                },
-                "CRIT": {
-                  "text": "CRIT",
-                  "color": "red"
-                },
-                "UNKNOWN": {
-                  "text": "UNKNOWN",
-                  "color": "text"
-                },
-                "N/A": {
-                  "text": "N/A",
-                  "color": "text"
-                },
-                "—": {
-                  "text": "NOT PROBED",
-                  "color": "text"
-                },
-                "SELECT RUN": {
-                  "text": "SELECT RUN",
-                  "color": "text"
-                },
-                "NO RUNS": {
-                  "text": "NO RUNS",
-                  "color": "text"
-                },
-                "INCOMPLETE": {
-                  "text": "INCOMPLETE",
-                  "color": "text"
-                },
-                "SOURCE TIMEOUT": {
-                  "text": "SOURCE TIMEOUT",
-                  "color": "orange"
-                },
-                "SOURCE QUEUE": {
-                  "text": "SOURCE QUEUE",
-                  "color": "orange"
-                },
-                "SOURCE ERROR": {
-                  "text": "SOURCE ERROR",
-                  "color": "red"
-                },
-                "QUERY ERROR": {
-                  "text": "SOURCE ERROR",
-                  "color": "red"
-                },
-                "Source unavailable": {
-                  "text": "SOURCE ERROR",
-                  "color": "red"
-                }
-              }
-            },
-            {
-              "type": "special",
-              "options": {
-                "match": "null",
-                "result": {
-                  "text": "UNKNOWN",
-                  "color": "text"
-                }
-              }
-            }
-          ],
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "targets": [
-        {
-          "panelId": 9002,
-          "refId": "A",
-          "withTransforms": false,
-          "datasource": {
-            "type": "datasource",
-            "uid": "-- Dashboard --"
-          }
-        }
-      ],
-      "transformations": [
-        {
-          "id": "filterByValue",
-          "options": {
-            "type": "include",
-            "match": "all",
-            "filters": [
-              {
-                "fieldName": "_bioetl_frame",
-                "config": {
-                  "id": "equal",
-                  "options": {
-                    "value": "provider"
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
                   }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "id": "limit",
-          "options": {
-            "limitField": 1
-          }
-        },
-        {
-          "id": "filterFieldsByName",
-          "options": {
-            "include": {
-              "names": [
-                "check_result_display",
-                "provider_check_note",
-                "provider_check_scope"
-              ]
-            }
-          }
-        }
-      ],
-      "links": [
-        {
-          "title": "Open Provider Evidence",
-          "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9480&${__url_time_range}",
-          "includeVars": false,
-          "targetBlank": false
-        }
-      ]
-    },
-    {
-      "id": 9460,
-      "type": "table",
-      "title": "Review Selected Run Stages",
-      "gridPos": {
-        "x": 0,
-        "y": 40,
-        "w": 15,
-        "h": 6
-      },
-      "datasource": {
-        "type": "datasource",
-        "uid": "-- Dashboard --"
-      },
-      "description": "SELECTED RUN · Saved stage rows for the exact Run ID; the table shows at most 12 stages. SUCCESS with missing stage evidence stays INCOMPLETE. A recorded zero stays 0. An unknown count is empty, not 0. UNFINISHED means no terminal event. Prometheus does not change this table. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. Removal counters are per-stage saved funnel removals; untracked stages stay UNKNOWN. Excluded % is excluded_by_contract / stage records in; Saved % is records out / stage records in. Empty or incomplete inputs are UNKNOWN. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
-      "options": {
-        "showHeader": true,
-        "cellHeight": "sm",
-        "footer": {
-          "show": true,
-          "countRows": true,
-          "reducer": [
-            "count"
-          ]
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "UNKNOWN",
-          "unit": "none",
-          "custom": {
-            "align": "left",
-            "cellOptions": {
-              "type": "auto",
-              "wrapText": false
-            },
-            "inspect": true,
-            "minWidth": 50,
-            "wrapHeaderText": true
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "stage_id"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Stage"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "state"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Status"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "records_in"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Records in"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "records_out"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Records out"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "duration_seconds"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Duration"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "reason"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Reason"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "source"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Source"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "reason"
-            },
-            "properties": [
-              {
-                "id": "custom.wrapText",
-                "value": true
+                ]
               },
-              {
-                "id": "custom.cellOptions",
-                "value": {
+              "custom": {
+                "align": "left",
+                "cellOptions": {
                   "type": "auto",
                   "wrapText": true
-                }
+                },
+                "inspect": true,
+                "minWidth": 50,
+                "wrapText": true
               }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "duration_seconds"
             },
-            "properties": [
+            "overrides": [
               {
-                "id": "noValue",
-                "value": "Not recorded"
-              },
-              {
-                "id": "unit",
-                "value": "s"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "records_in"
-            },
-            "properties": [
-              {
-                "id": "noValue",
-                "value": ""
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "records_out"
-            },
-            "properties": [
-              {
-                "id": "noValue",
-                "value": ""
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "source"
-            },
-            "properties": [
-              {
-                "id": "mappings",
-                "value": [
+                "matcher": {
+                  "id": "byName",
+                  "options": "Verdict"
+                },
+                "properties": [
                   {
-                    "type": "value",
-                    "options": {
-                      "report.funnel": {
-                        "text": "Open report"
-                      },
-                      "report.stage_timings": {
-                        "text": "Open report"
-                      }
+                    "id": "custom.width",
+                    "value": 110
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text",
+                      "wrapText": false
                     }
                   }
                 ]
               },
               {
-                "id": "links",
-                "value": [
+                "matcher": {
+                  "id": "byName",
+                  "options": "Scope"
+                },
+                "properties": [
                   {
-                    "title": "Open saved run report",
-                    "url": "/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/pipeline-run-report-artifact?pipeline=${selected_pipeline:percentencode}&run_id=${selected_run_id:percentencode}&format=pipeline_run_report_json",
-                    "targetBlank": true
+                    "id": "custom.width",
+                    "value": 130
                   }
                 ]
               }
             ]
           },
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "^(state|Status)$"
-            },
-            "properties": [
-              {
-                "id": "links",
-                "value": [
+          "targets": [
+            {
+              "panelId": 9002,
+              "refId": "A",
+              "withTransforms": false,
+              "datasource": {
+                "type": "datasource",
+                "uid": "-- Dashboard --"
+              }
+            }
+          ],
+          "transformations": [
+            {
+              "id": "filterByValue",
+              "options": {
+                "type": "include",
+                "match": "all",
+                "filters": [
                   {
-                    "title": "Open saved run report",
-                    "url": "/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/pipeline-run-report-artifact?pipeline=${selected_pipeline:percentencode}&run_id=${selected_run_id:percentencode}&format=pipeline_run_report_json",
-                    "targetBlank": true
+                    "fieldName": "_bioetl_frame",
+                    "config": {
+                      "id": "equal",
+                      "options": {
+                        "value": "provider"
+                      }
+                    }
                   }
                 ]
               }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "^(stage_id|Stage)( [BC])?$"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Stage"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "^(records_in|Records in)( [BC])?$"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "In"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "^(records_out|Records out)( [BC])?$"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Out"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "^(state|Status)( [BC])?$"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Status"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "^(source|Source)( [BC])?$"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Evidence"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "^(quarantined|Quarantined)( [BC])?$"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Quar."
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "^(excluded|Excluded)( [BC])?$"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Excluded"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "^(deduplicated|Deduplicated)( [BC])?$"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Dedup."
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "^(filtered_out|Filtered out)( [BC])?$"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Filtered"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "^(excluded_pct)( [BC])?$"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Excl. %"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "^(saved_pct)( [BC])?$"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Saved %"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "^(excluded_pct|saved_pct|Excl[.] %|Saved %)( C)?$"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "percent"
-              },
-              {
-                "id": "decimals",
-                "value": 1
-              }
-            ]
-          }
-        ]
-      },
-      "targets": [
-        {
-          "panelId": 9002,
-          "refId": "A",
-          "withTransforms": false,
-          "datasource": {
-            "type": "datasource",
-            "uid": "-- Dashboard --"
-          }
-        }
-      ],
-      "transformations": [
-        {
-          "id": "filterByValue",
-          "options": {
-            "type": "include",
-            "match": "all",
-            "filters": [
-              {
-                "fieldName": "_bioetl_frame",
-                "config": {
-                  "id": "equal",
-                  "options": {
-                    "value": "stages"
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "id": "limit",
-          "options": {
-            "limitField": 12
-          }
-        },
-        {
-          "id": "filterFieldsByName",
-          "options": {
-            "include": {
-              "names": [
-                "stage_id",
-                "state",
-                "reason",
-                "records_in",
-                "records_out",
-                "quarantined",
-                "excluded",
-                "deduplicated",
-                "filtered_out",
-                "duration_seconds",
-                "source",
-                "excluded_pct",
-                "saved_pct"
-              ]
-            }
-          }
-        },
-        {
-          "id": "organize",
-          "options": {
-            "indexByName": {
-              "stage_id": 0,
-              "state": 1,
-              "reason": 2,
-              "records_in": 3,
-              "records_out": 4,
-              "quarantined": 5,
-              "excluded": 6,
-              "deduplicated": 7,
-              "filtered_out": 8,
-              "duration_seconds": 9,
-              "source": 10,
-              "excluded_pct": 11,
-              "saved_pct": 12
-            },
-            "renameByName": {
-              "quarantined": "Quarantined",
-              "excluded": "Excluded",
-              "deduplicated": "Deduplicated",
-              "filtered_out": "Filtered out"
-            },
-            "excludeByName": {
-              "reason": true,
-              "source": true,
-              "Source": true,
-              "Evidence": true
-            }
-          }
-        }
-      ],
-      "links": []
-    },
-    {
-      "id": 9482,
-      "type": "canvas",
-      "title": "Review Contract Exclusions",
-      "gridPos": {
-        "x": 15,
-        "y": 40,
-        "w": 9,
-        "h": 6
-      },
-      "datasource": {
-        "type": "datasource",
-        "uid": "-- Dashboard --"
-      },
-      "description": "SELECTED RUN · Excluded-by-contract records summed across Bronze, Silver and Gold. The denominator is Bronze records out. Fully tracked empty Bronze output is shown as zero percent. The rate is OK below the soft limit, WARN from the soft limit, and CRIT from the hard limit. The selected-run API reads the limits from the pipeline's current DQ configuration. UNKNOWN means incomplete tracking or invalid counters; SELECT RUN requires a Run ID. Failed requests remain QUERY ERROR. Quarantined, filtered and deduplicated records are separate outcomes and are not included. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed. Empty evidence shows NO DATA (excluded UNKNOWN), N/A when no Run ID is selected, or NO RECORDS when the catalog has no runs.",
-      "options": {
-        "inlineEditing": false,
-        "panZoom": false,
-        "zoomToContent": false,
-        "tooltip": {
-          "mode": "none"
-        },
-        "root": {
-          "name": "Quality assessment",
-          "type": "frame",
-          "elements": [
-            {
-              "name": "status",
-              "type": "metric-value",
-              "config": {
-                "align": "center",
-                "valign": "middle",
-                "size": 28,
-                "text": {
-                  "mode": "field",
-                  "field": "status",
-                  "fixed": ""
-                },
-                "color": {
-                  "field": "status",
-                  "fixed": "gray"
-                }
-              },
-              "constraint": {
-                "horizontal": "leftright",
-                "vertical": "top"
-              },
-              "placement": {
-                "left": 8,
-                "right": 8,
-                "top": 4,
-                "height": 42
-              },
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              }
             },
             {
-              "name": "detail",
-              "type": "metric-value",
-              "config": {
-                "align": "center",
-                "valign": "middle",
-                "size": 15,
-                "text": {
-                  "mode": "field",
-                  "field": "detail",
-                  "fixed": ""
-                },
-                "color": {
-                  "field": "status",
-                  "fixed": "gray"
-                }
-              },
-              "constraint": {
-                "horizontal": "leftright",
-                "vertical": "top"
-              },
-              "placement": {
-                "left": 8,
-                "right": 8,
-                "top": 50,
-                "height": 50
-              },
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              }
-            },
-            {
-              "name": "limits",
-              "type": "metric-value",
-              "config": {
-                "align": "center",
-                "valign": "middle",
-                "size": 14,
-                "text": {
-                  "mode": "field",
-                  "field": "limits",
-                  "fixed": ""
-                },
-                "color": {
-                  "field": "status",
-                  "fixed": "gray"
-                }
-              },
-              "constraint": {
-                "horizontal": "leftright",
-                "vertical": "top"
-              },
-              "placement": {
-                "left": 8,
-                "right": 8,
-                "top": 104,
-                "height": 50
-              },
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              }
-            }
-          ]
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "No result · inspect source panel 9002",
-          "mappings": [
-            {
-              "type": "regex",
+              "id": "limit",
               "options": {
-                "pattern": "^OK.*",
-                "result": {
-                  "color": "green"
+                "limitField": 1
+              }
+            },
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "check_result_display",
+                    "provider_check_note",
+                    "provider_check_scope"
+                  ]
                 }
               }
             },
             {
-              "type": "regex",
+              "id": "organize",
               "options": {
-                "pattern": "^WARN.*",
-                "result": {
-                  "color": "orange"
-                }
-              }
-            },
-            {
-              "type": "regex",
-              "options": {
-                "pattern": "^CRIT.*",
-                "result": {
-                  "color": "red"
-                }
-              }
-            },
-            {
-              "type": "regex",
-              "options": {
-                "pattern": "^ERROR.*",
-                "result": {
-                  "color": "red"
-                }
-              }
-            },
-            {
-              "type": "value",
-              "options": {
-                "UNKNOWN": {
-                  "text": "UNKNOWN",
-                  "color": "text"
+                "excludeByName": {},
+                "indexByName": {
+                  "check_result_display": 0,
+                  "provider_check_scope": 1,
+                  "provider_check_note": 2
                 },
-                "SELECT RUN": {
-                  "text": "SELECT RUN",
-                  "color": "text"
-                },
-                "NO RUNS": {
-                  "text": "NO RUNS",
-                  "color": "text"
-                },
-                "NO DATA": {
-                  "text": "NO DATA",
-                  "color": "text"
-                },
-                "NO RECORDS": {
-                  "text": "NO RECORDS",
-                  "color": "text"
-                },
-                "N/A": {
-                  "text": "N/A",
-                  "color": "text"
+                "renameByName": {
+                  "check_result_display": "Verdict",
+                  "provider_check_scope": "Scope",
+                  "provider_check_note": "Note"
                 }
               }
             }
           ],
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "gray"
-          }
-        },
-        "overrides": []
-      },
-      "targets": [
-        {
-          "panelId": 9002,
-          "refId": "A",
-          "withTransforms": false,
-          "datasource": {
-            "type": "datasource",
-            "uid": "-- Dashboard --"
-          }
-        }
-      ],
-      "transformations": [
-        {
-          "id": "filterByValue",
-          "options": {
-            "type": "include",
-            "match": "all",
-            "filters": [
-              {
-                "fieldName": "_bioetl_frame",
-                "config": {
-                  "id": "equal",
-                  "options": {
-                    "value": "exclusions"
-                  }
-                }
-              }
-            ]
-          }
-        }
-      ],
-      "links": [
-        {
-          "title": "Open Data Quality",
-          "url": "/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-          "includeVars": false,
-          "targetBlank": false
+          "links": [
+            {
+              "title": "Open Provider Evidence",
+              "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9480&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         }
       ]
     },
     {
-      "id": 9483,
-      "type": "table",
-      "title": "Review FK Comparison Scope",
-      "description": "SELECTED RUN · Persisted FK comparison in the exact parent workflow. selected-snapshot means absence only inside the pinned reference, not absence from the complete provider. Expiry can affect all selected rows while execution succeeds; remaining rows and scope stay explicit. Missing evidence is UNKNOWN and failed requests remain QUERY ERROR. Saved Evidence and Replay Readiness retain their independent checks. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. An empty comparison is not a blank table: N/A means no Run ID is selected, NO RECORDS means no runs are in scope, NO DATA means FK comparison rows were not returned.",
+      "id": 9530,
+      "type": "row",
+      "title": "Review Stages, Contract Exclusions & FK Scope",
+      "description": "Expand for stage accounting, contract exclusions, and FK comparison scope for the selected Run ID.",
+      "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 46,
+        "y": 24,
         "w": 24,
-        "h": 6
+        "h": 1
       },
-      "datasource": {
-        "type": "datasource",
-        "uid": "-- Dashboard --"
-      },
-      "targets": [
+      "panels": [
         {
-          "panelId": 9002,
-          "refId": "A",
-          "withTransforms": false,
+          "id": 9460,
+          "type": "table",
+          "title": "Review Selected Run Stages",
+          "gridPos": {
+            "x": 0,
+            "y": 25,
+            "w": 15,
+            "h": 6
+          },
           "datasource": {
             "type": "datasource",
             "uid": "-- Dashboard --"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "No result · inspect source panel 9002",
-          "custom": {
-            "align": "left",
-            "minWidth": 50,
-            "inspect": true,
-            "wrapText": true,
-            "cellOptions": {
-              "type": "auto",
-              "wrapText": true
-            },
-            "wrapHeaderText": true
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Workflow step"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 240
-              }
-            ]
           },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Mode"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 100
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Row scope"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 100
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Compared snapshots"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 150
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Limit"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 80
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Result"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 90
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Interpretation"
-            },
-            "properties": [
-              {
-                "id": "custom.minWidth",
-                "value": 360
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "showHeader": true,
-        "cellHeight": "sm",
-        "footer": {
-          "show": true,
-          "enablePagination": true,
-          "countRows": true,
-          "reducer": [
-            "count"
-          ]
-        }
-      },
-      "transformations": [
-        {
-          "id": "filterByValue",
+          "description": "SELECTED RUN · Saved stage rows for the exact Run ID; the table shows at most 12 stages. SUCCESS with missing stage evidence stays INCOMPLETE. A recorded zero stays 0. An unknown count is empty, not 0. UNFINISHED means no terminal event. Prometheus does not change this table. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. Removal counters are per-stage saved funnel removals; untracked stages stay UNKNOWN. Excluded % is excluded_by_contract / stage records in; Saved % is records out / stage records in. Empty or incomplete inputs are UNKNOWN. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
           "options": {
-            "type": "include",
-            "match": "all",
-            "filters": [
-              {
-                "fieldName": "_bioetl_frame",
-                "config": {
-                  "id": "equal",
-                  "options": {
-                    "value": "reconciliation"
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "id": "filterFieldsByName",
-          "options": {
-            "include": {
-              "names": [
-                "step_id",
-                "mode",
-                "scope",
-                "pins",
-                "limit",
-                "result",
-                "meaning"
+            "showHeader": true,
+            "cellHeight": "sm",
+            "footer": {
+              "show": true,
+              "countRows": true,
+              "reducer": [
+                "count"
               ]
             }
-          }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "UNKNOWN",
+              "unit": "none",
+              "custom": {
+                "align": "left",
+                "cellOptions": {
+                  "type": "auto",
+                  "wrapText": false
+                },
+                "inspect": true,
+                "minWidth": 50,
+                "wrapHeaderText": true
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "stage_id"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Stage"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "state"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Status"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "records_in"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Records in"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "records_out"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Records out"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "duration_seconds"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Duration"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "reason"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Reason"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "source"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Source"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "reason"
+                },
+                "properties": [
+                  {
+                    "id": "custom.wrapText",
+                    "value": true
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "auto",
+                      "wrapText": true
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "duration_seconds"
+                },
+                "properties": [
+                  {
+                    "id": "noValue",
+                    "value": "Not recorded"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "records_in"
+                },
+                "properties": [
+                  {
+                    "id": "noValue",
+                    "value": ""
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "records_out"
+                },
+                "properties": [
+                  {
+                    "id": "noValue",
+                    "value": ""
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "source"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "report.funnel": {
+                            "text": "Open report"
+                          },
+                          "report.stage_timings": {
+                            "text": "Open report"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open saved run report",
+                        "url": "/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/pipeline-run-report-artifact?pipeline=${selected_pipeline:percentencode}&run_id=${selected_run_id:percentencode}&format=pipeline_run_report_json",
+                        "targetBlank": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^(state|Status)$"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open saved run report",
+                        "url": "/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/pipeline-run-report-artifact?pipeline=${selected_pipeline:percentencode}&run_id=${selected_run_id:percentencode}&format=pipeline_run_report_json",
+                        "targetBlank": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^(stage_id|Stage)( [BC])?$"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Stage"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^(records_in|Records in)( [BC])?$"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "In"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^(records_out|Records out)( [BC])?$"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Out"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^(state|Status)( [BC])?$"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Status"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^(source|Source)( [BC])?$"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Evidence"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^(quarantined|Quarantined)( [BC])?$"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Quar."
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^(excluded|Excluded)( [BC])?$"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Excluded"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^(deduplicated|Deduplicated)( [BC])?$"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Dedup."
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^(filtered_out|Filtered out)( [BC])?$"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Filtered"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^(excluded_pct)( [BC])?$"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Excl. %"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^(saved_pct)( [BC])?$"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Saved %"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^(excluded_pct|saved_pct|Excl[.] %|Saved %)( C)?$"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "targets": [
+            {
+              "panelId": 9002,
+              "refId": "A",
+              "withTransforms": false,
+              "datasource": {
+                "type": "datasource",
+                "uid": "-- Dashboard --"
+              }
+            }
+          ],
+          "transformations": [
+            {
+              "id": "filterByValue",
+              "options": {
+                "type": "include",
+                "match": "all",
+                "filters": [
+                  {
+                    "fieldName": "_bioetl_frame",
+                    "config": {
+                      "id": "equal",
+                      "options": {
+                        "value": "stages"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "limit",
+              "options": {
+                "limitField": 12
+              }
+            },
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "stage_id",
+                    "state",
+                    "reason",
+                    "records_in",
+                    "records_out",
+                    "quarantined",
+                    "excluded",
+                    "deduplicated",
+                    "filtered_out",
+                    "duration_seconds",
+                    "source",
+                    "excluded_pct",
+                    "saved_pct"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "indexByName": {
+                  "stage_id": 0,
+                  "state": 1,
+                  "reason": 2,
+                  "records_in": 3,
+                  "records_out": 4,
+                  "quarantined": 5,
+                  "excluded": 6,
+                  "deduplicated": 7,
+                  "filtered_out": 8,
+                  "duration_seconds": 9,
+                  "source": 10,
+                  "excluded_pct": 11,
+                  "saved_pct": 12
+                },
+                "renameByName": {
+                  "quarantined": "Quarantined",
+                  "excluded": "Excluded",
+                  "deduplicated": "Deduplicated",
+                  "filtered_out": "Filtered out"
+                },
+                "excludeByName": {
+                  "reason": true,
+                  "source": true,
+                  "Source": true,
+                  "Evidence": true
+                }
+              }
+            }
+          ],
+          "links": [
+            {
+              "title": "Open stage details",
+              "url": "/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9460&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
-          "id": "organize",
+          "id": 9482,
+          "type": "table",
+          "title": "Review Contract Exclusions",
+          "gridPos": {
+            "x": 15,
+            "y": 25,
+            "w": 9,
+            "h": 6
+          },
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "description": "SELECTED RUN · Excluded-by-contract records summed across Bronze, Silver and Gold. The denominator is Bronze records out. Fully tracked empty Bronze output is shown as zero percent. The rate is OK below the soft limit, WARN from the soft limit, and CRIT from the hard limit. The selected-run API reads the limits from the pipeline's current DQ configuration. UNKNOWN means incomplete tracking or invalid counters; SELECT RUN requires a Run ID. Failed requests remain QUERY ERROR. Quarantined, filtered and deduplicated records are separate outcomes and are not included. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed. Empty evidence shows NO DATA (excluded UNKNOWN), N/A when no Run ID is selected, or NO RECORDS when the catalog has no runs.",
           "options": {
-            "indexByName": {
-              "step_id": 0,
-              "mode": 1,
-              "scope": 2,
-              "pins": 3,
-              "limit": 4,
-              "result": 5,
-              "meaning": 6
-            },
-            "renameByName": {
-              "step_id": "Workflow step",
-              "mode": "Mode",
-              "scope": "Row scope",
-              "pins": "Compared snapshots",
-              "limit": "Limit",
-              "result": "Result",
-              "meaning": "Interpretation"
+            "showHeader": true,
+            "cellHeight": "sm",
+            "footer": {
+              "show": false,
+              "reducer": [
+                "sum"
+              ],
+              "fields": "",
+              "countRows": false
             }
-          }
-        }
-      ],
-      "links": [
+          },
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "No result · inspect source panel 9002",
+              "mappings": [
+                {
+                  "type": "regex",
+                  "options": {
+                    "pattern": "^OK.*",
+                    "result": {
+                      "color": "green"
+                    }
+                  }
+                },
+                {
+                  "type": "regex",
+                  "options": {
+                    "pattern": "^WARN.*",
+                    "result": {
+                      "color": "orange"
+                    }
+                  }
+                },
+                {
+                  "type": "regex",
+                  "options": {
+                    "pattern": "^CRIT.*",
+                    "result": {
+                      "color": "red"
+                    }
+                  }
+                },
+                {
+                  "type": "regex",
+                  "options": {
+                    "pattern": "^ERROR.*",
+                    "result": {
+                      "color": "red"
+                    }
+                  }
+                },
+                {
+                  "type": "value",
+                  "options": {
+                    "UNKNOWN": {
+                      "text": "UNKNOWN",
+                      "color": "text"
+                    },
+                    "SELECT RUN": {
+                      "text": "SELECT RUN",
+                      "color": "text"
+                    },
+                    "NO RUNS": {
+                      "text": "NO RUNS",
+                      "color": "text"
+                    },
+                    "NO DATA": {
+                      "text": "NO DATA",
+                      "color": "text"
+                    },
+                    "NO RECORDS": {
+                      "text": "NO RECORDS",
+                      "color": "text"
+                    },
+                    "N/A": {
+                      "text": "N/A",
+                      "color": "text"
+                    }
+                  }
+                }
+              ],
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "gray"
+              },
+              "custom": {
+                "align": "left",
+                "cellOptions": {
+                  "type": "auto",
+                  "wrapText": true
+                },
+                "inspect": true,
+                "minWidth": 50,
+                "wrapText": true
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Status"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 110
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text",
+                      "wrapText": false
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Detail"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 180
+                  }
+                ]
+              }
+            ]
+          },
+          "targets": [
+            {
+              "panelId": 9002,
+              "refId": "A",
+              "withTransforms": false,
+              "datasource": {
+                "type": "datasource",
+                "uid": "-- Dashboard --"
+              }
+            }
+          ],
+          "transformations": [
+            {
+              "id": "filterByValue",
+              "options": {
+                "type": "include",
+                "match": "all",
+                "filters": [
+                  {
+                    "fieldName": "_bioetl_frame",
+                    "config": {
+                      "id": "equal",
+                      "options": {
+                        "value": "exclusions"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "limit",
+              "options": {
+                "limitField": 1
+              }
+            },
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "status",
+                    "detail",
+                    "limits"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {},
+                "indexByName": {
+                  "status": 0,
+                  "detail": 1,
+                  "limits": 2
+                },
+                "renameByName": {
+                  "status": "Status",
+                  "detail": "Detail",
+                  "limits": "Limits"
+                }
+              }
+            }
+          ],
+          "links": [
+            {
+              "title": "Open Data Quality",
+              "url": "/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
+        },
         {
-          "title": "Open Replay Readiness",
-          "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-          "includeVars": false,
-          "targetBlank": false
+          "id": 9483,
+          "type": "table",
+          "title": "Review FK Comparison Scope",
+          "description": "SELECTED RUN · Persisted FK comparison in the exact parent workflow. selected-snapshot means absence only inside the pinned reference, not absence from the complete provider. Expiry can affect all selected rows while execution succeeds; remaining rows and scope stay explicit. Missing evidence is UNKNOWN and failed requests remain QUERY ERROR. Saved Evidence and Replay Readiness retain their independent checks. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. An empty comparison is not a blank table: N/A means no Run ID is selected, NO RECORDS means no runs are in scope, NO DATA means FK comparison rows were not returned.",
+          "gridPos": {
+            "x": 0,
+            "y": 31,
+            "w": 24,
+            "h": 6
+          },
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "targets": [
+            {
+              "panelId": 9002,
+              "refId": "A",
+              "withTransforms": false,
+              "datasource": {
+                "type": "datasource",
+                "uid": "-- Dashboard --"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "No result · inspect source panel 9002",
+              "custom": {
+                "align": "left",
+                "minWidth": 50,
+                "inspect": true,
+                "wrapText": true,
+                "cellOptions": {
+                  "type": "auto",
+                  "wrapText": true
+                },
+                "wrapHeaderText": true
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Workflow step"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 240
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Mode"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 100
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Row scope"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 100
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Compared snapshots"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 150
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Limit"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 80
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Result"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 90
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Interpretation"
+                },
+                "properties": [
+                  {
+                    "id": "custom.minWidth",
+                    "value": 360
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm",
+            "footer": {
+              "show": true,
+              "enablePagination": true,
+              "countRows": true,
+              "reducer": [
+                "count"
+              ]
+            }
+          },
+          "transformations": [
+            {
+              "id": "filterByValue",
+              "options": {
+                "type": "include",
+                "match": "all",
+                "filters": [
+                  {
+                    "fieldName": "_bioetl_frame",
+                    "config": {
+                      "id": "equal",
+                      "options": {
+                        "value": "reconciliation"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "step_id",
+                    "mode",
+                    "scope",
+                    "pins",
+                    "limit",
+                    "result",
+                    "meaning"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "indexByName": {
+                  "step_id": 0,
+                  "mode": 1,
+                  "scope": 2,
+                  "pins": 3,
+                  "limit": 4,
+                  "result": 5,
+                  "meaning": 6
+                },
+                "renameByName": {
+                  "step_id": "Workflow step",
+                  "mode": "Mode",
+                  "scope": "Row scope",
+                  "pins": "Compared snapshots",
+                  "limit": "Limit",
+                  "result": "Result",
+                  "meaning": "Interpretation"
+                }
+              }
+            }
+          ],
+          "links": [
+            {
+              "title": "Open Replay Readiness",
+              "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         }
       ]
     }

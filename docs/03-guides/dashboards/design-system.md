@@ -4,7 +4,7 @@ Version: 1.0.0
 Status: active
 Class: published
 Owner: BioETL Team
-Last verified: '2026-12-09'
+Last verified: '2026-12-21'
 
 ______________________________________________________________________
 # Dashboard Design System (BioETL)
@@ -796,3 +796,36 @@ ledger is rewritten by this read-only check.
 
 The legacy literal `refresh=60s` is not a selectable interval in the pinned
 Grafana UI; migrate saved defaults and bookmarked URLs to `refresh=1m`.
+## 10) Coherent Operator Workspace v5
+
+Workspace v5 standardizes visual hierarchy, accessibility, and progressive
+disclosure across all five operator dashboards and all provisioned profiles:
+
+- **Two-tier Hero `stat` typography (`DASH-AUD-010`)**:
+  - Primary single-verdict Hero cards (`9422` on Replay Readiness, `9401` on
+    Incident Workspace): `options.text.titleSize = 16`, `valueSize = 24`.
+  - Multi-field or secondary Hero cards (`9604` on Run Overview, `9400` and
+    `9402` on Data Quality): `options.text.titleSize = 16`, `valueSize = 16`.
+- **Zero `canvas` panels (`DASH-AUD-005`)**: Overview panels `9481`
+  (`Review Provider Check`) and `9482` (`Review Contract Exclusions`) ship as
+  accessible 1-row `table` panels (`limit: 1`, `color-text` on verdict/status,
+  elastic note/limits column) so screen readers, keyboard focus, and Light/Dark
+  themes work natively.
+- **Consolidated progressive disclosure (`DASH-AUD-003`)**:
+  - `bioetl-overview-v2` wraps below-fold evidence into three collapsed rows:
+    `9510` (`Monitor Fleet & Global Alerts`), `9520`
+    (`Review Provider Evidence & Checks`), and `9530`
+    (`Review Stages, Contract Exclusions & FK Scope`), reducing initial-load
+    PromQL queries on Run Overview to `0`.
+  - `bioetl-incident-v1` merges `2001` triage links inline into `9400`, lifts
+    `2005` (`Monitor Global Alerts`) directly beneath `2010` at `y=16`, and
+    consolidates detail & fleet lanes from 16 rows to 7 thematic collapsed rows
+    (`8809`, `2020`, `2100`, `8808`, `8813`, `8811`, `8815`).
+- **Adaptive Light/Dark scope chrome (`DASH-AUD-006`)**:
+  `bioetl-compactchrome-app` exposes `--bioetl-scope-border` and
+  `--bioetl-scope-bg` tokens for both themes so scope banners maintain WCAG
+  contrast without hardcoded single-theme borders.
+- **Scope-preserving handoffs & panel CTAs (`DASH-AUD-001`, `DASH-AUD-011`)**:
+  Incident `2010 -> 22010` preserves all four scope query params plus
+  `${__url_time_range}`; Overview (`9606`, `9480`, `9460`) and Data Quality
+  (`9451`, `9460`) provide direct panel-level drilldown CTAs.

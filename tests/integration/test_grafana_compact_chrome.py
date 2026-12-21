@@ -397,3 +397,14 @@ const source = readFileSync(process.argv[1], 'utf8');
         text=True,
     )
     assert completed.returncode == 0, completed.stderr
+
+
+def test_scope_banner_defines_adaptive_light_and_dark_css_tokens() -> None:
+    """DASH-AUD-006 / Workspace v5: scope banners adapt border/bg across Light and Dark."""
+    source = _PLUGIN.read_text(encoding="utf-8")
+    assert "--bioetl-scope-border: #475569;" in source
+    assert "--bioetl-scope-bg: rgba(15, 23, 42, 0.04);" in source
+    assert "--bioetl-scope-border: #94a3b8;" in source
+    assert "--bioetl-scope-bg: rgba(148, 163, 184, 0.08);" in source
+    assert "var(--bioetl-scope-border)" in source
+    assert "var(--bioetl-scope-bg)" in source

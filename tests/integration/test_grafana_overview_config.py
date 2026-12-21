@@ -223,7 +223,8 @@ def test_first_screen_layout_matches_reviewed_progressive_disclosure_baseline() 
     assert panels["Review Provider Evidence"]["id"] == 9480
     assert panels["Review Selected Run Stages"]["id"] == 9460
     rows = [panel for panel in _dashboard()["panels"] if panel.get("type") == "row"]
-    assert rows == []
+    assert [row["id"] for row in rows] == [9510, 9520, 9530]
+    assert all(row.get("collapsed") is True for row in rows)
 
 
 def test_status_and_next_action_preserve_current_status_semantics() -> None:
@@ -431,11 +432,13 @@ def test_overview_separates_saved_run_evidence_from_global_alerts() -> None:
     global_snapshot = panels[2005]["gridPos"]
     assert summary["h"] == 5 and verdict["h"] == 5
     assert context["y"] == domains["y"] == summary["y"] + summary["h"]
+    fleet_row = panels[9510]["gridPos"]
     assert identity["y"] == context["y"] + context["h"]
-    assert alerts["y"] == anchor["y"] == identity["y"] + identity["h"]
+    assert fleet_row["y"] == identity["y"] + identity["h"]
+    assert alerts["y"] == anchor["y"] == fleet_row["y"] + 1
     assert identity["y"] == domains["y"] + domains["h"]
-    assert (alerts["x"], alerts["w"], alerts["h"]) == (0, 12, 5)
-    assert (anchor["x"], anchor["w"], anchor["h"]) == (12, 12, 5)
+    assert (alerts["x"], alerts["w"], alerts["h"]) == (0, 12, 4)
+    assert (anchor["x"], anchor["w"], anchor["h"]) == (12, 12, 4)
     assert global_snapshot["y"] == alerts["y"] + alerts["h"]
 
 

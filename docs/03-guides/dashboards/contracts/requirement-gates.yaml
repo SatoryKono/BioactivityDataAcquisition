@@ -61,11 +61,11 @@ operator_question:
   bioetl-incident-v1.json:
     answer_ids:
     - 2010
-    next_action_id: 2001
+    next_action_id: 9400
     basis_tokens:
     - Suspects
     next_action_tokens:
-    - Start Incident Triage
+    - Inspect Telemetry Coverage
   bioetl-run-explorer-v1.json:
     answer_ids:
     - 3010

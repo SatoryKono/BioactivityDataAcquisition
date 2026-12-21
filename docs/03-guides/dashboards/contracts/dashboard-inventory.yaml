@@ -49,7 +49,7 @@ dashboards:
       - Prometheus
       - Grafana
       - BioETL Ops HTTP
-    panel_count: 14
+    panel_count: 17
     key_panels:
       - id: 9603
         title: Review Selected Run Status
@@ -139,7 +139,7 @@ dashboards:
       - Prometheus
       - Grafana
       - BioETL Ops HTTP
-    panel_count: 110
+    panel_count: 100
     key_panels:
       - id: 2010
         title: 'Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}'

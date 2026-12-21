@@ -558,7 +558,8 @@ def _incident(p: dict[int, dict]) -> None:
     _override(
         p[2101], "Reason", "mappings", [{"type": "value", "options": _REASON_MAPPINGS}]
     )
-    p[2001]["gridPos"].update(y=5, h=2)
+    if 2001 in p:
+        p[2001]["gridPos"].update(y=5, h=2)
     p[2010]["gridPos"].update(y=7, h=5)
     p[2005]["gridPos"].update(y=12, h=5)
     _incident_row_limits(p)
@@ -576,7 +577,8 @@ def _incident(p: dict[int, dict]) -> None:
             "mappings",
             [{"type": "value", "options": {"data_quality": {"text": "DQ"}}}],
         )
-    _stack(p[2099], {2002: 7, 2003: 4, 2004: 7})
+    if 2099 in p:
+        _stack(p[2099], {2002: 7, 2003: 4, 2004: 7})
     _table(p[2002], {"pipeline": 230, "reason": 300, "run_type": 110})
     _override(p[2002], "reason", _WRAP, True)
     _table(p[2004], {"Pipeline": 250, "Signal": 88})
@@ -596,9 +598,10 @@ def _incident(p: dict[int, dict]) -> None:
     )
 
     stamp_incident_scope_banner(p[9400])
-    p[2001]["options"]["content"] = (
-        '<div style="font-size:16px;line-height:1.2">Open Action for evidence; PENDING has not fired. Use alert history.</div>'
-    )
+    if 2001 in p:
+        p[2001]["options"]["content"] = (
+            '<div style="font-size:16px;line-height:1.2">Open Action for evidence; PENDING has not fired. Use alert history.</div>'
+        )
     _incident_alert_tables(p)
 
 

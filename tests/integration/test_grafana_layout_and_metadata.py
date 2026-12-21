@@ -164,8 +164,8 @@ def test_runtime_detect_row_stays_below_first_window_tables() -> None:
 
 def test_runtime_redundant_guidance_panels_stay_out_of_root_layout() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
-    row = next(p for p in dashboard["panels"] if p["id"] == 8817)
-    (detail,) = row["panels"]
+    row = next(p for p in dashboard["panels"] if p["id"] == 8813)
+    detail = next(p for p in row["panels"] if p["id"] == 242)
     assert detail["id"] == 242
     assert len(detail["targets"]) == 10
     assert row["collapsed"] is True
@@ -786,13 +786,13 @@ def test_dashboard_default_time_and_refresh_policy_by_uid_class() -> None:
 def test_provider_health_selected_provider_detail_row_is_collapsed() -> None:
     """Current provider suspects are disclosed separately from saved run evidence."""
     incident = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
-    row = next(p for p in incident["panels"] if p["id"] == 2099)
+    row = next(p for p in incident["panels"] if p["id"] == 2020)
     assert row["collapsed"] is True
     provider = next(p for p in row["panels"] if p["id"] == 2003)
     assert provider["gridPos"]["y"] > row["gridPos"]["y"]
     assert "bioetl_provider_current_cause" in str(provider["targets"])
     overview = load_dashboard(Path("grafana/dashboards/bioetl-overview-v2.json"))
-    saved = next(p for p in overview["panels"] if p["id"] == 9480)
+    saved = next(p for p in get_dashboard_panels(overview) if p["id"] == 9480)
     # Phase 2.5: provider evidence reuses donor 9002.
     assert saved["targets"][0].get("panelId") == 9002
     donor = next(p for p in overview["panels"] if p["id"] == 9002)
@@ -984,8 +984,8 @@ def test_dq_score_chart_keeps_readable_height_with_semantic_legend() -> None:
     dq = load_dashboard(Path("grafana/dashboards/bioetl-dq-v2.json"))
     assert 153 not in {p["id"] for p in get_dashboard_panels(dq)}
     overview = load_dashboard(Path("grafana/dashboards/bioetl-overview-v2.json"))
-    quality = next(p for p in overview["panels"] if p["id"] == 9482)
-    assert quality["type"] == "canvas"
+    quality = next(p for p in get_dashboard_panels(overview) if p["id"] == 9482)
+    assert quality["type"] == "table"
     assert quality["gridPos"]["h"] == 6
     # Phase 2.5: contract exclusions consume donor 9002 exclusions frame.
     assert quality["targets"][0].get("panelId") == 9002

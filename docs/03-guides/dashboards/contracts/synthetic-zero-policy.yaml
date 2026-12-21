@@ -6,7 +6,7 @@ first_screen_no_synthetic_zero:
 - dashboard: bioetl-control-plane-v1
   panels: [9422, 9423]
 - dashboard: bioetl-incident-v1
-  panels: [9401, 2001]
+  panels: [9401, 9400]
 allowed_or_vector_zero: []
 contract_symbol: SUMMARY_NO_VECTOR_ZERO_FALLBACK_PANELS
 notes:
