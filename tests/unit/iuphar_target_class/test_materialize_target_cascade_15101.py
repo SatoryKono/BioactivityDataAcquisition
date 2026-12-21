@@ -10,7 +10,7 @@ from pathlib import Path
 import pyarrow as pa
 import pytest
 
-from scripts.ops import materialize_target_cascade_15101 as job
+from tests.unit.iuphar_target_class import _materialize_target_cascade_15101 as job
 
 pytestmark = pytest.mark.unit
 EVIDENCE = Path(__file__).resolve().parents[3] / "reports/evidence"

@@ -38,7 +38,7 @@ Composite 1.7.0 в `silver/composite/target_classification` и
 `data/output` и отдельному рабочему каталогу:
 
 ```text
-python -m scripts.ops.materialize_target_cascade_15101 SOURCE_OUTPUT RELEASE_OUTPUT
+python -m tests.unit.iuphar_target_class._materialize_target_cascade_15101 SOURCE_OUTPUT RELEASE_OUTPUT
 ```
 
 Сценарий проверяет исходные Delta ID, версии, SHA-256 активных файлов,

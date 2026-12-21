@@ -4412,7 +4412,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/15101/": (
         "tests/unit/iuphar_target_class/test_materialize_target_cascade_15101.py",
     ),
-    "scripts/ops/materialize_target_cascade_15101.py": (
+    "tests/unit/iuphar_target_class/_materialize_target_cascade_15101.py": (
         "tests/unit/iuphar_target_class/test_materialize_target_cascade_15101.py",
     ),
     "reports/evidence/14902/": (IUPHAR_REVIEWED_PROFILE_TEST,),
