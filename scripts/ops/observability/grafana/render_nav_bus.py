@@ -477,7 +477,7 @@ CHIP_BASE = (
     "box-sizing:border-box;flex:1 1 0;min-width:0;max-width:100%;"
     "text-align:center;padding:1px 4px;border-radius:4px;"
     "font:600 16px/18px Arial,Liberation Sans,sans-serif;"
-    "overflow-wrap:anywhere;white-space:normal"
+    "font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal"
 )
 # Theme-safe fallback chips (WCAG AAA text >=7:1, AA non-text >=3:1 on dark and light);
 # bioetl-compactchrome-app applies adaptive dark/light tokens, hover/active states, and markers.
