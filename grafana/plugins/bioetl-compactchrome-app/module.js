@@ -105,6 +105,8 @@ define(['@grafana/data', '@grafana/runtime'], function (data, runtime) {
           --bioetl-nav-status-neutral-bg: #f1f5f9;
           --bioetl-nav-status-neutral-fg: #334155;
           --bioetl-nav-status-neutral-border: #64748b;
+          --bioetl-scope-border: #475569;
+          --bioetl-scope-bg: rgba(15, 23, 42, 0.04);
   `;
 
   function syncTheme() {
@@ -123,7 +125,7 @@ define(['@grafana/data', '@grafana/runtime'], function (data, runtime) {
       const style = document.createElement('style');
       style.id = styleId;
       style.textContent = `
-        /* Unified Top Command Rail v4: adaptive dark/light WCAG AAA tokens */
+        /* Unified Top Command Rail v4 + Coherent Workspace v5 adaptive dark/light tokens */
         html.bioetl-compact-dashboard {
           --bioetl-nav-link-bg: #1e293b;
           --bioetl-nav-link-fg: #f8fafc;
@@ -156,6 +158,8 @@ define(['@grafana/data', '@grafana/runtime'], function (data, runtime) {
           --bioetl-nav-status-neutral-bg: rgba(148, 163, 184, 0.14);
           --bioetl-nav-status-neutral-fg: #cbd5e1;
           --bioetl-nav-status-neutral-border: #64748b;
+          --bioetl-scope-border: #94a3b8;
+          --bioetl-scope-bg: rgba(148, 163, 184, 0.08);
         }
         @media (prefers-color-scheme: light) {
           html.bioetl-compact-dashboard:not([data-bioetl-theme="dark"]) {
@@ -164,6 +168,12 @@ ${lightThemeTokens}
         }
         html.bioetl-compact-dashboard[data-bioetl-theme="light"] {
 ${lightThemeTokens}
+        }
+        html.bioetl-compact-dashboard [style*="border-left:4px solid #6b7280"],
+        html.bioetl-compact-dashboard .bioetl-scope-banner {
+          border-left-color: var(--bioetl-scope-border) !important;
+          background: var(--bioetl-scope-bg);
+          border-radius: 0 4px 4px 0;
         }
         html.bioetl-compact-dashboard .bioetl-nav .bioetl-nav-row {
           flex: 1 1 390px;

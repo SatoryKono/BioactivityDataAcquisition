@@ -560,7 +560,7 @@ def test_first_action_rows_match_navigation_contract(profile: str) -> None:
                 contract_name == "first_action_contract"
             )
     incident = first_action_contract["bioetl-incident-v1"]
-    assert incident["panel_id"] == 2001
+    assert incident["panel_id"] == 9400
 
 
 def test_dashboard_links_forbid_universal_handoff_patterns() -> None:

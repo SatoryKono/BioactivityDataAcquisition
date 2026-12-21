@@ -52,18 +52,18 @@ def test_incident_domains_height_matches_limit_field_budget() -> None:
 
 def test_reflow_is_idempotent() -> None:
     data = json.loads(INCIDENT.read_text(encoding="utf-8"))
-    row = next(p for p in data["panels"] if p["id"] == 8817)
+    row = next(p for p in data["panels"] if p["id"] == 8813)
     blocker = row["panels"][0]
     assert blocker["id"] == 242
     band_y = blocker["gridPos"]["y"]
     blocker["gridPos"]["w"] = 12
-    assert incomplete_bands(data) == [(8817, band_y, 12)]
+    assert incomplete_bands(data) == [(8813, band_y, 12)]
 
     first = apply_incident(data)
     assert incomplete_bands(data) == []
     assert first["fleet_bands_adjusted"] == 1
     assert first["domains_height_after"] == DOMAINS_HEIGHT
     assert row["description"] == next(
-        theme.description for theme in FLEET_ROW_THEMES if theme.row_id == 8817
+        theme.description for theme in FLEET_ROW_THEMES if theme.row_id == 8813
     )
     assert apply_incident(data)["fleet_bands_adjusted"] == 0

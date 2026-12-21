@@ -95,6 +95,61 @@ def _ensure_alert_subtitle(panels: list[dict[str, Any]]) -> None:
     grid.setdefault("w", 24)
 
 
+def _prepare_alert_host(
+    panels: list[dict[str, Any]],
+) -> tuple[dict[str, Any] | None, int]:
+    """Strip previous alert tables and compute target y inside row 9510 or root."""
+    panels[:] = [panel for panel in panels if panel["id"] not in {2005, 32005}]
+    fleet_row = next(
+        (
+            panel
+            for panel in panels
+            if panel.get("id") == 9510 and isinstance(panel.get("panels"), list)
+        ),
+        None,
+    )
+    if fleet_row is None:
+        alert_top = max(
+            panel["gridPos"]["y"] + panel["gridPos"]["h"]
+            for panel in panels
+            if panel["id"] in {9300, 9605, 9606}
+        )
+        return None, alert_top
+    children = [
+        panel for panel in fleet_row["panels"] if panel.get("id") not in {2005, 32005}
+    ]
+    fleet_row["panels"] = children
+    alert_top = max(
+        (
+            panel["gridPos"]["y"] + panel["gridPos"]["h"]
+            for panel in children
+            if panel.get("id") in {9605, 9606}
+        ),
+        default=int(fleet_row["gridPos"]["y"]) + 1,
+    )
+    return fleet_row, alert_top
+
+
+def _mount_alert_summary(
+    panels: list[dict[str, Any]],
+    fleet_row: dict[str, Any] | None,
+    summary: dict[str, Any],
+    alert_top: int,
+) -> None:
+    """Attach panel 2005 inside collapsed row 9510 or reserve root band."""
+    if fleet_row is not None:
+        fleet_row["panels"].append(summary)
+        fleet_row["panels"].sort(
+            key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"])
+        )
+        return
+    _reserve_alert_band(
+        panels, top=alert_top, bottom=alert_top + summary["gridPos"]["h"]
+    )
+    panels.append(summary)
+    panels.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))
+
+
 def embed_global_alerts(overview: dict[str, Any], incident: dict[str, Any]) -> None:
     """Embed one complete global alert list after selected-run layout builders.
 
@@ -110,12 +165,7 @@ def embed_global_alerts(overview: dict[str, Any], incident: dict[str, Any]) -> N
     summary["title"] = OVERVIEW_ALERT_TABLE_TITLE
     panels = overview["panels"]
     _ensure_alert_subtitle(panels)
-    panels[:] = [panel for panel in panels if panel["id"] not in {2005, 32005}]
-    alert_top = max(
-        panel["gridPos"]["y"] + panel["gridPos"]["h"]
-        for panel in panels
-        if panel["id"] in {9300, 9605, 9606}
-    )
+    fleet_row, alert_top = _prepare_alert_host(panels)
     summary["gridPos"] = {"x": 0, "y": alert_top, "w": 24, "h": 7}
     # This existing recording rule evaluates the Incident donor expression.
     # Reuse its samples instead of recomputing the long expression on first load.
@@ -190,11 +240,7 @@ def embed_global_alerts(overview: dict[str, Any], incident: dict[str, Any]) -> N
         "Summary shows up to two highest-priority alerts; open Incident "
         "Workspace or Browse Global Alerts for all rows."
     )
-    _reserve_alert_band(
-        panels, top=alert_top, bottom=alert_top + summary["gridPos"]["h"]
-    )
-    panels.append(summary)
-    panels.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))
+    _mount_alert_summary(panels, fleet_row, summary, alert_top)
     overview["description"] = (
         "SELECTED RUN · Saved status, domain verdicts and identity assess only "
         "the selected Run ID. GLOBAL / CURRENT · Fleet alerts are independent "

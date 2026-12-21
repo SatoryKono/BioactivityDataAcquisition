@@ -38,7 +38,7 @@
       "dominantLocalization": "incident-domain",
       "decisionObjects": ["Context Bar", "Verdict Strip", "Alert List", "Event Timeline", "Action Rail"],
       "compatibilityUids": ["bioetl-incident-v1"],
-      "primaryPanelIds": [2001, 2005, 2006, 2010]
+      "primaryPanelIds": [9400, 2005, 2006, 2010]
     },
     {
       "slug": "data-trust-recovery",

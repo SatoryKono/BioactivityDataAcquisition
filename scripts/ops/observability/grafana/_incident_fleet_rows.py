@@ -26,8 +26,11 @@ class FleetRowTheme:
 FLEET_ROW_THEMES: tuple[FleetRowTheme, ...] = (
     FleetRowTheme(
         row_id=8808,
-        title="Fleet run outcomes and accounting",
-        description="Fleet run and workflow outcomes, durations, and records across the selected scope.",
+        title="Inspect Fleet Outcomes & Provider Alerts",
+        description=(
+            "Fleet run and workflow outcomes, accounting, and provider, data-quality, "
+            "and control-plane alert conditions across the selected scope."
+        ),
         panel_ids=(
             18940,
             9101,
@@ -43,53 +46,85 @@ FLEET_ROW_THEMES: tuple[FleetRowTheme, ...] = (
             2542,
             240,
             9991,
+            4,
+            5,
+            6,
+            259,
+            908,
         ),
     ),
     FleetRowTheme(
         row_id=8813,
-        title="Fleet stages and runtime errors",
-        description="Stage progress, backlog, expectedness, and runtime errors across the selected scope.",
-        panel_ids=(2460, 238, 2541, 237, 16, 21, 256, 9105, 243, 220),
+        title="Inspect Fleet Stages, Errors & Blockers",
+        description=(
+            "Runtime blocker diagnostics, stage progress, backlog, expectedness, "
+            "and runtime errors across the selected scope."
+        ),
+        panel_ids=(242, 2460, 238, 2541, 237, 16, 21, 256, 9105, 243, 220),
     ),
     FleetRowTheme(
         row_id=8811,
-        title="Fleet manifests and lineage",
-        description="Verify manifest persistence, compatibility, and lineage for the fleet.",
-        panel_ids=(122, 137, 1, 3, 104, 138, 120, 132, 131, 112),
-    ),
-    FleetRowTheme(
-        row_id=8814,
-        title="Fleet replay, checkpoints and ledger",
-        description="Inspect replay blockers, checkpoint outcomes, and ledger signals for the fleet.",
-        panel_ids=(891, 892, 893, 2, 130, 133, 121, 134, 135, 8805, 8807, 105, 106),
-    ),
-    FleetRowTheme(
-        row_id=8812,
-        title="Fleet provider and quality alerts",
-        description="Review provider, data-quality and control-plane alert conditions across the fleet.",
-        panel_ids=(4, 5, 6, 259, 908),
+        title="Inspect Fleet Replay, Manifests & Lineage",
+        description=(
+            "Manifest persistence, compatibility, lineage, replay blockers, "
+            "checkpoint outcomes, and ledger signals for the fleet."
+        ),
+        panel_ids=(
+            122,
+            137,
+            1,
+            3,
+            104,
+            138,
+            120,
+            132,
+            131,
+            112,
+            891,
+            892,
+            893,
+            2,
+            130,
+            133,
+            121,
+            134,
+            135,
+            8805,
+            8807,
+            105,
+            106,
+        ),
     ),
     FleetRowTheme(
         row_id=8815,
-        title="Fleet storage and process signals",
-        description="Review data age, storage operations, and process signals across the fleet.",
-        panel_ids=(7, 8804, 136, 2461, 2543, 8806, 209, 101, 210, 102, 103, 111),
-    ),
-    FleetRowTheme(
-        row_id=8816,
-        title="Fleet audit storage",
-        description="Compare fleet audit writes and reads by outcome and latency.",
-        panel_ids=(107, 108, 109, 110),
-    ),
-    FleetRowTheme(
-        row_id=8817,
-        title="Runtime blocker diagnostics",
-        description="Load the ten runtime blocker checks for the fleet on demand.",
-        panel_ids=(242,),
+        title="Inspect Fleet Storage, Process & Audit",
+        description=(
+            "Data age, storage operations, process signals, and audit writes/reads "
+            "by outcome and latency across the fleet."
+        ),
+        panel_ids=(
+            7,
+            8804,
+            136,
+            2461,
+            2543,
+            8806,
+            209,
+            101,
+            210,
+            102,
+            103,
+            111,
+            107,
+            108,
+            109,
+            110,
+        ),
     ),
 )
 
 FLEET_ROW_IDS: tuple[int, ...] = tuple(theme.row_id for theme in FLEET_ROW_THEMES)
+RETIRED_FLEET_ROW_IDS: tuple[int, ...] = (8812, 8814, 8816, 8817)
 
 _THEME_BY_PANEL_ID: dict[int, int] = {
     panel_id: theme.row_id for theme in FLEET_ROW_THEMES for panel_id in theme.panel_ids

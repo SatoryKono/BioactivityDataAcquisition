@@ -592,24 +592,12 @@ def test_runtime_row_sequence_is_fixed_detect_localize_escalate() -> None:
     row_pairs = [(panel.get("id"), panel.get("title")) for panel in row_panels]
     assert row_pairs == [
         (8809, "Observability Signals"),
-        (32010, "Browse Global Suspects"),
-        (32005, "Browse Global Alerts"),
-        (2020, "Review Alert Evidence"),
-        (2099, "Domain Suspect Details · GLOBAL / CURRENT"),
-        (2100, "Inspect Selected Run Summary"),
-        (9450, "Inspect Saved Run Evidence · Data Quality"),
-        (
-            9700,
-            "Inspect Current Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h",
-        ),
-        (8817, "Runtime blocker diagnostics"),
-        (8808, "Fleet run outcomes and accounting"),
-        (8813, "Fleet stages and runtime errors"),
-        (8811, "Fleet manifests and lineage"),
-        (8814, "Fleet replay, checkpoints and ledger"),
-        (8812, "Fleet provider and quality alerts"),
-        (8815, "Fleet storage and process signals"),
-        (8816, "Fleet audit storage"),
+        (2020, "Inspect Global Alerts, Suspects & Domain Evidence"),
+        (2100, "Inspect Selected Run & Workflow Evidence"),
+        (8808, "Inspect Fleet Outcomes & Provider Alerts"),
+        (8813, "Inspect Fleet Stages, Errors & Blockers"),
+        (8811, "Inspect Fleet Replay, Manifests & Lineage"),
+        (8815, "Inspect Fleet Storage, Process & Audit"),
     ], f"Incident row order/title drifted: {row_pairs}"
 
 

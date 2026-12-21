@@ -918,7 +918,10 @@
         },
         {
           "panel_id": 2001,
-          "title": ""
+          "title": "",
+          "status": "not_applicable",
+          "replacement_panel_id": 1000,
+          "replacement_title": ""
         },
         {
           "panel_id": 2007,

@@ -833,7 +833,7 @@
         "wideLayout": true,
         "textMode": "value_and_name",
         "text": {
-          "titleSize": 14,
+          "titleSize": 16,
           "valueSize": 16
         },
         "colorMode": "value",
@@ -1067,7 +1067,8 @@
         "colorMode": "none",
         "textMode": "value",
         "text": {
-          "valueSize": 14
+          "valueSize": 16,
+          "titleSize": 16
         },
         "reduceOptions": {
           "calcs": [
@@ -2189,7 +2190,14 @@
               }
             }
           ],
-          "links": []
+          "links": [
+            {
+              "title": "Open Incident Workspace",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "id": 9451,
@@ -2450,7 +2458,14 @@
               }
             }
           ],
-          "links": []
+          "links": [
+            {
+              "title": "Open Run Domains",
+              "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9002&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "id": 9473,

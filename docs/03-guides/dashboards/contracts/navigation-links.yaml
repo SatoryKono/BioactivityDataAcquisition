@@ -460,8 +460,8 @@ navigation_transition_contract:
         current metrics.
       - Provider evidence opens local panel 9480 with the exact selected Run ID.
     bioetl-incident-v1:
-      panel_id: 2001
-      panel_title: Start Incident Triage
+      panel_id: 9400
+      panel_title: Understand Incident Scope
       min_cta: 1
       max_cta: 1
       ctas:

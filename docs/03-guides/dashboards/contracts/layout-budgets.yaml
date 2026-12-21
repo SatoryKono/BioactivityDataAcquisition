@@ -8,20 +8,19 @@ profiles:
     root_panel_geometry:
       bioetl-incident-v1.json:
         2010: {x: 0, y: 7, w: 24, h: 9}
-        2005: {x: 0, y: 18, w: 24, h: 7}
+        2005: {x: 0, y: 16, w: 24, h: 7}
   adaptive:
     directory: grafana/dashboards-adaptive
     provider: grafana/provisioning/dashboards-adaptive/bioetl.yaml
     root_panel_geometry:
       bioetl-incident-v1.json:
         2010: {x: 0, y: 7, w: 24, h: 9}
-        2005: {x: 0, y: 18, w: 24, h: 7}
+        2005: {x: 0, y: 16, w: 24, h: 7}
 root_panel_geometry:
   bioetl-incident-v1.json:
     1000: {x: 0, y: 0, w: 24, h: 2}
     9401: {x: 0, y: 2, w: 14, h: 5}
     9400: {x: 14, y: 2, w: 10, h: 5}
-    2001: {x: 0, y: 16, w: 24, h: 2}
   bioetl-run-explorer-v1.json:
     1000: {x: 0, y: 0, w: 24, h: 2}
     1: {x: 0, y: 2, w: 24, h: 2}
@@ -39,9 +38,6 @@ root_panel_geometry:
     99: {x: 0, y: 7, w: 10, h: 9}
     9002: {x: 10, y: 7, w: 14, h: 9}
     9300: {x: 0, y: 16, w: 24, h: 6}
-    9605: {x: 0, y: 22, w: 12, h: 5}
-    9606: {x: 12, y: 22, w: 12, h: 5}
-    2005: {x: 0, y: 27, w: 24, h: 7}
   bioetl-dq-v2.json:
     1000: {x: 0, y: 0, w: 24, h: 2}
     9400: {x: 0, y: 2, w: 14, h: 5}
@@ -62,12 +58,6 @@ first_screen_shell_panels:
   rationale: Native title omitted so Understand Incident Scope body fits DASH-FIT-004. Display title stays
     in bioetlDisplayTitle.
   retire_when: the banner can keep a native title without overflowing at 200%
-- dashboard: bioetl-incident-v1.json
-  id: 2001
-  owner: '@bioetl-observability'
-  rationale: Native title omitted so h=2 Start Incident Triage body fits DASH-FIT-004. Display title stays
-    in bioetlDisplayTitle.
-  retire_when: the CTA can keep a native title without overflowing at 200%
 min_height:
   root:
     table: 5

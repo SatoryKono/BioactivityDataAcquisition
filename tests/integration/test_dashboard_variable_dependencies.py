@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.integration._grafana_test_support import load_dashboard
+from tests.integration._grafana_test_support import get_dashboard_panels, load_dashboard
 
 pytestmark = pytest.mark.integration
 
@@ -158,7 +158,7 @@ def test_overview_provider_context_is_derived_from_pipeline():
     assert "provider_for_pipeline" not in variables
     assert not {"provider", "pipeline_context", "adapter"} & variables.keys()
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-overview-v2.json"))
-    panels = {panel["id"]: panel for panel in dashboard["panels"]}
+    panels = {panel["id"]: panel for panel in get_dashboard_panels(dashboard)}
     donor = panels[9002]["targets"][0]
     assert donor["url"].startswith("/ops/observability/selected-run-status?")
     assert "pipeline=${pipeline}&run_id=${run_id}" in donor["url"]

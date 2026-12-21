@@ -142,18 +142,33 @@ def full_list(dashboard: dict[str, Any], panel: dict[str, Any], limit: int) -> N
     ).removeprefix("CURRENT · ")
     row_id = 30000 + panel["id"]
     dashboard["panels"] = [p for p in dashboard["panels"] if p["id"] != row_id]
-    y = max(p["gridPos"]["y"] + p["gridPos"]["h"] for p in dashboard["panels"])
-    clone["gridPos"] = {"x": 0, "y": y + 1, "w": 24, "h": 12}
-    dashboard["panels"].append(
-        {
-            "id": row_id,
-            "type": "row",
-            "title": clone["title"],
-            "collapsed": True,
-            "gridPos": {"x": 0, "y": y, "w": 24, "h": 1},
-            "panels": [clone],
-        }
-    )
+    replaced_in_place = False
+    for existing_row in dashboard["panels"]:
+        nested = existing_row.get("panels")
+        if not isinstance(nested, list):
+            continue
+        for idx, child in enumerate(nested):
+            if isinstance(child, dict) and child.get("id") == clone["id"]:
+                clone["gridPos"] = copy.deepcopy(child["gridPos"])
+                clone["title"] = child.get("title", clone["title"])
+                nested[idx] = clone
+                replaced_in_place = True
+                break
+        if replaced_in_place:
+            break
+    if not replaced_in_place:
+        y = max(p["gridPos"]["y"] + p["gridPos"]["h"] for p in dashboard["panels"])
+        clone["gridPos"] = {"x": 0, "y": y + 1, "w": 24, "h": 12}
+        dashboard["panels"].append(
+            {
+                "id": row_id,
+                "type": "row",
+                "title": clone["title"],
+                "collapsed": True,
+                "gridPos": {"x": 0, "y": y, "w": 24, "h": 1},
+                "panels": [clone],
+            }
+        )
     panel["transformations"] = [
         t for t in panel.get("transformations", []) if t["id"] != "limit"
     ]
@@ -270,7 +285,7 @@ def _rename_timing_transform(transform: dict[str, Any]) -> None:
 def _relabel_run_variables(dashboard: dict[str, Any]) -> None:
     for variable in dashboard["templating"]["list"]:
         if variable["name"] == "run_id":
-            variable["label"] = "Selected Run"
+            variable["label"] = "Run ID"
         elif variable["name"] == "lookup_run_id":
             variable["label"] = "Find exact Run ID"
 

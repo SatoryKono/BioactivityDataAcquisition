@@ -13,20 +13,30 @@ _REPO_ROOT = Path(__file__).resolve().parents[5]
 _DASHBOARDS = _REPO_ROOT / "grafana" / "dashboards"
 
 
+def _find_panel(panels: list[dict], panel_id: int) -> dict:
+    for panel in panels:
+        if panel.get("id") == panel_id:
+            return panel
+        nested = panel.get("panels")
+        if isinstance(nested, list):
+            for child in nested:
+                if isinstance(child, dict) and child.get("id") == panel_id:
+                    return child
+    raise KeyError(panel_id)
+
+
 @pytest.mark.parametrize(
     ("uid", "saved_run_panel_id"),
-    [("bioetl-overview-v2", 9603), ("bioetl-incident-v1", 9450)],
+    [("bioetl-overview-v2", 9603), ("bioetl-incident-v1", 9451)],
 )
 def test_scope_is_idempotent_and_does_not_rewrite_saved_run(uid, saved_run_panel_id):
     payload = json.loads((_DASHBOARDS / f"{uid}.json").read_text(encoding="utf-8"))
-    saved = deepcopy(
-        next(p for p in payload["panels"] if p["id"] == saved_run_panel_id)
-    )
+    saved = deepcopy(_find_panel(payload["panels"], saved_run_panel_id))
     apply_workflow_scope(payload)
     first = deepcopy(payload)
     apply_workflow_scope(payload)
     assert payload == first
-    assert next(p for p in payload["panels"] if p["id"] == saved_run_panel_id) == saved
+    assert _find_panel(payload["panels"], saved_run_panel_id) == saved
     if uid == "bioetl-overview-v2":
         titles = {panel.get("title") for panel in payload["panels"]}
         assert "Monitor Scope Health" not in titles
@@ -57,9 +67,9 @@ def test_workflow_freshness_is_scoped_publication_age_not_saved_run_health():
     payload = json.loads(
         (_DASHBOARDS / "bioetl-incident-v1.json").read_text(encoding="utf-8")
     )
-    row = next(p for p in payload["panels"] if p["id"] == 9700)
-    panel = row["panels"][0]
-    assert "${workflow_evidence_freshness}" in row["title"]
+    row = next(p for p in payload["panels"] if p["id"] == 2100)
+    panel = next(child for child in row["panels"] if child["id"] == 9701)
+    assert "${workflow_evidence_freshness}" in panel["title"]
     assert "threshold 24h" in panel["title"]
     queries = {target["refId"]: target["expr"] for target in panel["targets"]}
     assert "time() - " in queries["C"]

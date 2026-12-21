@@ -93,17 +93,21 @@ def build_notice(dashboard: dict[str, Any]) -> dict[str, Any]:
                 "id": 1,
                 "title": "Ops HTTP not provisioned",
                 "type": "text",
-                "gridPos": {"x": 0, "y": 0, "w": 24, "h": 10},
+                "gridPos": {"x": 0, "y": 0, "w": 24, "h": 12},
                 "options": {
                     "mode": "markdown",
                     "content": (
                         "## Ops HTTP not provisioned\n\n"
-                        "This static dashboard is the fail-closed prometheus_only profile. "
-                        "No retention, replay, identity, or run verdict can be inferred.\n\n"
-                        f"{detail}\n\n"
-                        "Verify managed runtime identity, Ops HTTP readiness and the Infinity "
-                        "dependency before selecting dashboard_profile=full. "
-                        "This notice performs no queries and does not report a healthy state.\n\n"
+                        "> **FAIL-CLOSED MODE (`prometheus_only`):** This static dashboard is "
+                        "the fail-closed prometheus_only profile. No retention, replay, "
+                        "identity, or run verdict can be inferred. This notice performs no "
+                        "queries and does not report a healthy state.\n\n"
+                        "### Scope & Diagnostic Checklist\n\n"
+                        f"- **Unavailable on this screen:** {detail}\n"
+                        "- **Available via Grafana Explore:** Direct Prometheus runtime metrics, "
+                        "global alert expressions, and fleet counters.\n"
+                        "- **Next step:** Verify managed runtime identity, Ops HTTP readiness "
+                        "and the Infinity dependency before selecting `dashboard_profile=full`.\n\n"
                         f"{nav_markdown}"
                     ),
                 },

@@ -141,11 +141,10 @@ def test_freshness_table_keeps_explicit_unknown_rows_helper_asserted(
             encoding="utf-8"
         )
     )
-    row = next(panel for panel in dashboard["panels"] if panel["id"] == 9700)
+    row = next(panel for panel in dashboard["panels"] if panel["id"] == 2100)
+    evidence = next(child for child in row["panels"] if child["id"] == 9701)
     expr = next(
-        target["expr"]
-        for target in row["panels"][0]["targets"]
-        if target["refId"] == "E"
+        target["expr"] for target in evidence["targets"] if target["refId"] == "E"
     )
     for name in ("workflow", "pipeline", "run_type"):
         expr = expr.replace(f"${name}", "chosen" if name == "pipeline" else ".*")

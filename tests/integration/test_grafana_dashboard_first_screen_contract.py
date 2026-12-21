@@ -201,7 +201,7 @@ def test_runtime_provider_dq_first_screens_use_canonical_current_status() -> Non
         )
         assert all("expr" not in t for t in panel["targets"])
     overview = load_dashboard(_DASHBOARD_DIR / "bioetl-overview-v2.json")
-    assert {9480, 9481}.issubset({p["id"] for p in overview["panels"]})
+    assert {9480, 9481}.issubset({p["id"] for p in get_dashboard_panels(overview)})
 
 
 def test_dual_status_twins_are_removed_from_runtime_and_dq() -> None:
@@ -427,7 +427,12 @@ def test_provider_and_dq_range_evidence_panels_are_below_first_screen() -> None:
         assert first
         assert all("expr" not in t for p in first for t in p.get("targets", []))
         if filename == "bioetl-overview-v2.json":
-            current = [p for p in dashboard["panels"] if p["id"] in {9605, 9606}]
+            fleet_row = next(p for p in dashboard["panels"] if p["id"] == 9510)
+            assert fleet_row["collapsed"] is True
+            assert FIRST_WINDOW_Y <= fleet_row["gridPos"]["y"] < FIRST_LOAD_Y_MAX
+            current = [
+                p for p in get_dashboard_panels(fleet_row) if p["id"] in {9605, 9606}
+            ]
             assert len(current) == 2
             for panel in current:
                 assert FIRST_WINDOW_Y <= panel["gridPos"]["y"] < FIRST_LOAD_Y_MAX
@@ -575,10 +580,10 @@ def test_overview_alerts_row_is_collapsed() -> None:
 
 
 def test_incident_domain_suspect_row_is_collapsed() -> None:
-    """#8752: Domain Suspect Details stays T4 until ranked-suspect triage needs it."""
+    """#8752 / Workspace v5: Domain Suspect Details stays collapsed inside row 2020."""
     dashboard = load_dashboard(_DASHBOARD_DIR / "bioetl-incident-v1.json")
     row = next(
-        panel for panel in dashboard.get("panels", []) if panel.get("id") == 2099
+        panel for panel in dashboard.get("panels", []) if panel.get("id") == 2020
     )
     assert row.get("collapsed") is True
     nested_ids = {child.get("id") for child in (row.get("panels") or [])}
@@ -594,15 +599,14 @@ def test_incident_alert_evidence_is_collapsed_below_the_fold() -> None:
     assert 2006 not in root_ids
     assert 2007 not in root_ids
     alerts = next(panel for panel in root if panel.get("id") == 2005)
-    assert alerts["gridPos"]["y"] == FIRST_WINDOW_Y + 2
+    assert alerts["gridPos"]["y"] == FIRST_WINDOW_Y
+    assert 2001 not in root_ids
     row = next(panel for panel in root if panel.get("id") == 2020)
     assert row.get("type") == "row"
     assert row.get("collapsed") is True
     assert alerts["gridPos"]["y"] + alerts["gridPos"]["h"] <= row["gridPos"]["y"]
     scope_status = next(panel for panel in root if panel.get("id") == 9401)
     assert scope_status["gridPos"]["y"] == 2
-    actions = next(panel["gridPos"] for panel in root if panel["id"] == 2001)
-    assert actions["y"] + actions["h"] == alerts["gridPos"]["y"]
     first_diagnosis = alerts["gridPos"]["y"] + alerts["gridPos"]["h"]
     early_rows = [
         (p["id"], p["gridPos"]["y"])
@@ -611,9 +615,7 @@ def test_incident_alert_evidence_is_collapsed_below_the_fold() -> None:
     ]
     assert early_rows == [
         (8809, first_diagnosis),
-        (32010, first_diagnosis + 1),
-        (32005, first_diagnosis + 2),
-        (2020, first_diagnosis + 3),
+        (2020, first_diagnosis + 1),
     ]
     nested_ids = {child.get("id") for child in (row.get("panels") or [])}
-    assert nested_ids == {2006, 2007}
+    assert {2006, 2007, 22010, 22005, 2002, 2003, 2004, 22011, 22012} == nested_ids

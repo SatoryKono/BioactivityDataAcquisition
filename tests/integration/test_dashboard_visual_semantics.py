@@ -26,7 +26,7 @@ pytestmark = pytest.mark.integration
 def test_dq_canvas_uses_saved_exclusions_frame_without_inventing_rates() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-overview-v2.json"))
     quality = next(p for p in get_dashboard_panels(dashboard) if p["id"] == 9482)
-    assert quality["type"] == "canvas"
+    assert quality["type"] == "table"
     assert (
         quality["fieldConfig"]["defaults"]["noValue"]
         == "No result · inspect source panel 9002"
@@ -84,7 +84,7 @@ def test_saved_evidence_without_a_value_uses_neutral_theme_text(profile: str) ->
         ("bioetl-overview-v2.json", {9603, 9606}),
     ):
         dashboard = load_dashboard(Path("grafana") / profile / name)
-        panels = {panel["id"]: panel for panel in dashboard["panels"]}
+        panels = {panel["id"]: panel for panel in get_dashboard_panels(dashboard)}
         for panel_id in dashboard_ids:
             thresholds = panels[panel_id]["fieldConfig"]["defaults"]["thresholds"]
             assert thresholds["steps"] == [{"value": None, "color": "text"}]

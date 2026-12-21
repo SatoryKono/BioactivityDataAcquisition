@@ -151,13 +151,16 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | 99 | Review Run Context | table |
 | 9002 | Review Run Domains | table |
 | 9300 | Review Run Identity | table |
+| 9510 | Monitor Fleet & Global Alerts | row |
 | 9605 | Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | stat |
 | 9606 | Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | stat |
 | 2005 | Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | table |
+| 9520 | Review Provider Evidence & Checks | row |
 | 9480 | Review Provider Evidence | table |
-| 9481 | Review Provider Check | canvas |
+| 9481 | Review Provider Check | table |
+| 9530 | Review Stages, Contract Exclusions & FK Scope | row |
 | 9460 | Review Selected Run Stages | table |
-| 9482 | Review Contract Exclusions | canvas |
+| 9482 | Review Contract Exclusions | table |
 | 9483 | Review FK Comparison Scope | table |
 <!-- END SHIPPED PANEL INVENTORY -->
 

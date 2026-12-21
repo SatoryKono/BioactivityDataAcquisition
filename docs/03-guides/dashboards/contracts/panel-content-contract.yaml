@@ -2048,21 +2048,6 @@ dashboards:
         fixture_cases:
         - not_applicable
         render_profiles: *id001
-      '2001':
-        title: ''
-        role: guidance
-        tier: 4
-        scope: global
-        scope_class: global
-        evidence_source: grafana_builtin
-        empty_state_class: unsupported
-        state_model:
-        - N/A
-        required_copy:
-        - operator_guidance
-        fixture_cases:
-        - not_applicable
-        render_profiles: *id001
       '2002':
         title: Inspect Runtime Suspects
         role: forensic_table
@@ -2221,22 +2206,7 @@ dashboards:
         - first_window_dark
         - first_window_light
       '2020':
-        title: Review Alert Evidence
-        role: row_group
-        tier: 4
-        scope: global
-        scope_class: global
-        evidence_source: grafana_builtin
-        empty_state_class: unsupported
-        state_model:
-        - N/A
-        required_copy:
-        - operator_guidance
-        fixture_cases:
-        - not_applicable
-        render_profiles: *id001
-      '2099':
-        title: Domain Suspect Details · GLOBAL / CURRENT
+        title: Inspect Global Alerts, Suspects & Domain Evidence
         role: row_group
         tier: 4
         scope: global
@@ -2251,11 +2221,11 @@ dashboards:
         - not_applicable
         render_profiles: *id001
       '2100':
-        title: Inspect Selected Run Summary
+        title: Inspect Selected Run & Workflow Evidence
         role: row_group
         tier: 4
-        scope: selected_run
-        scope_class: selected_run
+        scope: global
+        scope_class: global
         evidence_source: grafana_builtin
         empty_state_class: unsupported
         state_model:
@@ -2485,7 +2455,7 @@ dashboards:
         render_profiles:
         - desktop_dark
       '8808':
-        title: Fleet run outcomes and accounting
+        title: Inspect Fleet Outcomes & Provider Alerts
         role: row_group
         tier: 4
         scope: global
@@ -2534,7 +2504,7 @@ dashboards:
         - not_applicable
         render_profiles: *id005
       '8811':
-        title: Fleet manifests and lineage
+        title: Inspect Fleet Replay, Manifests & Lineage
         role: row_group
         tier: 4
         scope: global
@@ -2551,38 +2521,8 @@ dashboards:
         - full_dark
         - full_light
         - zoom_200
-      '8812':
-        title: Fleet provider and quality alerts
-        role: row_group
-        tier: 4
-        scope: global
-        scope_class: global
-        evidence_source: grafana_builtin
-        empty_state_class: unsupported
-        state_model:
-        - N/A
-        required_copy:
-        - operator_guidance
-        fixture_cases:
-        - not_applicable
-        render_profiles: *id006
       '8813':
-        title: Fleet stages and runtime errors
-        role: row_group
-        tier: 4
-        scope: global
-        scope_class: global
-        evidence_source: grafana_builtin
-        empty_state_class: unsupported
-        state_model:
-        - N/A
-        required_copy:
-        - operator_guidance
-        fixture_cases:
-        - not_applicable
-        render_profiles: *id006
-      '8814':
-        title: Fleet replay, checkpoints and ledger
+        title: Inspect Fleet Stages, Errors & Blockers
         role: row_group
         tier: 4
         scope: global
@@ -2597,37 +2537,7 @@ dashboards:
         - not_applicable
         render_profiles: *id006
       '8815':
-        title: Fleet storage and process signals
-        role: row_group
-        tier: 4
-        scope: global
-        scope_class: global
-        evidence_source: grafana_builtin
-        empty_state_class: unsupported
-        state_model:
-        - N/A
-        required_copy:
-        - operator_guidance
-        fixture_cases:
-        - not_applicable
-        render_profiles: *id006
-      '8816':
-        title: Fleet audit storage
-        role: row_group
-        tier: 4
-        scope: global
-        scope_class: global
-        evidence_source: grafana_builtin
-        empty_state_class: unsupported
-        state_model:
-        - N/A
-        required_copy:
-        - operator_guidance
-        fixture_cases:
-        - not_applicable
-        render_profiles: *id006
-      '8817':
-        title: Runtime blocker diagnostics
+        title: Inspect Fleet Storage, Process & Audit
         role: row_group
         tier: 4
         scope: global
@@ -2765,21 +2675,6 @@ dashboards:
         - telemetry_absent
         - backend_error
         render_profiles: *id001
-      '9450':
-        title: Inspect Saved Run Evidence · Data Quality
-        role: row_group
-        tier: 4
-        scope: global
-        scope_class: global
-        evidence_source: grafana_builtin
-        empty_state_class: unsupported
-        state_model:
-        - N/A
-        required_copy:
-        - operator_guidance
-        fixture_cases:
-        - not_applicable
-        render_profiles: *id003
       '9451':
         title: Inspect Selected Run Domains · Data Quality
         role: forensic_table
@@ -2859,7 +2754,7 @@ dashboards:
         - crit
         - telemetry_absent
         - backend_error
-        render_profiles: &id012
+        render_profiles: &id011
         - full_dark
         - full_light
         - zoom_200
@@ -2891,24 +2786,6 @@ dashboards:
         - backend_error
         render_profiles:
         - desktop_dark
-      '9700':
-        title: Inspect Current Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h
-        role: row_group
-        tier: 4
-        scope: global
-        scope_class: global
-        evidence_source: grafana_builtin
-        empty_state_class: unsupported
-        state_model:
-        - N/A
-        required_copy:
-        - operator_guidance
-        fixture_cases:
-        - not_applicable
-        render_profiles: &id008
-        - full_dark
-        - full_light
-        - zoom_200
       '9701':
         title: Review Snapshot Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}
         role: evidence_table
@@ -2930,7 +2807,10 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id008
+        render_profiles:
+        - full_dark
+        - full_light
+        - zoom_200
       '9991':
         title: ''
         role: guidance
@@ -3052,7 +2932,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: &id009
+        render_profiles: &id008
         - full_dark
         - full_light
         - zoom_200
@@ -3077,7 +2957,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id009
+        render_profiles: *id008
       '22011':
         title: Inspect Global Signal Measurements · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}
         role: forensic_table
@@ -3128,39 +3008,6 @@ dashboards:
         - full_dark
         - full_light
         - zoom_200
-      '32005':
-        title: Browse Global Alerts
-        role: row_group
-        tier: 4
-        scope: global
-        scope_class: global
-        evidence_source: grafana_builtin
-        empty_state_class: unsupported
-        state_model:
-        - N/A
-        required_copy:
-        - operator_guidance
-        fixture_cases:
-        - not_applicable
-        render_profiles: &id010
-        - full_dark
-        - full_light
-        - zoom_200
-      '32010':
-        title: Browse Global Suspects
-        role: row_group
-        tier: 4
-        scope: global
-        scope_class: global
-        evidence_source: grafana_builtin
-        empty_state_class: unsupported
-        state_model:
-        - N/A
-        required_copy:
-        - operator_guidance
-        fixture_cases:
-        - not_applicable
-        render_profiles: *id010
   bioetl-overview-v2:
     panels:
       '99':
@@ -3326,7 +3173,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: &id011
+        render_profiles: &id009
         - full_dark
         - full_light
         - zoom_200
@@ -3339,14 +3186,14 @@ dashboards:
         evidence_source: ops_http
         empty_state_class: select_run
         state_model:
+        - VALID_EMPTY
+        - UNKNOWN
+        - ERROR
+        - TELEMETRY_ABSENT
         - OK
         - WARN
         - CRIT
-        - UNKNOWN
         - INCOMPLETE
-        - ERROR
-        - VALID_EMPTY
-        - TELEMETRY_ABSENT
         required_copy:
         - evidence_scope
         - no_data
@@ -3357,7 +3204,7 @@ dashboards:
         - crit
         - telemetry_absent
         - backend_error
-        render_profiles: *id011
+        render_profiles: *id009
       '9482':
         title: Review Contract Exclusions
         role: indicator
@@ -3367,14 +3214,14 @@ dashboards:
         evidence_source: ops_http
         empty_state_class: select_run
         state_model:
+        - VALID_EMPTY
+        - UNKNOWN
+        - ERROR
+        - TELEMETRY_ABSENT
         - OK
         - WARN
         - CRIT
-        - UNKNOWN
         - INCOMPLETE
-        - ERROR
-        - VALID_EMPTY
-        - TELEMETRY_ABSENT
         required_copy:
         - evidence_scope
         - no_data
@@ -3414,6 +3261,54 @@ dashboards:
         - full_dark
         - full_light
         - zoom_200
+      '9510':
+        title: Monitor Fleet & Global Alerts
+        role: row_group
+        tier: 4
+        scope: global
+        scope_class: global
+        evidence_source: grafana_builtin
+        empty_state_class: unsupported
+        state_model:
+        - N/A
+        required_copy:
+        - operator_guidance
+        fixture_cases:
+        - not_applicable
+        render_profiles: &id010
+        - full_dark
+        - full_light
+        - zoom_200
+      '9520':
+        title: Review Provider Evidence & Checks
+        role: row_group
+        tier: 4
+        scope: global
+        scope_class: global
+        evidence_source: grafana_builtin
+        empty_state_class: unsupported
+        state_model:
+        - N/A
+        required_copy:
+        - operator_guidance
+        fixture_cases:
+        - not_applicable
+        render_profiles: *id010
+      '9530':
+        title: Review Stages, Contract Exclusions & FK Scope
+        role: row_group
+        tier: 4
+        scope: global
+        scope_class: global
+        evidence_source: grafana_builtin
+        empty_state_class: unsupported
+        state_model:
+        - N/A
+        required_copy:
+        - operator_guidance
+        fixture_cases:
+        - not_applicable
+        render_profiles: *id010
       '9603':
         title: Review Selected Run Status
         role: evidence_table
@@ -3463,7 +3358,7 @@ dashboards:
         - crit
         - telemetry_absent
         - backend_error
-        render_profiles: *id012
+        render_profiles: *id011
       '9605':
         title: Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}
         role: indicator
@@ -3490,7 +3385,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id012
+        render_profiles: *id011
       '9606':
         title: Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}
         role: freshness
@@ -3516,7 +3411,7 @@ dashboards:
         - populated
         - telemetry_absent
         - backend_error
-        render_profiles: *id012
+        render_profiles: *id011
   bioetl-run-explorer-v1:
     panels:
       '1':
@@ -3609,7 +3504,7 @@ dashboards:
         - crit
         - telemetry_absent
         - backend_error
-        render_profiles: &id013
+        render_profiles: &id012
         - full_dark
         - full_light
         - zoom_200
@@ -3657,7 +3552,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Active alerts per Grafana instance. Replicas may hold the same alerts. Compare lines separately. Gaps indicate missing telemetry, not zero.
           datasource:
@@ -3702,7 +3597,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Aggregated over all Grafana nodes.
           datasource:
@@ -3762,7 +3657,7 @@ dashboards:
         - crit
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Dashboard inventory at the selected range end. Each reporting Grafana target gives a dashboard count. Replicas can share a database, so compare counts separately. Missing targets leave coverage unknown. Check the Grafana scrape and query errors before investigating a drop.
           datasource:
@@ -3811,7 +3706,7 @@ dashboards:
         - crit
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Total user count per reporting Grafana target at the selected range end. Replicas may share the same user directory. If a target is missing or the query fails, check scrape health before comparing with the user directory.
           datasource:
@@ -3860,7 +3755,7 @@ dashboards:
         - crit
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Saved playlists per reporting Grafana target at the selected range end. Replicas can report the same playlists. Only a returned zero confirms an empty count for that target. Check missing scrapes or query errors before reviewing playlist changes.
           datasource:
@@ -3905,7 +3800,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: 'Requests per second for job="grafana". Each line sums irate over a 5-minute window for one response counter: api (API), proxy (proxy), web (page).'
           datasource:
@@ -3965,7 +3860,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Total over the selected period. Estimated completed requests over the selected range, excluding WebSocket upgrades. Counter increases are calculated per series before summing by handler, so instance restarts do not subtract traffic.
           datasource:
@@ -4011,7 +3906,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Completed HTTP codes 100–599 grouped by class. WebSocket (-1) is the live upgrade endpoint and is outside the HTTP denominator. All series show requests per second over 5 minutes.
           datasource:
@@ -4063,7 +3958,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Identify one Grafana build at the selected range end. topk(1) selects one info series by value. The version is a label and the unitless 1 marks presence. Ties can hide other builds. Check both info metrics per instance for mixed versions, missing data or query errors.
           datasource:
@@ -4108,7 +4003,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Counts active Prometheus alert instances by state over the selected range. FIRING uses a solid line and PENDING uses a dashed line. Missing samples leave gaps. No data means neither state reported a sample or Prometheus is unavailable. Check the datasource before concluding there are no alerts.
           datasource:
@@ -4164,7 +4059,7 @@ dashboards:
         - crit
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Use Refresh to request a new snapshot. The 5m window applies to HTTP rates only. Completed HTTP codes 100–599 for job=grafana. 5xx is a percentage of the same requests. No telemetry includes an undefined ratio with zero traffic. The raw -1 label is outside the HTTP denominator.
           datasource:
@@ -4233,7 +4128,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Raw status_code labels for Grafana requests. The -1 label is observed on GET /api/live/ws and is outside the HTTP denominator.
           datasource:
@@ -4270,7 +4165,7 @@ dashboards:
         - operator_guidance
         fixture_cases:
         - not_applicable
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Expand for dashboards, users, playlists and the software build.
           datasource: null
@@ -4306,7 +4201,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Track the count of loaded TSDB blocks per reporting Prometheus instance at each step of the selected range. Gaps leave the block count unknown. Check scrape or query errors first, then compare unexpected drops with retention and compaction logs.
           datasource:
@@ -4351,7 +4246,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Track samples appended per second across reporting Prometheus instances. At each step, irate uses the last two samples within 5 minutes per counter before summing. Missing instances can lower the total. Check query errors and scrape health before diagnosing an ingestion drop.
           datasource:
@@ -4397,7 +4292,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Maximum five-minute per-target p95 by job in seconds is always kept. Equal, known timeouts appear as one reference in seconds. When known limits differ, jobs with a known timeout also appear as a percentage of that timeout on the right axis, with an 80% reference. Jobs without a known limit stay as absolute seconds only. Verified config values expire on reload.
           datasource:
@@ -4469,7 +4364,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Compare process memory in bytes at each step of the selected range. Resident memory is summed across reporting instances. Virtual memory is shown per instance and includes address space outside RAM. Check missing scrapes or query errors before comparing resident usage with memory limits.
           datasource:
@@ -4521,7 +4416,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Track TSDB compaction over a rolling 5 minutes. The p99 duration in seconds uses pooled histogram bucket rates. Per-series irate shows executed, failed and triggered compactions per second. No observations leave p99 undefined. Missing targets can skew p99. Check scrapes, query errors and compaction logs.
           datasource:
@@ -4595,7 +4490,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Active appenders summed across Prometheus instances.
           datasource:
@@ -4640,7 +4535,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Check TSDB block reloads from disk and failed reloads per second for each reporting series. Each point uses a 5-minute counter rate. Missing series leave activity unknown. Check scrapes and query errors before investigating failures in the storage logs.
           datasource:
@@ -4694,7 +4589,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Track the number of chunks in the TSDB head per reporting Prometheus instance at each step of the selected range. Missing series leave memory pressure uncertain. Check scrapes and query errors, then compare growth with ingestion and resident memory.
           datasource:
@@ -4739,7 +4634,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Compare rule evaluation latency in seconds at each step. Each quantile shows the maximum reported summary value across instances over their own summary windows. Missing instances can hide a slower evaluator. Check scrape and query errors, then inspect rule groups for missed iterations.
           datasource:
@@ -4784,7 +4679,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Track TSDB head garbage collection over 5 minutes. The mean in seconds per collection is the sum of duration rates divided by the sum of collection rates. Each series also shows collections per second using irate. Without collections the mean is undefined. Missing targets can skew the mean. Check scrape and query errors.
           datasource:
@@ -4846,7 +4741,7 @@ dashboards:
         - crit
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: prometheus_tsdb_wal_corruptions_total{job="prometheus"}. Zero is measured; no matching series is METRIC ABSENT. A datasource/query error retains the panel error. The value is a cumulative count.
           datasource:
@@ -4891,7 +4786,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Track the reported p99 query duration in seconds per engine slice and instance. Each point uses the summary window defined by the exporter. A slice without observations can have an undefined p99. Check missing scrapes or query errors, then inspect slow queries for the affected slice.
           datasource:
@@ -4936,7 +4831,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Compare scheduled rule group evaluations per second, including missed iterations, with missed evaluations per second. Each series uses a rolling 5-minute rate per group and instance. Missing series leave coverage unknown. Check scrapes and query errors, then compare group duration with its evaluation interval.
           datasource:
@@ -4988,7 +4883,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: DOWN takes priority. MISSING DATA marks an incomplete observation. SLOW means p95 reaches 80% of that job's timeout over 5 minutes. An absent timeout is distinct from a measured zero target count. Targets is the configured pool size. Up counts targets with a successful latest scrape among observed samples. Missing samples can make Up incomplete. Open the target inventory for per-pool counts.
           datasource:
@@ -5067,7 +4962,7 @@ dashboards:
         - crit
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Measured Prometheus pool membership. Zero is an empty group; missing inventory has no series. View scrape health for the count with successful latest scrapes.
           datasource:
@@ -5112,7 +5007,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id013
+        render_profiles: *id012
         service_observation:
           purpose: Open file descriptors summed across Prometheus instances.
           datasource:

@@ -59,8 +59,8 @@ def test_overview_dq_timeline_hides_dotstar_and_in_band_state() -> None:
     ids = {p["id"] for p in get_dashboard_panels(dashboard)}
     assert {9018, 9019, 9020}.isdisjoint(ids)
     quality = _panel(dashboard, 9482)
-    assert quality["type"] == "canvas"
-    # Accepted audit model: canvas empty-state points operators to donor panel 9002.
+    assert quality["type"] == "table"
+    # Workspace v5: accessible 1-row table replaces canvas; empty-state points to donor 9002.
     assert quality["fieldConfig"]["defaults"]["noValue"] == (
         "No result · inspect source panel 9002"
     )
@@ -107,9 +107,9 @@ def test_incident_current_alerts_and_runbook_follow_first_window() -> None:
     alert = _panel(dashboard, 2005)
     suspects = _panel(dashboard, 2010)
     grid = alert.get("gridPos") or {}
-    assert grid["y"] == FIRST_WINDOW_Y + 2
-    actions = _panel(dashboard, 2001)["gridPos"]
-    assert actions["y"] + actions["h"] == grid["y"]
+    assert grid["y"] == FIRST_WINDOW_Y
+    assert 2001 not in _root_ids(dashboard)
+    assert suspects["gridPos"]["y"] + suspects["gridPos"]["h"] == grid["y"]
     expected = root_panel_geometry("canonical")[_INCIDENT.name]
     assert grid == expected[2005]
     assert suspects["gridPos"] == expected[2010]
@@ -161,3 +161,70 @@ def test_run_id_selector_and_recent_runs_do_not_label_uuid_as_count() -> None:
     assert rename["saved_evidence_status"] == "Saved Evidence"
     assert rename["replay_readiness_status"] == "Replay Readiness"
     assert "run_id" in organize["indexByName"]
+
+
+@pytest.mark.parametrize("profile", ("dashboards", "dashboards-adaptive"))
+def test_coherent_operator_workspace_v5_contracts(profile: str) -> None:
+    """Workspace v5: Hero scale, zero canvas, consolidated rows, scope-preserving CTAs."""
+    base = Path("grafana") / profile
+
+    # 1. Zero canvas panels across all 5 operator dashboards (DASH-AUD-005).
+    for path in sorted(base.glob("bioetl-*.json")):
+        board = load_dashboard(path)
+        canvas_ids = [
+            p["id"] for p in get_dashboard_panels(board) if p.get("type") == "canvas"
+        ]
+        assert not canvas_ids, (
+            f"{profile}/{path.name} still has canvas panels: {canvas_ids}"
+        )
+
+    # 2. Two-tier Hero stat typography (DASH-AUD-010).
+    expected_hero_sizes = {
+        ("bioetl-control-plane-v1.json", 9422): (16, 24),
+        ("bioetl-incident-v1.json", 9401): (16, 24),
+        ("bioetl-overview-v2.json", 9604): (16, 16),
+        ("bioetl-dq-v2.json", 9400): (16, 16),
+        ("bioetl-dq-v2.json", 9402): (16, 16),
+    }
+    for (filename, panel_id), (title_sz, value_sz) in expected_hero_sizes.items():
+        board = load_dashboard(base / filename)
+        panel = _panel(board, panel_id)
+        if panel.get("type") == "stat":
+            text_opts = (panel.get("options") or {}).get("text") or {}
+            assert (text_opts.get("titleSize"), text_opts.get("valueSize")) == (
+                title_sz,
+                value_sz,
+            ), (profile, filename, panel_id, text_opts)
+
+    # 3. Overview 3 collapsed rows & Incident 7 consolidated rows (DASH-AUD-003).
+    overview = load_dashboard(base / "bioetl-overview-v2.json")
+    ov_rows = [p["id"] for p in overview["panels"] if p.get("type") == "row"]
+    assert ov_rows == [9510, 9520, 9530]
+    incident = load_dashboard(base / "bioetl-incident-v1.json")
+    inc_rows = [p["id"] for p in incident["panels"] if p.get("type") == "row"]
+    assert inc_rows == [8809, 2020, 2100, 8808, 8813, 8811, 8815]
+    assert 2001 not in {p["id"] for p in get_dashboard_panels(incident)}
+
+    # 4. Incident 2010 -> 22010 full-list handoff preserves all scope vars (DASH-AUD-001).
+    suspects = _panel(incident, 2010)
+    full_links = [
+        link["url"]
+        for link in (suspects.get("links") or [])
+        if "viewPanel=22010" in str(link.get("url") or "")
+    ]
+    assert len(full_links) == 1
+    for token in (
+        "${workflow:queryparam}",
+        "${pipeline:queryparam}",
+        "${run_type:queryparam}",
+        "${run_id:queryparam}",
+        "${__url_time_range}",
+    ):
+        assert token in full_links[0], (profile, token, full_links[0])
+
+    # 5. Workspace v5 panel-level CTAs present (DASH-AUD-011).
+    for panel_id in (9606, 9480, 9460):
+        assert _panel(overview, panel_id).get("links"), (profile, "overview", panel_id)
+    dq = load_dashboard(base / "bioetl-dq-v2.json")
+    for panel_id in (9451, 9460):
+        assert _panel(dq, panel_id).get("links"), (profile, "dq", panel_id)

@@ -63,9 +63,9 @@ def test_full_profile_inventory_counts_effective_sources(profile: str) -> None:
     operator = layout_dashboard_files(profile)
     service = service_files(profile)
     assert set(inventory) == {*operator, *service}
-    # 149 operator panels (3+13+14+9+110 after removing non-data text panel 9452
-    # in bioetl-dq-v2) + 30 service panels (14+16) = 179 total panels.
-    assert sum(row["panel_count"] for row in inventory.values()) == 179
+    # 142 operator panels (3+13+17+9+100 in Workspace v5: Overview +3 collapsed
+    # rows, Incident -10 retired rows/2001) + 30 service panels (14+16) = 172.
+    assert sum(row["panel_count"] for row in inventory.values()) == 172
     assert sum(inventory[path]["data_bearing_count"] for path in operator) == 112
     assert sum(inventory[path]["data_bearing_count"] for path in service) == 29
     assert sum(row["data_bearing_count"] for row in inventory.values()) == 141

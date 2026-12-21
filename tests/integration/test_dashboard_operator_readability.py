@@ -60,7 +60,12 @@ def test_overview_stages_and_quality_are_outside_saved_evidence() -> None:
     )
     panels = {panel["id"]: panel for panel in get_dashboard_panels(dashboard)}
     provider, stages, quality = (panels[i] for i in (9480, 9460, 9482))
-    assert stages["gridPos"]["y"] == provider["gridPos"]["y"] + provider["gridPos"]["h"]
+    provider_row = next(p for p in dashboard["panels"] if p["id"] == 9520)
+    stages_row = next(p for p in dashboard["panels"] if p["id"] == 9530)
+    assert provider_row["collapsed"] is True and stages_row["collapsed"] is True
+    assert stages_row["gridPos"]["y"] == provider_row["gridPos"]["y"] + 1
+    assert provider["id"] in {p["id"] for p in provider_row["panels"]}
+    assert {stages["id"], quality["id"]} <= {p["id"] for p in stages_row["panels"]}
     assert quality["gridPos"] == {**stages["gridPos"], "x": 15, "w": 9}
     assert stages["datasource"].get("uid") == "-- Dashboard --"
     assert stages["targets"][0].get("panelId") == 9002

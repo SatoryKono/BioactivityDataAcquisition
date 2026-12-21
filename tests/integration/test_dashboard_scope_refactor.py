@@ -282,7 +282,7 @@ def test_provider_reason_and_causes_share_empty_state() -> None:
     assert "bioetl_provider_current_cause" in expr
     assert "run_id" not in expr
     overview = _load(DASHBOARD_DIR / "bioetl-overview-v2.json")
-    saved = next(p for p in overview["panels"] if p["id"] == 9480)
+    saved = next(p for p in _iter_panels(overview["panels"]) if p["id"] == 9480)
     assert saved["datasource"]["uid"] == "-- Dashboard --"
     assert saved["targets"][0]["panelId"] == 9002
     donor = next(p for p in overview["panels"] if p["id"] == 9002)

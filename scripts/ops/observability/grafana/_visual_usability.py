@@ -546,7 +546,7 @@ def apply_visual_usability(payload: dict) -> None:
         handler(p)
     if payload["uid"] == "bioetl-dq-v2" and 9103 in p:
         p[9103]["gridPos"]["h"] = 2
-    if payload["uid"] == "bioetl-incident-v1":
+    if payload["uid"] == "bioetl-incident-v1" and 2001 in p:
         p[2001]["gridPos"].update(y=5, h=3)
     # Keep useful evidence tables compact with explicit pagination, not huge repeated placeholders.
     if 9451 in p and 9452 in p:

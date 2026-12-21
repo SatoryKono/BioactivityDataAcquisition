@@ -113,17 +113,29 @@ def _fleet_rows(data: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def apply_incident(data: dict[str, Any]) -> dict[str, int]:
-    saved = _by_id(data, 9450)
-    domains = next(
+    saved = next(
         (
             panel
-            for panel in saved.get("panels", [])
-            if panel.get("id") == DOMAINS_PANEL_ID
+            for panel in data["panels"]
+            if panel.get("id") in {9450, 2100}
+            and any(c.get("id") == DOMAINS_PANEL_ID for c in panel.get("panels", []))
         ),
         None,
     )
+    domains = (
+        next(
+            (
+                panel
+                for panel in saved.get("panels", [])
+                if panel.get("id") == DOMAINS_PANEL_ID
+            ),
+            None,
+        )
+        if saved is not None
+        else None
+    )
     if domains is None:
-        raise ValueError(f"panel {DOMAINS_PANEL_ID} missing from row 9450")
+        raise ValueError(f"panel {DOMAINS_PANEL_ID} missing from row 9450/2100")
     bands = sum(reflow_fleet_row(row) for row in _fleet_rows(data))
     height_before = int((domains.get("gridPos") or {}).get("h") or 0)
     domains.setdefault("gridPos", {})["h"] = DOMAINS_HEIGHT
