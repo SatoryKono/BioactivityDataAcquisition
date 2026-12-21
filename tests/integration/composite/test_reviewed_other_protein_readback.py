@@ -19,7 +19,8 @@ from bioetl.infrastructure.observability.noop_logger import NoOpLogger
 from bioetl.infrastructure.storage.gold_writer import GoldWriter
 from iuphar_target_class.addressed_profile import GOLD_FIELDS, fingerprint
 from iuphar_target_class.reviewed_profile import load_other_protein_profile
-from tests.integration.composite.test_receptor_gold_readback import _project
+from tests.contract._rf103_delta import restore, roundtrip_silver, snapshot
+from tests.integration.composite.test_receptor_gold_readback import PARTIAL, _project
 
 pytestmark = [pytest.mark.integration, pytest.mark.no_api]
 ROOT = Path(__file__).resolve().parents[3]
@@ -75,6 +76,7 @@ def _check_controls(packet, registry):
     assert len(controls) == len({r[0] for r in controls}) == 74
     assert len(probes) == len({r[0] for r in probes}) == 37
     assert set(registry).isdisjoint(r[0] for r in controls)
+    assert {r[2] for r in probes} == {r["approved_label"] for r in registry.values()}
     assert Counter(r[2] for r in controls) == {r[2]: 2 for r in probes}
     assert {k for k, anchor, _ in controls if anchor == "CHEMBL4680035"} == {
         "CHEMBL4523435",
@@ -101,40 +103,25 @@ def _verify_control_inputs(folder, packet):
     ]
 
 
-def _physical_tables(root, ids, packet):
+async def _physical_tables(root, ids, packet, tmp_path):
     pins = json.loads((DATA / "14830/manifest.json").read_bytes())["inputs"]
     tables = {}
     for layer in ("silver", "gold"):
-        pin = pins[layer]
-        path = root / layer / "chembl/target"
-        table = DeltaTable(path, version=pin["version"])
-        assert table.metadata().id == pin["delta_id"]
-        (uri,) = table.file_uris()
-        part = Path(uri).resolve()
-        assert part.is_relative_to(path.resolve()) and part.name == pin["file"]
-        assert sha256(part.read_bytes()).hexdigest() == pin["file_sha256"]
-        fields = [k for k in GOLD_FIELDS if layer == "gold" or k != "_is_current"]
-        batch = table.to_pyarrow_dataset().to_table(columns=fields)
-        keys = batch.column("target_id").to_pylist()
-        assert len(keys) == len(set(keys)) == pin["rows"]
-        assert (
-            sha256("".join(k + "\n" for k in sorted(keys)).encode()).hexdigest()
-            == pin["sorted_ids_lf"]
-        )
-        tables[layer] = {
-            r["target_id"]: r for r in batch.to_pylist() if r["target_id"] in ids
-        }
+        rows = snapshot(root / layer / "chembl/target", pins[layer], layer)
+        tables[layer] = {key: rows[key] for key in ids}
     assert packet["snapshot"] == {
         "part_sha256": pins["gold"]["file_sha256"],
         **{k: pins["gold"][k] for k in ("version", "delta_id", "profile_sha256")},
     }
-    assert tables["silver"].keys() == tables["gold"].keys() == ids
-    for key, original in tables["silver"].items():
-        assert all(tables["gold"][key][k] == v for k, v in original.items())
-    return tables["gold"]
+    silver = await roundtrip_silver(tmp_path / "silver", tables["silver"])
+    source = {
+        key: {field: row[field] for field in GOLD_FIELDS}
+        for key, row in tables["gold"].items()
+    }
+    return source, silver
 
 
-async def _read_back(rows, tmp_path):
+async def _read_back(rows, tmp_path, silver):
     schema = resolve_composite_target_gold_schema("1.7.0").to_schema()
     public = set(GOLD_FIELDS) & schema.columns.keys()
     writer = GoldWriter(base_path=tmp_path, logger=NoOpLogger())
@@ -146,6 +133,10 @@ async def _read_back(rows, tmp_path):
     assert len(batch) == len(rows) and observed.keys() == rows.keys()
     restored = {}
     for key, row in rows.items():
+        assert all(observed[key][k] == v for k, v in PARTIAL.items())
+        if silver is not None:
+            restored[key] = restore(row, silver[key], observed[key])
+            continue
         assert all(observed[key][k] == row[k] for k in public)
         restored[key] = {
             k: observed[key][k] if k in public else row[k] for k in GOLD_FIELDS
@@ -197,10 +188,11 @@ async def test_reviewed_other_protein_readback(tmp_path: Path) -> None:
     connected = json.loads((DATA / "14825/connection.json").read_bytes())
     source = connected["examples"]
     assert len(source) == 5 and "CHEMBL1075127" in source
+    silver = None
     if archive := os.environ.get("RF104_OUTPUT"):
         ids = registry.keys() | {r[0] for r in packet["controls"]}
-        source = _physical_tables(Path(archive), ids, packet)
-    restored = await _read_back(source, tmp_path)
+        source, silver = await _physical_tables(Path(archive), ids, packet, tmp_path)
+    restored = await _read_back(source, tmp_path / "gold", silver)
     for key in restored.keys() & profile.reviews.keys():
         _challenge(profile, key, restored[key], packet)
     if archive:
