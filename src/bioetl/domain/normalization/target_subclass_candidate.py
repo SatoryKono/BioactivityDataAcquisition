@@ -1,8 +1,4 @@
-"""Internal consistency of a candidate V37 replay against its trusted projection.
-
-The caller supplies an independent projection from the pinned reference. Neither
-a version marker in an imported row nor a new content hash is an admission.
-"""
+"""Validate V37 against an independent pinned projection, never a new content hash."""
 
 from __future__ import annotations
 
@@ -40,16 +36,18 @@ _FALLBACK_REASONS = {
 }
 
 
+def _has_parent_or_no_labels(parent: object, labels: object) -> bool:
+    return labels in (None, "[]") or (isinstance(parent, str) and bool(parent.strip()))
+
+
 def matches_unprojected_subclasses(row: _Record) -> bool:
     """Keep the selected source labels unless an explicit projection replaces them."""
     current = row.get("effective_subclasses")
     if NUCLEAR_RECEPTOR_SUBCLASS in json.loads(str(current or "[]")):
         return False
     parent = row.get("effective_class")
-    if not isinstance(parent, str) or not parent.strip():
-        return current is None or current == "[]"
     if parent not in ("Receptor", "Ion Channel", "Other Protein Target"):
-        return True
+        return _has_parent_or_no_labels(parent, current)
     source = row.get("effective_source")
     official = row.get("iuphar_subclasses", "[]")
     if row.get("target_subclass_status") == "official":
