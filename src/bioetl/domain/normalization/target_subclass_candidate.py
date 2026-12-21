@@ -1,8 +1,4 @@
-"""Internal consistency of a candidate V37 replay against its trusted projection.
-
-The caller supplies an independent projection from the pinned reference. Neither
-a version marker in an imported row nor a new content hash is an admission.
-"""
+"""Validate V37 against an independent pinned projection, never a new content hash."""
 
 from __future__ import annotations
 
@@ -16,22 +12,11 @@ from bioetl.domain.config.target_classification import (
 from bioetl.domain.normalization.reference_ids import normalize_target_taxon_id
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.domain.normalization.target_effective_subclass_scope import (
-    L2A_PROFILE,
-    L2B_PROFILE,
-    L2C_PROFILE,
-    OFFLINE_SUBCLASS_SNAPSHOT,
-    REVIEWED_ENTRY_VERSIONS,
-    SPECIES_GROUP_COMPONENTS,
     row_accessions,
     transporter_subgroup,
 )
-from bioetl.domain.normalization.target_family_subclass_catalog import (
-    FAMILY_SUBCLASS_RELEASE,
-    FAMILY_SUBCLASS_SNAPSHOT,
-)
 from bioetl.domain.normalization.target_subclass_reviews import (
     NUCLEAR_RECEPTOR_SUBCLASS,
-    WORKING_REVIEW_RULE,
     WORKING_REVIEW_SOURCE,
     valid_reviewed_working_subclass,
 )
@@ -51,114 +36,8 @@ _FALLBACK_REASONS = {
 }
 
 
-# Public profile digests. The offline snapshots share a release with the
-# operational profile but have different source contents.
-_OFFLINE_PROFILES = frozenset(
-    {
-        L2A_PROFILE,
-        L2B_PROFILE,
-        L2C_PROFILE,
-        "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",  # 005
-        "e1ad32a8dd861809e8d7608a79617d63ed2341e4d5b014b717100081cae0e1cf",  # L2D
-    }
-)
-_OPERATIONAL_PROFILE = (
-    "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"
-)
-_RULES: dict[object, str] = {
-    None: "target-subclass-1.0.0",
-    _PROVIDER: "target-subclass-1.0.0",
-    WORKING_REVIEW_SOURCE: WORKING_REVIEW_RULE,
-    "BioETL reviewed EC": "enzyme-ec-subclasses-1.2.0",
-    "BioETL reviewed protein group": "other-protein-groups-1.0.0",
-}
-
-
-def _source_matches(row: _Record, evidence: _Record) -> bool:
-    source = evidence["source"]
-    rule = evidence["rule_version"]
-    if source == "BioETL reviewed protein group":
-        # This independent review records the Swiss-Prot entry, not GtoPdb.
-        entry = REVIEWED_ENTRY_VERSIONS.get(str(evidence["target_id"]))
-        return (
-            entry is not None
-            and rule == _RULES[source]
-            and evidence["release"] == f"ChEMBL_37 / Swiss-Prot entry {entry}"
-        )
-    if evidence["release"] != FAMILY_SUBCLASS_RELEASE:
-        return False
-    if source == "BioETL":
-        return rule == (
-            _LOCAL_RULE
-            if evidence.get("reason") == "family_consensus_ion_channel"
-            or (
-                row.get("iuphar_subclasses") == "[]"
-                and evidence.get("taxon") == "9606"
-                and evidence["reason"] != "conflicting_transporter_branches"
-            )
-            else _TRANSPORT_RULE
-        )
-    return rule == _RULES.get(source)
-
-
-def _matches_component(row: _Record, evidence: _Record) -> bool:
-    component, accession = evidence["component_id"], evidence["accession"]
-    # Historical projections can abstain from resolving the entire component.
-    if component is None or accession is None:
-        return component is None and accession is None
-    ids = _scope_values(row, "primary_component_id")
-    accessions = _scope_values(row, "component_accessions")
-    if ids and not _same_identifier(row, "primary_component_id", component):
-        return False
-    if accessions and not _same_accession(row, evidence):
-        return False
-    # Compact Composite omits the input columns. The separately persisted EC
-    # observation identifies the component even when no EC class was assigned.
-    raw = row.get("ec_evidence")
-    if not _present(raw):
-        return bool(ids and accessions) and _consistent_uniprot_links(row, evidence)
-    ec = json.loads(str(raw))
-    return (
-        ec["target_id"] == evidence["target_id"]
-        and ec["component_id"] == component
-        and ec["taxon"] == evidence["taxon"]
-        and (
-            ec["accession"] == accession
-            or (
-                ec["accession"] is None
-                and ec["reason"] == "target_taxon_not_specific"
-                and SPECIES_GROUP_COMPONENTS.get(str(evidence["target_id"]))
-                == (component, accession, evidence["taxon"])
-            )
-        )
-        and _consistent_uniprot_links(row, evidence)
-    )
-
-
-def matches_subclass_provenance(row: _Record, evidence: _Record) -> bool:
-    """Check the source pinned by the profile even without a sealed candidate."""
-    # Pre-V37 contracts (e.g. Composite 1.4) do not store the EC axis.
-    # Effective projection validation independently requires the version field.
-    if "effective_subclass_projection_version" not in row:
-        return True
-    profile = evidence["profile_sha256"]
-    if not _present(profile):
-        profile = row.get(
-            "target_class_profile_sha256",
-            row.get("chembl.target.target_class_profile_sha256"),
-        )
-    if profile in _OFFLINE_PROFILES:
-        snapshot = OFFLINE_SUBCLASS_SNAPSHOT
-    elif profile == _OPERATIONAL_PROFILE:
-        snapshot = FAMILY_SUBCLASS_SNAPSHOT
-    else:
-        return True
-    return (
-        evidence["profile_sha256"] == profile
-        and evidence["snapshot_id"] == snapshot
-        and _source_matches(row, evidence)
-        and _matches_component(row, evidence)
-    )
+def _has_parent_or_no_labels(parent: object, labels: object) -> bool:
+    return labels in (None, "[]") or (isinstance(parent, str) and bool(parent.strip()))
 
 
 def matches_unprojected_subclasses(row: _Record) -> bool:
@@ -168,7 +47,7 @@ def matches_unprojected_subclasses(row: _Record) -> bool:
         return False
     parent = row.get("effective_class")
     if parent not in ("Receptor", "Ion Channel", "Other Protein Target"):
-        return True
+        return _has_parent_or_no_labels(parent, current)
     source = row.get("effective_source")
     official = row.get("iuphar_subclasses", "[]")
     if row.get("target_subclass_status") == "official":

@@ -21,6 +21,8 @@ from bioetl.domain.normalization.target_effective_subclass import (
 from bioetl.domain.normalization.target_effective_subclass_scope import (
     L2B_PROFILE,
     L2C_PROFILE,
+)
+from bioetl.domain.normalization.target_subclass_provenance import (
     SPECIES_GROUP_COMPONENTS,
     REVIEWED_ENTRY_VERSIONS,
 )
