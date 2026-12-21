@@ -1,0 +1,309 @@
+{
+  "issue": 14807,
+  "parent": 14627,
+  "base": "bd6ddb2745a182db4a39dcb86c1a7972143f95d6",
+  "decision": "BLOCKED",
+  "cause": "MISSING_VERIFIED_PROFILE_RECEIPT",
+  "qualification": "NOT_RUN",
+  "production_authorized": false,
+  "dates": [
+    "2026-12-21T09:13:41.941446+00:00",
+    "2026-12-21T09:25:42.769217+00:00"
+  ],
+  "cache": {
+    "all_fields_match_except_order": true,
+    "attempts": [
+      {
+        "attempt_id": "rf112-v1-workflow-1",
+        "execution": "NOT_RUN",
+        "relative_root": "reports/local/target53-rf112-unblock-20261221/attempt-chembl-1"
+      },
+      {
+        "attempt_id": "rf112-v1-workflow-2",
+        "execution": "NOT_RUN",
+        "relative_root": "reports/local/target53-rf112-unblock-20261221/attempt-chembl-2"
+      },
+      {
+        "attempt_id": "rf112-v1-composite-1",
+        "execution": "NOT_RUN",
+        "relative_root": "reports/local/target53-rf112-unblock-20261221/attempt-composite-1"
+      },
+      {
+        "attempt_id": "rf112-v1-composite-2",
+        "execution": "NOT_RUN",
+        "relative_root": "reports/local/target53-rf112-unblock-20261221/attempt-composite-2"
+      }
+    ],
+    "batches": 197,
+    "control_cases": 15,
+    "dependencies": {
+      "chembl_protein_class": {
+        "found": 651
+      },
+      "chembl_target_component": {
+        "found": 10702
+      },
+      "chembl_target_protein_classification": {
+        "confirmed_absent": 2,
+        "found": 10712
+      },
+      "uniprot_idmapping": {
+        "confirmed_absent": 158,
+        "found": 10556
+      },
+      "uniprot_protein": {
+        "found": 10546
+      }
+    },
+    "gold": 9142,
+    "historical": 11055,
+    "holds": 213,
+    "holds_controls": 0,
+    "holds_gold": 16,
+    "holds_registry": 6,
+    "list_order_changed": 67,
+    "qualification": "NOT_RUN",
+    "receipt_sha256": "da36741b72ec1d9ec255e29c951d9fd5431ec324d7dafb213c1acf7df05dab24",
+    "registry": 979,
+    "rows": {
+      "idmapping": 10714,
+      "protein": 10546,
+      "protein_class": 905,
+      "target": 11055,
+      "target_component": 10704,
+      "target_protein_classification": 10714
+    },
+    "seed_count": 10714,
+    "seed_hash": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+    "source_responses": 245,
+    "writer_admitted": false
+  },
+  "provenance": {
+    "absences.csv": "0d58480aee239afe8f688bc60844efbc20b32302742755c83754d230dba5f6a3",
+    "accession-identity.csv": "687d7758c54b944207d0e875820f12c66eab00f4b4fce94e4a98ea319ac2d2e0",
+    "bronze-batches.csv": "ca726c51075d2e77bba0f43a7c47100a66466315a81c7a088fc2d3a340743b15",
+    "case-inputs-15.csv": "32e0da4d46665fba94f172f3a3667547965db4ed1d08fdaa3d23ffef4d50c6cd",
+    "composite-coverage.csv": "7083dd7e3ed5a096b13ba04155d5a1386666d1f0520882da1027c74df62709b7",
+    "composite-summary.json": "d2dcc6c9631527a1745ace1a57a7bba6a7597ce747a99bda7bb48ef6a22c590e",
+    "dependencies/chembl_protein_class.csv": "8ffad217194b8c1b9ce9c860873756ff67660acc28cbd5abbd01c33de3dc6131",
+    "dependencies/chembl_target_component.csv": "e715893f379c91b65cecde0471e1342ba80c317a5a1c5ab80cd47e9e25dc57c7",
+    "dependencies/chembl_target_protein_classification.csv": "21533909dd9cec43f616e2a74a0ed7b48af41b1537c657e3edd0c4a46fb117cf",
+    "dependencies/uniprot_idmapping.csv": "f88f12ae1bd4e2d8336353b1163a26205ab792bd3060217b7ef54f6a21e021da",
+    "dependencies/uniprot_protein.csv": "fb76127130a6332dc203a6cd091202e500fa286ecc4020fff37aca65488a45dc",
+    "exceptions.csv": "7be1d10c79971177ed4398633739664c3cdb85ed609f4f8c6c0df04d454afa20",
+    "identity-holds.csv": "131c98d46fa163eabce1b9910a18a88d391b7184c3af3ec4f6e458add07111e3",
+    "inventory.json": "25ea93df2341e4a006f9cdac7fa99fb0d8e20beee8baa7cb6be6fe523066fae3",
+    "keys-readback.json": "c520562b7cf4207d9dd7f64d29d18b98445f98069569fc9644e071a581fb6b21",
+    "negative-probes.json": "b9b30a6e3ef9af8d9ed5feead8f9c30b0c4817d3b535fc4828be87c04cfc7e04",
+    "public-sources.csv": "d857f64886d9aec193ce85de1f84931717b6e2591597bb60cf4790546fbeaf53",
+    "rf100-cli.json": "da36741b72ec1d9ec255e29c951d9fd5431ec324d7dafb213c1acf7df05dab24",
+    "seed-pins.json": "a55de4720b2c1b107083cd415adab6c1dbc491ccd1a8991406ac1dcb9e9d74f8",
+    "seed.csv": "c4da9f06040576c048fc8dda279953fedea91d505377833a2cf4fd104d448940",
+    "source-manifest.json": "e7ee08511fe42bc8cecc1bb3bc0923f9bfce4a0e4df29716eed80959eb0e26b1",
+    "target-diff.csv": "b70980352b47503c191831af6ed232bc076dbe22dbf7b624d2ee8ce8d40ba371"
+  },
+  "admission": {
+    "candidate": "e1ad32a8dd861809e8d7608a79617d63ed2341e4d5b014b717100081cae0e1cf",
+    "candidate_input": "d9214a5177a8b607b219ea73c20a802cb5c940d5b22a79a7fe7f83b8d8dfddb4",
+    "control_acceptance": "438cc2bf299ab81830193e1892bf37c67b603e12c21670ce01bd6fd0a4f26f29",
+    "control_profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+    "control_status": "GO",
+    "isolated_qualification": {
+      "rf112-v1-composite-1": {
+        "attempt_empty": true,
+        "checks": [
+          {
+            "candidate": {
+              "admitted": false,
+              "error": "Target qualification requires a verified IUPHAR profile receipt",
+              "pipeline": "chembl_target"
+            },
+            "control": {
+              "admitted": true,
+              "error": null,
+              "pipeline": "chembl_target"
+            }
+          },
+          {
+            "candidate": {
+              "admitted": false,
+              "error": "Target qualification requires a verified IUPHAR profile receipt",
+              "pipeline": "composite_target"
+            },
+            "control": {
+              "admitted": true,
+              "error": null,
+              "pipeline": "composite_target"
+            }
+          }
+        ],
+        "execution": "NOT_RUN",
+        "planned_process": "composite",
+        "writer_invoked": false
+      },
+      "rf112-v1-composite-2": {
+        "attempt_empty": true,
+        "checks": [
+          {
+            "candidate": {
+              "admitted": false,
+              "error": "Target qualification requires a verified IUPHAR profile receipt",
+              "pipeline": "chembl_target"
+            },
+            "control": {
+              "admitted": true,
+              "error": null,
+              "pipeline": "chembl_target"
+            }
+          },
+          {
+            "candidate": {
+              "admitted": false,
+              "error": "Target qualification requires a verified IUPHAR profile receipt",
+              "pipeline": "composite_target"
+            },
+            "control": {
+              "admitted": true,
+              "error": null,
+              "pipeline": "composite_target"
+            }
+          }
+        ],
+        "execution": "NOT_RUN",
+        "planned_process": "composite",
+        "writer_invoked": false
+      },
+      "rf112-v1-workflow-1": {
+        "attempt_empty": true,
+        "checks": [
+          {
+            "candidate": {
+              "admitted": false,
+              "error": "Target qualification requires a verified IUPHAR profile receipt",
+              "pipeline": "chembl_target"
+            },
+            "control": {
+              "admitted": true,
+              "error": null,
+              "pipeline": "chembl_target"
+            }
+          },
+          {
+            "candidate": {
+              "admitted": false,
+              "error": "Target qualification requires a verified IUPHAR profile receipt",
+              "pipeline": "composite_target"
+            },
+            "control": {
+              "admitted": true,
+              "error": null,
+              "pipeline": "composite_target"
+            }
+          }
+        ],
+        "execution": "NOT_RUN",
+        "planned_process": "workflow",
+        "writer_invoked": false
+      },
+      "rf112-v1-workflow-2": {
+        "attempt_empty": true,
+        "checks": [
+          {
+            "candidate": {
+              "admitted": false,
+              "error": "Target qualification requires a verified IUPHAR profile receipt",
+              "pipeline": "chembl_target"
+            },
+            "control": {
+              "admitted": true,
+              "error": null,
+              "pipeline": "chembl_target"
+            }
+          },
+          {
+            "candidate": {
+              "admitted": false,
+              "error": "Target qualification requires a verified IUPHAR profile receipt",
+              "pipeline": "composite_target"
+            },
+            "control": {
+              "admitted": true,
+              "error": null,
+              "pipeline": "composite_target"
+            }
+          }
+        ],
+        "execution": "NOT_RUN",
+        "planned_process": "workflow",
+        "writer_invoked": false
+      }
+    },
+    "plans": [
+      {
+        "attempt_id": "rf112-v1-workflow-1",
+        "execution": "NOT_RUN",
+        "ordinal": 1,
+        "process": "workflow",
+        "selected_after_both_pass": true
+      },
+      {
+        "attempt_id": "rf112-v1-workflow-2",
+        "execution": "NOT_RUN",
+        "ordinal": 2,
+        "process": "workflow",
+        "selected_after_both_pass": false
+      },
+      {
+        "attempt_id": "rf112-v1-composite-1",
+        "execution": "NOT_RUN",
+        "ordinal": 1,
+        "process": "composite",
+        "selected_after_both_pass": true
+      },
+      {
+        "attempt_id": "rf112-v1-composite-2",
+        "execution": "NOT_RUN",
+        "ordinal": 2,
+        "process": "composite",
+        "selected_after_both_pass": false
+      }
+    ],
+    "policy": "9a174d707a658f29c61aeca72ab526b7dbc50104b4f158486c27759105306014",
+    "processes": {
+      "chembl_target": {
+        "admitted": false,
+        "error": "IUPHAR operational admission does not match the target writer",
+        "pipeline": "chembl_target"
+      },
+      "composite_target": {
+        "admitted": false,
+        "error": "IUPHAR operational admission does not match the target writer",
+        "pipeline": "composite_target"
+      }
+    },
+    "production": "NOT_ENABLED",
+    "qualification": "effective-class candidate requires an unadmitted profile"
+  },
+  "workflow_invocations": 0,
+  "composite_invocations": 0,
+  "delta_versions": [],
+  "readbacks_completed": 0,
+  "inputs": {
+    "14806/input-manifest.json": "6752a7859483028b6402e502b3f8b6f2b2bc0d7eaa4b3d03e801f901af6c6043",
+    "14806/protocol.md": "1b6ff042f852f24b23e0fef9108e3ac4a6015bb9eafd20923eb7b61d58c4f31e",
+    "14804/rf008-input.json": "d9214a5177a8b607b219ea73c20a802cb5c940d5b22a79a7fe7f83b8d8dfddb4",
+    "14804/decisions.csv": "255167c7d473d4e3948a8149ef7f43f81c72d016f6ce2e395ebb941428d91094",
+    "14805/passport.json": "607c61ea56774da2ef7e6912a8f4ea6cc9ae3e4dffdb380dfae6b7f500ce8b0d",
+    "14798/reconciliation-14799/recount.json": "9543ee13267e5e87b88009d9dfb8f4b52e2e7c7c88a7256c0fb3985d073029d9",
+    "14801/paths-193.csv": "7bce74835f1073825d459447f24ef86d6faca3932a090ea875f040f41e5af805",
+    "14796/verdicts.csv": "34ebfdf3eddbe10ab1a051c12fc38b90eeec68f1e67efedfd5dde9f068a48577"
+  },
+  "sha256": {
+    "targets.csv": "adee86329ff57ddbebd40286df45b80949ff6db1caa1d2fe8fb79cda2d189adf",
+    "readbacks.csv": "aa9d35198a94d010b1697ec6da4ae06f62f53073909bd494b18810c25b78d4bc",
+    "requests.json": "7d40cd7eccb588ad3f8fdf1fa3c2560de14da8e906d06e2abc262379da58ad0c",
+    "inventory.json": "a20984f205b5a64076806cc34f22c2ac4a78bb42d4ee34431e8c985a79a1dca1",
+    "probes.json": "41d368719559f24a6199c5c71b9b88b1cd594c884488371c33e6f016634f01be",
+    "batches.csv": "ca726c51075d2e77bba0f43a7c47100a66466315a81c7a088fc2d3a340743b15"
+  }
+}

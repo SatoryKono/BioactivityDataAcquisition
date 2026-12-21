@@ -1,0 +1,99 @@
+[
+  {
+    "blockers": [
+      "mixed cache dates are forbidden"
+    ],
+    "probe": "mixed_date"
+  },
+  {
+    "blockers": [
+      "bronze batch count 11 != 12"
+    ],
+    "probe": "missing_target_batch"
+  },
+  {
+    "blockers": [
+      "gold key count 9141 != 9142",
+      "gold target_id digest 305275138266ca422838a1e2e9ee3afebcf6008362144598ad1c273e04d62701 != e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"
+    ],
+    "probe": "missing_gold"
+  },
+  {
+    "blockers": [
+      "gold target_id digest 61aabe2bb3e433b6f122b0e71406f1158f658469d0c13b630a26bef82b220e8b != e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"
+    ],
+    "probe": "same_count_gold_swap"
+  },
+  {
+    "blockers": [
+      "composite cache limited to 1000 seed rows (AUD-012); full Silver 10714 required"
+    ],
+    "probe": "short_seed"
+  },
+  {
+    "blockers": [
+      "profile_sha256 mismatch"
+    ],
+    "probe": "profile_swap"
+  },
+  {
+    "blockers": [
+      "owner agreements matched 978 != 979"
+    ],
+    "probe": "missing_agreement"
+  },
+  {
+    "blockers": [
+      "uniprot_protein: coverage row missing"
+    ],
+    "probe": "missing_dependency"
+  },
+  {
+    "blockers": [
+      "chembl_target_protein_classification: 1 unexplained gaps before Composite"
+    ],
+    "probe": "gap"
+  },
+  {
+    "blockers": [
+      "uniprot_idmapping: stored 10713 < expected 10714"
+    ],
+    "probe": "mapping_missing_one"
+  },
+  {
+    "blockers": [
+      "uniprot_protein: dependency ended in error"
+    ],
+    "probe": "protein_error"
+  },
+  {
+    "blockers": [
+      "bidirectional key difference"
+    ],
+    "probe": "chembl_target_component equal-count key swap"
+  },
+  {
+    "blockers": [
+      "bidirectional key difference"
+    ],
+    "probe": "chembl_protein_class equal-count key swap"
+  },
+  {
+    "blockers": [
+      "bidirectional key difference"
+    ],
+    "probe": "chembl_target_protein_classification equal-count key swap"
+  },
+  {
+    "blockers": [
+      "bidirectional key difference"
+    ],
+    "probe": "uniprot_idmapping equal-count key swap"
+  },
+  {
+    "blockers": [
+      "bidirectional key difference"
+    ],
+    "probe": "uniprot_protein equal-count key swap"
+  }
+]

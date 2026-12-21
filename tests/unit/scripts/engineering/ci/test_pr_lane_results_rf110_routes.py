@@ -105,3 +105,18 @@ def test_rf116_reconciliation_keeps_the_run_route() -> None:
             [path, "reports/evidence/14795/run.json"], repo_root=_ROOT
         )
         assert sorted(both["selected"]) == sorted([run, audit])
+
+
+def test_rf112_14807_routes() -> None:
+    root = _ROOT / "reports/evidence/14807"
+    audit = "tests/unit/iuphar_target_class/test_rf112_admission_14807.py"
+    files = [p.relative_to(_ROOT).as_posix() for p in root.glob("*") if p.is_file()]
+    assert files
+    for path in files:
+        result = build_shadow_compare([path], repo_root=_ROOT)
+        assert result["selected"] == [audit]
+        assert result["covers_full_suite"] is False
+    both = build_shadow_compare(
+        [*files, "reports/evidence/14801/run.json"], repo_root=_ROOT
+    )
+    assert sorted(both["selected"]) == sorted([_RF110, audit])
