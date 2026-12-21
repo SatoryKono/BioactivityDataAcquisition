@@ -37,6 +37,7 @@ STATUS_DESCRIPTION = (
     "Run verdict is the overall assessment of this Run ID. "
     "Processing is the ETL outcome. Trust is the saved Trust verdict and does not "
     "authorize replay. DQ reason explains the domain. Run reason covers the run. "
+    "Inspect a long reason cell to read its complete explanation. "
     + DESCRIPTION.removeprefix(_SAVED_PREFIX)
 )
 _INCIDENT_STATUS_DESCRIPTION = (

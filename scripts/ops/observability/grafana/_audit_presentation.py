@@ -600,6 +600,7 @@ def _adapt_dq(dashboard: dict) -> None:
             panel["type"] = "bioetl-selectorshell-panel"
             panel["options"].update(
                 viewMode="record",
+                reasonDetailFields=["DQ reason", "Run reason"],
                 compactFields=[
                     _DATA_QUALITY,
                     "DQ reason",
@@ -608,6 +609,11 @@ def _adapt_dq(dashboard: dict) -> None:
                     "Trust",
                 ],
             )
+            if "select Full reasons" not in panel.get("description", ""):
+                panel["description"] += (
+                    " For long explanations, select Full reasons to read the complete DQ and "
+                    "Run reason in a keyboard-accessible detail view."
+                )
 
 
 _INCIDENT_COUNT_AXES = {
