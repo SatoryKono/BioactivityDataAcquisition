@@ -39,13 +39,13 @@ _OFFLINE_PROFILES = frozenset(
         L2A_PROFILE,
         L2B_PROFILE,
         L2C_PROFILE,
-        "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",  # 005
-        "e1ad32a8dd861809e8d7608a79617d63ed2341e4d5b014b717100081cae0e1cf",  # L2D
+        "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",  # pragma: allowlist secret  # 005
+        "e1ad32a8dd861809e8d7608a79617d63ed2341e4d5b014b717100081cae0e1cf",  # pragma: allowlist secret  # L2D
     }
 )
-_OPERATIONAL_PROFILE = (
-    "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"
-)
+# The V3.1 configuration pins the operational snapshot separately.
+# These public profile digests do not grant admission.
+_OPERATIONAL_PROFILE = "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"  # pragma: allowlist secret
 _SNAPSHOTS: dict[object, str] = {
     **dict.fromkeys(_OFFLINE_PROFILES, OFFLINE_SUBCLASS_SNAPSHOT),
     _OPERATIONAL_PROFILE: FAMILY_SUBCLASS_SNAPSHOT,
@@ -71,7 +71,7 @@ SPECIES_GROUP_COMPONENTS = {
     "CHEMBL2364678": ("165", "P0AEK4", "2"),
     "CHEMBL2364679": ("7863", "Q4JEY0", "5550"),
     "CHEMBL2802": ("1132", "P43153", "2"),
-    "CHEMBL3112388": ("8322", "A0ACD6B832", "1831"),
+    "CHEMBL3112388": ("8322", "A0ACD6B832", "1831"),  # pragma: allowlist secret
     "CHEMBL3308987": ("8732", "P09219", "2334"),
     "CHEMBL3308988": ("8734", "P07677", "2334"),
     "CHEMBL3308989": ("8733", "P00845", "2334"),
