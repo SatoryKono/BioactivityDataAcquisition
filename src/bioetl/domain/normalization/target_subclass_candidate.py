@@ -46,6 +46,8 @@ def matches_unprojected_subclasses(row: _Record) -> bool:
     if NUCLEAR_RECEPTOR_SUBCLASS in json.loads(str(current or "[]")):
         return False
     parent = row.get("effective_class")
+    if not isinstance(parent, str) or not parent.strip():
+        return current is None or current == "[]"
     if parent not in ("Receptor", "Ion Channel", "Other Protein Target"):
         return True
     source = row.get("effective_source")
