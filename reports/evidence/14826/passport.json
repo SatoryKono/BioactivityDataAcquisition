@@ -1,0 +1,2568 @@
+{
+  "controls": [
+    [
+      "CHEMBL6067217",
+      "CHEMBL1293296",
+      "14-3-3 proteins"
+    ],
+    [
+      "CHEMBL4630888",
+      "CHEMBL4105899",
+      "14-3-3 proteins"
+    ],
+    [
+      "CHEMBL5724641",
+      "CHEMBL4296261",
+      "Acylated lysine reader proteins"
+    ],
+    [
+      "CHEMBL6067457",
+      "CHEMBL4296261",
+      "Acylated lysine reader proteins"
+    ],
+    [
+      "CHEMBL4295633",
+      "CHEMBL3308972",
+      "Annexins"
+    ],
+    [
+      "CHEMBL1795109",
+      "CHEMBL3308972",
+      "Annexins"
+    ],
+    [
+      "CHEMBL1795085",
+      "CHEMBL4630804",
+      "Ataxin proteins"
+    ],
+    [
+      "CHEMBL1293240",
+      "CHEMBL4630804",
+      "Ataxin proteins"
+    ],
+    [
+      "CHEMBL4860",
+      "CHEMBL3414407",
+      "B-cell lymphoma 2 (Bcl-2) protein family"
+    ],
+    [
+      "CHEMBL3309111",
+      "CHEMBL5318",
+      "B-cell lymphoma 2 (Bcl-2) protein family"
+    ],
+    [
+      "CHEMBL4630829",
+      "CHEMBL5291528",
+      "BTB (POZ) domain containing TFs"
+    ],
+    [
+      "CHEMBL5069365",
+      "CHEMBL5069370",
+      "BTB (POZ) domain containing TFs"
+    ],
+    [
+      "CHEMBL4105894",
+      "CHEMBL1250349",
+      "Basic helix-loop-helix (BHLH) TFs"
+    ],
+    [
+      "CHEMBL1250348",
+      "CHEMBL1250349",
+      "Basic helix-loop-helix (BHLH) TFs"
+    ],
+    [
+      "CHEMBL4523273",
+      "CHEMBL1075084",
+      "Basic leucine zipper domain TFs"
+    ],
+    [
+      "CHEMBL5533",
+      "CHEMBL1075084",
+      "Basic leucine zipper domain TFs"
+    ],
+    [
+      "CHEMBL4105758",
+      "CHEMBL6067598",
+      "Butyrophilin and butyrophilin-like proteins"
+    ],
+    [
+      "CHEMBL6067099",
+      "CHEMBL6067598",
+      "Butyrophilin and butyrophilin-like proteins"
+    ],
+    [
+      "CHEMBL3712927",
+      "CHEMBL1842",
+      "CD33-related SIGLECs"
+    ],
+    [
+      "CHEMBL2040",
+      "CHEMBL1842",
+      "CD33-related SIGLECs"
+    ],
+    [
+      "CHEMBL3137294",
+      "CHEMBL3286075",
+      "Chemokines"
+    ],
+    [
+      "CHEMBL3108633",
+      "CHEMBL3286075",
+      "Chemokines"
+    ],
+    [
+      "CHEMBL2165",
+      "CHEMBL2346490",
+      "Cyclins"
+    ],
+    [
+      "CHEMBL2093",
+      "CHEMBL3723",
+      "Cyclins"
+    ],
+    [
+      "CHEMBL2157",
+      "CHEMBL1163111",
+      "Cytokines"
+    ],
+    [
+      "CHEMBL3580484",
+      "CHEMBL5069361",
+      "Cytokines"
+    ],
+    [
+      "CHEMBL5480",
+      "CHEMBL5169116",
+      "Cytolytic pore-forming proteins"
+    ],
+    [
+      "CHEMBL5725162",
+      "CHEMBL5169116",
+      "Cytolytic pore-forming proteins"
+    ],
+    [
+      "CHEMBL6067261",
+      "CHEMBL5465348",
+      "Forkhead box TFs"
+    ],
+    [
+      "CHEMBL5169165",
+      "CHEMBL4739852",
+      "Forkhead box TFs"
+    ],
+    [
+      "CHEMBL2366461",
+      "CHEMBL4523247",
+      "Gasdermins (GSDM)"
+    ],
+    [
+      "CHEMBL3091",
+      "CHEMBL4523446",
+      "Gasdermins (GSDM)"
+    ],
+    [
+      "CHEMBL2139",
+      "CHEMBL2310",
+      "Growth factor-binding proteins"
+    ],
+    [
+      "CHEMBL3712957",
+      "CHEMBL2310",
+      "Growth factor-binding proteins"
+    ],
+    [
+      "CHEMBL1667702",
+      "CHEMBL3880",
+      "Heat shock proteins"
+    ],
+    [
+      "CHEMBL4303",
+      "CHEMBL4197",
+      "Heat shock proteins"
+    ],
+    [
+      "CHEMBL2311236",
+      "CHEMBL2311237",
+      "High Mobility Group (HMG) proteins"
+    ],
+    [
+      "CHEMBL6067426",
+      "CHEMBL2311237",
+      "High Mobility Group (HMG) proteins"
+    ],
+    [
+      "CHEMBL6067085",
+      "CHEMBL2176818",
+      "Homeobox TFs"
+    ],
+    [
+      "CHEMBL5465550",
+      "CHEMBL5725029",
+      "Homeobox TFs"
+    ],
+    [
+      "CHEMBL4662938",
+      "CHEMBL6046",
+      "Hypoxia-inducible factors"
+    ],
+    [
+      "CHEMBL6066508",
+      "CHEMBL6046",
+      "Hypoxia-inducible factors"
+    ],
+    [
+      "CHEMBL5989",
+      "CHEMBL1075127",
+      "Inhibitors of apoptosis (IAP) protein family"
+    ],
+    [
+      "CHEMBL5851",
+      "CHEMBL1075127",
+      "Inhibitors of apoptosis (IAP) protein family"
+    ],
+    [
+      "CHEMBL4879412",
+      "CHEMBL6066296",
+      "Intermediate filament proteins"
+    ],
+    [
+      "CHEMBL4879433",
+      "CHEMBL6066296",
+      "Intermediate filament proteins"
+    ],
+    [
+      "CHEMBL3779762",
+      "CHEMBL3826868",
+      "Methyllysine reader proteins"
+    ],
+    [
+      "CHEMBL4295790",
+      "CHEMBL2424509",
+      "Methyllysine reader proteins"
+    ],
+    [
+      "CHEMBL5169187",
+      "CHEMBL4295992",
+      "N6-methyladenosine readers"
+    ],
+    [
+      "CHEMBL3217394",
+      "CHEMBL5465263",
+      "N6-methyladenosine readers"
+    ],
+    [
+      "CHEMBL3163",
+      "CHEMBL1949489",
+      "NF-kappa B TF proteins"
+    ],
+    [
+      "CHEMBL5725193",
+      "CHEMBL1949489",
+      "NF-kappa B TF proteins"
+    ],
+    [
+      "CHEMBL5465339",
+      "CHEMBL2362981",
+      "RNA-binding proteins (RBPs)"
+    ],
+    [
+      "CHEMBL4879482",
+      "CHEMBL4523314",
+      "RNA-binding proteins (RBPs)"
+    ],
+    [
+      "CHEMBL4524041",
+      "CHEMBL4523334",
+      "Rho GEFs"
+    ],
+    [
+      "CHEMBL2079846",
+      "CHEMBL4523334",
+      "Rho GEFs"
+    ],
+    [
+      "CHEMBL6067311",
+      "CHEMBL1932893",
+      "Ribosomal proteins"
+    ],
+    [
+      "CHEMBL1075301",
+      "CHEMBL1932893",
+      "Ribosomal proteins"
+    ],
+    [
+      "CHEMBL2582",
+      "CHEMBL4296263",
+      "S100 proteins"
+    ],
+    [
+      "CHEMBL3124741",
+      "CHEMBL4296263",
+      "S100 proteins"
+    ],
+    [
+      "CHEMBL4295778",
+      "CHEMBL3218",
+      "SIGLECs (conserved)"
+    ],
+    [
+      "CHEMBL4630895",
+      "CHEMBL3218",
+      "SIGLECs (conserved)"
+    ],
+    [
+      "CHEMBL5402",
+      "CHEMBL4523239",
+      "STAT transcription factors"
+    ],
+    [
+      "CHEMBL1764933",
+      "CHEMBL4523239",
+      "STAT transcription factors"
+    ],
+    [
+      "CHEMBL5902",
+      "CHEMBL1687681",
+      "T-box transcription factors"
+    ],
+    [
+      "CHEMBL6066940",
+      "CHEMBL1687681",
+      "T-box transcription factors"
+    ],
+    [
+      "CHEMBL4523435",
+      "CHEMBL4680035",
+      "TEAD (transcriptional enhanced associate domain) transcription factors"
+    ],
+    [
+      "CHEMBL3334416",
+      "CHEMBL4680035",
+      "TEAD (transcriptional enhanced associate domain) transcription factors"
+    ],
+    [
+      "CHEMBL5169111",
+      "CHEMBL4295539",
+      "Transthyretin"
+    ],
+    [
+      "CHEMBL2151",
+      "CHEMBL4295539",
+      "Transthyretin"
+    ],
+    [
+      "CHEMBL4024",
+      "CHEMBL2424501",
+      "Tubulins"
+    ],
+    [
+      "CHEMBL5444",
+      "CHEMBL2424501",
+      "Tubulins"
+    ],
+    [
+      "CHEMBL3175",
+      "CHEMBL4739685",
+      "Zinc finger TFs"
+    ],
+    [
+      "CHEMBL4295879",
+      "CHEMBL5007",
+      "Zinc finger TFs"
+    ]
+  ],
+  "controls_sha256": "727b12648ad5e4a013ec0ff2832f4d78d57cd8749f74b781cc31950c6e344e9d",
+  "decisions": {
+    "CHEMBL1075084": [
+      "0fa5a0bbdfbeebd021c2f57ca1c201d6bc79f2b12d311ac189105120f635f1cb",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL1075127": [
+      "7f3368bb0eef94744e9fa04441f03985f64d71f4f367c3bf2ee7cfc97cfec957",
+      "RF102_FLAGS"
+    ],
+    "CHEMBL1075132": [
+      "7777750d614f7a374f6cd5d258f28742f21983b106c70893a7c701e342b1b1f9",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1075142": [
+      "ee7084b35f1d1692ee50ce0c98124151f3cd9f6b63f3a1068b3f287c5c50b7cf",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1075292": [
+      "1e4969640589d00abb9b7ef43e9dcd97dce3cf063eed8e992f2c892f1dc47f03",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL1163111": [
+      "b70c0902d83ba255f6cd7ee0172fe8760a48055291c67bd7bab1bb01746f1d3f",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1169600": [
+      "5cf04fafd782cd31505d561438dde8f5cc7288d4e8dd67b76d7455e4291a5129",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1250363": [
+      "c54d11402eb4fbf687a767e6dbbad7529ad685921a6988cef1632781bc43a754",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1250379": [
+      "4acaa78cd6af35813f6d41af2da3e1a51313dd4f1658aae588b82cdb25def677",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1250414": [
+      "401f04c8e8b84ca2c8d1b629f39b61136b08b9077f45590f37219ea2e61f632b",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1275217": [
+      "bc00df8cf8fbb94dbb39d4c7bde8151b0ccfed5b6a1ad2148474b861e518e803",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1287622": [
+      "ae0379cb5c65b48bbf7118f38ce3d421a22745f7eb9a454e546d6130a3146cf8",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1287624": [
+      "34f458b4f309a573ea7bae2e52ef4664d028f8c1fd679e40dac039adb9495326",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1287625": [
+      "7ff49d613cb1a4702b0073ba44f0b168cd1152ac898dda6aa2b1383532010dbb",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1293224": [
+      "834d1d78e9c7a8ab2c889f7bea929f654181b033056ae423c0637890137c4708",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1293230": [
+      "0b4c386f05312dcfa6b44a9d826e1576d3deca4d87b0a70903279724103af321",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1293235": [
+      "1766434908c3c760143de32ece91398c031ab1378855240a998c3a1b236a5048",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1293239": [
+      "4a0874cebf1baefe6783bba75e383ea6921b37f915dd28e60ac05efb6160847d",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1293249": [
+      "d947b2b4aa60a179a3568374a9b5e8617ce8e2d596a0dfab45bf462871ac0f95",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1293256": [
+      "8eb97ae3cfeb670ed327234373228c4228a440018b178d84866dff53f77caa60",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1293286": [
+      "4e3e0824fb69e0703a59b4a636bd8ce5f7391c74c573124e3c9df375672f078f",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1293296": [
+      "d9021bfb5dcbc8e553cc7714263bc39d6911ef71325f8c0855a5357c615bf45e",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1293302": [
+      "69aabdcda765c8c638b4706786f2d7b2d50a97a36afa829ffc524d4fd4807223",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1293304": [
+      "e66dbe95f2b770c39a2ad57df2386cf79fd77e4cd052fed9b94876bb60164fcb",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1293317": [
+      "eaa0f43b39da347d3b006a37f9f0e2d60d28dc28cf448e8075313d217ed67f0c",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1293319": [
+      "13d3ab25ecd0a571e5bb00df20780ed8121cdd9177da9c6d7d23768d17a9c091",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL1293321": [
+      "a23a0b92f97658606fa0a6ca3f502fd9b3d55fe26741dff40b5ce458da680533",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1649052": [
+      "912bd72d01195c884ea5349e8ed85d6306475e767dee61dd6a56b97668890590",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1687679": [
+      "3905336b33f9b71c180c493ae354b2c3b33acaf44054d5dd28b42fcbdae827c1",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1687680": [
+      "7137edca5aab0fcd60e39a6b65ae8fa85b24fe05aaceddb7b51873892fa73858",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL1687681": [
+      "d84960d735b69a360637c3b3385f68addfd4f553fc7f06786ac24be5428a5374",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1741165": [
+      "2e04f262ea054d322892fa54909252e4d373b2546bb0862c349792f88c67fb55",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1741176": [
+      "123713e44437813f3a3c8ba180d857e7aefd7392d6cc6dc6f20ad53bd1cae6be",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1741193": [
+      "135a83631c5ca495395b6afd1fa4676eed71f37ee168b4c4143f69886b3ede6a",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1741210": [
+      "633f0e2e69498b685243d5003479ecd5da66e689f1c5bacd1ec8e73778c98fe2",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1741305": [
+      "c93e856e7ba3bfb9786ceedfb3a025e2683518b9b4d5a43638d06b2e36ff1104",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1764938": [
+      "6a69e2b78f169d0c2959e50370078b8f08c1a80796c6a30d30dd50d42d7042aa",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1764939": [
+      "846b083092fc215a703f8878d59a8f6624462b5d2d21ad26ea9ef70d1d8e3ed2",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL1764945": [
+      "d4bf96623fb0a26547d6ac4a00d45b1b8632433ad3f3d8ed8805374694c0e266",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL1764946": [
+      "6662bf035a438d259a1bfd1d53fad18ce6321dc5fc13c429e00847b8f4b3eb16",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1781865": [
+      "6aede86cb8c10745689700969d64297ea464118730a22636471ab66ca748df11",
+      "RF102_FLAGS"
+    ],
+    "CHEMBL1795105": [
+      "cd04eab87da6b32b6e672464f547149a45a297f072020c08f045da3600bd19d6",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL1795129": [
+      "a99709d771f888b18ab938a08204ef7c72147371d81efebd7787122c4f3ea607",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1795190": [
+      "160d4cc488f4d1904294c91e44e5ac538463a790188b737bd14b3bae387a3e70",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1825": [
+      "0f6ab4c812e2de43881cad497e7c2996f73a7aaae7226a6cd3a3ee6cacb9f0e0",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1842": [
+      "f04a5e06b4dfadb9b728d8b8cb7395a0368e060d5487d24b4273b7e0f5c05499",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1909482": [
+      "195949c926ee2797666f7e4366fb89ab7f5200879f35967416f5a937476411f1",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1909483": [
+      "eeb6b650ba3ea7322c3a749751d415765f4a7322ea15181c86f096c34ea2ca06",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1909490": [
+      "1a2f9e68c8c9d4c71c8ce4ab434d1ae269fc22a58dc921c2091b6afd686df48b",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1915": [
+      "bb4c8e91febaa0393036262d1e6b8052a740b06152ccc918e4bd2359eaef2b2a",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL1932893": [
+      "c66126995dd72d5a3ead7ec4e4a2cffb4ce4d74b86272ffe3e5edb67dd091b4d",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1949489": [
+      "74b2537229082cd563edb3f9cd319b4b7d63f8edbbb62650bc91e6b7b480dff5",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL1955709": [
+      "7a76a4f9b65b1a6f056c92da98f50cdd9a0372eafc35c435675b9fbb0e94c0c3",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL2040701": [
+      "8ac9318e7d94da082a69dd674592d2668be9b2e1b6a43d224d990b8e2d171e35",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL2059": [
+      "be1980b64dc4c95fbcb645a700b692e6c0e560242c7a48cdb5d1570efd6972f0",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL2062357": [
+      "8da644f1c16b5336fa71bb22c8adabba2ec7a38c691dfc5dcae39c1543df36d1",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL2070": [
+      "c9044467d515e5c163b0ce47095baa080eeff914480f62a06f8d4e4d4cdc5fc7",
+      "RF102_FLAGS"
+    ],
+    "CHEMBL2098": [
+      "9979eda1e2047da341c1805772cabf4f14c2d824d739e20c468c1538d429c353",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL2146304": [
+      "52d534b86918c88afeb98c50f376b23669e5b062b2ffd02682bbea8dfef09e35",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL2176788": [
+      "3d51ceefe5a8cdcb49439ff0ea8656de00b9768a46c235f6d7e47b94811f1c2c",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL2176797": [
+      "f725c59fbf947eb78d90dd4ff8ada71d8a4b18ead998d2b476e802467e68ad6b",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL2176808": [
+      "24a6f567e9da4bcb5b370ce9bacdc07cc59dee380b60efcfbb4127f1b5f47cfe",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL2176818": [
+      "fbee8b63fb2802e61cdb9298f7d9b64a8705d0fb40147bddbf3a09f935b41796",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL2216742": [
+      "2dc7fe84c1d0aff59985fab6b8988793572f23c74bbecdef4416004d95565c8f",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL2310": [
+      "a82a5e75a4b596b5dab51ab371fda90a241144a1917640f188d6817c61641251",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL2346484": [
+      "c336994279ed89035847cbdc7cfe07c6d9720cd4641d60ef28bb49c191e29f75",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL2346490": [
+      "2d02a42bb8016f3b96854be3683d5b696f3cd023319b97852a2b9e08fd8350af",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL2362976": [
+      "e351691ef832b1cfa242d81d89227fdc4090d19f780d62c9418cda4d8dfe4733",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL2362981": [
+      "9f9924d3d241bbc49d799d886c25dad4132451a51f5a668129438b2e4f9bddbc",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL2364158": [
+      "53f660fff7f935b1ec4ff1a23f75e6fb09274bb6f1a9e7043d956ef96fdc49d0",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL2364162": [
+      "94f5da4ec98e00dcdcf96089b86cbc7b40d9171c2ac658a88b8c75a916744905",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL2401607": [
+      "23a876785d89687118da88e319abdef7406f12764b274c03773bbf1841e4b34e",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL2422": [
+      "9f6a50670f4a838e30fbb5930058971f05778c233f82ae50cc6a04b5cd5fb011",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL2424501": [
+      "9ce927ff8f35b05afff926c611e958943f36f0f3ef4cf3a1f95bea77f65eef5e",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL2424508": [
+      "32756060adc20b2f9b7b18fba5cd1572d65cadf1e03a57438ebf06d2f7dad816",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL2424509": [
+      "3aa21dfb565c5ebe8063ff637e18214db4db3471ec857c920c9b65e2c824d008",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL2466": [
+      "3215ae42bf387a9e619a128621f0e2489ae74a90f557b683a442d0f0b00c0b2f",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL2665": [
+      "75d678a52447943566055e856ef09c698c01d66b164341a5f68404c35c5f4ed9",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL2788": [
+      "52b94f701c22a25a9f8d9abf683bf8439a643b98e1b38eb4aa6aa8c150ced594",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL2862": [
+      "a6f4700ad2df149b800f0d38a7177f21987d4f3dae5ac6211511234e0949ecd5",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL2909": [
+      "f0c3b43f3a4d1a5067b16ff5eecfc2768b34b9aeaa73e8685e27ef6fe997b5d6",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3003": [
+      "802c34eb7a0ab454314d959dbc50f37bf3db6b0b3a3d513f3425ff7d5ab8a481",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3088": [
+      "5a4b57d1a899e83decf208d93d4db414d7ddf6bf20b7a2c50c29dd170601a41d",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3120044": [
+      "7cbe7b8b230d0d8849da745a0eda0d04994dfaaaea50d8154d3d03aef918a998",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3217391": [
+      "c0f46fcd8f9e01c4a51ef832bc5e3ad303702f880293df7c64e067f97c8d0de4",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3218": [
+      "94b2adfe8452186d36940df2d86b26cf5b727f9b6b0dd89e0f1354f08f0cfd7f",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3232697": [
+      "66e25b0483f2c2f80df96458de23a566848ca99d0d414d56a28a5694b589b063",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL3233": [
+      "89099306615c107946d870bc17d3abbb753de5e2a1a7b81b1dd8b1177dcbb2d3",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3251": [
+      "13e5c4b0ba27642341912b55da31a613384fdaa7f33ca12a4e92cb777d567486",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3255": [
+      "103384a0751eb288af0a69c814aeb61e67d96ee2761a472e8cd2a335e0726624",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3286073": [
+      "53520f4df9d820f6ea938fb808c075a8e3524df3dbebfcf87b4b62971198c68b",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3286074": [
+      "af1f59d9e6016ecff524d7b26345850047c37356aa1ed4ff0a075e1eb418955b",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3286075": [
+      "1f41a164f42e19439c4f311e0c950fc161514213e0b0b584f3c0f7562367e0b1",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3286076": [
+      "35a9217704e4b3a07773e33d6cb92ae5e5f9cd967b69b8d06ec6dcfbe586cb63",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3286077": [
+      "ea6e7efd2eb4bb0dee853749b5e9935235058e93b7f4237eff83ba97a153230d",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3308971": [
+      "7ae3a302090aa199ea9386fb8927ee5c9ded0a551883dc8cef38bcca84144d02",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL3308972": [
+      "8668c13da709218f1a90bf282af30e5fc683202e736dbb3bfd5916deea450ea3",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3308973": [
+      "aaef469eac9280422ce8adb6ba50e895ffb61cb132cffa507e809435049cf59e",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL3308974": [
+      "127b770ec5d70c178f6f76d4c26b9e0c2f553f15aa7288f91adac0d09ca70d65",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3308975": [
+      "2999f4af6c6c6c5c87929c5e430ae0f315b0c9cb2b839b5ea35aa4f7feb4f53c",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3329082": [
+      "ab70492f8a8551c7c56c851f36e7c8b704570574072da6dfb2c3a369efdeecf1",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3341579": [
+      "edbd62fd23181f1c3779eef578af67920db1d81f7e2336ebc2c497fe1eb63e89",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL3351207": [
+      "b1951dc568b4a9982f64d48d52d875acc5075d2496a99a2a04be02f1ec5188f7",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3351215": [
+      "b44c513773e895f67d8280f2a931d50042d953ba134a68cd393671c55aa30416",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3390822": [
+      "02d3df85eae6a95aa69a077a811477a7a4dfa42aa6dc1c4c71c9a72efa919ef6",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3394": [
+      "a36ee4554f0b51841f485c0b5919498c82371da546714e7ef61e64d691cbef70",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3407312": [
+      "103b4f3c539c3d1017523fbffe691e0aa7f3ac27a822cc03872f986c5982feee",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3407313": [
+      "db0a43335e87ed9d20946488604a154e1a28f391c61c6f9a18532223a30d4d7f",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3414407": [
+      "474604b645fac97201daa2f89488b6a05a6aa9441b4833d5b19418d55c155658",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3414413": [
+      "b0de4e409be530cb5472b5ae15d909f7e1cb2f39620406794b0844ce6d02f22c",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3469": [
+      "a4a51e3439d23db1ed42d6a107d3d7efb76ddbc0b96a7672bd8f503d83be4634",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3580486": [
+      "3bcc4ec0d28802eec7157622dbb4c27340654055bbe5780276140de08681aa19",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3580496": [
+      "ea2c685e4a87b696ee808c9d0662aac1c4f04105a7765c300a06fc306f6c6d38",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3580527": [
+      "ec030a1ab1ed4c0eb206888b82fa7781e81d449586ecd62f82e68b32295066f6",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3596084": [
+      "684108836fa5645b3a5cbef96f0ed941406ec0fd2771a0a791b2f6c7e2bbfd34",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3610": [
+      "678a30ed6b0302d389108c13a47f44310445a1eb3f96b82568102e084168725f",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL3616355": [
+      "6f32ea49a09345ad88fb2157cb27b36fbe762c55811db4c6bbb64e23305ce22a",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3616358": [
+      "34e940db2e0f2970e57a2928755a8c779d602e4de9e3cc3662c0b2ce31673109",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3616359": [
+      "7dd5e269ade759b81e87181a8c4a0c4beb55a6c5c1addcd447ffd0763e93fef9",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3617": [
+      "a1ad02dff439dd1b3bb8d2e4a8e586536637ffdcb30b1228d468bd7eb5942117",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL3632453": [
+      "063b9d6a8dac54c50251379747272a20da50fb8f73d15065c4765decc43324e2",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL3638330": [
+      "8d0c3cf44363d88503d88755f01f694f7a4433466b4c879aa565f2e10362ae9a",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3661": [
+      "2270b1f62f069a7f2c236eac2a42f80929600adfded38fbe4295519c0f7cde2a",
+      "RF102_FLAGS"
+    ],
+    "CHEMBL3708585": [
+      "5752d97ee324537d3d4d92eb3850761d64f3c620cf0f9995b0d3d0b200aa155e",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3710403": [
+      "4f34418227f1e3366a9e0fa4a5e6b1500c6a37c2a03c5867ae5f3c6d2435b635",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3710408": [
+      "a2dc25710e83bd47914ac10a5d9ab31fcfd26e5751057866eae53d2bab89b713",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3712854": [
+      "4aa60b2c36176b242264dfd18a65b45cf7146758e94689bb9d2ead6a3d71505a",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3712894": [
+      "b851548ba71b8066dc8f08d3e33193f38cb331c8297a961da6f0232a49494797",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3712900": [
+      "9cd4ac69da80e3d011e495fde8c5517a4e6a18c4d52c0131dd21a83bcb1eeb3e",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3712913": [
+      "e29e4628ccf751238c6cae593242ce8146d937ac9cff18e763f7fb35ce51a662",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3712914": [
+      "fb4db894db692d334b85db3f733f9a6c0a11f26a977b2608aeddcfcc9496dd02",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3712915": [
+      "e1feff3b5bcd23047c564fe75f71bb2fd5d5d4f5c38ce1ec8c44e298521cc7e5",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3712920": [
+      "e9a719c47c121bc7bb261a9791594b6d546421fb8e92298e8a62ec02a4b3217f",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3712931": [
+      "9719d0f3bce8d4cd7772ec82d91cb7b6ea82149595a6c9416d5e2308786574d4",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3712932": [
+      "40ef6cebb77795eceb6d057890005347f24e8e7331703ec12654e6557b8372fd",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3712954": [
+      "29bdfe80ec25c1f6e787de7747ce5547de60c587b353067276735d2036158880",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3712955": [
+      "a1957edf608fa3d7fc874d038a9014c811f88a724d5d26ed533eb0774fc7faad",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3712964": [
+      "8b92612a174a5549e9bf51384210823266bffa69dfee4bb549628d73abd84f5d",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3713000": [
+      "a62929f3c326f8f273c124d0eae345d3ebae3467373381eff3cfd051dce7987d",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3713023": [
+      "07dab3b6f50d870b5d6785e3c1ee221571e4f3c384d310ad4a36d923b9f7e15d",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3713436": [
+      "2a789b33addc0efc12aac2d80e4093584dcd820e193d2d8a53384c3b7fe8bde1",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3713449": [
+      "d9fe477c6e58beb3c87f9aec330f1ceb3228e0b218f64d8b1a490bad16cc35ea",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3723": [
+      "bda11c88f70e9458aae5d0cff150887652b44c9095ca61f71287d7c509e90a8f",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3734643": [
+      "d83483d151c13cf529140b9f77603ac17ccc829362ccba9a4da8840092d2840f",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3763006": [
+      "00f44a312309395c2495414271e6fdf12793de12fd821be6c5905fe4785ce2d8",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3779761": [
+      "0ed2a37ee95a0f01d17e129e2e25cdba9c86eaf3951e6ed8bc11571713ccbe77",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3784904": [
+      "a0c2a3e009c557771ad12bc2dbfd9490c0d2e095c3fd2103103eed8280133e63",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3797012": [
+      "3bb6e9fc39b992af94ffaca5184a2e65fab88a33aed456ffe6d85666cfa23129",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL3797018": [
+      "5fc915186779c292170cfaa11ad9e530c960e39d6eadeec1b16fe4a276afc0de",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL3817": [
+      "27393e19689e1cefad2f7aef63a5c7686c84723f5b638abc98625759faeb4ca2",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3826866": [
+      "911a9201d79e656162a15153a9ed10470c84a19ffe62c9c742aec25c253d0e9c",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3826867": [
+      "255256b860d7397285c40906b4eb3df1e9d4cfb484614288785c03921fb15a59",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3826868": [
+      "f70ffcd5c860f14036923cc7779171c4e1f3e2a790dea5f34f0d942f8b8026b8",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3879845": [
+      "2716dc83b3d9725bbc96d640bfde91bbacfc66fd3473c138bb45f0d2eae09f7c",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3879857": [
+      "d83d876ae09584fa0644b26ef3013d14beb9439de3b9033d7167fa6b78661b0a",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3879858": [
+      "98d551528537149e092cf66ef718cf743e299bd9ea6003f78aa3615a7c759915",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3880": [
+      "413c198815a95d0d223431a458152a490c8c54eebf8d85f06a73f22cd32b79c3",
+      "RF102_FLAGS"
+    ],
+    "CHEMBL3988590": [
+      "f2bf37a7b92f31977d6efd3c7fee5f593464c0860df394743401b8acd577feb2",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3989382": [
+      "d062b850fde2a27371e84d8b399f4d1a6a43f44deef6fc6fe2f9595e89cf495e",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL3997": [
+      "7694fd44afd0acd4fb069690466c45d46045e5e8e1a69398799fa66798efe345",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4105716": [
+      "a7f5baae62bc75176d1a47ec6ec9285e8a2a903eb7a5667af42b492da83f93bf",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4105727": [
+      "3f5f6b6061d91654361c4ccfe7bf43b8ed6090582601106b44e2a192c9b19f4e",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4105803": [
+      "98e1b95b869a1a74a4ba7d8526f839cc8f7d539ac8a73f6688b98a23e4f48cb1",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4105810": [
+      "07ea67af20f45d36629211ec81d3886ad7633a8dca21c2786d3fbac27d5e5642",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4105872": [
+      "9566d192f014fde577d2f02ccd83af8cad1008201d5f250dbda4997e2da445a0",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4105895": [
+      "10e6498df46d39778bf2e079715393981d4b6f3fb376f5fad37a7796bf29e282",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4105899": [
+      "6232f0a7ca4bf056457fb6b01a53a257f9f1811ca677e862b315006624984fb0",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4105918": [
+      "c102c7a83e112a60832b712fd5b1f86f91af66bd14c603a7bbcc6757326c77f4",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4105924": [
+      "c0280958805df381ecfb63c9a24fe82884a7a15dbe269ab8b8a6abc5428b26a2",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4105961": [
+      "8f352d286b8fe4016e29592178a2def1c983ede4fc4f25320fdc276c53756595",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4105991": [
+      "a48d24def36de6c5df4c35694220ce7202e17b26d769cf279612ddda0a36459a",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4105998": [
+      "c9859bacb7fc6d6b2635b37a2f3ee5f3d20a4098d4ba39a9937437ae5440a224",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4178": [
+      "abe9d40e17e45617b8cbd96688cf4da2d81b497e559211343f57f5b8c5a1f81b",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4189": [
+      "16690d5078ce1e60280975019f76c3b3b35724e86732369262473c41ba4e9fe1",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4197": [
+      "9d097e8bffb6dba6502a0fd5c5662627063a5e2142cfc313bb04aa532a0f5cc1",
+      "RF102_FLAGS"
+    ],
+    "CHEMBL4198": [
+      "544dbd9ead369194b0d488e3a4142d418fafc33a1df02bb3f9419a5f0cee790c",
+      "RF102_FLAGS"
+    ],
+    "CHEMBL4261": [
+      "f2ed7842cc1a0fd44bf23381926f9ce189ec436206b70b1e8fc771bfc0874b6d",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4295539": [
+      "ab90cb8a163b54c5e9b2d3981e8294c8a74ba50739376862dcf0fe1a7e3eca0d",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4295673": [
+      "b88aff4977074f913d19b8b4cda9d57875863a7fc781f7e7e5bdaea132137678",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4295698": [
+      "4cd5c7918eb7243d5bff226022193fa3fe23061ed9337640d8cc8c4971d2570c",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4295704": [
+      "9149522753fd95def8d0f6e0ebf2368f062da797c78a11728b3c5ee1b21f2889",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4295707": [
+      "982ba596745597df519bb836399917f85eac388a88c9a944b922f0c9b56de1eb",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4295726": [
+      "f12d39107efd86adaa551196152b023f275942278c0e05ebd2e73a7f256b1471",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4295761": [
+      "704fe741250ecbd8e3f7a94e9bffb9b979ec690a29c923153623f81ef5e1a27b",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4295762": [
+      "a65699bc53a1b16d8d808a208b6d89b8bc6c9c86efa3920137ce355150185f23",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4295767": [
+      "98dcfbf85710331f83f844e8eef8b2a9ffdc0b236cf8fa2832445acc9e4de55f",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4295771": [
+      "d5247718ca11a7cb2ad631dc4840ca3e10a7bc6eed2ceb5766aad4d353dad87b",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4295821": [
+      "a882d89adf87832976f055fbfb1ed60bd5ba0ee1e21b86e9dce58109d29b35aa",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4295825": [
+      "945369ad7fa16977c0c7422d603ba1e0753916dd34efbd6ff234778bb0006a99",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4295826": [
+      "cb18d9178538a2a26a8a01e80da65298ec9667adcfec8edc13d99dad243c047f",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4295865": [
+      "4f99c79237154df41ac209b614161a6cd5462932b1adec8a0d86eff1715cf8c4",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4295871": [
+      "712bca27158803d6d5fea68996bc9891a5a52c5b10c5b3ce6aa81d17be46c240",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4295873": [
+      "ec24cd08486f3f846f21927b35edc62322c948b337bf24139aa6591fc70bfa36",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4295897": [
+      "d2405df98f8edfc37c2fea9cd6e38ee4526397807d3d54679e5240f5254cd4bc",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4295915": [
+      "75c2907a9367d4bf0ee8713568d82fb79a1b2553b79620f0495413da9e7088bf",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4295918": [
+      "2cf23b99b5e09c405287008b7c1e5df4bf19ab491d4aaa3b048fb68ed70f07e5",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4295986": [
+      "218c78f56995565652ec5069e20b441ce39644d41e1445a2b6a9749609e80937",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4295990": [
+      "344091b551fc08062bea41f6f54d817bcae1be30bb1e5b5cbd1dc33dcd2d900e",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4295992": [
+      "6b4c8e24b17d84239dcc4a3d8fb9c18673cb23b610bb1365f937a12843876b15",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4296009": [
+      "b12315eee6242a0087aed862773ff4c9a6dc72e531c30f955bce849a67053931",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4296012": [
+      "9a512e83bbd4c179ddb0143c7d8e852894ddf8f61d4013f8e91aacedbfa6a695",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4296261": [
+      "7463c187b606f98977d26e682830b2b8054af46907c1f037f059adea159cf11f",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4296263": [
+      "894122b2913805411c64233ba4812c1108f29d7e0330f46ae014589482dddf95",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4296264": [
+      "54b8a74b8ef5bad63d896726563d95bce320d9e884daf86d7f7ebf17d1d56182",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4296266": [
+      "ee5ff5b1e90c6b2272f97967c3b13162cd65c8c4a9416da1af4c95712da80cfb",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4300": [
+      "50943d414c58e892ba8e11e9a2a3b67408500450bf5ecc4d7f98010cdd1ba754",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4523139": [
+      "5f1604ee76da5e5cab4d24b81eae1d02626a4d128aadaac4854251653160657e",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4523155": [
+      "b9aae7472401762c67172088aaca0bf6061c3f72f3a35a7268d6ee0a33eaa9be",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4523165": [
+      "a41bde553e3ed2883bf1636e73274897387b0921c41e91647979561b66d0f165",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4523206": [
+      "79e363653f63c0b89cc736d8a1f3bed0c56b8376b367d2aac34da9ad750946a1",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4523214": [
+      "f59ad56d9a2886524424f98a136b06a957ac5c31657f4ea3994a3fc626e37119",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4523225": [
+      "0dce0c4e43eab56093e937c1dc0ed2b2556f2e8b6488e083ac4c4bd18e09117b",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4523233": [
+      "ec74fe1d9fafe82efe9e057fd63306d654dabc0de64833802f194103d1f6b341",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4523238": [
+      "b6e68f83564fb6a617a81239ff7edf6935a6fc0243d9793a62421d2eaa529289",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4523239": [
+      "e3ac22175ecb0557c9497d8fcb29014c74d7e075ced46a3a941624565c395215",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4523247": [
+      "90657da640f29b3522747a5dcc0e6eff0b47124c33ed6f59466a2eaa39b009fb",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4523262": [
+      "03b6a90fa97cd27e0d7fc43a90008d6561621e51978d332b770a20ca20aa0fcc",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4523263": [
+      "6f8d04016b95a63483da6349d2fd7f06f3fb50bae234208854b72e87c6c4bc68",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4523288": [
+      "4ef39b991b8b51ed2662836873f6a57c2d99513c92b8268539c07f39fcfab939",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4523292": [
+      "2a0c070a6236f5a1c5aea2c15f9e5e33cfb110ad5d2fcb0ec4c5ac3fa3346c42",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4523296": [
+      "100029c81100c71dd9d733874bf4ccaa408a7bd33c02dc385f5805b543f6e0ee",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4523298": [
+      "266a8e6383e96d7d0f5a7c2bedfd75bd91542d4f6ec758971dfcf36d449e8151",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4523303": [
+      "da456a705deb12fd5993a79cfa9ec7439febe53b75b88cc0f7434d16b628629d",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4523314": [
+      "5043a786f0740b0aa181e5781b91864e5b10fbe3da139ddebeb233587d4dff32",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4523325": [
+      "089471cf30f02c909a41146b5f4ab962351dd7b9c2d8a7e77b0225a98055cc88",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4523329": [
+      "a03376e3ebb97425b48844f2a8e439d1b4d174563de4bc53b1185bbe99a78176",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4523334": [
+      "b64c67d900fed1dcd488e89814591c2d5bfd10b4da5329f1d1c2a48ae64d2c45",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4523364": [
+      "627947de97a517f83ad151be58a1e50e8e5b80ba995365d5ab711a7baac9e21b",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4523425": [
+      "264e27b7e1a6aa7505e1aa313cf0b7dc170b246fd1c2f4d1b8048d754a8a61df",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4523440": [
+      "b53ede7a82f364d52a46dd924fc5c6063d8953c1dc71c5c3420561b95c2c450a",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4523446": [
+      "fa22a6d48364d6ce2f3970fbfd6999b863ca1452646fd9702017185ab25844df",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4523458": [
+      "f503ecd2fbd7dd7f8f0545d7c4931bd9fae98b7869346ea1a321504e278f0fc5",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4523477": [
+      "2de1cd5343d95801009d957a6bd544fa85572d536ca7af1138084bf7703d48af",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4630821": [
+      "dbf8c79e35c0a24a19e4f1d0993b4f515900dc2daa37eda68613ed04105049a9",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4630826": [
+      "9fccd622c7e985e1e6377c37d3405d32c0863e98456a35b0f533e8959aa836ef",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4630863": [
+      "3e28bf0139b077d44b382bfb32e2033d5bfb914b19f3fee054e87ad777fc231d",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4630876": [
+      "b32cc1e3a4cb5797583fc9b1ad9896469f238e41436627e41a3de3f8a61169c9",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4630880": [
+      "96d013cb634b953b8d02fee228f870038c77e89b74dc8778da6bf41a58845c3e",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4630883": [
+      "39710c0699e6093232d71cef8722e58c6f3dec51d6ac65ba9ada874dba624b99",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4630890": [
+      "aff24630fe138f3bc79f9d43a292da83ce204f0a23a1051f0e435f217aefdb32",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4662942": [
+      "c10ec31e608a9fb86061a869a746dcad925cf069b83a7c547fa3fdb163123f18",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4665586": [
+      "f57b4f76cb7b97c9d6120c6cf258c7579e4b80f965f76d6018222858d93bce21",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4739665": [
+      "a5f9fb845e2e05de3ec68cef07cd9975b977037b0bb253090943145234228129",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4739685": [
+      "e56d25cd061e1d94740de0700eb2f969838d5d4d6e83a024cc00d3b04e0dc92e",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4739702": [
+      "98b3f7ec9036f72f4071abcfe7f9168913a4c0e65fa957683d08aeb007e175d4",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4739705": [
+      "8762a2121630a577554063cb44eae6418e44d296bb77d43548da30d6fed1621b",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4739707": [
+      "79cac6dd004fc76bcf3b022ccb1315074c3793a5c623610b440581c50eb812f5",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4739852": [
+      "9720023022ff207e6880fd6616bcd6134c25846ca22dafa15ab5a8b93171b961",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4739863": [
+      "0b8c0851606bd63370c3808efad12da907d4a45708d048ecef973d4dfd917af4",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4848": [
+      "e142c59c52df925e995af6a5ccf895d109971da026d031d05dcb8463671a31db",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4879409": [
+      "9513765124bd013f00609d68ee26fb1b2fb348c30a93c468118a5b07ad5acd11",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL4879421": [
+      "ffa786db8c2a298fb566b880c6472825997a0e57e940c1a8ae2b400ec1c0ee61",
+      "RF102_FLAGS"
+    ],
+    "CHEMBL4879424": [
+      "0b19a4d99343cee0399b237d53ea27521c59b16077003a5948234c83f047a8d0",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4879429": [
+      "f9cf597743651d214e2f6d23ba5fa734b0b628f1a7bdfad337daa04f3e2e5bda",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4879439": [
+      "1e5b0c73b3b8d700515f031630af5e0381f05746e87a97831d46e7834639bc1d",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4879442": [
+      "9704747c18ce6705d58b0d3f394c6cc65ec062d63b31210bb5fb415bb28df45e",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4879476": [
+      "f8ce9e375f4b66cfae91c9f651fb311b44fd8caf2a5a4b6d8b6534dbebc6cf11",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4879526": [
+      "f91f8b6e4052a4f5568d27bd3690b93361e2425a71990a49725396aa8fa571cc",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL4984": [
+      "d5b81471f5cf9c2de5ad78d315f00b678e706ac0e620465f0786fecbc9683938",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5007": [
+      "8243767eed37ce42f65d20c03ae59cba37285645afca936282eea7dfa02d3996",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL5029": [
+      "ef246a09a910ae59860e917ffadd127156de4ec2b1a32875fd8055b475a22567",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5069361": [
+      "1905afa232b45232e84bb6044d685c91342da35b7a97759bc531cef5ebf01b51",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5069363": [
+      "e3e301dac41b9543720a4a077945bf68ad4f0be1ca0fafde01a871356f6b15d6",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5069366": [
+      "33a71a27a67c237344b72271f5fda7fb86f37c0c3f0a6d7415ab0a3c1c2cf8a5",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL5069370": [
+      "466aa77d8ae08fe6fd43cd3dd3986b839843c6c3032a2e85218be8807f04ec56",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5069371": [
+      "3ca27c650bb756c52c1614b17addf5aa8769771ac095dcd99c3dff8e2d81f089",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5069372": [
+      "45d1c69d906c8aa7b52835cbc281496a563e07b682656594f150265d044b2e6d",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5069376": [
+      "c04e3f6164f4f6aed61b1956b38fb95be8de85a6d58e0418fb47c6eca9ccefb4",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5119": [
+      "21bcecaa3da2f3ac7418462a94063d7d0953aeeb0e8c4889630a960f1e12d69a",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5169116": [
+      "fdde7e057c25dd036bcfd9d083677ca4041bd73127558f53836a734485795626",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5169170": [
+      "5aa68102595d15b56f0994f1e2e73d58cb4367822606a42c868dd6a80b4251f0",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL5169172": [
+      "70b28c3d5cd34e7ad31b7edd774f436599dcdb7e3ceeaff84b6586c4fc52f48b",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5169192": [
+      "12c5e22e1c70612172399c93c2b31c330b3fb95eef810cdc05f8b6b7c5a0ab8a",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5169201": [
+      "744c6e515bfc213b8570a26999138f331d8b08b9acd3cb86d711c5cc9b3652bf",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5178": [
+      "b57798f98fe6616ece8e60fb6f6bbe22c0f99f64f90f904aeb258ffcd2690d69",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5243": [
+      "fb6f6bad417c52f8443906066a9efc8d308c0a1d6050da0f6b5d9a3651991414",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5291528": [
+      "e554c8dfefaa1b5c97c932a808707027bf2aeabdf0a6d0e85f97ae8778e5b4a6",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL5291530": [
+      "eed442c9c4324d91f7b88e41ef5ef2a0db0abf115cad94a5c6287c449d2bcfa6",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL5291556": [
+      "e15390caacb3544a282efa4612b769223f3cd518eb16844d05a2b1c596da5c03",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL5291561": [
+      "364cb0674c49f25806d1156006e9feba5573c1af59d125c935f42e5ab57fcc65",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5294": [
+      "fc892e1795f25c911fa037239fc20b14ad4fa55b8ee101d0191a57b8fe493b07",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5303553": [
+      "2868753d5b7de7781b6a5dfe7b63c47ea1a95b2b5b9bf058a4f1771f97cfed36",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL5318": [
+      "e553587a82103b03895cf8dc6d7421fc5b60fa05824400d32ef2a8a00335f3dc",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5333": [
+      "86190a658c160fd56584df0be78696b7d871b1e244e9385ee3f1a38f08819fe9",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5335": [
+      "ccca3fabf1a450c95315bba9ac1c44a3a20fc3d8f40ad2dc68455f93ad8eb5e5",
+      "RF102_FLAGS"
+    ],
+    "CHEMBL5369": [
+      "198436d3c48ced3de150808a1d7f0c758cb51653e148c4088d713f5f5ed61677",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL5385": [
+      "84ec6fece194bca8255b9a0682eb481aaadaf58363b73cf88275948d3805bfb3",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5386": [
+      "c89403dd10fb51f9d9fb939d56580df42434c1626119d44b944e6e5e9ac528bb",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5461": [
+      "7084d370e4daaeebe0191ace796a904e8c8ed2ed75483f17cb8b6b545ab09753",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5462": [
+      "66daf6a38caba3db3f9ea18cac703677bff20bc762fd82b02476e90b4e38fa23",
+      "RF102_FLAGS"
+    ],
+    "CHEMBL5465255": [
+      "87c30f4004acd8cc0e90cadcbf342fa896d96ef2a35adb19b66bf4f949342a74",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5465260": [
+      "285aa1198c8d6f6c1b34bf8ffb1b521cffa87fe8518b39cc57d7f920363e023e",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL5465263": [
+      "137df1f2eb59c24d988db15a32ac01b756d2268830ba0532fce1012836e7f78c",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5465302": [
+      "243559076adda98fa95f561518bdfbce3e190c450f0d80bd9bd296cea8356853",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5465305": [
+      "f3ddd32d3e340c0e0281b2211f06700052e0102062827b1d8cb3dbe410547874",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5465318": [
+      "94c877b0d3c401efb59a3e22bce6768ca47b4f14bce8b5dfc07c8d437726d496",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL5465348": [
+      "b233aa24c23316b2070ba5b4b86bdb1756c6081ad7304dd7177192316ad2124f",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5498502": [
+      "c672412b1f74af50557b0d4b9f1aca13b70054aefbac1314dd8b0867f1f3ae7a",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5587": [
+      "2d78c26e95bfd92cc06af196e66971f29eca3be6614e1e14e3cdbbb36ab366b8",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5609": [
+      "a8e6f731a1529437d3b4cdc57b8ba92c317be84e379d89bf885a9896ac799b36",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5636": [
+      "c39ff09d1d74f9380750dee524b922f6579e5af28b8e11b0e2f76808d0dbd3be",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5714": [
+      "e4b76ade15d0e97ed2c05bec41b724f6a5af0fd52bc02e2a4532f4799ec14de8",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5724605": [
+      "f3eabbb3a7de8c9306d31a6cbdcc44acc6aa2648db75021371dfbe2173930a1e",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5724609": [
+      "7817df4ad8bc8d04dee072d3d402faf7606fd1f5c4f65d5600cfe82f13635835",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5724629": [
+      "19cc492059db38ab809e23e837f2a6bba8a4954e2947dca852a5435a6e73cc26",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5724631": [
+      "22b942abb85f3ef8b29797fa495632dba83084442ada5bd6258aa1113e636713",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5724632": [
+      "2246807399225e8f796290c8d044c9d40bbfe7c3e9ffb0cae813325f3e42c90a",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5724638": [
+      "f85aeb232fd62c62e24faca009db04b724b4ea0ad23100e90edd8b84c147b8c1",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5724644": [
+      "aa3ddcb124edb8ba125137ca115a8789b5f6f10ec48134a0809592b73ada5315",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5724650": [
+      "2f3b5d1fd62a56a5cb1ebe15b1f86d3ddf606c57192d38c5c89f25b13713c977",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5724651": [
+      "bf7d0e59b413867e39ff18069ffe1f148b740bc75f2493f56a1f9bdd8080ab57",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5724672": [
+      "0d0e4d01296eee8f56ad31b4e8bb1a012550e3726959768fb9f189dccaa960de",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5724686": [
+      "9bf757461f3b1187d8969c94db9748c6f95f90c773ff102926cb17ae8bc093af",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5724688": [
+      "22fc8e3d1a7764f78ccf1e7e911568e08550ba640d14e50883466ea14b77334d",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL5724735": [
+      "ce22250fdf784aacb29550b787fca4f327c91c5e9bd0eba47fe6d8150899ca9d",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL5724757": [
+      "4b57e9ee35ddceba7627399f9eef01a3fdf7d5f92e3ec425fc62a5875e4eace9",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5724780": [
+      "0e91b0284a3dd1a03a33af149dce25b37b2477b9e2295629aa2743c868f23b46",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5725018": [
+      "28fa3e1f0c0a99597535b00da4e82c6899226cc1434fd7c829d89b62c6c0f4fa",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5725019": [
+      "69d867e2b26780275eac547ab60bbaf8c427c455ac11895b624f96cd148c70ba",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5725026": [
+      "df7a2650c90654e1f9623a823d73c04f01dd8979b0b1f8e1e3884deaf8617fec",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5725029": [
+      "a63fe10fb053d865fe922bd8a4b0fd316eeb70640d2ef34022be7ebbef587bbe",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5725031": [
+      "9e1dc59753f0fc2d20d28c0a5bf2b094dca80fdc3f34f3f2d5e5a5677252ffd1",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL5725039": [
+      "84b22e4791c8f4472fbd02f3141e8fc53cc0a7e66eae94db5efd3c52eeeaa992",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5725049": [
+      "ffbd89feee761227c4b57603e6c3cb438a4e289d79b4329f8b98a3dd8cc22293",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL5725053": [
+      "3b57c86e2d6dddde0784c729f2144b18b1b030ef41466f3435b68d448e8a1c43",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL5725060": [
+      "2aa4b5f065c9671590330c2b76ce0f503121c13abe17efea2130f4f95fe72552",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5725075": [
+      "9f024dd95ce902ffecb2b3bfd5172050a5cb10e40fa10d2b790ba25eda810293",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5725088": [
+      "12a034eb38bfd5f7904a9419925885858dc18e440a87ce43445534276d8b7024",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5725125": [
+      "2044a856110a19d487003bea2f9ee0bbbaa20d4247178d1ae870f8c6fd2e989c",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5725126": [
+      "0908402f6240c9f5a5788b38e19a588c2e7a6ec2f4651eac3fd6005aca851d45",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL5725147": [
+      "68e0755e95e7919e26f9d582fec86613b6313ce0e1ed985c9848ed1e37aa7198",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5725150": [
+      "617854c78673d55f58e6c4fcdda19c8129fda8db6ff2a96e5bad565c69b01866",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5725165": [
+      "1223b94d5162f8997cc7cc847cfee8f592c0124b098b65e666be527b1a6a6125",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5725191": [
+      "22fa87941c70a5d4d7a75b36bc50abac516d16af957f7a7b3f84fac61b8f6b50",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5725197": [
+      "dd642df43bbe7c19541a3a7e5282c1d6e15d91eb48e104818bd0987391ae05f4",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL5725198": [
+      "b26912b8317b4de821744977c4ebc1cddb55896b82c89764013a9f95da47953f",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5777": [
+      "a574ac0dc524337f6ef4c62f945eaf6c535257907a2d8c39002de9b1d8612039",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL5778": [
+      "48ed9c60cfdc0aa936a28fe594a58548c2933379446dfdac25bfa5680286beba",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5813": [
+      "c9749f7312fc9b290bdb5312f00d74e88ce64eff764c3fae1a2e5e469e6214e5",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5817": [
+      "d547b796d154f533d21227f025e6ee788010ff92a308daf560ea9b35741f9661",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5866": [
+      "274503a3d74be73c60440d9a75791fc96f65e4d8bdc92536d716d3d902c7d890",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5880": [
+      "a78e359d56671a6b32abb5650fc61c7e631c567de1f2a84bfec5a0c800bf5b4d",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL5910": [
+      "58c671bc224c0beeceeb6b402afc0c066a1cc1f8db648a07dfe5a7538f79670c",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL5988": [
+      "8dd208a3701936f28396520b28058cd52d64ca2672306d77e79aa2c57928d65d",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL6044": [
+      "543ec739d7baaa9f960c63f19e70371f9a4c288e163bf27ba5386b9a3548cba2",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6046": [
+      "c77e0b075213f355d9e566203105def657da20900bf838206f66817885dd7642",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066159": [
+      "90b12b70da7bc7acdd4827ec59574bb23df6db62fa4328a4a87d6a805c5b7b77",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066168": [
+      "bbeb5856f3d1f95463c7b444d19bf8c0820341dd17c28ff16d84a461a64253fd",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066178": [
+      "45f8ceafb49979d7976058b5b61683eb80ca9b49cd1130b82b70cf1c6235561b",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066203": [
+      "ea85c99e8bbe78235ccfa558d10780c97be0c17b290f32ddf8dffa5d31eb3963",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066242": [
+      "5af4e8a0c3262969f64a546f9ab4d69edf04710fcc9d9cea0de255b81f127c16",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL6066243": [
+      "33bb72c8c1e13e45bdd871275a13262465833d1991ca66162812fed4bf954b08",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066254": [
+      "ffd53fa444116fac925b046828a8010c98f89ca6a637bbd866cdbc7991c77855",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066261": [
+      "f57e23c1d6497e17479242a775444b2906d8d5f680888ae21837761a2186fe11",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066270": [
+      "5f59b318bec205477cba21682e0e7b6bd7206d5e6861a5e4ffb14064f0ad5b44",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066274": [
+      "961410142212f15775f7855f22a9c6ef458fcd3539641f7a22898e861a4db82f",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066294": [
+      "e606548add71c87fae031a50381c863b06000cef330f1194a56e5d023d7ed22c",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066296": [
+      "5f9d647ec365596e99c05e551ef2b489e7388fe3cdae6363a4934c9d895c15d9",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066313": [
+      "99d3a241c2fc59c33a4800e016b532c954ef91a225a9c1c5c0819640988850bb",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066324": [
+      "b3fb598ac5427f033e16c82acfcdda489cc606f4e456f3b7b116bf0fecd6965d",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066336": [
+      "2f52b94910462d6a9b0acbbf1bd6792ab0e1529baa2b30e74de327bda20cd785",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066363": [
+      "b8fb0bbad0d56fb488006426f07ceff047b5b508f51be979deea6de087bd7909",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066379": [
+      "6365dbca8b3a29162b8a56ad9bee8268eaa707080053c2f2395929a9da55954d",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066392": [
+      "51ac6e671fd387572fa91ed9272a04f344a3f879221c728aae6e036e7b981821",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066440": [
+      "6abff519015fa29584982e8b624a47a7b8ed9bd32a42b53a98b001502b16c8d0",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL6066443": [
+      "76ae6daf7afe8fa127ab2dbedafb3ac62112a6522afec926455d4d29797d6565",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066461": [
+      "299bbb5854ed0414821261baf5d9e9eacdd0a995894788fc094143a8b4f7271f",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066462": [
+      "d95fe4ce8a68d8605d240d22c7a1f0cf835ef27fa6f430927e034d33e8063dda",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066464": [
+      "66f69cc07b3adb1396f1152dd940b1afc847c6b883e7f63384d9194d6c320f77",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066470": [
+      "f97d1f132a96115b1ea82d439064b27a40f92201783efbecce0d042158e4a493",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066477": [
+      "b84e3412b008c2b7b104c0ff6dcba0fc0c405f6bf908ac7a5d0d186c6ab1116b",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066512": [
+      "57a6691c44fa9a9cb147ff35448d8d1a3bba7b0f8c30788a792b960983b8f900",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066528": [
+      "cf55a96fa4bd898b70aca55d133de9c4f9bf78e70443e75f38e6007a4824ac8a",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066529": [
+      "8b285d7147386906b499c2a418de5139a7543cd82aa430a569a75279c4c58986",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066849": [
+      "b24f21888c3eb2c9b500859dbdbb58e4d2348a1dfc9703dbf5fcae27680b2ab5",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066850": [
+      "2eb11b20a273b1104c0ef82e1904a6fbac4ce5afb9daa45d2ef42ef0b0b050da",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066851": [
+      "c4a9df2e3c30d5dabae4ba9ea4164a28fa38853d8423da3e692fdf06c75eb8b0",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066877": [
+      "f2d747676ca84d6ea3eb2dd3d5b7a1826e93e612937281a6b726acfe16836a36",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066885": [
+      "fa4979de3c13438eeefdfbc0cda81e76fbe31221e3f57d9946f9c2ff33cd1c13",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066891": [
+      "44d68cd21b4a94077c173a0b94d28eae56d0be976df312198fa140441662a4e7",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066892": [
+      "10700ba9359ca74cfb7029a50764cdfd84f64d29a8d6ea68723d4e1eb0f8c3bd",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066893": [
+      "7bab8d3a0b4516a21cd2168e1aac253ebe33ac524e9072d007f21cf5641efa57",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066894": [
+      "cb9d90954b75f1dbfa5f33314fd68ad963c277783d34add58214766352316027",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066895": [
+      "bb0534cfa18337e4ac493037e186da1962a778e00a61c55263921b680d8a4db8",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066896": [
+      "ee1a1d5b2fa3eb510df105c0ab3cf87a4b2ca59702ace6ee727c0189222e4fb4",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066897": [
+      "bd7949f9ea5c3dcd16d3c1a5ceb757a0c9ef1669229c30dbad60f2d47843babf",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066900": [
+      "d5279d6a73cab845f4db7cf5e022bc7714873f50ae84958117c34e4009ad081f",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066904": [
+      "2f3dda315044b83f3250a3c59deb1a80f9ae82c5277e83f98ebee80da0f1e540",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066905": [
+      "f11421d08286edf51804bdaddb025a395c76e0d93ba0febacd9b727699540664",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066907": [
+      "41caf06c8287c1a9bfec4ba214bad875e8841bd80dba1bfbc6556367f3f5c49c",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066908": [
+      "79e63812d0b83d3ad2b3fe663cd1b04e2301656e264b640162d473cfb8844ba9",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066910": [
+      "9e4e14fde415053b9d84d8311689899d946670cdfab2276954f20211a9a47138",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066919": [
+      "15b7b0caf1991124a88a1fa599237c6db98c7b09f419206da44ce5963f8cbcc7",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066923": [
+      "30d005d5d53779d2475dabbd5f98fb238304f574f6ff68631e28dd917d985488",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066928": [
+      "3388f9ff53cab146677cf68894c09f36aa83b110bb426700b9b44993c8f2239f",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066931": [
+      "a5e2e193b4962a1141b487f457019f835bd1f1e586607f5814287b7a66cf7c33",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066932": [
+      "f0d1b5f09f48377008bbf171f7c9b3924c05c5d65da881ef0ef3cec429cb69df",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL6066936": [
+      "a650fd1f3bec6ca90174169452a29944808c8962e617f690fa72350b534f1754",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066944": [
+      "3189523c6863941ebe21b188128f530247a7eba814e52a2a7c32bc029672474c",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL6066948": [
+      "a3f6b591422a4bb834a1f03fff4665683fe3f992195997cc27ef63c8f338489b",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066950": [
+      "356ec7e3274cdd4606132d4edaaa69aeebb0a52d36c76beafebc5c6a0b06413e",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066954": [
+      "dc93486607fe9c3628a9fb401ae73ae2d1a7b0aa9b43be9d4aeb4dadce1ad024",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066962": [
+      "c5c033452ffb7fd154fb27e5a459ecbd1415b0bc2dc8bfa42d395789772365e5",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL6066968": [
+      "d3be18ffea0e27a79e8872d9b08a88ee64ebd3ed6e2bb9985666915e804a2c0b",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066971": [
+      "3524bd2e702fe8a0906c7d2e9233bccd10e9087ccf2ff79dbb0c796759913024",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066972": [
+      "b17e38c4d57523f22cbdcc9c3a89d5df290581d6d385e7f9659c01630fd08619",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066974": [
+      "ab56a6edb4f03c02e61a204c7c219a34132c5082d8f2efd89e79cefce2556af7",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066976": [
+      "6fa222ad0f70025d30d730cd8c1f2fba18dae5529e8c136f52e54fa94f01c9db",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066977": [
+      "0040fe9d3bc143b002a294582152e1efef8bdeb30689b306b44082f738c4c036",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL6066978": [
+      "20ca639b6e759d85bc8d503bc9e0d132b52228eaf10a4f08dad663b3c23feb0c",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066987": [
+      "b25a63801565b8ccb3b028196d7b6356775ee8de81aea1bf72793400f94c7905",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6066989": [
+      "eb29ae17a49cb457edeeaf1da3cc7634b957e1b46b9fee6400bee130923f56f8",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067018": [
+      "b16ebaa5ff9549c9a0ebb1ab2e1cfed0c681d5f48728bd7fc57ffb3d55a12816",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067046": [
+      "8588959038e1993867991cd40927c7b13eed4fc790b03942df59ddf98e49dbb4",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL6067078": [
+      "e652335b11674f8c538709d842d0c6dbf4f13ec3643ac24ce754d5bdfbc39188",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL6067081": [
+      "8624db21f994f06878c05feac2e30c841e074b7a8ad4883f4ebf37159e72460d",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL6067104": [
+      "22aba4a0c228769b9f598af716798d4392836f9bd701c19dcceb0a577c4c2a49",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067110": [
+      "ecb69ac306117037206168e279f8d2c5683409933f51eb937f8ae56fb422cafa",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067123": [
+      "8cfee3a34f8cd1c9fec9bed7f9db36b8ec001a7346e2d74bdaba3d424db38374",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067138": [
+      "20c45945aad63d16031d5e3f94cf0a4a709e953f452f848fdbe1f97d7535c978",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067149": [
+      "7de8235a3ca4020cc89dd00d1a574c83ec584a0aa81c5b8a8ab73bdeefddaed0",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067151": [
+      "caf4ca5614532e8f7afdb5b841633a0674742bc7bf13975c2a73ec091e421094",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067164": [
+      "d41d210f51c41a8cd193cffb966683b2e57823cfd03c6c095a280e371eb7392e",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067173": [
+      "aa5e934deac916050a899b1a661171d965f69ddfd0ba369d361a657f92623be3",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067206": [
+      "a56ff1fcf5201d32bb2c716f876d880cf01e15083b84617235444c83797c6877",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067214": [
+      "9f4f3793bf09704ec45ceefbf2be709b3e42325334bc1e09d0871ef523c61591",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067246": [
+      "167407a29e2ace307afca58e78127074680fd8f6e80e10199d147e2162e85d15",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067257": [
+      "346ee0078b478a1801c3ec5564077e068fc7232701b205f237db480d0614b505",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067263": [
+      "7fccf12f35bb689d993fbd3db465d8f7712d1286d43ec069727032165e2c4f62",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL6067264": [
+      "995f586b1569c2f3f5942bc0305c77f047a422c8a76108fb87882b274efbdb56",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067274": [
+      "5fbaa52489526cb2db836e979301a332de4246b3275a8bde59598e54cf609e25",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067282": [
+      "c260593ef1c0930c5ee6dd3c91b5828b531df0831e319e882d86c1c8b8f4b8a7",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067296": [
+      "f9f8b8f06edc32bc0c3e292c95dcd225660d4a3aa0ca7af5ba75ab2626f9117f",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067332": [
+      "a73e13c8c914f0f971f8c898115fa59e5044910f5d100cea9030d1ce8cc96942",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067335": [
+      "a65f50da2fba112b16ae0c779f6852770663f5acea7c397d9c1294f537088cfd",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067338": [
+      "d18bd6e2b3f428a6824be63e82e43f2cd9dfc66cbaaff715168ebf836c7ae47b",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067351": [
+      "fff5105d02f830eb6041b9085eb3892cbcb283d3bc76ae7bd4549c5e519502f2",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL6067375": [
+      "f051de7a03b4ccff74c42cb32de358f07f66b1961ee1c58b9cf0a5bba4e783b3",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067387": [
+      "44de05de54c374fdf2517537ada92412140f31a2e9609fc263393014fbed0c56",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067412": [
+      "36fc527792f22880a496d1425dff6c49ba7b95b4b8a33e2610e5488d388994e8",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067428": [
+      "82901774334fccf873f1b07bfca5305808de4299310a47aaa49b959d4c67185b",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL6067431": [
+      "3709d0fda2fe64619eeafc3d21cdd100a9c1dd6d6588593fd59dc4c6a1ff28a7",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067441": [
+      "8ae2a342cd6b078c4849b20f5f613a1aaf3637b36e387f2e760588047e6f93c1",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067442": [
+      "663e55fb6edc0f98f7112656e9a3c3646ef927d206e230acb97eb5df99926c37",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067444": [
+      "ac606c2148809eb968a5db5c5e6a99ad41d90898a43626e7d56081bb3020a96b",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067452": [
+      "4b1a0349a3eddffb5e261fe1360628ed1283c1113483ee0eef94467792103f3b",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067460": [
+      "724e2d6b4e91b6823e7899a1ed36bf8b64880209c3d194f63dd031bab447bedf",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067463": [
+      "4cd7a83ac66eadcb6514b11e45c441317328b7b5eb0be0442f1560cec0001ca9",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067527": [
+      "4169914b3b9b8539a0987cfc1b0f959f20a4c6014ea2d2b2eaf6404ae84de9ce",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067532": [
+      "4bde140718f1d6047a6f511dd1ab2a8620ff031316757ef177775811caae931d",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067533": [
+      "ee141cf4118a09997c31135cc5268b91b6cbc6888e371e2a0b8b69c352623717",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL6067534": [
+      "1e00d5c75b24b020db372f51a40f606243eb78145504dc46301711e923703368",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067535": [
+      "92461d60dd1ad158606ef82ca63ef45ce2bf45239823f6e288b4702ea78f4b3d",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067540": [
+      "2557b6b3295ab5572ef51bb16529b846f431f45cd9951dac7eae42869bbb0d89",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067541": [
+      "1f34c90944202c8e13c76c2e476c9e8ef776e4b96dcf37f710eef4bafe5660f0",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067542": [
+      "f95e06fa49929d28797b599f0621e51fedb0070c3eda19b97088256e25b9a7b9",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067546": [
+      "01c3e76c0f5c96f64d9b814b71ee91d73ae5ad9ed9b4b81f15b4309728b79af6",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067547": [
+      "29f01d41b73709b60e67e67865bbfcd373d0511254cc7dfa9de2ddecd3da1157",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067548": [
+      "67033716c9bd757ee355009d28875a7922874d6251304a9cb4440f5ef89fd45b",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067549": [
+      "adc102680a12dc55e67ce3431bfe48c096c1d2a895bcdc92eca49ec0bc24ecdd",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067550": [
+      "321425d7760d7df6352bf564bb42379c106cebbdc7fb21eacbe006cca758c95d",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067551": [
+      "c97db162c3e4943344c699eb68a8760b04370c2853e8d476fe28728ef154f254",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067552": [
+      "80323c96f347d663649a6fbbe0b2dfc6284db9739524ff43225709aff23dd508",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067553": [
+      "b4304bfaef6c29388451a35107bcf4b0370340aafc844c20aa70e7af1ee13db3",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067554": [
+      "7c54164194a179c82597cfea85caf9152d12be75c6cf6092afe82633ef7d29f6",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067555": [
+      "c2c750aee905a604bc38daa8d8285bef860f691b2a915f23787f7605eb541586",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067556": [
+      "8f6c9c8fc1471b9708b90b4ae1e0fb16d438d6b038dce6d0a0921b79250afe5b",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067557": [
+      "023a816ae8e01cefe921ff39f2a1398e8d6eb9ff2957c6d8026f8dc4e74801a4",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067558": [
+      "ab1fda4aeae7c7c4998ef5dae3c5a62996153b733cd1afe8441411442c9a7ba8",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067559": [
+      "322d29d904ac039c74a3752b27c62c57e3cdc73e4099c42c4d76c49c7a94e672",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067560": [
+      "7ac9a5a165128a5ee577f31c9a5d6d7f4192df9101aa7966c00c884251785610",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067561": [
+      "46d79377b88ada07b353713bf135cfa2f9edc09a64fa89a1def7f1018cd916af",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067563": [
+      "ac40a57714929755c0fec49b5532aeed6163071091ad5a4eb702f8e92b496265",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067564": [
+      "dafb66a6fa7a9d52968e79738b3a8fd21dd1b9c7823366b059b4f8657bb74892",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067565": [
+      "5d7f779a9b7e73cfc1c80b210c1531300e045f4e6b060a80784e849e9ea1a3a7",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067566": [
+      "8daf73025480249f7b4119db910e54011e2a001e7546c44aa529180471028580",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067567": [
+      "7f0a1689001345173c211355d4afc92519703473530a4490f654f52dad64b16b",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067568": [
+      "82ec1407d4b34d97b80d9203d51364040f6ef7f3aa1edd0b90fb75d1cf6fa6ff",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067569": [
+      "863eecb1b7345973db6d73bd8e42ce423ce251130fa7d0d8d45e12485eee61ef",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067570": [
+      "9c01bc3e5c66c4cccda8c5cae5be0bc52feaff7cd3dd671f65a6c8023151c228",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067571": [
+      "875a826ba2c8ddeb61e6e25f11fd346917401c32e2e09cb36d25d2cdbaefb7eb",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067572": [
+      "25a97bb4c9d5eb2f9a2fc67499c14f300270b251d7726857ce201b66203b848e",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067573": [
+      "00f40d3162df59c47940da4f620f45f21847921efd941f312052b320e309d1ee",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067574": [
+      "2e3ce005545b470d4c386f167d2820298fb904a04258cb89715b9095a41415a3",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067575": [
+      "cc0d4b1a4520151f00416e2e8200b776f0b98a9b354cc1bf8c6d5e76803f0bc7",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067576": [
+      "38e215260e5a6b83e6098431ef6092f05b2fe3520a9547e9bc13675f25a3ff8e",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067596": [
+      "8db5ab0b9e5f12baf3d13efa8f641d30bb062d210018803d7bef5f6be9071556",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL6067598": [
+      "5f409d2293d987da8574ceb2cfbce2da3ef29220c69864e9f49b599a11816a9e",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6067602": [
+      "c1a55e165b7c30f77c0773bd630f78a80cb7228a197caa3d4a4fd9042ca59293",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL6067624": [
+      "c80b16cf3e35215fdf822ba70705da1259c4568b7244381fe221ea3a9270d10d",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6103": [
+      "4e8ca05e3b384d8484c28ce458547d4dfa604ab3f4429ffdbea3cd7d00daf51d",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6196060": [
+      "0e93f8e62398ee7a1016dd32390f25f64c49cca1b62c7d72449067f19bc140ef",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL6196069": [
+      "125a42577bb1df2c290a5a6e7049d7bf41631ddc7a8567dc63d41d41b077b453",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL6196073": [
+      "ae82f57604bda3917a0061ea03ea29273e74d4f90e2ada404fb2d0af524a2abe",
+      "RF115_NOT_FROZEN"
+    ],
+    "CHEMBL6196076": [
+      "8a8198e1b0ca1cbe3a3cffff0ec735524b1f81653a70ac20d0aa7a32b9c1ba1c",
+      "RF102_PARENT_HOLD"
+    ],
+    "CHEMBL6196184": [
+      "38190bb932ead90152dbbdfa0e939914f8195c404346927c741b6ad451f48344",
+      "RF102_PARENT_HOLD"
+    ]
+  },
+  "historical": [
+    "CHEMBL1250349",
+    "CHEMBL2311237",
+    "CHEMBL4630804",
+    "CHEMBL4680035",
+    "CHEMBL5045"
+  ],
+  "inputs": {
+    "14782/decisions-979.csv": "2af71ed6a4c0eee0921660d4ef927ac1d2bf48021c15aee90bc26409305098e4",
+    "14813/readback.csv": "b129b18ff77fa8aad1e33ce821603e97144fa84a182a6061d0b3b5c641c34b2e",
+    "14825/connection.json": "ba7551edcd5143e2662c17b9e3c3cfe3a6a4e3294f2d08b103620c38e7596314",
+    "14830/manifest.json": "80016e1272fd9f144e5f086f9daf2403c23a46967f0560d855ca6915160972ce"
+  },
+  "probes": [
+    [
+      "e97665fa47544ec1a7",
+      "CHEMBL1909483",
+      "14-3-3 proteins"
+    ],
+    [
+      "f24435a80dcd84ff54",
+      "CHEMBL4296261",
+      "Acylated lysine reader proteins"
+    ],
+    [
+      "950c084f689c0224ae",
+      "CHEMBL6196076",
+      "Annexins"
+    ],
+    [
+      "3e437b461f28534666",
+      "CHEMBL4630804",
+      "Ataxin proteins"
+    ],
+    [
+      "ce96d4006777d8d873",
+      "CHEMBL6067078",
+      "B-cell lymphoma 2 (Bcl-2) protein family"
+    ],
+    [
+      "f8ba775d6fd1e7dc04",
+      "CHEMBL5069366",
+      "BTB (POZ) domain containing TFs"
+    ],
+    [
+      "11c756fab9ff025c1a",
+      "CHEMBL3616359",
+      "Basic helix-loop-helix (BHLH) TFs"
+    ],
+    [
+      "a81c3d943eb71ae458",
+      "CHEMBL3616358",
+      "Basic leucine zipper domain TFs"
+    ],
+    [
+      "abc45ffa5ad356530c",
+      "CHEMBL6067598",
+      "Butyrophilin and butyrophilin-like proteins"
+    ],
+    [
+      "12a1e4acba81c9e778",
+      "CHEMBL1842",
+      "CD33-related SIGLECs"
+    ],
+    [
+      "6a41dfad99e5dd6aa8",
+      "CHEMBL3286076",
+      "Chemokines"
+    ],
+    [
+      "99c49a5df71e70f8f8",
+      "CHEMBL6067576",
+      "Cyclins"
+    ],
+    [
+      "cb59d58aaae61d18fd",
+      "CHEMBL3713000",
+      "Cytokines"
+    ],
+    [
+      "599278537500a8dd77",
+      "CHEMBL5169116",
+      "Cytolytic pore-forming proteins"
+    ],
+    [
+      "3a72b936a6231b299f",
+      "CHEMBL4739852",
+      "Forkhead box TFs"
+    ],
+    [
+      "9768b4bcd9840db4f9",
+      "CHEMBL4523247",
+      "Gasdermins (GSDM)"
+    ],
+    [
+      "e7551d5239ee6805ff",
+      "CHEMBL2665",
+      "Growth factor-binding proteins"
+    ],
+    [
+      "69a2b1baddf65ba02f",
+      "CHEMBL4197",
+      "Heat shock proteins"
+    ],
+    [
+      "8698d2f60d0dc2649e",
+      "CHEMBL2311237",
+      "High Mobility Group (HMG) proteins"
+    ],
+    [
+      "8ef4fca1e39ffa7186",
+      "CHEMBL4105872",
+      "Homeobox TFs"
+    ],
+    [
+      "575bc967dd59b6e468",
+      "CHEMBL4261",
+      "Hypoxia-inducible factors"
+    ],
+    [
+      "5b995fb2b4c7f17e42",
+      "CHEMBL5335",
+      "Inhibitors of apoptosis (IAP) protein family"
+    ],
+    [
+      "8b510f21fda3bad76d",
+      "CHEMBL3712854",
+      "Intermediate filament proteins"
+    ],
+    [
+      "88dab1b702773a051d",
+      "CHEMBL2424509",
+      "Methyllysine reader proteins"
+    ],
+    [
+      "bf642984e53a95b7e9",
+      "CHEMBL6066203",
+      "N6-methyladenosine readers"
+    ],
+    [
+      "638d7a6563cec342cd",
+      "CHEMBL3879845",
+      "NF-kappa B TF proteins"
+    ],
+    [
+      "1853a4ef7ed99c3262",
+      "CHEMBL6067151",
+      "RNA-binding proteins (RBPs)"
+    ],
+    [
+      "b4148b21639942f79e",
+      "CHEMBL4523288",
+      "Rho GEFs"
+    ],
+    [
+      "d7ac8cdad5722b1f09",
+      "CHEMBL6067572",
+      "Ribosomal proteins"
+    ],
+    [
+      "8da95390d08dee2f60",
+      "CHEMBL3763006",
+      "S100 proteins"
+    ],
+    [
+      "d48ec4512dbcdb3c91",
+      "CHEMBL3218",
+      "SIGLECs (conserved)"
+    ],
+    [
+      "dbb1f8a9e8f34f2f61",
+      "CHEMBL4523225",
+      "STAT transcription factors"
+    ],
+    [
+      "359f46e368f5155904",
+      "CHEMBL1687681",
+      "T-box transcription factors"
+    ],
+    [
+      "c25baab4ea7677da27",
+      "CHEMBL4680035",
+      "TEAD (transcriptional enhanced associate domain) transcription factors"
+    ],
+    [
+      "19eea949bc9a86c50a",
+      "CHEMBL4295539",
+      "Transthyretin"
+    ],
+    [
+      "d9dec00e4eb9319728",
+      "CHEMBL6067532",
+      "Tubulins"
+    ],
+    [
+      "a9bd382fc4a256c2e0",
+      "CHEMBL1687680",
+      "Zinc finger TFs"
+    ]
+  ],
+  "scenarios_sha256": "6f4c4808c73cf9c63056b1d7f592f14beabc093f4cc232a46987ed380f259427",
+  "snapshot": {
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "part_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "version": 13
+  }
+}
