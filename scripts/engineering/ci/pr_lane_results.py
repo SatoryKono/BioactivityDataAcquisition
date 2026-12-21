@@ -329,6 +329,9 @@ PROTEIN_FAMILY_AXIS_TEST = "tests/contract/test_protein_family_axis.py"
 PROTEIN_ACTIVITY_TEST = "tests/contract/test_protein_activity_axis.py"
 MOLECULAR_FUNCTION_TEST = "tests/contract/test_molecular_function_axis.py"
 TAXONOMY_FAMILY_AUDIT_TEST = "tests/contract/test_taxonomy_family_audit.py"
+RECEPTOR_DECISION_PROFILE_TEST = (
+    "tests/unit/iuphar_target_class/test_receptor_decision_profile.py"
+)
 TAXONOMY_COMPONENT_ROLE_REVIEW_TEST = (
     "tests/contract/test_taxonomy_component_role_review.py"
 )
@@ -1688,7 +1691,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_addressed_profile.py",
     ),
     "src/iuphar_target_class/receptor_decision_profile.py": (
-        "tests/unit/iuphar_target_class/test_receptor_decision_profile.py",
+        RECEPTOR_DECISION_PROFILE_TEST,
     ),
     "src/iuphar_target_class/rf115_inputs.py": (
         "tests/unit/iuphar_target_class/test_rf115_inputs.py",
@@ -4194,8 +4197,10 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14818/": (
         "tests/unit/iuphar_target_class/test_receptor_cohort_14818.py",
     ),
-    "reports/evidence/14819/": (
-        "tests/unit/iuphar_target_class/test_receptor_decision_profile.py",
+    "reports/evidence/14819/": (RECEPTOR_DECISION_PROFILE_TEST,),
+    "reports/evidence/14820/": (
+        "tests/integration/composite/test_receptor_gold_readback.py",
+        RECEPTOR_DECISION_PROFILE_TEST,
     ),
     "reports/evidence/14813/": (
         "tests/unit/iuphar_target_class/test_addressed_profile.py",
