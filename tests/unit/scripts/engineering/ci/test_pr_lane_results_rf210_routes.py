@@ -14,6 +14,7 @@ pytestmark = pytest.mark.unit
     [
         (14840, "qualification.json", "qualification"),
         (14841, "rollback.json", "rollback"),
+        (14842, "passport.json", "passport"),
     ],
 )
 @pytest.mark.parametrize("readme", [True, False])
