@@ -1692,6 +1692,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/taxonomy_cohort_profile.py": (
         "tests/unit/iuphar_target_class/test_taxonomy_cohort_profile.py",
     ),
+    "src/iuphar_target_class/reviewed_profile.py": (
+        "tests/unit/iuphar_target_class/test_reviewed_profile.py",
+    ),
     "src/iuphar_target_class/reference_coverage.py": (
         "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
     ),
@@ -4208,6 +4211,9 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     "reports/evidence/14833/": (
         "tests/unit/iuphar_target_class/test_gpcr_review_14833.py",
+    ),
+    "reports/evidence/14834/": (
+        "tests/unit/iuphar_target_class/test_reviewed_profile.py",
     ),
     "reports/evidence/target-gold-v13/": (
         IUPHAR_RF005A_SUBCLASS_LOSSES_TEST,
