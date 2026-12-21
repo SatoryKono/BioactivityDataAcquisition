@@ -1,0 +1,84 @@
+{
+  "candidate_replay_rejections": [
+    "CHEMBL3879864",
+    "CHEMBL4523281",
+    "CHEMBL6066961"
+  ],
+  "composite_gold_contract": "1.7.0",
+  "composite_gold_read": 9113,
+  "composite_silver_read": 10714,
+  "connection_sha256": "bc203d14e931b5351db6d7a6c182669c81dba882bcd8d3175c999b9b31d1c21c",
+  "gold_projection_checked": 9142,
+  "gold_rejections": {
+    "channel_priority": [
+      "CHEMBL1250412",
+      "CHEMBL1628470",
+      "CHEMBL3714706",
+      "CHEMBL3721309"
+    ],
+    "projected_subclasses": [
+      "CHEMBL1781859",
+      "CHEMBL1781861",
+      "CHEMBL2073692",
+      "CHEMBL2073696",
+      "CHEMBL2073707",
+      "CHEMBL2073715",
+      "CHEMBL2366456",
+      "CHEMBL2683",
+      "CHEMBL2830",
+      "CHEMBL2865",
+      "CHEMBL2986",
+      "CHEMBL3085616",
+      "CHEMBL3494",
+      "CHEMBL3509590",
+      "CHEMBL3509595",
+      "CHEMBL3770",
+      "CHEMBL4169",
+      "CHEMBL4523388",
+      "CHEMBL5291533",
+      "CHEMBL5453",
+      "CHEMBL5465310",
+      "CHEMBL5465311",
+      "CHEMBL6067237",
+      "CHEMBL6184",
+      "CHEMBL6197"
+    ]
+  },
+  "inputs": {
+    "bronze": {
+      "manifest": "reports/evidence/target-gold-v13/rf100-bronze-manifest.csv",
+      "rows": 11055,
+      "sorted_ids_lf": "1bc7050fcbad0b2fdf6efa9fde81a569db7fca4ad0e039cfdc7422367dc8f1b4"
+    },
+    "gold": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "file": "part-00001-45cc172d-d7f9-4d1b-8164-3b7275a2f8c9-c000.snappy.parquet",
+      "file_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+      "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+      "rows": 9142,
+      "sorted_ids_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "version": 13
+    },
+    "silver": {
+      "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "file": "part-00001-e137617f-7f63-4b64-8da0-d6486cacb99c-c000.snappy.parquet",
+      "file_sha256": "c68c77c9d78fb9722df1ee2bae5619f0b6695c58b96498160734354f6590c119",
+      "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+      "rows": 10714,
+      "sorted_ids_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "version": 24
+    }
+  },
+  "issue": 14832,
+  "parent": 14662,
+  "production_admitted": false,
+  "profile_sha256": "62d8b6a21a6ef85a6db4038acaddfce16df54a57cc8505082cd960cc223355d7",
+  "providers": [
+    "chembl"
+  ],
+  "read_ids_sha256": "6212fc65c3ad3600149f67feda0ce1d0b3d504d3a76fff85812eca2ea27a152f",
+  "research_profile": "TC-RF-215-research-v1",
+  "review_sha256": "80016e1272fd9f144e5f086f9daf2403c23a46967f0560d855ca6915160972ce",
+  "role_transfers": 0,
+  "silver_only": 1572
+}

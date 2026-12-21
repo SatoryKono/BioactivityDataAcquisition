@@ -181,6 +181,8 @@ def test_issue_5562_skip_inventory_entries_are_individually_accountable() -> Non
         "#13983": 1,
         # RF-214 physical replay requires the external Gold v13 Delta table.
         "#14855": 1,
+        # RF-215 replays the external Silver v24, Gold v13 and offline profile 005.
+        "#14832": 1,
     }
 
 
