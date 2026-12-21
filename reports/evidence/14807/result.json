@@ -1,10 +1,12 @@
 {
-  "base": "e9c311bd842ce561c51ae7cd27581e49a442ea06",
+  "base": "021a735017302a5c82aeb97a220dbec84410c0cd",
   "close_criteria_met": false,
   "counts": {
     "attempts_not_run": 4,
     "bronze": 11055,
     "bronze_batches_absent": 12,
+    "composite_exceptions": 159,
+    "composite_reconstruction_rows": 10714,
     "controls": 15,
     "gold": 9142,
     "owners_979": 979,
@@ -17,10 +19,15 @@
   "gates": {
     "archive_1000_evaluate": "BLOCKED",
     "complete_composite_cache_in_checkout": "ABSENT",
+    "composite_primary_reconstruction": "COMPLETE_RESPONSES",
+    "dependency_coverage_on_reconstruction": "READY",
+    "evaluate_inventory_on_pipeline_cache": "NOT_RUN",
     "l2d_candidate_dir": "ABSENT",
+    "l2d_pr_15037": "OPEN_UNMERGED_ACCEPTANCE_NULL",
     "pinned_bronze_bytes": "ABSENT",
     "published_composite": "BLOCKED",
     "rf100_verify_published": "PASS",
+    "rf111_check_status": "BLOCKED",
     "working_operational_admission_profile_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
     "writer_admission_for_l2d": "ABSENT"
   },
@@ -39,6 +46,7 @@
   "parent": 14627,
   "primary_source": {
     "bronze_ids_present_in_chembl37": 11055,
+    "chembl_component_pages_sha256": "f6e007f7965fe01ea03eb6cf810e25cf0701d030c62144f7cb29027e2d3effba",
     "chembl_db_version": "ChEMBL_37",
     "chembl_release_date": "2026-05-01",
     "chembl_status_url": "https://www.ebi.ac.uk/chembl/api/data/status",
@@ -46,23 +54,40 @@
     "chembl_targets_jsonl_sha256": "519d1c35dedf1bdbd1febc46fbf9d498b60422489b05baee675a7a0927eedd49",
     "chembl_uniprot_mapping_sha256": "5b21436984a41e31bfe178d807544c7ece4649303c397d461c14a61f27f6d082",
     "chembl_uniprot_mapping_url": "https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/releases/chembl_37/chembl_uniprot_mapping.txt",
+    "classification_found": 10712,
+    "idmapping_confirmed_absent": 158,
+    "idmapping_found": 10556,
+    "idmapping_pages_sha256": "5570e80e039b9d79c561189cfbc3024a45fcccf12db740a8d9a21f2c42229b0a",
+    "mapping_mismatch_target_id": "CHEMBL1250371",
     "owner_identity_matches": 979,
+    "primary_component_keys_found": 10702,
+    "protein_pages_sha256": "56d60cbfd2b1d76018d7c040a55112efe5da07cf5cb10974757b9f5b78c6513b",
     "silver_unique_components": 10704,
     "silver_without_components": [
       "CHEMBL5500294",
       "CHEMBL5500295"
-    ]
+    ],
+    "uniprot_proteins_found": 10548,
+    "uniprot_release": "2026_04",
+    "unique_component_keys_found": 10704
   },
   "protocol": "RF-112-execution-v1",
   "protocol_input_manifest_sha256": "6752a7859483028b6402e502b3f8b6f2b2bc0d7eaa4b3d03e801f901af6c6043",
   "protocol_sha256": "1b6ff042f852f24b23e0fef9108e3ac4a6015bb9eafd20923eb7b61d58c4f31e",
   "qualification": "NOT_RUN",
+  "reconstruction_sha256": {
+    "composite-exceptions.csv": "677b2369ac8b2565b33a91e82d0d926e20b914ad0b2327831886a0fddc81cded",
+    "composite-reconstruction.csv": "43f48848861bd62de424e7b2f437e71d20a4bdb37c117c03514d327356811443",
+    "protocol.md": "e5a07c3c73a6f0e03ccc4f117fc0ac65fd987c40f501acfd82f059a3463b5bd5",
+    "reconstruction.json": "e1535cb207626709d0a27cab51b81e968a3d228c0943ff246f10e09fe5c6a555"
+  },
   "release_authorized": false,
   "remainder": [
-    "qualified L2D candidate from #14624/#14804",
+    "qualified L2D candidate from #14624/#14804 and merged admission",
     "writer admission and RF-008 receipt bound to that candidate",
+    "RF-111 conclusion; current reports/evidence/14798/run.json is BLOCKED",
     "12 pinned Bronze batches dated 2026-12-16 with recorded SHA-256",
-    "complete Composite cache and positive evaluate-inventory on 10714 seeds",
+    "pipeline Composite cache files and evaluate-inventory on verified Bronze bytes",
     "rf112-v1-workflow-1",
     "rf112-v1-workflow-2",
     "rf112-v1-composite-1",

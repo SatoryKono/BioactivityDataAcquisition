@@ -1,0 +1,74 @@
+{
+  "artifact": "rf112-composite-primary-reconstruction",
+  "coverage": {
+    "classification_confirmed_absent": 2,
+    "classification_found": 10712,
+    "components_found": 10704,
+    "gold_classification_found": 9142,
+    "idmapping_confirmed_absent": 158,
+    "idmapping_found": 10556,
+    "leaf_protein_classes": 651,
+    "multimap_target": {
+      "CHEMBL3390824": [
+        "B8NUK6",
+        "G4WW85",
+        "Q9P8R0"
+      ]
+    },
+    "primary_component_keys": 10702,
+    "protein_class_closure": 807,
+    "seed_rows": 10714,
+    "seeds_without_component": [
+      "CHEMBL5500294",
+      "CHEMBL5500295"
+    ],
+    "uniprot_proteins_found": 10548,
+    "unique_component_keys": 10704
+  },
+  "dependency_coverage_evaluation": {
+    "note": "evaluate_dependency_coverage on reconstructed primary responses; not evaluate-inventory and not a pipeline Bronze cache",
+    "seed_rows": 10714,
+    "status": "READY"
+  },
+  "files": {
+    "composite-exceptions.csv": "677b2369ac8b2565b33a91e82d0d926e20b914ad0b2327831886a0fddc81cded",
+    "composite-reconstruction.csv": "43f48848861bd62de424e7b2f437e71d20a4bdb37c117c03514d327356811443"
+  },
+  "issue": 14807,
+  "mapping_exceptions": {
+    "accession_mismatch": [
+      {
+        "ftp": [
+          "Q8I6V0"
+        ],
+        "target_id": "CHEMBL1250371",
+        "uniprot": [
+          "P25805"
+        ]
+      }
+    ],
+    "uniprot_and_ftp_absent": [
+      "CHEMBL5500294",
+      "CHEMBL5500295"
+    ],
+    "uniprot_failed_ftp_has_accession": 156
+  },
+  "not_pipeline_cache": true,
+  "not_qualification": true,
+  "sources": {
+    "chembl_db_version": "ChEMBL_37",
+    "chembl_pages_corpus_sha256": "f6e007f7965fe01ea03eb6cf810e25cf0701d030c62144f7cb29027e2d3effba",
+    "chembl_protein_classification_count": 905,
+    "chembl_status": "https://www.ebi.ac.uk/chembl/api/data/status.json",
+    "chembl_target_component_count": 12986,
+    "chembl_targets_jsonl_sha256": "519d1c35dedf1bdbd1febc46fbf9d498b60422489b05baee675a7a0927eedd49",
+    "chembl_uniprot_mapping_sha256": "5b21436984a41e31bfe178d807544c7ece4649303c397d461c14a61f27f6d082",
+    "idmapping_pages_corpus_sha256": "5570e80e039b9d79c561189cfbc3024a45fcccf12db740a8d9a21f2c42229b0a",
+    "idmapping_silver_sha256": "baeb2cd923f04565a7e40d8769f3c4a89d1f9eecc34074339261dec8444b51e6",
+    "protein_pages_corpus_sha256": "56d60cbfd2b1d76018d7c040a55112efe5da07cf5cb10974757b9f5b78c6513b",
+    "silver_id_sha256": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+    "silver_targets_csv": "reports/evidence/14801/targets.csv",
+    "uniprot_release": "2026_04",
+    "uniprot_release_date": "2026-11-04"
+  }
+}
