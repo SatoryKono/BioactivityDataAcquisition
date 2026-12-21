@@ -1,0 +1,46 @@
+{
+  "base": "e753346b3b777741f2bfc20e5d12f900a95f387f",
+  "catalog_keys": 626,
+  "classification_sha256": "879384f060a768b38b38c621c58a6348eab61a1dfce4d0e363ad106801295be1",
+  "composite_readback_sha256": {
+    "base": {
+      "gold": "da032949563bf4a8193fc5cce8eb1cd396cb1821aca02431025877fd822bd746",
+      "silver": "08c884a8837e1125b2b7691e2f52a937966934fe7ef9423adb3bd11a0397c63a"
+    },
+    "l2a": {
+      "gold": "e5293bd48c0268f7470e8c1ae3f24c6ce8bb8a76567fea2a4f52587703f312d9",
+      "silver": "1fb23ee415eafc140c55d910cf7b734a5cd5454977b99528853b53bd0abcab0d"
+    },
+    "l2b": {
+      "gold": "58feb5438746f92f1a1a11495040055723e7113d2bbd0739e353d2875cb2e355",
+      "silver": "d8938f15aa6a4369ab11cf25dfa57a3826ee30e0c3c1bf554cdd1782702ce8ab"
+    },
+    "l2c": {
+      "gold": "3ddf8dbe2f41215e403ca4eed817a24ccdf1fae28e1dd17f2d9252b7e9c75588",
+      "silver": "8beb53af25ae8550c42e3b7025640e6b42938cdcd2c07f1193ee23fbcfb4d5e3"
+    }
+  },
+  "fixture": "ChEMBL only, partial",
+  "gating_enabled": false,
+  "issue": 14664,
+  "l2d": {
+    "CHEMBL1250349": "RF102_PARENT_HOLD",
+    "CHEMBL2311237": "RF102_PARENT_HOLD",
+    "CHEMBL4105913": "RF102_PARENT_HOLD",
+    "CHEMBL4630804": "RF102_PARENT_HOLD",
+    "CHEMBL4680035": "NO_L2D_REAUTHORIZATION",
+    "CHEMBL5045": "NO_L2D_REAUTHORIZATION"
+  },
+  "production_admitted": false,
+  "profile": "V37 historical only",
+  "profiles": {
+    "base": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "l2a": "7a64a7b0b00fd4923d7d845603fc1c58a53cc34cfaf620b3b2b7c0fd6b486db4",
+    "l2b": "e964bae9ccf4c782f94163031183b1195beba013194c13839ce86677a592fd44",
+    "l2c": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2"
+  },
+  "qualification": "NOT_RUN",
+  "release_sha256": null,
+  "research_sha256": "7935e1180495acbc8908ef4f0a281030ac6b48bb30948726475fb84ffc190c3a",
+  "snapshot_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5"
+}

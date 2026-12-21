@@ -27,3 +27,19 @@ def test_registry_profile_runs_the_evidence_checks(path: str) -> None:
         "tests/unit/iuphar_target_class/test_taxonomy_profile.py",
     ]
     assert report["covers_full_suite"] is False
+
+
+@pytest.mark.parametrize("name", ["README.md", "connection.json"])
+def test_connection_checks_real_write_path(name: str) -> None:
+    report = build_shadow_compare(
+        [f"reports/evidence/14664/{name}"],
+        repo_root=Path(__file__).resolve().parents[5],
+    )
+    assert sorted(report["selected"]) == [
+        "tests/contract/test_target_candidate_decision.py",
+        "tests/contract/test_target_candidate_reference.py",
+        "tests/contract/test_taxonomy_profile_binding.py",
+        "tests/integration/composite/test_target_candidate_post_join.py",
+        "tests/unit/iuphar_target_class/test_taxonomy_profile.py",
+    ]
+    assert report["covers_full_suite"] is False

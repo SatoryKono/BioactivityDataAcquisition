@@ -245,7 +245,21 @@ def _assignment(row: _Record, evidence: _Record) -> bool:
     return _reviewed_assignment(row, evidence)
 
 
+def _unbound_axis(row: _Record, accepted: _Record, prefix: str) -> bool:
+    """V37 cannot bind a role reference or even an empty gating claim."""
+    role = prefix + "component_role_ref"
+    gating = prefix + "gating_mechanism"
+    return (
+        gating in row
+        or gating in accepted
+        or role in accepted
+        or _present(row.get(role))
+    )
+
+
 def _sealed_projection(row: _Record, accepted: Mapping[str, str | None]) -> bool:
+    if _unbound_axis(row, accepted, "") or _unbound_axis(row, accepted, _QUALIFIED):
+        return False
     return _FIELDS.issubset(accepted) and all(
         _matches_field(row, name, value) for name, value in accepted.items()
     )
