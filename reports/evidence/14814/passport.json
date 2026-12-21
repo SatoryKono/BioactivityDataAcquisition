@@ -1,0 +1,195 @@
+{
+  "base": "44b8a40451b7d0e91ad0f9195c1164022363f1e9",
+  "composite_contract": "1.7.0",
+  "delta_writer": "1.7.0",
+  "historical": {
+    "CHEMBL1250349": {
+      "base": [],
+      "l2a": [],
+      "l2b": [
+        "Basic helix-loop-helix (BHLH) TFs"
+      ],
+      "l2c": [
+        "Basic helix-loop-helix (BHLH) TFs"
+      ]
+    },
+    "CHEMBL2311237": {
+      "base": [],
+      "l2a": [],
+      "l2b": [
+        "High Mobility Group (HMG) proteins"
+      ],
+      "l2c": [
+        "High Mobility Group (HMG) proteins"
+      ]
+    },
+    "CHEMBL4105913": {
+      "base": [
+        "Unresolved enzyme subclass"
+      ],
+      "l2a": [
+        "Hydrolase"
+      ],
+      "l2b": [
+        "Unresolved enzyme subclass"
+      ],
+      "l2c": [
+        "Hydrolase"
+      ]
+    },
+    "CHEMBL4630804": {
+      "base": [],
+      "l2a": [],
+      "l2b": [
+        "Ataxin proteins"
+      ],
+      "l2c": [
+        "Ataxin proteins"
+      ]
+    },
+    "CHEMBL4680035": {
+      "base": [],
+      "l2a": [],
+      "l2b": [
+        "TEAD (transcriptional enhanced associate domain) transcription factors"
+      ],
+      "l2c": [
+        "TEAD (transcriptional enhanced associate domain) transcription factors"
+      ]
+    },
+    "CHEMBL5045": {
+      "base": [],
+      "l2a": [],
+      "l2b": [
+        "STAT transcription factors"
+      ],
+      "l2c": [
+        "STAT transcription factors"
+      ]
+    }
+  },
+  "inputs": {
+    "14791/input-manifest.json": "b4180d66e37aabfb6f03b635eabdfcd50de5e505b6ac13b2a32499325b558aa4",
+    "14812/summary.json": "091d2d5319ab42ffc3581990ace09b4c92725709bb2ebaf1762f36b27d0c5273",
+    "14813/controls.json": "c8d5c4ef0782f7320bead544f489011ddaa214b09a9039f73ea3552ae11f928e",
+    "14813/historical.json": "31dcf52870f127098bc1b72ec34c49b0baf8ac15e4d457fc19f98b9c5adb109d",
+    "14813/readback.csv": "b129b18ff77fa8aad1e33ce821603e97144fa84a182a6061d0b3b5c641c34b2e",
+    "14830/manifest.json": "80016e1272fd9f144e5f086f9daf2403c23a46967f0560d855ca6915160972ce",
+    "14861/regression.json": "37ea169a8d3636a4f6d05c67238613e422c76da77e3466230ca8750b9953863a"
+  },
+  "issue": 14814,
+  "ledger_sha256": "b6c30999ac748d10d4d2460296a3bc91eea3ebd08eb5f8d42a7f38bfc16f04f4",
+  "parent": {
+    "issue": 14617,
+    "l2d_grants": 0,
+    "l2d_writes": 0,
+    "missing": [
+      "RF115_INDEPENDENT_FREEZE_AND_HANDOFF",
+      "L2D_POSITIVE_PERMISSION_AND_REPLAY",
+      "PROTECTED_LABEL_RECONCILIATION"
+    ],
+    "status": "BLOCKED"
+  },
+  "readback": {
+    "addressed_gold": 954,
+    "addressed_sha256": "f8e95689eb78361212913eda5812357dcdc0ccae51704da010c8f88a962fd717",
+    "composite_gold": 9113,
+    "composite_silver": 10714,
+    "read_ids_sha256": "6212fc65c3ad3600149f67feda0ce1d0b3d504d3a76fff85812eca2ea27a152f",
+    "rejected": {
+      "channel_priority": [
+        "CHEMBL1250412",
+        "CHEMBL1628470",
+        "CHEMBL3714706",
+        "CHEMBL3721309"
+      ],
+      "subclass": [
+        "CHEMBL1781859",
+        "CHEMBL1781861",
+        "CHEMBL2073692",
+        "CHEMBL2073696",
+        "CHEMBL2073707",
+        "CHEMBL2073715",
+        "CHEMBL2366456",
+        "CHEMBL2683",
+        "CHEMBL2830",
+        "CHEMBL2865",
+        "CHEMBL2986",
+        "CHEMBL3085616",
+        "CHEMBL3494",
+        "CHEMBL3509590",
+        "CHEMBL3509595",
+        "CHEMBL3770",
+        "CHEMBL4169",
+        "CHEMBL4523388",
+        "CHEMBL5291533",
+        "CHEMBL5453",
+        "CHEMBL5465310",
+        "CHEMBL5465311",
+        "CHEMBL6067237",
+        "CHEMBL6184",
+        "CHEMBL6197"
+      ]
+    },
+    "source_gold": 9142,
+    "source_silver": 10714
+  },
+  "regression": {
+    "gold": {
+      "base": {
+        "projections_sha256": "9aec856a6a7e14c9c2f73ebca495b610f29e8060b7b66bc901a4a32513d50142",
+        "refused": [
+          "CHEMBL3879864",
+          "CHEMBL4523281",
+          "CHEMBL6066961"
+        ]
+      },
+      "l2c": {
+        "projections_sha256": "b073e6c5e1a7706a59881618d488cb6cb5dc8e2b1fbc2b3dca61f4260f490f62",
+        "refused": [
+          "CHEMBL3879864",
+          "CHEMBL4523281",
+          "CHEMBL6066961"
+        ]
+      }
+    },
+    "silver": {
+      "base": {
+        "projections_sha256": "553eaf5a694d1eafbbc371b2572722cf6792bd4c6ca6bffe0b2902e8606d7022",
+        "refused": [
+          "CHEMBL1641338",
+          "CHEMBL2065",
+          "CHEMBL3879864",
+          "CHEMBL3885665",
+          "CHEMBL4008",
+          "CHEMBL4295568",
+          "CHEMBL4523281",
+          "CHEMBL5012",
+          "CHEMBL6066961"
+        ]
+      },
+      "l2c": {
+        "projections_sha256": "f7eddc32dd9f5c48eb06da8b8c66c958ef2a0ae5186e584e7f8e92afaa6d309a",
+        "refused": [
+          "CHEMBL1641338",
+          "CHEMBL2065",
+          "CHEMBL3879864",
+          "CHEMBL3885665",
+          "CHEMBL4008",
+          "CHEMBL4295568",
+          "CHEMBL4523281",
+          "CHEMBL5012",
+          "CHEMBL6066961"
+        ]
+      }
+    }
+  },
+  "scope": "RF103_V1_HISTORICAL_CHEMBL_ONLY",
+  "table_versions": {
+    "isolated_composite_gold": 0,
+    "isolated_composite_silver": 0,
+    "target_gold": 13,
+    "target_silver": 24
+  },
+  "target_contract": "3.7.0"
+}
