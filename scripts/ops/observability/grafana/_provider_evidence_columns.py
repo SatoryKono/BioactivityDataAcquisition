@@ -4,6 +4,17 @@ from copy import deepcopy
 
 _CUSTOM_WIDTH = "custom.width"
 
+# A markdown cell can omit the action entirely when no saved report exists.
+# The API's exact selected-run identity supplies the route for this row.
+PROVIDER_REPORT_LABEL = (
+    "$reportLabel := $saved and $type(pipeline)='string' and pipeline != '' "
+    "and $type(run_id)='string' and run_id != '' ? "
+    "'[Open report](/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/"
+    "pipeline-run-report-artifact?pipeline=' & $encodeUrlComponent(pipeline) "
+    "& '&run_id=' & $encodeUrlComponent(run_id) & '&format=pipeline_run_report_json)' "
+    ": 'No saved report'; "
+)
+
 
 def apply_stage_removal_columns(payload: dict) -> None:
     """Join saved report counters without substituting current telemetry."""
@@ -111,7 +122,8 @@ def _provider_evidence_columns(panel: dict) -> None:
         "($d := presentation_domains[domain = 'Provider'][0]; "
         "$cached := $d.reason = 'cached_bronze_no_remote_probe'; "
         "$saved := evidence_availability in ['AVAILABLE', 'legacy_no_snapshot']; "
-        "$completed := summary[0].completed_at; "
+        + PROVIDER_REPORT_LABEL
+        + "$completed := summary[0].completed_at; "
         "$age := $completed ? $floor(($millis() - $toMillis($completed)) / 1000) : null; "
         "$seconds := $age != null and $age>=0 ? $age : 0; "
         "$parts := [$floor($seconds/86400), $floor(($seconds%86400)/3600), $floor(($seconds%3600)/60)]; "
@@ -133,7 +145,7 @@ def _provider_evidence_columns(panel: dict) -> None:
         "($d.reason_display ? $d.reason_display : 'Provider check evidence was not recorded.')), "
         "'observed_display': $age != null and $age >= 0 ? "
         "($age<60 ? 'Just now' : $elapsed & ' ago') : 'Not recorded', "
-        "'report_label': $saved or $cached ? 'Open report' : '—' }]) })])"
+        "'report_label': $reportLabel }]) })])"
     )
     panel["targets"][0].update(
         parser="uql",
@@ -146,8 +158,9 @@ def _provider_evidence_columns(panel: dict) -> None:
         "the provider API was not called: Check performed is No and Check result is —. "
         "UNKNOWN means the performed state or result is unknown. Since completed "
         "is elapsed wall time from the saved completion timestamp, updated on refresh. "
-        "Expand Provider HTTP details for recorded response time, "
-        "HTTP status and endpoint; missing details are not invented. VALID EMPTY is an "
+        "Expand Review Provider Evidence & Checks, then choose Open report in the Evidence column "
+        "for recorded response time, HTTP status and endpoint. No saved report means these details "
+        "are unavailable. VALID EMPTY is an "
         "empty successful response. SELECT RUN requires context; QUERY ERROR is a failed request."
     )
     panel["transformations"] = [
@@ -184,18 +197,11 @@ def _provider_evidence_columns(panel: dict) -> None:
         {
             "matcher": {"id": "byName", "options": "Evidence"},
             "properties": [
+                {"id": "links", "value": []},
                 {
-                    "id": "links",
-                    "value": [
-                        {
-                            "title": "Open report",
-                            "url": "/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/"
-                            "pipeline-run-report-artifact?pipeline=${selected_pipeline:percentencode}"
-                            "&run_id=${selected_run_id:percentencode}&format=pipeline_run_report_json",
-                            "targetBlank": True,
-                        }
-                    ],
-                }
+                    "id": "custom.cellOptions",
+                    "value": {"type": "markdown", "wrapText": True},
+                },
             ],
         }
     )
