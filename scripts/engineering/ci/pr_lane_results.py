@@ -4354,6 +4354,10 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         ENZYME_ACTIVITY_READBACK_TEST,
     ),
     "reports/evidence/14825/": (IUPHAR_REVIEWED_PROFILE_TEST,),
+    "reports/evidence/14900/": (
+        "tests/integration/composite/test_target_composite_readback_14900.py",
+        "tests/unit/iuphar_target_class/test_classification_readback_14900.py",
+    ),
     "reports/evidence/14902/": (IUPHAR_REVIEWED_PROFILE_TEST,),
     "reports/evidence/14903/": (IUPHAR_REVIEWED_PROFILE_TEST,),
     "reports/evidence/14904/": (IUPHAR_REVIEWED_PROFILE_TEST,),
