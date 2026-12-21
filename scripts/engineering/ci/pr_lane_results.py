@@ -4213,6 +4213,9 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14858/": (_RF216_GATING_TEST,),
     "reports/evidence/14859/": _RF217_TESTS,
     "reports/evidence/14860/": _RF217_TESTS,
+    "reports/evidence/14829/": (
+        "tests/integration/composite/test_enzyme_activity_readback.py",
+    ),
     "reports/evidence/14828/": (
         "tests/unit/iuphar_target_class/test_enzyme_activity_profile.py",
     ),

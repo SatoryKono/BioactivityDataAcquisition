@@ -1,0 +1,77 @@
+{
+  "base": "5abfe9eaa5694eddd7508e5e2c9951faa80cdc3f",
+  "decisions_read": {
+    "HOLD": 445,
+    "PRESERVE": 528
+  },
+  "ec": 138,
+  "ec_restored": 134,
+  "fields": {
+    "composite_gold": 16,
+    "qualified_silver": 21,
+    "target": 22
+  },
+  "file_sha256": "a62eb71ba1e211275316fa0072b501276f75633f83e4a7710c1f3a51ea702125",
+  "gold": 973,
+  "inputs": {
+    "bronze": {
+      "manifest": "reports/evidence/target-gold-v13/rf100-bronze-manifest.csv",
+      "rows": 11055,
+      "sorted_ids_lf": "1bc7050fcbad0b2fdf6efa9fde81a569db7fca4ad0e039cfdc7422367dc8f1b4"
+    },
+    "gold": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "file": "part-00001-45cc172d-d7f9-4d1b-8164-3b7275a2f8c9-c000.snappy.parquet",
+      "file_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+      "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+      "rows": 9142,
+      "sorted_ids_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "version": 13
+    },
+    "silver": {
+      "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "file": "part-00001-e137617f-7f63-4b64-8da0-d6486cacb99c-c000.snappy.parquet",
+      "file_sha256": "c68c77c9d78fb9722df1ee2bae5619f0b6695c58b96498160734354f6590c119",
+      "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+      "rows": 10714,
+      "sorted_ids_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "version": 24
+    }
+  },
+  "inputs_sha256": {
+    "14827/manifest.json": "b8d5c1c44419f5f6a5e3488b4750c01ab1cc0855f2a9b102aaed2ae8baa0d2f6",
+    "14828/profile.json": "9770f04845bb0c2bd93da43b95691436e3bd25b967343a6381f736198dd122c7",
+    "14828/receipt.json": "a5099ea98a0af233f7c6b05107c4bfc87fd9d2090974f29109d1a90063f4e67a",
+    "14832/passport.json": "072a4432d27c780e19afd84281440f83e88f0efd038c220972f7e2ab6714ac39",
+    "14854/activity.csv": "151c5895134ab658c20d0f7120a0033d3d139734679a79bb22eac17136841243",
+    "14854/manifest.json": "a60f75be6e4265ed8adc46b6ad463d8872f1a52653e5aab33194e159eb554f0a"
+  },
+  "issue": 14829,
+  "parent": 14654,
+  "production_admitted": false,
+  "rejections": [
+    "CHEMBL1250412",
+    "CHEMBL1628470",
+    "CHEMBL3714706",
+    "CHEMBL3721309"
+  ],
+  "review": "technical only",
+  "schema": "1.7.0",
+  "scientific_acceptance": false,
+  "scope": "isolated historical 005 ChEMBL only",
+  "silver": 977,
+  "target": {
+    "after_sha256": "2c88e7105ed88e0cb20f517a249d9a7f89c84bc9224a9c5557ed18af54d3755c",
+    "before_sha256": "2c88e7105ed88e0cb20f517a249d9a7f89c84bc9224a9c5557ed18af54d3755c",
+    "dispositions": {
+      "HOLD": 449,
+      "PRESERVE": 528
+    },
+    "new_assignments": 0,
+    "profile_sha256": "9770f04845bb0c2bd93da43b95691436e3bd25b967343a6381f736198dd122c7",
+    "records": 977,
+    "version": "TC-RF-207-profile-v1"
+  },
+  "verified_ids_sha256": "181a6bac4ed19323e21ad43ff1a0f31cb58465bc13dde21bcd8fc9bc9f2b236f",
+  "version": "TC-RF-207-profile-v1"
+}
