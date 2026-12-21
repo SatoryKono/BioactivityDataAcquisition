@@ -1,0 +1,370 @@
+{
+  "go": [
+    [
+      "GO:0004930",
+      "G protein-coupled receptors"
+    ],
+    [
+      "GO:0004879",
+      "Nuclear receptor"
+    ],
+    [
+      "GO:0022832",
+      "Voltage-gated ion channels"
+    ],
+    [
+      "GO:0015276",
+      "Ligand-gated ion channels"
+    ],
+    [
+      "GO:0008009",
+      "Chemokines"
+    ],
+    [
+      "GO:0005125",
+      "Cytokines"
+    ],
+    [
+      "GO:0008083",
+      "Growth factors"
+    ],
+    [
+      "GO:0003735",
+      "Ribosomal proteins"
+    ],
+    [
+      "GO:0003723",
+      "RNA-binding proteins (RBPs)"
+    ],
+    [
+      "GO:0016491",
+      "Oxidoreductase"
+    ],
+    [
+      "GO:0016740",
+      "Transferase"
+    ],
+    [
+      "GO:0016787",
+      "Hydrolase"
+    ],
+    [
+      "GO:0016829",
+      "Lyase"
+    ],
+    [
+      "GO:0016853",
+      "Isomerase"
+    ],
+    [
+      "GO:0016874",
+      "Ligase"
+    ]
+  ],
+  "family": [
+    [
+      "g protein-coupled receptor",
+      "G protein-coupled receptors"
+    ],
+    [
+      "nuclear hormone receptor",
+      "Nuclear receptor"
+    ],
+    [
+      "protein kinase superfamily",
+      "Kinase"
+    ],
+    [
+      "ligand-gated ion channel",
+      "Ligand-gated ion channels"
+    ],
+    [
+      "voltage-gated",
+      "Voltage-gated ion channels"
+    ],
+    [
+      "ion channel",
+      "Other ion channels"
+    ],
+    [
+      "heat shock protein",
+      "Heat shock proteins"
+    ],
+    [
+      "chemokine",
+      "Chemokines"
+    ],
+    [
+      "intercrine",
+      "Chemokines"
+    ],
+    [
+      "bzip family",
+      "Basic leucine zipper domain TFs"
+    ],
+    [
+      "bcl-2 family",
+      "B-cell lymphoma 2 (Bcl-2) protein family"
+    ],
+    [
+      "annexin family",
+      "Annexins"
+    ],
+    [
+      "tubulin family",
+      "Tubulins"
+    ],
+    [
+      "cyclin family",
+      "Cyclins"
+    ],
+    [
+      "transcription factor stat",
+      "STAT transcription factors"
+    ],
+    [
+      "intermediate filament family",
+      "Intermediate filament proteins"
+    ],
+    [
+      "cytochrome p450",
+      "Oxidoreductase"
+    ],
+    [
+      "fatty acid-binding",
+      "Fatty acid-binding proteins"
+    ],
+    [
+      "s-100 family",
+      "S100 proteins"
+    ],
+    [
+      "14-3-3 family",
+      "14-3-3 proteins"
+    ],
+    [
+      "serpin family",
+      "Enzyme inhibitor"
+    ],
+    [
+      "forkhead",
+      "Forkhead box TFs"
+    ],
+    [
+      "claudin family",
+      "Claudins"
+    ],
+    [
+      "synuclein family",
+      "Synuclein proteins"
+    ],
+    [
+      "gasdermin family",
+      "Gasdermins (GSDM)"
+    ],
+    [
+      "ribosomal protein",
+      "Ribosomal proteins"
+    ],
+    [
+      "abc transporter",
+      "ABC"
+    ],
+    [
+      "solute carrier",
+      "SLC"
+    ],
+    [
+      "p-type atpase",
+      "P-type ATPases"
+    ],
+    [
+      "gtpase superfamily",
+      "Hydrolase"
+    ],
+    [
+      "kinesin atpase",
+      "Hydrolase"
+    ]
+  ],
+  "keyword": [
+    [
+      "G protein-coupled receptor",
+      "G protein-coupled receptors"
+    ],
+    [
+      "Voltage-gated channel",
+      "Voltage-gated ion channels"
+    ],
+    [
+      "Ligand-gated ion channel",
+      "Ligand-gated ion channels"
+    ],
+    [
+      "Ion channel",
+      "Other ion channels"
+    ],
+    [
+      "Kinase",
+      "Kinase"
+    ],
+    [
+      "Multifunctional enzyme",
+      "Multifunctional"
+    ],
+    [
+      "Protease inhibitor",
+      "Enzyme inhibitor"
+    ],
+    [
+      "RNA-binding",
+      "RNA-binding proteins (RBPs)"
+    ],
+    [
+      "Ribosomal protein",
+      "Ribosomal proteins"
+    ],
+    [
+      "Cytokine",
+      "Cytokines"
+    ],
+    [
+      "Growth factor",
+      "Growth factors"
+    ],
+    [
+      "Oxidoreductase",
+      "Oxidoreductase"
+    ],
+    [
+      "Transferase",
+      "Transferase"
+    ],
+    [
+      "Hydrolase",
+      "Hydrolase"
+    ],
+    [
+      "Lyase",
+      "Lyase"
+    ],
+    [
+      "Isomerase",
+      "Isomerase"
+    ],
+    [
+      "Ligase",
+      "Ligase"
+    ],
+    [
+      "Translocase",
+      "Translocase"
+    ]
+  ],
+  "domain": [
+    [
+      "IPR000276",
+      "G protein-coupled receptors"
+    ],
+    [
+      "IPR000337",
+      "G protein-coupled receptors"
+    ],
+    [
+      "PF00001",
+      "G protein-coupled receptors"
+    ],
+    [
+      "PF00002",
+      "G protein-coupled receptors"
+    ],
+    [
+      "PF00003",
+      "G protein-coupled receptors"
+    ],
+    [
+      "IPR001723",
+      "Nuclear receptor"
+    ],
+    [
+      "PF00104",
+      "Nuclear receptor"
+    ],
+    [
+      "PF00069",
+      "Kinase"
+    ],
+    [
+      "PF07714",
+      "Kinase"
+    ],
+    [
+      "PF00520",
+      "Voltage-gated ion channels"
+    ],
+    [
+      "PF00010",
+      "Basic helix-loop-helix (BHLH) TFs"
+    ],
+    [
+      "IPR011598",
+      "Basic helix-loop-helix (BHLH) TFs"
+    ],
+    [
+      "PF00076",
+      "RNA-binding proteins (RBPs)"
+    ],
+    [
+      "PF00439",
+      "Acylated lysine reader proteins"
+    ],
+    [
+      "PF00079",
+      "Enzyme inhibitor"
+    ],
+    [
+      "PF00225",
+      "Hydrolase"
+    ],
+    [
+      "PF00063",
+      "Hydrolase"
+    ],
+    [
+      "PF00005",
+      "ABC"
+    ],
+    [
+      "PF00091",
+      "Tubulins"
+    ],
+    [
+      "PF00226",
+      "Heat shock proteins"
+    ],
+    [
+      "PF00012",
+      "Heat shock proteins"
+    ],
+    [
+      "PF00183",
+      "Heat shock proteins"
+    ],
+    [
+      "PF00096",
+      "Zinc finger TFs"
+    ],
+    [
+      "PF00651",
+      "BTB (POZ) domain containing TFs"
+    ],
+    [
+      "PF00046",
+      "Homeobox TFs"
+    ],
+    [
+      "PF00170",
+      "Basic leucine zipper domain TFs"
+    ]
+  ]
+}

@@ -4392,6 +4392,12 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/integration/composite/test_target_composite_readback_14900.py",
         "tests/unit/iuphar_target_class/test_classification_readback_14900.py",
     ),
+    "reports/evidence/15051/": (
+        "tests/unit/iuphar_target_class/test_subclass_cascade_15051.py",
+    ),
+    "tests/unit/iuphar_target_class/_subclass_cascade_15051.py": (
+        "tests/unit/iuphar_target_class/test_subclass_cascade_15051.py",
+    ),
     "reports/evidence/14902/": (IUPHAR_REVIEWED_PROFILE_TEST,),
     "reports/evidence/14903/": (IUPHAR_REVIEWED_PROFILE_TEST,),
     "reports/evidence/14904/": (IUPHAR_REVIEWED_PROFILE_TEST,),
