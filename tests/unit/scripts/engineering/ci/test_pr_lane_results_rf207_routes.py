@@ -23,7 +23,8 @@ pytestmark = pytest.mark.unit
 def test_issue_14828_runs_the_evidence_checks(path: str) -> None:
     report = build_shadow_compare([path], repo_root=Path(__file__).resolve().parents[5])
     assert sorted(report["selected"]) == [
-        "tests/unit/iuphar_target_class/test_enzyme_activity_profile.py"
+        "tests/integration/composite/test_enzyme_activity_readback.py",
+        "tests/unit/iuphar_target_class/test_enzyme_activity_profile.py",
     ]
     assert report["covers_full_suite"] is False
 
