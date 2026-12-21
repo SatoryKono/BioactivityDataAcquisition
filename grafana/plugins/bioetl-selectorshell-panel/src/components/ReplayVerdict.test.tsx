@@ -107,13 +107,13 @@ it('refreshes the same Run ID after a source failure', async () => {
 });
 
 it.each([
-  ['READY', '●'],
-  ['BLOCKED', '■'],
-  ['INSUFFICIENT', '▲'],
-  ['UNSUPPORTED', '◆'],
+  ['READY', '●', '#22c55e'],
+  ['BLOCKED', '■', '#ef4444'],
+  ['INSUFFICIENT', '▲', '#f59e0b'],
+  ['UNSUPPORTED', '◆', '#94a3b8'],
 ] as const)(
   'shows the configured action and non-color marker for %s without changing the verdict',
-  async (verdict, marker) => {
+  async (verdict, marker, color) => {
     request.mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -126,6 +126,7 @@ it.each([
     const badgeHost = container.querySelector(`[data-bioetl-verdict-tone="${verdict}"]`);
     expect(badgeHost).toBeInTheDocument();
     expect(badgeHost?.querySelector('[aria-hidden="true"]')?.textContent).toBe(marker);
+    expect(badgeHost?.querySelector('output')).toHaveStyle({ color });
     expect(screen.getByText(nextActions[verdict])).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Review Exact Replay Checks' })).toHaveAttribute('href', checksHref.replace('${run_id}', RUN));
     if (verdict === 'BLOCKED') {
@@ -177,7 +178,10 @@ it('shows a fetch timeout as SOURCE TIMEOUT without a checks link', async () => 
   await act(async () => {
     jest.advanceTimersByTime(30_000);
   });
-  expect(await screen.findByRole('alert')).toHaveTextContent('SOURCE TIMEOUT');
+  const alert = await screen.findByRole('alert');
+  expect(alert).toHaveTextContent('SOURCE TIMEOUT');
+  expect(alert.querySelector('[aria-hidden="true"]')).toHaveTextContent('◷');
+  expect(alert.querySelector('span')).toHaveStyle({color: '#f59e0b'});
   expect(screen.queryByRole('link')).not.toBeInTheDocument();
   jest.useRealTimers();
 });
@@ -188,7 +192,9 @@ it('shows the source label and retry action returned for a failed assessment', a
     json: async () => ({ replay_readiness: [{ verdict: 'QUERY ERROR', status_display: 'SOURCE QUEUE' }] }),
   });
   render(<ReplayVerdict {...props(RUN)} />);
-  expect(await screen.findByText('SOURCE QUEUE')).toBeInTheDocument();
+  const queue = await screen.findByText('SOURCE QUEUE');
+  expect(queue.closest('output')).toHaveStyle({color: '#f59e0b'});
+  expect(queue.closest('output')?.querySelector('[aria-hidden="true"]')).toHaveTextContent('…');
   expect(screen.getByText(nextActions['QUERY ERROR'])).toBeInTheDocument();
   expect(screen.queryByRole('link')).not.toBeInTheDocument();
 });
