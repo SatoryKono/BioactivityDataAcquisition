@@ -2370,7 +2370,7 @@
           }
         }
       ],
-      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. This measures processing start. Source-data freshness and provider check time are separate signals. Per-entity duplicate sources use max timestamp, matching the alert rules. WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. Freshness among observed entities does not imply full coverage. Entities with missing/invalid/future timestamps are unverified. Open Telemetry Coverage for missing entities. Evaluation time is the query clock.",
+      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. This measures processing start. Source-data freshness and provider check time are separate signals. Per-entity duplicate sources use max timestamp, matching the alert rules. WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. Freshness among observed entities does not imply full coverage. Entities with missing/invalid/future timestamps are unverified. Inspect Telemetry Coverage for missing entities. Evaluation time is the query clock.",
       "fieldConfig": {
         "defaults": {
           "unit": "suffix: h",
@@ -2381,7 +2381,7 @@
               "type": "value",
               "options": {
                 "-1": {
-                  "text": "—",
+                  "text": "UNKNOWN",
                   "color": "text"
                 }
               }
@@ -2504,7 +2504,7 @@
                 "id": "links",
                 "value": [
                   {
-                    "title": "Open Telemetry Coverage",
+                    "title": "Inspect Telemetry Coverage",
                     "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9491&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
                     "includeVars": false,
                     "targetBlank": false
@@ -2534,7 +2534,7 @@
         },
         "bioetlCurrentPresentation": {
           "title": "Track Processing Start Age",
-          "description": "CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. This measures processing start. Source-data freshness and provider check time are separate signals. Per-entity duplicate sources use max timestamp, matching the alert rules. WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. Freshness among observed entities does not imply full coverage. Entities with missing/invalid/future timestamps are unverified. Open Telemetry Coverage for missing entities. Evaluation time is the query clock."
+          "description": "CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. This measures processing start. Source-data freshness and provider check time are separate signals. Per-entity duplicate sources use max timestamp, matching the alert rules. WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. Freshness among observed entities does not imply full coverage. Entities with missing/invalid/future timestamps are unverified. Inspect Telemetry Coverage for missing entities. Evaluation time is the query clock."
         }
       },
       "links": []
@@ -3639,7 +3639,7 @@
                 "id": "links",
                 "value": [
                   {
-                    "title": "Open saved run report (JSON)",
+                    "title": "Open saved run report",
                     "url": "/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/pipeline-run-report-artifact?pipeline=${selected_pipeline:percentencode}&run_id=${selected_run_id:percentencode}&format=pipeline_run_report_json",
                     "targetBlank": true
                   }
@@ -3657,7 +3657,7 @@
                 "id": "links",
                 "value": [
                   {
-                    "title": "Open saved run report (JSON)",
+                    "title": "Open saved run report",
                     "url": "/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/pipeline-run-report-artifact?pipeline=${selected_pipeline:percentencode}&run_id=${selected_run_id:percentencode}&format=pipeline_run_report_json",
                     "targetBlank": true
                   }

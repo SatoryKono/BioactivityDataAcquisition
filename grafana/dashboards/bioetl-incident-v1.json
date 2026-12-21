@@ -1667,7 +1667,7 @@
       "options": {
         "mode": "html",
         "bioetlDisplayTitle": "Start Incident Triage",
-        "content": "<div style=\"font-size:16px;line-height:1.2\">Inspect ranked suspects. <a href=\"/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9491&amp;${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">Open Telemetry Coverage</a> · <a href=\"/d/bioetl-incident-v1/5-incident-workspace?viewPanel=22011&amp;${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">Stage metrics</a>.</div>"
+        "content": "<div style=\"font-size:16px;line-height:1.2\">Inspect ranked suspects. <a href=\"/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9491&amp;${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">Inspect Telemetry Coverage</a> · <a href=\"/d/bioetl-incident-v1/5-incident-workspace?viewPanel=22011&amp;${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">Stage metrics</a>.</div>"
       },
       "links": [
         {
@@ -5929,7 +5929,7 @@
           "transparent": true,
           "options": {
             "mode": "html",
-            "content": "<div style=\"font-size:16px;line-height:1.5\"><strong>Canonical identity:</strong> <a href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9300&${__url_time_range}\">Open Review Run Identity on Overview</a></div>"
+            "content": "<div style=\"font-size:16px;line-height:1.5\"><strong>Canonical identity:</strong> <a href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9300&${__url_time_range}\">Open Review Run Identity</a></div>"
           }
         }
       ]
@@ -7734,7 +7734,7 @@
           },
           "id": 205,
           "options": {
-            "colorMode": "none",
+            "colorMode": "value",
             "graphMode": "none",
             "justifyMode": "center",
             "orientation": "auto",
@@ -8414,7 +8414,7 @@
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#CD7F32"
+                      "fixedColor": "dark-orange"
                     }
                   }
                 ]
@@ -8429,7 +8429,7 @@
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#C0C0C0"
+                      "fixedColor": "blue"
                     }
                   }
                 ]
@@ -8444,7 +8444,7 @@
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#E0B400"
+                      "fixedColor": "yellow"
                     }
                   }
                 ]
@@ -8459,7 +8459,7 @@
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#B877D9"
+                      "fixedColor": "purple"
                     }
                   }
                 ]
@@ -8888,7 +8888,7 @@
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#CD7F32"
+                      "fixedColor": "dark-orange"
                     }
                   }
                 ]
@@ -8903,7 +8903,7 @@
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#C0C0C0"
+                      "fixedColor": "blue"
                     }
                   }
                 ]
@@ -8918,7 +8918,7 @@
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#E0B400"
+                      "fixedColor": "yellow"
                     }
                   }
                 ]
@@ -8933,7 +8933,7 @@
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#B877D9"
+                      "fixedColor": "purple"
                     }
                   }
                 ]
@@ -9065,7 +9065,7 @@
           },
           "id": 237,
           "options": {
-            "colorMode": "none",
+            "colorMode": "value",
             "graphMode": "none",
             "justifyMode": "center",
             "orientation": "auto",
@@ -9611,7 +9611,7 @@
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#CD7F32"
+                      "fixedColor": "dark-orange"
                     }
                   }
                 ]
@@ -9626,7 +9626,7 @@
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#C0C0C0"
+                      "fixedColor": "blue"
                     }
                   }
                 ]
@@ -9641,7 +9641,7 @@
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#E0B400"
+                      "fixedColor": "yellow"
                     }
                   }
                 ]
@@ -9656,7 +9656,7 @@
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#B877D9"
+                      "fixedColor": "purple"
                     }
                   }
                 ]
@@ -10097,7 +10097,7 @@
           },
           "id": 220,
           "options": {
-            "colorMode": "none",
+            "colorMode": "value",
             "graphMode": "none",
             "justifyMode": "center",
             "orientation": "auto",
@@ -13399,7 +13399,7 @@
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#8e7300"
+                      "fixedColor": "yellow"
                     }
                   }
                 ]
@@ -13414,7 +13414,7 @@
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#8456a8"
+                      "fixedColor": "purple"
                     }
                   }
                 ]

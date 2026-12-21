@@ -1776,7 +1776,7 @@ def _stamp_trust_override(override: dict[str, Any]) -> None:
             "links",
             [
                 {
-                    "title": "View trust reasons",
+                    "title": "Open Selected-Run Trust",
                     "url": (
                         "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}"
                         "&${pipeline:queryparam}&${run_type:queryparam}"

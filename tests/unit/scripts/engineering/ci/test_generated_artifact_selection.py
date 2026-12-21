@@ -297,13 +297,22 @@ def test_real_daily_caller_and_command_partition_are_complete() -> None:
         for step in pr_workflow["jobs"]["architecture-lane"]["steps"]
         if step.get("id") == "arch-pytest"
     )
-    tokens = shlex.split(architecture)
+    tokens = shlex.split(architecture, comments=True)
     fallback = shlex.split(tokens[tokens.index("--fallback-addopts") + 1])
     assert fallback[:4] == ["-p", "no:xdist", "-q", "--tb=line"]
     parallel = shlex.split(tokens[tokens.index("--parallel-addopts") + 1])
-    assert {arg for arg in fallback if arg.startswith("--ignore")} == {
-        arg for arg in parallel if arg.startswith("--ignore")
+    fallback_ignores = {
+        arg
+        for arg in fallback
+        if arg.startswith("--ignore") or arg in {"$ignores", "$shard_ignores"}
     }
+    parallel_ignores = {
+        arg
+        for arg in parallel
+        if arg.startswith("--ignore") or arg in {"$ignores", "$shard_ignores"}
+    }
+    assert fallback_ignores == parallel_ignores
+    assert {"$ignores", "$shard_ignores"} <= fallback_ignores
     affected = next(
         step
         for step in pr_workflow["jobs"]["class-lane"]["steps"]
@@ -830,14 +839,16 @@ def test_source_checks_and_coverage_selection_survive_daily_partition():
         (ROOT / ".github/workflows/pr-required.yml").read_text(encoding="utf-8")
     )
     docs_lane = pr["jobs"]["docs-lane"]
-    needs = docs_lane["needs"]
-    assert ([needs] if isinstance(needs, str) else needs) == ["classify-changes"]
-    assert "if" not in docs_lane
+    # #14931 runs docs-lane in the first wave alongside classify-changes;
+    # pr-gate-complete still requires both results fail-closed.
+    assert not {"needs", "if", "continue-on-error"} & docs_lane.keys()
+    assert {"classify-changes", "docs-lane"} <= set(
+        pr["jobs"]["pr-gate-complete"]["needs"]
+    )
     assert re.fullmatch(
         r"SatoryKono/BioactivityDataAcquisition/\.github/workflows/docs\.yml@[0-9a-f]{40}",
         docs_lane["uses"],
     )
-    assert not docs_lane.get("continue-on-error", False)
     docs_owner = yaml.safe_load(
         (ROOT / ".github/workflows/docs.yml").read_text(encoding="utf-8")
     )["jobs"]["docs-governance"]

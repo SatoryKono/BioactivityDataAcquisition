@@ -10,7 +10,7 @@ summary: Per-dashboard palette, copy, data, answer panels, and shipped panel ros
 ## Dashboard requirements audit contract
 
 Normative question and answer ids: `docs/01-requirements/DASHBOARD_REQUIREMENTS.md` §7 and §7.1.
-Machine lock: `docs/03-guides/dashboards/contracts/requirement-coverage.yaml` and `layout-budgets.yaml` (`answer_panels`, `first_window_y=18`, `first_load_y_max=28`).
+Machine lock: `docs/03-guides/dashboards/contracts/requirement-coverage.yaml` and `layout-budgets.yaml` (`answer_panels`, `first_window_y=16`, `first_load_y_max=28`).
 Palette and copy: `docs/03-guides/dashboards/verdict-ontology.md`, `design-system.md` §1–§3, §9.1.
 Do not invent panels or `DASH-*` ids. If this roster and the audited JSON disagree, the JSON wins and the diff is recorded. A missing required answer id is `DASH-FIT-003`, not a roster update.
 
@@ -32,7 +32,7 @@ Precedence: `ERROR > INCOMPLETE/UNKNOWN > CRIT > WARN > OK`.
 First-window background `stat` `noValue` is a fail-closed `UNKNOWN…` string (`DASH-STATE-003`).
 `CURRENT`, `SELECTED RUN`, and `TIME RANGE` are scope labels, not peer severity badges.
 `VALID_EMPTY` / zero events are not OK and not UNKNOWN.
-Area fill only for `gridPos.y < 18` and only with a textual state. Below the fold: `colorMode=value`, table `color-text` or neutral `auto`, `fillOpacity=0`, no authored background (`DASH-COLOR-001`).
+Area fill only for `gridPos.y < 16` and only with a textual state. Below the fold: `colorMode=value`, table `color-text` or neutral `auto`, `fillOpacity=0`, no authored background (`DASH-COLOR-001`).
 
 ### Shared text
 
@@ -54,8 +54,8 @@ HTML copy roles (`DASH-COPY-008`): `<b>` numbered dashboard name, `<em>` panel t
 - Prometheus labels must not carry `run_id`, hashes, or paths (`DASH-DATA-002`). Exact-run identity is Ops HTTP.
 - `scope=selected_run` requires `evidence_source=ops_http` (`DASH-SCOPE-001`).
 - Additional groups: `D_area >= 0.60` and `D_count >= 0.50` (`DASH-DENSITY-001`). Scalar `rho(group) > rho(first screen)` (`DASH-DENSITY-002`).
-- `FIRST_WINDOW_Y=18` is the visual fold. `FIRST_LOAD_Y_MAX=28` is the PromQL/HTTP budget window. Do not merge them (`DASH-PERF-003`).
-- Always-visible root non-row `max(y+h) <= 18` (`DASH-FIT-001`). No panel may straddle `y < 18 < y+h` (`DASH-FIT-002`).
+- `FIRST_WINDOW_Y=16` is the visual fold. `FIRST_LOAD_Y_MAX=28` is the PromQL/HTTP budget window. Do not merge them (`DASH-PERF-003`).
+- Always-visible root non-row `max(y+h) <= 16` (`DASH-FIT-001`). No panel may straddle `y < 16 < y+h` (`DASH-FIT-002`).
 - Navigation bus `0..6`, omit self-link, keep time, pass only allowlisted variables (`DASH-NAV-001`).
 - Do not raise `performance-budgets.yaml` or tech-debt budgets.
 
@@ -82,7 +82,7 @@ HTML copy roles (`DASH-COPY-008`): `<b>` numbered dashboard name, `<em>` panel t
 
 ### 0. Run Explorer `bioetl-run-explorer-v1`
 - Question: Which pipelines ran most recently, and where are their reports?
-- Answer panel: 3010 Inspect Recent Runs (last 10)
+- Answer panel: 3010 Inspect Recent Runs (last 20) · independent of time range
 - Next action token: opens the persisted Report
 - Basis tokens: no exact run; VALID EMPTY
 - Data: HTTP index. No Prometheus run_id label. Empty index is VALID EMPTY, not a healthy fleet. Picker 3010 only; identity/records are on destination dashboards.
@@ -136,7 +136,7 @@ Below-fold: walk the shipped JSON, not this fragment.
 
 ### 5. Data Quality `bioetl-dq-v2`
 - Question: What is the DQ assessment of the selected Run ID?
-- Answer panel: 9406 Review Selected Run Status
+- Answer panel: 9406 Review Selected Run Quality
 - Next action token: Open Run Explorer
 - Basis tokens: SELECTED RUN; QUERY ERROR
 - Data: Saved HTTP evidence. NOW / RUN / RANGE are not equal severity chips.

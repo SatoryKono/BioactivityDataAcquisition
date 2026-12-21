@@ -1,16 +1,38 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 import pytest
+import yaml
 
 from scripts.engineering.qa import generate_dashboard_audit_roster as generator
 
 pytestmark = pytest.mark.integration
 
+_LAYOUT_BUDGETS_PATH = Path("docs/03-guides/dashboards/contracts/layout-budgets.yaml")
+_AUDIT_CARD_PATH = Path("docs/00-project/ai/prompts/library/audit/dashboard.md")
+
 
 def test_shipped_audit_fragment_roster_is_generator_current() -> None:
     assert generator.main(["--check"]) == 0
+
+
+def test_audit_prompt_prose_matches_normative_first_window_y() -> None:
+    """Prevent fold drift between layout-budgets.yaml and audit prompt prose."""
+    budgets = yaml.safe_load(_LAYOUT_BUDGETS_PATH.read_text(encoding="utf-8"))
+    first_window_y = int(budgets["first_window_y"])
+    fragment_text = generator.FRAGMENT_PATH.read_text(encoding="utf-8")
+    card_text = _AUDIT_CARD_PATH.read_text(encoding="utf-8")
+
+    assert f"first_window_y={first_window_y}" in fragment_text
+    assert f"FIRST_WINDOW_Y={first_window_y}" in fragment_text
+    assert f"gridPos.y < {first_window_y}" in fragment_text
+    assert f"max(y+h) <= {first_window_y}" in fragment_text
+    assert f"y < {first_window_y} < y+h" in fragment_text
+    assert f"first_window_y={first_window_y}" in card_text
+    assert f"y<{first_window_y}" in card_text
+    assert f"y < {first_window_y}" in card_text
 
 
 def test_generator_check_fails_when_fragment_roster_drifts(
