@@ -1,0 +1,309 @@
+{
+  "issue": 14795,
+  "parent": 14635,
+  "base": "8d9cf32e481e693bb78b00129e5257b8cca3e401",
+  "inputs": {
+    "base": "8d9cf32e481e693bb78b00129e5257b8cca3e401",
+    "protocol": "RF-116-inputs-v1",
+    "protocol_sha256": "005dad17a9c2a38ad53c41ddb2e91653a0ebf668786a11a02fda8b7ba5738838",
+    "manifest_sha256": "1e3373969d60610c06d2cc16bd335bd6faa9589a7060255f8acb9007aa6bed0d",
+    "gold": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "version": 13,
+      "rows": 9142,
+      "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "parquet_sha256_recorded": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+      "parquet_present": false
+    },
+    "silver": {
+      "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "version": 24,
+      "rows": 10714,
+      "present": false
+    },
+    "contracts": {
+      "target": "3.7.0",
+      "composite_gold": "1.7.0"
+    },
+    "profile_005_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "snapshot_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+    "gold_slice_14818_sha256": "1f42fe6bff37cdc3c3a275b59cfc982c402e560d3d5417a444d55e2f71e21b80",
+    "api_cache_sha256": "3909b7bde3871b7b5b28d868c110c2d99040c0e6fc3b00d93ef114c0e2a03b5a",
+    "list_hashes": {
+      "legacy_negative_883": "4cb1f702f428217452fa6f1d277d2075ca1cd81997413d767503a6a613139177",
+      "mass_Receptor": "dfc021925926d086c2e708a2cbb53920a8cae3eb8bcdef90b28f18c258501094",
+      "mass_Ion Channel": "d3a604687c19fbdf8858623e9774cf51cfce23a4800be2a3fd777504bc1a170b",
+      "mass_Other Protein Target": "c973baf061600cab16241d76884bd8fe46317dd67c57254adace0d7362a77059"
+    },
+    "validators": {
+      "target_effective_subclass.py": "a8a60a5067d340410434aef5784918925e0f731ffbbbbc1d0b9b25ac2e696235",
+      "target_composite_gold_validation.py": "500c68c8a4c15ccb0c3f424ba916bb4feed40febfd0d97e61b5c8f14563bd78f",
+      "target_subclass_candidate.py": "8e5a3178685f76853bf27633cc80ee0e399a1a3f7429c4368b802113d5519c54",
+      "target_subclass_decision.py": "4a7fc0f5cfdde2754ecfb3619a9eb18211782f17468093ffb57c45ddea313703"
+    },
+    "pin_drift_vs_14794": {
+      "docs/05-operations/runbooks/iuphar-target-classification.md": {
+        "pinned": "cc04323acb59d92db98ca28ba2da6536a46755a390ef137dd8612456183e8e2d",
+        "current": "231a8ffe56131bde5763ac57606f1af72ee9f074cb6b6f1f1dbd5e43f953f15e"
+      },
+      "src/bioetl/domain/normalization/target_subclass_decision.py": {
+        "pinned": "76ecec52d97d9987dd208c00825ffda638dbf747cc8a5b193ba234363a1b1163",
+        "current": "4a7fc0f5cfdde2754ecfb3619a9eb18211782f17468093ffb57c45ddea313703"
+      },
+      "tests/contract/test_target_candidate_decision.py": {
+        "pinned": "42090d9014fc5f79407c20fbd86ca8816396166f88308938df454e43036c0e90",
+        "current": "90153ebc1b9ff4b2c3240857dac0d9aa848d22f9cdf33a8a0d2bcb2659a56740"
+      }
+    },
+    "missing_local_inputs": [
+      "delivery.json",
+      "revision-02/delivery-v2.json",
+      "bronze-manifest.csv",
+      "sources.json",
+      "revision-02/regression-cases-v2.csv",
+      "history-9142.csv",
+      "revision-02/gate-checks-v2.csv",
+      "gpcr-channel-probes.csv",
+      "projected-probes-979.csv",
+      "protocol.json",
+      "A-transcription-normalized.csv",
+      "ids-all.csv",
+      "ids-Ion-Channel.csv",
+      "ids-Receptor.csv"
+    ],
+    "appendix_A": {
+      "status": "LABELS_AND_KEYS_CHECKED_NOT_SIGNED",
+      "allow_qualification": false
+    },
+    "rf109": {
+      "evidence": "reports/evidence/14804/summary.json",
+      "accepted": 0,
+      "denied": 979,
+      "qualification": "NOT_RUN",
+      "release_authorized": false,
+      "release_with_receipt": null
+    },
+    "physical_paths": {
+      "target_run_1_readback": "NOT_RUN",
+      "target_run_2_readback": "NOT_RUN",
+      "composite_run_1_readback": "NOT_RUN",
+      "composite_run_2_readback": "NOT_RUN"
+    },
+    "reconstruction": "ChEMBL 37 API cache plus profile 005; Gold slice 176 rows matched byte fields; Delta Gold v13 and Silver v24 were not read",
+    "independent_verification": "NOT_FABRICATED",
+    "qualification": "NOT_RUN",
+    "closable": false
+  },
+  "counts": {
+    "LABEL_BYPASS_90|refused_copy": 90,
+    "RECONSTRUCTED_103|remainder": 103,
+    "gold_v13_original_9142|accepted": 9139,
+    "gold_v13_original_9142|refused": 3,
+    "legacy_negative_883|false_admit": 496,
+    "legacy_negative_883|refused_copy": 387,
+    "mass_Ion Channel|false_admit": 3,
+    "mass_Ion Channel|refused_copy": 422,
+    "mass_Other Protein Target|false_admit": 2040,
+    "mass_Receptor|false_admit": 5,
+    "mass_Receptor|refused_copy": 1424,
+    "original_only_6|accepted": 6
+  },
+  "original_all_paths_ok": 9139,
+  "original_path_fail_ids": {
+    "plain": [],
+    "independent_accepted": [
+      "CHEMBL3879864",
+      "CHEMBL4523281",
+      "CHEMBL6066961"
+    ],
+    "projected": [],
+    "prewrite": [
+      "CHEMBL3879864",
+      "CHEMBL4523281",
+      "CHEMBL6066961"
+    ]
+  },
+  "mass_class_mismatch_count": 23,
+  "mass_class_mismatch": [
+    {
+      "target_id": "CHEMBL1649051",
+      "mass_parent": "Receptor",
+      "row_class": "Other Protein Target",
+      "source": "reconstructed_api_005"
+    },
+    {
+      "target_id": "CHEMBL1884",
+      "mass_parent": "Receptor",
+      "row_class": "Ion Channel",
+      "source": "reconstructed_api_005"
+    },
+    {
+      "target_id": "CHEMBL1944497",
+      "mass_parent": "Receptor",
+      "row_class": "Other Protein Target",
+      "source": "gold_slice"
+    },
+    {
+      "target_id": "CHEMBL2150833",
+      "mass_parent": "Receptor",
+      "row_class": "Ion Channel",
+      "source": "reconstructed_api_005"
+    },
+    {
+      "target_id": "CHEMBL2365",
+      "mass_parent": "Receptor",
+      "row_class": "Ion Channel",
+      "source": "reconstructed_api_005"
+    },
+    {
+      "target_id": "CHEMBL2366470",
+      "mass_parent": "Receptor",
+      "row_class": "Ion Channel",
+      "source": "reconstructed_api_005"
+    },
+    {
+      "target_id": "CHEMBL3097",
+      "mass_parent": "Receptor",
+      "row_class": "Ion Channel",
+      "source": "reconstructed_api_005"
+    },
+    {
+      "target_id": "CHEMBL3288",
+      "mass_parent": "Receptor",
+      "row_class": "Ion Channel",
+      "source": "reconstructed_api_005"
+    },
+    {
+      "target_id": "CHEMBL3621028",
+      "mass_parent": "Receptor",
+      "row_class": "Other Protein Target",
+      "source": "reconstructed_api_005"
+    },
+    {
+      "target_id": "CHEMBL3663",
+      "mass_parent": "Receptor",
+      "row_class": "Other Protein Target",
+      "source": "reconstructed_api_005"
+    },
+    {
+      "target_id": "CHEMBL3666",
+      "mass_parent": "Receptor",
+      "row_class": "Ion Channel",
+      "source": "reconstructed_api_005"
+    },
+    {
+      "target_id": "CHEMBL3916",
+      "mass_parent": "Receptor",
+      "row_class": "Ion Channel",
+      "source": "reconstructed_api_005"
+    },
+    {
+      "target_id": "CHEMBL4020",
+      "mass_parent": "Receptor",
+      "row_class": "Ion Channel",
+      "source": "reconstructed_api_005"
+    },
+    {
+      "target_id": "CHEMBL4745",
+      "mass_parent": "Receptor",
+      "row_class": "Ion Channel",
+      "source": "reconstructed_api_005"
+    },
+    {
+      "target_id": "CHEMBL4830",
+      "mass_parent": "Receptor",
+      "row_class": "Other Protein Target",
+      "source": "reconstructed_api_005"
+    },
+    {
+      "target_id": "CHEMBL5169123",
+      "mass_parent": "Receptor",
+      "row_class": "Ion Channel",
+      "source": "reconstructed_api_005"
+    },
+    {
+      "target_id": "CHEMBL5317",
+      "mass_parent": "Receptor",
+      "row_class": "Ion Channel",
+      "source": "reconstructed_api_005"
+    },
+    {
+      "target_id": "CHEMBL5569",
+      "mass_parent": "Receptor",
+      "row_class": "Ion Channel",
+      "source": "reconstructed_api_005"
+    },
+    {
+      "target_id": "CHEMBL5934",
+      "mass_parent": "Receptor",
+      "row_class": "Ion Channel",
+      "source": "reconstructed_api_005"
+    },
+    {
+      "target_id": "CHEMBL6045",
+      "mass_parent": "Receptor",
+      "row_class": "Ion Channel",
+      "source": "reconstructed_api_005"
+    },
+    {
+      "target_id": "CHEMBL4523160",
+      "mass_parent": "Ion Channel",
+      "row_class": "Other Protein Target",
+      "source": "reconstructed_api_005"
+    },
+    {
+      "target_id": "CHEMBL4549",
+      "mass_parent": "Ion Channel",
+      "row_class": "Other Protein Target",
+      "source": "reconstructed_api_005"
+    },
+    {
+      "target_id": "CHEMBL5984",
+      "mass_parent": "Ion Channel",
+      "row_class": "Other Protein Target",
+      "source": "reconstructed_api_005"
+    }
+  ],
+  "identity_admits": {
+    "plain": 442,
+    "independent_accepted": 0,
+    "projected": 442,
+    "prewrite": 0
+  },
+  "set_identical_not_counted": 86,
+  "set_admits": {
+    "plain": 0,
+    "independent_accepted": 0,
+    "projected": 0,
+    "prewrite": 0
+  },
+  "slice_mismatch": [],
+  "named_rows": 14118,
+  "ledgers": {
+    "named-outcomes.csv": "b0ee31888d0ff377139a38683c9dbcd55e5129c91135b45ac92e421790f59dc1",
+    "identity-mutations.csv": "918dc1f5fd8f429ef4cd636c418fb0fa2a99709b3d9e5e44830bedfc8661ef43",
+    "set-mutations.csv": "f8b0d5d950f6aeb669a654ef45bdfa2d71f638a8c6cbc6ab5f72bd6239b2d7fe",
+    "remainder-103.txt": "0c422b2fce99936c85afa1733f7afc0efb48e4f6097005b5b6958995bda77acd",
+    "false-admit-legacy-496.txt": "cf69c959d8f4d33c5da5004c6932d6bd812b5ada5e647685abd9639c3b8b614a",
+    "false-admit-mass-2048.txt": "0e0beb0c275cd69c16a33906eed908f173a87fac53989108edbb19911d1c4b0a",
+    "original-refused-3.txt": "163bfe118d3b7ebe849756c31a001b23419f954090a3fbfadc64a74dc146fff9",
+    "identity-admitted-442.txt": "1222ece9856cd6f93b04d69d6ece5c08383affd5cc51a21640a93f19d423b5f4",
+    "identity-refused-8.txt": "c6c781590f80edd524abb53b61ce4fdba8656d7c3c16b352b1ac458d45076e41"
+  },
+  "contract_tests": {
+    "command": "pytest -q tests/contract/test_target_effective_subclass.py tests/contract/test_target_candidate_decision.py",
+    "exit_code": 0
+  },
+  "closable": false,
+  "closure_blockers": [
+    "result is a reconstructed local run, not a physical Gold/Silver readback",
+    "four #14627 readbacks NOT_RUN",
+    "appendix A unsigned, 103 IDs withheld",
+    "RF-109 qualification NOT_RUN, accepted 0, no receipt",
+    "external accepted reference absent",
+    "three reconstructed originals refused on independent_accepted and prewrite",
+    "496 legacy and 2048 mass Hydrolase copies admitted on plain and projected paths",
+    "442 identity mutations admitted on plain and projected paths",
+    "nine local_sha256 diagnostic files and appendix A files absent"
+  ]
+}

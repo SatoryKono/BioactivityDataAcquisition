@@ -1,0 +1,8 @@
+CHEMBL2366456	component_id
+CHEMBL2366456	accession
+CHEMBL2830	component_id
+CHEMBL2830	accession
+CHEMBL3085616	component_id
+CHEMBL3085616	accession
+CHEMBL4169	component_id
+CHEMBL4169	accession
