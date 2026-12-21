@@ -17,6 +17,7 @@ from iuphar_target_class.reviewed_profile import (
     ReviewedProfile,
     load_gpcr_profile,
     load_other_protein_profile,
+    load_enzyme_profile,
 )
 
 pytestmark = pytest.mark.unit
@@ -200,6 +201,139 @@ def _check_physical(
     assert fingerprint({k: gold[k] for k in profile.reviews}) == before
 
 
+def test_all_gpcr_physical_rows(
+    gpcr: ReviewedProfile, original_gold: dict[str, dict[str, object]]
+) -> None:
+    _check_physical(gpcr, 14834, original_gold)
+    for key in gpcr.reviews:
+        for label in ("GPCR", _LABEL, "Hydrolase", "Nuclear receptor"):
+            with pytest.raises(ValueError, match="unverified"):
+                gpcr.project(
+                    key,
+                    {**original_gold[key], "effective_subclasses": json.dumps([label])},
+                )
+
+
+@pytest.fixture(scope="module")
+def enzymes() -> ReviewedProfile:
+    return load_enzyme_profile(_ROOT)
+
+
+def _check_packets(
+    profile: ReviewedProfile,
+    issue: int,
+    counts: dict[str, int],
+    refusals: dict[str, int],
+) -> None:
+    receipt = _receipt(issue)
+    assert profile.reviews.keys() == receipt["decisions"].keys()
+    assert Counter(r.record["reason"] for r in profile.reviews.values()) == counts
+    assert Counter(x["reason"] for x in receipt["decisions"].values()) == refusals
+    for target, assessment in profile.reviews.items():
+        decision = receipt["decisions"][target]
+        assert decision["source"] == assessment.source
+        assert (
+            decision["position"] == assessment.position == int(assessment.record["seq"])
+        )
+        assert decision["review_sha256"] == fingerprint(assessment.record)
+        assert decision["prior"] == assessment.previous_labels
+        assert decision["admission"] == "DENIED"
+        assert decision["evidence_sha256"] == assessment.record["gold_evidence_sha256"]
+    for target, row in receipt["examples"].items():
+        assert _evidence(profile.project(target, row)) == receipt["decisions"][target]
+        for mutated in (
+            "target_subclass_evidence",
+            "effective_subclasses",
+            "ec_evidence",
+            "component_accessions",
+        ):
+            with pytest.raises(ValueError, match="unverified"):
+                profile.project(target, {**row, mutated: "changed"})
+
+
+def test_enzyme_review_packets(enzymes: ReviewedProfile) -> None:
+    _check_packets(
+        enzymes,
+        14816,
+        {
+            "unverified_multifunctional_form": 168,
+            "no_bound_ec": 133,
+            "ec_activity_conflict": 65,
+        },
+        {"RF102_FLAGS": 304, "RF102_PARENT_HOLD": 35, "RF115_NOT_FROZEN": 27},
+    )
+    assert Counter(x.record["batch"] for x in enzymes.reviews.values()) == {
+        "EC_343": 343,
+        "RF005C_594": 23,
+    }
+    assert {x.previous_labels for x in enzymes.reviews.values()} == {
+        '["Unresolved enzyme subclass"]'
+    }
+    assert "CHEMBL4105913" not in enzymes.reviews
+    examples = _receipt(14816)["examples"]
+    row = examples["CHEMBL4460"]
+    item = enzymes.project("CHEMBL4460", row)
+    assert (
+        item.assessment.record["approved_label"]
+        == row["target_working_subclass"]
+        == "Multifunctional"
+    )
+    assert item.assessment.record["reason"] == "unverified_multifunctional_form"
+    assert (
+        item.assessment.record["gold_v13_reason"] == "multiple_confirmed_ec_subclasses"
+    )
+    assert item.readback.effective_subclasses == '["Unresolved enzyme subclass"]'
+    with pytest.raises(KeyError):
+        enzymes.project("CHEMBL4105913", row)
+    with pytest.raises(ValueError, match="unverified"):
+        enzymes.project(
+            "CHEMBL4460", {**row, "effective_subclasses": '["Multifunctional"]'}
+        )
+    assert enzymes.reviews["CHEMBL4523497"].record["approved_label"] == "Transferase"
+    assert enzymes.reviews["CHEMBL2364674"].record["reason"] == "no_bound_ec"
+    assert enzymes.reviews["CHEMBL2111"].record["reason"] == "ec_activity_conflict"
+
+
+@pytest.mark.parametrize(
+    "suffix",
+    ["14906/manifest.json", "14907/packet2-review.csv", "14908/packet3-review.csv"],
+)
+def test_replaced_enzyme_packet(monkeypatch: pytest.MonkeyPatch, suffix: str) -> None:
+    read = Path.read_bytes
+
+    def altered(path: Path) -> bytes:
+        data = read(path)
+        return data + b" " if path == _EVIDENCE / suffix else data
+
+    monkeypatch.setattr(Path, "read_bytes", altered)
+    with pytest.raises(ValueError, match="review checksum mismatch"):
+        load_enzyme_profile(_ROOT)
+
+
+def test_enzyme_physical_replay(
+    enzymes: ReviewedProfile, original_gold: dict[str, dict[str, object]]
+) -> None:
+    _check_physical(enzymes, 14816, original_gold)
+    for target, review in enzymes.reviews.items():
+        row = original_gold[target]
+        with pytest.raises(ValueError, match="unverified"):
+            enzymes.project(
+                target,
+                {
+                    **row,
+                    "effective_subclasses": json.dumps(
+                        [review.record["approved_label"]]
+                    ),
+                },
+            )
+    for target in ("CHEMBL2364674", "CHEMBL2364679"):
+        assert original_gold[target]["ec_assignment_status"] == "insufficient_evidence"
+        evidence = json.loads(str(original_gold[target]["ec_evidence"]))
+        assert evidence["reason"] == "target_taxon_not_specific"
+        assert evidence["component_codes"] and evidence["sources"]
+        assert all(item["component_bound"] is False for item in evidence["sources"])
+
+
 @pytest.fixture(scope="module")
 def other_proteins() -> ReviewedProfile:
     return load_other_protein_profile(_ROOT)
@@ -215,30 +349,25 @@ def test_other_protein_binding(other_proteins: ReviewedProfile) -> None:
     assert Counter(v.source for v in reviews.values()) == {
         f"{14901 + n}/packet{n}-review.csv": 124 for n in range(1, 5)
     }
-    assert Counter(v.record["reason"] for v in reviews.values()) == {
-        "source_unavailable": 474,
-        "direct_provider_family_type": 21,
-        "parent_class_unconfirmed": 1,
-    }
-    assert Counter(v["reason"] for v in decisions.values()) == {
-        "RF115_NOT_FROZEN": 402,
-        "RF102_PARENT_HOLD": 84,
-        "RF102_FLAGS": 10,
-    }
+    _check_packets(
+        other_proteins,
+        14825,
+        {
+            "source_unavailable": 474,
+            "direct_provider_family_type": 21,
+            "parent_class_unconfirmed": 1,
+        },
+        {"RF115_NOT_FROZEN": 402, "RF102_PARENT_HOLD": 84, "RF102_FLAGS": 10},
+    )
     for target, assessment in reviews.items():
         row = assessment.record
         entry = other_proteins.addressed.entries[target]
         result = decisions[target]
         assert row["target_id"] == target
         assert row["verdict"] == "HOLD" and row["production_admitted"] == "0"
-        assert result["admission"] == "DENIED"
         assert result["decision"] == entry.decision_id
         assert result["binding"] == entry.bound_sha256
         assert result["reason"] == entry.reason
-        assert result["position"] == assessment.position == int(row["seq"])
-        assert result["source"] == assessment.source
-        assert result["review_sha256"] == fingerprint(row)
-        assert result["evidence_sha256"] == row["gold_evidence_sha256"]
         official = row["reason"] == "direct_provider_family_type"
         assert result["prior"] == ('["Other protein targets"]' if official else "[]")
 
@@ -309,16 +438,3 @@ def test_other_protein_physical_replay(
         ):
             with pytest.raises(ValueError, match="unverified"):
                 other_proteins.project(key, {**row, field: value})
-
-
-def test_all_gpcr_physical_rows(
-    gpcr: ReviewedProfile, original_gold: dict[str, dict[str, object]]
-) -> None:
-    _check_physical(gpcr, 14834, original_gold)
-    for key in gpcr.reviews:
-        for label in ("GPCR", _LABEL, "Hydrolase", "Nuclear receptor"):
-            with pytest.raises(ValueError, match="unverified"):
-                gpcr.project(
-                    key,
-                    {**original_gold[key], "effective_subclasses": json.dumps([label])},
-                )

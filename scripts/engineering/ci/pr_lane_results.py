@@ -4227,6 +4227,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14904/": (IUPHAR_REVIEWED_PROFILE_TEST,),
     "reports/evidence/14905/": (IUPHAR_REVIEWED_PROFILE_TEST,),
     "reports/evidence/14834/": (IUPHAR_REVIEWED_PROFILE_TEST,),
+    "reports/evidence/14816/": (IUPHAR_REVIEWED_PROFILE_TEST,),
     "reports/evidence/target-gold-v13/": (
         IUPHAR_RF005A_SUBCLASS_LOSSES_TEST,
         IUPHAR_RF100_READINESS_TEST,
