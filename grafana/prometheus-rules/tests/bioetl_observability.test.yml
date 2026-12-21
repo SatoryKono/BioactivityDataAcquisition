@@ -4158,25 +4158,322 @@ tests:
       - series: scrape_duration_seconds{job="grafana",instance="first"}
         values: 0.5x6
     promql_expr_test:
-      - expr: (max((max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
-          + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
-          and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
-          and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) == min((max by (job) (scrape_timeout_seconds
-          > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
-          + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
-          and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
-          and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))))) and on() (count((max by (job)
-          (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
-          + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
-          and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
-          and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) == count(((max by (job) (scrape_timeout_seconds
-          > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
-          + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
-          and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
-          and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))) or sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))
-          or count by (job) (up))))
+      - expr: (max((max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)")) + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) == min((max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)")) + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))))) and on() (count((max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)")) + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) == count(((max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)")) + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))) or sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)")) or count by (job) (up) or max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m])))))
         eval_time: 5m
         exp_samples: []
+
+  - name: prometheus-scrape-p95-missing-third-timeout,-up-absent
+    interval: 1m
+    input_series:
+    - series: scrape_duration_seconds{job="a"}
+      values: 1x5
+    - series: scrape_duration_seconds{job="b"}
+      values: 2x5
+    - series: scrape_duration_seconds{job="c"}
+      values: 3x5
+    - series: scrape_timeout_seconds{job="a"}
+      values: 10x5
+    - series: scrape_timeout_seconds{job="b"}
+      values: 10x5
+    promql_expr_test:
+    - expr: max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m]))
+      eval_time: 5m
+      exp_samples:
+      - labels: '{job="a"}'
+        value: 1
+      - labels: '{job="b"}'
+        value: 2
+      - labels: '{job="c"}'
+        value: 3
+    - expr: (max((max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) == min((max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))))) and on() (count((max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) == count(((max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))) or sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))
+        or count by (job) (up) or max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m])))))
+      eval_time: 5m
+      exp_samples: []
+  - name: prometheus-scrape-p95-missing-third-timeout,-up-present
+    interval: 1m
+    input_series:
+    - series: scrape_duration_seconds{job="a"}
+      values: 1x5
+    - series: scrape_duration_seconds{job="b"}
+      values: 2x5
+    - series: scrape_duration_seconds{job="c"}
+      values: 3x5
+    - series: scrape_timeout_seconds{job="a"}
+      values: 10x5
+    - series: scrape_timeout_seconds{job="b"}
+      values: 10x5
+    - series: up{job="c"}
+      values: 1x5
+    promql_expr_test:
+    - expr: max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m]))
+      eval_time: 5m
+      exp_samples:
+      - labels: '{job="a"}'
+        value: 1
+      - labels: '{job="b"}'
+        value: 2
+      - labels: '{job="c"}'
+        value: 3
+    - expr: (max((max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) == min((max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))))) and on() (count((max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) == count(((max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))) or sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))
+        or count by (job) (up) or max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m])))))
+      eval_time: 5m
+      exp_samples: []
+  - name: prometheus-scrape-p95-complete-equal-limits
+    interval: 1m
+    input_series:
+    - series: scrape_duration_seconds{job="a"}
+      values: 1x5
+    - series: scrape_duration_seconds{job="b"}
+      values: 2x5
+    - series: scrape_duration_seconds{job="c"}
+      values: 3x5
+    - series: scrape_timeout_seconds{job="a"}
+      values: 10x5
+    - series: scrape_timeout_seconds{job="b"}
+      values: 10x5
+    - series: scrape_timeout_seconds{job="c"}
+      values: 10x5
+    promql_expr_test:
+    - expr: max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m]))
+      eval_time: 5m
+      exp_samples:
+      - labels: '{job="a"}'
+        value: 1
+      - labels: '{job="b"}'
+        value: 2
+      - labels: '{job="c"}'
+        value: 3
+    - expr: (max((max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) == min((max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))))) and on() (count((max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) == count(((max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))) or sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))
+        or count by (job) (up) or max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m])))))
+      eval_time: 5m
+      exp_samples:
+      - labels: '{}'
+        value: 10
+  - name: prometheus-scrape-p95-complete-different-limits
+    interval: 1m
+    input_series:
+    - series: scrape_duration_seconds{job="a"}
+      values: 1x5
+    - series: scrape_duration_seconds{job="b"}
+      values: 2x5
+    - series: scrape_duration_seconds{job="c"}
+      values: 3x5
+    - series: scrape_timeout_seconds{job="a"}
+      values: 10x5
+    - series: scrape_timeout_seconds{job="b"}
+      values: 10x5
+    - series: scrape_timeout_seconds{job="c"}
+      values: 11x5
+    promql_expr_test:
+    - expr: max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m]))
+      eval_time: 5m
+      exp_samples:
+      - labels: '{job="a"}'
+        value: 1
+      - labels: '{job="b"}'
+        value: 2
+      - labels: '{job="c"}'
+        value: 3
+    - expr: (max((max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) == min((max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))))) and on() (count((max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) == count(((max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))) or sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))
+        or count by (job) (up) or max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m])))))
+      eval_time: 5m
+      exp_samples: []
+  - name: prometheus-scrape-p95-appearing-timeout
+    interval: 1m
+    input_series:
+    - series: scrape_duration_seconds{job="a"}
+      values: 1x5
+    - series: scrape_duration_seconds{job="b"}
+      values: 2x5
+    - series: scrape_duration_seconds{job="c"}
+      values: 3x5
+    - series: scrape_timeout_seconds{job="a"}
+      values: 10x5
+    - series: scrape_timeout_seconds{job="b"}
+      values: 10x5
+    - series: scrape_timeout_seconds{job="c"}
+      values: _ _ _ _ _ 10
+    promql_expr_test:
+    - expr: max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m]))
+      eval_time: 5m
+      exp_samples:
+      - labels: '{job="a"}'
+        value: 1
+      - labels: '{job="b"}'
+        value: 2
+      - labels: '{job="c"}'
+        value: 3
+    - expr: (max((max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) == min((max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))))) and on() (count((max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) == count(((max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))) or sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))
+        or count by (job) (up) or max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m])))))
+      eval_time: 5m
+      exp_samples:
+      - labels: '{}'
+        value: 10
+  - name: prometheus-scrape-p95-disappearing-timeout
+    interval: 1m
+    input_series:
+    - series: scrape_duration_seconds{job="a"}
+      values: 1x5
+    - series: scrape_duration_seconds{job="b"}
+      values: 2x5
+    - series: scrape_duration_seconds{job="c"}
+      values: 3x5
+    - series: scrape_timeout_seconds{job="a"}
+      values: 10x5
+    - series: scrape_timeout_seconds{job="b"}
+      values: 10x5
+    - series: scrape_timeout_seconds{job="c"}
+      values: 10 10 10 10 10 stale
+    promql_expr_test:
+    - expr: max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m]))
+      eval_time: 5m
+      exp_samples:
+      - labels: '{job="a"}'
+        value: 1
+      - labels: '{job="b"}'
+        value: 2
+      - labels: '{job="c"}'
+        value: 3
+    - expr: (max((max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) == min((max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))))) and on() (count((max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) == count(((max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))) or sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))
+        or count by (job) (up) or max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m])))))
+      eval_time: 5m
+      exp_samples: []
+  - name: prometheus-scrape-p95-reverse-series-order
+    interval: 1m
+    input_series:
+    - series: scrape_timeout_seconds{job="c"}
+      values: 10x5
+    - series: scrape_timeout_seconds{job="b"}
+      values: 10x5
+    - series: scrape_timeout_seconds{job="a"}
+      values: 10x5
+    - series: scrape_duration_seconds{job="c"}
+      values: 3x5
+    - series: scrape_duration_seconds{job="b"}
+      values: 2x5
+    - series: scrape_duration_seconds{job="a"}
+      values: 1x5
+    promql_expr_test:
+    - expr: max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m]))
+      eval_time: 5m
+      exp_samples:
+      - labels: '{job="a"}'
+        value: 1
+      - labels: '{job="b"}'
+        value: 2
+      - labels: '{job="c"}'
+        value: 3
+    - expr: (max((max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) == min((max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))))) and on() (count((max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) == count(((max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))) or sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))
+        or count by (job) (up) or max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m])))))
+      eval_time: 5m
+      exp_samples:
+      - labels: '{}'
+        value: 10
 
   # INC-01 / #14576: bool + and/unless must not treat value-0 series as matches.
   - name: inc01-bool-compare-repro-expects-0-0-1

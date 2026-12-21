@@ -145,7 +145,7 @@ def _configure_table(panel: dict[str, Any], timeout: str) -> None:
 def _configure_history(panel: dict[str, Any], timeout: str) -> None:
     """Keep absolute p95 in seconds; add % series only when known limits differ."""
     differing = f"(max({timeout}) > min({timeout}))"
-    all_jobs = f"({timeout} or {_POOL} or count by (job) (up))"
+    all_jobs = f"({timeout} or {_POOL} or count by (job) (up) or {_P95})"
     common = (
         f"(max({timeout}) == min({timeout})) and on() "
         f"(count({timeout}) == count({all_jobs}))"

@@ -9,7 +9,7 @@
     "bioetl-overview-v2.json": "a47589a937174cbcad125f666cff46342b5e79b664836e8ff34cfce0b33b12c1",
     "bioetl-run-explorer-v1.json": "84bff34021dd33132782e4093a08409502745f75571605578329c724b904c137",
     "service/grafana-metrics.json": "4eff44ade0deacdfa9d46f51736daa6f5924b7b62b1f803d3de182447eeb669b",
-    "service/prometheus-2-0-stats.json": "1955ac0ad2572a42c03a4a2c9d350ebcf3a45da9ef4e862a867656924d69a640"
+    "service/prometheus-2-0-stats.json": "3d4032f04327866edf5a94bb5486f45a4e0dbea52416cb6ad6202f757c5ebeec"
   },
   "plugin_version": "1.1.10",
   "module_sha256": "b6cd46512af9ae5121a46e18714b9007742af0f248404c5136654daca44bdcc2"
