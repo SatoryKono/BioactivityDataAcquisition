@@ -184,6 +184,10 @@ def test_recovery_guidance_reuses_the_readiness_frame(profile):
         for link in panel.get("links", [])
         if link.get("url") == checks_url
     } == {"Review Exact Replay Checks"}
+    assert all(
+        sum(link.get("url") == checks_url for link in panel.get("links", [])) <= 1
+        for panel in panels.values()
+    )
     content = guidance["options"]["content"]
     assert "${pipeline:text}<br>" in content
     assert "${run_id}" in content
