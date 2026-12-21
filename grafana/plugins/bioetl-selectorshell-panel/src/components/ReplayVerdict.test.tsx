@@ -53,7 +53,8 @@ it('directs a missing selection to the catalog without reading run evidence', ()
   const { container } = render(<ReplayVerdict {...props('-')} />);
   expect(screen.getByText('SELECT RUN')).toBeInTheDocument();
   expect(container.querySelector('[data-bioetl-verdict-tone="SELECT RUN"]')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: nextActions['SELECT RUN'] })).toHaveAttribute('href', catalogHref);
+  expect(screen.getByRole('link', { name: 'Open Run Explorer' })).toHaveAttribute('href', catalogHref);
+  expect(screen.getByText(nextActions['SELECT RUN'])).toBeInTheDocument();
   expect(request).not.toHaveBeenCalled();
 });
 
@@ -64,7 +65,7 @@ it('shows loading until the exact run has returned its saved assessment', async 
   render(<ReplayVerdict {...props(RUN)} />);
   expect(screen.getByRole('status')).toHaveTextContent('Loading saved readiness');
   expect(await screen.findByText('READY')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: nextActions.READY }))
+  expect(screen.getByRole('link', { name: 'Review Exact Replay Checks' }))
     .toHaveAttribute('href', checksHref.replace('${run_id}', RUN));
 });
 
@@ -126,9 +127,10 @@ it.each([
     expect(badgeHost).toBeInTheDocument();
     expect(badgeHost?.querySelector('[aria-hidden="true"]')?.textContent).toBe(marker);
     expect(screen.getByText(nextActions[verdict])).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Review Exact Replay Checks' })).toHaveAttribute('href', checksHref.replace('${run_id}', RUN));
     if (verdict === 'BLOCKED') {
       const blocker = screen.getByText('First blocker: terminal status');
-      expect(blocker.nextElementSibling?.textContent).toBe(nextActions.BLOCKED);
+      expect(blocker.nextElementSibling?.textContent).toContain(nextActions.BLOCKED);
     } else {
       expect(screen.queryByText(/First blocker:/)).not.toBeInTheDocument();
     }
