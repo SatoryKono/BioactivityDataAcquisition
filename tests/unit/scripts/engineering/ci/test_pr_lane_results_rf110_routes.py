@@ -72,7 +72,7 @@ def test_rf108_run_keeps_its_own_route_and_neighbors() -> None:
 
 def test_rf108_reconciliation_selects_the_independent_audit() -> None:
     audit = "tests/unit/iuphar_target_class/test_rf108_reconciliation_14793.py"
-    for name in ("decisions.csv", "passport.json", "replay.py", "README.md"):
+    for name in ("decisions.csv", "passport.json", "README.md"):
         path = f"reports/evidence/14793/{name}"
         result = build_shadow_compare([path], repo_root=_ROOT)
         assert result["selected"] == [audit]

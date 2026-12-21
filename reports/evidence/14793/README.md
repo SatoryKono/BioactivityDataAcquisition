@@ -33,7 +33,7 @@
 
 ```text
 python -m pytest -q tests/unit/iuphar_target_class/test_rf108_technical_14792.py tests/unit/iuphar_target_class/test_rf108_reconciliation_14793.py
-python reports/evidence/14793/replay.py reports/audit-runs/rf108-diagnostic-20261221
+python tests/unit/iuphar_target_class/_rf108_archive.py reports/audit-runs/rf108-diagnostic-20261221
 ```
 
 Первая команда использует только материалы репозитория. Вторая проверяет

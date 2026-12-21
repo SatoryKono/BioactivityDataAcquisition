@@ -9,8 +9,8 @@ from collections import Counter, defaultdict
 from hashlib import sha256
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-EVIDENCE = HERE.parent
+EVIDENCE = Path(__file__).resolve().parents[3] / "reports/evidence"
+HERE = EVIDENCE / "14793"
 RUN = EVIDENCE / "14792"
 
 

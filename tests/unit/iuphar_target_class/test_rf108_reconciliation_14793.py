@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.unit.iuphar_target_class import _rf108_archive
+
 pytestmark = pytest.mark.unit
 ROOT = Path(__file__).resolve().parents[3] / "reports/evidence"
 DATA = ROOT / "14793"
@@ -162,3 +164,13 @@ def test_row_corruption_is_rejected(field):
     with pytest.raises(AssertionError):
         _check_cases(records)
     _check_cases(original)
+
+
+def test_archive_rejects_repeated_keys_and_missing_rows(tmp_path):
+    with pytest.raises(AssertionError):
+        _rf108_archive.index([{"target_id": "A"}, {"target_id": "A"}], "target_id")
+    (tmp_path / "regression.csv").write_text(
+        "target_id,profile,layer\n", encoding="utf-8"
+    )
+    with pytest.raises(AssertionError):
+        _rf108_archive.projections(tmp_path)
