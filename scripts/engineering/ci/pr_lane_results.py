@@ -4198,6 +4198,10 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/14819/": (
         "tests/unit/iuphar_target_class/test_receptor_decision_profile.py",
     ),
+    "reports/evidence/14820/": (
+        "tests/integration/composite/test_receptor_gold_readback.py",
+        "tests/unit/iuphar_target_class/test_receptor_decision_profile.py",
+    ),
     "reports/evidence/14813/": (
         "tests/unit/iuphar_target_class/test_addressed_profile.py",
     ),
