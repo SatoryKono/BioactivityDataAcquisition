@@ -140,11 +140,11 @@ def test_primary_dashboards_expose_common_context_header_panels() -> None:
             }
             assert value_map["SOURCE TIMEOUT"] == {
                 "text": "SOURCE TIMEOUT",
-                "color": "orange",
+                "color": "dark-orange",
             }
             assert value_map["SOURCE QUEUE"] == {
                 "text": "SOURCE QUEUE",
-                "color": "orange",
+                "color": "dark-orange",
             }
 
 

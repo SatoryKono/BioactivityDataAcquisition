@@ -250,7 +250,7 @@ def test_trust_9416_hides_forensic_columns_without_wrapping_detail() -> None:
     assert status_maps["INCOMPLETE"]["color"] == "text"
     assert status_maps["UNKNOWN"]["color"] == "text"
     assert status_maps["ERROR"]["color"] == "red"
-    assert status_maps["OK"]["color"] == "green"
+    assert status_maps["OK"]["color"] == "semi-dark-green"
     for hidden in ("detail", "endpoint", "retryable", "observed_at"):
         assert override_properties[hidden]["custom.hidden"] is True
     y = int((panel.get("gridPos") or {})["y"])

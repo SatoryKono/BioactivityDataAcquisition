@@ -187,6 +187,7 @@ def test_threshold_steps_have_canonical_colors():
                         "orange",
                         "purple",
                         "red",
+                        "semi-dark-green",
                         "text",
                         "transparent",
                         "yellow",
@@ -228,6 +229,7 @@ def test_state_colors_use_named_theme_tokens():
         "orange",
         "purple",
         "red",
+        "semi-dark-green",
         "text",
         "transparent",
         "yellow",
@@ -269,10 +271,10 @@ def test_threshold_ladders_have_no_unreachable_step():
 def test_explicit_status_mappings_use_semantic_or_neutral_foreground_colors(
     profile: str,
 ):
-    """DASH-COLOR-001: neutral text is a contrast-safe foreground exception."""
+    """DASH-COLOR-001: contrast-safe shades and foreground exceptions."""
     expected = {
-        "OK": {"green"},
-        "WARN": {"orange"},
+        "OK": {"green", "semi-dark-green"},
+        "WARN": {"orange", "dark-orange", "text"},
         "CRIT": {"red"},
         "UNKNOWN": {"gray", "text"},
         "INCOMPLETE": {"gray", "text"},
@@ -293,6 +295,14 @@ def test_explicit_status_mappings_use_semantic_or_neutral_foreground_colors(
     observed = set()
     for path in sorted(Path("grafana", profile).glob("bioetl-*.json")):
         for panel in get_dashboard_panels(load_dashboard(path)):
+            options = panel.get("options", {})
+            current_view = options.get("currentView", {})
+            visual_type = current_view.get("pluginId", panel["type"])
+            if panel["type"] == "bioetl-selectorshell-panel" and options.get(
+                "viewMode"
+            ) in {"rows", "record", "runs"}:
+                visual_type = "table"
+            visual_options = current_view.get("options", options)
             for status, color in mappings(panel.get("fieldConfig", {})):
                 if status in expected:
                     observed.add(status)
@@ -303,4 +313,10 @@ def test_explicit_status_mappings_use_semantic_or_neutral_foreground_colors(
                         status,
                         color,
                     )
+                    if status == "WARN" and color == "text":
+                        assert visual_type == "table" or (
+                            visual_type == "stat"
+                            and visual_options.get("colorMode") == "value"
+                            and visual_options.get("text", {}).get("valueSize", 0) < 24
+                        ), (profile, path.name, panel["id"])
     assert observed == set(expected)

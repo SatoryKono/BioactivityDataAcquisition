@@ -177,8 +177,13 @@ one oversized chart from masking a prose-heavy group.
   `UNKNOWN/INCOMPLETE=gray` for semantic area fills. For neutral text-only
   cards and table cells, the theme `text` token preserves contrast; a missing
   observation or unsupported replay must remain a textually identified neutral
-  state. SOURCE TIMEOUT and SOURCE QUEUE use warning orange (retryable source
-  failure), SOURCE ERROR uses red. Navigation MAY use the approved slate/blue
+  state. Native normal-size `color-text` verdicts use `semi-dark-green` for OK
+  and `text` for WARN: Grafana's light-theme orange shades do not meet 4.5:1
+  foreground contrast. The WARN label remains visible. Native large verdict
+  text may use `dark-orange` (at least 3:1). SOURCE TIMEOUT and SOURCE QUEUE are
+  retryable source failures; the large Replay verdict uses `dark-orange` and
+  the Adaptive verdict uses its theme warning color and marker. SOURCE ERROR
+  uses red. Navigation MAY use the approved slate/blue
   theme-safe palette from the generated navigation bus.
 - Area fills are allowed only in the first window and only when paired with a
   textual state mapping.
@@ -194,7 +199,7 @@ one oversized chart from masking a prose-heavy group.
 
 - Every state color MUST be a named Grafana theme token (`green`, `orange`,
   `red`, `gray`, `yellow`, `blue`, `purple`, `dark-orange`, `text`,
-  `transparent`). Hex literals in `thresholds.steps[].color`, in value
+  `semi-dark-green`, `transparent`). Hex literals in `thresholds.steps[].color`, in value
   mappings (`mappings`, `valueMappings`, including field overrides) and in
   any other state color position are forbidden: a literal keeps the value of
   one theme, while a token is resolved against the active theme, so one state
