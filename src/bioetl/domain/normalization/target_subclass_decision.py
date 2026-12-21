@@ -17,7 +17,10 @@ from bioetl.domain.normalization.reference_ids import (
 from bioetl.domain.normalization.target_effective_subclass_scope import (
     scoped_subclass_review,
 )
-from bioetl.domain.normalization.target_subclass_candidate import matches_candidate
+from bioetl.domain.normalization.target_subclass_candidate import (
+    matches_candidate,
+    matches_unprojected_subclasses,
+)
 
 ION_CHANNEL_REVIEWS = subclass_reviews.ION_CHANNEL_REVIEWS
 NUCLEAR_RECEPTOR_MEMBERSHIP = subclass_reviews.NUCLEAR_RECEPTOR_MEMBERSHIP
@@ -85,29 +88,13 @@ def ion_channel_decision(
     )
 
 
-def _matches_unprojected_subclasses(row: Mapping[str, object]) -> bool:
-    """Check the persisted selection when no explicit projection supersedes it."""
-    current = row.get("effective_subclasses")
-    if NUCLEAR_RECEPTOR_SUBCLASS in json.loads(str(current or "[]")):
-        return False
-    if row.get("effective_class") not in ("Receptor", _ION_CHANNEL):
-        return True
-    source = row.get("effective_source")
-    if source == "iuphar_normalized":
-        return current == row.get("iuphar_subclasses", "[]")
-    if source == "local_rule":
-        # Composite omits local_subclasses and cannot attest a nonempty local set.
-        return current == row.get("local_subclasses", "[]")
-    return current == "[]"
-
-
 def matches_effective_projection(
     row: Mapping[str, object], expected: Mapping[str, object]
 ) -> bool:
     """Require either the explicit projection or the original source labels."""
     if re.match(LEGACY_EFFECTIVE_CLASS_PATTERN, str(row.get("effective_class"))):
         return False
-    if "effective_subclasses" not in expected and not _matches_unprojected_subclasses(
+    if "effective_subclasses" not in expected and not matches_unprojected_subclasses(
         row
     ):
         return False

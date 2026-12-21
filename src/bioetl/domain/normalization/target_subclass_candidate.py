@@ -20,6 +20,7 @@ from bioetl.domain.normalization.target_effective_subclass_scope import (
     transporter_subgroup,
 )
 from bioetl.domain.normalization.target_subclass_reviews import (
+    NUCLEAR_RECEPTOR_SUBCLASS,
     WORKING_REVIEW_SOURCE,
     valid_reviewed_working_subclass,
 )
@@ -37,6 +38,26 @@ _FALLBACK_REASONS = {
     "conflicting_transporter_branches",
     "transporter_class_only",
 }
+
+
+def matches_unprojected_subclasses(row: _Record) -> bool:
+    """Keep the selected source labels unless an explicit projection replaces them."""
+    current = row.get("effective_subclasses")
+    if NUCLEAR_RECEPTOR_SUBCLASS in json.loads(str(current or "[]")):
+        return False
+    if row.get("effective_class") not in ("Receptor", "Ion Channel"):
+        return True
+    return current == _selected_subclasses(row)
+
+
+def _selected_subclasses(row: _Record) -> object:
+    source = row.get("effective_source")
+    if source == "iuphar_normalized":
+        return row.get("iuphar_subclasses", "[]")
+    if source == "local_rule":
+        # The short Composite contract cannot attest an omitted nonempty local set.
+        return row.get("local_subclasses", "[]")
+    return "[]"
 
 
 def _present(value: object) -> bool:
