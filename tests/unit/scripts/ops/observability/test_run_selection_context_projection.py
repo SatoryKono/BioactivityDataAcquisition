@@ -161,11 +161,11 @@ def test_dq_context_generation_keeps_nested_disclosure_position_stable():
     [
         ("chembl_activity", "EXPLICIT · Run ID"),
         ("$__all", "EXPLICIT · Run ID"),
-        ("chembl_assay", "EXPLICIT · Override"),
-        ('id"; $error("injection"); "', "EXPLICIT · Override"),
+        ("chembl_assay", "EXPLICIT · Pipeline mismatch — choose All"),
+        ('id"; $error("injection"); "', "EXPLICIT · Pipeline mismatch — choose All"),
     ],
 )
-def test_exact_uuid_context_discloses_overridden_pipeline(pipeline, expected):
+def test_exact_uuid_context_discloses_pipeline_mismatch(pipeline, expected):
     row = _assert_query_context(
         "finished",
         {

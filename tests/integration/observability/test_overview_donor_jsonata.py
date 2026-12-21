@@ -987,6 +987,37 @@ def test_exact_donor_landing_prompts_for_a_run() -> None:
     assert "Choose a Run ID" in summary["run_status_card"]
 
 
+@pytest.mark.parametrize(
+    ("pipeline", "reason", "expected"),
+    [
+        ("chembl_activity", None, "EXPLICIT · Run ID"),
+        ("All", None, "EXPLICIT · Run ID"),
+        (
+            "pubmed_publication",
+            "run_not_found",
+            "EXPLICIT · Run not found in Pipeline — choose All",
+        ),
+    ],
+)
+def test_exact_context_explains_pipeline_scope(pipeline, reason, expected):
+    from scripts.ops.observability.grafana._run_selection_context import (
+        RUN_SELECTION_CONTEXT,
+    )
+
+    payload = {
+        "run_id": "run-a",
+        "pipeline": pipeline if reason else "chembl_activity",
+        "reason": reason,
+        "verdict": "UNKNOWN" if reason else "OK",
+    }
+    expression = RUN_SELECTION_CONTEXT.replace(
+        "${run_id:percentencode}", "run-a"
+    ).replace("${pipeline:percentencode}", pipeline)
+    context = evaluate_donor(payload, expression)[0]
+    assert context["context"] == expected
+    assert context["run_id"] == "run-a"
+
+
 def test_parent_workflow_status_links_only_to_a_recorded_report():
     payload = donor_payload(None, None)
     parent_report = "/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/workflow-run-report?workflow=core&workflow_run_id=parent-id"

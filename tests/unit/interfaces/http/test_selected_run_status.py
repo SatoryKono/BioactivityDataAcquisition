@@ -1228,6 +1228,22 @@ def test_all_pipeline_selector_resolves_exact_saved_run(tmp_path, pipeline):
     assert {row["pipeline"] for row in result["domains"]} == {"chembl_activity"}
 
 
+def test_concrete_pipeline_scope_restricts_exact_saved_run(tmp_path):
+    persist(tmp_path)
+    matching = load_selected_run_status(
+        pipeline="chembl_activity", run_id="run-a", root=tmp_path
+    )
+    restricted = load_selected_run_status(
+        pipeline="pubmed_publication", run_id="run-a", root=tmp_path
+    )
+    reset = load_selected_run_status(pipeline="All", run_id="run-a", root=tmp_path)
+    assert matching["verdict"] == reset["verdict"] == "OK"
+    assert restricted["reason"] == "run_not_found"
+    assert restricted["verdict"] == "UNKNOWN"
+    assert restricted["run_id"] == reset["run_id"] == "run-a"
+    assert reset["pipeline"] == "chembl_activity"
+
+
 def test_all_pipeline_selector_rejects_ambiguous_identity(tmp_path):
     persist(tmp_path)
     other = report()
