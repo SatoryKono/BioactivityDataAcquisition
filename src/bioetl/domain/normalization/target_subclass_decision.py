@@ -19,6 +19,7 @@ from bioetl.domain.normalization.target_effective_subclass_scope import (
 )
 from bioetl.domain.normalization.target_subclass_candidate import (
     matches_candidate,
+    matches_subclass_provenance,
     matches_unprojected_subclasses,
 )
 
@@ -284,8 +285,10 @@ def _validate_subclass_decision(row: Mapping[str, object], labels: list[str]) ->
     if not isinstance(raw, str):
         return False
     evidence = json.loads(raw)
-    return _matches_row_scope(row, evidence) and _consistent_assignment(
-        row, evidence, labels
+    return (
+        _matches_row_scope(row, evidence)
+        and matches_subclass_provenance(row, evidence)
+        and _consistent_assignment(row, evidence, labels)
     )
 
 

@@ -231,9 +231,49 @@ def _target_matches(row: _Row, review: SubclassReview) -> bool:
 
 # RF-004b. The profile hash is the public V37 L2B template digest.
 L2B_PROFILE = "e964bae9ccf4c782f94163031183b1195beba013194c13839ce86677a592fd44"  # pragma: allowlist secret
-_OPT_SNAPSHOT = (
+OFFLINE_SUBCLASS_SNAPSHOT = (
     "gtopdb:2026.3.1:ee3a416be9f9484a90db32576a9887b8e5cfb4794604abaddd3d383f72e0c926"
 )
+# RF-215 (#14830), ChEMBL 37: targets with a resolved component whose
+# species group prevents EC from supplying an accession in compact Gold.
+# These pins verify identity only and never authorize an assignment.
+SPECIES_GROUP_COMPONENTS = {
+    "CHEMBL2354313": ("140", "P0AD65", "2"),
+    "CHEMBL2364668": ("2351", "P0AC13", "2"),
+    "CHEMBL2364669": ("103", "P0ABQ4", "2"),
+    "CHEMBL2364673": ("3160", "O13428", "5475"),
+    "CHEMBL2364674": ("7860", "Q4WLT4", "5052"),
+    "CHEMBL2364678": ("165", "P0AEK4", "2"),
+    "CHEMBL2364679": ("7863", "Q4JEY0", "5550"),
+    "CHEMBL2802": ("1132", "P43153", "2"),
+    "CHEMBL3112388": ("8322", "A0ACD6B832", "1831"),
+    "CHEMBL3308987": ("8732", "P09219", "2334"),
+    "CHEMBL3308988": ("8734", "P07677", "2334"),
+    "CHEMBL3308989": ("8733", "P00845", "2334"),
+    "CHEMBL3833484": ("17107", "Q7T664", "169066"),
+    "CHEMBL4252": ("2571", "Q44238", "232"),
+    "CHEMBL4662935": ("17987", "P07813", "2"),
+    "CHEMBL5465386": ("5279", "C7C422", "2"),
+    "CHEMBL5465387": ("4821", "Q8GDC1", "2"),
+    "CHEMBL6196145": ("27960", "P77432", "2"),
+}
+
+
+# Frozen Swiss-Prot entry versions of the reviewed ChEMBL 37 proteins.
+REVIEWED_ENTRY_VERSIONS = {
+    "CHEMBL1783": 279,
+    "CHEMBL2108": 235,
+    "CHEMBL2120": 261,
+    "CHEMBL2139": 230,
+    "CHEMBL2157": 256,
+    "CHEMBL2165": 237,
+    "CHEMBL2388": 195,
+    "CHEMBL2582": 240,
+    "CHEMBL2632": 227,
+    "CHEMBL3460": 186,
+    "CHEMBL3610": 249,
+}
+
 _OPT_SPECIES = {
     "9031": "Gallus gallus",
     "10090": "Mus musculus",
@@ -273,7 +313,7 @@ def _matches_other_source(row: _Row, evidence: _Row, review: SubclassReview) -> 
         "source": None,
         "reason": "source_unavailable",
         "release": "2026.3.1",
-        "snapshot_id": _OPT_SNAPSHOT,
+        "snapshot_id": OFFLINE_SUBCLASS_SNAPSHOT,
         "rule_version": "target-subclass-1.0.0",
         "taxon": review.taxon,
         "entity": _SINGLE_PROTEIN,
