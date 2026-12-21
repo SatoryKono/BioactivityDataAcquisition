@@ -577,6 +577,7 @@ def _run_bootstrap_profile(
     fail_write: bool = False,
     missing_plugin: bool = False,
     missing_dashboard_model: str | None = None,
+    fail_copy: str | None = None,
     ops_http_url: str = "http://bioetl:8000",
 ) -> tuple[subprocess.CompletedProcess[str], Path, Path, Path]:
     shell = _require_posix_sh()
@@ -661,6 +662,17 @@ def _run_bootstrap_profile(
     )
     wget.chmod(0o755)
     env["PATH"] = f"{fake_bin}{os.pathsep}{env.get('PATH', '')}"
+    if fail_copy:
+        cp = fake_bin / "cp"
+        cp.write_text(
+            f'#!/bin/sh\ncase "$1" in {fail_copy})\n'
+            '  if [ -d "$2" ]; then echo partial > "$2/$(basename "$1")"; '
+            'else echo partial > "$2"; fi\n'
+            '  exit 1 ;; esac\nexec /bin/cp "$@"\n',
+            encoding="utf-8",
+            newline="\n",
+        )
+        cp.chmod(0o755)
     for name, command in (
         ("start-grafana", "echo TEST_GRAFANA_STARTED"),
         ("grafana", "exit 1"),  # No real plugin install in any scenario.
@@ -755,6 +767,60 @@ def test_bootstrap_ops_gate_controls_startup_and_files(
         assert f"profile: {profile}" in (providers / "bioetl.yaml").read_text(
             encoding="utf-8"
         )
+
+
+@pytest.mark.parametrize("require_ops", [False, True], ids=["soft", "strict"])
+@pytest.mark.parametrize(
+    ("fail_copy", "reason", "prometheus"),
+    [
+        ("*datasources-core/prometheus.yml", "prometheus_provision_failed", "failed"),
+        ("*/provider-full/bioetl.yaml", "full_provider_provision_failed", "ready"),
+    ],
+)
+def test_bootstrap_distinguishes_copy_failure_from_ops_readiness(
+    tmp_path: Path, require_ops: bool, fail_copy: str, reason: str, prometheus: str
+) -> None:
+    result, datasources, providers, status_file = _run_bootstrap_profile(
+        tmp_path,
+        runtime_source_id="a" * 64,
+        ready=True,
+        require_ops=require_ops,
+        fail_copy=fail_copy,
+    )
+    status = json.loads(status_file.read_text(encoding="utf-8"))
+    assert status["ops_http"] == "ready"
+    assert status["reason"] == "identity_matched"
+    assert status["prometheus"] == prometheus
+    assert (datasources / "prometheus.yml").exists() is (prometheus == "ready")
+    assert status["dashboard_reason"] == reason
+    assert int(status["bootstrap_errors"]) > 0
+    assert result.returncode == int(require_ops), result.stderr
+    assert ("TEST_GRAFANA_STARTED" in result.stdout) is not require_ops
+    assert "provisioned Prometheus + BioETL Ops HTTP" not in result.stdout
+    if require_ops:
+        assert status["dashboard_profile"] != "full"
+        assert not (providers / "bioetl.yaml").exists()
+    else:
+        assert status["dashboard_profile"] == "prometheus_only"
+        assert "profile: prometheus_only" in (providers / "bioetl.yaml").read_text()
+        assert f"dashboard_reason={reason}" in result.stderr
+
+
+def test_bootstrap_distinguishes_failed_fallback_provider(tmp_path: Path) -> None:
+    result, _, providers, status_file = _run_bootstrap_profile(
+        tmp_path,
+        runtime_source_id="unmanaged",
+        ready=False,
+        fail_copy="*/provider-fallback/bioetl.yaml",
+    )
+    status = json.loads(status_file.read_text(encoding="utf-8"))
+    assert status["prometheus"] == "ready"
+    assert status["ops_http"] == "deferred"
+    assert status["dashboard_profile"] == "failed"
+    assert status["dashboard_reason"] == "fallback_provider_provision_failed"
+    assert not (providers / "bioetl.yaml").exists()
+    assert "dashboard_reason=fallback_provider_provision_failed" in result.stderr
+    assert result.returncode == 0
 
 
 def test_bootstrap_selects_static_dashboard_profile_when_ops_http_is_deferred(
@@ -938,6 +1004,8 @@ def test_bootstrap_status_omits_ops_http_url_and_stays_valid_json(
         "expected_runtime_source_id_valid",
         "source_id_matched",
         "dashboard_profile",
+        "dashboard_reason",
+        "prometheus",
         "ready_attempts",
         "ready_sleep_sec",
         "bootstrap_errors",
