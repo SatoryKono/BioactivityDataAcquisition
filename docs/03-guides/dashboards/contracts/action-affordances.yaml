@@ -19,31 +19,31 @@ answer_panels:
 cta_links:
   - dashboard: bioetl-control-plane-v1.json
     id: 9406
-    label: View replay checks
+    label: Review Exact Replay Checks
     target:
       uid: bioetl-control-plane-v1
       panel: 9423
   - dashboard: bioetl-control-plane-v1.json
     id: 9413
-    label: View replay checks
+    label: Review Exact Replay Checks
     target:
       uid: bioetl-control-plane-v1
       panel: 9423
   - dashboard: bioetl-control-plane-v1.json
     id: 9414
-    label: View replay checks
+    label: Review Exact Replay Checks
     target:
       uid: bioetl-control-plane-v1
       panel: 9423
   - dashboard: bioetl-control-plane-v1.json
     id: 9415
-    label: View replay checks
+    label: Review Exact Replay Checks
     target:
       uid: bioetl-control-plane-v1
       panel: 9423
   - dashboard: bioetl-control-plane-v1.json
     id: 9416
-    label: View replay checks
+    label: Review Exact Replay Checks
     target:
       uid: bioetl-control-plane-v1
       panel: 9423

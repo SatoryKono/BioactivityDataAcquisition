@@ -306,7 +306,7 @@ required_panel_links_by_uid:
   - panel_id: 9422
     target_uid: bioetl-control-plane-v1
     link_titles:
-    - View replay checks
+    - Review Exact Replay Checks
     required_view_panel: 9423
   - panel_id: 9418
     target_uid: bioetl-run-explorer-v1
