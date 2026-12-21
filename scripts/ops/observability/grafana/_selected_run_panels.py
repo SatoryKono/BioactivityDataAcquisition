@@ -969,7 +969,7 @@ def _style_provider_check(panels: list[dict]) -> None:
     review["gridPos"].update(x=15, y=2, w=9, h=3)
     review["type"] = "stat"
     review["description"] = (
-        "SELECTED RUN · Canvas visual check of saved provider evidence for this Run ID "
+        "SELECTED RUN · Table summary of saved provider evidence for this Run ID "
         "(verdict via check_result_display). Provider evidence is saved evidence, not live state. "
         "Cached Bronze (provider API not called) shows NOT PROBED. Missing evidence stays "
         "UNKNOWN. OK/WARN/CRIT color the saved check verdict, not live fleet health."
