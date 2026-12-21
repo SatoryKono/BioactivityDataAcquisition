@@ -25,6 +25,7 @@ const nativeShell = css`
   min-height: 0;
 `;
 const catalogNoticeStyle = css`
+  display: block;
   flex: 0 0 auto;
   padding: 2px 4px;
   overflow-wrap: anywhere;
@@ -452,7 +453,10 @@ function staleCatalogNotice(frame: DataFrame): string | undefined {
     const index = frame.fields.find((field) => field.name === 'index_label')
       ?? frame.fields.find((field) => label(field) === 'Overview');
     const lastSuccess = index?.values[0];
-    return `STALE · REFRESH FAILED${typeof lastSuccess === 'string' && lastSuccess ? ` · ${lastSuccess}` : ''}`;
+    if (typeof lastSuccess === 'string' && lastSuccess) {
+      return `STALE · REFRESH FAILED · ${lastSuccess}`;
+    }
+    return 'STALE · REFRESH FAILED';
   }
   // The projection keeps refresh provenance in report_label even when it is
   // hidden from the table. Do not infer freshness from the run identity.
@@ -467,7 +471,7 @@ function runsCatalogStatus(frame: DataFrame, isRuns: boolean, staleNotice?: stri
     return null;
   }
   if (staleNotice) {
-    return <div className={shell} role="status">{staleNotice}</div>;
+    return <output className={shell} style={{ display: 'block' }}>{staleNotice}</output>;
   }
   const pipeline = frame.fields.find((field) => label(field) === 'Pipeline')?.values[0];
   if (pipeline === 'VALID EMPTY') {
@@ -720,7 +724,7 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
   const detailFields = selectDetailFields(frame, fields, options.viewMode, isRuns, options.hiddenDetailFields);
   return (
     <div ref={setHost} className={tableClassName[mode]} data-bioetl-adaptive-table={mode}>
-      {staleNotice && <div className={catalogNoticeStyle} role="status">{staleNotice}</div>}
+      {staleNotice && <output className={catalogNoticeStyle}>{staleNotice}</output>}
       {table}
       <RunDetails fields={detailFields} row={detailRow} isRuns={isRuns}
         onDismiss={() => selectRow(null)} />
