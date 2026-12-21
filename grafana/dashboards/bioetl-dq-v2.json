@@ -1262,11 +1262,11 @@
                     "options": {
                       "OK": {
                         "text": "OK",
-                        "color": "green"
+                        "color": "semi-dark-green"
                       },
                       "WARN": {
                         "text": "WARN",
-                        "color": "orange"
+                        "color": "text"
                       },
                       "ERROR": {
                         "text": "ERROR",
@@ -1351,11 +1351,11 @@
                     "options": {
                       "OK": {
                         "text": "OK",
-                        "color": "green"
+                        "color": "semi-dark-green"
                       },
                       "WARN": {
                         "text": "WARN",
-                        "color": "orange"
+                        "color": "text"
                       },
                       "ERROR": {
                         "text": "ERROR",

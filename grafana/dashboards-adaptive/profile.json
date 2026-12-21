@@ -3,14 +3,14 @@
   "selection": "explicit_local_only",
   "native_fallback": "grafana/dashboards",
   "canonical_sha256": {
-    "bioetl-control-plane-v1.json": "34080433d30f927151c1711c9745b4a34265f62406a79f35809aa585edd634b0",
-    "bioetl-dq-v2.json": "4c37612ddceb4c56e4e48047b5afce0eb18e0e34685fa4185b64dcc673ed1ede",
-    "bioetl-incident-v1.json": "5f32e9441141f2253fa4f70ccb5bae79b2cc9d42c236f218665740578e941cc3",
-    "bioetl-overview-v2.json": "c933a997b0e43acd875efaf00266c45d4671b11f06d9ca984f71c034922ef925",
-    "bioetl-run-explorer-v1.json": "84bff34021dd33132782e4093a08409502745f75571605578329c724b904c137",
+    "bioetl-control-plane-v1.json": "b07527c20ed70701c8835e6e59c8b1110540b961d2422f3d789eaaad1dc1e2cc",
+    "bioetl-dq-v2.json": "d5fe6a626a04b9d1310e8e298f924c38f76f865cfb1117e4adacc81155838c68",
+    "bioetl-incident-v1.json": "b0067067fda21b989166646ad6cbfd3afd8603ac4ad8cc6276c14ecdcaaed472",
+    "bioetl-overview-v2.json": "382a9fc9f6cce1d2d3e633cdddb57aa622c1fd79245ebaf72b0162799ebbdf50",
+    "bioetl-run-explorer-v1.json": "0c2a1d11dc171ff26f2e1d1537f47378500ea2e41fbbfc8de39bf554264ccbba",
     "service/grafana-metrics.json": "0171afedac95054b6cf1e24900d4a3f2ba3c2fc33d5bace01b114205137cfd75",
     "service/prometheus-2-0-stats.json": "3d4032f04327866edf5a94bb5486f45a4e0dbea52416cb6ad6202f757c5ebeec"
   },
-  "plugin_version": "1.1.12",
-  "module_sha256": "1d9dc4b323474ec7eb04cd083d940a559cc5524164544acd106129c451b76708"
+  "plugin_version": "1.1.14",
+  "module_sha256": "a9efdc78df50b9087afaa0c812833ba7ac30a373f96de23e671a487fd2272cab"
 }

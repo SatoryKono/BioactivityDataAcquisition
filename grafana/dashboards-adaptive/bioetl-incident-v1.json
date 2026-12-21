@@ -2542,7 +2542,7 @@
                         "options": {
                           "0": {
                             "text": "OK",
-                            "color": "green"
+                            "color": "semi-dark-green"
                           },
                           "1": {
                             "text": "DEGRADED",
@@ -2672,11 +2672,11 @@
                   "options": {
                     "0": {
                       "text": "OK",
-                      "color": "green"
+                      "color": "semi-dark-green"
                     },
                     "1": {
                       "text": "WARN",
-                      "color": "orange"
+                      "color": "text"
                     },
                     "2": {
                       "text": "CRIT",
@@ -6671,7 +6671,7 @@
                   "options": {
                     "0": {
                       "text": "OK",
-                      "color": "green"
+                      "color": "semi-dark-green"
                     },
                     "1": {
                       "text": "UNKNOWN",
@@ -6679,7 +6679,7 @@
                     },
                     "2": {
                       "text": "WARN",
-                      "color": "orange"
+                      "color": "text"
                     },
                     "3": {
                       "text": "CRIT",
@@ -7285,7 +7285,7 @@
                         "options": {
                           "0": {
                             "text": "INCOMPLETE",
-                            "color": "orange"
+                            "color": "text"
                           },
                           "1": {
                             "text": "COMPLETE",
@@ -7293,7 +7293,7 @@
                           },
                           "-1": {
                             "text": "INCOMPLETE",
-                            "color": "orange"
+                            "color": "text"
                           }
                         }
                       }
@@ -7437,7 +7437,7 @@
                         "options": {
                           "0": {
                             "text": "INCOMPLETE",
-                            "color": "orange"
+                            "color": "text"
                           },
                           "1": {
                             "text": "COMPLETE",
@@ -7445,7 +7445,7 @@
                           },
                           "-1": {
                             "text": "INCOMPLETE",
-                            "color": "orange"
+                            "color": "text"
                           }
                         }
                       }
@@ -7668,7 +7668,7 @@
                         "options": {
                           "0": {
                             "text": "INCOMPLETE",
-                            "color": "orange"
+                            "color": "text"
                           },
                           "1": {
                             "text": "COMPLETE",
@@ -7676,7 +7676,7 @@
                           },
                           "-1": {
                             "text": "INCOMPLETE",
-                            "color": "orange"
+                            "color": "text"
                           }
                         }
                       }
@@ -9989,11 +9989,11 @@
                   "options": {
                     "0": {
                       "text": "OK",
-                      "color": "green"
+                      "color": "semi-dark-green"
                     },
                     "1": {
                       "text": "WARN",
-                      "color": "orange"
+                      "color": "text"
                     },
                     "2": {
                       "text": "CRIT",
@@ -11115,11 +11115,11 @@
                   "options": {
                     "0": {
                       "text": "OK",
-                      "color": "green"
+                      "color": "semi-dark-green"
                     },
                     "1": {
                       "text": "WARN",
-                      "color": "orange"
+                      "color": "text"
                     },
                     "2": {
                       "text": "CRIT",
@@ -11549,11 +11549,11 @@
                   "options": {
                     "0": {
                       "text": "OK",
-                      "color": "green"
+                      "color": "semi-dark-green"
                     },
                     "1": {
                       "text": "WARN",
-                      "color": "orange"
+                      "color": "text"
                     },
                     "2": {
                       "text": "CRIT",
@@ -12066,7 +12066,7 @@
                         "options": {
                           "0": {
                             "text": "INCOMPLETE",
-                            "color": "orange"
+                            "color": "text"
                           },
                           "1": {
                             "text": "COMPLETE",
@@ -12074,7 +12074,7 @@
                           },
                           "-1": {
                             "text": "INCOMPLETE",
-                            "color": "orange"
+                            "color": "text"
                           }
                         }
                       }
@@ -12167,11 +12167,11 @@
                   "options": {
                     "0": {
                       "text": "OK",
-                      "color": "green"
+                      "color": "semi-dark-green"
                     },
                     "1": {
                       "text": "WARN",
-                      "color": "orange"
+                      "color": "text"
                     },
                     "2": {
                       "text": "CRIT",
@@ -12537,11 +12537,11 @@
                   "options": {
                     "0": {
                       "text": "OK",
-                      "color": "green"
+                      "color": "semi-dark-green"
                     },
                     "1": {
                       "text": "WARN",
-                      "color": "orange"
+                      "color": "text"
                     },
                     "2": {
                       "text": "CRIT",
@@ -13467,11 +13467,11 @@
                   "options": {
                     "0": {
                       "text": "OK",
-                      "color": "green"
+                      "color": "semi-dark-green"
                     },
                     "1": {
                       "text": "WARN",
-                      "color": "orange"
+                      "color": "text"
                     },
                     "2": {
                       "text": "CRIT",
