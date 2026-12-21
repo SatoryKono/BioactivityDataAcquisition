@@ -331,6 +331,10 @@ def test_grafana_http_5xx_uses_percent_unit_not_fraction(directory: str) -> None
     }
     assert overrides["HTTP 5xx"]["unit"] == "percent"
     assert overrides["HTTP 5xx"]["unit"] != "percentunit"
+    assert "count_over_time" in errors["expr"]
+    assert "unless on()" in errors["expr"]
+    assert "vector(-1)" in errors["expr"]
+    assert overrides["HTTP 5xx"]["mappings"][0]["options"]["-1"]["text"] == "INCOMPLETE"
     defaults = health["fieldConfig"]["defaults"]
     assert defaults["noValue"] == "No telemetry"
     nan = next(

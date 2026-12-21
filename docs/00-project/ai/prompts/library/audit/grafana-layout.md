@@ -151,7 +151,7 @@ detail/forensics → runbook or adjacent dashboard`.
 - inconsistent widths/alignment;
 - panel height, не соответствующий content volume;
 - **internal panel scroll** (`DASH-FIT-004`): `scrollHeight > clientHeight` или
-  `scrollWidth > clientWidth` у root non-row `y < FIRST_WINDOW_Y` (`18`).
+  `scrollWidth > clientWidth` у root non-row `y < FIRST_WINDOW_Y` (`16`).
   Это не page scroll дашборда. First-window `text`/`stat`/`table` fail-closed.
   HTML `overflow: hidden|auto|scroll` на first window запрещён (кроме nav
   spacer `height:0`). Не предлагай overflow-clip как fix.

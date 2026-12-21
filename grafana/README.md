@@ -16,7 +16,7 @@
 > **Dashboards: 5 JSON** — primary `bioetl-control-plane-v1`, `bioetl-overview-v2`,
 > `bioetl-dq-v2`, plus `bioetl-incident-v1` and `bioetl-run-explorer-v1`
 > (Dashboard System 2.0 / #6800).
-> **Shipped dashboards:** 7 Native (5 operator + 2 service) + 7 Adaptive + 5 Prometheus-only = 19 JSON; Native/Adaptive refresh 1m for five operator dashboards and Prometheus 2.0 Stats; Grafana metrics refresh is manual; Prometheus-only fail-closed; Run ID default `-` single-select, Workflow/Pipeline/Run Type single-select All (`.*`/`$__all`); `3. Run Overview` — refresh 1m, status 9603 (Review Selected Run Status, table), state SELECT RUN, type Canvas 9481 (Review Provider Check).
+> **Shipped dashboards:** 7 Native (5 operator + 2 service) + 7 Adaptive + 5 Prometheus-only = 19 JSON; Native/Adaptive refresh 1m for five operator dashboards and Prometheus 2.0 Stats; Grafana metrics refresh is manual; Prometheus-only fail-closed; Run ID default `-` single-select, Workflow/Pipeline/Run Type single-select All (`.*`/`$__all`); `3. Run Overview` — refresh 1m, status 9603 (Review Selected Run Status, table), state SELECT RUN, table 9481 (Review Provider Check).
 > Retired: `bioetl-runtime`, `bioetl-provider-health-v2`; workflow/alerts merged
 > into the Overview bands. Deletion commits:
 > [runtime](https://github.com/SatoryKono/BioactivityDataAcquisition/commit/5b90ae56d9dafcf8de464c3039e1abdde993ed27),
@@ -1310,57 +1310,60 @@ shipped pack. Active operator routing starts at
 
 ______________________________________________________________________
 
-## 9. Дашборд: 2. Overview
+## 9. Дашборд: 3. Run Overview
 
-**Файл:** `grafana/dashboards/bioetl-overview-v2.json`
+**Файл:** `grafana/dashboards/bioetl-overview-v2.json` (Native) и
+`grafana/dashboards-adaptive/bioetl-overview-v2.json` (Adaptive)
 **UID:** `bioetl-overview-v2`
-**Refresh:** 30 секунд
-**Time range:** Последние 12 часов
-**Назначение:** L0 answer-first surface using the frozen Overview v3 baseline. Primary question: what is currently broken or degraded in BioETL, and where should the operator drill down first?
+**Refresh:** 1 минута (оба профиля).
+**Time range:** последние 12 часов.
+**Назначение:** проверить сохранённое состояние точно выбранного запуска, затем
+при необходимости открыть отдельно сгруппированные общие показатели.
 
-> First Action намеренно снят с Overview (RF-006 #11257, live-подтверждено; issue #11809): панелей 215 / 20215 / 30215 нет в shipped JSON, не возвращать их ради соответствия докам. Next-action handoff: Status (9604) / Domains (9002) / nav с сохранением фильтров.
+### Сохранённый запуск
 
-### Панели
+| ID | Название | Тип | Источник и область |
+| --- | --- | --- | --- |
+| 9603 | Review Selected Run Status | Table | Сохранённые Processing, Parent workflow, Trust, Verdict и Reason из 9002. |
+| 9604 | Inspect Run Details | Stat | Переход к сохранённым доменам, полному Run ID и идентификации из 9002. |
+| 99 | Review Run Context | Table | Контекст проверки точного Run ID из 9002. |
+| 9002 | Review Run Domains | Table | BioETL Ops HTTP, `/ops/observability/selected-run-status` с `require_exact_run=1`. Сохранённые домены выбранного запуска. |
+| 9300 | Review Run Identity | Table | Идентификация сохранённого запуска из 9002. |
 
-| ID  | Название                       | Тип        | PromQL                                                                                                                       | Описание                                                                                                                                                                         |
-| --- | ------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 99  | Inspect Scope & Evidence       | Text       | n/a                                                                                                                          | Primary question and plain-language definitions for current, selected-run, time-range, and unknown evidence.                                                                    |
-| 214 | Status                         | Stat       | `max(bioetl_l0_status{pipeline=~"$pipeline",run_type=~"$run_type"})`                                                         | `UNKNOWN`/`OK`/`WARN`/`CRIT`; null/no-series remain `UNKNOWN` via explicit null mapping. Panel-level links duplicate the canonical Runtime / Control Plane / Data Quality / Provider Health / Workflow handoff. |
-| 9300 | ID                            | Table      | HTTP `/ops/control-plane/identity-table?...&run_id=${run_id}`                                                                | Compact two-column identity summary: run/manifest IDs, Provider.Entity version, contract schema, execution flags, replay capability/mode, checkpoint anchors, optional composite run, and identity health. Exact selected `run_id` wins; no Prometheus `run_id`. |
-| 9301 | Processed Records             | Table      | HTTP `/ops/observability/processed-records?pipeline=${pipeline}&run_type=${run_type:csv}&run_id=${run_id}`                                  | Current compact Bronze/Silver/Gold accounting evidence. Exact `run_id` scopes read RunLedger artifact/metrics evidence. Placeholder `$run_id` returns `selection=required` with empty rows. Prometheus current recording rules apply only when RunLedger is not wired. Shows all configured rows, including zero values, with space-grouped, left-padded, right-aligned `value` plus canonical formatted `percentage`; internal `row_status` is hidden, and reconciliation status, subtotal, and delta rows stay out of the compact table; no `$__range` and no Prometheus `run_id`. |
-| 9002 | Review Domain Status          | Table      | `topk(4, max by (input) (bioetl_l0_input_status_selected{pipeline=~"$pipeline",run_type=~"$run_type"}))`                     | First-screen deviation-first summary: four worst current domain statuses. UNKNOWN remains incomplete evidence, not OK. Complete six-domain matrix is panel `9031`.            |
-| 9031 | Review All Domain Status      | Table      | `max by (input) (bioetl_l0_input_status_selected{pipeline=~"$pipeline",run_type=~"$run_type"})`                              | Full current domain matrix under collapsed Domain Status Tracks. Companion to the first-screen four-row cap on panel `9002`.                                                  |
-| 9003 | Runtime                       | Table      | `max by (pipeline) (bioetl_l1_runtime_blocker_status{pipeline=~"$pipeline",run_type=~"$run_type"})`                         | Compact current runtime blocker summary: worst current status per pipeline across the selected run-type scope.                                                                  |
-| 9004 | Data Quality                  | Table      | `max by (pipeline) (bioetl_l1_dq_status{pipeline=~"$pipeline",run_type=~"$run_type"})`                                      | Compact selected-scope DQ summary: worst current status per pipeline across the selected run-type scope.                                                                        |
-| 9005 | Data Validation               | Table      | `max by (pipeline) (bioetl_l1_gold_lifecycle_status{pipeline=~"$pipeline",run_type=~"$run_type"})`                           | Compact current data-validation lifecycle summary: worst current lifecycle status per pipeline across the selected run-type scope. Exact lifecycle-state detail remains in deeper surfaces; contract-excluded Gold records are terminal OK evidence, not missing Gold. |
-| 9006 | Control Plane                 | Table      | `max by (pipeline) (bioetl_l1_control_plane_current_status{pipeline=~"$pipeline",run_type=~"$run_type"})`                   | Compact current control-plane summary: worst current status per pipeline across the selected run-type scope.                                                                    |
-| 9007 | Provider                      | Table      | `bioetl_l1_provider_global_status`                                                                                            | Global provider health across pipelines; intentionally not filtered by `$pipeline/$run_type`.                                                                                   |
-| 9013 | Workflow                      | Table      | `max by (pipeline) (bioetl_l1_workflow_global_status{pipeline=~"$pipeline",pipeline!="test_pipe"} or ... alias-normalized fallback ...)` | Compact selected workflow/pipeline summary: worst current workflow status per matching pipeline without unrelated pipeline leakage. Backed by the latest bounded terminal workflow signal, not cumulative workflow counters; `run_type`/`run_id` stay handoff context only. |
-| 9018 | Runtime Blockers Trend        | Timeseries | `bioetl_l1_runtime_blocker_status{pipeline=~"$pipeline",run_type=~"$run_type"}`                                              | Selected-range L1 runtime evidence below the current verdict path; does not determine L0 `Status` or `Next Action`; no-data/gaps are diagnostic; handoff `Open Run Overview`.         |
-| 9019 | DQ Status Trend               | State timeline | `bioetl_l1_dq_status{pipeline=~"$pipeline",run_type=~"$run_type"}`                                                         | Selected-range L1 Data Quality evidence below the current verdict path; renders discrete OK/WARN/CRIT/UNKNOWN states instead of numeric ticks; does not determine L0 `Status` or `Next Action`; no-data/gaps are diagnostic; handoff `Open Data Quality`. |
-| 9020 | Gold Lifecycle Trend          | Timeseries | `bioetl_l1_gold_lifecycle_status{pipeline=~"$pipeline",run_type=~"$run_type"}`                                                | Selected-range L1 data-validation lifecycle evidence below the current verdict path; includes `lifecycle_state`, including `terminal_contract_excluded` for Gold records excluded by contract; handoffs `Open Run Overview` and `Open Replay Readiness`. |
-| 9010 | Historical Failures | Table | `sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{status="failed",...}[$__range]))`                         | Selected-range historical failure evidence only; zero matching rows is not proof of current OK; handoff `Open Run Overview`.                                                          |
-| 9011 | Recent Non-success Terminal Runs | Table | `sum by (pipeline, status) (increase(bioetl_pipeline_runs_total{status!="success",...}[$__range]))`                          | Selected-range non-success terminal-run evidence only; empty table is not proof of current OK; handoffs `Open Replay Readiness` and `Open Run Overview`.                            |
-| 9012/9021 | Diagnostics & Docs (Logs / Traces / Raw Metrics) / Diagnostics Navigation | Row/Text | n/a                                                                                                       | Collapsed diagnostics row is populated again with raw-metric routing guidance and dashboard navigation pointers.                                                                |
-| 9600/9601 | Alert/SLO Triage / Triage Alert State | Row/Table | `ALERTS{alertstate=~"firing|pending"}` | Collapsed immediately after the bounded first path; expands to show Prometheus `ALERTS` firing/pending state without reimplementing alert rules in dashboard queries. |
+Без выбранного Run ID отображается SELECT RUN. INCOMPLETE и UNKNOWN обозначают
+недостающие проверки или сведения. Ошибка источника отличается от успешного
+пустого ответа. Сохранённый verdict сам по себе не разрешает replay.
 
-**Используемые метрики:** `bioetl_pipeline_runs_total`, `bioetl_records_processed_total`,
-`bioetl_stage_backlog_records`, `bioetl_stage_lag_seconds`,
-`bioetl_dq_validation_failures_total`, `bioetl_dq_records_quarantined_total`,
-control-plane metrics, provider health metrics и `bioetl_workflow_runs_total`.
+### Дополнительные группы
 
-**Drilldown (live bus 0–6):** Trust/Control Plane → Overview → Runtime →
-Provider → DQ → Incident → Run Explorer. Navigation panel `id=1000` is the
-shipped bus; do not reintroduce Workflow/Alerts/Silver/Loki/Tempo Explore as
-portfolio boards. Panel `dataLinks` and runbook CTAs are authoritative in JSON
-under `grafana/dashboards/`.
+| ID | Панель или группа | Тип Native / Adaptive | Источник и область |
+| --- | --- | --- | --- |
+| 9510 | Monitor Fleet & Global Alerts | Row | Общие показатели Prometheus. |
+| 9605 | Review Fleet Alerts · Period End / Review Fleet Alerts · Global Now | Stat / SelectorShell | Общие FIRING и PENDING, независимые от Run ID и остальных селекторов. |
+| 9606 | Track Processing Start Age · Period End / Track Processing Start Age | Stat / SelectorShell | Возраст старейшего наблюдаемого начала успешной обработки для выбранного Pipeline. |
+| 2005 | Monitor Global Alert Snapshot · Period End / Monitor Global Alert State | Table / SelectorShell | Глобальный список тревог по всем pipeline. |
+| 9520 | Review Provider Evidence & Checks | Row | Сохранённые проверки поставщиков выбранного запуска. |
+| 9480 | Review Provider Evidence | Table | Сведения обо всех сохранённых проверках поставщиков из 9002. |
+| 9481 | Review Provider Check | Table | Сводка сохранённой проверки первого поставщика из 9002. |
+| 9530 | Review Stages, Contract Exclusions & FK Scope | Row | Сохранённые данные запуска. |
+| 9460 | Review Selected Run Stages | Table | Сохранённые строки этапов из 9002. |
+| 9482 | Review Contract Exclusions | Table | Сохранённые исключения по контракту из 9002. |
+| 9483 | Review FK Comparison Scope | Table | Сохранённая область сопоставления FK из 9002. |
 
-**Silver Rejects triage (post-Explorer removal):**
+Раскройте Review Provider Evidence & Checks и откройте Review Provider Evidence
+(9480) для сведений обо всех поставщиках. Review Provider Check (9481) показывает
+первого поставщика. NOT PROBED обозначает сохранённый факт отсутствия вызова
+API, UNKNOWN — недостаточные данные.
 
-1. Start on Overview or Runtime for reject-rate signals.
-1. Use Data Quality for bounded Pareto/field breakdowns.
-1. Record-level forensics: `bioetl quarantine inspect --pipeline ...`
-   (resolve/replay via CLI, not a dedicated Explorer dashboard).
+В Native общие панели 9605, 9606 и 2005 вычисляются на конце выбранного
+интервала (Period End). В Adaptive управляемые CURRENT-компоненты используют
+собственные часы и обновляются каждые 30 секунд независимо от интервала
+дашборда. Общая конфигурация refresh остаётся 1 минута. Пробелы покрытия и
+частичные ответы не подтверждают отсутствие тревог.
+
+Навигационная панель 1000 сохраняет контекст согласно контракту переходов:
+Runs, Replay, Overview, Quality, Incidents. Используйте эти операторские
+экраны для детализации состояния и связанных проверок.
 
 ______________________________________________________________________
 

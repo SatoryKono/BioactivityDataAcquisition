@@ -2961,6 +2961,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         (
             "docs/00-project/ai/prompts/fragments/dashboard-requirements-audit.md",
             "docs/00-project/ai/prompts/library/audit/dashboard.md",
+            "docs/00-project/ai/prompts/library/audit/grafana-layout.md",
             "scripts/engineering/qa/generate_dashboard_audit_roster.py",
         ),
         (
