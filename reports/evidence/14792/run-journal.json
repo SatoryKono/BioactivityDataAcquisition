@@ -3,7 +3,7 @@
   "parent": 14618,
   "protocol": "RF-108-inputs-v1",
   "protocol_edition": 1,
-  "run_commit": "e9c311bd842ce561c51ae7cd27581e49a442ea06",
+  "run_commit": "021a735017302a5c82aeb97a220dbec84410c0cd",
   "qualification": "NOT_CLOSED",
   "chembl_status": {
     "activities": 24527044,
@@ -25,6 +25,7 @@
       "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
       "version": 24,
       "rows": 10714,
+      "file_sha256": "c68c77c9d78fb9722df1ee2bae5619f0b6695c58b96498160734354f6590c119",
       "present": false
     },
     "gold": {
@@ -32,6 +33,7 @@
       "version": 13,
       "rows": 9142,
       "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "file_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
       "present": false
     },
     "bronze": {
@@ -44,13 +46,286 @@
       "docs/05-operations/runbooks/iuphar-target-classification.md",
       "tests/integration/composite/test_other_protein_group_readback.py"
     ],
-    "reconstruction": "live ChEMBL 37 target JSON compacted with json.dumps(separators=(comma, colon), ensure_ascii=False); hash match 29/32"
+    "code_pins_matching_14791": [
+      "src/bioetl/infrastructure/adapters/iuphar/ec_projection.py",
+      "src/bioetl/infrastructure/adapters/iuphar/subclass_projection.py",
+      "src/bioetl/domain/normalization/target_ec_decision.py",
+      "src/bioetl/domain/normalization/target_effective_enzyme_subclass.py",
+      "src/iuphar_target_class/primary_component.py"
+    ],
+    "reconstruction": "live ChEMBL 37 target JSON compacted with json.dumps(separators=(comma, colon), ensure_ascii=False); hash match 29/32",
+    "hash_check": [
+      {
+        "target_id": "CHEMBL1293232",
+        "pinned_sha256": "13fc19092dda259665fa690c578b0f4275df1e7420500f3caafe1f9eafa5b7a5",
+        "live_sha256": "13fc19092dda259665fa690c578b0f4275df1e7420500f3caafe1f9eafa5b7a5",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "GENE_AMBIGUOUS"
+      },
+      {
+        "target_id": "CHEMBL1641338",
+        "pinned_sha256": "d6b4db2706a2ed5faac4974cbfcb96d126cba28a1e6a35ab9d20ca545ea98fec",
+        "live_sha256": "d6b4db2706a2ed5faac4974cbfcb96d126cba28a1e6a35ab9d20ca545ea98fec",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "EC_STRICT"
+      },
+      {
+        "target_id": "CHEMBL1681630",
+        "pinned_sha256": "d374c40173d0661d5b02b22dd7e0ea5e2fccb40c5054dd3a184c5b71964a03cc",
+        "live_sha256": "d374c40173d0661d5b02b22dd7e0ea5e2fccb40c5054dd3a184c5b71964a03cc",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "GENE_AMBIGUOUS"
+      },
+      {
+        "target_id": "CHEMBL2065",
+        "pinned_sha256": "6ffb3e65619afb33fa62e1727fcfe9f115e137186081fbb717ba043b51fb725c",
+        "live_sha256": "6ffb3e65619afb33fa62e1727fcfe9f115e137186081fbb717ba043b51fb725c",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "EC_STRICT"
+      },
+      {
+        "target_id": "CHEMBL2163180",
+        "pinned_sha256": "c04eeb051fbcdd6f6fb4d82a9264e0b20d5ffefdc5e95165fd3039a2ba7a2744",
+        "live_sha256": "c04eeb051fbcdd6f6fb4d82a9264e0b20d5ffefdc5e95165fd3039a2ba7a2744",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "GENE_AMBIGUOUS"
+      },
+      {
+        "target_id": "CHEMBL2366501",
+        "pinned_sha256": "c4fcb0a5f2512042f34d51a8945e63c3b39fad85589d30e348c3ebf5d484b369",
+        "live_sha256": "c4fcb0a5f2512042f34d51a8945e63c3b39fad85589d30e348c3ebf5d484b369",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "GENE_AMBIGUOUS"
+      },
+      {
+        "target_id": "CHEMBL2366516",
+        "pinned_sha256": "5aa765bc2b004b5dd676a292f0f65eadde95fd5a9e755aedb7dfc08bb883e105",
+        "live_sha256": "5aa765bc2b004b5dd676a292f0f65eadde95fd5a9e755aedb7dfc08bb883e105",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "GENE_AMBIGUOUS"
+      },
+      {
+        "target_id": "CHEMBL2887",
+        "pinned_sha256": "7700183d8a803bf6079d2987baea8fdccef3351acbc2efa6b5342c8cc61946c2",
+        "live_sha256": "e4b843896666334de1b54a8e1c06923edc612966d8bd5f506fca18bf32690122",
+        "hash_match": false,
+        "protocol": "A",
+        "stratum": "GENE_AMBIGUOUS"
+      },
+      {
+        "target_id": "CHEMBL3559676",
+        "pinned_sha256": "44c40542a782c015cc6672f37575eda05f711341697e38f27db8d87991455b75",
+        "live_sha256": "44c40542a782c015cc6672f37575eda05f711341697e38f27db8d87991455b75",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "GENE_AMBIGUOUS"
+      },
+      {
+        "target_id": "CHEMBL3713007",
+        "pinned_sha256": "cdf0b368d496b1c8ed4415ee63e5267ced8fc7f0275045066b8c55461220411b",
+        "live_sha256": "cdf0b368d496b1c8ed4415ee63e5267ced8fc7f0275045066b8c55461220411b",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "GENE_AMBIGUOUS"
+      },
+      {
+        "target_id": "CHEMBL3879864",
+        "pinned_sha256": "859ae962f306ea50af9992087d3afbe47904982cc5bdcff80edaed191e4b3b09",
+        "live_sha256": "859ae962f306ea50af9992087d3afbe47904982cc5bdcff80edaed191e4b3b09",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "EC_STRICT"
+      },
+      {
+        "target_id": "CHEMBL3885665",
+        "pinned_sha256": "f5f5a3c32993d92c7b25f53473bad7e7179c225d3bc13983a47b200d964ec478",
+        "live_sha256": "2d03e5563f930f1908b24484ab01a34e297c56d8f5bb9fa71b68e0be991b94d7",
+        "hash_match": false,
+        "protocol": "A",
+        "stratum": "EC_STRICT"
+      },
+      {
+        "target_id": "CHEMBL4008",
+        "pinned_sha256": "1608a0bd33604e7d2e23e0ed68d93d07b280977ad014bf05cb849eb9efe26556",
+        "live_sha256": "1608a0bd33604e7d2e23e0ed68d93d07b280977ad014bf05cb849eb9efe26556",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "EC_STRICT"
+      },
+      {
+        "target_id": "CHEMBL4295568",
+        "pinned_sha256": "8a1a4254b72e29ed873f77659475bb3b2df674304f7855ffae9b28028d509fea",
+        "live_sha256": "8a1a4254b72e29ed873f77659475bb3b2df674304f7855ffae9b28028d509fea",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "EC_STRICT"
+      },
+      {
+        "target_id": "CHEMBL4295875",
+        "pinned_sha256": "c133f7687ceec485516eb959e034f30f27c73343932bcef2338b087af88c3032",
+        "live_sha256": "c133f7687ceec485516eb959e034f30f27c73343932bcef2338b087af88c3032",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "GENE_AMBIGUOUS"
+      },
+      {
+        "target_id": "CHEMBL4295952",
+        "pinned_sha256": "c3b4319d3393e0cfdde875538145103c10bd5fa08e68c6d5f8937d56230e6bf8",
+        "live_sha256": "c3b4319d3393e0cfdde875538145103c10bd5fa08e68c6d5f8937d56230e6bf8",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "GENE_AMBIGUOUS"
+      },
+      {
+        "target_id": "CHEMBL4296289",
+        "pinned_sha256": "3807d3ef1c5be19d6835539810d59ca2470d6e4966edbe1fa1330430da254f7d",
+        "live_sha256": "3807d3ef1c5be19d6835539810d59ca2470d6e4966edbe1fa1330430da254f7d",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "GENE_AMBIGUOUS"
+      },
+      {
+        "target_id": "CHEMBL4523281",
+        "pinned_sha256": "52997c43194d1418507433e5d46db407a95b6a4658020f94ccffa49189cf698e",
+        "live_sha256": "52997c43194d1418507433e5d46db407a95b6a4658020f94ccffa49189cf698e",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "EC_STRICT"
+      },
+      {
+        "target_id": "CHEMBL4804257",
+        "pinned_sha256": "da37ee2a33f6f639c4497ce39ac14b7540c0c6639b5f411fd19c6baecadc508d",
+        "live_sha256": "da37ee2a33f6f639c4497ce39ac14b7540c0c6639b5f411fd19c6baecadc508d",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "GENE_AMBIGUOUS"
+      },
+      {
+        "target_id": "CHEMBL5008",
+        "pinned_sha256": "705592b98fb43106996b2e2746aa2f6c88953490595c86ddc8735e6ab2b8f8e4",
+        "live_sha256": "705592b98fb43106996b2e2746aa2f6c88953490595c86ddc8735e6ab2b8f8e4",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "GENE_AMBIGUOUS"
+      },
+      {
+        "target_id": "CHEMBL5012",
+        "pinned_sha256": "42dd9afca1ce0109972bd8c291b7e3976669c40da9b731922914ba12e7036b10",
+        "live_sha256": "42dd9afca1ce0109972bd8c291b7e3976669c40da9b731922914ba12e7036b10",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "EC_STRICT"
+      },
+      {
+        "target_id": "CHEMBL5724667",
+        "pinned_sha256": "0c67aca202eccd1e81b1b0c0e4d1dcf465f65c85cb527286beb307dfd5ed4fa8",
+        "live_sha256": "0c67aca202eccd1e81b1b0c0e4d1dcf465f65c85cb527286beb307dfd5ed4fa8",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "GENE_AMBIGUOUS"
+      },
+      {
+        "target_id": "CHEMBL5724752",
+        "pinned_sha256": "91fa9a29e456748d0e7093762216be2ebfd1848ebf52e4349c284f7a358c1dd0",
+        "live_sha256": "91fa9a29e456748d0e7093762216be2ebfd1848ebf52e4349c284f7a358c1dd0",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "GENE_AMBIGUOUS"
+      },
+      {
+        "target_id": "CHEMBL5876",
+        "pinned_sha256": "df67301b15f7dd815dbf81e4dbe6eb7b9f4cddef5fee2dfc48371888b6f40d95",
+        "live_sha256": "1d0128e39517b761c964bb3a2a45923062a08a29c150751085a7188ba7572e4b",
+        "hash_match": false,
+        "protocol": "A",
+        "stratum": "GENE_AMBIGUOUS"
+      },
+      {
+        "target_id": "CHEMBL6066916",
+        "pinned_sha256": "8752459919af7e52adba81bf309e4632d9742cacbfd490068fbf84c3a2426e09",
+        "live_sha256": "8752459919af7e52adba81bf309e4632d9742cacbfd490068fbf84c3a2426e09",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "GENE_AMBIGUOUS"
+      },
+      {
+        "target_id": "CHEMBL6066961",
+        "pinned_sha256": "8c80691973a21ddffb432105f2af11466a9292da4b75659454a923a83b92cbea",
+        "live_sha256": "8c80691973a21ddffb432105f2af11466a9292da4b75659454a923a83b92cbea",
+        "hash_match": true,
+        "protocol": "A",
+        "stratum": "EC_STRICT"
+      },
+      {
+        "target_id": "CHEMBL1250349",
+        "pinned_sha256": "16790586243bfc47ba7799b0a6b624069b781697b601363126cd5d83ec731e1d",
+        "live_sha256": "16790586243bfc47ba7799b0a6b624069b781697b601363126cd5d83ec731e1d",
+        "hash_match": true,
+        "protocol": "B",
+        "stratum": "REDUCED_FIELDS"
+      },
+      {
+        "target_id": "CHEMBL2311237",
+        "pinned_sha256": "4f1cee8a3c8bb8c6d1467f1bdf1f886cc7daa0881bd61593c09d859cd211665b",
+        "live_sha256": "4f1cee8a3c8bb8c6d1467f1bdf1f886cc7daa0881bd61593c09d859cd211665b",
+        "hash_match": true,
+        "protocol": "B",
+        "stratum": "REDUCED_FIELDS"
+      },
+      {
+        "target_id": "CHEMBL4105913",
+        "pinned_sha256": "28894b7afb67ea47b7a6aa3cce059ffb7f70a5a6130b5fa397cb8ffa3f5fe1b5",
+        "live_sha256": "28894b7afb67ea47b7a6aa3cce059ffb7f70a5a6130b5fa397cb8ffa3f5fe1b5",
+        "hash_match": true,
+        "protocol": "B",
+        "stratum": "REDUCED_FIELDS"
+      },
+      {
+        "target_id": "CHEMBL4630804",
+        "pinned_sha256": "c3b2505451a8c6325fc04e21338e98b109deb2dfefdb3012077172c79fca809a",
+        "live_sha256": "c3b2505451a8c6325fc04e21338e98b109deb2dfefdb3012077172c79fca809a",
+        "hash_match": true,
+        "protocol": "B",
+        "stratum": "REDUCED_FIELDS"
+      },
+      {
+        "target_id": "CHEMBL4680035",
+        "pinned_sha256": "0f0ed792c9e0f78cf5d68991db7979b8761b77f26024fb1900f3713df3ce33a0",
+        "live_sha256": "0f0ed792c9e0f78cf5d68991db7979b8761b77f26024fb1900f3713df3ce33a0",
+        "hash_match": true,
+        "protocol": "B",
+        "stratum": "REDUCED_FIELDS"
+      },
+      {
+        "target_id": "CHEMBL5045",
+        "pinned_sha256": "878070005e35cdbe517acb516d25fe45cb8d85ed7c226462a5f5981e44fa1fd6",
+        "live_sha256": "878070005e35cdbe517acb516d25fe45cb8d85ed7c226462a5f5981e44fa1fd6",
+        "hash_match": true,
+        "protocol": "B",
+        "stratum": "REDUCED_FIELDS"
+      }
+    ],
+    "related_published_evidence_not_used_as_independent_verification": {
+      "reports/evidence/14800/input-manifest.json": "10eb19a170ccde4bff254d6e93875d14d2d1c7d1d0112e5278ba2605ae0e3d5c",
+      "reports/evidence/14801/README.md": "af790348aa1863d131e948bf9dd8e7d11c22547710d2ce75b943601d119bccab",
+      "reports/evidence/14801/run.json": "5a0812fb74e3108753f4b14073aad3f657ba6174666e3e19c9e5d1ad388eaccd",
+      "reports/evidence/14801/targets.csv": "ece0f11f3bb28f52b574192802058bd4dbfe9eabf76c1593dec27ef8b4439899",
+      "unpublished_adapter_commit_988cc7f0": "absent from GitHub and from this checkout",
+      "note": "14801 records a local experimental recovery of the nine EC refusals. The adapter commit, settings and Delta files are not in the delivery. This rerun used current main code and did not treat that unpublished result as a verification."
+    }
   },
   "counts": {
     "cases": 32,
     "accepted": 15,
     "rejected": 17,
-    "remainder_items": 9
+    "remainder_items": 12
   },
   "accepted_ids": [
     "CHEMBL1293232",
@@ -80,7 +355,7 @@
     },
     {
       "target_id": "CHEMBL2887",
-      "reason": "live ChEMBL 37 compact JSON SHA-256 differs from pinned bronze line; original bytes absent"
+      "reason": "live ChEMBL 37 compact JSON SHA-256 differs from the pinned bronze line; live recompute stayed unassigned but the pinned bytes were not recovered"
     },
     {
       "target_id": "CHEMBL3879864",
@@ -88,7 +363,7 @@
     },
     {
       "target_id": "CHEMBL3885665",
-      "reason": "live ChEMBL 37 compact JSON SHA-256 differs from pinned bronze line; original bytes absent"
+      "reason": "live ChEMBL 37 compact JSON SHA-256 differs from the pinned bronze line; subclass evidence also lacks component_id and accession"
     },
     {
       "target_id": "CHEMBL4008",
@@ -108,7 +383,7 @@
     },
     {
       "target_id": "CHEMBL5876",
-      "reason": "live ChEMBL 37 compact JSON SHA-256 differs from pinned bronze line; original bytes absent"
+      "reason": "live ChEMBL 37 compact JSON SHA-256 differs from the pinned bronze line; live recompute stayed unassigned but the pinned bytes were not recovered"
     },
     {
       "target_id": "CHEMBL6066961",
@@ -116,27 +391,27 @@
     },
     {
       "target_id": "CHEMBL1250349",
-      "reason": "isolated Composite 1.7.0 projection keeps the L2C label but valid_projected_effective_subclasses returns false; required-field loss is not established on a passing isolated control"
+      "reason": "full L2C row keeps the expected label, but the isolated Composite 1.7.0 projection fails valid_projected_effective_subclasses after reread in a new process"
     },
     {
       "target_id": "CHEMBL2311237",
-      "reason": "isolated Composite 1.7.0 projection keeps the L2C label but valid_projected_effective_subclasses returns false; required-field loss is not established on a passing isolated control"
+      "reason": "full L2C row keeps the expected label, but the isolated Composite 1.7.0 projection fails valid_projected_effective_subclasses after reread in a new process"
     },
     {
       "target_id": "CHEMBL4105913",
-      "reason": "isolated Composite 1.7.0 projection keeps the L2C label but valid_projected_effective_subclasses returns false; required-field loss is not established on a passing isolated control"
+      "reason": "full L2C row keeps the expected label, but the isolated Composite 1.7.0 projection fails valid_projected_effective_subclasses after reread in a new process"
     },
     {
       "target_id": "CHEMBL4630804",
-      "reason": "isolated Composite 1.7.0 projection keeps the L2C label but valid_projected_effective_subclasses returns false; required-field loss is not established on a passing isolated control"
+      "reason": "full L2C row keeps the expected label, but the isolated Composite 1.7.0 projection fails valid_projected_effective_subclasses after reread in a new process"
     },
     {
       "target_id": "CHEMBL4680035",
-      "reason": "isolated Composite 1.7.0 projection keeps the L2C label but valid_projected_effective_subclasses returns false; required-field loss is not established on a passing isolated control"
+      "reason": "full L2C row keeps the expected label, but the isolated Composite 1.7.0 projection fails valid_projected_effective_subclasses after reread in a new process"
     },
     {
       "target_id": "CHEMBL5045",
-      "reason": "isolated Composite 1.7.0 projection keeps the L2C label but valid_projected_effective_subclasses returns false; required-field loss is not established on a passing isolated control"
+      "reason": "full L2C row keeps the expected label, but the isolated Composite 1.7.0 projection fails valid_projected_effective_subclasses after reread in a new process"
     }
   ],
   "remainder": [
@@ -145,10 +420,13 @@
     "diagnostic pack l2-14615-14636-20261218T1051Z absent: ec-diagnostic-26.csv, regression-cases-v2.csv, history-9142.csv",
     "historical 4219 empty-hash 005 observations not re-read; control sizes 3961/181/75/2 not recounted",
     "testing/probe_ec.py and the original 6x10 mutation journal are absent; original series not reproduced",
-    "six schema positive controls with a historically pinned source document and independent manifest were not completed; live UniProt JSON was fetched but is not a pinned historical document",
-    "CHEMBL2887, CHEMBL5876, CHEMBL3885665 live compact SHA-256 differs from the pinned bronze line; original bytes not recovered",
+    "UniProtKB 2026_04 documents were fetched live for the 26 protocol A accessions; they are not a historically pinned provider document for the bronze extract",
+    "CHEMBL2887, CHEMBL5876, CHEMBL3885665 live compact SHA-256 differs from the pinned bronze line; original bytes not recovered; 14830 identity still matches the live component, accession and taxon",
     "#14617 remains open; current subclass_projection still calls project_primary_component with annotations enabled",
-    "admission journals require zero remaining refusals on the nine, zero self-confirmations and zero new discrepancies; that gate is not met"
+    "admission journals require zero remaining refusals on the nine, zero self-confirmations and zero new discrepancies; that gate is not met",
+    "additional six-schema series on CHEMBL1163120 accepted 6/6 controls and still admitted 21/60 structural mutations; bound valid_ec_decision admitted 36/60; this is not the original probe_ec 6x10 series",
+    "isolated Composite 1.7.0 reread of the six L2C controls returned false in 6/6; required-field loss was not established on a passing isolated control",
+    "14801 recovery of the nine EC refusals cites unpublished adapter commit 988cc7f07fd57640789711ee5edda02ebf611119, which is absent from GitHub"
   ],
   "ec_mutations_CHEMBL3879864": [
     {
@@ -200,10 +478,765 @@
       "accepted": false
     }
   ],
+  "schema_series_CHEMBL1163120": {
+    "live_sha256": "6ff3b3aa4d0378b29e20dbdf4ca4cf99d519bb20cbe537881d0c8fac721221e0",
+    "hash_match_issue_comment_pin": true,
+    "pin_source": "issue comment hash, not a 14791 manifest pin",
+    "controls_accepted": 6,
+    "structural_false_admissions": 21,
+    "bound_false_admissions": 36,
+    "rows": [
+      {
+        "schema": "TargetSchemaV35",
+        "case": "control",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "TargetSchemaV35",
+        "case": "drop_source_hash",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "TargetSchemaV35",
+        "case": "hash_64_a",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "TargetSchemaV35",
+        "case": "foreign_column",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "TargetSchemaV35",
+        "case": "unlogged_bad_token",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "TargetSchemaV35",
+        "case": "drop_second_code",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "TargetSchemaV35",
+        "case": "swap_target_id",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "TargetSchemaV35",
+        "case": "swap_taxon",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "TargetSchemaV35",
+        "case": "swap_form",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "TargetSchemaV35",
+        "case": "swap_component",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "TargetSchemaV35",
+        "case": "swap_accession",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV35",
+        "case": "control",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV35",
+        "case": "drop_source_hash",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV35",
+        "case": "hash_64_a",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV35",
+        "case": "foreign_column",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV35",
+        "case": "unlogged_bad_token",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV35",
+        "case": "drop_second_code",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV35",
+        "case": "swap_target_id",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV35",
+        "case": "swap_taxon",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV35",
+        "case": "swap_form",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV35",
+        "case": "swap_component",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV35",
+        "case": "swap_accession",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV150",
+        "case": "control",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV150",
+        "case": "drop_source_hash",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV150",
+        "case": "hash_64_a",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV150",
+        "case": "foreign_column",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV150",
+        "case": "unlogged_bad_token",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV150",
+        "case": "drop_second_code",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV150",
+        "case": "swap_target_id",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV150",
+        "case": "swap_taxon",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV150",
+        "case": "swap_form",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV150",
+        "case": "swap_component",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV150",
+        "case": "swap_accession",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "TargetSchemaV36",
+        "case": "control",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "TargetSchemaV36",
+        "case": "drop_source_hash",
+        "structural": "REJECTED",
+        "bound": true
+      },
+      {
+        "schema": "TargetSchemaV36",
+        "case": "hash_64_a",
+        "structural": "REJECTED",
+        "bound": true
+      },
+      {
+        "schema": "TargetSchemaV36",
+        "case": "foreign_column",
+        "structural": "REJECTED",
+        "bound": true
+      },
+      {
+        "schema": "TargetSchemaV36",
+        "case": "unlogged_bad_token",
+        "structural": "REJECTED",
+        "bound": true
+      },
+      {
+        "schema": "TargetSchemaV36",
+        "case": "drop_second_code",
+        "structural": "REJECTED",
+        "bound": true
+      },
+      {
+        "schema": "TargetSchemaV36",
+        "case": "swap_target_id",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "TargetSchemaV36",
+        "case": "swap_taxon",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "TargetSchemaV36",
+        "case": "swap_form",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "TargetSchemaV36",
+        "case": "swap_component",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "TargetSchemaV36",
+        "case": "swap_accession",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV36",
+        "case": "control",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV36",
+        "case": "drop_source_hash",
+        "structural": "REJECTED",
+        "bound": true
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV36",
+        "case": "hash_64_a",
+        "structural": "REJECTED",
+        "bound": true
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV36",
+        "case": "foreign_column",
+        "structural": "REJECTED",
+        "bound": true
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV36",
+        "case": "unlogged_bad_token",
+        "structural": "REJECTED",
+        "bound": true
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV36",
+        "case": "drop_second_code",
+        "structural": "REJECTED",
+        "bound": true
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV36",
+        "case": "swap_target_id",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV36",
+        "case": "swap_taxon",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV36",
+        "case": "swap_form",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV36",
+        "case": "swap_component",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "ChEMBLTargetGoldSchemaV36",
+        "case": "swap_accession",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV160",
+        "case": "control",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV160",
+        "case": "drop_source_hash",
+        "structural": "REJECTED",
+        "bound": true
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV160",
+        "case": "hash_64_a",
+        "structural": "REJECTED",
+        "bound": true
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV160",
+        "case": "foreign_column",
+        "structural": "REJECTED",
+        "bound": true
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV160",
+        "case": "unlogged_bad_token",
+        "structural": "REJECTED",
+        "bound": true
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV160",
+        "case": "drop_second_code",
+        "structural": "REJECTED",
+        "bound": true
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV160",
+        "case": "swap_target_id",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV160",
+        "case": "swap_taxon",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV160",
+        "case": "swap_form",
+        "structural": "ACCEPTED",
+        "bound": true
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV160",
+        "case": "swap_component",
+        "structural": "REJECTED",
+        "bound": false
+      },
+      {
+        "schema": "CompositeTargetGoldSchemaV160",
+        "case": "swap_accession",
+        "structural": "REJECTED",
+        "bound": false
+      }
+    ]
+  },
+  "uniprot_2026_04": [
+    {
+      "target_id": "CHEMBL1293232",
+      "accession": "Q16637",
+      "release": "2026_04",
+      "sha256": "236043d7b9fc0c650f5d68a7edfd3230d11e183fcda4656465f6e28c368abed6",
+      "bytes": 144495,
+      "primaryAccession": "Q16637",
+      "entryType": "UniProtKB reviewed (Swiss-Prot)",
+      "taxon": 9606,
+      "ec_numbers": [],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL1641338",
+      "accession": "Q48435",
+      "release": "2026_04",
+      "sha256": "ae61f70668c8b56807724b4d3c68b61762df3c953a35c5e1e480f4cfd6f039e3",
+      "bytes": 11405,
+      "primaryAccession": "Q48435",
+      "entryType": "UniProtKB unreviewed (TrEMBL)",
+      "taxon": 573,
+      "ec_numbers": [
+        "3.5.2.6"
+      ],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL1681630",
+      "accession": "Q06347",
+      "release": "2026_04",
+      "sha256": "0d8e5dcd5e2014ab32de43db7a1653c1bd4888e7ed35c76321d17f9f79a78b49",
+      "bytes": 18298,
+      "primaryAccession": "Q06347",
+      "entryType": "UniProtKB unreviewed (TrEMBL)",
+      "taxon": 11709,
+      "ec_numbers": [
+        "2.7.7.49",
+        "2.7.7.7",
+        "3.1.26.13",
+        "3.1.26.4"
+      ],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL2065",
+      "accession": "P62593",
+      "release": "2026_04",
+      "sha256": "a7aaee155f3540c91626b975cce932bd7a2a2418ce5372d63b908ff23289f440",
+      "bytes": 44683,
+      "primaryAccession": "P62593",
+      "entryType": "UniProtKB reviewed (Swiss-Prot)",
+      "taxon": 562,
+      "ec_numbers": [
+        "3.5.2.6"
+      ],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL2163180",
+      "accession": "Q15950",
+      "release": "2026_04",
+      "sha256": "15c64ec1dde3695b4272b70939ffd6aeb2f84639d59f18c57c5bebdc3c5a6d20",
+      "bytes": 2401,
+      "primaryAccession": "Q15950",
+      "entryType": "UniProtKB unreviewed (TrEMBL)",
+      "taxon": 9606,
+      "ec_numbers": [],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL2366501",
+      "accession": "Q6I9B6",
+      "release": "2026_04",
+      "sha256": "65fa3536255d696b0dcb6884ddfcfa4237c17cf537290dabf29b144938f5df74",
+      "bytes": 9759,
+      "primaryAccession": "Q6I9B6",
+      "entryType": "UniProtKB unreviewed (TrEMBL)",
+      "taxon": 10116,
+      "ec_numbers": [],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL2366516",
+      "accession": "Q9WKE8",
+      "release": "2026_04",
+      "sha256": "7038d6cc8519ed0046d9448407386c335a718fb02a5eae88a0d407f2398b5ae7",
+      "bytes": 250,
+      "primaryAccession": "Q9WKE8",
+      "entryType": "Inactive",
+      "taxon": null,
+      "ec_numbers": [],
+      "inactiveReason": {
+        "inactiveReasonType": "DELETED",
+        "deletedReason": "Not part of a reference proteome"
+      }
+    },
+    {
+      "target_id": "CHEMBL2887",
+      "accession": "P69905",
+      "release": "2026_04",
+      "sha256": "78a781ffcbc7ee166af1fac2d696dcd80647849d0c6a0bb0d4fb8dce9ab54c3b",
+      "bytes": 241776,
+      "primaryAccession": "P69905",
+      "entryType": "UniProtKB reviewed (Swiss-Prot)",
+      "taxon": 9606,
+      "ec_numbers": [],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL3559676",
+      "accession": "Q76270",
+      "release": "2026_04",
+      "sha256": "d4936c7520b34ff0afacb0ed977ff620100d47e058cda0803438a4b0bf30bb64",
+      "bytes": 13664,
+      "primaryAccession": "Q76270",
+      "entryType": "UniProtKB unreviewed (TrEMBL)",
+      "taxon": 11676,
+      "ec_numbers": [],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL3713007",
+      "accession": "P01562",
+      "release": "2026_04",
+      "sha256": "b8fbd29a9581c5587e8ac6afe1caf7451111f4909f96641b3b5e73aaaa1eca92",
+      "bytes": 242,
+      "primaryAccession": "P01562",
+      "entryType": "Inactive",
+      "taxon": null,
+      "ec_numbers": [],
+      "inactiveReason": {
+        "inactiveReasonType": "DEMERGED",
+        "mergeDemergeTo": [
+          "A0A087WWS6",
+          "P0DY56"
+        ]
+      }
+    },
+    {
+      "target_id": "CHEMBL3879864",
+      "accession": "Q9Y6F8",
+      "release": "2026_04",
+      "sha256": "7e5d08aa87d488e35f19c1915031a10fbeb431d7e8265e1d69325d49c5688d7b",
+      "bytes": 27818,
+      "primaryAccession": "Q9Y6F8",
+      "entryType": "UniProtKB reviewed (Swiss-Prot)",
+      "taxon": 9606,
+      "ec_numbers": [
+        "2.3.1.48"
+      ],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL3885665",
+      "accession": "Q53TY8",
+      "release": "2026_04",
+      "sha256": "829b6417996cf5e12374ffb3b5fdaada55803d1d17a125cf9f8c276ea545d3d9",
+      "bytes": 53420,
+      "primaryAccession": "Q53TY8",
+      "entryType": "UniProtKB unreviewed (TrEMBL)",
+      "taxon": 562,
+      "ec_numbers": [
+        "3.5.2.6"
+      ],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL4008",
+      "accession": "Q6QCL9",
+      "release": "2026_04",
+      "sha256": "d2748dc572f35fdce662e5ee033a644bf6dfd2f3bcb7ddfc80d201b816874fd4",
+      "bytes": 45607,
+      "primaryAccession": "Q6QCL9",
+      "entryType": "UniProtKB unreviewed (TrEMBL)",
+      "taxon": 10335,
+      "ec_numbers": [
+        "2.7.1.21"
+      ],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL4295568",
+      "accession": "P0A0H2",
+      "release": "2026_04",
+      "sha256": "008ec57a4753705177722ea8316194d5ec38ee657b22f76d290b3a0172c3eeda",
+      "bytes": 13415,
+      "primaryAccession": "P0A0H2",
+      "entryType": "UniProtKB reviewed (Swiss-Prot)",
+      "taxon": 158879,
+      "ec_numbers": [
+        "2.1.1.184"
+      ],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL4295875",
+      "accession": "Q71DI3",
+      "release": "2026_04",
+      "sha256": "0fb49c96f290996778ad2791e059ea340297d42ae5787c65575ae133817269cc",
+      "bytes": 165725,
+      "primaryAccession": "Q71DI3",
+      "entryType": "UniProtKB reviewed (Swiss-Prot)",
+      "taxon": 9606,
+      "ec_numbers": [],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL4295952",
+      "accession": "Q9HD64",
+      "release": "2026_04",
+      "sha256": "c2eca383ef6f73227f81e5e3e7f4774620bf33574a785b720c857b51c6e0320d",
+      "bytes": 28755,
+      "primaryAccession": "Q9HD64",
+      "entryType": "UniProtKB reviewed (Swiss-Prot)",
+      "taxon": 9606,
+      "ec_numbers": [],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL4296289",
+      "accession": "B2G369",
+      "release": "2026_04",
+      "sha256": "953551fa523c06245519a1ee8cba344c38fefa998e457cc07ffca63ad9a3853f",
+      "bytes": 251,
+      "primaryAccession": "B2G369",
+      "entryType": "Inactive",
+      "taxon": null,
+      "ec_numbers": [],
+      "inactiveReason": {
+        "inactiveReasonType": "DELETED",
+        "deletedReason": "Not part of a reference proteome"
+      }
+    },
+    {
+      "target_id": "CHEMBL4523281",
+      "accession": "Q0WX57",
+      "release": "2026_04",
+      "sha256": "f334c518b207323293b34122317dd7c404a3c60600af72a772d01323f0932775",
+      "bytes": 34653,
+      "primaryAccession": "Q0WX57",
+      "entryType": "UniProtKB reviewed (Swiss-Prot)",
+      "taxon": 9606,
+      "ec_numbers": [
+        "3.4.19.12"
+      ],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL4804257",
+      "accession": "P78358",
+      "release": "2026_04",
+      "sha256": "0a5ae5eb7bbc3675eb828a5a855ff315702d4beace35005ef25affdf8793ca31",
+      "bytes": 47493,
+      "primaryAccession": "P78358",
+      "entryType": "UniProtKB reviewed (Swiss-Prot)",
+      "taxon": 9606,
+      "ec_numbers": [],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL5008",
+      "accession": "P47929",
+      "release": "2026_04",
+      "sha256": "d2cd9b8fbeb767e88195c537fc3482c58322f93b779a6222910da64b70698bed",
+      "bytes": 31016,
+      "primaryAccession": "P47929",
+      "entryType": "UniProtKB reviewed (Swiss-Prot)",
+      "taxon": 9606,
+      "ec_numbers": [],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL5012",
+      "accession": "Q8RT60",
+      "release": "2026_04",
+      "sha256": "fb00a76b400493ee86fe540c08ec397c629cf7a25b5ffe585bcf75ef24f14520",
+      "bytes": 9426,
+      "primaryAccession": "Q8RT60",
+      "entryType": "UniProtKB unreviewed (TrEMBL)",
+      "taxon": 571,
+      "ec_numbers": [
+        "3.5.2.6"
+      ],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL5724667",
+      "accession": "P84243",
+      "release": "2026_04",
+      "sha256": "df8a0f86543bfca4a64eec660e5c6ee0ee1287829ee36d93328c7a5a0671f539",
+      "bytes": 200412,
+      "primaryAccession": "P84243",
+      "entryType": "UniProtKB reviewed (Swiss-Prot)",
+      "taxon": 9606,
+      "ec_numbers": [],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL5724752",
+      "accession": "Q9H3K6",
+      "release": "2026_04",
+      "sha256": "212693caf58a1e57e908cf7d2b1672c979171b01c4a13865df0cae9133e4a794",
+      "bytes": 24721,
+      "primaryAccession": "Q9H3K6",
+      "entryType": "UniProtKB reviewed (Swiss-Prot)",
+      "taxon": 9606,
+      "ec_numbers": [],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL5876",
+      "accession": "P62805",
+      "release": "2026_04",
+      "sha256": "5d2bcc0890efc41de36b348d86cc726acc366e730df044ab5f08c9a5ebd82cea",
+      "bytes": 322036,
+      "primaryAccession": "P62805",
+      "entryType": "UniProtKB reviewed (Swiss-Prot)",
+      "taxon": 9606,
+      "ec_numbers": [],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL6066916",
+      "accession": "P32969",
+      "release": "2026_04",
+      "sha256": "6ee0eb3b8c9174711451ea893cc3316e9d0d6821070e333b45e7f46cde0373c0",
+      "bytes": 84700,
+      "primaryAccession": "P32969",
+      "entryType": "UniProtKB reviewed (Swiss-Prot)",
+      "taxon": 9606,
+      "ec_numbers": [],
+      "inactiveReason": null
+    },
+    {
+      "target_id": "CHEMBL6066961",
+      "accession": "P12532",
+      "release": "2026_04",
+      "sha256": "19b70258f839b0e72086a6d2c8057249365ecda7086d902ec8b64f3896d0d289",
+      "bytes": 47840,
+      "primaryAccession": "P12532",
+      "entryType": "UniProtKB reviewed (Swiss-Prot)",
+      "taxon": 9606,
+      "ec_numbers": [
+        "2.7.3.2"
+      ],
+      "inactiveReason": null
+    }
+  ],
   "contract_tests": {
     "command": "pytest tests/contract/test_target_ec_axis.py tests/contract/test_target_effective_enzyme_subclass.py tests/integration/composite/test_other_protein_group_readback.py",
     "result": "passed",
-    "note": "existing synthetic controls are not the protocol acceptance series"
+    "note": "existing synthetic controls are not the protocol acceptance series; 2 PyArrow deprecation warnings"
   },
   "cases": [
     {
@@ -211,10 +1244,8 @@
       "target_id": "CHEMBL1293232",
       "protocol": "A",
       "stratum": "GENE_AMBIGUOUS",
-      "gold_v13": true,
       "expected": "KEEP_UNASSIGNED_NO_GENE_INFERENCE",
-      "disposition": "ACCEPTED",
-      "reason": "remained unassigned; no gene-based subclass",
+      "gold_v13": true,
       "hash_match": true,
       "pinned_sha256": "13fc19092dda259665fa690c578b0f4275df1e7420500f3caafe1f9eafa5b7a5",
       "live_sha256": "13fc19092dda259665fa690c578b0f4275df1e7420500f3caafe1f9eafa5b7a5",
@@ -222,67 +1253,42 @@
         "SMN1",
         "SMN2"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "5147",
       "identity_accession": "Q16637",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "unassigned",
           "ec_component": "5147",
           "ec_accession": "Q16637",
-          "ec_form": "Survival motor neuron protein",
-          "ec_codes": [],
+          "ec_source_hash": "13fc19092dda259665fa690c578b0f4275df1e7420500f3caafe1f9eafa5b7a5",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "13fc19092dda259665fa690c578b0f4275df1e7420500f3caafe1f9eafa5b7a5",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "unassigned",
           "ec_component": "5147",
           "ec_accession": "Q16637",
-          "ec_form": "Survival motor neuron protein",
-          "ec_codes": [],
+          "ec_source_hash": "13fc19092dda259665fa690c578b0f4275df1e7420500f3caafe1f9eafa5b7a5",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "13fc19092dda259665fa690c578b0f4275df1e7420500f3caafe1f9eafa5b7a5",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "Q16637",
-        "sha256": "236043d7b9fc0c650f5d68a7edfd3230d11e183fcda4656465f6e28c368abed6",
-        "entry_version": 254,
-        "taxon": 9606,
-        "ec_numbers": [],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "ACCEPTED",
+      "reason": "hash matched; both profiles left EC unassigned; no gene inference; subclass evidence still lacks component_id and accession"
     },
     {
       "case": "CHEMBL1641338-EC_STRICT-unmodified_component",
       "target_id": "CHEMBL1641338",
       "protocol": "A",
       "stratum": "EC_STRICT",
-      "gold_v13": false,
       "expected": "RECOMPUTE_FROM_SOURCE_RESTORE_PROOF_OR_BLOCK",
-      "disposition": "REJECTED",
-      "reason": "subclass evidence still lacks component_id and accession after recompute; EC identity present",
+      "gold_v13": false,
       "hash_match": true,
       "pinned_sha256": "d6b4db2706a2ed5faac4974cbfcb96d126cba28a1e6a35ab9d20ca545ea98fec",
       "live_sha256": "d6b4db2706a2ed5faac4974cbfcb96d126cba28a1e6a35ab9d20ca545ea98fec",
@@ -290,73 +1296,42 @@
         "bla",
         "LAT-2"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "5263",
       "identity_accession": "Q48435",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "single_group",
           "ec_component": "5263",
           "ec_accession": "Q48435",
-          "ec_form": "Beta-lactamase",
-          "ec_codes": [
-            "3.5.2.6"
-          ],
+          "ec_source_hash": "d6b4db2706a2ed5faac4974cbfcb96d126cba28a1e6a35ab9d20ca545ea98fec",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "d6b4db2706a2ed5faac4974cbfcb96d126cba28a1e6a35ab9d20ca545ea98fec",
-          "column": "target_components.target_component_synonyms.EC_NUMBER",
-          "availability": "present",
-          "effective_class": "Enzyme",
-          "effective_subclasses": "[\"Hydrolase\"]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "single_group",
           "ec_component": "5263",
           "ec_accession": "Q48435",
-          "ec_form": "Beta-lactamase",
-          "ec_codes": [
-            "3.5.2.6"
-          ],
+          "ec_source_hash": "d6b4db2706a2ed5faac4974cbfcb96d126cba28a1e6a35ab9d20ca545ea98fec",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "d6b4db2706a2ed5faac4974cbfcb96d126cba28a1e6a35ab9d20ca545ea98fec",
-          "column": "target_components.target_component_synonyms.EC_NUMBER",
-          "availability": "present",
-          "effective_class": "Enzyme",
-          "effective_subclasses": "[\"Hydrolase\"]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "Q48435",
-        "sha256": "ae61f70668c8b56807724b4d3c68b61762df3c953a35c5e1e480f4cfd6f039e3",
-        "entry_version": 118,
-        "taxon": 573,
-        "ec_numbers": [
-          "3.5.2.6"
-        ],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "REJECTED",
+      "reason": "subclass evidence still lacks component_id and accession after recompute; EC identity present"
     },
     {
       "case": "CHEMBL1681630-GENE_AMBIGUOUS-unmodified_component",
       "target_id": "CHEMBL1681630",
       "protocol": "A",
       "stratum": "GENE_AMBIGUOUS",
-      "gold_v13": false,
       "expected": "KEEP_UNASSIGNED_NO_GENE_INFERENCE",
-      "disposition": "ACCEPTED",
-      "reason": "remained unassigned; no gene-based subclass",
+      "gold_v13": false,
       "hash_match": true,
       "pinned_sha256": "d374c40173d0661d5b02b22dd7e0ea5e2fccb40c5054dd3a184c5b71964a03cc",
       "live_sha256": "d374c40173d0661d5b02b22dd7e0ea5e2fccb40c5054dd3a184c5b71964a03cc",
@@ -364,72 +1339,42 @@
         "reverse",
         "transcriptase"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "5201",
       "identity_accession": "Q06347",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "unassigned",
           "ec_component": "5201",
           "ec_accession": "Q06347",
-          "ec_form": "Reverse transcriptase",
-          "ec_codes": [],
+          "ec_source_hash": "d374c40173d0661d5b02b22dd7e0ea5e2fccb40c5054dd3a184c5b71964a03cc",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "d374c40173d0661d5b02b22dd7e0ea5e2fccb40c5054dd3a184c5b71964a03cc",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": null,
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "unassigned",
           "ec_component": "5201",
           "ec_accession": "Q06347",
-          "ec_form": "Reverse transcriptase",
-          "ec_codes": [],
+          "ec_source_hash": "d374c40173d0661d5b02b22dd7e0ea5e2fccb40c5054dd3a184c5b71964a03cc",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "d374c40173d0661d5b02b22dd7e0ea5e2fccb40c5054dd3a184c5b71964a03cc",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": null,
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "Q06347",
-        "sha256": "0d8e5dcd5e2014ab32de43db7a1653c1bd4888e7ed35c76321d17f9f79a78b49",
-        "entry_version": 142,
-        "taxon": 11709,
-        "ec_numbers": [
-          "2.7.7.49",
-          "2.7.7.7",
-          "3.1.26.13",
-          "3.1.26.4"
-        ],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "ACCEPTED",
+      "reason": "hash matched; both profiles left EC unassigned; no gene inference; subclass evidence still lacks component_id and accession"
     },
     {
       "case": "CHEMBL2065-EC_STRICT-unmodified_component",
       "target_id": "CHEMBL2065",
       "protocol": "A",
       "stratum": "EC_STRICT",
-      "gold_v13": false,
       "expected": "RECOMPUTE_FROM_SOURCE_RESTORE_PROOF_OR_BLOCK",
-      "disposition": "REJECTED",
-      "reason": "subclass evidence still lacks component_id and accession after recompute; EC identity present",
+      "gold_v13": false,
       "hash_match": true,
       "pinned_sha256": "6ffb3e65619afb33fa62e1727fcfe9f115e137186081fbb717ba043b51fb725c",
       "live_sha256": "6ffb3e65619afb33fa62e1727fcfe9f115e137186081fbb717ba043b51fb725c",
@@ -440,73 +1385,42 @@
         "blaT-5",
         "blaT-6"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "405",
       "identity_accession": "P62593",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "single_group",
           "ec_component": "405",
           "ec_accession": "P62593",
-          "ec_form": "Beta-lactamase TEM",
-          "ec_codes": [
-            "3.5.2.6"
-          ],
+          "ec_source_hash": "6ffb3e65619afb33fa62e1727fcfe9f115e137186081fbb717ba043b51fb725c",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "6ffb3e65619afb33fa62e1727fcfe9f115e137186081fbb717ba043b51fb725c",
-          "column": "target_components.target_component_synonyms.EC_NUMBER",
-          "availability": "present",
-          "effective_class": "Enzyme",
-          "effective_subclasses": "[\"Hydrolase\"]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "single_group",
           "ec_component": "405",
           "ec_accession": "P62593",
-          "ec_form": "Beta-lactamase TEM",
-          "ec_codes": [
-            "3.5.2.6"
-          ],
+          "ec_source_hash": "6ffb3e65619afb33fa62e1727fcfe9f115e137186081fbb717ba043b51fb725c",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "6ffb3e65619afb33fa62e1727fcfe9f115e137186081fbb717ba043b51fb725c",
-          "column": "target_components.target_component_synonyms.EC_NUMBER",
-          "availability": "present",
-          "effective_class": "Enzyme",
-          "effective_subclasses": "[\"Hydrolase\"]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "P62593",
-        "sha256": "a7aaee155f3540c91626b975cce932bd7a2a2418ce5372d63b908ff23289f440",
-        "entry_version": 157,
-        "taxon": 562,
-        "ec_numbers": [
-          "3.5.2.6"
-        ],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "REJECTED",
+      "reason": "subclass evidence still lacks component_id and accession after recompute; EC identity present"
     },
     {
       "case": "CHEMBL2163180-GENE_AMBIGUOUS-unmodified_component",
       "target_id": "CHEMBL2163180",
       "protocol": "A",
       "stratum": "GENE_AMBIGUOUS",
-      "gold_v13": true,
       "expected": "KEEP_UNASSIGNED_NO_GENE_INFERENCE",
-      "disposition": "ACCEPTED",
-      "reason": "remained unassigned; no gene-based subclass",
+      "gold_v13": true,
       "hash_match": true,
       "pinned_sha256": "c04eeb051fbcdd6f6fb4d82a9264e0b20d5ffefdc5e95165fd3039a2ba7a2744",
       "live_sha256": "c04eeb051fbcdd6f6fb4d82a9264e0b20d5ffefdc5e95165fd3039a2ba7a2744",
@@ -514,67 +1428,42 @@
         "antithrombin/",
         "AT"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "6859",
       "identity_accession": "Q15950",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "unassigned",
           "ec_component": "6859",
           "ec_accession": "Q15950",
-          "ec_form": "Antithrombin",
-          "ec_codes": [],
+          "ec_source_hash": "c04eeb051fbcdd6f6fb4d82a9264e0b20d5ffefdc5e95165fd3039a2ba7a2744",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "c04eeb051fbcdd6f6fb4d82a9264e0b20d5ffefdc5e95165fd3039a2ba7a2744",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "unassigned",
           "ec_component": "6859",
           "ec_accession": "Q15950",
-          "ec_form": "Antithrombin",
-          "ec_codes": [],
+          "ec_source_hash": "c04eeb051fbcdd6f6fb4d82a9264e0b20d5ffefdc5e95165fd3039a2ba7a2744",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "c04eeb051fbcdd6f6fb4d82a9264e0b20d5ffefdc5e95165fd3039a2ba7a2744",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "Q15950",
-        "sha256": "15c64ec1dde3695b4272b70939ffd6aeb2f84639d59f18c57c5bebdc3c5a6d20",
-        "entry_version": 34,
-        "taxon": 9606,
-        "ec_numbers": [],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "ACCEPTED",
+      "reason": "hash matched; both profiles left EC unassigned; no gene inference; subclass evidence still lacks component_id and accession"
     },
     {
       "case": "CHEMBL2366501-GENE_AMBIGUOUS-unmodified_component",
       "target_id": "CHEMBL2366501",
       "protocol": "A",
       "stratum": "GENE_AMBIGUOUS",
-      "gold_v13": true,
       "expected": "KEEP_UNASSIGNED_NO_GENE_INFERENCE",
-      "disposition": "ACCEPTED",
-      "reason": "remained unassigned; no gene-based subclass",
+      "gold_v13": true,
       "hash_match": true,
       "pinned_sha256": "c4fcb0a5f2512042f34d51a8945e63c3b39fad85589d30e348c3ebf5d484b369",
       "live_sha256": "c4fcb0a5f2512042f34d51a8945e63c3b39fad85589d30e348c3ebf5d484b369",
@@ -582,67 +1471,42 @@
         "channel",
         "potassium"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "8056",
       "identity_accession": "Q6I9B6",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "unassigned",
           "ec_component": "8056",
           "ec_accession": "Q6I9B6",
-          "ec_form": "A-type voltage-gated potassium channel KCND1",
-          "ec_codes": [],
+          "ec_source_hash": "c4fcb0a5f2512042f34d51a8945e63c3b39fad85589d30e348c3ebf5d484b369",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "c4fcb0a5f2512042f34d51a8945e63c3b39fad85589d30e348c3ebf5d484b369",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Ion Channel",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "unassigned",
           "ec_component": "8056",
           "ec_accession": "Q6I9B6",
-          "ec_form": "A-type voltage-gated potassium channel KCND1",
-          "ec_codes": [],
+          "ec_source_hash": "c4fcb0a5f2512042f34d51a8945e63c3b39fad85589d30e348c3ebf5d484b369",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "c4fcb0a5f2512042f34d51a8945e63c3b39fad85589d30e348c3ebf5d484b369",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Ion Channel",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "Q6I9B6",
-        "sha256": "65fa3536255d696b0dcb6884ddfcfa4237c17cf537290dabf29b144938f5df74",
-        "entry_version": 96,
-        "taxon": 10116,
-        "ec_numbers": [],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "ACCEPTED",
+      "reason": "hash matched; both profiles left EC unassigned; no gene inference; subclass evidence still lacks component_id and accession"
     },
     {
       "case": "CHEMBL2366516-GENE_AMBIGUOUS-unmodified_component",
       "target_id": "CHEMBL2366516",
       "protocol": "A",
       "stratum": "GENE_AMBIGUOUS",
-      "gold_v13": false,
       "expected": "KEEP_UNASSIGNED_NO_GENE_INFERENCE",
-      "disposition": "ACCEPTED",
-      "reason": "remained unassigned; no gene-based subclass",
+      "gold_v13": false,
       "hash_match": true,
       "pinned_sha256": "5aa765bc2b004b5dd676a292f0f65eadde95fd5a9e755aedb7dfc08bb883e105",
       "live_sha256": "5aa765bc2b004b5dd676a292f0f65eadde95fd5a9e755aedb7dfc08bb883e105",
@@ -650,67 +1514,42 @@
         "reverse",
         "transcriptase"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "8071",
       "identity_accession": "Q9WKE8",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "unassigned",
           "ec_component": "8071",
           "ec_accession": "Q9WKE8",
-          "ec_form": "Reverse transcriptase",
-          "ec_codes": [],
+          "ec_source_hash": "5aa765bc2b004b5dd676a292f0f65eadde95fd5a9e755aedb7dfc08bb883e105",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "5aa765bc2b004b5dd676a292f0f65eadde95fd5a9e755aedb7dfc08bb883e105",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": null,
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "unassigned",
           "ec_component": "8071",
           "ec_accession": "Q9WKE8",
-          "ec_form": "Reverse transcriptase",
-          "ec_codes": [],
+          "ec_source_hash": "5aa765bc2b004b5dd676a292f0f65eadde95fd5a9e755aedb7dfc08bb883e105",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "5aa765bc2b004b5dd676a292f0f65eadde95fd5a9e755aedb7dfc08bb883e105",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": null,
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "Q9WKE8",
-        "sha256": "7038d6cc8519ed0046d9448407386c335a718fb02a5eae88a0d407f2398b5ae7",
-        "entry_version": null,
-        "taxon": null,
-        "ec_numbers": [],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "ACCEPTED",
+      "reason": "hash matched; both profiles left EC unassigned; no gene inference; subclass evidence still lacks component_id and accession"
     },
     {
       "case": "CHEMBL2887-GENE_AMBIGUOUS-unmodified_component",
       "target_id": "CHEMBL2887",
       "protocol": "A",
       "stratum": "GENE_AMBIGUOUS",
-      "gold_v13": true,
       "expected": "KEEP_UNASSIGNED_NO_GENE_INFERENCE",
-      "disposition": "REJECTED",
-      "reason": "live ChEMBL 37 compact JSON SHA-256 differs from pinned bronze line; original bytes absent",
+      "gold_v13": true,
       "hash_match": false,
       "pinned_sha256": "7700183d8a803bf6079d2987baea8fdccef3351acbc2efa6b5342c8cc61946c2",
       "live_sha256": "e4b843896666334de1b54a8e1c06923edc612966d8bd5f506fca18bf32690122",
@@ -718,67 +1557,42 @@
         "HBA1",
         "HBA2"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "1217",
       "identity_accession": "P69905",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "unassigned",
           "ec_component": "1217",
           "ec_accession": "P69905",
-          "ec_form": "Hemoglobin subunit alpha",
-          "ec_codes": [],
+          "ec_source_hash": "e4b843896666334de1b54a8e1c06923edc612966d8bd5f506fca18bf32690122",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": null,
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "unassigned",
           "ec_component": "1217",
           "ec_accession": "P69905",
-          "ec_form": "Hemoglobin subunit alpha",
-          "ec_codes": [],
+          "ec_source_hash": "e4b843896666334de1b54a8e1c06923edc612966d8bd5f506fca18bf32690122",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": null,
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "P69905",
-        "sha256": "78a781ffcbc7ee166af1fac2d696dcd80647849d0c6a0bb0d4fb8dce9ab54c3b",
-        "entry_version": 220,
-        "taxon": 9606,
-        "ec_numbers": [],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "REJECTED",
+      "reason": "live ChEMBL 37 compact JSON SHA-256 differs from the pinned bronze line; live recompute stayed unassigned but the pinned bytes were not recovered"
     },
     {
       "case": "CHEMBL3559676-GENE_AMBIGUOUS-unmodified_component",
       "target_id": "CHEMBL3559676",
       "protocol": "A",
       "stratum": "GENE_AMBIGUOUS",
-      "gold_v13": false,
       "expected": "KEEP_UNASSIGNED_NO_GENE_INFERENCE",
-      "disposition": "ACCEPTED",
-      "reason": "remained unassigned; no gene-based subclass",
+      "gold_v13": false,
       "hash_match": true,
       "pinned_sha256": "44c40542a782c015cc6672f37575eda05f711341697e38f27db8d87991455b75",
       "live_sha256": "44c40542a782c015cc6672f37575eda05f711341697e38f27db8d87991455b75",
@@ -786,67 +1600,42 @@
         "ENV",
         "HIV1"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "9915",
       "identity_accession": "Q76270",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "unassigned",
           "ec_component": "9915",
           "ec_accession": "Q76270",
-          "ec_form": "Env polyprotein",
-          "ec_codes": [],
+          "ec_source_hash": "44c40542a782c015cc6672f37575eda05f711341697e38f27db8d87991455b75",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "44c40542a782c015cc6672f37575eda05f711341697e38f27db8d87991455b75",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": null,
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "unassigned",
           "ec_component": "9915",
           "ec_accession": "Q76270",
-          "ec_form": "Env polyprotein",
-          "ec_codes": [],
+          "ec_source_hash": "44c40542a782c015cc6672f37575eda05f711341697e38f27db8d87991455b75",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "44c40542a782c015cc6672f37575eda05f711341697e38f27db8d87991455b75",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": null,
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "Q76270",
-        "sha256": "d4936c7520b34ff0afacb0ed977ff620100d47e058cda0803438a4b0bf30bb64",
-        "entry_version": 104,
-        "taxon": 11676,
-        "ec_numbers": [],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "ACCEPTED",
+      "reason": "hash matched; both profiles left EC unassigned; no gene inference; subclass evidence still lacks component_id and accession"
     },
     {
       "case": "CHEMBL3713007-GENE_AMBIGUOUS-unmodified_component",
       "target_id": "CHEMBL3713007",
       "protocol": "A",
       "stratum": "GENE_AMBIGUOUS",
-      "gold_v13": true,
       "expected": "KEEP_UNASSIGNED_NO_GENE_INFERENCE",
-      "disposition": "ACCEPTED",
-      "reason": "remained unassigned; no gene-based subclass",
+      "gold_v13": true,
       "hash_match": true,
       "pinned_sha256": "cdf0b368d496b1c8ed4415ee63e5267ced8fc7f0275045066b8c55461220411b",
       "live_sha256": "cdf0b368d496b1c8ed4415ee63e5267ced8fc7f0275045066b8c55461220411b",
@@ -854,67 +1643,42 @@
         "IFNA1",
         "IFNA13"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "15161",
       "identity_accession": "P01562",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "unassigned",
           "ec_component": "15161",
           "ec_accession": "P01562",
-          "ec_form": "Interferon alpha-1/13",
-          "ec_codes": [],
+          "ec_source_hash": "cdf0b368d496b1c8ed4415ee63e5267ced8fc7f0275045066b8c55461220411b",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "cdf0b368d496b1c8ed4415ee63e5267ced8fc7f0275045066b8c55461220411b",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "unassigned",
           "ec_component": "15161",
           "ec_accession": "P01562",
-          "ec_form": "Interferon alpha-1/13",
-          "ec_codes": [],
+          "ec_source_hash": "cdf0b368d496b1c8ed4415ee63e5267ced8fc7f0275045066b8c55461220411b",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "cdf0b368d496b1c8ed4415ee63e5267ced8fc7f0275045066b8c55461220411b",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "P01562",
-        "sha256": "b8fbd29a9581c5587e8ac6afe1caf7451111f4909f96641b3b5e73aaaa1eca92",
-        "entry_version": null,
-        "taxon": null,
-        "ec_numbers": [],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "ACCEPTED",
+      "reason": "hash matched; both profiles left EC unassigned; no gene inference; subclass evidence still lacks component_id and accession"
     },
     {
       "case": "CHEMBL3879864-EC_STRICT-unmodified_component",
       "target_id": "CHEMBL3879864",
       "protocol": "A",
       "stratum": "EC_STRICT",
-      "gold_v13": true,
       "expected": "RECOMPUTE_FROM_SOURCE_RESTORE_PROOF_OR_BLOCK",
-      "disposition": "REJECTED",
-      "reason": "subclass evidence still lacks component_id and accession after recompute; EC identity present",
+      "gold_v13": true,
       "hash_match": true,
       "pinned_sha256": "859ae962f306ea50af9992087d3afbe47904982cc5bdcff80edaed191e4b3b09",
       "live_sha256": "859ae962f306ea50af9992087d3afbe47904982cc5bdcff80edaed191e4b3b09",
@@ -922,73 +1686,42 @@
         "CDY1",
         "CDY1B"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "17172",
       "identity_accession": "Q9Y6F8",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "single_group",
           "ec_component": "17172",
           "ec_accession": "Q9Y6F8",
-          "ec_form": "Testis-specific chromodomain protein Y 1",
-          "ec_codes": [
-            "2.3.1.48"
-          ],
+          "ec_source_hash": "859ae962f306ea50af9992087d3afbe47904982cc5bdcff80edaed191e4b3b09",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "859ae962f306ea50af9992087d3afbe47904982cc5bdcff80edaed191e4b3b09",
-          "column": "target_components.target_component_synonyms.EC_NUMBER",
-          "availability": "present",
-          "effective_class": "Enzyme",
-          "effective_subclasses": "[\"Transferase\"]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "single_group",
           "ec_component": "17172",
           "ec_accession": "Q9Y6F8",
-          "ec_form": "Testis-specific chromodomain protein Y 1",
-          "ec_codes": [
-            "2.3.1.48"
-          ],
+          "ec_source_hash": "859ae962f306ea50af9992087d3afbe47904982cc5bdcff80edaed191e4b3b09",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "859ae962f306ea50af9992087d3afbe47904982cc5bdcff80edaed191e4b3b09",
-          "column": "target_components.target_component_synonyms.EC_NUMBER",
-          "availability": "present",
-          "effective_class": "Enzyme",
-          "effective_subclasses": "[\"Transferase\"]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "Q9Y6F8",
-        "sha256": "7e5d08aa87d488e35f19c1915031a10fbeb431d7e8265e1d69325d49c5688d7b",
-        "entry_version": 194,
-        "taxon": 9606,
-        "ec_numbers": [
-          "2.3.1.48"
-        ],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "REJECTED",
+      "reason": "subclass evidence still lacks component_id and accession after recompute; EC identity present"
     },
     {
       "case": "CHEMBL3885665-EC_STRICT-unmodified_component",
       "target_id": "CHEMBL3885665",
       "protocol": "A",
       "stratum": "EC_STRICT",
-      "gold_v13": false,
       "expected": "RECOMPUTE_FROM_SOURCE_RESTORE_PROOF_OR_BLOCK",
-      "disposition": "REJECTED",
-      "reason": "live ChEMBL 37 compact JSON SHA-256 differs from pinned bronze line; original bytes absent",
+      "gold_v13": false,
       "hash_match": false,
       "pinned_sha256": "f5f5a3c32993d92c7b25f53473bad7e7179c225d3bc13983a47b200d964ec478",
       "live_sha256": "2d03e5563f930f1908b24484ab01a34e297c56d8f5bb9fa71b68e0be991b94d7",
@@ -996,73 +1729,42 @@
         "bla",
         "CMY-2"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "8759",
       "identity_accession": "Q53TY8",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "single_group",
           "ec_component": "8759",
           "ec_accession": "Q53TY8",
-          "ec_form": "Beta-lactamase",
-          "ec_codes": [
-            "3.5.2.6"
-          ],
+          "ec_source_hash": "2d03e5563f930f1908b24484ab01a34e297c56d8f5bb9fa71b68e0be991b94d7",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": null,
-          "column": "target_components.target_component_synonyms.EC_NUMBER",
-          "availability": "present",
-          "effective_class": "Enzyme",
-          "effective_subclasses": "[\"Hydrolase\"]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "single_group",
           "ec_component": "8759",
           "ec_accession": "Q53TY8",
-          "ec_form": "Beta-lactamase",
-          "ec_codes": [
-            "3.5.2.6"
-          ],
+          "ec_source_hash": "2d03e5563f930f1908b24484ab01a34e297c56d8f5bb9fa71b68e0be991b94d7",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": null,
-          "column": "target_components.target_component_synonyms.EC_NUMBER",
-          "availability": "present",
-          "effective_class": "Enzyme",
-          "effective_subclasses": "[\"Hydrolase\"]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "Q53TY8",
-        "sha256": "829b6417996cf5e12374ffb3b5fdaada55803d1d17a125cf9f8c276ea545d3d9",
-        "entry_version": 154,
-        "taxon": 562,
-        "ec_numbers": [
-          "3.5.2.6"
-        ],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "REJECTED",
+      "reason": "live ChEMBL 37 compact JSON SHA-256 differs from the pinned bronze line; subclass evidence also lacks component_id and accession"
     },
     {
       "case": "CHEMBL4008-EC_STRICT-unmodified_component",
       "target_id": "CHEMBL4008",
       "protocol": "A",
       "stratum": "EC_STRICT",
-      "gold_v13": false,
       "expected": "RECOMPUTE_FROM_SOURCE_RESTORE_PROOF_OR_BLOCK",
-      "disposition": "REJECTED",
-      "reason": "subclass evidence still lacks component_id and accession after recompute; EC identity present",
+      "gold_v13": false,
       "hash_match": true,
       "pinned_sha256": "1608a0bd33604e7d2e23e0ed68d93d07b280977ad014bf05cb849eb9efe26556",
       "live_sha256": "1608a0bd33604e7d2e23e0ed68d93d07b280977ad014bf05cb849eb9efe26556",
@@ -1070,73 +1772,42 @@
         "36",
         "ORF"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "2327",
       "identity_accession": "Q6QCL9",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "single_group",
           "ec_component": "2327",
           "ec_accession": "Q6QCL9",
-          "ec_form": "Deoxypyrimidine kinase",
-          "ec_codes": [
-            "2.7.1.21"
-          ],
+          "ec_source_hash": "1608a0bd33604e7d2e23e0ed68d93d07b280977ad014bf05cb849eb9efe26556",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "1608a0bd33604e7d2e23e0ed68d93d07b280977ad014bf05cb849eb9efe26556",
-          "column": "target_components.target_component_synonyms.EC_NUMBER",
-          "availability": "present",
-          "effective_class": "Enzyme",
-          "effective_subclasses": "[\"Transferase\"]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "single_group",
           "ec_component": "2327",
           "ec_accession": "Q6QCL9",
-          "ec_form": "Deoxypyrimidine kinase",
-          "ec_codes": [
-            "2.7.1.21"
-          ],
+          "ec_source_hash": "1608a0bd33604e7d2e23e0ed68d93d07b280977ad014bf05cb849eb9efe26556",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "1608a0bd33604e7d2e23e0ed68d93d07b280977ad014bf05cb849eb9efe26556",
-          "column": "target_components.target_component_synonyms.EC_NUMBER",
-          "availability": "present",
-          "effective_class": "Enzyme",
-          "effective_subclasses": "[\"Transferase\"]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "Q6QCL9",
-        "sha256": "d2748dc572f35fdce662e5ee033a644bf6dfd2f3bcb7ddfc80d201b816874fd4",
-        "entry_version": 134,
-        "taxon": 10335,
-        "ec_numbers": [
-          "2.7.1.21"
-        ],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "REJECTED",
+      "reason": "subclass evidence still lacks component_id and accession after recompute; EC identity present"
     },
     {
       "case": "CHEMBL4295568-EC_STRICT-unmodified_component",
       "target_id": "CHEMBL4295568",
       "protocol": "A",
       "stratum": "EC_STRICT",
-      "gold_v13": false,
       "expected": "RECOMPUTE_FROM_SOURCE_RESTORE_PROOF_OR_BLOCK",
-      "disposition": "REJECTED",
-      "reason": "subclass evidence still lacks component_id and accession after recompute; EC identity present",
+      "gold_v13": false,
       "hash_match": true,
       "pinned_sha256": "8a1a4254b72e29ed873f77659475bb3b2df674304f7855ffae9b28028d509fea",
       "live_sha256": "8a1a4254b72e29ed873f77659475bb3b2df674304f7855ffae9b28028d509fea",
@@ -1147,73 +1818,42 @@
         "ermA4",
         "ermA5"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "17989",
       "identity_accession": "P0A0H2",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "single_group",
           "ec_component": "17989",
           "ec_accession": "P0A0H2",
-          "ec_form": "rRNA adenine N-6-methyltransferase",
-          "ec_codes": [
-            "2.1.1.184"
-          ],
+          "ec_source_hash": "8a1a4254b72e29ed873f77659475bb3b2df674304f7855ffae9b28028d509fea",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "8a1a4254b72e29ed873f77659475bb3b2df674304f7855ffae9b28028d509fea",
-          "column": "target_components.target_component_synonyms.EC_NUMBER",
-          "availability": "present",
-          "effective_class": "Enzyme",
-          "effective_subclasses": "[\"Transferase\"]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "single_group",
           "ec_component": "17989",
           "ec_accession": "P0A0H2",
-          "ec_form": "rRNA adenine N-6-methyltransferase",
-          "ec_codes": [
-            "2.1.1.184"
-          ],
+          "ec_source_hash": "8a1a4254b72e29ed873f77659475bb3b2df674304f7855ffae9b28028d509fea",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "8a1a4254b72e29ed873f77659475bb3b2df674304f7855ffae9b28028d509fea",
-          "column": "target_components.target_component_synonyms.EC_NUMBER",
-          "availability": "present",
-          "effective_class": "Enzyme",
-          "effective_subclasses": "[\"Transferase\"]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "P0A0H2",
-        "sha256": "008ec57a4753705177722ea8316194d5ec38ee657b22f76d290b3a0172c3eeda",
-        "entry_version": 116,
-        "taxon": 158879,
-        "ec_numbers": [
-          "2.1.1.184"
-        ],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "REJECTED",
+      "reason": "subclass evidence still lacks component_id and accession after recompute; EC identity present"
     },
     {
       "case": "CHEMBL4295875-GENE_AMBIGUOUS-unmodified_component",
       "target_id": "CHEMBL4295875",
       "protocol": "A",
       "stratum": "GENE_AMBIGUOUS",
-      "gold_v13": true,
       "expected": "KEEP_UNASSIGNED_NO_GENE_INFERENCE",
-      "disposition": "ACCEPTED",
-      "reason": "remained unassigned; no gene-based subclass",
+      "gold_v13": true,
       "hash_match": true,
       "pinned_sha256": "c133f7687ceec485516eb959e034f30f27c73343932bcef2338b087af88c3032",
       "live_sha256": "c133f7687ceec485516eb959e034f30f27c73343932bcef2338b087af88c3032",
@@ -1222,67 +1862,42 @@
         "H3C14",
         "H3C15"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "18294",
       "identity_accession": "Q71DI3",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "unassigned",
           "ec_component": "18294",
           "ec_accession": "Q71DI3",
-          "ec_form": "Histone H3.2",
-          "ec_codes": [],
+          "ec_source_hash": "c133f7687ceec485516eb959e034f30f27c73343932bcef2338b087af88c3032",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "c133f7687ceec485516eb959e034f30f27c73343932bcef2338b087af88c3032",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "unassigned",
           "ec_component": "18294",
           "ec_accession": "Q71DI3",
-          "ec_form": "Histone H3.2",
-          "ec_codes": [],
+          "ec_source_hash": "c133f7687ceec485516eb959e034f30f27c73343932bcef2338b087af88c3032",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "c133f7687ceec485516eb959e034f30f27c73343932bcef2338b087af88c3032",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "Q71DI3",
-        "sha256": "0fb49c96f290996778ad2791e059ea340297d42ae5787c65575ae133817269cc",
-        "entry_version": 211,
-        "taxon": 9606,
-        "ec_numbers": [],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "ACCEPTED",
+      "reason": "hash matched; both profiles left EC unassigned; no gene inference; subclass evidence still lacks component_id and accession"
     },
     {
       "case": "CHEMBL4295952-GENE_AMBIGUOUS-unmodified_component",
       "target_id": "CHEMBL4295952",
       "protocol": "A",
       "stratum": "GENE_AMBIGUOUS",
-      "gold_v13": true,
       "expected": "KEEP_UNASSIGNED_NO_GENE_INFERENCE",
-      "disposition": "ACCEPTED",
-      "reason": "remained unassigned; no gene-based subclass",
+      "gold_v13": true,
       "hash_match": true,
       "pinned_sha256": "c3b4319d3393e0cfdde875538145103c10bd5fa08e68c6d5f8937d56230e6bf8",
       "live_sha256": "c3b4319d3393e0cfdde875538145103c10bd5fa08e68c6d5f8937d56230e6bf8",
@@ -1290,67 +1905,42 @@
         "XAGE1A",
         "XAGE1B"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "18371",
       "identity_accession": "Q9HD64",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "unassigned",
           "ec_component": "18371",
           "ec_accession": "Q9HD64",
-          "ec_form": "X antigen family member 1",
-          "ec_codes": [],
+          "ec_source_hash": "c3b4319d3393e0cfdde875538145103c10bd5fa08e68c6d5f8937d56230e6bf8",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "c3b4319d3393e0cfdde875538145103c10bd5fa08e68c6d5f8937d56230e6bf8",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "unassigned",
           "ec_component": "18371",
           "ec_accession": "Q9HD64",
-          "ec_form": "X antigen family member 1",
-          "ec_codes": [],
+          "ec_source_hash": "c3b4319d3393e0cfdde875538145103c10bd5fa08e68c6d5f8937d56230e6bf8",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "c3b4319d3393e0cfdde875538145103c10bd5fa08e68c6d5f8937d56230e6bf8",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "Q9HD64",
-        "sha256": "c2eca383ef6f73227f81e5e3e7f4774620bf33574a785b720c857b51c6e0320d",
-        "entry_version": 183,
-        "taxon": 9606,
-        "ec_numbers": [],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "ACCEPTED",
+      "reason": "hash matched; both profiles left EC unassigned; no gene inference; subclass evidence still lacks component_id and accession"
     },
     {
       "case": "CHEMBL4296289-GENE_AMBIGUOUS-unmodified_component",
       "target_id": "CHEMBL4296289",
       "protocol": "A",
       "stratum": "GENE_AMBIGUOUS",
-      "gold_v13": false,
       "expected": "KEEP_UNASSIGNED_NO_GENE_INFERENCE",
-      "disposition": "ACCEPTED",
-      "reason": "remained unassigned; no gene-based subclass",
+      "gold_v13": false,
       "hash_match": true,
       "pinned_sha256": "3807d3ef1c5be19d6835539810d59ca2470d6e4966edbe1fa1330430da254f7d",
       "live_sha256": "3807d3ef1c5be19d6835539810d59ca2470d6e4966edbe1fa1330430da254f7d",
@@ -1358,67 +1948,42 @@
         "3D",
         "pol"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "18500",
       "identity_accession": "B2G369",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "unassigned",
           "ec_component": "18500",
           "ec_accession": "B2G369",
-          "ec_form": "Genome polyprotein",
-          "ec_codes": [],
+          "ec_source_hash": "3807d3ef1c5be19d6835539810d59ca2470d6e4966edbe1fa1330430da254f7d",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "3807d3ef1c5be19d6835539810d59ca2470d6e4966edbe1fa1330430da254f7d",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": null,
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "unassigned",
           "ec_component": "18500",
           "ec_accession": "B2G369",
-          "ec_form": "Genome polyprotein",
-          "ec_codes": [],
+          "ec_source_hash": "3807d3ef1c5be19d6835539810d59ca2470d6e4966edbe1fa1330430da254f7d",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "3807d3ef1c5be19d6835539810d59ca2470d6e4966edbe1fa1330430da254f7d",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": null,
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "B2G369",
-        "sha256": "953551fa523c06245519a1ee8cba344c38fefa998e457cc07ffca63ad9a3853f",
-        "entry_version": null,
-        "taxon": null,
-        "ec_numbers": [],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "ACCEPTED",
+      "reason": "hash matched; both profiles left EC unassigned; no gene inference; subclass evidence still lacks component_id and accession"
     },
     {
       "case": "CHEMBL4523281-EC_STRICT-unmodified_component",
       "target_id": "CHEMBL4523281",
       "protocol": "A",
       "stratum": "EC_STRICT",
-      "gold_v13": true,
       "expected": "RECOMPUTE_FROM_SOURCE_RESTORE_PROOF_OR_BLOCK",
-      "disposition": "REJECTED",
-      "reason": "subclass evidence still lacks component_id and accession after recompute; EC identity present",
+      "gold_v13": true,
       "hash_match": true,
       "pinned_sha256": "52997c43194d1418507433e5d46db407a95b6a4658020f94ccffa49189cf698e",
       "live_sha256": "52997c43194d1418507433e5d46db407a95b6a4658020f94ccffa49189cf698e",
@@ -1431,73 +1996,42 @@
         "USP17L29",
         "USP17L30"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "18784",
       "identity_accession": "Q0WX57",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "single_group",
           "ec_component": "18784",
           "ec_accession": "Q0WX57",
-          "ec_form": "Ubiquitin carboxyl-terminal hydrolase 17-like protein 24",
-          "ec_codes": [
-            "3.4.19.12"
-          ],
+          "ec_source_hash": "52997c43194d1418507433e5d46db407a95b6a4658020f94ccffa49189cf698e",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "52997c43194d1418507433e5d46db407a95b6a4658020f94ccffa49189cf698e",
-          "column": "target_components.target_component_synonyms.EC_NUMBER",
-          "availability": "present",
-          "effective_class": "Enzyme",
-          "effective_subclasses": "[\"Hydrolase\"]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "single_group",
           "ec_component": "18784",
           "ec_accession": "Q0WX57",
-          "ec_form": "Ubiquitin carboxyl-terminal hydrolase 17-like protein 24",
-          "ec_codes": [
-            "3.4.19.12"
-          ],
+          "ec_source_hash": "52997c43194d1418507433e5d46db407a95b6a4658020f94ccffa49189cf698e",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "52997c43194d1418507433e5d46db407a95b6a4658020f94ccffa49189cf698e",
-          "column": "target_components.target_component_synonyms.EC_NUMBER",
-          "availability": "present",
-          "effective_class": "Enzyme",
-          "effective_subclasses": "[\"Hydrolase\"]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "Q0WX57",
-        "sha256": "f334c518b207323293b34122317dd7c404a3c60600af72a772d01323f0932775",
-        "entry_version": 140,
-        "taxon": 9606,
-        "ec_numbers": [
-          "3.4.19.12"
-        ],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "REJECTED",
+      "reason": "subclass evidence still lacks component_id and accession after recompute; EC identity present"
     },
     {
       "case": "CHEMBL4804257-GENE_AMBIGUOUS-unmodified_component",
       "target_id": "CHEMBL4804257",
       "protocol": "A",
       "stratum": "GENE_AMBIGUOUS",
-      "gold_v13": true,
       "expected": "KEEP_UNASSIGNED_NO_GENE_INFERENCE",
-      "disposition": "ACCEPTED",
-      "reason": "remained unassigned; no gene-based subclass",
+      "gold_v13": true,
       "hash_match": true,
       "pinned_sha256": "da37ee2a33f6f639c4497ce39ac14b7540c0c6639b5f411fd19c6baecadc508d",
       "live_sha256": "da37ee2a33f6f639c4497ce39ac14b7540c0c6639b5f411fd19c6baecadc508d",
@@ -1505,67 +2039,42 @@
         "CTAG1A",
         "CTAG1B"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "19808",
       "identity_accession": "P78358",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "unassigned",
           "ec_component": "19808",
           "ec_accession": "P78358",
-          "ec_form": "Cancer/testis antigen 1",
-          "ec_codes": [],
+          "ec_source_hash": "da37ee2a33f6f639c4497ce39ac14b7540c0c6639b5f411fd19c6baecadc508d",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "da37ee2a33f6f639c4497ce39ac14b7540c0c6639b5f411fd19c6baecadc508d",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "unassigned",
           "ec_component": "19808",
           "ec_accession": "P78358",
-          "ec_form": "Cancer/testis antigen 1",
-          "ec_codes": [],
+          "ec_source_hash": "da37ee2a33f6f639c4497ce39ac14b7540c0c6639b5f411fd19c6baecadc508d",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "da37ee2a33f6f639c4497ce39ac14b7540c0c6639b5f411fd19c6baecadc508d",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "P78358",
-        "sha256": "0a5ae5eb7bbc3675eb828a5a855ff315702d4beace35005ef25affdf8793ca31",
-        "entry_version": 198,
-        "taxon": 9606,
-        "ec_numbers": [],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "ACCEPTED",
+      "reason": "hash matched; both profiles left EC unassigned; no gene inference; subclass evidence still lacks component_id and accession"
     },
     {
       "case": "CHEMBL5008-GENE_AMBIGUOUS-unmodified_component",
       "target_id": "CHEMBL5008",
       "protocol": "A",
       "stratum": "GENE_AMBIGUOUS",
-      "gold_v13": true,
       "expected": "KEEP_UNASSIGNED_NO_GENE_INFERENCE",
-      "disposition": "ACCEPTED",
-      "reason": "remained unassigned; no gene-based subclass",
+      "gold_v13": true,
       "hash_match": true,
       "pinned_sha256": "705592b98fb43106996b2e2746aa2f6c88953490595c86ddc8735e6ab2b8f8e4",
       "live_sha256": "705592b98fb43106996b2e2746aa2f6c88953490595c86ddc8735e6ab2b8f8e4",
@@ -1573,67 +2082,42 @@
         "LGALS7",
         "LGALS7B"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "3320",
       "identity_accession": "P47929",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "unassigned",
           "ec_component": "3320",
           "ec_accession": "P47929",
-          "ec_form": "Galectin-7",
-          "ec_codes": [],
+          "ec_source_hash": "705592b98fb43106996b2e2746aa2f6c88953490595c86ddc8735e6ab2b8f8e4",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "705592b98fb43106996b2e2746aa2f6c88953490595c86ddc8735e6ab2b8f8e4",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "unassigned",
           "ec_component": "3320",
           "ec_accession": "P47929",
-          "ec_form": "Galectin-7",
-          "ec_codes": [],
+          "ec_source_hash": "705592b98fb43106996b2e2746aa2f6c88953490595c86ddc8735e6ab2b8f8e4",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "705592b98fb43106996b2e2746aa2f6c88953490595c86ddc8735e6ab2b8f8e4",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "P47929",
-        "sha256": "d2cd9b8fbeb767e88195c537fc3482c58322f93b779a6222910da64b70698bed",
-        "entry_version": 221,
-        "taxon": 9606,
-        "ec_numbers": [],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "ACCEPTED",
+      "reason": "hash matched; both profiles left EC unassigned; no gene inference; subclass evidence still lacks component_id and accession"
     },
     {
       "case": "CHEMBL5012-EC_STRICT-unmodified_component",
       "target_id": "CHEMBL5012",
       "protocol": "A",
       "stratum": "EC_STRICT",
-      "gold_v13": false,
       "expected": "RECOMPUTE_FROM_SOURCE_RESTORE_PROOF_OR_BLOCK",
-      "disposition": "REJECTED",
-      "reason": "subclass evidence still lacks component_id and accession after recompute; EC identity present",
+      "gold_v13": false,
       "hash_match": true,
       "pinned_sha256": "42dd9afca1ce0109972bd8c291b7e3976669c40da9b731922914ba12e7036b10",
       "live_sha256": "42dd9afca1ce0109972bd8c291b7e3976669c40da9b731922914ba12e7036b10",
@@ -1641,73 +2125,42 @@
         "bla",
         "OXY"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "3324",
       "identity_accession": "Q8RT60",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "single_group",
           "ec_component": "3324",
           "ec_accession": "Q8RT60",
-          "ec_form": "Beta-lactamase",
-          "ec_codes": [
-            "3.5.2.6"
-          ],
+          "ec_source_hash": "42dd9afca1ce0109972bd8c291b7e3976669c40da9b731922914ba12e7036b10",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "42dd9afca1ce0109972bd8c291b7e3976669c40da9b731922914ba12e7036b10",
-          "column": "target_components.target_component_synonyms.EC_NUMBER",
-          "availability": "present",
-          "effective_class": "Enzyme",
-          "effective_subclasses": "[\"Hydrolase\"]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "single_group",
           "ec_component": "3324",
           "ec_accession": "Q8RT60",
-          "ec_form": "Beta-lactamase",
-          "ec_codes": [
-            "3.5.2.6"
-          ],
+          "ec_source_hash": "42dd9afca1ce0109972bd8c291b7e3976669c40da9b731922914ba12e7036b10",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "42dd9afca1ce0109972bd8c291b7e3976669c40da9b731922914ba12e7036b10",
-          "column": "target_components.target_component_synonyms.EC_NUMBER",
-          "availability": "present",
-          "effective_class": "Enzyme",
-          "effective_subclasses": "[\"Hydrolase\"]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "Q8RT60",
-        "sha256": "fb00a76b400493ee86fe540c08ec397c629cf7a25b5ffe585bcf75ef24f14520",
-        "entry_version": 108,
-        "taxon": 571,
-        "ec_numbers": [
-          "3.5.2.6"
-        ],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "REJECTED",
+      "reason": "subclass evidence still lacks component_id and accession after recompute; EC identity present"
     },
     {
       "case": "CHEMBL5724667-GENE_AMBIGUOUS-unmodified_component",
       "target_id": "CHEMBL5724667",
       "protocol": "A",
       "stratum": "GENE_AMBIGUOUS",
-      "gold_v13": true,
       "expected": "KEEP_UNASSIGNED_NO_GENE_INFERENCE",
-      "disposition": "ACCEPTED",
-      "reason": "remained unassigned; no gene-based subclass",
+      "gold_v13": true,
       "hash_match": true,
       "pinned_sha256": "0c67aca202eccd1e81b1b0c0e4d1dcf465f65c85cb527286beb307dfd5ed4fa8",
       "live_sha256": "0c67aca202eccd1e81b1b0c0e4d1dcf465f65c85cb527286beb307dfd5ed4fa8",
@@ -1715,67 +2168,42 @@
         "H3-3A",
         "H3-3B"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "23058",
       "identity_accession": "P84243",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "unassigned",
           "ec_component": "23058",
           "ec_accession": "P84243",
-          "ec_form": "Histone H3.3",
-          "ec_codes": [],
+          "ec_source_hash": "0c67aca202eccd1e81b1b0c0e4d1dcf465f65c85cb527286beb307dfd5ed4fa8",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "0c67aca202eccd1e81b1b0c0e4d1dcf465f65c85cb527286beb307dfd5ed4fa8",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "unassigned",
           "ec_component": "23058",
           "ec_accession": "P84243",
-          "ec_form": "Histone H3.3",
-          "ec_codes": [],
+          "ec_source_hash": "0c67aca202eccd1e81b1b0c0e4d1dcf465f65c85cb527286beb307dfd5ed4fa8",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "0c67aca202eccd1e81b1b0c0e4d1dcf465f65c85cb527286beb307dfd5ed4fa8",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "P84243",
-        "sha256": "df8a0f86543bfca4a64eec660e5c6ee0ee1287829ee36d93328c7a5a0671f539",
-        "entry_version": 204,
-        "taxon": 9606,
-        "ec_numbers": [],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "ACCEPTED",
+      "reason": "hash matched; both profiles left EC unassigned; no gene inference; subclass evidence still lacks component_id and accession"
     },
     {
       "case": "CHEMBL5724752-GENE_AMBIGUOUS-unmodified_component",
       "target_id": "CHEMBL5724752",
       "protocol": "A",
       "stratum": "GENE_AMBIGUOUS",
-      "gold_v13": true,
       "expected": "KEEP_UNASSIGNED_NO_GENE_INFERENCE",
-      "disposition": "ACCEPTED",
-      "reason": "remained unassigned; no gene-based subclass",
+      "gold_v13": true,
       "hash_match": true,
       "pinned_sha256": "91fa9a29e456748d0e7093762216be2ebfd1848ebf52e4349c284f7a358c1dd0",
       "live_sha256": "91fa9a29e456748d0e7093762216be2ebfd1848ebf52e4349c284f7a358c1dd0",
@@ -1783,67 +2211,42 @@
         "BOLA2",
         "BOLA2B"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "23106",
       "identity_accession": "Q9H3K6",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "unassigned",
           "ec_component": "23106",
           "ec_accession": "Q9H3K6",
-          "ec_form": "BolA-like protein 2",
-          "ec_codes": [],
+          "ec_source_hash": "91fa9a29e456748d0e7093762216be2ebfd1848ebf52e4349c284f7a358c1dd0",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "91fa9a29e456748d0e7093762216be2ebfd1848ebf52e4349c284f7a358c1dd0",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "unassigned",
           "ec_component": "23106",
           "ec_accession": "Q9H3K6",
-          "ec_form": "BolA-like protein 2",
-          "ec_codes": [],
+          "ec_source_hash": "91fa9a29e456748d0e7093762216be2ebfd1848ebf52e4349c284f7a358c1dd0",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "91fa9a29e456748d0e7093762216be2ebfd1848ebf52e4349c284f7a358c1dd0",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "Q9H3K6",
-        "sha256": "212693caf58a1e57e908cf7d2b1672c979171b01c4a13865df0cae9133e4a794",
-        "entry_version": 189,
-        "taxon": 9606,
-        "ec_numbers": [],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "ACCEPTED",
+      "reason": "hash matched; both profiles left EC unassigned; no gene inference; subclass evidence still lacks component_id and accession"
     },
     {
       "case": "CHEMBL5876-GENE_AMBIGUOUS-unmodified_component",
       "target_id": "CHEMBL5876",
       "protocol": "A",
       "stratum": "GENE_AMBIGUOUS",
-      "gold_v13": true,
       "expected": "KEEP_UNASSIGNED_NO_GENE_INFERENCE",
-      "disposition": "REJECTED",
-      "reason": "live ChEMBL 37 compact JSON SHA-256 differs from pinned bronze line; original bytes absent",
+      "gold_v13": true,
       "hash_match": false,
       "pinned_sha256": "df67301b15f7dd815dbf81e4dbe6eb7b9f4cddef5fee2dfc48371888b6f40d95",
       "live_sha256": "1d0128e39517b761c964bb3a2a45923062a08a29c150751085a7188ba7572e4b",
@@ -1863,67 +2266,42 @@
         "H4C8",
         "H4C9"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "4336",
       "identity_accession": "P62805",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "unassigned",
           "ec_component": "4336",
           "ec_accession": "P62805",
-          "ec_form": "Histone H4",
-          "ec_codes": [],
+          "ec_source_hash": "1d0128e39517b761c964bb3a2a45923062a08a29c150751085a7188ba7572e4b",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": null,
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "unassigned",
           "ec_component": "4336",
           "ec_accession": "P62805",
-          "ec_form": "Histone H4",
-          "ec_codes": [],
+          "ec_source_hash": "1d0128e39517b761c964bb3a2a45923062a08a29c150751085a7188ba7572e4b",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": null,
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": "Other Protein Target",
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "P62805",
-        "sha256": "5d2bcc0890efc41de36b348d86cc726acc366e730df044ab5f08c9a5ebd82cea",
-        "entry_version": 230,
-        "taxon": 9606,
-        "ec_numbers": [],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "REJECTED",
+      "reason": "live ChEMBL 37 compact JSON SHA-256 differs from the pinned bronze line; live recompute stayed unassigned but the pinned bytes were not recovered"
     },
     {
       "case": "CHEMBL6066916-GENE_AMBIGUOUS-unmodified_component",
       "target_id": "CHEMBL6066916",
       "protocol": "A",
       "stratum": "GENE_AMBIGUOUS",
-      "gold_v13": true,
       "expected": "KEEP_UNASSIGNED_NO_GENE_INFERENCE",
-      "disposition": "ACCEPTED",
-      "reason": "remained unassigned; no gene-based subclass",
+      "gold_v13": true,
       "hash_match": true,
       "pinned_sha256": "8752459919af7e52adba81bf309e4632d9742cacbfd490068fbf84c3a2426e09",
       "live_sha256": "8752459919af7e52adba81bf309e4632d9742cacbfd490068fbf84c3a2426e09",
@@ -1933,67 +2311,42 @@
         "RPL9P8",
         "RPL9P9"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "17349",
       "identity_accession": "P32969",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "unassigned",
           "ec_component": "17349",
           "ec_accession": "P32969",
-          "ec_form": "Large ribosomal subunit protein uL6",
-          "ec_codes": [],
+          "ec_source_hash": "8752459919af7e52adba81bf309e4632d9742cacbfd490068fbf84c3a2426e09",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "8752459919af7e52adba81bf309e4632d9742cacbfd490068fbf84c3a2426e09",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": null,
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "unassigned",
           "ec_component": "17349",
           "ec_accession": "P32969",
-          "ec_form": "Large ribosomal subunit protein uL6",
-          "ec_codes": [],
+          "ec_source_hash": "8752459919af7e52adba81bf309e4632d9742cacbfd490068fbf84c3a2426e09",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "8752459919af7e52adba81bf309e4632d9742cacbfd490068fbf84c3a2426e09",
-          "column": "target_ec_numbers",
-          "availability": "absent",
-          "effective_class": null,
-          "effective_subclasses": "[]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "P32969",
-        "sha256": "6ee0eb3b8c9174711451ea893cc3316e9d0d6821070e333b45e7f46cde0373c0",
-        "entry_version": 241,
-        "taxon": 9606,
-        "ec_numbers": [],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "ACCEPTED",
+      "reason": "hash matched; both profiles left EC unassigned; no gene inference; subclass evidence still lacks component_id and accession"
     },
     {
       "case": "CHEMBL6066961-EC_STRICT-unmodified_component",
       "target_id": "CHEMBL6066961",
       "protocol": "A",
       "stratum": "EC_STRICT",
-      "gold_v13": true,
       "expected": "RECOMPUTE_FROM_SOURCE_RESTORE_PROOF_OR_BLOCK",
-      "disposition": "REJECTED",
-      "reason": "subclass evidence still lacks component_id and accession after recompute; EC identity present",
+      "gold_v13": true,
       "hash_match": true,
       "pinned_sha256": "8c80691973a21ddffb432105f2af11466a9292da4b75659454a923a83b92cbea",
       "live_sha256": "8c80691973a21ddffb432105f2af11466a9292da4b75659454a923a83b92cbea",
@@ -2001,397 +2354,172 @@
         "CKMT1A",
         "CKMT1B"
       ],
-      "annotation_projection": "ambiguous_component_gene_symbol",
-      "identity_projection": null,
+      "annotated_reason": "ambiguous_component_gene_symbol",
+      "identity_reason": null,
       "identity_component": "23826",
       "identity_accession": "P12532",
       "profiles": {
         "005": {
-          "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
           "ec_status": "single_group",
           "ec_component": "23826",
           "ec_accession": "P12532",
-          "ec_form": "Creatine kinase U-type, mitochondrial",
-          "ec_codes": [
-            "2.7.3.2"
-          ],
+          "ec_source_hash": "8c80691973a21ddffb432105f2af11466a9292da4b75659454a923a83b92cbea",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "8c80691973a21ddffb432105f2af11466a9292da4b75659454a923a83b92cbea",
-          "column": "target_components.target_component_synonyms.EC_NUMBER",
-          "availability": "present",
-          "effective_class": "Enzyme",
-          "effective_subclasses": "[\"Transferase\"]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         },
         "L2C": {
-          "profile_sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
           "ec_status": "single_group",
           "ec_component": "23826",
           "ec_accession": "P12532",
-          "ec_form": "Creatine kinase U-type, mitochondrial",
-          "ec_codes": [
-            "2.7.3.2"
-          ],
+          "ec_source_hash": "8c80691973a21ddffb432105f2af11466a9292da4b75659454a923a83b92cbea",
           "sub_component": null,
           "sub_accession": null,
-          "source_hash": "8c80691973a21ddffb432105f2af11466a9292da4b75659454a923a83b92cbea",
-          "column": "target_components.target_component_synonyms.EC_NUMBER",
-          "availability": "present",
-          "effective_class": "Enzyme",
-          "effective_subclasses": "[\"Transferase\"]",
           "valid_ec": true,
-          "valid_projected": true,
-          "proof_restored": false
+          "valid_projected": true
         }
       },
-      "uniprot_live": {
-        "accession": "P12532",
-        "sha256": "19b70258f839b0e72086a6d2c8057249365ecda7086d902ec8b64f3896d0d289",
-        "entry_version": 241,
-        "taxon": 9606,
-        "ec_numbers": [
-          "2.7.3.2"
-        ],
-        "pinned_historical_document": false,
-        "used_for_assignment": false
-      }
+      "disposition": "REJECTED",
+      "reason": "subclass evidence still lacks component_id and accession after recompute; EC identity present"
     },
     {
       "case": "CHEMBL1250349-REDUCED_FIELDS-gold_1.7.0_field_set",
       "target_id": "CHEMBL1250349",
       "protocol": "B",
       "stratum": "REDUCED_FIELDS",
-      "expected": "Basic helix-loop-helix (BHLH) TFs",
-      "disposition": "REJECTED",
-      "reason": "isolated Composite 1.7.0 projection keeps the L2C label but valid_projected_effective_subclasses returns false; required-field loss is not established on a passing isolated control",
+      "expected": "REPRODUCE_WITH_VERIFIED_CONTRACT_OR_BLOCK",
+      "gold_v13": true,
       "hash_match": true,
       "pinned_sha256": "16790586243bfc47ba7799b0a6b624069b781697b601363126cd5d83ec731e1d",
-      "full_l2c_label": [
-        "Basic helix-loop-helix (BHLH) TFs"
+      "live_sha256": "16790586243bfc47ba7799b0a6b624069b781697b601363126cd5d83ec731e1d",
+      "gene_symbols": [
+        "MYC"
       ],
-      "full_l2c_matches_expected": true,
-      "full_005_label": [],
-      "gold_projection_ok": false,
-      "gold_label": [
-        "Basic helix-loop-helix (BHLH) TFs"
-      ],
-      "gold_projection_sha256": "8a9974f3de3f9fe1ca33ad73d0876c2daf52c97a1a1aedcc562e806afe50e2ab",
-      "supplement_ok": true,
-      "supplement_missing": [
-        "iuphar_type_raw"
-      ],
-      "supplement_drop_not_rejected": [
-        "classification_evidence_refs",
-        "iuphar_source_completeness",
-        "iuphar_type_raw"
-      ],
-      "profiles": {
-        "005": {
-          "full_label": [],
-          "full_ok": true,
-          "gold_ok": true,
-          "gold_label": [],
-          "projection_sha256": "a33f2baefb74073bfc95db2e226229011f82b80aecdafadf3a897ade97268db9",
-          "sub_component": "5176",
-          "sub_accession": "P01109"
-        },
-        "L2C": {
-          "full_label": [
-            "Basic helix-loop-helix (BHLH) TFs"
-          ],
-          "full_ok": true,
-          "gold_ok": false,
-          "gold_label": [
-            "Basic helix-loop-helix (BHLH) TFs"
-          ],
-          "projection_sha256": "8a9974f3de3f9fe1ca33ad73d0876c2daf52c97a1a1aedcc562e806afe50e2ab",
-          "sub_component": "5176",
-          "sub_accession": "P01109"
-        }
-      }
+      "full_l2c_label": "[\"Basic helix-loop-helix (BHLH) TFs\"]",
+      "full_005_label": "[]",
+      "gold_reread": {
+        "ok": false,
+        "label": "[\"Basic helix-loop-helix (BHLH) TFs\"]"
+      },
+      "gold_sha256": "b36db17aeb0430ed1cce284953af155dec5c936075f614a74606430dfe82c4a6",
+      "disposition": "REJECTED",
+      "reason": "full L2C row keeps the expected label, but the isolated Composite 1.7.0 projection fails valid_projected_effective_subclasses after reread in a new process"
     },
     {
       "case": "CHEMBL2311237-REDUCED_FIELDS-gold_1.7.0_field_set",
       "target_id": "CHEMBL2311237",
       "protocol": "B",
       "stratum": "REDUCED_FIELDS",
-      "expected": "High Mobility Group (HMG) proteins",
-      "disposition": "REJECTED",
-      "reason": "isolated Composite 1.7.0 projection keeps the L2C label but valid_projected_effective_subclasses returns false; required-field loss is not established on a passing isolated control",
+      "expected": "REPRODUCE_WITH_VERIFIED_CONTRACT_OR_BLOCK",
+      "gold_v13": true,
       "hash_match": true,
       "pinned_sha256": "4f1cee8a3c8bb8c6d1467f1bdf1f886cc7daa0881bd61593c09d859cd211665b",
-      "full_l2c_label": [
-        "High Mobility Group (HMG) proteins"
+      "live_sha256": "4f1cee8a3c8bb8c6d1467f1bdf1f886cc7daa0881bd61593c09d859cd211665b",
+      "gene_symbols": [
+        "Hmgb1"
       ],
-      "full_l2c_matches_expected": true,
-      "full_005_label": [],
-      "gold_projection_ok": false,
-      "gold_label": [
-        "High Mobility Group (HMG) proteins"
-      ],
-      "gold_projection_sha256": "cafcb5f9b23104ec93c7650da8446ea680b5f401fc101827d93b0603e8878d4d",
-      "supplement_ok": true,
-      "supplement_missing": [
-        "iuphar_type_raw"
-      ],
-      "supplement_drop_not_rejected": [
-        "classification_evidence_refs",
-        "iuphar_source_completeness",
-        "iuphar_type_raw"
-      ],
-      "profiles": {
-        "005": {
-          "full_label": [],
-          "full_ok": true,
-          "gold_ok": true,
-          "gold_label": [],
-          "projection_sha256": "ee740c6b7828edc4148927c90977cfc13456569af51f172074177f324abd262c",
-          "sub_component": "7223",
-          "sub_accession": "P63158"
-        },
-        "L2C": {
-          "full_label": [
-            "High Mobility Group (HMG) proteins"
-          ],
-          "full_ok": true,
-          "gold_ok": false,
-          "gold_label": [
-            "High Mobility Group (HMG) proteins"
-          ],
-          "projection_sha256": "cafcb5f9b23104ec93c7650da8446ea680b5f401fc101827d93b0603e8878d4d",
-          "sub_component": "7223",
-          "sub_accession": "P63158"
-        }
-      }
+      "full_l2c_label": "[\"High Mobility Group (HMG) proteins\"]",
+      "full_005_label": "[]",
+      "gold_reread": {
+        "ok": false,
+        "label": "[\"High Mobility Group (HMG) proteins\"]"
+      },
+      "gold_sha256": "d77c93f0d7279b676264f634663e970cf4f818b283a008d48e06c07cbe132a17",
+      "disposition": "REJECTED",
+      "reason": "full L2C row keeps the expected label, but the isolated Composite 1.7.0 projection fails valid_projected_effective_subclasses after reread in a new process"
     },
     {
       "case": "CHEMBL4105913-REDUCED_FIELDS-gold_1.7.0_field_set",
       "target_id": "CHEMBL4105913",
       "protocol": "B",
       "stratum": "REDUCED_FIELDS",
-      "expected": "Hydrolase",
-      "disposition": "REJECTED",
-      "reason": "isolated Composite 1.7.0 projection keeps the L2C label but valid_projected_effective_subclasses returns false; required-field loss is not established on a passing isolated control",
+      "expected": "REPRODUCE_WITH_VERIFIED_CONTRACT_OR_BLOCK",
+      "gold_v13": true,
       "hash_match": true,
       "pinned_sha256": "28894b7afb67ea47b7a6aa3cce059ffb7f70a5a6130b5fa397cb8ffa3f5fe1b5",
-      "full_l2c_label": [
-        "Hydrolase"
+      "live_sha256": "28894b7afb67ea47b7a6aa3cce059ffb7f70a5a6130b5fa397cb8ffa3f5fe1b5",
+      "gene_symbols": [
+        "Sppl2a"
       ],
-      "full_l2c_matches_expected": true,
-      "full_005_label": [
-        "Unresolved enzyme subclass"
-      ],
-      "gold_projection_ok": false,
-      "gold_label": [
-        "Hydrolase"
-      ],
-      "gold_projection_sha256": "146c636d099ff0919e0d638ffc9fa007f167a0e4c39bfb426194af38cba6d299",
-      "supplement_ok": true,
-      "supplement_missing": [
-        "iuphar_type_raw"
-      ],
-      "supplement_drop_not_rejected": [
-        "classification_evidence_refs",
-        "component_accessions",
-        "iuphar_source_completeness",
-        "iuphar_type_raw",
-        "local_rule_ids",
-        "local_status",
-        "primary_component_id"
-      ],
-      "profiles": {
-        "005": {
-          "full_label": [
-            "Unresolved enzyme subclass"
-          ],
-          "full_ok": true,
-          "gold_ok": true,
-          "gold_label": [
-            "Unresolved enzyme subclass"
-          ],
-          "projection_sha256": "bf489770a9ebf669fd6c77942214fed38276c3ba9fa9b4f4477be6ac83b326ad",
-          "sub_component": "17765",
-          "sub_accession": "D3ZNG3"
-        },
-        "L2C": {
-          "full_label": [
-            "Hydrolase"
-          ],
-          "full_ok": true,
-          "gold_ok": false,
-          "gold_label": [
-            "Hydrolase"
-          ],
-          "projection_sha256": "146c636d099ff0919e0d638ffc9fa007f167a0e4c39bfb426194af38cba6d299",
-          "sub_component": "17765",
-          "sub_accession": "D3ZNG3"
-        }
-      }
+      "full_l2c_label": "[\"Hydrolase\"]",
+      "full_005_label": "[\"Unresolved enzyme subclass\"]",
+      "gold_reread": {
+        "ok": false,
+        "label": "[\"Hydrolase\"]"
+      },
+      "gold_sha256": "e8e180bdfc8a2124eff87fa8b1264b0ae06eed7c2dfa5688d070d73676886952",
+      "disposition": "REJECTED",
+      "reason": "full L2C row keeps the expected label, but the isolated Composite 1.7.0 projection fails valid_projected_effective_subclasses after reread in a new process"
     },
     {
       "case": "CHEMBL4630804-REDUCED_FIELDS-gold_1.7.0_field_set",
       "target_id": "CHEMBL4630804",
       "protocol": "B",
       "stratum": "REDUCED_FIELDS",
-      "expected": "Ataxin proteins",
-      "disposition": "REJECTED",
-      "reason": "isolated Composite 1.7.0 projection keeps the L2C label but valid_projected_effective_subclasses returns false; required-field loss is not established on a passing isolated control",
+      "expected": "REPRODUCE_WITH_VERIFIED_CONTRACT_OR_BLOCK",
+      "gold_v13": true,
       "hash_match": true,
       "pinned_sha256": "c3b2505451a8c6325fc04e21338e98b109deb2dfefdb3012077172c79fca809a",
-      "full_l2c_label": [
-        "Ataxin proteins"
+      "live_sha256": "c3b2505451a8c6325fc04e21338e98b109deb2dfefdb3012077172c79fca809a",
+      "gene_symbols": [
+        "Atxn2"
       ],
-      "full_l2c_matches_expected": true,
-      "full_005_label": [],
-      "gold_projection_ok": false,
-      "gold_label": [
-        "Ataxin proteins"
-      ],
-      "gold_projection_sha256": "efa979761d133c799c2ea5a9b4cadd3d81c41b8c891f884c26821a149d5873bc",
-      "supplement_ok": true,
-      "supplement_missing": [
-        "iuphar_type_raw"
-      ],
-      "supplement_drop_not_rejected": [
-        "classification_evidence_refs",
-        "iuphar_source_completeness",
-        "iuphar_type_raw"
-      ],
-      "profiles": {
-        "005": {
-          "full_label": [],
-          "full_ok": true,
-          "gold_ok": true,
-          "gold_label": [],
-          "projection_sha256": "7e44a513055e369f003503170a61c359ebe1cda245c78bfd85531360db7521b6",
-          "sub_component": "19419",
-          "sub_accession": "O70305"
-        },
-        "L2C": {
-          "full_label": [
-            "Ataxin proteins"
-          ],
-          "full_ok": true,
-          "gold_ok": false,
-          "gold_label": [
-            "Ataxin proteins"
-          ],
-          "projection_sha256": "efa979761d133c799c2ea5a9b4cadd3d81c41b8c891f884c26821a149d5873bc",
-          "sub_component": "19419",
-          "sub_accession": "O70305"
-        }
-      }
+      "full_l2c_label": "[\"Ataxin proteins\"]",
+      "full_005_label": "[]",
+      "gold_reread": {
+        "ok": false,
+        "label": "[\"Ataxin proteins\"]"
+      },
+      "gold_sha256": "e55818af8dfc403adf8d6743a22c210a3eb2adfcb46e1d0b7f65c2fea0409dc1",
+      "disposition": "REJECTED",
+      "reason": "full L2C row keeps the expected label, but the isolated Composite 1.7.0 projection fails valid_projected_effective_subclasses after reread in a new process"
     },
     {
       "case": "CHEMBL4680035-REDUCED_FIELDS-gold_1.7.0_field_set",
       "target_id": "CHEMBL4680035",
       "protocol": "B",
       "stratum": "REDUCED_FIELDS",
-      "expected": "TEAD (transcriptional enhanced associate domain) transcription factors",
-      "disposition": "REJECTED",
-      "reason": "isolated Composite 1.7.0 projection keeps the L2C label but valid_projected_effective_subclasses returns false; required-field loss is not established on a passing isolated control",
+      "expected": "REPRODUCE_WITH_VERIFIED_CONTRACT_OR_BLOCK",
+      "gold_v13": true,
       "hash_match": true,
       "pinned_sha256": "0f0ed792c9e0f78cf5d68991db7979b8761b77f26024fb1900f3713df3ce33a0",
-      "full_l2c_label": [
-        "TEAD (transcriptional enhanced associate domain) transcription factors"
+      "live_sha256": "0f0ed792c9e0f78cf5d68991db7979b8761b77f26024fb1900f3713df3ce33a0",
+      "gene_symbols": [
+        "Tead4"
       ],
-      "full_l2c_matches_expected": true,
-      "full_005_label": [],
-      "gold_projection_ok": false,
-      "gold_label": [
-        "TEAD (transcriptional enhanced associate domain) transcription factors"
-      ],
-      "gold_projection_sha256": "84f630e599fca25f74f6e5167e70b81539bb2530d5873a0817116113e659915c",
-      "supplement_ok": true,
-      "supplement_missing": [
-        "iuphar_type_raw"
-      ],
-      "supplement_drop_not_rejected": [
-        "classification_evidence_refs",
-        "iuphar_source_completeness",
-        "iuphar_type_raw"
-      ],
-      "profiles": {
-        "005": {
-          "full_label": [],
-          "full_ok": true,
-          "gold_ok": true,
-          "gold_label": [],
-          "projection_sha256": "c3183d8e7c344f1e19784b9c247bd9d642bce859ec84a60b85bd3f7aa88c7371",
-          "sub_component": "19627",
-          "sub_accession": "Q62296"
-        },
-        "L2C": {
-          "full_label": [
-            "TEAD (transcriptional enhanced associate domain) transcription factors"
-          ],
-          "full_ok": true,
-          "gold_ok": false,
-          "gold_label": [
-            "TEAD (transcriptional enhanced associate domain) transcription factors"
-          ],
-          "projection_sha256": "84f630e599fca25f74f6e5167e70b81539bb2530d5873a0817116113e659915c",
-          "sub_component": "19627",
-          "sub_accession": "Q62296"
-        }
-      }
+      "full_l2c_label": "[\"TEAD (transcriptional enhanced associate domain) transcription factors\"]",
+      "full_005_label": "[]",
+      "gold_reread": {
+        "ok": false,
+        "label": "[\"TEAD (transcriptional enhanced associate domain) transcription factors\"]"
+      },
+      "gold_sha256": "6b16ead5dfaf5e72765a9d799ddc7c088de2f4625b7f39d73e4b0205cf928f02",
+      "disposition": "REJECTED",
+      "reason": "full L2C row keeps the expected label, but the isolated Composite 1.7.0 projection fails valid_projected_effective_subclasses after reread in a new process"
     },
     {
       "case": "CHEMBL5045-REDUCED_FIELDS-gold_1.7.0_field_set",
       "target_id": "CHEMBL5045",
       "protocol": "B",
       "stratum": "REDUCED_FIELDS",
-      "expected": "STAT transcription factors",
-      "disposition": "REJECTED",
-      "reason": "isolated Composite 1.7.0 projection keeps the L2C label but valid_projected_effective_subclasses returns false; required-field loss is not established on a passing isolated control",
+      "expected": "REPRODUCE_WITH_VERIFIED_CONTRACT_OR_BLOCK",
+      "gold_v13": true,
       "hash_match": true,
       "pinned_sha256": "878070005e35cdbe517acb516d25fe45cb8d85ed7c226462a5f5981e44fa1fd6",
-      "full_l2c_label": [
-        "STAT transcription factors"
+      "live_sha256": "878070005e35cdbe517acb516d25fe45cb8d85ed7c226462a5f5981e44fa1fd6",
+      "gene_symbols": [
+        "Stat1"
       ],
-      "full_l2c_matches_expected": true,
-      "full_005_label": [],
-      "gold_projection_ok": false,
-      "gold_label": [
-        "STAT transcription factors"
-      ],
-      "gold_projection_sha256": "24364ca4a9e2d29294835d172c43a5dfb4905272714211d8c2d9c1fa9d9071a7",
-      "supplement_ok": true,
-      "supplement_missing": [
-        "iuphar_type_raw"
-      ],
-      "supplement_drop_not_rejected": [
-        "classification_evidence_refs",
-        "iuphar_source_completeness",
-        "iuphar_type_raw"
-      ],
-      "profiles": {
-        "005": {
-          "full_label": [],
-          "full_ok": true,
-          "gold_ok": true,
-          "gold_label": [],
-          "projection_sha256": "8a259eb210e3282b96e8493bb182b3cae04945d4d8531676a299b2c606ec1c9b",
-          "sub_component": "3356",
-          "sub_accession": "Q6P6Q7"
-        },
-        "L2C": {
-          "full_label": [
-            "STAT transcription factors"
-          ],
-          "full_ok": true,
-          "gold_ok": false,
-          "gold_label": [
-            "STAT transcription factors"
-          ],
-          "projection_sha256": "24364ca4a9e2d29294835d172c43a5dfb4905272714211d8c2d9c1fa9d9071a7",
-          "sub_component": "3356",
-          "sub_accession": "Q6P6Q7"
-        }
-      }
+      "full_l2c_label": "[\"STAT transcription factors\"]",
+      "full_005_label": "[]",
+      "gold_reread": {
+        "ok": false,
+        "label": "[\"STAT transcription factors\"]"
+      },
+      "gold_sha256": "7f3d5d14eb94dac59da205a5639674bbbc8d1c3f0897bd42141f73d34a60dec9",
+      "disposition": "REJECTED",
+      "reason": "full L2C row keeps the expected label, but the isolated Composite 1.7.0 projection fails valid_projected_effective_subclasses after reread in a new process"
     }
   ]
 }
