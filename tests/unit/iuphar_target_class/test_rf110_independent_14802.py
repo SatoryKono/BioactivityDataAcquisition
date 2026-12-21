@@ -119,6 +119,8 @@ def test_no_go_and_artifact_bindings():
             "14812/eligibility.csv",
             "14812/summary.json",
             "14802/verdicts.csv",
+            "14804/summary.json",
+            "14804/decisions.csv",
         }
     )
     assert set(AUDIT["sha256"]) == required
@@ -341,3 +343,22 @@ def test_local_coverage_is_not_credited():
         "unchanged",
         "forged_hash",
     }
+
+
+def test_research_build_still_denies_all_979_decisions():
+    summary = json.loads((EVIDENCE / "14804/summary.json").read_bytes())
+    research = _index(_rows("14804/decisions.csv"))
+    registry = _index(_rows("14812/eligibility.csv"))
+    assert summary["versions"] == AUDIT["versions"]
+    assert summary["hashes"]["release_with_receipt"] is None
+    assert summary["accepted"] == summary["writes"] == 0
+    assert len(research) == 979 and research.keys() == registry.keys()
+    for key, row in research.items():
+        assert row["activation"] == "EXCLUDED" and row["l2d_admission"] == "DENIED"
+        for field in (
+            "decision_id",
+            "bound_decision_sha256",
+            "reason",
+            "l2d_admission",
+        ):
+            assert row[field] == registry[key][field], (key, field)
