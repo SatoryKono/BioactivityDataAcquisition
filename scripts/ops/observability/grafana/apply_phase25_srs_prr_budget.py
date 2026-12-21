@@ -2108,6 +2108,11 @@ def apply_control_plane(data: dict[str, Any]) -> None:
     )
     for key in ("datasource", "targets", "transformations", "fieldConfig"):
         action.pop(key, None)
+    checks_url = _by_id(data, 9422)["links"][0]["url"]
+    for panel in _walk(data["panels"]):
+        for link in panel.get("links", []):
+            if link.get("url") == checks_url:
+                link["title"] = "Review Exact Replay Checks"
     _ensure_field_projection(_by_id(data, 9423), _REPLAY_CHECK_FIELDS)
     _stamp_checkpoint_empty_rows(data)
 

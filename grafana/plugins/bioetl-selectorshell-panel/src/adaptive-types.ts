@@ -8,6 +8,8 @@ export interface AdaptiveTableOptions extends SelectorShellOptions {
     requestHref: string;
     catalogHref: string;
     checksHref: string;
+    catalogLabel?: string;
+    checksLabel?: string;
     nextActions?: Readonly<Record<string, string>>;
   };
   currentView?: {

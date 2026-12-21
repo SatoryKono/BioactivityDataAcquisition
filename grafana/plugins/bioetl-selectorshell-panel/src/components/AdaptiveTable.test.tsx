@@ -108,7 +108,7 @@ it('compares twenty recent runs at the audit width with exact row actions', () =
       return 'success';
     }),
     getLinks: field.name === 'Overview' ? (({ valueRowIndex }: { valueRowIndex: number }) => [
-      { href: `/d/bioetl-overview-v2/3-run-overview?var-run_id=${runIds[valueRowIndex]}`, title: 'Run Overview', target: '_self' },
+      { href: `/d/bioetl-overview-v2/3-run-overview?var-run_id=${runIds[valueRowIndex]}`, title: 'Open Run Overview', target: '_self' },
     ]) as Field['getLinks'] : undefined,
   }));
   const options = { ...panel.options, sortBy: [{ displayName: 'Started (browser time)', desc: true }] };
@@ -123,7 +123,7 @@ it('compares twenty recent runs at the audit width with exact row actions', () =
   expect(rows[19]).toHaveTextContent('chembl_pipeline_0');
   expect(rows[4]).toHaveTextContent('1015');
   expect(rows[4]).toHaveTextContent('success');
-  expect(within(rows[4]).getByRole('link', { name: 'Open Overview' })).toHaveAttribute(
+  expect(within(rows[4]).getByRole('link', { name: 'Open Run Overview' })).toHaveAttribute(
     'href', `/d/bioetl-overview-v2/3-run-overview?var-run_id=${runIds[15]}`
   );
   fireEvent.click(within(rows[4]).getByRole('button', { name: 'Details for 00000015' }));
@@ -294,7 +294,7 @@ it('keeps complete provider-qualified pipelines and links across compact catalog
     for (const br of cell.querySelectorAll('wbr')) {
       expect(br.previousSibling?.textContent).toMatch(/_$/);
     }
-    expect(screen.getByRole('link', { name: 'Open Overview' })).toHaveAttribute('href', overviewUrl(index));
+    expect(screen.getByRole('link', { name: 'Open Run Overview' })).toHaveAttribute('href', overviewUrl(index));
   }
   expect(screen.getByRole('button', { name: 'Next run' })).toBeDisabled();
   expect(frame.fields.find(field => field.name === 'pipeline')!.values).toEqual(pipelines);
@@ -741,11 +741,11 @@ it('keeps the primary Overview action and copyable UTC start in the narrow catal
     config: { custom: { hidden: true } },
   });
   const overview = fields.find((field) => field.name === 'Overview')!;
-  overview.getLinks = () => [{ href: '/d/overview?var-run_id=' + ids[0], title: 'Run Overview', target: '_self', origin: overview }];
+  overview.getLinks = () => [{ href: '/d/overview?var-run_id=' + ids[0], title: 'Open Run Overview', target: '_self', origin: overview }];
   panel.options.compactFields = ['Started (browser time)', 'Pipeline', 'Run ID', 'Overview'];
 
   render(<AdaptiveTable {...panel} />);
-  expect(screen.getByRole('link', { name: 'Open Overview' }))
+  expect(screen.getByRole('link', { name: 'Open Run Overview' }))
     .toHaveAttribute('href', '/d/overview?var-run_id=' + ids[0]);
   fireEvent.click(screen.getByRole('button', { name: 'Details' }));
   const dialog = within(screen.getByRole('dialog', { name: 'Run details' }));
