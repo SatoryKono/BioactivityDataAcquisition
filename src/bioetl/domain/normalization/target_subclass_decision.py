@@ -85,18 +85,31 @@ def ion_channel_decision(
     )
 
 
-def _has_nuclear_subclass(row: Mapping[str, object]) -> bool:
-    labels = json.loads(str(row.get("effective_subclasses") or "[]"))
-    return NUCLEAR_RECEPTOR_SUBCLASS in labels
+def _matches_unprojected_subclasses(row: Mapping[str, object]) -> bool:
+    """Check the persisted selection when no explicit projection supersedes it."""
+    current = row.get("effective_subclasses")
+    if NUCLEAR_RECEPTOR_SUBCLASS in json.loads(str(current or "[]")):
+        return False
+    if row.get("effective_class") not in ("Receptor", _ION_CHANNEL):
+        return True
+    source = row.get("effective_source")
+    if source == "iuphar_normalized":
+        return current == row.get("iuphar_subclasses", "[]")
+    if source == "local_rule":
+        # Composite omits local_subclasses and cannot attest a nonempty local set.
+        return current == row.get("local_subclasses", "[]")
+    return current == "[]"
 
 
 def matches_effective_projection(
     row: Mapping[str, object], expected: Mapping[str, object]
 ) -> bool:
-    """Reject legacy class labels and unsupported nuclear-receptor labels."""
+    """Require either the explicit projection or the original source labels."""
     if re.match(LEGACY_EFFECTIVE_CLASS_PATTERN, str(row.get("effective_class"))):
         return False
-    if "effective_subclasses" not in expected and _has_nuclear_subclass(row):
+    if "effective_subclasses" not in expected and not _matches_unprojected_subclasses(
+        row
+    ):
         return False
     return all(row.get(key) == value for key, value in expected.items())
 
