@@ -62,8 +62,8 @@
     }
   ],
   "current_live_metrics_provenance": {
-    "source_inventory_sha256": "67b39f7d541524c65c853c51bcd226eddb5fe5234f7c5d8d41e112563e191d3f",
-    "source_tree_sha256": "45f1075db24e98fa66052428e33f1c1535dfc6f6b58dcc5ea5d09c0cd5fee8ae",
+    "source_inventory_sha256": "4cb3154aeab862114a24946ea48c21b4bf3d4e7272ff83576900c0b588dfcaf4",
+    "source_tree_sha256": "db1d57b788e8ff4d7b86c6e2b8e7fd2c19cdbf3d357463ef4dbb0984fdc36ad6",
     "derived_by": "scripts/engineering/qa/_refresh_issue5376_live_metrics.py",
     "semantics": "Live retained-inventory binding; raw W44 regression ledger is separate."
   }
