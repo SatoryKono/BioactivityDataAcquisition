@@ -1,0 +1,78 @@
+{
+  "issue": 15101,
+  "source": "reports/audit-runs/etl-16-15037-20261221/restored-rf103/reports/local/gold13-0025-a58d6f14/a2/full/data/output",
+  "destination": "data/campaigns/target-classification-15101/output",
+  "tables": {
+    "target_silver": {
+      "delta_id": "459c236d-0274-4fc3-9287-a092625ae9be",
+      "version": 0,
+      "rows": 10714
+    },
+    "target_gold": {
+      "delta_id": "c7398de6-1602-4a86-a1df-894efa019ce7",
+      "version": 0,
+      "rows": 9142
+    },
+    "composite_silver_classification_projection": {
+      "delta_id": "8e3edebf-c5c6-4ff8-a41e-4841002051ea",
+      "version": 0,
+      "rows": 10714
+    },
+    "composite_gold_classification_projection": {
+      "delta_id": "2743ffb3-0d59-4721-af06-5fa0983b787d",
+      "version": 0,
+      "rows": 9142
+    }
+  },
+  "preserved": 5525,
+  "class_and_subclass": 9121,
+  "parents_added": 22,
+  "assigned": 3596,
+  "denominator": 9142,
+  "remaining_ids": [
+    "CHEMBL1795093",
+    "CHEMBL2010625",
+    "CHEMBL2189125",
+    "CHEMBL2669",
+    "CHEMBL3351201",
+    "CHEMBL3712907",
+    "CHEMBL4105857",
+    "CHEMBL4105869",
+    "CHEMBL4105933",
+    "CHEMBL4879508",
+    "CHEMBL5724662",
+    "CHEMBL5725172",
+    "CHEMBL6066211",
+    "CHEMBL6066370",
+    "CHEMBL6066375",
+    "CHEMBL6066395",
+    "CHEMBL6067111",
+    "CHEMBL6067191",
+    "CHEMBL6067278",
+    "CHEMBL6067284",
+    "CHEMBL6090"
+  ],
+  "regression_sha256": "48b981b4f9c282adce72a9bc0cc76023733d89ba9b0e5713c1ace190aa0e4363",
+  "scientific_accuracy": "NOT_ASSESSED",
+  "production_cutover": false,
+  "working_delta_tables": 4,
+  "repeat_materialization": "same_four_delta_ids_and_versions",
+  "source_gold": {
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "version": 13,
+    "rows": 9142,
+    "file": "part-00001-45cc172d-d7f9-4d1b-8164-3b7275a2f8c9-c000.snappy.parquet",
+    "file_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+    "sorted_ids_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477"
+  },
+  "source_silver": {
+    "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+    "version": 24,
+    "rows": 10714,
+    "file": "part-00001-e137617f-7f63-4b64-8da0-d6486cacb99c-c000.snappy.parquet",
+    "file_sha256": "c68c77c9d78fb9722df1ee2bae5619f0b6695c58b96498160734354f6590c119",
+    "sorted_ids_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477"
+  }
+}
