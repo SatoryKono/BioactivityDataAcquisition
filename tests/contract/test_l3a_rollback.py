@@ -168,6 +168,17 @@ def _interrupt(root, pins, versions, count):
     raise _Interrupted
 
 
+def _check_restore(history, target, current):
+    # DeltaTable.history returns a list or an iterator depending on delta-rs.
+    (last,) = history
+    qual._require(
+        last["operation"] == "RESTORE"
+        and last["version"] == current
+        and int(last["operationParameters"]["version"]) == target,
+        "wrong restore",
+    )
+
+
 def _exercise(mode):
     with TemporaryDirectory(prefix="rf210-") as tmp:
         root = Path(tmp)
@@ -207,12 +218,7 @@ def _exercise(mode):
             for name in PATHS:
                 table = _pinned(root, name, pins[name], versions[name])
                 if name in PATHS[:count]:
-                    last = table.history(1)[0]
-                    qual._require(
-                        last["operation"] == "RESTORE"
-                        and int(last["operationParameters"]["version"]) == before[name],
-                        "wrong restore",
-                    )
+                    _check_restore(table.history(1), before[name], versions[name])
                 rows = _read(root, name)
                 _check(originals[name], rows)
                 after[name] = _fingerprint(rows)
@@ -307,3 +313,23 @@ def test_stale_hash_or_lost_label(column, value):
     assert _fingerprint(before) != _fingerprint(after)
     with pytest.raises(ValueError, match="row changed"):
         _check(before, after)
+
+
+@pytest.mark.parametrize("factory", [list, iter])
+def test_restore_history(factory):
+    entry = {
+        "operation": "RESTORE",
+        "version": 6,
+        "operationParameters": {"version": "4"},
+    }
+    _check_restore(factory([entry]), 4, 6)
+    for history in (
+        [],
+        [entry, entry],
+        [{**entry, "version": 5}],
+        [{**entry, "operation": "WRITE"}],
+    ):
+        with pytest.raises(ValueError):
+            _check_restore(factory(history), 4, 6)
+    with pytest.raises(ValueError, match="wrong restore"):
+        _check_restore(factory([entry]), 0, 6)
