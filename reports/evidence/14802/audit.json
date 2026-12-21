@@ -1,0 +1,129 @@
+{
+  "local_sha256": {
+    "rf110-14801-20261221/silver-control.parquet": "a0d058a2de9ac921d1821b8d5c57f6230c5f24a784ead89297be738355ced8a8",
+    "rf110-14801-blockers/recheck/control-silver.parquet": "2a55fd39dfcd2a439b1e52cd303d8a731f877fed0cf1f36dc7d22f3e35e5a887",
+    "rf110-14801-20261221/silver-joint1.parquet": "c29f4737353781b641de76dba6eedc85144ed6e3aa578ef0a02439f325e7dfb6",
+    "rf110-14801-blockers/recheck/joint1-silver.parquet": "342b2a04f54924fd52be1f45a0599b542c6239f4e0210881a847acb12861855e",
+    "rf110-14801-20261221/gold-control.parquet": "f85052a7b29c7249002f3a0c8b29625935381d78a2ae711b76ba7e721cab95f0",
+    "rf110-14801-blockers/recheck/control-gold.parquet": "fa3eec6b6fe3ac40f16b9b4567f69e4fb52db01e2ec3496bbeebd9142fd22577",
+    "rf110-14801-20261221/gold-joint1.parquet": "f40168429d27057d62f95a06b7bb4951fb6652cec9d50045b4e61042907a3f4f",
+    "rf110-14801-blockers/recheck/joint1-gold.parquet": "e6d69d774ef7a605077ef609848016b05e4defc06c4a3266e2121eb016c1435c"
+  },
+  "issue": 14802,
+  "parent": 14625,
+  "decision": "NO-GO",
+  "parent_ready": false,
+  "scientific_acceptance": false,
+  "write_authorized": false,
+  "release_admissions": 0,
+  "rf112_reads": 0,
+  "versions": {
+    "chembl": 37,
+    "target_contract": "3.7.0",
+    "composite_gold_contract": "1.7.0",
+    "silver": {
+      "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "rows": 10714,
+      "version": 24
+    },
+    "gold": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "excluded": {
+        "acellular": 245,
+        "multicomponent_target_id": "CHEMBL3390824",
+        "unicellular": 1326
+      },
+      "rows": 9142,
+      "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "version": 13
+    }
+  },
+  "verified_base": "dde56b4883d5a7e1ab717afac08bca9411bb14b3",
+  "merged_inputs": {
+    "14800": {
+      "pr": 14969,
+      "merge": "aa13fd27c945f4e5e87d529c3ddef682df9bddef"
+    },
+    "14801": {
+      "pr": 15038,
+      "merge": "021a735017302a5c82aeb97a220dbec84410c0cd"
+    }
+  },
+  "blocked_by": [
+    "RF109_QUALIFIED_PROFILE",
+    "RF115_INDEPENDENT_REFERENCE",
+    "RF008_NEW_RECEIPT",
+    "RF112_FOUR_READBACKS",
+    "WRITE_ADMISSION"
+  ],
+  "criteria": [
+    {
+      "id": 1,
+      "status": "TECHNICAL_ONLY",
+      "verified": "1 150 сценариев, в том числе 103 синтетических, и точный состав 254 ID приложения A. Изменение состава при равном числе строк обнаруживается.",
+      "remaining": "Отсутствие переходов проверено только при сохранении архива. Научного допуска A нет."
+    },
+    {
+      "id": 2,
+      "status": "PARTIAL",
+      "verified": "По ключам совпали оба порядка на 1 047 исходных сценариях, 103 синтетических и 100 внешних контролях. Внешние ID учитываются отдельно.",
+      "remaining": "Партии 300 и 173 относятся к экспериментальному повтору. Сравнение утверждённого L2D по всем полям не выполнено."
+    },
+    {
+      "id": 3,
+      "status": "PARTIAL",
+      "verified": "Три матрицы архивов и соответствующих повторов дают по 9 142 строки. В двух обходах исследовательского пакета совпали ключи и значения.",
+      "remaining": "Отдельных матриц рабочего кандидата L2D с каждой принятой базой нет."
+    },
+    {
+      "id": 4,
+      "status": "PARTIAL",
+      "verified": "Локально воспроизведены 6 из 6 L2C при внешней привязке. Для четырёх сохраняется HOLD, для двух нет нового разрешения. Тест сверки обнаруживает потерю второй метки при HOLD.",
+      "remaining": "На L2D требуется исполнить решения по каждому ключу. История не разрешает перенос."
+    },
+    {
+      "id": 5,
+      "status": "PARTIAL",
+      "verified": "По ID сверены 690 заполнений и 31 замена родителя, 16 потерь Silver, включая две Gold. Прирост RF-107 по 25 ID не зачтён.",
+      "remaining": "Для одной формы RF-107 сохраняется расхождение. Нет построчного объяснения изменений выпуска L2D."
+    },
+    {
+      "id": 6,
+      "status": "PARTIAL",
+      "verified": "Есть ожидания, отпечатки, вид изменения, результат и основание технического решения для каждого сценария.",
+      "remaining": "Групповое основание не доказывает точный код отказа валидатора. Смена снимка не проводилась. Раздельный эффект нового снимка, правила и их взаимодействия не установлен."
+    },
+    {
+      "id": 7,
+      "status": "TECHNICAL_ONLY",
+      "verified": "Синтетические проверки сверки обнаруживают отзыв accession, изменение таксона, отсутствие связи, подмену пути при сохранении ID семьи, утрату второй метки и отличия ключей. Смена порядка допустима.",
+      "remaining": "Требуется повтор на исполняемом L2D. Тесты сравнения не измеряют поведение рабочего адаптера."
+    },
+    {
+      "id": 8,
+      "status": "BLOCKED",
+      "verified": "На каждом из четырёх локальных путей проверены точные 193 оригинала и 193 отказа. Остальные 883 учтены отдельно. С исходными данными проверены 6 контрольных записей EC и 78 подмен.",
+      "remaining": "На четырёх физических путях 772 проверки не выполнены. Одна лишь структурная схема пропускает forged_hash. До чтения RF-112 и независимой квалификации зачёт запрещён."
+    }
+  ],
+  "sha256": {
+    "14782/scenario-paths-v4.csv": "207d27ca5c372bd592618dff668aedf2c1ab6275956a3b27494b2c52e69ff287",
+    "14800/input-manifest.json": "10eb19a170ccde4bff254d6e93875d14d2d1c7d1d0112e5278ba2605ae0e3d5c",
+    "14800/protocol.md": "aa15e5262374d5ccf82a9ebf1782ffad41247c4bf7059a90f10e6872bb016b55",
+    "14801/ec-negatives.csv": "93e44a32fa577c357049a21945050f2a65900055c489a04c37c4a3b965bf9fe9",
+    "14801/ec-synthetic.csv": "38fd935c22eccfc8f042fff9cf1cead3383ff6470cec0ec8da568b7d7ae95730",
+    "14801/expectations-6.csv": "96da881eb4c11c44f6e9a267b398870651277bea07cb4dee978c354ce6ad54c9",
+    "14801/external.csv": "0bc7be458f9dab3441e20319cde6e5cf44182ce307c433cfb2e74bc33f8c55c3",
+    "14801/losses-16.csv": "89ceb9a6cf219bcf970a4d3ae9ec63c6b04063ff7290a7c2402855229f31edc1",
+    "14801/parents-721.csv": "cf68c7902d1332895d6e20bb875368599772d58602f3f985bd3c4f492aa2bec6",
+    "14801/paths-193.csv": "7bce74835f1073825d459447f24ef86d6faca3932a090ea875f040f41e5af805",
+    "14801/rf107-25.csv": "528868c54fa6b5a25cea23c2fd1adf069b12a921bc8e246217c35329fdde6716",
+    "14801/run.json": "5a0812fb74e3108753f4b14073aad3f657ba6174666e3e19c9e5d1ad388eaccd",
+    "14801/scenarios.csv": "e855990d09931ccce3b3c4bfecd646f0ed5d3b96821a682f23aa6a0373af05bb",
+    "14801/targets.csv": "ece0f11f3bb28f52b574192802058bd4dbfe9eabf76c1593dec27ef8b4439899",
+    "14801/transitions.csv": "1917bffcdff06ce9321bd27f5baf0278b98d8957aa6f49488cd93fc79fd6bb6a",
+    "14802/verdicts.csv": "db1d89b76a96cb014aef3544df1fc613950f94a30c250b5448591b80e29b67dd",
+    "14812/eligibility.csv": "8aae23e5990c1c980f7ec3a6c6f672047ed00d735813381fba37babedfa5d571",
+    "14812/summary.json": "091d2d5319ab42ffc3581990ace09b4c92725709bb2ebaf1762f36b27d0c5273"
+  }
+}
