@@ -10,6 +10,8 @@ from bioetl.infrastructure.audit.gold_v13_audit import (
     verify_conflicts,
 )
 
+pytestmark = pytest.mark.unit
+
 
 def test_swap_keeps_count_but_detected() -> None:
     original = {"A": "x", "B": "y", "C": ""}

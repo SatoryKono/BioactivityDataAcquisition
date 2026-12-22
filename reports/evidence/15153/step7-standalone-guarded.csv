@@ -1,0 +1,1695 @@
+target_id,parent,previous_label,owner_overlap_held,candidate_step,candidate_label,basis
+CHEMBL1075053,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1075114,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1075117,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1075118,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1075137,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1075152,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1075180,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1075202,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1075271,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1075279,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL1075314,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1163110,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1163116,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1229011,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1229012,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1250414,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL1250416,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1255125,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1255126,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1255127,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1255128,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1255161,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1255167,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1287623,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1287624,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL1293191,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1293193,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1293224,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL1293254,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1293258,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1293278,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1293298,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1615381,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1615385,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1615386,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1649050,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1649053,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1649056,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1671608,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1671612,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1681609,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1687679,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL1687680,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL1687681,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL1697667,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1697669,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1697674,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1741164,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1741184,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1741187,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1741199,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1741203,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL1741210,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL1741218,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1741302,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1741307,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1744526,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1764935,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1764937,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1764940,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1764944,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1764945,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL1764946,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL1795088,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1795109,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1795113,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1795114,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1795123,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1795134,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1795179,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1834,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1842,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL1912,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1914266,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1914272,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL1914274,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1921664,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1926493,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1926494,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1932896,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1934,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1938216,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1944489,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1949485,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL1949489,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL1975,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2007624,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2010621,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2010626,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2021748,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2021755,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2029192,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL2029195,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2029197,Enzyme,Hydrolase,False,7,Hydrolase,frozen_parent_mode
+CHEMBL2029198,Enzyme,Hydrolase,False,7,Hydrolase,frozen_parent_mode
+CHEMBL2034809,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2034810,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2040,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2048,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2058,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2062355,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL2062356,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2066,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2073669,Transporter,SLC,False,7,SLC,frozen_parent_mode
+CHEMBL2073692,Transporter,SLC,True,,,hold_or_ineligible
+CHEMBL2073707,Transporter,SLC,True,,,hold_or_ineligible
+CHEMBL2073719,Transporter,SLC,False,7,SLC,frozen_parent_mode
+CHEMBL2076,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2079,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2079846,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2083,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2084,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL2096,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2121,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2139,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2146296,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2146301,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2146305,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2146306,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2146307,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2146311,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2146346,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2146355,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2149,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2150836,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2151,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2157856,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2157857,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2163,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2163166,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2163173,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2163180,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2170,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2176780,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2176782,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2176783,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2176785,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2176787,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2176789,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2176790,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2176802,Transporter,SLC,False,7,SLC,frozen_parent_mode
+CHEMBL2176804,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2176807,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2176809,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2176810,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2176811,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2176817,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2176819,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2176841,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2176845,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2176853,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL2176854,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL2176855,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2176856,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2176857,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2176858,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL2189117,Enzyme,Hydrolase,False,7,Hydrolase,frozen_parent_mode
+CHEMBL2189118,Other Protein Target,RNA-binding proteins (RBPs),False,3,RNA-binding proteins (RBPs),lncrna binding|GO:0003723
+CHEMBL2189120,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2189154,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2189155,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2189156,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2189163,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2210,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2216744,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2221,Enzyme,Hydrolase,True,,,hold_or_ineligible
+CHEMBL2227,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2259,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2260,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2270,Enzyme,Hydrolase,True,,,hold_or_ineligible
+CHEMBL2310,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL2311228,Enzyme,Hydrolase,True,,,hold_or_ineligible
+CHEMBL2320,Enzyme,Hydrolase,True,,,hold_or_ineligible
+CHEMBL2321609,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2321616,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2321636,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2331044,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2331054,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2331055,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2362978,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2364156,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2364157,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2364160,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2364164,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2366484,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2374,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2375202,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2380186,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2384895,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2384896,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL2384897,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2390810,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2396512,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2401606,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2406898,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL2419,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2424508,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL2450,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL2455,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL2503,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2545,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2554,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2569,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2632,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2646,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2665,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL2683,Transporter,SLC,True,,,hold_or_ineligible
+CHEMBL2685,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2692,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2754,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2763,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2862,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL2887,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2898,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2934,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL2950,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL3003,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL3030,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3040,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3070,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3088,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL3091,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3097985,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3100,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3101,Enzyme,Hydrolase,True,,,hold_or_ineligible
+CHEMBL3102687,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3108649,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3108650,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3108651,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3109,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3112378,Enzyme,Hydrolase,True,,,hold_or_ineligible
+CHEMBL3120040,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3124,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3124733,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3124739,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3141,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3161,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL3162,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL3163,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3175,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3194,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3208,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3217382,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3217383,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3217392,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3217395,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3217401,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3217402,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3218,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL3232697,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL3232700,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3233,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL3240,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL3251,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL3253,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3259465,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3259466,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3259468,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3259469,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3259472,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3259485,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3286065,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3299,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3305,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3307223,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3308911,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL3308912,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL3308919,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3308923,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3308925,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3308948,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3308996,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3309113,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3309116,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3311,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL3325308,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3325309,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3334415,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3334416,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3344,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3351188,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3351193,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3351212,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3351214,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3390821,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3392946,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3392947,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3392949,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3392950,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3396942,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3399912,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3399913,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3407,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3407319,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3407320,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3407321,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3414409,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3421522,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL3430873,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3460,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3492,Enzyme,Hydrolase,False,7,Hydrolase,frozen_parent_mode
+CHEMBL3558,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL3559386,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3562176,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3572,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3580482,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3580487,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3580489,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3580492,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3580493,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL3580494,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3580522,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3580523,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3593151,Enzyme,Hydrolase,False,7,Hydrolase,frozen_parent_mode
+CHEMBL3596086,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3618,Enzyme,Hydrolase,False,7,Hydrolase,frozen_parent_mode
+CHEMBL3621024,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3621028,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3621032,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3621033,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3632457,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3632458,Enzyme,Hydrolase,False,7,Hydrolase,frozen_parent_mode
+CHEMBL3638,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3638327,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3638329,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL3638334,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL3638343,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3638346,Other Protein Target,RNA-binding proteins (RBPs),False,3,RNA-binding proteins (RBPs),mrna binding|GO:0003723
+CHEMBL3638347,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3638363,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3663,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3668,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3674,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3706558,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3707462,Other Protein Target,RNA-binding proteins (RBPs),False,3,RNA-binding proteins (RBPs),mrna binding|GO:0003723
+CHEMBL3707465,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3707470,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3709434,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3709855,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3710002,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL3712821,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712852,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712853,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712856,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712862,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712863,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712864,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712870,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712878,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712879,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712880,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712881,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712885,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712888,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL3712895,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712898,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712901,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712912,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL3712913,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL3712916,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712919,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712927,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712928,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712934,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712938,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712949,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712953,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712956,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712961,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712965,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712972,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712975,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712988,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3712996,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3713006,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3713007,Other Protein Target,RNA-binding proteins (RBPs),False,3,Cytokines,cytokine activity|GO:0005125
+CHEMBL3713020,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3713026,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL3713303,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3713343,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3713395,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL3713541,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3713643,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL3713712,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3721310,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3728,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3745588,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL3745589,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3751645,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3751647,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3751648,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3751652,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3751656,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3758062,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3758063,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3758068,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3758070,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3763004,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3763005,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3763008,Enzyme,Hydrolase,False,7,Hydrolase,frozen_parent_mode
+CHEMBL3774296,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3774297,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3779761,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL3784912,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3784913,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3790,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3797015,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3804747,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3808268,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3808270,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3810,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3813590,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3817719,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3817722,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3826863,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3826864,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3826865,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3831209,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3831210,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3831211,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3831212,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3831213,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3831214,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3831215,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3831291,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3832948,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3833441,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL3844,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3856162,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3856163,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3876,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3879824,Enzyme,Hydrolase,False,7,Hydrolase,frozen_parent_mode
+CHEMBL3879832,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL3879843,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3879844,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3879845,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL3879852,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3879868,Transporter,SLC,False,7,SLC,frozen_parent_mode
+CHEMBL3886061,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3890,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3923,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3988505,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3988581,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3988590,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL3989381,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3989384,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL3997,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4006,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4007,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4081,Enzyme,Hydrolase,False,3,Hydrolase,serine-type endopeptidase activity|GO:0016787
+CHEMBL4105706,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL4105709,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105714,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105727,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4105732,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105733,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105744,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105754,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105758,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105761,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105768,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105769,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105771,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105772,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105773,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105774,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105781,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105797,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL4105801,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105802,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105804,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105805,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105810,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4105820,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105841,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105843,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105846,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105860,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL4105864,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105866,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105877,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105878,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105880,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105882,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105884,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105898,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105904,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105907,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105920,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105921,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105922,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105945,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105956,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105958,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105959,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105960,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105961,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4105962,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105967,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105986,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105993,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105994,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4105996,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4129,Ion Channel,Voltage-gated ion channels,False,7,Voltage-gated ion channels,frozen_parent_mode
+CHEMBL4146,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4153,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL4172,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4178,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4183,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4208,Enzyme,Hydrolase,False,7,Hydrolase,frozen_parent_mode
+CHEMBL4239,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4284,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4285,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4287,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295539,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4295644,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295647,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295648,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295652,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295653,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295656,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295657,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295658,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295659,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295668,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295669,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295670,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295675,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL4295676,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL4295677,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295679,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295680,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295681,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295687,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295691,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL4295693,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295694,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295697,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295700,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295705,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295706,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295716,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295718,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295723,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295728,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295731,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295734,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295735,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295739,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295748,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295749,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295750,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295758,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295760,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295761,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4295763,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295764,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295767,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4295772,Transporter,SLC,False,7,SLC,frozen_parent_mode
+CHEMBL4295774,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295777,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295778,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295781,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295782,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295789,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295797,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL4295798,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295799,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295800,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295801,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295804,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295814,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295819,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295820,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295827,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295828,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295829,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295830,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295831,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295832,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295833,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295839,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295850,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295853,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295871,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4295875,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295878,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295880,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295884,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295892,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295893,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295901,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295902,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295905,Enzyme,Hydrolase,False,7,Hydrolase,frozen_parent_mode
+CHEMBL4295907,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295908,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295911,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295917,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295918,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4295924,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295927,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295930,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295931,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295933,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295939,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295943,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295946,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295948,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295951,Enzyme,Hydrolase,True,,,hold_or_ineligible
+CHEMBL4295952,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295959,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295961,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295965,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295970,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295976,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295982,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295984,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295989,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295993,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL4295994,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4295996,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4296008,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4296010,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4296012,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4296015,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4296018,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4296019,Enzyme,Hydrolase,True,,,hold_or_ineligible
+CHEMBL4296022,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4296023,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4296025,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4296026,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4296043,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4296241,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4296242,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4296246,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4296261,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4296266,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4296281,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4296284,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4296285,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4296286,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4296296,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4296310,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4296326,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL4303061,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4331,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4345,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4382,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4399,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL4437,Enzyme,Hydrolase,True,,,hold_or_ineligible
+CHEMBL4453,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4467,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL4483,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4504,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523105,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523108,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523111,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523119,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523121,Enzyme,Hydrolase,True,,,hold_or_ineligible
+CHEMBL4523125,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523127,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523134,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523143,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523145,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523152,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523158,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL4523160,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523171,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523182,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523183,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523197,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523203,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523204,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523206,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4523216,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523219,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523220,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523228,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523231,Other Protein Target,RNA-binding proteins (RBPs),False,3,RNA-binding proteins (RBPs),pre-mrna intronic binding|GO:0003723
+CHEMBL4523235,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523241,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523266,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523273,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523280,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL4523283,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523285,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523286,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523287,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523288,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4523289,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523293,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523297,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523298,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4523299,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523300,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523301,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523302,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523322,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523330,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523333,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523334,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4523335,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523341,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523352,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523355,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523363,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523378,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523397,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL4523399,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523420,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523421,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523435,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523438,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523448,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523455,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523456,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523457,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523468,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523476,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523477,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4523489,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523490,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523493,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523499,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523506,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523584,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4523594,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4524021,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4524032,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4524040,Ion Channel,Voltage-gated ion channels,False,7,Voltage-gated ion channels,frozen_parent_mode
+CHEMBL4524041,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4524045,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4531,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4549,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4552,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4629,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4630802,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4630805,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4630810,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4630812,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4630824,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4630826,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4630829,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4630830,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4630840,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4630852,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4630863,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4630877,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4630878,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4630879,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4630881,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4630884,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL4630886,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4630887,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4630888,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4630892,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4630895,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4662940,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4662941,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4662944,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4665584,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4680021,Ion Channel,Voltage-gated ion channels,False,7,Voltage-gated ion channels,frozen_parent_mode
+CHEMBL4680027,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4680035,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4692,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4739665,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4739667,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4739669,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4739672,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4739686,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4739705,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4739838,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4739841,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4739844,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4739852,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4763,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4790,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4802011,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4802017,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4802018,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4804243,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4804244,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4804245,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4804246,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4804247,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4804257,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4804258,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4806,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4817,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4830,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4832,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4846,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4865,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879409,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4879412,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879415,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879416,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879423,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879424,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL4879428,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879432,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879433,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879435,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879443,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879444,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879445,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879447,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879458,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879461,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879463,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879464,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879465,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879470,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879471,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879472,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879473,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879477,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879478,Transporter,SLC,False,7,SLC,frozen_parent_mode
+CHEMBL4879479,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879480,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879481,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879486,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879488,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879490,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879494,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879496,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879498,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879500,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879502,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879503,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879505,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879506,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879507,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879511,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879513,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879514,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879515,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879517,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879518,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879525,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4879527,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4883,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL4888438,Enzyme,Hydrolase,True,,,hold_or_ineligible
+CHEMBL4888441,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4915,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4917,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4929,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4932,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4945,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL4967,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5005,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5008,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5021,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5053,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5064,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL5066,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL5139,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5169096,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5169101,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5169104,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5169107,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5169108,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5169111,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5169113,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5169114,Enzyme,Hydrolase,False,7,Hydrolase,frozen_parent_mode
+CHEMBL5169115,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5169116,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL5169117,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5169122,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL5169127,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5169128,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5169129,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL5169137,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5169155,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5169161,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5169165,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5169169,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5169170,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL5169189,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5169193,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5169197,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5169205,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5169217,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5177,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5191,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5209841,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5214853,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5221,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5234,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5242,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5259,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5266,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5267,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5288,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5291503,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5291516,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5291519,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5291534,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5291540,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5291547,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL5291549,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5291554,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5291558,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5291560,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5291567,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL5291586,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5291587,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5291596,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5291603,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5293,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5294,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL5303549,Other Protein Target,RNA-binding proteins (RBPs),False,3,Growth factors,growth factor activity|GO:0008083
+CHEMBL5313,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5349,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL5378,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5389,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5390,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5421,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5446,Ion Channel,Voltage-gated ion channels,False,3,Voltage-gated ion channels,voltage-gated potassium channel activity involved in ventricular cardiac muscle cell action potential repolarization|GO:0022832
+CHEMBL5465185,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465256,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465257,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465261,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465262,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465264,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465266,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465269,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465275,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465281,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465295,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465297,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465299,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465301,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465309,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL5465310,Transporter,SLC,True,,,hold_or_ineligible
+CHEMBL5465313,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465315,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465320,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465321,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465329,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465331,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465332,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465341,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465342,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465343,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465348,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL5465350,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465355,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465364,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465366,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465367,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465369,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465541,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465542,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465544,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465548,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5465550,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5468,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5474,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5475,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5480,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5483141,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5487,Ion Channel,Voltage-gated ion channels,False,7,Voltage-gated ion channels,frozen_parent_mode
+CHEMBL5498501,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5498504,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5533,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5574,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5578,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5613,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5626,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5660,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5666,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5671,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5706,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5715,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724595,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724602,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724604,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724606,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724608,Other Protein Target,RNA-binding proteins (RBPs),False,3,RNA-binding proteins (RBPs),lncrna binding|GO:0003723
+CHEMBL5724610,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724612,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724618,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724619,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724620,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724625,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724627,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724628,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724629,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL5724633,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724636,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724637,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724640,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724641,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724642,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724644,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL5724649,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724653,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724654,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724655,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724656,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724658,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724659,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724660,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724661,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724666,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724667,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724668,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724669,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724670,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724673,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724675,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724676,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724681,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724683,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724684,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724690,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724692,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724693,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724694,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724732,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724734,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724736,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724737,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724738,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724740,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724744,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724746,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724747,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724748,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724749,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724750,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724751,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724752,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724753,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724754,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724755,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724759,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724762,Other Protein Target,RNA-binding proteins (RBPs),False,3,RNA-binding proteins (RBPs),rna 7-methylguanosine cap binding|GO:0003723
+CHEMBL5724764,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724765,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724768,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724769,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724770,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724771,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724773,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724774,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724775,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724776,Enzyme,Hydrolase,False,3,Isomerase,peptidyl-prolyl cis-trans isomerase activity|GO:0016853
+CHEMBL5724777,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724778,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724782,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724784,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724787,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724788,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724790,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724791,Ion Channel,Voltage-gated ion channels,False,7,Voltage-gated ion channels,frozen_parent_mode
+CHEMBL5724792,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724794,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724795,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724908,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724910,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5724911,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725004,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725005,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725006,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725012,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725016,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725017,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725018,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL5725019,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL5725021,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725023,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725025,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725027,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725030,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725037,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725041,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725044,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725046,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725047,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725048,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725049,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL5725052,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725056,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725057,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725058,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725059,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725069,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725070,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725071,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725078,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725079,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725080,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725082,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725083,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725086,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725089,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725090,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725096,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725099,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725100,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725101,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725102,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725104,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725105,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725107,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725108,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725109,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725112,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725113,Transporter,SLC,False,7,SLC,frozen_parent_mode
+CHEMBL5725116,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725118,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725120,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725121,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725122,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725123,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725124,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725127,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725129,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725131,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725132,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725138,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725139,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725140,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725142,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725143,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725144,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725146,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725149,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725154,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725158,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725164,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725169,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725171,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725173,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725175,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725176,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725177,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725179,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725180,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725181,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725183,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725184,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725186,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725187,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725189,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725190,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725192,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725193,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725194,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725195,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5725199,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5735,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5736,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5737,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5738,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5742,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5778,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL5779,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5787,Enzyme,Hydrolase,False,7,Hydrolase,frozen_parent_mode
+CHEMBL5788,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL5793,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5806,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5807,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5811,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL5820,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5841,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5842,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL5866,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL5869,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5876,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5881,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5902,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5908,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5919,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5927,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5930,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5945,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5949,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL5953,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5958,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5962,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5966,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5977,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5984,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL5995,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6010,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6027,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6028,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6034,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6042,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066101,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL6066158,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066159,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL6066161,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066162,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066163,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066170,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066172,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066173,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066174,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066177,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066180,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066184,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066210,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL6066215,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL6066216,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066219,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066222,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066223,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL6066231,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066237,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066239,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL6066242,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL6066248,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066249,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066250,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066253,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066255,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066257,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066259,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066262,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066263,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066269,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066271,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066272,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL6066275,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066276,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066277,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066278,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066280,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066281,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066283,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066284,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066285,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066286,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066287,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066289,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066290,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL6066294,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL6066295,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066298,Other Protein Target,RNA-binding proteins (RBPs),False,3,RNA-binding proteins (RBPs),rna 7-methylguanosine cap binding|GO:0003723
+CHEMBL6066300,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066302,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066304,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066305,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066306,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066307,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066308,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066312,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066314,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066315,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066316,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066318,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066320,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066321,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066323,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066329,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066330,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066338,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066339,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066340,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066341,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066343,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066344,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066347,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066348,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066349,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066350,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066353,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066356,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066358,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066361,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066364,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066365,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066366,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066367,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066368,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066369,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066373,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066374,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066376,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066377,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066379,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL6066380,Enzyme,Hydrolase,False,7,Hydrolase,frozen_parent_mode
+CHEMBL6066381,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066382,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066384,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066386,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066394,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066396,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066397,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066399,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL6066403,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066406,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066410,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066412,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066421,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066423,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066424,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066426,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066428,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066429,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066431,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066432,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066436,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066439,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066441,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066442,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066443,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL6066444,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066445,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066448,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066449,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066451,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066453,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066454,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066458,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066459,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066466,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066467,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066468,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066469,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066472,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066473,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066474,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066477,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL6066479,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066482,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066483,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066485,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066486,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066488,Transporter,SLC,False,7,SLC,frozen_parent_mode
+CHEMBL6066489,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066490,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066491,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066492,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066493,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066496,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066498,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066500,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066501,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066503,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066504,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066505,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066507,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066508,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066515,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066516,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066517,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066519,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066522,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066523,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066525,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066526,Other Protein Target,RNA-binding proteins (RBPs),False,3,RNA-binding proteins (RBPs),lncrna binding|GO:0003723
+CHEMBL6066528,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL6066529,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL6066580,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066581,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066827,Enzyme,Hydrolase,True,,,hold_or_ineligible
+CHEMBL6066865,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066867,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066868,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066870,Other Protein Target,RNA-binding proteins (RBPs),False,3,RNA-binding proteins (RBPs),mrna binding|GO:0003723
+CHEMBL6066871,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066879,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066880,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066884,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066887,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066888,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066889,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066898,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066902,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066906,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066914,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066915,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL6066920,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066922,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066927,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066930,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066933,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066934,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066935,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066940,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066943,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066951,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066952,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066953,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066955,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066956,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066959,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066964,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066965,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066967,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066975,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066981,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066984,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066988,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066990,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066992,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066994,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6066998,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067000,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067001,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067002,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067004,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067009,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067011,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067019,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067021,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067022,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067023,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067025,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067027,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067028,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067033,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067034,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067035,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067036,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067040,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067041,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067043,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067044,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067046,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL6067048,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067049,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067051,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067054,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067055,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067056,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067057,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067058,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067059,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067064,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067066,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067067,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067071,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067074,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067075,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067076,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067077,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067079,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067083,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067084,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067085,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067087,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067092,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067095,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067097,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067098,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067099,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067100,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067101,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067108,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067109,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067110,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL6067113,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067114,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067119,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067120,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067124,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067125,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067127,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067128,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067129,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067131,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067132,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067134,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067136,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067137,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067139,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067140,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067141,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067142,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067146,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067147,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067148,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067150,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067152,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067153,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067154,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067155,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067156,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067157,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067158,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067159,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067163,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067165,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067166,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067170,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067171,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067172,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067174,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067175,Transporter,SLC,False,7,SLC,frozen_parent_mode
+CHEMBL6067176,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067177,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067179,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067181,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067183,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067184,Enzyme,Hydrolase,True,,,hold_or_ineligible
+CHEMBL6067185,Transporter,SLC,False,7,SLC,frozen_parent_mode
+CHEMBL6067186,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067187,Transporter,SLC,False,7,SLC,frozen_parent_mode
+CHEMBL6067188,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067189,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067190,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067193,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067196,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067197,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067198,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067199,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067201,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067202,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067203,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067204,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067205,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067207,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067208,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067209,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067212,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067213,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067215,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067216,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067217,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067219,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067221,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067222,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067225,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067226,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067230,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067231,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067232,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067237,Transporter,SLC,True,,,hold_or_ineligible
+CHEMBL6067238,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067239,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067241,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067242,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067244,Transporter,SLC,False,7,SLC,frozen_parent_mode
+CHEMBL6067245,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067247,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067251,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067254,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067259,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067260,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067261,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067262,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067263,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL6067265,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067266,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067269,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067270,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067273,Transporter,SLC,False,7,SLC,frozen_parent_mode
+CHEMBL6067275,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067276,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067277,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067279,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067280,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067281,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067286,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067287,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067288,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067289,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067290,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067291,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067295,Transporter,SLC,False,7,SLC,frozen_parent_mode
+CHEMBL6067297,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067298,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067302,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067303,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067304,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067306,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067307,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067310,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067314,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067315,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067319,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067320,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067321,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067322,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067324,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067326,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067327,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067328,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067329,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067330,Other Protein Target,RNA-binding proteins (RBPs),False,3,RNA-binding proteins (RBPs),mrna binding|GO:0003723
+CHEMBL6067331,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067332,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL6067333,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067334,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067336,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067337,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067339,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067340,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067341,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067342,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067343,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067345,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067346,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067349,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067350,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067352,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067353,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067354,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067358,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067360,Transporter,SLC,False,7,SLC,frozen_parent_mode
+CHEMBL6067365,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL6067366,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067369,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067370,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067371,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067372,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067373,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL6067376,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067378,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067379,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067380,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067381,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067383,Enzyme,Hydrolase,True,,,hold_or_ineligible
+CHEMBL6067385,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067386,Enzyme,Hydrolase,False,7,Hydrolase,frozen_parent_mode
+CHEMBL6067389,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067390,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067392,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067393,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067396,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067397,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067398,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067399,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067401,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067402,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067403,Enzyme,Hydrolase,False,7,Hydrolase,frozen_parent_mode
+CHEMBL6067404,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067405,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067406,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067408,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067409,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067415,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067417,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067418,Transporter,SLC,False,7,SLC,frozen_parent_mode
+CHEMBL6067421,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067422,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067424,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067425,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067426,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067432,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067434,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067435,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067437,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067439,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067443,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067446,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067447,Transporter,SLC,False,7,SLC,frozen_parent_mode
+CHEMBL6067448,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067449,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067450,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067453,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067457,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067462,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL6067464,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067528,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067529,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067530,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067531,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067535,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL6067536,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067584,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067585,Enzyme,Hydrolase,False,7,Hydrolase,frozen_parent_mode
+CHEMBL6067596,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL6067597,Enzyme,Hydrolase,True,,,hold_or_ineligible
+CHEMBL6067598,Other Protein Target,RNA-binding proteins (RBPs),True,,,hold_or_ineligible
+CHEMBL6067601,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067622,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067623,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067627,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6067628,Enzyme,Hydrolase,False,7,Hydrolase,frozen_parent_mode
+CHEMBL6067629,Receptor,G protein-coupled receptors,False,7,G protein-coupled receptors,frozen_parent_mode
+CHEMBL6092,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6093,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6104,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6112,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6114,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6157,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6170,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6196068,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6196071,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6196086,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6196090,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6196101,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6196105,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6196106,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6196114,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode
+CHEMBL6196124,Other Protein Target,RNA-binding proteins (RBPs),False,7,RNA-binding proteins (RBPs),frozen_parent_mode

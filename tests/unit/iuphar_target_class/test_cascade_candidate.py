@@ -1,0 +1,194 @@
+"""Check the immutable cascade resolver and independent-evidence guard."""
+
+from __future__ import annotations
+
+import csv
+import json
+from collections import Counter
+from pathlib import Path
+
+import pytest
+
+from bioetl.domain.normalization.target_candidate_policy import CandidatePolicy
+from iuphar_target_class.cascade_catalog import Catalog, Hit
+from iuphar_target_class.cascade_fallback import Protein, Resolver, evidence_digest
+
+pytestmark = pytest.mark.unit
+_ROOT = Path("configs/reference/iuphar/candidate-v4")
+_RF112 = (
+    "CHEMBL1641353",
+    "CHEMBL1667666",
+    "CHEMBL2364674",
+    "CHEMBL2364679",
+    "CHEMBL4295929",
+    "CHEMBL4739666",
+    "CHEMBL4888438",
+    "CHEMBL5280",
+    "CHEMBL5635",
+    "CHEMBL6066827",
+)
+
+
+@pytest.fixture(scope="module")
+def resolver():
+    policy = CandidatePolicy((_ROOT / "admission-v1.json").read_bytes())
+    catalog = Catalog.load((_ROOT / "cascade-v1.jsonl").read_bytes(), policy)
+    return Resolver(catalog, policy)
+
+
+def _row(target_id, component_id, taxon, accession, parent):
+    return {
+        "target_id": target_id,
+        "primary_component_id": component_id,
+        "taxonomy_id": taxon,
+        "target_type": "SINGLE PROTEIN",
+        "component_accessions": [accession],
+        "effective_class": parent,
+        "target_subclass_status": "unassigned",
+        "target_working_subclass": None,
+    }
+
+
+def test_frozen_modes_for_all_historical_step7_ids(resolver):
+    with Path("reports/evidence/15051/assignments.csv").open(encoding="utf8") as f:
+        frozen = [r for r in csv.DictReader(f) if r["step"] == "7"]
+    # Synthetic minimal inputs intentionally exercise the mode alone. A full
+    # candidate replay additionally supplies the original feature observations.
+    rows = [
+        _row(r["target_id"], 1, 9606, r["uniprot"] or "fixture", r["parent"])
+        for r in frozen
+    ]
+    expected = {
+        r["target_id"]: Hit(r["subclass"], 7, "frozen_parent_mode") for r in frozen
+    }
+    assert len(expected) == 1694
+    for batch_size in (1, 100, 1000, len(rows)):
+        for ordered in (rows, rows[::-1]):
+            actual = {}
+            for offset in range(0, len(ordered), batch_size):
+                actual.update(
+                    {
+                        row["target_id"]: resolver.resolve(row, composite=False)
+                        for row in ordered[offset : offset + batch_size]
+                    }
+                )
+            assert actual == expected
+
+
+@pytest.mark.parametrize("key", _RF112)
+def test_held_identity_has_no_mode_or_unreviewed_new_evidence(resolver, key):
+    with Path("reports/evidence/14782/decisions-979.csv").open(encoding="utf8") as f:
+        source = next(r for r in csv.DictReader(f) if r["target_id"] == key)
+    row = _row(
+        key,
+        source["component_id"],
+        source["taxon"],
+        source["accession"],
+        source["parent"],
+    )
+    held_digest = "a" * 64
+    blocked = frozenset({held_digest})
+    assert resolver.resolve(row, composite=False) is not None
+    for composite in (False, True):
+        assert resolver.resolve(row, composite=composite, blocked=blocked) is None
+        assert (
+            resolver.resolve(
+                row, composite=composite, blocked=blocked, independent=blocked
+            )
+            is None
+        )
+
+
+def test_composite_steps_require_matching_uniprot_and_independent_evidence(resolver):
+    row = _row("CHEMBL99999", 1, 9606, "Q12345", "Enzyme")
+    protein = Protein.from_entry(
+        {
+            "primaryAccession": "Q12345",
+            "proteinDescription": {
+                "recommendedName": {"ecNumbers": [{"value": "3.1.1.1"}]}
+            },
+        }
+    )
+    hit = resolver.resolve(row, composite=True, protein=protein)
+    assert hit == Hit("Hydrolase", 2, "3.1.1.1")
+    assert resolver.resolve(row, composite=False, protein=protein).step == 7
+    for wrong_accession in ("Q12346", None):
+        assert (
+            resolver.resolve(
+                {**row, "component_accessions": [wrong_accession]},
+                composite=True,
+                protein=protein,
+            )
+            is None
+        )
+    digest = evidence_digest(row, hit)
+    blocked = frozenset({"a" * 64})
+    assert (
+        resolver.resolve(row, composite=True, protein=protein, blocked=blocked) is None
+    )
+    assert (
+        resolver.resolve(
+            row,
+            composite=True,
+            protein=protein,
+            blocked=blocked,
+            independent=frozenset({digest}),
+        )
+        == hit
+    )
+    assert (
+        resolver.resolve(
+            row,
+            composite=True,
+            protein=protein,
+            blocked=frozenset({digest}),
+            independent=frozenset({digest}),
+        )
+        is None
+    )
+
+
+def test_hash_tampering_and_unknown_parent_fail_closed(resolver):
+    data = (_ROOT / "cascade-v1.jsonl").read_bytes()
+    with pytest.raises(ValueError, match="Unexpected Target cascade catalog"):
+        Catalog.load(data + b"\n", resolver.policy)
+    for parent in (None, "Other Target"):
+        assert (
+            resolver.resolve(
+                _row("CHEMBL99999", 2, 9606, "Q12345", parent), composite=False
+            )
+            is None
+        )
+
+
+def test_all_309_nonliteral_residual_pairs(resolver):
+    with Path("reports/evidence/15153/rf004-baseline-audit.csv").open(
+        encoding="utf8"
+    ) as f:
+        records = list(csv.DictReader(f))
+    gold = {r["target_id"]: r for r in records if r["layer"] == "gold"}
+    silver = {r["target_id"]: r for r in records if r["layer"] == "silver"}
+    assert len(gold) == 471 and len(silver) == 552
+    assert gold.keys() <= silver.keys()
+    residual = [r for r in gold.values() if r["route"] == "RF004_RESIDUAL"]
+    assert Counter(r["target_subclass_status"] for r in residual) == {
+        "official": 305,
+        "local": 4,
+    }
+    assert Counter(r["relationship"] for r in residual) == {
+        "BROAD_TO_SPECIFIC_CANDIDATE": 241,
+        "PARENT_OR_UNADMITTED_LABEL_CONFLICT": 65,
+        "DIFFERENT_SPECIFIC_LABEL_HOLD": 2,
+        "ADR066_ACTIVITY_ONLY": 1,
+    }
+    assert gold["CHEMBL1075094"]["relationship"] == "BROAD_TO_SPECIFIC_CANDIDATE"
+    for r in residual:
+        assert (
+            resolver.catalog.nonliteral_relationship(
+                r["effective_class"],
+                r["target_working_subclass"],
+                json.loads(r["effective_subclasses"]),
+                ec_status=r["ec_assignment_status"],
+            )
+            == r["relationship"]
+        )

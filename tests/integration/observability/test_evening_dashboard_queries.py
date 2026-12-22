@@ -989,11 +989,14 @@ def test_incident_observed_count_and_coverage_share_period_end(
     mappings = next(
         item["value"] for item in coverage["properties"] if item["id"] == "mappings"
     )[0]["options"]
-    assert {key: value["text"] for key, value in mappings.items()} == {
+    expected_mappings = {
         "-1": "INCOMPLETE",
         "0": "INCOMPLETE",
         "1": "COMPLETE",
     }
+    if domain == "provider":
+        expected_mappings["2"] = "INCOMPLETE · NO OBSERVATIONS"
+    assert {key: value["text"] for key, value in mappings.items()} == expected_mappings
 
     expressions = [
         target["expr"]
@@ -1002,17 +1005,27 @@ def test_incident_observed_count_and_coverage_share_period_end(
         .replace("$run_type", "backfill")
         for target in panel["targets"]
     ]
-    cases = []
-    for final, final_coverage, expected, expected_coverage in (
+    observations = [
         ("0", "1", 0, 1),
         ("stale", "0", None, 0),
         ("1", "0", 1, 0),
         ("stale", "stale", None, -1),
         ("1", "stale", 1, -1),
-    ):
+    ]
+    if domain == "provider":
+        # A sampled histogram with zero observations cannot establish a latency
+        # condition. Positive signals from other conditions remain visible.
+        observations.extend([("0", "0", None, 2), ("1", "0", 1, 2)])
+    count_metric = (
+        "bioetl_cp_alert_scoped"
+        if domain == "control_plane"
+        else f"bioetl_runtime_{domain}_alert_count"
+    )
+    cases = []
+    for final, final_coverage, expected, expected_coverage in observations:
         inputs = [
             {
-                "series": f"bioetl_runtime_{domain}_alert_count{{{scope}}}",
+                "series": f"{count_metric}{{{scope}}}",
                 "values": f"0 {final}",
             },
             {
@@ -1020,6 +1033,13 @@ def test_incident_observed_count_and_coverage_share_period_end(
                 "values": f"1 {final_coverage}",
             },
         ]
+        if domain == "provider" and expected_coverage == 2:
+            inputs.append(
+                {
+                    "series": 'bioetl_provider_hist_observations_30m{provider="audit",histogram="adapter_latency"}',
+                    "values": "1 0",
+                }
+            )
         cases.append(
             {
                 "interval": "1m",
