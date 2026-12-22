@@ -793,6 +793,13 @@ def test_legacy_only_refresh_rejects_before_overwriting_baseline(
     baseline.write_text("existing baseline", encoding="utf-8")
     rendered = tmp_path / "baseline.md"
     monkeypatch.setattr(updater, "REPO_ROOT", tmp_path)
+
+    def unexpected_hash(*args: object, **kwargs: object) -> str:
+        pytest.fail("An invalid capture must be rejected before hashing the test tree")
+
+    monkeypatch.setattr(
+        updater, "compute_test_telemetry_source_tree_sha256", unexpected_hash
+    )
     monkeypatch.setattr(
         "scripts.engineering.common.repo_paths.resolve_output_path", Path
     )

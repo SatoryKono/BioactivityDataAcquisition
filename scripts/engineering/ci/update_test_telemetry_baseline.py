@@ -1182,7 +1182,6 @@ def main() -> int:
                 if args.coverage_threshold is not None
                 else DEFAULT_COVERAGE_THRESHOLD
             ),
-            source_tree_sha256=compute_test_telemetry_source_tree_sha256(),
         )
         if (
             payload["duration_telemetry"]["count_semantics"]
@@ -1192,6 +1191,9 @@ def main() -> int:
                 "Legacy slowest-tests.json requires --junit inputs before "
                 "refreshing a captured baseline"
             )
+        payload["source_tree_sha256"] = compute_test_telemetry_source_tree_sha256(
+            repo_root=REPO_ROOT
+        )
         payload["refreshed_at_utc"] = _validate_ci_capture_inputs(
             args.source_commit, coverage_xml_path
         )
