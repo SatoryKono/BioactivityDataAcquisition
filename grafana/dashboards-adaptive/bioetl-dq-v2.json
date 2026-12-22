@@ -1658,7 +1658,7 @@
         "type": "yesoreyeram-infinity-datasource",
         "uid": "bioetl-ops-http"
       },
-      "description": "SELECTED RUN · Saved accounting. In is the saved stage input. Out and losses are record counts from the ledger outcomes. Percentages use the Bronze output as denominator. N/A means the Bronze count is zero or the outcome does not apply. UNKNOWN means the value was not recorded. PARTIAL / QUERY ERROR means evidence could not be read. Open recorded losses for filtered, deduplicated and skipped records. Open stage details for the saved report. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response.",
+      "description": "SELECTED RUN · Saved accounting. In is the saved stage input. Out and losses are record counts from the ledger outcomes. Percentages use the Bronze output as denominator. N/A means the Bronze count is zero or the outcome does not apply. UNKNOWN means the value was not recorded. PARTIAL / QUERY ERROR means evidence could not be read. Open recorded losses for filtered, deduplicated and skipped records. Open stage details for the saved report. SELECTOR CONFLICT — correct selection in Run Explorer. For RUN NOT FOUND check the Run ID. For MANIFEST MISSING check saved evidence. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -2476,7 +2476,7 @@
           "id": 9473,
           "title": "Inspect Recorded Losses",
           "type": "table",
-          "description": "SELECTED RUN · Ledger outcome counts in records. UNKNOWN means missing evidence. N/A means the outcome does not apply. QUERY ERROR means the accounting source could not be read. Silver dedup evidence distinguishes a measured count from a calculated difference. The saved stage report has its own removal counts in Inspect Selected Run Stages.",
+          "description": "SELECTED RUN · Ledger outcome counts in records. UNKNOWN means missing evidence. N/A means the outcome does not apply. SELECTOR CONFLICT — correct selection in Run Explorer. Check the Run ID for RUN NOT FOUND and saved evidence for MANIFEST MISSING. SOURCE TIMEOUT, SOURCE QUEUE and SOURCE ERROR indicate a failed read. Silver dedup evidence distinguishes a measured count from a calculated difference. The saved stage report has its own removal counts in Inspect Selected Run Stages.",
           "gridPos": {
             "x": 0,
             "y": 39,

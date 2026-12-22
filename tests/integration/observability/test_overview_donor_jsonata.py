@@ -1322,6 +1322,106 @@ def test_processed_balance_maps_source_failure_text_in_recorded_losses(
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+@pytest.mark.parametrize(
+    ("reason", "label"),
+    [
+        ("selector_context_mismatch", "SELECTOR CONFLICT — correct selection"),
+        ("manifest_missing", "MANIFEST MISSING"),
+        ("run_not_found", "RUN NOT FOUND"),
+        ("backend_unavailable", "SOURCE ERROR"),
+        ("deadline_exceeded", "SOURCE TIMEOUT"),
+        ("capacity_exhausted", "SOURCE QUEUE"),
+    ],
+)
+def test_shipped_balance_diagnostics(profile: str, reason: str, label: str) -> None:
+    panels = json.loads(
+        (Path("grafana") / profile / "bioetl-dq-v2.json").read_text(encoding="utf-8")
+    )["panels"]
+    donor = next(p for p in panels if p["id"] == 9403)
+    losses = next(
+        p for group in panels for p in group.get("panels", []) if p["id"] == 9473
+    )
+    assert losses["targets"][0]["panelId"] == donor["id"]
+    transforms = {t["id"]: t["options"] for t in losses["transformations"]}
+    assert transforms["filterByRefId"]["include"] == donor["targets"][0]["refId"]
+    fields = set(transforms["filterFieldsByName"]["include"]["names"]) - {"parameter"}
+    assert {"excluded", "quarantined", "deduplicated"} <= fields
+    rows = evaluate_donor(
+        {"status": "unavailable", "reason": reason},
+        donor["targets"][0]["root_selector"],
+    )
+    assert len(rows) == 3
+    for row in rows:
+        assert row["value"] == label
+        assert {row[field] for field in fields} == {label}
+        assert row["count in"] == row["percentage"] == row["losses"] == "UNKNOWN"
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_shipped_balance_zero_and_no_selection(profile: str) -> None:
+    panels = json.loads(
+        (Path("grafana") / profile / "bioetl-dq-v2.json").read_text(encoding="utf-8")
+    )["panels"]
+    target = next(p for p in panels if p["id"] == 9403)["targets"][0]
+    query = target["root_selector"]
+    assert "view=balance" in target["url"]
+    assert evaluate_donor({"selection": "required", "rows": []}, query) == []
+    rows = evaluate_donor(
+        {
+            "rows": [
+                {"parameter": "01 bronze_records", "value": "0"},
+                {"parameter": "04 silver_quarantined_records", "value": "0"},
+            ]
+        },
+        query,
+    )
+    assert rows[0]["value"] == rows[1]["quarantined"] == "0"
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_catalog_source_warning_survives_regeneration_and_refresh(profile: str) -> None:
+    contract = Path(
+        "docs/03-guides/dashboards/contracts/run-explorer-http-catalog.yaml"
+    )
+    specs = yaml.safe_load(contract.read_text(encoding="utf-8"))["panels"]
+    selector = next(p for p in specs if p["id"] == 3010)["root_selector"]
+    path = Path("grafana") / profile / "bioetl-run-explorer-v1.json"
+    panels = json.loads(path.read_text(encoding="utf-8"))["panels"]
+    donor = next(p for p in panels if p["id"] == 3010)
+    assert donor["targets"][0]["root_selector"] == selector
+    run = {
+        "pipeline": "chembl_assay",
+        "run_id": "00000000-0000-0000-0000-000000000001",
+        "report_label": "Open report",
+        "report_url": "/ops/observability/pipeline-run-report-artifact",
+    }
+    for state, items in (("ok", [run]), ("valid_empty", [])):
+        for identity in ("healthy", "unhealthy", "unhealthy", "healthy"):
+            result = evaluate_donor(
+                {
+                    "index_state": state,
+                    "items": items,
+                    "source_identity_status": identity,
+                },
+                selector,
+            )
+            row = result[0] if isinstance(result, list) else result
+            warning = "SOURCE IDENTITY MISMATCH"
+            if items:
+                assert row["run_id"] == run["run_id"]
+                assert row["report_url"] == run["report_url"]
+                assert (warning in row["catalog_label"]) == (identity == "unhealthy")
+                assert (warning in row["report_label"]) == (identity == "unhealthy")
+            else:
+                assert row["catalog_label"] == "VALID EMPTY"
+                if identity == "unhealthy":
+                    assert row["index_label"] == warning
+                else:
+                    assert "index_label" not in row
+                assert "run_id" not in row
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
 @pytest.mark.parametrize("last", ["fail", "pass"])
 def test_replay_check_order_preserves_all_twenty_rows(profile: str, last: str) -> None:
     path = Path("grafana") / profile / "bioetl-control-plane-v1.json"

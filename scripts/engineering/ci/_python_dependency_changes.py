@@ -27,7 +27,18 @@ FULL_SUITE_CONFIGURATION_PREFIXES = (
     "tool.pytest.ini_options",
     "tool.pytest-asyncio",
     "build-system",
+    # Package source and index configuration can change the resolved environment.
+    "tool.uv.index",
+    "tool.uv.sources",
 )
+# The immutable security archive is reviewed for Pillow only. Other index
+# configurations retain the full-suite route.
+PILLOW_ARCHIVE_INDEX_NAME = "pillow-cve-2026-137940"
+PILLOW_ARCHIVE_RELEASE = (
+    "https://github.com/SatoryKono/BioactivityDataAcquisition/releases/download/"
+    "pillow-13.1.0.dev0-cve-2026-137940-033fe7e/"
+)
+PILLOW_ARCHIVE_INDEX = PILLOW_ARCHIVE_RELEASE + "pillow-index.html"
 NARROW_CONFIGURATION_PREFIXES = (
     "tool.setuptools.packages.find.exclude",
     "tool.ruff.lint.select",
@@ -146,21 +157,110 @@ def changed_dependencies(
     return changed
 
 
+def _reviewed_pillow_archive(manifest: dict[str, Any], lock: dict[str, Any]) -> bool:
+    """Recognize only the package-scoped, hash-pinned security archive."""
+    uv = manifest.get("tool", {}).get("uv", {})
+    if uv.get("index") != [
+        {
+            "name": PILLOW_ARCHIVE_INDEX_NAME,
+            "url": PILLOW_ARCHIVE_INDEX,
+            "format": "flat",
+            "explicit": True,
+        }
+    ] or uv.get("sources") != {"pillow": {"index": PILLOW_ARCHIVE_INDEX_NAME}}:
+        return False
+    if _requirements(manifest).get("pillow") != [
+        "optional:chemistry:pillow==13.1.0.dev0"
+    ]:
+        return False
+    packages = [p for p in lock.get("package", []) if p.get("name") == "pillow"]
+    if len(packages) != 1:
+        return False
+    package = packages[0]
+    if package.get("version") != "13.1.0.dev0" or package.get("source") != {
+        "registry": PILLOW_ARCHIVE_INDEX
+    }:
+        return False
+    wheels = package.get("wheels", [])
+    distributions = [package.get("sdist", {}), *wheels]
+    return bool(wheels) and all(
+        item.get("url", "").startswith(PILLOW_ARCHIVE_RELEASE)
+        and re.fullmatch(r"sha256:[a-f0-9]{64}", item.get("hash", ""))
+        for item in distributions
+    )
+
+
+def _pillow_archive_change(
+    root: Path,
+    base: str,
+    head: str,
+    before: dict[str, Any],
+    after: dict[str, Any],
+) -> bool:
+    """Scope an archive transition only when Pillow is the sole lock change."""
+    old_lock = _read_revision(root, base, PYTHON_LOCK)
+    new_lock = _read_revision(root, head, PYTHON_LOCK)
+    old_packages, new_packages = _locked_packages(old_lock), _locked_packages(new_lock)
+    changed = {
+        name
+        for name in old_packages.keys() | new_packages.keys()
+        if old_packages.get(name) != new_packages.get(name)
+    }
+    if changed != {"pillow"}:
+        return False
+    for archive_manifest, archive_lock, other_manifest, other_lock in (
+        (before, old_lock, after, new_lock),
+        (after, new_lock, before, old_lock),
+    ):
+        other_uv = other_manifest.get("tool", {}).get("uv", {})
+        other_pillow = [
+            package
+            for package in other_lock.get("package", [])
+            if package.get("name") == "pillow"
+        ]
+        if (
+            "index" not in other_uv
+            and "sources" not in other_uv
+            and len(other_pillow) == 1
+            and other_pillow[0].get("source") == {"registry": "https://pypi.org/simple"}
+            and _reviewed_pillow_archive(archive_manifest, archive_lock)
+        ):
+            return True
+    return False
+
+
 def pytest_configuration_changed(root: Path, base: str, head: str) -> bool:
     """Mixed config/dependency changes must retain their configuration lane."""
-    before = _configuration(_read_revision(root, base, PYTHON_MANIFEST))
-    after = _configuration(_read_revision(root, head, PYTHON_MANIFEST))
+    before_manifest = _read_revision(root, base, PYTHON_MANIFEST)
+    after_manifest = _read_revision(root, head, PYTHON_MANIFEST)
+    before = _configuration(before_manifest)
+    after = _configuration(after_manifest)
     paths = _changed_paths(before, after)
+    if set(paths) == {"tool.uv.index", "tool.uv.sources.pillow.index"} and (
+        _pillow_archive_change(root, base, head, before_manifest, after_manifest)
+    ):
+        return False
     classified_prefixes = (
         *FULL_SUITE_CONFIGURATION_PREFIXES,
         *NARROW_CONFIGURATION_PREFIXES,
     )
-    unknown = [path for path in paths if not path.startswith(classified_prefixes)]
+    unknown = [
+        path
+        for path in paths
+        if not any(
+            path == prefix or path.startswith(f"{prefix}.")
+            for prefix in classified_prefixes
+        )
+    ]
     if unknown:
         raise ValueError(
             "Unconfirmed Python manifest configuration route: " + ", ".join(unknown)
         )
-    return any(path.startswith(FULL_SUITE_CONFIGURATION_PREFIXES) for path in paths)
+    return any(
+        path == prefix or path.startswith(f"{prefix}.")
+        for path in paths
+        for prefix in FULL_SUITE_CONFIGURATION_PREFIXES
+    )
 
 
 def _configuration(document: dict[str, Any]) -> dict[str, Any]:
