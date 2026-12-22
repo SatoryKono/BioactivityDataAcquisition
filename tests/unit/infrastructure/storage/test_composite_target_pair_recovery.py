@@ -458,7 +458,9 @@ def test_fail_closed_guardrails_reject_invalid_recovery_requests(
     store = _make_store(tmp_path)
 
     # Unsupported contract version
-    with pytest.raises(ValueError, match="1.7.0 only"):
+    with pytest.raises(
+        ValueError, match=r"supports gold_contract_version 1\.7\.0 or 2\.0\.0 only"
+    ):
         recover_composite_target_pair(
             silver_path=silver,
             gold_path=gold,

@@ -18,6 +18,27 @@ from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_POLICY_FIELD,
 )
 
+_PROFILE_CONTRACT_VERSIONS = {
+    "V30": "3.0.0",
+    "V31": "3.1.0",
+    "V32": "3.2.0",
+    "V33": "3.3.0",
+    "V34": "3.4.0",
+    "V35": "3.5.0",
+    "V36": "3.6.0",
+    "V37": "3.7.0",
+    "V40": "4.0.0",
+}
+
+
+def contract_version_for_profile(profile: str) -> str:
+    """Return the hash/table contract bound to one physical profile name."""
+    try:
+        return _PROFILE_CONTRACT_VERSIONS[profile]
+    except KeyError as error:
+        raise ValueError("unsupported target table profile") from error
+
+
 SUPPORTED_TRANSITIONS = frozenset(
     {
         ("3.0.0", "3.1.0"),
@@ -131,5 +152,6 @@ __all__ = [
     "SUPPORTED_TRANSITIONS",
     "assert_existing_composite_target_schema",
     "assert_live_promotion_allowed",
+    "contract_version_for_profile",
     "plan_target_contract_transition",
 ]

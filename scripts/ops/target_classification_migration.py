@@ -1587,10 +1587,13 @@ def _recover_composite_pair(argv: list[str]) -> int:
     )
 
     parser = argparse.ArgumentParser(
-        description="Restore an interrupted local Composite Target 1.7 pair"
+        description="Restore an interrupted local Composite Target pair"
     )
     parser.add_argument("--silver-path", type=Path, required=True)
     parser.add_argument("--gold-path", type=Path, required=True)
+    parser.add_argument(
+        "--gold-contract-version", choices=("1.7.0", "2.0.0"), default="1.7.0"
+    )
     parser.add_argument("--evidence-root", type=Path, required=True)
     parser.add_argument("--recovery-root", type=Path, required=True)
     parser.add_argument("--profile", type=Path, required=True)
@@ -1612,6 +1615,7 @@ def _recover_composite_pair(argv: list[str]) -> int:
             classification_schema_version=profile.classification_schema_version,
             matching_policy_version=profile.matching_policy_version,
         )
+        v40_recovery = args.gold_contract_version == "2.0.0"
         result = recover_composite_target_pair(
             silver_path=args.silver_path,
             gold_path=args.gold_path,
@@ -1621,6 +1625,9 @@ def _recover_composite_pair(argv: list[str]) -> int:
             run_id=args.run_id,
             attempt_id=args.attempt_id,
             recovery_root=args.recovery_root,
+            gold_contract_version=args.gold_contract_version,
+            v40_profile=profile if v40_recovery else None,
+            v40_evidence_root=args.evidence_root if v40_recovery else None,
         )
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
