@@ -816,7 +816,7 @@
   ],
   "domain_root": "src/bioetl/domain",
   "generated_by": "scripts.engineering.qa.report_domain_io_taint_inventory",
-  "scanned_file_count": 696,
+  "scanned_file_count": 697,
   "schema_version": 1,
   "violation_count": 0,
   "violations": []

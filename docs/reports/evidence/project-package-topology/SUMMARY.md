@@ -444,7 +444,7 @@ it is not a new coverage measurement or a complete topology re-audit.
 - `coverage_inventory_module_count=2868`
 - Accepted coverage inventory: `2868` modules
 - Accepted inventory: `2586` fully covered
-- Accepted inventory: `278` partially covered
+- Accepted inventory: `281` partially covered
 - Test inventory: `assertless_total_candidates=69`
 
 Derived by scripts/engineering/qa/report_topology_source_binding.py from
