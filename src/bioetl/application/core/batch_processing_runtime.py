@@ -75,6 +75,7 @@ async def execute_with_pipeline_failure_policy[ResultT](
     tracing: BatchTracingManagerService,
     span: Span | None,
     work_coro: Awaitable[ResultT],
+    on_error: Callable[[Exception], None] | None = None,
 ) -> ResultT:
     """Finish the batch span consistently across runtime failure cases."""
     policy_error: Exception | None = None
@@ -82,6 +83,8 @@ async def execute_with_pipeline_failure_policy[ResultT](
         return await work_coro
     except PIPELINE_EXECUTION_ERRORS as error:
         policy_error = error
+        if on_error is not None:
+            on_error(error)
         raise
     finally:
         if policy_error is not None:
@@ -101,19 +104,9 @@ async def execute_with_layer_span[ResultT](
 ) -> ResultT:
     """Execute a coroutine wrapped with a per-layer tracing span."""
     span = tracing.start_layer_span(name, batch_id, count)
-    policy_error: Exception | None = None
-    try:
-        return await coro
-    except PIPELINE_EXECUTION_ERRORS as error:
-        policy_error = error
-        if on_error is not None:
-            on_error(error)
-        raise
-    finally:
-        if policy_error is not None:
-            tracing.end_span(span, policy_error)
-        else:
-            tracing.end_span(span)
+    return await execute_with_pipeline_failure_policy(
+        tracing=tracing, span=span, work_coro=coro, on_error=on_error
+    )
 
 
 async def execute_transform_with_span(
@@ -131,8 +124,8 @@ async def execute_transform_with_span(
         len(records),
         input_count=True,
     )
-    policy_error: Exception | None = None
-    try:
+
+    async def transform_and_annotate() -> TransformResult:
         result = await _run_transform_batch(
             transformer=transformer,
             records=records,
@@ -146,14 +139,10 @@ async def execute_transform_with_span(
             quarantined_count=result.quarantined_count,
         )
         return result
-    except PIPELINE_EXECUTION_ERRORS as error:
-        policy_error = error
-        raise
-    finally:
-        if policy_error is not None:
-            tracing.end_span(span, policy_error)
-        else:
-            tracing.end_span(span)
+
+    return await execute_with_pipeline_failure_policy(
+        tracing=tracing, span=span, work_coro=transform_and_annotate()
+    )
 
 
 async def _run_transform_batch(

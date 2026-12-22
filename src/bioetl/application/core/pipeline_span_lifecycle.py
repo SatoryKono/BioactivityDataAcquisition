@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Generator
+from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from types import TracebackType
 from typing import TYPE_CHECKING, Protocol, cast
@@ -19,6 +19,7 @@ __all__ = [
     "build_pipeline_span_attributes",
     "close_span",
     "close_span_with_shutdown",
+    "enter_span",
     "start_current_span",
 ]
 
@@ -70,6 +71,20 @@ def build_pipeline_span_attributes(
     if context is not None:
         attributes["bioetl.run_id"] = str(context.run_id)
     return attributes
+
+
+def enter_span(
+    tracer: _CurrentSpanStarter, name: str, attributes: Mapping[str, object]
+) -> Span:
+    """Enter a span whose lifetime is managed by the caller."""
+    span = cast(
+        "Span",
+        tracer.start_as_current_span(
+            name, attributes=cast(dict[str, object], attributes)
+        ),
+    )
+    span.__enter__()
+    return span
 
 
 @contextmanager

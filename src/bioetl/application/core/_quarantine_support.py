@@ -59,6 +59,7 @@ def build_quarantine_runtime_ports(
     pipeline_metrics: PipelineMetricsRecorder,
     batch_metrics: BatchMetricsRecorderService | None,
     run_type: str = "unknown",
+    stage: str = "silver",
 ) -> QuarantineRuntimeDependencies:
     """Build runtime ports from quarantine manager state."""
     return QuarantineRuntimeDependencies(
@@ -69,6 +70,7 @@ def build_quarantine_runtime_ports(
         pipeline_metrics=pipeline_metrics,
         batch_metrics=batch_metrics,
         run_type=run_type,
+        stage=stage,
     )
 
 

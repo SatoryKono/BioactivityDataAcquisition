@@ -16,7 +16,6 @@ from bioetl.domain.types import JsonDict
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
-    from types import TracebackType
 
     from bioetl.application.core._filtered_data_source_support import (
         _FilteredDataSourceState as _FilteredDataSourceStateBase,
@@ -42,15 +41,6 @@ class _FilteredDataSourceLifecycleMixin(_FilteredDataSourceStateMixin, ABC):
         """Enter async context and preload filters when enabled."""
         await lifecycle_support.enter_filtered_data_source(self)
         return self
-
-    async def __aexit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
-    ) -> None:
-        """Exit async context."""
-        await self._data_source.__aexit__(exc_type, exc_val, exc_tb)
 
 
 class _FilteredDataSourceFetchMixin(
