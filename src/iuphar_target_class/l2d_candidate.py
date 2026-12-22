@@ -182,18 +182,27 @@ def digest(path: Path) -> str:
 
 def confined_path(root: Path, relative: str, *, inside: Path) -> Path:
     """Resolve a relative path and refuse escape from ``inside``."""
-    if not relative or Path(relative).is_absolute() or ".." in Path(relative).parts:
+    if (
+        not relative
+        or "\\" in relative
+        or ":" in relative
+        or any(part in {"", ".", ".."} for part in relative.split("/"))
+    ):
         raise ValueError("path escapes allowed root")
     base = (root / inside).resolve()
     path = (root / relative).resolve()
-    if not path.is_relative_to(base) or path == base:
+    if (
+        not path.is_relative_to(base)
+        or path == base
+        or path != root.resolve() / relative
+    ):
         raise ValueError("path escapes allowed root")
     return path
 
 
 def read_pinned(root: Path, relative: str, expected: str) -> bytes:
     """Read a pinned file after checksum verification."""
-    path = root / relative
+    path = confined_path(root, relative, inside=Path())
     payload = path.read_bytes()
     if sha256(payload).hexdigest() != expected:
         raise ValueError(f"checksum mismatch: {relative}")
