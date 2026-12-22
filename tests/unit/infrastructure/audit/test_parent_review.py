@@ -9,6 +9,8 @@ from bioetl.infrastructure.audit.parent_review import (
     verify_parent_matrix,
 )
 
+pytestmark = pytest.mark.unit
+
 
 def test_parent_685() -> None:
     result = verify_parent_matrix()

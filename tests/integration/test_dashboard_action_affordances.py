@@ -246,6 +246,26 @@ def _list_completeness_violations(
     return violations
 
 
+def _complete_scroll_violations(
+    panel: dict[str, Any],
+    key: tuple[str, int],
+    contracted: dict[tuple[str, int], dict[str, Any]],
+) -> list[str]:
+    """Require the explicitly contracted full list, without query-side truncation."""
+    if panel.get("type") != "table":
+        return [f"{key[0]}:id={key[1]} must be a table"]
+    violations = _list_completeness_violations(panel, key, contracted)
+    if _is_bounded_list(panel) or panel_declared_row_cap(panel) is not None:
+        violations.append(f"{key[0]}:id={key[1]} truncates the complete list")
+    description = _description(panel).lower()
+    if (
+        "all matching cause keys are included" not in description
+        or "scroll" not in description
+    ):
+        violations.append(f"{key[0]}:id={key[1]} must disclose complete scrolling")
+    return violations
+
+
 def _list_completeness_report(
     dashboard_name: str,
     dashboard: dict[str, Any],
@@ -262,6 +282,9 @@ def _list_completeness_report(
         if not isinstance(panel, dict) or panel.get("type") == "row":
             continue
         key = (dashboard_name, int(panel.get("id") or -1))
+        if (contracted.get(key) or {}).get("mode") == "complete_scroll":
+            offenders.extend(_complete_scroll_violations(panel, key, contracted))
+            continue
         if not _is_bounded_list(panel):
             if key in contracted:
                 offenders.append(
@@ -415,6 +438,27 @@ def test_bounded_lists_show_the_row_counter_and_the_disclosure() -> None:
         missing
     )
     assert not offenders, "bounded list affordance violations:\n" + "\n".join(offenders)
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_complete_suspect_lists_keep_all_keys_and_row_counter(profile: str) -> None:
+    board = "bioetl-incident-v1.json"
+    dashboard = load_dashboard(Path("grafana") / profile / board)
+    contracted = {
+        (entry["dashboard"], entry["id"]): entry
+        for entry in _contract()["list_completeness"]
+        if entry.get("mode") == "complete_scroll"
+    }
+    assert set(contracted) == {(board, 2002), (board, 2003), (board, 2004)}
+    panels = {panel["id"]: panel for panel in _walk_panels(dashboard["panels"])}
+    for key in contracted:
+        panel = panels[key[1]]
+        assert not _complete_scroll_violations(panel, key, contracted)
+        truncated = {
+            **panel,
+            "transformations": [{"id": "limit", "options": {"limitField": 10}}],
+        }
+        assert _complete_scroll_violations(truncated, key, contracted)
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])

@@ -320,6 +320,7 @@ def _check_named_inventory(doc: dict) -> None:
 
 def test_named_inventory_covers_all_retained_rules() -> None:
     doc = json.loads((_EVIDENCE / "tc-rf-218-rule-inventory.json").read_bytes())
+    assert len({row["id"] for row in doc["rules"]}) == 7
     _check_named_inventory(doc)
 
 

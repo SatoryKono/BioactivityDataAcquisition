@@ -38,6 +38,9 @@ REVIEW_EVIDENCE_DUPLICATION_PATTERNS = (
     "configs/quality/external_resource_inventory_pr*_review.json",
     "configs/quality/external_resource_inventory_security_aud005_main_merge_review.json",
     "configs/quality/external_resource_inventory_security_aud006_review.json",
+    # Exact source-bound lifecycle review receipts, not runtime settings.
+    "configs/quality/external-resource-requalification-pr15162.json",
+    "configs/quality/external_resource_inventory_run_explorer_15137_review.json",
 )
 # Fingerprints of these source records and proof payloads recur across sealed
 # versions. Other fields in the same IUPHAR documents still count as authored.
