@@ -53,12 +53,14 @@ panels:
     root_selector: >-
       index_state in ["tree_missing", "layout_unhealthy", "identity_unhealthy"]
       ? [{"index_label": $uppercase(index_state)}]
+      : index_state = "read_error"
+      ? [{"catalog_label": (source_identity_status = "unhealthy" ? "UNVERIFIED SOURCE · INDEX READ ERROR" : "INDEX READ ERROR"), "index_label": "INDEX_READ_ERROR"}]
       : index_state = "stale" and $count(items) = 0
-      ? [{"catalog_label": "STALE · REFRESH FAILED", "index_label": (source_identity_status = "unhealthy" ? "SOURCE IDENTITY MISMATCH · REFRESH FAILED · " : "") & "Last success " & snapshot_last_success_at}]
+      ? [{"catalog_label": "STALE · REFRESH FAILED", "index_label": (source_identity_status = "unhealthy" ? "UNVERIFIED SOURCE · " : "") & "Last success " & snapshot_last_success_at}]
       : index_state = "valid_empty" and $exists(items) and $count(items) = 0
-      ? [source_identity_status = "unhealthy"
-      ? {"catalog_label": "VALID EMPTY", "index_label": "SOURCE IDENTITY MISMATCH"}
-      : {"catalog_label": "VALID EMPTY"}]
+      ? (source_identity_status = "unhealthy"
+      ? [{"catalog_label": "UNVERIFIED SOURCE · VALID EMPTY", "index_label": "IDENTITY_UNHEALTHY"}]
+      : [{"catalog_label": "VALID EMPTY"}])
       : items.(($type(run_id) = "string"
       and $contains($string(run_id), /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/)
       and $type(pipeline) = "string" and $trim(pipeline) != "")
@@ -67,8 +69,11 @@ panels:
       $contains($string(pipeline_passport_url), /^https:\/\/github\.com\/SatoryKono\/BioactivityDataAcquisition\/blob\/main\/docs\/04-reference\/passports\/pipelines\/[A-Za-z0-9_-]+\.md$/);
       $validWorkflowPassport := $type(workflow_passport_url) = "string" and
       $contains($string(workflow_passport_url), /^https:\/\/github\.com\/SatoryKono\/BioactivityDataAcquisition\/blob\/main\/docs\/04-reference\/passports\/workflows\/[A-Za-z0-9_-]+\.md$/);
-      $label := ($$.source_identity_status = "unhealthy" ? "SOURCE IDENTITY MISMATCH · " : "") &
-      ($$.index_state = "stale" ? "STALE · " & pipeline : pipeline);
+      $unverifiedSource := $$.source_identity_status = "unhealthy";
+      $partialRead := $$.index_state = "partial_read_error";
+      $labelPrefix := ($$.index_state = "stale" ? "STALE · " : "") & ($partialRead ? "INDEX READ ERROR · " : "") & ($unverifiedSource ? "UNVERIFIED SOURCE · " : "");
+      $label := $labelPrefix & pipeline;
+      $reportPrefix := ($$.index_state = "stale" ? "REFRESH FAILED · Last success " & $$.snapshot_last_success_at & " · " : "") & ($partialRead ? "INDEX READ ERROR · " : "") & ($unverifiedSource ? "SOURCE IDENTITY MISMATCH · " : "");
       $merge([$, {"started_at_iso": started_at, "workflow_id": workflow_id != "" ? workflow_id : "N/A",
       "run_label": $substring(run_id,0,8) & "…",
       "workflow_passport_path": $validWorkflowPassport ? $substringAfter(workflow_passport_url, "https://github.com/SatoryKono/BioactivityDataAcquisition/") : "",
@@ -76,9 +81,7 @@ panels:
       "pipeline_passport_path": $validPassport ? $substringAfter(pipeline_passport_url, "https://github.com/SatoryKono/BioactivityDataAcquisition/") : "",
       "pipeline_passport_url": $validPassport ? pipeline_passport_url : ""},
       $validPassport ? {"pipeline_label": $label} : {"catalog_label": $label},
-      $$.index_state = "stale" ? {"report_label": "REFRESH FAILED · Last success " & $$.snapshot_last_success_at & " · " & report_label} : {},
-      $$.source_identity_status = "unhealthy" ? {"report_label": "SOURCE IDENTITY MISMATCH · " &
-      ($$.index_state = "stale" ? "REFRESH FAILED · Last success " & $$.snapshot_last_success_at & " · " : "") & report_label} : {}])
+      $reportPrefix != "" ? {"report_label": $reportPrefix & report_label} : {}])
       ) : {"index_label":"IDENTITY_UNHEALTHY"})
     # Keep the provider prefix on every surface. The raw pipeline field drives actions.
     # A row without a valid run identity exposes its diagnostic code without selection actions.
