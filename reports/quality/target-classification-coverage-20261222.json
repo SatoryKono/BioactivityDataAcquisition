@@ -104,6 +104,6 @@
     "full_coverage_gate": "FAIL"
   },
   "acceptance": "Adopt only the recorded nondecreasing line measurements for the four directly identical modules. Preserve every other accepted measured row. This is a carried-forward targeted measurement, not execution at the latest head or full-suite coverage acceptance.",
-  "published_equivalent_source_and_test_commit": "81fae92d23cd0d45ad64b7c50d2d48040f71d55d",
+  "published_equivalent_source_and_test_commit": "9155a3a5ab6d411c1764c3c9463e5dcc6ed0efe1",
   "published_equivalence": "All four measured module blobs and all five executed test file blobs match the latest rebased source-and-test commit. The full transitive source tree differs from the measured checkout. Latest scoped rerun and full-suite coverage verification remain pending."
 }
