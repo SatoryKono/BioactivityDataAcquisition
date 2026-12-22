@@ -141,9 +141,10 @@ def _bind_review(req: CandidateCorrection, policy: CandidatePolicy, layer: str) 
     )
 
 
-def _check_candidate_source(
+def validate_candidate_source(
     req: CandidateCorrection, row: Row, policy: CandidatePolicy
 ) -> None:
+    """Verify the isolated V40 profile and exact target-level evidence scope."""
     markers = {
         "effective_subclass_projection_version": EFFECTIVE_SUBCLASS_V4_VERSION,
         EFFECTIVE_SUBCLASS_V4_POLICY_FIELD: EFFECTIVE_SUBCLASS_V4_POLICY_SHA256,
@@ -204,7 +205,7 @@ def _check_before(
 ) -> CorrectionVerdict | None:
     if not _identity_matches(req, row):
         return CorrectionVerdict(False, "IDENTITY_MISMATCH", "REFUSE")
-    _check_candidate_source(req, row, policy)
+    validate_candidate_source(req, row, policy)
     if not _matches_before(req, row):
         return CorrectionVerdict(False, "STALE_ASSIGNMENT", "CONFLICT_HOLD")
     if _overwrites_multi_ec(req, row):

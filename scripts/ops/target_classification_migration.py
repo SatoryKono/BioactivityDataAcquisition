@@ -1252,7 +1252,11 @@ def _owner_qualification_context(
             blinded_archive=_owner_receipt_path(
                 root, "blinded-intake.zip"
             ).read_bytes(),
-            signed_result=_owner_receipt_path(root, "signed-result.bin").read_bytes(),
+            signed_result=_owner_receipt_path(root, "signed-result.csv").read_bytes(),
+            signed_statement=_owner_receipt_path(
+                root, "signed-statement.bin"
+            ).read_bytes(),
+            case_map=_owner_receipt_path(root, "private-case-map.json").read_bytes(),
             access_log=_owner_receipt_path(root, "access-log.bin").read_bytes(),
             authority_evidence=_owner_receipt_path(
                 root, "authority-evidence.json"
@@ -1280,7 +1284,20 @@ def _write_owner_qualification_audit(
         )
     dispositions = {
         layer: {
-            key: scope.dispositions.get(layer, {}).get(key, "NOT_OBSERVED")
+            key: scope.dispositions.get(layer, {}).get(
+                key,
+                {
+                    "disposition": "NOT_OBSERVED",
+                    "decision_id": scope.authorizations[key].decision_id,
+                    "formal_reason": scope.authorizations[key].reason,
+                    "formal_verdict": scope.authorizations[key].formal_verdict,
+                    "supersedes": scope.authorizations[key].supersedes,
+                    "historical_reason": scope.authorizations[key].historical_reason,
+                    "blocked_evidence": [
+                        scope.authorizations[key].source_evidence_sha256
+                    ],
+                },
+            )
             for key in scope.authorizations
         }
         for layer in layers
@@ -1288,7 +1305,7 @@ def _write_owner_qualification_audit(
     with (root / "owner-admission-audit.json").open("x", encoding="utf-8") as stream:
         json.dump(
             {
-                "schema": "bioetl_owner_qualification_audit_v1",
+                "schema": "bioetl_owner_qualification_audit_v2",
                 "review_release_sha256": pins[0],
                 "write_admission_sha256": pins[1],
                 "exit_code": exit_code,

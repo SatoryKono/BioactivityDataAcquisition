@@ -86,7 +86,9 @@ def owner_evidence(row: Row) -> bool:
         data = json.loads(raw)
     except ValueError:
         return False
-    return isinstance(data, dict) and "owner_admission" in data
+    return isinstance(data, dict) and (
+        "owner_admission" in data or "owner_review_disposition" in data
+    )
 
 
 def matches_working_sync(row: Row, *, layer: str | None = None) -> bool:

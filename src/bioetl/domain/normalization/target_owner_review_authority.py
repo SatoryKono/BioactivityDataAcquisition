@@ -19,6 +19,8 @@ class OwnerReviewArtifacts:
 
     blinded_archive: bytes
     signed_result: bytes
+    signed_statement: bytes
+    case_map: bytes
     access_log: bytes
     authority_evidence: bytes
 
@@ -137,12 +139,16 @@ def verify_formal_authority(
     if (
         not is_zipfile(io.BytesIO(artifacts.blinded_archive))
         or not artifacts.signed_result
+        or not artifacts.signed_statement
+        or not artifacts.case_map
         or not artifacts.access_log
     ):
         raise ValueError("Missing actual blinded archive, signed result or access log")
     pins = {
         "blinded_archive_sha256": _sha(artifacts.blinded_archive),
         "signed_result_sha256": _sha(artifacts.signed_result),
+        "signed_statement_sha256": _sha(artifacts.signed_statement),
+        "case_map_sha256": _sha(artifacts.case_map),
         "access_log_sha256": _sha(artifacts.access_log),
     }
     if len(set(pins.values())) != len(pins) or not pins.items() <= review.items():
@@ -169,6 +175,8 @@ def verify_formal_authority(
                 "scientific_reviewer",
                 "signed_at",
                 "signed_reference",
+                "review_type",
+                "normalized_decisions_sha256",
             )
         },
     }
@@ -177,6 +185,15 @@ def verify_formal_authority(
         or not expected.items() <= authority.items()
     ):
         raise ValueError("Missing verified formal human reviewer authority or freeze")
+    review_type = (
+        _value(authority, "review_type")
+        .casefold()
+        .replace("-", " ")
+        .replace("_", " ")
+        .split()
+    )
+    if "human" not in review_type or "preliminary" in review_type:
+        raise ValueError("Formal review requires an identifiable human reviewer type")
     coordinator = _value(authority, "coordinator_actor")
     _value(authority, "authority_reference")
     _value(authority, "reconciliation_reference")

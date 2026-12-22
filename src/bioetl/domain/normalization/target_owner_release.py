@@ -24,6 +24,9 @@ from bioetl.domain.normalization.target_owner_review_authority import (
     strict_json,
     verify_formal_authority,
 )
+from bioetl.domain.normalization.target_owner_signed_reconciliation import (
+    verify_signed_reconciliation,
+)
 
 # Exact review intake package delivered for the 979 owner decisions on 2026-12-22.
 REVIEW_PACKAGE_SHA256 = "5c49398171a187759b2b2da2810aa6dd03c03e619ffcc65de74802dc68362f6e"  # pragma: allowlist secret
@@ -84,6 +87,8 @@ class ReviewDecision:
     decision_id: str
     verdict: str
     evidence_sha256: str
+    reason: str
+    reason_source_field: str
 
 
 def _row(review: Mapping[str, object], prior: OwnerReview) -> ReviewDecision:
@@ -111,7 +116,11 @@ def _row(review: Mapping[str, object], prior: OwnerReview) -> ReviewDecision:
     ):
         raise ValueError("Owner approval lacks independent source evidence")
     return ReviewDecision(
-        decision, str(verdict), str(evidence) if evidence is not None else ""
+        decision,
+        str(verdict),
+        str(evidence) if evidence is not None else "",
+        _actor(review, "reason"),
+        _actor(review, "reason_source_field"),
     )
 
 
@@ -191,6 +200,7 @@ def _verified_rows(
     owner, independent = _verify_review_header(review, policy)
     verify_formal_authority(review, artifacts)
     records = _review_rows(review, frozen)
+    verify_signed_reconciliation(owner_raw, frozen, review, artifacts)
     write = _read(write_raw, write_sha256)
     admitted = _write_decisions(write, review_sha256, owner, independent)
     eligible = {
@@ -280,6 +290,12 @@ def _authorization(
         verdict = "REJECT"
     elif row.verdict == "APPROVED" and _no_op(prior):
         verdict = "NO_OP_MULTIFUNCTIONAL"
+    elif row.verdict == "APPROVED":
+        verdict = (
+            "APPROVED_NO_WRITE_GATE"
+            if prior.identity_status == "MATCHED_RF112"
+            else "IDENTITY_HOLD"
+        )
     else:
         verdict = "HOLD"
     return OwnerAuthorization(
@@ -293,4 +309,10 @@ def _authorization(
         )
         if verdict == "APPLY"
         else frozenset(),
+        formal_verdict=row.verdict,
+        reason=row.reason,
+        reason_source_field=row.reason_source_field,
+        supersedes=prior.request.decision_id,
+        source_evidence_sha256=prior.request.evidence_hash,
+        historical_reason=prior.historical_reason,
     )

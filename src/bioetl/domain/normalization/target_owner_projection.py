@@ -14,6 +14,9 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.target_candidate_correction import (
+    validate_candidate_source,
+)
 from bioetl.domain.normalization.target_candidate_policy import (
     BASELINES,
     OWNER_STATUS,
@@ -50,6 +53,12 @@ class OwnerAuthorization:
     review_sha256: str
     write_sha256: str
     roles: frozenset[str]
+    formal_verdict: str = "APPROVED"
+    reason: str = ""
+    reason_source_field: str = ""
+    supersedes: str = ""
+    source_evidence_sha256: str = ""
+    historical_reason: str = ""
 
 
 @dataclass(slots=True)
@@ -58,19 +67,21 @@ class OwnerQualification:
 
     authorizations: Mapping[str, OwnerAuthorization]
     sealed: dict[str, dict[str, Row]] = field(default_factory=dict)
-    dispositions: dict[str, dict[str, str]] = field(default_factory=dict)
+    dispositions: dict[str, dict[str, dict[str, object]]] = field(default_factory=dict)
     _lock: LockType = field(default_factory=Lock, repr=False)
 
-    def record(self, layers: tuple[str, str], target: str, reason: str) -> None:
-        """Retain each result for qualification evidence, including refused rows."""
+    def record(
+        self, layers: tuple[str, str], target: str, disposition: dict[str, object]
+    ) -> None:
+        """Retain the signed rationale and actual outcome for every visited ID."""
         with self._lock:
             for layer in layers:
                 records = self.dispositions.setdefault(layer, {})
-                if records.get(target, reason) != reason:
+                if records.get(target, disposition) != disposition:
                     raise ValueError(
                         "Owner disposition changed during qualification replay"
                     )
-                records[target] = reason
+                records[target] = deepcopy(disposition)
 
     def seal(self, layers: tuple[str, str], target: str, row: Row) -> None:
         """Register exactly one immutable projection per target and physical layer."""
@@ -237,6 +248,9 @@ def _evidence(
         "operation": req.operation,
         "approved_label": review.approved_label,
         "activity": review.activity,
+        "formal_verdict": authority.formal_verdict,
+        "formal_reason": authority.reason,
+        "reason_source_field": authority.reason_source_field,
         "source_evidence_sha256": req.evidence_hash,
         "independent_evidence_sha256": authority.evidence_sha256,
         "review_release_sha256": authority.review_sha256,
@@ -249,35 +263,105 @@ def _evidence(
     return serialize_json_canonical(data)
 
 
+def _disposition(
+    review: OwnerReview,
+    authority: OwnerAuthorization,
+    outcome: str,
+    *,
+    detail: str | None = None,
+) -> dict[str, object]:
+    req = review.request
+    return {
+        "disposition": outcome,
+        "decision_id": authority.decision_id,
+        "supersedes": req.decision_id,
+        "formal_verdict": authority.formal_verdict,
+        "formal_reason": authority.reason,
+        "reason_source_field": authority.reason_source_field,
+        "reason": detail or authority.reason,
+        "historical_reason": review.historical_reason,
+        "historical_hold_reason": review.reason,
+        "source_evidence_sha256": req.evidence_hash,
+        "independent_evidence_sha256": authority.evidence_sha256,
+        "blocked_evidence": [] if outcome == "APPLY" else [req.evidence_hash],
+        "review_release_sha256": authority.review_sha256,
+        "write_admission_sha256": authority.write_sha256,
+    }
+
+
+def _refusal_projection(
+    row: Row, disposition: dict[str, object]
+) -> dict[str, str | None]:
+    evidence = json.loads(str(row["target_subclass_evidence"]))
+    evidence["owner_review_disposition"] = disposition
+    if row.get("target_working_subclass") is None:
+        evidence["candidate_step8"] = {
+            "reason": f"OWNER_REVIEW_{disposition['disposition']}",
+            "decision": "preserve_nullable",
+        }
+    return {"target_subclass_evidence": serialize_json_canonical(evidence)}
+
+
+def _project_authorized(
+    scope: OwnerQualification,
+    review: OwnerReview,
+    authority: OwnerAuthorization,
+    row: Row,
+    policy: CandidatePolicy,
+    layers: tuple[str, str],
+) -> dict[str, str | None]:
+    req = review.request
+    if review.identity_status != "MATCHED_RF112":
+        scope.record(
+            layers, req.target_id, _disposition(review, authority, "IDENTITY_HOLD")
+        )
+        return {}
+    if req.operation == "ANNOTATE_ACTIVITY" and review.activity is None:
+        outcome = (
+            "NO_OP_MULTIFUNCTIONAL"
+            if authority.verdict in {"APPLY", "NO_OP_MULTIFUNCTIONAL"}
+            else authority.verdict
+        )
+        disposition = _disposition(review, authority, outcome)
+        disposition["no_op"] = True
+        scope.record(layers, req.target_id, disposition)
+        return {}
+    row = owner_source_row(row)
+    disposition = _disposition(review, authority, authority.verdict)
+    try:
+        review.check_original(row)
+        if authority.verdict == "APPLY":
+            for layer in layers:
+                _authorize_layer(review, authority, row, policy, layer)
+            changes = _operation_changes(review, row, policy)
+            changes["target_subclass_evidence"] = _evidence(
+                review, authority, row, layers
+            )
+        else:
+            validate_candidate_source(req, row, policy)
+            changes = _refusal_projection(row, disposition)
+    except (AttributeError, KeyError, TypeError, ValueError) as exc:
+        scope.record(
+            layers,
+            req.target_id,
+            _disposition(review, authority, "CONFLICT_HOLD", detail=str(exc)),
+        )
+        return {}
+    scope.seal(layers, req.target_id, {**row, **changes})
+    scope.record(layers, req.target_id, disposition)
+    return changes
+
+
 def project_owner(
     review: OwnerReview | None, row: Row, policy: CandidatePolicy, *, composite: bool
 ) -> dict[str, str | None] | None:
-    """Return a verified operation, an unchanged refused row, or no active owner route."""
+    """Apply the verified source operation or seal its explicit refusal evidence."""
     scope = _ACTIVE.get()
     if scope is None or review is None:
         return None
-    req = review.request
-    layers = _layers(composite)
-    authority = scope.authorizations.get(req.target_id)
-    if authority is None or authority.verdict != "APPLY":
-        scope.record(layers, req.target_id, authority.verdict if authority else "HOLD")
+    authority = scope.authorizations.get(review.request.target_id)
+    if authority is None:
         return None
-    if review.identity_status != "MATCHED_RF112":
-        scope.record(layers, req.target_id, "IDENTITY_HOLD")
-        return {}
-    if req.operation == "ANNOTATE_ACTIVITY" and review.activity is None:
-        scope.record(layers, req.target_id, "NO_OP_MULTIFUNCTIONAL")
-        return {}
-    row = owner_source_row(row)
-    try:
-        review.check_original(row)
-        for layer in layers:
-            _authorize_layer(review, authority, row, policy, layer)
-        changes = _operation_changes(review, row, policy)
-        changes["target_subclass_evidence"] = _evidence(review, authority, row, layers)
-    except (AttributeError, KeyError, TypeError, ValueError) as exc:
-        scope.record(layers, req.target_id, f"CONFLICT_HOLD:{exc}")
-        return {}
-    scope.seal(layers, req.target_id, {**row, **changes})
-    scope.record(layers, req.target_id, "APPLY")
-    return changes
+    return _project_authorized(
+        scope, review, authority, row, policy, _layers(composite)
+    )
