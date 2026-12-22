@@ -284,10 +284,13 @@ SHA-256 файлов в UTF-8 после нормализации перевод
 `HOLD`. После формального независимого научного заключения и отдельного
 разрешения владельца на запись подготовить в новой области квалификации
 два файла `owner-review-v2/independent-review.json` и
-`owner-review-v2/write-admission.json`. Проверяющий перед запуском отдельно
-получает от владельца согласованные SHA-256 обоих документов, сверяет
-исходное заключение, идентичности участников и ссылки на первичные
-доказательства. Предварительные заключения, в том числе слепая оценка ИИ,
+`owner-review-v2/write-admission.json`. В том же локальном каталоге сохраняются
+точные байты согласованного слепого архива `blinded-intake.zip`, подписанного
+человеком итогового результата `signed-result.bin`, журнала доступа
+`access-log.bin` (CSV или JSON) и заверенного координатором документа
+`authority-evidence.json`. Проверяющий перед запуском отдельно получает от
+владельца согласованные SHA-256 двух документов допуска, сверяет первичные
+артефакты, идентичности участников и полномочия до выдачи этих отпечатков. Предварительные заключения, в том числе слепая оценка ИИ,
 незаполненные карточки RF-115 и самоутверждённые роли допуска этому условию
 не соответствуют. Проверка отпечатков подтверждает конкретные байты
 согласованных документов; научную независимость и полномочия участников
@@ -297,7 +300,9 @@ SHA-256 файлов в UTF-8 после нормализации перевод
 `authority: formal-independent-scientific-adjudication`, `status: FINAL`,
 `owner_release_sha256`, `review_package_sha256`, `candidate_sha256`,
 `baseline_sha256`, `profile_sha256`, `owner_actor`, `independent_reviewer`,
-`scientific_reviewer`, `review_reference` и массив `decisions` с 979
+`scientific_reviewer`, `review_reference`, `reviewer_kind: human-formal-independent`,
+`signed_at`, `signed_reference`, `blinded_archive_sha256`, `signed_result_sha256`,
+`access_log_sha256`, `authority_evidence_sha256` и массив `decisions` с 979
 уникальными ID. Каждая строка связывает `target_id`, новый `decision_id`,
 `supersedes` (ID из v1), исходный `owner_evidence_sha256`,
 `operation`, `approved_label`, `verdict` (`APPROVED`, `HOLD`, `REJECT`) и
@@ -305,6 +310,24 @@ SHA-256 файлов в UTF-8 после нормализации перевод
 повторять или подменять предшествующее решение. Данные независимого
 заключения связываются с первоначальным пакетом, реестром и паспортом
 кандидата. Пакет с иным составом или изменённой операцией отклоняется.
+
+Документ `bioetl_owner_review_authority_v1` фиксирует `status: VERIFIED`,
+`reviewer_kind: human-formal-independent`, `independence_verified: true`,
+`result_frozen_before_reconciliation: true`, три отпечатка исходных артефактов,
+согласованные идентичности владельца, научного и независимого рецензентов,
+подписанную дату и ссылку, `coordinator_actor`, `authority_reference`,
+`reconciliation_reference` и точную запись `access_record`. Эта запись
+сверяется с фактическими полями журнала RF-115: `recipient_id`, `role`
+(`independent_reviewer`), `authority`, `affiliation`, `independence_declaration`,
+`prior_exposure`, `source_dependency`, `issued_at_utc`, `archive_sha256`,
+`received_at_utc`, `result_sha256`, `freeze_approver`, `signed_at`. Проверяются
+непустые декларации, уникальная запись получателя, согласованность времени,
+три исходных отпечатка и точная сверка утверждённого журнала с заверением.
+Координатор и независимый рецензент имеют разные идентичности. Исходные
+слепые соответствия в проект не публикуются. Программа проверяет ровно те
+байты и подтверждённые роли, которые содержатся в отдельно согласованном
+документе допуска; подписание и полномочия подтверждаются координатором
+до согласования, без заявления криптографической проверки подписи.
 
 Отдельный `bioetl_owner_write_admission_v2` содержит `schema`,
 `authority: owner-approved-qualification-write`, `review_release_sha256`,

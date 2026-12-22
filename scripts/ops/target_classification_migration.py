@@ -1234,6 +1234,9 @@ def _owner_qualification_context(
     from bioetl.domain.normalization.target_candidate_policy import CandidatePolicy
     from bioetl.domain.normalization.target_owner_projection import owner_qualification
     from bioetl.domain.normalization.target_owner_release import verify_owner_release
+    from bioetl.domain.normalization.target_owner_review_authority import (
+        OwnerReviewArtifacts,
+    )
 
     candidate = configs / "reference/iuphar/candidate-v4"
     policy = CandidatePolicy((candidate / "admission-v1.json").read_bytes())
@@ -1245,6 +1248,16 @@ def _owner_qualification_context(
         review_sha256=review_pin,
         write_raw=_owner_receipt_path(root, "write-admission.json").read_bytes(),
         write_sha256=write_pin,
+        artifacts=OwnerReviewArtifacts(
+            blinded_archive=_owner_receipt_path(
+                root, "blinded-intake.zip"
+            ).read_bytes(),
+            signed_result=_owner_receipt_path(root, "signed-result.bin").read_bytes(),
+            access_log=_owner_receipt_path(root, "access-log.bin").read_bytes(),
+            authority_evidence=_owner_receipt_path(
+                root, "authority-evidence.json"
+            ).read_bytes(),
+        ),
     )
     return owner_qualification(authorized)
 

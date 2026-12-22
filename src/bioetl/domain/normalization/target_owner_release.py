@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -19,6 +18,11 @@ from bioetl.domain.normalization.target_owner_review import (
     OWNER_REVIEW_SHA256,
     OwnerReview,
     owner_reviews,
+)
+from bioetl.domain.normalization.target_owner_review_authority import (
+    OwnerReviewArtifacts,
+    strict_json,
+    verify_formal_authority,
 )
 
 # Exact review intake package delivered for the 979 owner decisions on 2026-12-22.
@@ -36,7 +40,7 @@ def _read(raw: bytes, expected_sha256: str) -> dict[str, object]:
         or hashlib.sha256(raw).hexdigest() != expected_sha256
     ):
         raise ValueError("Owner admission receipt SHA-256 mismatch")
-    data = json.loads(raw)
+    data = strict_json(raw)
     if not isinstance(data, dict):
         raise ValueError("Owner admission receipt must be an object")
     return cast(dict[str, object], data)
@@ -179,11 +183,13 @@ def _verified_rows(
     review_sha256: str,
     write_raw: bytes,
     write_sha256: str,
+    artifacts: OwnerReviewArtifacts,
 ) -> Mapping[str, OwnerAuthorization]:
     """Admit only source-bound independent decisions with an explicit write gate."""
     frozen = owner_reviews(owner_raw, policy, layer="target_gold")
     review = _read(review_raw, review_sha256)
     owner, independent = _verify_review_header(review, policy)
+    verify_formal_authority(review, artifacts)
     records = _review_rows(review, frozen)
     write = _read(write_raw, write_sha256)
     admitted = _write_decisions(write, review_sha256, owner, independent)
@@ -221,6 +227,7 @@ class VerifiedOwnerRelease:
         review_sha256: str,
         write_raw: bytes,
         write_sha256: str,
+        artifacts: OwnerReviewArtifacts,
     ) -> None:
         decisions = _verified_rows(
             owner_raw,
@@ -229,6 +236,7 @@ class VerifiedOwnerRelease:
             review_sha256=review_sha256,
             write_raw=write_raw,
             write_sha256=write_sha256,
+            artifacts=artifacts,
         )
         object.__setattr__(self, "authorizations", decisions)
 
@@ -241,6 +249,7 @@ def verify_owner_release(
     review_sha256: str,
     write_raw: bytes,
     write_sha256: str,
+    artifacts: OwnerReviewArtifacts,
 ) -> VerifiedOwnerRelease:
     """Create the runtime admission only after verifying both independent receipts."""
     return VerifiedOwnerRelease(
@@ -250,6 +259,7 @@ def verify_owner_release(
         review_sha256=review_sha256,
         write_raw=write_raw,
         write_sha256=write_sha256,
+        artifacts=artifacts,
     )
 
 
