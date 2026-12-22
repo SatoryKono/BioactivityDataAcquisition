@@ -134,6 +134,11 @@ async def handle_control_plane_ready(
         ),
         "data_root": getattr(host, "_data_root", None),
         "runtime_source_id": getattr(host, "_runtime_source_id", None),
+        # Full-profile bootstrap checks the preparation gate separately from
+        # this lightweight source-identity/port readiness contract.
+        "catalog_prepared": host._selector_catalog.preparation_state == "ready",
+        "catalog_preparation_state": host._selector_catalog.preparation_state,
+        "catalog_preparation_seconds": host._selector_catalog.preparation_seconds,
     }
     status_code = 200 if payload["run_manifest_port"] else 503
     await host._send_payload_response(writer, status_code, payload)
@@ -186,19 +191,17 @@ async def handle_control_plane_filter_options(
 
 
 async def prewarm_selector_options(host: _HealthRoutingHost) -> None:
-    """Warm the unscoped entry point through the same bounded refresh path."""
+    """Prepare the durable selector catalog before optional Grafana admission."""
+    assert host._run_manifest_port is not None
     query = {"dimension": "workflow", "response_shape": "options"}
-    try:
-        await host._selector_catalog.options.read(
-            query,
-            lambda: _filter_options_payload(host, query),
-            limiter=host._selector_endpoint_limiter,
-            timeout_seconds=_FILTER_OPTIONS_TIMEOUT_SECONDS,
-            queue_timeout_seconds=SELECTOR_ENDPOINT_QUEUE_TIMEOUT_SECONDS,
-        )
-    except ForensicEndpointUnavailable:
-        # Failure is retained in cache status; startup remains independent.
-        return
+    await host._selector_catalog.prepare(
+        host._run_manifest_port,
+        host._workflow_manifest_port,
+        query,
+        lambda: _filter_options_payload(host, query),
+        limiter=host._selector_endpoint_limiter,
+        timeout_seconds=_FILTER_OPTIONS_TIMEOUT_SECONDS,
+    )
 
 
 async def _filter_options_payload(
