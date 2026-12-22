@@ -1028,6 +1028,8 @@ _PROCESSED_RECORDS_DESCRIPTION = (
     "apply. UNKNOWN means the value was not recorded. PARTIAL / QUERY ERROR "
     "means evidence could not be read. Open recorded losses for "
     "filtered, deduplicated and skipped records. Open stage details for the saved report. "
+    "SELECTOR CONFLICT — correct selection in Run Explorer. For RUN NOT FOUND "
+    "check the Run ID. For MANIFEST MISSING check saved evidence. "
     "Empty is a coverage gap: required saved evidence is missing, not a pass. "
     + SOURCE_FAILURE_BRIEF
 )

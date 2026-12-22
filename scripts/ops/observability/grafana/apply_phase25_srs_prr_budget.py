@@ -1538,8 +1538,10 @@ def _add_dq_ledger_outcomes(data: dict[str, Any]) -> None:
             "type": "table",
             "description": (
                 "SELECTED RUN · Ledger outcome counts in records. UNKNOWN means missing "
-                "evidence. N/A means the outcome does not apply. QUERY ERROR means the "
-                "accounting source could not be read. Silver dedup evidence distinguishes "
+                "evidence. N/A means the outcome does not apply. SELECTOR CONFLICT — "
+                "correct selection in Run Explorer. Check the Run ID for RUN NOT FOUND "
+                "and saved evidence for MANIFEST MISSING. SOURCE TIMEOUT, SOURCE QUEUE "
+                "and SOURCE ERROR indicate a failed read. Silver dedup evidence distinguishes "
                 "a measured count from a calculated difference. The saved stage report "
                 "has its own removal counts in Inspect Selected Run Stages."
             ),
