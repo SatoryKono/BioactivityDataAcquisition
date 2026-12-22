@@ -12,6 +12,9 @@ from bioetl.domain.normalization.target_candidate_policy import BASELINES
 from bioetl.domain.normalization.target_classification_correction import (
     CandidateCorrection,
 )
+from bioetl.domain.normalization.target_classification_correction_contract import (
+    CorrectionRequest,
+)
 from bioetl.domain.normalization.target_composite_gold_validation import (
     valid_projected_effective_subclasses,
 )
@@ -21,7 +24,10 @@ from bioetl.domain.normalization.target_effective_subclass import (
 from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_VERSION,
 )
-from bioetl.domain.normalization.target_owner_operation import operation_changes
+from bioetl.domain.normalization.target_owner_operation import (
+    authorize_layer,
+    operation_changes,
+)
 from bioetl.domain.normalization.target_owner_projection import project_owner
 from bioetl.domain.normalization.target_owner_qualification import (
     OwnerAuthorization,
@@ -184,6 +190,19 @@ def test_owner_operation_preserves_only_compatible_transporter_subgroup(policy, 
     assert operation_changes(prior, row, policy)["target_subgroup"] == "SLC9"
     row["target_subgroup"] = "SLC18"
     assert operation_changes(prior, row, policy)["target_subgroup"] is None
+
+
+def test_owner_layer_rejects_request_without_candidate_binding(policy, review):
+    prior, authority, row = _operation_fixture(review, "SYNC_WORKING_SUBCLASS")
+    generic = CorrectionRequest(
+        **{
+            field.name: getattr(prior.request, field.name)
+            for field in fields(CorrectionRequest)
+        }
+    )
+    malformed = replace(prior, request=generic)
+    with pytest.raises(ValueError, match="retain the candidate correction type"):
+        authorize_layer(malformed, authority, row, policy, "target_gold")
 
 
 @pytest.mark.parametrize(

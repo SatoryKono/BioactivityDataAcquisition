@@ -15,15 +15,15 @@ from bioetl.domain.normalization.target_candidate_policy import (
 from bioetl.domain.normalization.target_classification_correction import (
     evaluate_correction,
 )
+from bioetl.domain.normalization.target_classification_correction_contract import (
+    CandidateCorrection,
+)
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.domain.normalization.target_effective_subclass_scope import (
     transporter_subgroup,
 )
 
 if TYPE_CHECKING:
-    from bioetl.domain.normalization.target_classification_correction_contract import (
-        CandidateCorrection,
-    )
     from bioetl.domain.normalization.target_owner_qualification import (
         OwnerAuthorization,
     )
@@ -116,7 +116,7 @@ def authorize_layer(
         <= authority.roles
     ):
         raise ValueError("Owner operation lacks formal review and write authority")
-    req: CandidateCorrection = replace(
+    req: object = replace(
         prior,
         decision_id=authority.decision_id,
         supersedes=prior.decision_id,
@@ -126,6 +126,8 @@ def authorize_layer(
         approvals=authority.roles,
         review_status="APPLY",
     )
+    if not isinstance(req, CandidateCorrection):
+        raise ValueError("Owner replacement must retain the candidate correction type")
     verdict = evaluate_correction(req, candidate=policy, row=row, layer=layer)
     if not verdict.allowed:
         raise ValueError(verdict.reason)
