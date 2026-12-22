@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "31e113eda5877e877c86bb6310f8290382a4b397",
-  "source_ref": "6fbc0559a68ed07bbdf5a2310901f1822156e55b",
+  "source_ref": "687d4b4916b1493f9de0f2ffa13f68bfc7f21b7e",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/candidate_cascade_features.py": "Projects supplied joined Polars frames and binds exact release, identity and source digest in memory. Splits independent source evidence binding without provider or file acquisition.",
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Extends sealed in-memory decision replay with candidate projection version and original input evidence, using a narrow post-join projection operation. No resource acquisition or lifetime change.",
@@ -32,8 +32,9 @@
     "src/bioetl/infrastructure/storage/target_v37_fresh_root_pins.py": "Extends the existing readback comparison to the optional content hash for V40 rehearsal; no new I/O.",
     "src/bioetl/infrastructure/storage/target_v37_fresh_root_types.py": "Adds isolated rehearsal artifact and typed hash/authority fields without creating resources.",
     "src/bioetl/infrastructure/storage/target_v40_fresh_root_rehearsal.py": "Delegates local path fencing, configuration/profile readback and content hashing to existing storage helpers. Uses the domain's explicit canonical stdlib profile for stable JSON SHA-256 without an optional codec dependency. Seals the supplied verified qualification roots and validates the published local pointer; no additional directly acquired resource. Runtime remains NOT_RUN_12553.",
-    "src/bioetl/interfaces/http/_health_server_routing_support.py": "Pass the existing unscoped workflow query, unchanged 20-second options budget, and same filter-options callback to the selector catalog. The prewarm callback retains its original routing scope; the existing server-owned startup task and ordinary endpoint deadlines remain intact. No new external acquisition.",
-    "src/bioetl/interfaces/http/_selector_catalog.py": "Own startup state, independent bounded 600-second catalog preparation, and ordinary 20-second options projection through the already owned selector cache. Retry transient OSError source reads and unavailable projections only within the startup budget; ValueError/TypeError integrity failures remain fail-closed. Publish readiness only on a fresh result. Existing task, executor, and cache ownership is retained; no new external task acquisition."
+    "src/bioetl/interfaces/http/_health_server_routing_support.py": "Pass the existing unscoped workflow query, unchanged 20-second options budget, and same filter-options callback to the selector catalog. The prewarm callback retains its original routing scope; the existing server-owned startup task and ordinary endpoint deadlines remain intact. No new external acquisition. Pass the dashboard-only absolute freshness deadline from the existing request budget to the same selector cache. Scope, response contract, loader, task admission and all non-dashboard allow_stale behavior remain unchanged.",
+    "src/bioetl/interfaces/http/_selector_catalog.py": "Own startup state, independent bounded 600-second catalog preparation, and ordinary 20-second options projection through the already owned selector cache. Retry transient OSError source reads and unavailable projections only within the startup budget; ValueError/TypeError integrity failures remain fail-closed. Publish readiness only on a fresh result. Existing task, executor, and cache ownership is retained; no new external task acquisition.",
+    "src/bioetl/interfaces/http/_selector_options_cache.py": "Prefer a fresh projection only for dashboard callers that pass an absolute request deadline. They join the existing _refresh task within remaining request time; no new task acquisition, cancellation behavior, executor, or limiter. On foreground timeout an eligible explicitly marked stale snapshot may be returned; unavailable/expired data preserves the typed failure. Non-dashboard stale callers keep immediate delivery, with unchanged exclusive age thresholds, backoff and capacity."
   },
   "additional_sites": {
     "config.pipeline_config_api.file": [
@@ -117,6 +118,14 @@
       "163": 213,
       "165": 215,
       "166": 216
+    },
+    "src/bioetl/interfaces/http/_selector_options_cache.py": {
+      "55": 55,
+      "116": 117,
+      "119": 120,
+      "121": 122,
+      "184": 190,
+      "186": 192
     }
   },
   "resource_updates": {
