@@ -61,6 +61,7 @@ OPS_HTTP_STATE="${OPS_HTTP_STATE_DEFERRED}"
 OPS_HTTP_REASON="not_checked"
 OPS_HTTP_URL_VALID=0
 SOURCE_ID_MATCHED=0
+CATALOG_PREPARED=0
 IDENTITY_VALID=0
 DASHBOARD_PROFILE="not_selected"
 DASHBOARD_REASON="not_checked"
@@ -154,6 +155,7 @@ write_status_json() {
     require_ops_http "$REQUIRE_OPS_HTTP" \
     expected_runtime_source_id_valid "$IDENTITY_VALID" \
     source_id_matched "$SOURCE_ID_MATCHED" \
+    catalog_prepared "$CATALOG_PREPARED" \
     dashboard_profile "$DASHBOARD_PROFILE" \
     dashboard_reason "$DASHBOARD_REASON" \
     prometheus "$PROMETHEUS_STATE" \
@@ -454,11 +456,21 @@ late_recovery_finish() {
   late_recovery_release
 }
 
+catalog_prepared_payload() {
+  # Older backends have no preparation gate. For a backend advertising it,
+  # admit a full profile only after its bounded startup validation succeeds.
+  if ! printf '%s' "$1" | grep -Eq '"catalog_prepared"[[:space:]]*:'; then
+    return 0
+  fi
+  printf '%s' "$1" | grep -Eq '"catalog_prepared"[[:space:]]*:[[:space:]]*true([,}[:space:]]|$)'
+}
+
 late_recovery_identity() {
   _late_payload="$(late_recovery_fetch "${OPS_READY_URL}")" || return 1
   if printf '%s' "${_late_payload}" | grep -Eq \
     "\"runtime_source_id\"[[:space:]]*:[[:space:]]*\"${EXPECTED_RUNTIME_SOURCE_ID}\""; then
-    return 0
+    catalog_prepared_payload "${_late_payload}"
+    return $?
   fi
   if printf '%s' "${_late_payload}" | grep -Eq \
     '"runtime_source_id"[[:space:]]*:[[:space:]]*"[0-9a-f]{64}"'; then
@@ -572,7 +584,8 @@ start_late_recovery() {
   if [ "${OPS_HTTP_STATE}" = "ready" ] && [ "${DASHBOARD_PROFILE}" = "full" ] &&
     [ "${BOOTSTRAP_ERRORS}" -eq 0 ] && [ -f "${LATE_RECOVERY_OWNER}" ]; then
     LATE_RECOVERY_STATE="confirming_full"
-  elif [ "${OPS_HTTP_REASON}" = "identity_timeout_or_unreachable" ] &&
+  elif { [ "${OPS_HTTP_REASON}" = "identity_timeout_or_unreachable" ] ||
+    [ "${OPS_HTTP_REASON}" = "catalog_not_ready" ]; } &&
     [ "${PROMETHEUS_STATE}" = "ready" ] &&
     [ "${DASHBOARD_PROFILE}" = "prometheus_only" ]; then
     if [ -d "${LATE_RECOVERY_CLAIM}" ]; then
@@ -650,11 +663,14 @@ if [ "${OPS_HTTP_URL_VALID}" -eq 1 ]; then
         if printf '%s' "${READY_PAYLOAD}" | grep -Eq \
           "\"runtime_source_id\"[[:space:]]*:[[:space:]]*\"${EXPECTED_RUNTIME_SOURCE_ID}\""; then
           SOURCE_ID_MATCHED=1
-          break
-        fi
-        if printf '%s' "${READY_PAYLOAD}" | grep -Eq \
+          if catalog_prepared_payload "${READY_PAYLOAD}"; then
+            CATALOG_PREPARED=1
+            break
+          fi
+        elif printf '%s' "${READY_PAYLOAD}" | grep -Eq \
           '"runtime_source_id"[[:space:]]*:[[:space:]]*"[0-9a-f]{64}"'; then
           SEEN_FOREIGN_IDENTITY=1
+          SOURCE_ID_MATCHED=0
           log_warn "Ops HTTP ready returned a different runtime_source_id (foreign origin)"
           break
         fi
@@ -663,12 +679,14 @@ if [ "${OPS_HTTP_URL_VALID}" -eq 1 ]; then
           sleep "${OPS_READY_SLEEP_SEC}"
         fi
       done
-      if [ "${SOURCE_ID_MATCHED}" -eq 1 ]; then
+      if [ "${SOURCE_ID_MATCHED}" -eq 1 ] && [ "${CATALOG_PREPARED}" -eq 1 ]; then
         OPS_HTTP_STATE="ready"
         OPS_HTTP_REASON="identity_matched"
         log "Ops HTTP identity matched after ${SOURCE_ID_ATTEMPT} attempt(s)"
       elif [ "${SEEN_FOREIGN_IDENTITY}" -eq 1 ]; then
         fail_or_defer_ops "identity_mismatch"
+      elif [ "${SOURCE_ID_MATCHED}" -eq 1 ]; then
+        fail_or_defer_ops "catalog_not_ready"
       else
         # Soft: defer + continue to /run.sh. Hard: exit 1 inside fail_or_defer_ops.
         fail_or_defer_ops "identity_timeout_or_unreachable"

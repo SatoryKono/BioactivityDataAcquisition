@@ -88,7 +88,7 @@ class RunManifestCatalogReader:
         executor: ThreadPoolExecutor,
         index_path: Path | None = None,
     ) -> tuple[RunManifest, ...]:
-        """Read under the caller's exclusive scan ownership and executor."""
+        """Read under the caller's operation lock and owned executor."""
         try:
             return self._read_stable(
                 base_path, paths, load, validate, executor, index_path

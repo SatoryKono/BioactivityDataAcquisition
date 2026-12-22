@@ -573,6 +573,7 @@ def _run_bootstrap_profile(
     *,
     runtime_source_id: str,
     ready: bool,
+    catalog_prepared: bool | None = None,
     require_ops: bool = False,
     fail_write: bool = False,
     missing_plugin: bool = False,
@@ -655,10 +656,12 @@ def _run_bootstrap_profile(
     fake_bin = tmp_path / "bin"
     fake_bin.mkdir()
     wget = fake_bin / "wget"
+    ready_payload: dict[str, object] = {"runtime_source_id": runtime_source_id}
+    if catalog_prepared is not None:
+        ready_payload["catalog_prepared"] = catalog_prepared
     wget.write_text(
         (
-            "#!/bin/sh\nprintf '%s\\n' "
-            f'\'{{"runtime_source_id":"{runtime_source_id}"}}\'\n'
+            f"#!/bin/sh\nprintf '%s\\n' '{json.dumps(ready_payload)}'\n"
             if ready
             else "#!/bin/sh\nexit 1\n"
         ),
@@ -716,6 +719,36 @@ def _run_bootstrap_profile(
         timeout=15,
     )
     return result, datasource_target, provider_target, status_file
+
+
+@pytest.mark.parametrize("prepared", [False, True])
+@pytest.mark.parametrize("require_ops", [False, True], ids=["soft", "strict"])
+def test_bootstrap_full_profile_waits_for_catalog_preparation(
+    tmp_path, prepared, require_ops
+) -> None:
+    source_id = "a" * 64
+    if not require_ops and not prepared:
+        # Keep the optional late-recovery watcher from surviving this fixture.
+        (tmp_path / "bioetl-late-cutover" / f"{source_id}.claim").mkdir(parents=True)
+    result, datasources, providers, status_file = _run_bootstrap_profile(
+        tmp_path,
+        runtime_source_id=source_id,
+        ready=True,
+        catalog_prepared=prepared,
+        require_ops=require_ops,
+    )
+    status = json.loads(status_file.read_text(encoding="utf-8"))
+    assert status["source_id_matched"] == "1"
+    assert status["catalog_prepared"] == ("1" if prepared else "0")
+    assert status["reason"] == ("identity_matched" if prepared else "catalog_not_ready")
+    assert result.returncode == int(require_ops and not prepared)
+    assert (datasources / "bioetl-ops-http.yml").exists() is prepared
+    if not require_ops or prepared:
+        profile = "full" if prepared else "prometheus_only"
+        assert status["dashboard_profile"] == profile
+        assert f"profile: {profile}" in (providers / "bioetl.yaml").read_text(
+            encoding="utf-8"
+        )
 
 
 @pytest.mark.parametrize("require_ops", [False, True], ids=["soft", "strict"])
@@ -1007,6 +1040,7 @@ def test_bootstrap_status_omits_ops_http_url_and_stays_valid_json(
         "require_ops_http",
         "expected_runtime_source_id_valid",
         "source_id_matched",
+        "catalog_prepared",
         "dashboard_profile",
         "dashboard_reason",
         "prometheus",
@@ -1075,7 +1109,7 @@ LATE_RECOVERY_PROCESS_START=123
 LATE_RECOVERY_INSTANCE="424242:123:test-boot"
 LATE_RECOVERY_STARTED=100
 LATE_RECOVERY_DEADLINE=$((LATE_RECOVERY_STARTED + LATE_RECOVERY_WINDOW))
-case "${SCENARIO}" in unreachable|full_unhealthy|http_failed) LATE_RECOVERY_DEADLINE=130 ;; esac
+case "${SCENARIO}" in unreachable|full_unhealthy|http_failed|catalog_pending) LATE_RECOVERY_DEADLINE=130 ;; esac
 LATE_RECOVERY_LEASE_VALUE="424242 123 test-boot ${LATE_RECOVERY_DEADLINE}"
 LATE_RECOVERY_STATE=waiting
 IDENTITY_VALID=1
@@ -1142,6 +1176,11 @@ wget() {
         delayed) [ "${_time}" -ge 110 ] || return 1 ;;
         cold_start) [ "${_time}" -ge 700 ] || return 1 ;;
         deadline) printf '%s' "${LATE_RECOVERY_DEADLINE}" > "${CLOCK_PATH}" ;;
+        catalog_delayed|catalog_pending)
+          _prepared=false
+          if [ "${SCENARIO}" = catalog_delayed ] && [ "${_time}" -ge 120 ]; then _prepared=true; fi
+          printf '{"runtime_source_id":"%s","catalog_prepared":%s}' "${BIOETL_EXPECTED_RUNTIME_SOURCE_ID}" "${_prepared}"
+          return ;;
       esac
       printf '{"runtime_source_id":"%s"}' "${BIOETL_EXPECTED_RUNTIME_SOURCE_ID}"
       [ "${SCENARIO}" != http_failed ] || return 1
@@ -1183,7 +1222,7 @@ late_recovery_watch
 
 @pytest.mark.parametrize(
     "scenario",
-    ["health_delayed", "health_flap", "full_health_delayed", "full_health_flap"],
+    ["health_delayed", "health_flap", "full_health_delayed", "full_health_flap", "catalog_delayed"],
 )
 def test_late_recovery_waits_for_ten_seconds_of_consecutive_health(
     tmp_path: Path, scenario: str
@@ -1227,6 +1266,7 @@ def test_late_recovery_restarts_saved_foreground_once_after_delayed_match(
         ("mismatch", "mismatch"),
         ("changed", "mismatch"),
         ("http_failed", "expired"),
+        ("catalog_pending", "expired"),
         ("stopped", "stopped"),
         ("claimed", "blocked"),
         ("claimed_nonexclusive", "blocked"),

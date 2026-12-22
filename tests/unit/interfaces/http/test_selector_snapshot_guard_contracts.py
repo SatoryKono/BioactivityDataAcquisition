@@ -158,18 +158,77 @@ async def test_selector_context_reuses_one_shared_manifest_scan(
 
 
 @pytest.mark.asyncio
-async def test_prewarm_failure_does_not_prevent_health_server_startup():
-    host = SimpleNamespace(
-        _selector_catalog=SimpleNamespace(
-            options=SimpleNamespace(
-                read=AsyncMock(
-                    side_effect=ForensicEndpointUnavailable(
-                        reason="catalog_unavailable", status_code=503
-                    )
-                )
+async def test_prewarm_failure_does_not_prevent_health_server_startup(monkeypatch):
+    monkeypatch.setattr(routing, "_CATALOG_STARTUP_TIMEOUT_SECONDS", 0.02)
+    monkeypatch.setattr(routing, "RETRY_SECONDS", 0.001)
+    catalog = SelectorCatalog()
+    monkeypatch.setattr(catalog, "read", AsyncMock(return_value=((), ())))
+    monkeypatch.setattr(
+        catalog.options,
+        "read",
+        AsyncMock(
+            side_effect=ForensicEndpointUnavailable(
+                reason="catalog_unavailable", status_code=503
             )
         ),
+    )
+    host = SimpleNamespace(
+        _run_manifest_port=Mock(),
+        _workflow_manifest_port=None,
+        _selector_catalog=catalog,
         _selector_endpoint_limiter=Mock(),
     )
     await routing.prewarm_selector_options(host)
-    host._selector_catalog.options.read.assert_awaited_once()
+    assert catalog.preparation_state == "failed"
+    assert catalog.options.read.await_count >= 1
+    assert catalog.preparation_seconds is not None
+
+
+@pytest.mark.asyncio
+async def test_catalog_gate_reports_preparation_without_blocking_identity_readiness(
+    monkeypatch,
+):
+    catalog = SelectorCatalog()
+    scan_started, release_scan = asyncio.Event(), asyncio.Event()
+
+    async def prepare(*_args):
+        scan_started.set()
+        await release_scan.wait()
+        return (), ()
+
+    monkeypatch.setattr(catalog, "read", AsyncMock(side_effect=prepare))
+    monkeypatch.setattr(catalog.options, "read", AsyncMock(return_value={"items": []}))
+    monkeypatch.setattr(
+        catalog.options, "status", Mock(return_value={"state": "fresh"})
+    )
+    host = SimpleNamespace(
+        _run_manifest_port=Mock(),
+        _workflow_manifest_port=None,
+        _run_ledger_port=None,
+        _checkpoint_port=None,
+        _control_plane_evidence_service=None,
+        _runtime_source_id="a" * 64,
+        _selector_catalog=catalog,
+        _selector_endpoint_limiter=Mock(),
+        _send_payload_response=AsyncMock(),
+    )
+    task = asyncio.create_task(routing.prewarm_selector_options(host))
+    try:
+        await scan_started.wait()
+        await routing.handle_control_plane_ready(host, None)
+        _, status, payload = host._send_payload_response.await_args.args
+        assert status == 200
+        assert payload["runtime_source_id"] == "a" * 64
+        assert payload["catalog_prepared"] is False
+        assert payload["catalog_preparation_state"] == "preparing"
+        catalog.options.read.assert_not_awaited()
+    finally:
+        release_scan.set()
+        await task
+    await routing.handle_control_plane_ready(host, None)
+    _, status, payload = host._send_payload_response.await_args.args
+    assert status == 200
+    assert payload["catalog_prepared"] is True
+    assert payload["catalog_preparation_state"] == "ready"
+    assert payload["catalog_preparation_seconds"] >= 0
+    assert catalog.options.read.await_args.kwargs["timeout_seconds"] == 20.0

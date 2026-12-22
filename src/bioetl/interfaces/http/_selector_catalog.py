@@ -33,6 +33,8 @@ class SelectorCatalog:
 
     def __init__(self) -> None:
         self.options = SelectorOptionsCache()
+        self.preparation_state = "pending"
+        self.preparation_seconds: float | None = None
         self._context_tasks: dict[
             SelectorContextKey, asyncio.Task[dict[str, object]]
         ] = {}

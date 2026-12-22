@@ -519,6 +519,9 @@ async def test_routing_support_dispatches_control_plane_branches(
             "validation_evidence_service": False,
             "data_root": "/audit-root",
             "runtime_source_id": "a" * 64,
+            "catalog_prepared": False,
+            "catalog_preparation_state": "pending",
+            "catalog_preparation_seconds": None,
         },
     )
 

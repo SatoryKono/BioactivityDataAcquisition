@@ -10,6 +10,7 @@ from functools import lru_cache
 from os import fstat
 from os import name as os_name
 from pathlib import Path
+from threading import Lock
 from time import perf_counter
 from typing import TYPE_CHECKING, override
 
@@ -161,6 +162,9 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
     _catalog_inflight: Future[tuple[RunManifest, ...]] | None = field(
         default=None, init=False, repr=False, compare=False
     )
+    _catalog_inflight_lock: Lock = field(
+        default_factory=Lock, init=False, repr=False, compare=False
+    )
 
     def verify_replay_objects(self, manifest: RunManifest) -> dict[str, bool]:
         """Check saved objects against this manifest at read time."""
@@ -301,7 +305,7 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
         started_at = perf_counter()
         status = "success"
         try:
-            with self._catalog_reader.lock:
+            with self._catalog_inflight_lock:
                 scan = self._catalog_inflight
                 leader = scan is None
                 if scan is None:
@@ -309,9 +313,12 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
                     self._catalog_inflight = scan
             if leader:
                 try:
-                    with ThreadPoolExecutor(
-                        max_workers=_MANIFEST_READ_WORKERS
-                    ) as executor:
+                    with (
+                        self._catalog_reader.lock,
+                        ThreadPoolExecutor(
+                            max_workers=_MANIFEST_READ_WORKERS
+                        ) as executor,
+                    ):
                         result = self._catalog_reader.read(
                             self.base_path,
                             lambda: (
@@ -327,7 +334,7 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
                 except BaseException as error:
                     scan.set_exception(error)
                 finally:
-                    with self._catalog_reader.lock:
+                    with self._catalog_inflight_lock:
                         self._catalog_inflight = None
             manifests = scan.result()
             if not manifests:

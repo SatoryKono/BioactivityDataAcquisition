@@ -51,6 +51,7 @@ from bioetl.interfaces.http._selected_run_a2_resolve import resolve_a2_latest_ru
 from bioetl.interfaces.http._selector_catalog import (
     SELECTOR_ENDPOINT_QUEUE_TIMEOUT_SECONDS,
 )
+from bioetl.interfaces.http._selector_options_cache import RETRY_SECONDS
 from bioetl.interfaces.http.control_plane_selector_context import (
     build_selector_context_payload,
     build_selector_filter_options_payload,
@@ -58,6 +59,7 @@ from bioetl.interfaces.http.control_plane_selector_context import (
 
 _NOT_FOUND_MESSAGE = "Not Found"
 _FILTER_OPTIONS_TIMEOUT_SECONDS = 20.0
+_CATALOG_STARTUP_TIMEOUT_SECONDS = 600.0
 _SELECTOR_CONTEXT_ENDPOINT = "/ops/control-plane/selector-context"
 _CONTROL_PLANE_CLIENT_ERRORS = (ValueError, RuntimeError, OSError, ConnectionError)
 
@@ -134,6 +136,11 @@ async def handle_control_plane_ready(
         ),
         "data_root": getattr(host, "_data_root", None),
         "runtime_source_id": getattr(host, "_runtime_source_id", None),
+        # Full-profile bootstrap checks the preparation gate separately from
+        # this lightweight source-identity/port readiness contract.
+        "catalog_prepared": host._selector_catalog.preparation_state == "ready",
+        "catalog_preparation_state": host._selector_catalog.preparation_state,
+        "catalog_preparation_seconds": host._selector_catalog.preparation_seconds,
     }
     status_code = 200 if payload["run_manifest_port"] else 503
     await host._send_payload_response(writer, status_code, payload)
@@ -186,19 +193,50 @@ async def handle_control_plane_filter_options(
 
 
 async def prewarm_selector_options(host: _HealthRoutingHost) -> None:
-    """Warm the unscoped entry point through the same bounded refresh path."""
-    query = {"dimension": "workflow", "response_shape": "options"}
+    """Prepare the durable catalog before the optional full Grafana profile.
+
+    Initial index construction has its own bounded startup budget. Once the
+    source has been validated, the actual unscoped options refresh still has
+    the unchanged request deadline. The HTTP listener remains independently
+    available for health and other control-plane probes.
+    """
+    catalog = host._selector_catalog
+    catalog.preparation_state = "preparing"
+    started = time.monotonic()
     try:
-        await host._selector_catalog.options.read(
-            query,
-            lambda: _filter_options_payload(host, query),
-            limiter=host._selector_endpoint_limiter,
-            timeout_seconds=_FILTER_OPTIONS_TIMEOUT_SECONDS,
-            queue_timeout_seconds=SELECTOR_ENDPOINT_QUEUE_TIMEOUT_SECONDS,
-        )
-    except ForensicEndpointUnavailable:
-        # Failure is retained in cache status; startup remains independent.
-        return
+        async with asyncio.timeout(_CATALOG_STARTUP_TIMEOUT_SECONDS):
+            await _prepare_selector_catalog(host)
+    except (TimeoutError, OSError, RuntimeError, TypeError, ValueError):
+        catalog.preparation_state = "failed"
+    else:
+        catalog.preparation_state = "ready"
+    finally:
+        catalog.preparation_seconds = time.monotonic() - started
+
+
+async def _prepare_selector_catalog(host: _HealthRoutingHost) -> None:
+    """Build the index once, then retry bounded options refreshes on startup."""
+    manifest_port = host._run_manifest_port
+    assert manifest_port is not None
+    catalog = host._selector_catalog
+    query = {"dimension": "workflow", "response_shape": "options"}
+    while True:
+        await catalog.read(manifest_port, host._workflow_manifest_port)
+        try:
+            await catalog.options.read(
+                query,
+                lambda: _filter_options_payload(host, query),
+                limiter=host._selector_endpoint_limiter,
+                timeout_seconds=_FILTER_OPTIONS_TIMEOUT_SECONDS,
+                queue_timeout_seconds=SELECTOR_ENDPOINT_QUEUE_TIMEOUT_SECONDS,
+            )
+        except ForensicEndpointUnavailable:
+            # Do not publish readiness after a timed-out or unavailable refresh.
+            pass
+        else:
+            if catalog.options.status(query)["state"] == "fresh":
+                return
+        await asyncio.sleep(RETRY_SECONDS)
 
 
 async def _filter_options_payload(
