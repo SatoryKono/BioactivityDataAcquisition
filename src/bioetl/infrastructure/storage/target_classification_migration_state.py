@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import NotRequired, TypedDict
 
-from bioetl.infrastructure.storage.target_classification_guard import (
+from bioetl.infrastructure.storage.target_contract_transition import (
     contract_version_for_profile,
 )
 from bioetl.infrastructure.storage.target_deployment_binding import (
