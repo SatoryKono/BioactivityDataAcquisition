@@ -232,6 +232,63 @@ def test_persisted_catalog_index_is_revalidated_by_a_new_store(
     assert sorted(reads) == ["persisted-a", "persisted-b"]
 
 
+@pytest.mark.parametrize("directory", ("", "_by_run_id"))
+def test_catalog_propagates_directory_enumeration_failure(
+    tmp_path, monkeypatch, directory
+) -> None:
+    base = tmp_path / "manifest"
+    index = tmp_path / "catalog.jsonl.gz"
+    store = FileRunManifestStore(base, catalog_index_path=index)
+    manifest = make_run_manifest(manifest_id="permission-denied")
+    store.save(manifest)
+    assert store.list_all() == (manifest,)
+    previous = index.read_bytes()
+    iterdir = Path.iterdir
+
+    def denied(path):
+        if path == base / directory:
+            raise PermissionError("catalog directory unreadable")
+        return iterdir(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "iterdir", denied)
+        with pytest.raises(PermissionError, match="catalog directory unreadable"):
+            store.list_all()
+        with pytest.raises(PermissionError, match="catalog directory unreadable"):
+            FileRunManifestStore(base, catalog_index_path=index).list_all()
+    assert index.read_bytes() == previous
+    assert store.list_all() == (manifest,)
+
+
+def test_unwritable_derived_index_preserves_successful_read_metric(
+    tmp_path, monkeypatch
+) -> None:
+    from bioetl.infrastructure.control_plane import _run_manifest_catalog_reader
+
+    logger, metrics = MagicMock(), MagicMock()
+    store = FileRunManifestStore(
+        tmp_path / "manifest",
+        metrics=metrics,
+        catalog_index_path=tmp_path / "index.jsonl.gz",
+        catalog_logger=logger,
+    )
+    manifest = make_run_manifest(manifest_id="catalog-index-unwritable")
+    store.save(manifest)
+    metrics.reset_mock()
+
+    def denied(*args, **kwargs):
+        raise PermissionError("derived index unwritable")
+
+    monkeypatch.setattr(_run_manifest_catalog_reader, "save_catalog_index", denied)
+    assert store.list_all() == (manifest,)
+    logger.warning.assert_called_once_with("manifest_catalog_index_unwritable")
+    metrics.increment_counter.assert_called_once_with(
+        "bioetl_control_plane_reads_total",
+        1,
+        {"store": "manifest", "operation": "list_all", "status": "success"},
+    )
+
+
 def test_semantically_invalid_persisted_index_rebuilds_from_source(tmp_path) -> None:
     from dataclasses import replace
 

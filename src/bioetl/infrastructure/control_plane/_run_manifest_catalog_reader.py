@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
-from logging import getLogger
 from pathlib import Path
 from stat import S_ISREG
 from threading import Lock
+from typing import TYPE_CHECKING
 from zlib import error as ZlibError
 
 from bioetl.domain.control_plane import RunManifest
@@ -25,6 +25,9 @@ from bioetl.infrastructure.storage.file_metadata_index import (
     file_stat_signature,
 )
 
+if TYPE_CHECKING:
+    from bioetl.domain.ports import LoggerPort
+
 # Overlap independent reads across the bind mount; a single reader owns the
 # catalog even when several dashboard routes request it concurrently.
 MANIFEST_READ_WORKERS = 12
@@ -38,32 +41,64 @@ def _entry_signature(path: Path) -> tuple[str, FileStatSignature] | None:
     return (path.stem, file_stat_signature(info)) if S_ISREG(info.st_mode) else None
 
 
-type CatalogPaths = Callable[[], tuple[Iterable[Path], Iterable[Path]]]
+type CatalogPaths = tuple[Callable[[], Iterable[Path]], Callable[[], Iterable[Path]]]
 
 
 def _signatures(
-    paths: Iterable[Path], executor: ThreadPoolExecutor
+    paths: Callable[[], Iterable[Path]], suffix: str, executor: ThreadPoolExecutor
 ) -> dict[str, FileStatSignature]:
-    return dict(
-        result for result in executor.map(_entry_signature, paths) if result is not None
-    )
+    try:
+        entries = [
+            path
+            for path in paths()
+            if path.match(f"*{suffix}")
+            and not path.name.endswith(".contract-evidence.json")
+        ]
+    except FileNotFoundError:
+        return {}
+    return {
+        result[0]: result[1]
+        for result in executor.map(_entry_signature, entries)
+        if result is not None
+    }
 
 
 def _catalog_signature(
     paths: CatalogPaths, executor: ThreadPoolExecutor
 ) -> CatalogSignature:
-    manifests, indexes = paths()
+    manifests, indexes = paths
     return CatalogSignature(
-        manifests=_signatures(
-            (
-                path
-                for path in manifests
-                if not path.name.endswith(".contract-evidence.json")
-            ),
-            executor,
-        ),
-        run_indexes=_signatures(indexes, executor),
+        manifests=_signatures(manifests, ".json", executor),
+        run_indexes=_signatures(indexes, ".txt", executor),
     )
+
+
+def validate_catalog_history(
+    history: dict[str, RunManifest],
+    load_index: Callable[[RunID], str | None],
+    validate: Callable[[RunManifest, str | None], None],
+) -> None:
+    """Validate each manifest against the indexed run's ancestry."""
+    indexed_id = load_index(next(iter(history.values())).run_id)
+    tip = history.get(indexed_id) if indexed_id is not None else None
+    if tip is None:
+        # A concurrent publication can add a tip after directory enumeration.
+        for manifest in history.values():
+            validate(manifest, indexed_id)
+        return
+    current: RunManifest | None = tip
+    visited: set[str] = set()
+    while current is not None and current.manifest_id not in visited:
+        if (
+            current.pipeline_name != tip.pipeline_name
+            or current.run_type != tip.run_type
+        ):
+            break
+        visited.add(current.manifest_id)
+        parent_id = current.predecessor_manifest_id
+        current = history.get(parent_id) if parent_id else None
+    for missing_id in history.keys() - visited:
+        validate(history[missing_id], indexed_id)
 
 
 class RunManifestCatalogReader:
@@ -75,9 +110,10 @@ class RunManifestCatalogReader:
     before reuse by a new process.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, logger: LoggerPort | None = None) -> None:
         self.lock = Lock()
         self._snapshot: CatalogSnapshot | None = None
+        self._logger = logger
 
     def read(
         self,
@@ -110,10 +146,10 @@ class RunManifestCatalogReader:
         if self._snapshot is not None and self._snapshot.signature == signature:
             return self._snapshot.ordered
         previous = self._snapshot
-        loaded_index = previous is None and index_path is not None
-        if loaded_index and index_path is not None:
+        loaded_index = False
+        if previous is None and index_path is not None:
             previous = self._load_index(index_path, base_path)
-        loaded_index = loaded_index and previous is not None
+            loaded_index = previous is not None
         for _ in range(2):
             try:
                 snapshot = self._load_snapshot(
@@ -121,11 +157,10 @@ class RunManifestCatalogReader:
                 )
             except (OSError, TypeError, ValueError):
                 current = _catalog_signature(paths, executor)
+                if signature == current and not loaded_index:
+                    raise
                 if signature == current:
-                    if not loaded_index:
-                        raise
-                    # A derived projection can be malformed even if its checksum
-                    # is valid. Rebuild once from source and surface real errors.
+                    # Rebuild a semantically invalid derived projection from source.
                     previous = None
                     loaded_index = False
                 signature = current
@@ -134,38 +169,46 @@ class RunManifestCatalogReader:
             if signature == current and len(snapshot.by_file) == len(
                 signature.manifests
             ):
-                self._snapshot = (
-                    snapshot
-                    if signature.source_bytes <= MAX_RETAINED_SOURCE_BYTES
-                    else None
-                )
-                if (
-                    self._snapshot is not None
-                    and index_path is not None
-                    and (previous is None or previous.signature != signature)
-                ):
-                    self._save_index(index_path, base_path, snapshot)
+                self._publish_snapshot(base_path, index_path, snapshot, previous)
                 return snapshot.ordered
             signature = current
         raise OSError("Run manifest catalog changed during enumeration")
 
-    @staticmethod
-    def _load_index(path: Path, base_path: Path) -> CatalogSnapshot | None:
+    def _publish_snapshot(
+        self,
+        base_path: Path,
+        index_path: Path | None,
+        snapshot: CatalogSnapshot,
+        previous: CatalogSnapshot | None,
+    ) -> None:
+        if snapshot.signature.source_bytes > MAX_RETAINED_SOURCE_BYTES:
+            self._snapshot = None
+            return
+        self._snapshot = snapshot
+        if index_path is not None and (
+            previous is None or previous.signature != snapshot.signature
+        ):
+            self._save_index(index_path, base_path, snapshot)
+
+    def _load_index(self, path: Path, base_path: Path) -> CatalogSnapshot | None:
         try:
             return load_catalog_index(path, base_path)
         except FileNotFoundError:
             return None
         except (OSError, EOFError, TypeError, ValueError, KeyError, ZlibError):
-            getLogger(__name__).warning("Ignoring unreadable manifest catalog index")
+            if self._logger is not None:
+                self._logger.warning("manifest_catalog_index_unreadable")
             return None
 
-    @staticmethod
-    def _save_index(path: Path, base_path: Path, snapshot: CatalogSnapshot) -> None:
+    def _save_index(
+        self, path: Path, base_path: Path, snapshot: CatalogSnapshot
+    ) -> None:
         try:
             save_catalog_index(path, base_path, snapshot)
         except (AtomicWriteError, OSError, TypeError, ValueError):
             # A derived index is optional, never a prerequisite for reading source data.
-            getLogger(__name__).warning("Unable to publish manifest catalog index")
+            if self._logger is not None:
+                self._logger.warning("manifest_catalog_index_unwritable")
 
     @staticmethod
     def _load_snapshot(

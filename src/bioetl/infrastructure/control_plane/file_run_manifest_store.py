@@ -6,7 +6,7 @@ import json
 from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import suppress
 from dataclasses import dataclass, field
-from functools import lru_cache
+from functools import lru_cache, partial
 from os import fstat
 from os import name as os_name
 from pathlib import Path
@@ -31,8 +31,11 @@ from bioetl.infrastructure.control_plane._read_metrics import (
     emit_control_plane_read_metrics,
 )
 from bioetl.infrastructure.control_plane._run_manifest_catalog_reader import (
-    MANIFEST_READ_WORKERS,
+    MANIFEST_READ_WORKERS as _MANIFEST_READ_WORKERS,
+)
+from bioetl.infrastructure.control_plane._run_manifest_catalog_reader import (
     RunManifestCatalogReader,
+    validate_catalog_history,
 )
 from bioetl.infrastructure.control_plane._run_manifest_scope_index import (
     LatestScopeIndexCatalog,
@@ -57,8 +60,6 @@ from bioetl.infrastructure.storage.file_metadata_index import (
 )
 
 __all__ = ["FileRunManifestStore", "RunManifestStoreCorruptionError"]
-
-_MANIFEST_READ_WORKERS = MANIFEST_READ_WORKERS
 
 
 @lru_cache(maxsize=1024)
@@ -111,7 +112,7 @@ class RunManifestStoreCorruptionError(ValueError):
 
 
 if TYPE_CHECKING:
-    from bioetl.domain.ports import MetricsPort
+    from bioetl.domain.ports import LoggerPort, MetricsPort
 
 
 def _load_latest_scope_manifest(
@@ -156,8 +157,9 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
     metrics: MetricsPort | None = None
     replay_object_verifier: ReplayObjectVerifier | None = None
     catalog_index_path: Path | None = None
+    catalog_logger: LoggerPort | None = None
     _catalog_reader: RunManifestCatalogReader = field(
-        default_factory=RunManifestCatalogReader, init=False, repr=False, compare=False
+        init=False, repr=False, compare=False
     )
     _catalog_inflight: Future[tuple[RunManifest, ...]] | None = field(
         default=None, init=False, repr=False, compare=False
@@ -165,6 +167,9 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
     _catalog_inflight_lock: Lock = field(
         default_factory=Lock, init=False, repr=False, compare=False
     )
+
+    def __post_init__(self) -> None:
+        self._catalog_reader = RunManifestCatalogReader(self.catalog_logger)
 
     def verify_replay_objects(self, manifest: RunManifest) -> dict[str, bool]:
         """Check saved objects against this manifest at read time."""
@@ -321,12 +326,16 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
                     ):
                         result = self._catalog_reader.read(
                             self.base_path,
-                            lambda: (
-                                self.base_path.glob("*.json"),
-                                (self.base_path / "_by_run_id").glob("*.txt"),
+                            (
+                                lambda: self.base_path.iterdir(),
+                                lambda: (self.base_path / "_by_run_id").iterdir(),
                             ),
                             self._read_catalog_manifest_file,
-                            self._validate_catalog_history,
+                            partial(
+                                validate_catalog_history,
+                                load_index=self._load_manifest_id_for_run_id,
+                                validate=self._validate_manifest_index,
+                            ),
                             executor,
                             self.catalog_index_path,
                         )
@@ -356,34 +365,9 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
         """Build a deterministic, read-only rebuild plan for legacy data."""
         return plan_latest_scope_index_rebuild(self)
 
-    def _validate_catalog_history(self, history: dict[str, RunManifest]) -> None:
-        first = next(iter(history.values()))
-        indexed_id = self._load_manifest_id_for_run_id(first.run_id)
-        tip = history.get(indexed_id) if indexed_id is not None else None
-        if tip is None:
-            # A concurrent publication can add a tip after directory enumeration.
-            # Preserve the single-record path's validation against that on-disk tip.
-            for manifest in history.values():
-                self._validate_manifest_index(manifest, indexed_id)
-            return
-        current: RunManifest | None = tip
-        visited: set[str] = set()
-        while current is not None and current.manifest_id not in visited:
-            if (
-                current.pipeline_name != tip.pipeline_name
-                or current.run_type != tip.run_type
-            ):
-                break
-            visited.add(current.manifest_id)
-            parent_id = current.predecessor_manifest_id
-            current = history.get(parent_id) if parent_id else None
-        for missing_id in history.keys() - visited:
-            self._validate_manifest_index(history[missing_id], indexed_id)
-
     def _read_catalog_manifest_file(
         self, manifest_id: str, expected: FileStatSignature
     ) -> RunManifest:
-        """Read the enumerated file once; the catalog reader revalidates all paths."""
         with (self.base_path / f"{manifest_id}.json").open(encoding="utf-8") as source:
             actual = file_stat_signature(fstat(source.fileno()))
             # Windows reports handle and path creation time at different precision.
@@ -402,7 +386,6 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
         return _decode_manifest(raw)
 
     def _load_manifest(self, manifest_id: str) -> RunManifest | None:
-        """Load one manifest payload without emitting public lookup metrics."""
         manifest = self._read_manifest_file(manifest_id)
         if manifest is None:
             return None
@@ -432,7 +415,6 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
             )
 
     def _load_manifest_id_for_run_id(self, run_id: RunID) -> str | None:
-        """Return the indexed manifest identifier for one run when present."""
         run_index_path = self.base_path / "_by_run_id" / f"{run_id}.txt"
         try:
             manifest_id = catalog_text_index.read(run_index_path).strip()

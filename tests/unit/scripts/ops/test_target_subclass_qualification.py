@@ -6,6 +6,10 @@ from pathlib import Path
 
 import pytest
 
+from bioetl.infrastructure.storage.target_v40_qualification import (
+    assert_target_qualification_pair,
+    target_qualification_active,
+)
 from bioetl.interfaces.cli.main import cli
 from scripts.ops import target_classification_migration as runner
 
@@ -180,6 +184,65 @@ def test_rf117_unknown_physical_rejected_in_both_modes(
 ) -> None:
     with pytest.raises(ValueError, match="physical target 3.6.0, 3.7.0 or 4.0.0"):
         runner._qualification_command(kind, physical, date(2026, 12, 18))
+
+
+@pytest.mark.parametrize("kind", ["workflow", "composite"])
+def test_v40_full_cohort_runs_only_in_isolated_candidate_destinations(
+    attempt: Path, monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    (attempt / "configs/entities/chembl/target.yaml").write_text(
+        "pipeline:\n  target_classification:\n    mode: enrich\n"
+        '    table_contract: "4.0.0"\n',
+        encoding="utf-8",
+    )
+    (attempt / "configs/composites/target.yaml").write_text(
+        'composite:\n  gold_contract_version: "2.0.0"\n', encoding="utf-8"
+    )
+    composite = kind == "composite"
+    owner = "composite" if composite else "chembl"
+    destinations = (
+        attempt / "data/output/silver" / owner / "target",
+        attempt / "data/output/gold" / owner / "target",
+    )
+    executed: list[list[str]] = []
+
+    def execute(*, args: list[str], standalone_mode: bool) -> int:
+        assert not standalone_mode
+        assert "--limit" not in args and "--sample" not in args
+        assert "--use-cached-bronze" in args
+        assert args[args.index("--cached-bronze-date") + 1] == "2026-12-08"
+        assert target_qualification_active(table_contract="4.0.0", composite=composite)
+        assert_target_qualification_pair(
+            destinations, table_contract="4.0.0", composite=composite
+        )
+        executed.append(args)
+        return 0
+
+    monkeypatch.setattr(cli, "main", execute)
+    assert (
+        runner.main(
+            [
+                "qualify-subclasses",
+                kind,
+                "--attempt-root",
+                str(attempt),
+                "--bronze-date",
+                "2026-12-08",
+                "--full-cohort",
+            ]
+        )
+        == 0
+    )
+    assert len(executed) == 1
+    assert not target_qualification_active(table_contract="4.0.0", composite=composite)
+
+
+def test_v36_rehearsal_cannot_opt_into_full_cohort(attempt: Path) -> None:
+    with pytest.raises(ValueError, match="Full-cohort qualification requires"):
+        runner._run_subclass_qualification(
+            "workflow", attempt, date(2026, 12, 8), full_cohort=True
+        )
+    assert not (attempt / ".target-subclass-qualification").exists()
 
 
 @pytest.mark.parametrize("kind", ["workflow", "composite"])
