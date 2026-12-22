@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2860`
-- Internal import edges (raw): `9874`
+- Scanned modules: `2857`
+- Internal import edges (raw): `9851`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -21,38 +21,38 @@ flowchart LR
     infrastructure[infrastructure]
     composition[composition]
     interfaces[interfaces]
-    application -->|1752 OK| application
-    application -->|1218 OK| domain
+    application -->|1753 OK| application
+    application -->|1219 OK| domain
     composition -->|280 OK| application
     composition -->|705 OK| composition
     composition -->|348 OK| domain
     composition -->|404 OK| infrastructure
-    domain -->|1500 OK| domain
-    infrastructure -->|945 OK| domain
-    infrastructure -->|1945 OK| infrastructure
+    domain -->|1478 OK| domain
+    infrastructure -->|942 OK| domain
+    infrastructure -->|1943 OK| infrastructure
     interfaces -->|89 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|105 OK| domain
-    interfaces -->|519 OK| interfaces
+    interfaces -->|521 OK| interfaces
 ```
 
 ## Layer Edge Table
 
 | From             | To               | Imports | Policy  |
 | ---------------- | ---------------- | ------: | ------- |
-| `application`    | `application`    |    1752 | allowed |
-| `application`    | `domain`         |    1218 | allowed |
+| `application`    | `application`    |    1753 | allowed |
+| `application`    | `domain`         |    1219 | allowed |
 | `composition`    | `application`    |     280 | allowed |
 | `composition`    | `composition`    |     705 | allowed |
 | `composition`    | `domain`         |     348 | allowed |
 | `composition`    | `infrastructure` |     404 | allowed |
-| `domain`         | `domain`         |    1500 | allowed |
-| `infrastructure` | `domain`         |     945 | allowed |
-| `infrastructure` | `infrastructure` |    1945 | allowed |
+| `domain`         | `domain`         |    1478 | allowed |
+| `infrastructure` | `domain`         |     942 | allowed |
+| `infrastructure` | `infrastructure` |    1943 | allowed |
 | `interfaces`     | `application`    |      89 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     105 | allowed |
-| `interfaces`     | `interfaces`     |     519 | allowed |
+| `interfaces`     | `interfaces`     |     521 | allowed |
 
 ## Cross-Layer Module-Group Edges (Compact)
 
@@ -66,7 +66,7 @@ flowchart LR
 | `application.services`         | `domain.types`                 |      90 |
 | `infrastructure.storage`       | `domain.ports`                 |      71 |
 | `composition.bootstrap`        | `application.services`         |      66 |
-| `application.services`         | `domain.ports`                 |      60 |
+| `application.services`         | `domain.ports`                 |      61 |
 | `application.pipelines`        | `domain.types`                 |      58 |
 | `application.composite`        | `domain.ports`                 |      57 |
 | `composition.factories`        | `application.core`             |      55 |
@@ -111,8 +111,8 @@ flowchart LR
 | `composition.bootstrap`        | `infrastructure.observability` |      19 |
 | `application.composite`        | `domain.normalization`         |      18 |
 | `application.services`         | `domain.run_reports`           |      18 |
-| `infrastructure.storage`       | `domain.config`                |      18 |
 | `infrastructure.storage`       | `domain.exceptions`            |      18 |
+| `application.observability`    | `domain.control_plane`         |      17 |
 
 ## Policy Violations
 

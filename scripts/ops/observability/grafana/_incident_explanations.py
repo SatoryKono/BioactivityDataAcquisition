@@ -903,7 +903,9 @@ def apply_global_suspect_handoffs(payload: dict) -> None:
             "The selected pipeline and Run ID do not filter these rows. "
             + guidance
             + " Inspect the selected run verdict separately to return to that run. "
-            "Empty signals require telemetry coverage verification."
+            "Empty signals require telemetry coverage verification. All matching cause keys "
+            "are included; scroll the table to inspect the complete list. The footer counts "
+            "all returned rows."
         )
 
 

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-22T10:09:21.918715+00:00",
+  "generated_at": "2026-12-22T07:37:01.888913+00:00",
   "summary": {
     "total_scripts": 811,
     "status_counts": {
@@ -12023,7 +12023,7 @@
       "references": [
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 1368,
+          "line": 1366,
           "source_group": "ci",
           "text": "uv run --with packaging==26.3 --no-sync --frozen --no-build python -m scripts.engineering.ci.pr_lane_results build \\"
         },
@@ -14574,7 +14574,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3000,
+          "line": 2999,
           "source_group": "scripts",
           "text": "\"scripts/engineering/dev/zed_mypy.py\","
         },
@@ -15880,7 +15880,7 @@
         },
         {
           "path": "tests/integration/test_grafana_render_first_remediation.py",
-          "line": 1516,
+          "line": 1517,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.check_dashboard_visual_semantics import ("
         }
@@ -17396,7 +17396,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2972,
+          "line": 2971,
           "source_group": "scripts",
           "text": "\"scripts/engineering/qa/generate_dashboard_audit_roster.py\","
         },
@@ -22895,7 +22895,7 @@
         },
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 1052,
+          "line": 1050,
           "source_group": "ci",
           "text": "run: uv run --frozen --no-build python -m scripts.engineering.repo.check_github_actions_runtime_policy --osv-json osv-results.json"
         },

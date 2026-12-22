@@ -1,24 +1,24 @@
 {
   "summary": {
-    "scanned_modules": 2860,
-    "total_internal_imports": 9874,
+    "scanned_modules": 2857,
+    "total_internal_imports": 9851,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "454572139e3b78f34eb01f9d83bb9ab0a76b7177c7da2f73bb0f0d3ba507b050"
+    "source_fingerprint": "af3e63e8a1224f59d732c3a4d43c5bb3c5f7766348cb36ada5dbc7c486e0324f"
   },
   "layer_edges": [
     {
       "source": "application",
       "target": "application",
-      "imports": 1752,
+      "imports": 1753,
       "allowed": true
     },
     {
       "source": "application",
       "target": "domain",
-      "imports": 1218,
+      "imports": 1219,
       "allowed": true
     },
     {
@@ -48,19 +48,19 @@
     {
       "source": "domain",
       "target": "domain",
-      "imports": 1500,
+      "imports": 1478,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "domain",
-      "imports": 945,
+      "imports": 942,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 1945,
+      "imports": 1943,
       "allowed": true
     },
     {
@@ -84,7 +84,7 @@
     {
       "source": "interfaces",
       "target": "interfaces",
-      "imports": 519,
+      "imports": 521,
       "allowed": true
     }
   ],
@@ -132,7 +132,7 @@
     {
       "source": "application.services",
       "target": "domain.ports",
-      "imports": 60
+      "imports": 61
     },
     {
       "source": "application.pipelines",
@@ -356,13 +356,13 @@
     },
     {
       "source": "infrastructure.storage",
-      "target": "domain.config",
+      "target": "domain.exceptions",
       "imports": 18
     },
     {
-      "source": "infrastructure.storage",
-      "target": "domain.exceptions",
-      "imports": 18
+      "source": "application.observability",
+      "target": "domain.control_plane",
+      "imports": 17
     }
   ],
   "violations": []

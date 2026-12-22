@@ -45,3 +45,27 @@ def _matches_one(selected: tuple[str, ...], actual: str) -> bool:
 
 def _matches_any(selected: tuple[str, ...], actual_values: tuple[str, ...]) -> bool:
     return not selected or bool(set(selected) & set(actual_values))
+
+
+def row_matches_scope(
+    row: dict[str, object],
+    *,
+    workflows: tuple[str, ...],
+    run_types: tuple[str, ...],
+    lookup_run_id: str,
+) -> bool:
+    candidates = row.get("workflow_candidates")
+    if (
+        lookup_run_id
+        and row.get("identity_check") not in {None, "", "ok"}
+        and candidates is None
+    ):
+        return row["run_id"] == lookup_run_id
+    workflow_matches = isinstance(candidates, list) and any(
+        candidate in workflows for candidate in candidates
+    )
+    if workflows and row.get("workflow_id") not in workflows and not workflow_matches:
+        return False
+    if run_types and row.get("run_type") not in run_types:
+        return False
+    return not lookup_run_id or row["run_id"] == lookup_run_id

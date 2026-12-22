@@ -334,7 +334,9 @@ async def test_handler_and_3010_projection_exclude_unverified_success(
         projected = _jsonata(_selector(dashboard), payload)
         projected_row = projected[0] if isinstance(projected, list) else projected
         assert projected_row["status"] == "REPORT IDENTITY MISMATCH"
-        assert projected_row["report_label"] == "REPORT IDENTITY MISMATCH"
+        assert projected_row["report_label"] == (
+            "SOURCE IDENTITY MISMATCH · REPORT IDENTITY MISMATCH"
+        )
         assert projected_row["identity_check"] == "identity_mismatch"
         assert projected_row["status_source"] == "identity_mismatch"
         mappings = json.loads(dashboard.read_text(encoding="utf-8"))
