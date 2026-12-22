@@ -1340,6 +1340,38 @@
       "title": "MaintenanceConfig",
       "type": "object"
     },
+    "ParentPolicyOverrideSchema": {
+      "additionalProperties": false,
+      "description": "Validate optional parent-structure overrides independently of precedence.",
+      "properties": {
+        "enabled": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Enabled"
+        },
+        "neutralization_profile": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Neutralization Profile"
+        }
+      },
+      "title": "ParentPolicyOverrideSchema",
+      "type": "object"
+    },
     "ScdConfigYamlConfig": {
       "additionalProperties": false,
       "description": "Pydantic boundary schema for Gold SCD2 configuration.",
@@ -2090,6 +2122,17 @@
       "anyOf": [
         {
           "$ref": "#/$defs/StereoPolicyOverrideSchema"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "parent_structure": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ParentPolicyOverrideSchema"
         },
         {
           "type": "null"

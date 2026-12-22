@@ -1,0 +1,219 @@
+{
+  "baseline_manifest_sha256": "b954f65185b424f5bfb6939a10a2f39cf5a2439e2ec9121e675b3dc7dc0a6038",
+  "categories": {
+    "15101_control_subset_gold": {
+      "incompatible_or_unadmitted_relationship": {
+        "count": 27,
+        "ids_sha256_lf": "59f4dfd010d752b6b7c7c1728960f448bc4f2987d9a7b2c2f2b53574c311a034",
+        "owner_overlap": 1,
+        "owner_overlap_ids_sha256_lf": "1adf8fce02b3eec6283a32657cc809a9ab2a23c6a24bb1e8f397056d2add36d0"
+      },
+      "known_parent_label_conflict": {
+        "count": 25,
+        "ids_sha256_lf": "96fec5e1435878d9d780388db5da26beb0b9fe8af5e7a98941046632d860160b",
+        "owner_overlap": 1,
+        "owner_overlap_ids_sha256_lf": "1adf8fce02b3eec6283a32657cc809a9ab2a23c6a24bb1e8f397056d2add36d0"
+      },
+      "unknown_label": {
+        "count": 0,
+        "ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "owner_overlap": 0,
+        "owner_overlap_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "15101_control_subset_silver": {
+      "incompatible_or_unadmitted_relationship": {
+        "count": 27,
+        "ids_sha256_lf": "59f4dfd010d752b6b7c7c1728960f448bc4f2987d9a7b2c2f2b53574c311a034",
+        "owner_overlap": 1,
+        "owner_overlap_ids_sha256_lf": "1adf8fce02b3eec6283a32657cc809a9ab2a23c6a24bb1e8f397056d2add36d0"
+      },
+      "known_parent_label_conflict": {
+        "count": 25,
+        "ids_sha256_lf": "96fec5e1435878d9d780388db5da26beb0b9fe8af5e7a98941046632d860160b",
+        "owner_overlap": 1,
+        "owner_overlap_ids_sha256_lf": "1adf8fce02b3eec6283a32657cc809a9ab2a23c6a24bb1e8f397056d2add36d0"
+      },
+      "unknown_label": {
+        "count": 0,
+        "ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "owner_overlap": 0,
+        "owner_overlap_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "15101_full_gold": {
+      "incompatible_or_unadmitted_relationship": {
+        "count": 383,
+        "ids_sha256_lf": "578699bf36a5cced6bd14db589707311be317fbe67b4ac83946121243547ae8f",
+        "owner_overlap": 43,
+        "owner_overlap_ids_sha256_lf": "a793c6e629f7456f9b15d5d3f33a78c1da8c75286451f7b074562e5ba8d1b571"
+      },
+      "known_parent_label_conflict": {
+        "count": 381,
+        "ids_sha256_lf": "0b2c021aad456522d47ca1d414f8ca4fc212749d4a113023edf1bcfeba272276",
+        "owner_overlap": 43,
+        "owner_overlap_ids_sha256_lf": "a793c6e629f7456f9b15d5d3f33a78c1da8c75286451f7b074562e5ba8d1b571"
+      },
+      "unknown_label": {
+        "count": 0,
+        "ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "owner_overlap": 0,
+        "owner_overlap_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "15101_full_silver": {
+      "incompatible_or_unadmitted_relationship": {
+        "count": 383,
+        "ids_sha256_lf": "578699bf36a5cced6bd14db589707311be317fbe67b4ac83946121243547ae8f",
+        "owner_overlap": 43,
+        "owner_overlap_ids_sha256_lf": "a793c6e629f7456f9b15d5d3f33a78c1da8c75286451f7b074562e5ba8d1b571"
+      },
+      "known_parent_label_conflict": {
+        "count": 381,
+        "ids_sha256_lf": "0b2c021aad456522d47ca1d414f8ca4fc212749d4a113023edf1bcfeba272276",
+        "owner_overlap": 43,
+        "owner_overlap_ids_sha256_lf": "a793c6e629f7456f9b15d5d3f33a78c1da8c75286451f7b074562e5ba8d1b571"
+      },
+      "unknown_label": {
+        "count": 0,
+        "ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "owner_overlap": 0,
+        "owner_overlap_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "historical_control_gold": {
+      "incompatible_or_unadmitted_relationship": {
+        "count": 6,
+        "ids_sha256_lf": "8ea6b9d88c44159b3fad72113146fe689a9c36b581cf40f5f600c0250c3e5a29",
+        "owner_overlap": 0,
+        "owner_overlap_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "known_parent_label_conflict": {
+        "count": 0,
+        "ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "owner_overlap": 0,
+        "owner_overlap_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unknown_label": {
+        "count": 0,
+        "ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "owner_overlap": 0,
+        "owner_overlap_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "historical_control_silver": {
+      "incompatible_or_unadmitted_relationship": {
+        "count": 6,
+        "ids_sha256_lf": "8ea6b9d88c44159b3fad72113146fe689a9c36b581cf40f5f600c0250c3e5a29",
+        "owner_overlap": 0,
+        "owner_overlap_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "known_parent_label_conflict": {
+        "count": 0,
+        "ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "owner_overlap": 0,
+        "owner_overlap_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unknown_label": {
+        "count": 0,
+        "ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "owner_overlap": 0,
+        "owner_overlap_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "parent_map": {
+    "14-3-3 proteins": "Other Protein Target",
+    "ABC": "Transporter",
+    "Absent in melanoma (AIM)-like receptors (ALRs)": "Other Protein Target",
+    "Acylated lysine reader proteins": "Other Protein Target",
+    "Annexins": "Other Protein Target",
+    "Ataxin proteins": "Other Protein Target",
+    "Autophagy receptors": "Other Protein Target",
+    "B-cell lymphoma 2 (Bcl-2) protein family": "Other Protein Target",
+    "BTB (POZ) domain containing TFs": "Other Protein Target",
+    "Basic helix-loop-helix (BHLH) TFs": "Other Protein Target",
+    "Basic leucine zipper domain TFs": "Other Protein Target",
+    "Butyrophilin and butyrophilin-like proteins": "Other Protein Target",
+    "C-type lectin-like receptors (CLRs)": "Other Protein Target",
+    "CD33-related SIGLECs": "Other Protein Target",
+    "CDK5 regulatory proteins": "Other Protein Target",
+    "Catalytic receptors": "Receptor",
+    "Chemokines": "Other Protein Target",
+    "Chitinase-like proteins": "Other Protein Target",
+    "Circadian clock proteins": "Other Protein Target",
+    "Claudins": "Other Protein Target",
+    "Cyclins": "Other Protein Target",
+    "Cytokines": "Other Protein Target",
+    "Cytolytic pore-forming proteins": "Other Protein Target",
+    "Enzyme cofactor": "Enzyme",
+    "Enzyme inhibitor": "Enzyme",
+    "Enzyme-associated protein": "Enzyme",
+    "Enzymes": "Enzyme",
+    "F-type ATPases": "Transporter",
+    "Fatty acid-binding proteins": "Other Protein Target",
+    "Forkhead box TFs": "Other Protein Target",
+    "G protein-coupled receptors": "Receptor",
+    "Gasdermins (GSDM)": "Other Protein Target",
+    "Growth factor-binding proteins": "Other Protein Target",
+    "Growth factors": "Other Protein Target",
+    "Heat shock proteins": "Other Protein Target",
+    "High Mobility Group (HMG) proteins": "Other Protein Target",
+    "Homeobox TFs": "Other Protein Target",
+    "Hydrolase": "Enzyme",
+    "Hypoxia-inducible factors": "Other Protein Target",
+    "Inhibitors of NF-kappaB (IκB) family proteins": "Other Protein Target",
+    "Inhibitors of apoptosis (IAP) protein family": "Other Protein Target",
+    "Intermediate filament proteins": "Other Protein Target",
+    "Isomerase": "Enzyme",
+    "Kinase": "Enzyme",
+    "Ligand-gated ion channels": "Ion Channel",
+    "Ligase": "Enzyme",
+    "Lipid binding chaperones": "Other Protein Target",
+    "Lipid transfer/lipopolysaccharide binding proteins": "Other Protein Target",
+    "Lyase": "Enzyme",
+    "Methyllysine reader proteins": "Other Protein Target",
+    "Multifunctional": "Enzyme",
+    "N6-methyladenosine readers": "Other Protein Target",
+    "NF-kappa B TF proteins": "Other Protein Target",
+    "Nuclear hormone receptor": "Receptor",
+    "Nuclear hormone receptors": "Receptor",
+    "Nuclear receptor": "Receptor",
+    "Other Transporter": "Transporter",
+    "Other ion channels": "Ion Channel",
+    "Other protein targets": "Other Protein Target",
+    "Oxidoreductase": "Enzyme",
+    "P-type ATPases": "Transporter",
+    "R12 family": "Other Protein Target",
+    "R4 family": "Other Protein Target",
+    "RNA-binding proteins (RBPs)": "Other Protein Target",
+    "RZ family": "Other Protein Target",
+    "Regulatory enzyme subunit": "Enzyme",
+    "Repulsive guidance molecules": "Other Protein Target",
+    "Rho GEFs": "Other Protein Target",
+    "Ribosomal proteins": "Other Protein Target",
+    "S100 proteins": "Other Protein Target",
+    "SIGLECs (conserved)": "Other Protein Target",
+    "SLC": "Transporter",
+    "STAT transcription factors": "Other Protein Target",
+    "Serum pentraxins": "Other Protein Target",
+    "Sigma receptors": "Other Protein Target",
+    "Synuclein proteins": "Other Protein Target",
+    "T-box transcription factors": "Other Protein Target",
+    "TEAD (transcriptional enhanced associate domain) transcription factors": "Other Protein Target",
+    "Transferase": "Enzyme",
+    "Translocase": "Enzyme",
+    "Transporters": "Transporter",
+    "Transthyretin": "Other Protein Target",
+    "Tubulins": "Other Protein Target",
+    "Unresolved enzyme subclass": "Enzyme",
+    "Unresolved transporter subclass": "Transporter",
+    "V-type ATPases": "Transporter",
+    "Voltage-gated ion channels": "Ion Channel",
+    "Zinc finger TFs": "Other Protein Target",
+    "β-catenin destruction complex proteins": "Other Protein Target"
+  },
+  "per_id_parent_compatibility_sha256": "5e8841e8b8979f476851b3b586b5ca69bbd287ad9663d5e8e41f271a3159432d",
+  "predicate": "Union of all scalar/array labels: compare known canonical parent using CASCADE_PARENTS, OFFICIAL_SUBCLASS_CLASSES, EFFECTIVE_SUBCLASS_LABELS, and legacy nuclear aliases; separately retain semantic relationships whose admission is unconfirmed (distinct specific labels, candidate-unadmitted or parent conflicts, multilabel review, unknown parent carrying labels). This overlay includes rows with NULL scalar and incompatible explicit array. No label is accepted merely because it is literal or map-compatible.",
+  "state": "PROPOSED_REPLACEMENT_PENDING_APPROVAL"
+}
