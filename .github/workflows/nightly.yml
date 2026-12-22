@@ -16,12 +16,12 @@ jobs:
       - name: Checkout the exact reviewed PR source under test
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 3f420afd8e272a450fc561fe358b56896d97e2b6
+          ref: 345e25434a2323a60ac38c3d4bc31fe3dec90521
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
       - name: Validate exact checkout
-        run: test "$(git rev-parse HEAD)" = "3f420afd8e272a450fc561fe358b56896d97e2b6"
+        run: test "$(git rev-parse HEAD)" = "345e25434a2323a60ac38c3d4bc31fe3dec90521"
       - name: Set up Python + uv
         uses: SatoryKono/BioactivityDataAcquisition/.github/actions/setup-python-uv@e890a12b5232f1feb50722de6433c7391bc30a7d
         with:
@@ -29,7 +29,7 @@ jobs:
           uv-extras: "dev"
       - name: Standard full pytest (architecture covered by required lane)
         env:
-          EXPECTED_CHECKOUT_SHA: "3f420afd8e272a450fc561fe358b56896d97e2b6"
+          EXPECTED_CHECKOUT_SHA: "345e25434a2323a60ac38c3d4bc31fe3dec90521"
         run: |
           set -euo pipefail
           uv run --frozen --no-build python -m scripts.engineering.ci.run_pytest_resilient \
@@ -49,7 +49,7 @@ jobs:
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: full-main-pytest-3f420afd8e27
+          name: full-main-pytest-345e25434a23
           path: |
             reports/pytest/full-main-validation/
             reports/pytest/receipts/
