@@ -232,24 +232,32 @@ def _shared_parser_test_tool_affected(root: Path, family: set[str]) -> bool:
 
 def repository_cli_affected(root: Path, dependencies: set[str]) -> bool:
     """CLI ownership comes from installed entrypoints and existing workflow commands."""
+    return bool(_repository_cli_consumers(root, dependencies))
+
+
+def _repository_cli_consumers(root: Path, dependencies: set[str]) -> set[str]:
+    """Return workflows that invoke an installed dependency's console command."""
     workflows = [
         *(root / ".github/workflows").glob("*.yml"),
         root / ".circleci/config.yml",
     ]
     commands = {
-        token
+        command
+        for dependency in dependencies
+        for command in _console_commands(dependency)
+    }
+    if not commands:
+        return set()
+    return {
+        workflow.relative_to(root).as_posix()
         for workflow in workflows
         if workflow.is_file()
         for command in _workflow_commands(workflow)
         for line in command.splitlines()
         if not line.lstrip().startswith("#")
         for token in re.findall(r"(?<![\w./-])[\w-]+(?=\s|[;&|]|$)", line)
+        if token in commands
     }
-    return any(
-        command in commands
-        for dependency in dependencies
-        for command in _console_commands(dependency)
-    )
 
 
 def _console_commands(package: str) -> set[str]:
@@ -326,7 +334,8 @@ def dependency_consumers(root: Path, changed: set[str]) -> list[str]:
 
     A transitive package with no installed import owner is confirmed only when
     its lock family reaches a distribution declared in ``pyproject.toml`` and a
-    scanned file names that distribution in a literal ``distribution`` keyword.
+    scanned file names that distribution in a literal ``distribution`` keyword,
+    or an existing workflow invokes its installed console command.
     """
     lock = tomllib.loads((root / PYTHON_LOCK).read_text(encoding="utf-8"))
     packages = lock.get("package", [])
@@ -346,6 +355,8 @@ def dependency_consumers(root: Path, changed: set[str]) -> list[str]:
             )
         selected |= _declared_reference_consumers(references, declared, family)
         selected |= _configured_mkdocs_consumers(root, family)
+        if not selected:
+            selected = _repository_cli_consumers(root, family & declared)
         if selected:
             consumers.update(selected)
         else:
