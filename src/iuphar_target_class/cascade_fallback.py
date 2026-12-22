@@ -74,7 +74,7 @@ class Protein:
         if not isinstance(accession, str) or not accession:
             raise ValueError("Missing UniProt accession")
         codes = set(_codes(entry.get("proteinDescription")))
-        family = []
+        family: list[str] = []
         for note in _array(entry.get("comments")):
             if not isinstance(note, dict):
                 continue
@@ -217,14 +217,14 @@ class Resolver:
             if blocked and (digest in blocked or digest not in independent):
                 continue
             proposal = SubclassProposal("cascade", hit.label, digest, "APPLY", hit.step)
-            label, _ = select_working_subclass(
+            label, reason = select_working_subclass(
                 self.policy,
                 parent,
                 [proposal],
                 composite=composite,
                 blocked_evidence=blocked,
             )
-            if label == hit.label:
+            if (label, reason) == (hit.label, f"step_{hit.step}"):
                 return hit
         label, _ = select_working_subclass(
             self.policy, parent, (), composite=composite, blocked_evidence=blocked

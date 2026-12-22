@@ -5,11 +5,11 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from hashlib import sha256
 from types import MappingProxyType
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 from bioetl.domain.normalization.target_candidate_policy import CandidatePolicy
 from bioetl.domain.normalization.target_effective_subclass import (
@@ -96,12 +96,36 @@ class Catalog:
     rules: Mapping[str, Pairs]
     ec: Mapping[str, str]
 
+    def nonliteral_relationship(
+        self,
+        parent: str,
+        working: str,
+        labels: Sequence[str],
+        *,
+        ec_status: str,
+    ) -> str:
+        """Classify a nonliteral pair without granting scientific approval.
+
+        A broad label can admit a compatible refinement candidate. Two distinct
+        specific labels require separate evidence, even with the same parent.
+        """
+        if working == "Multifunctional" and ec_status == "multiple_groups":
+            return "ADR066_ACTIVITY_ONLY"
+        if not labels or any(self.parents.get(label) != parent for label in labels):
+            return "PARENT_OR_UNADMITTED_LABEL_CONFLICT"
+        if (parent, working) in (
+            ("Enzyme", "Enzymes"),
+            ("Other Protein Target", "Other protein targets"),
+        ):
+            return "BROAD_TO_SPECIFIC_CANDIDATE"
+        return "DIFFERENT_SPECIFIC_LABEL_HOLD"
+
     @classmethod
     def load(cls, raw: bytes, policy: CandidatePolicy) -> Catalog:
         data = raw.replace(b"\r\n", b"\n")
         if sha256(data).hexdigest() != CATALOG_SHA256:
             raise ValueError("Unexpected Target cascade catalog")
-        sections = defaultdict(dict)
+        sections: dict[str, dict[str, Any]] = defaultdict(dict)
         for line in data.splitlines():
             section, key, value = json.loads(line)
             sections[section][key] = value
@@ -161,7 +185,7 @@ class Catalog:
         terms = sorted(set(terms))
         functions = {term: self.go.get(term, ()) for term in terms}
         regulator = any("GO:0016247" in roots for roots in functions.values())
-        matches = {}
+        matches: dict[str, str] = {}
         for root, label in self.rules["go"]:
             if self.parents.get(label) != parent or (
                 regulator and root == "GO:0022832"
