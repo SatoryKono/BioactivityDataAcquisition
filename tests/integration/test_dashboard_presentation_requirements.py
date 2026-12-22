@@ -251,6 +251,12 @@ def test_additional_panel_groups_meet_data_density_floor() -> None:
         violations
     )
 
+    requirements = REQUIREMENTS_PATH.read_text(encoding="utf-8")
+    assert (
+        f"currently {OPERATOR_GROUPS_PER_PROFILE} canonical and {OPERATOR_GROUPS_PER_PROFILE} Adaptive"
+        in requirements
+    )
+
 
 def test_authored_text_font_sizes_meet_body_floor() -> None:
     violations: list[str] = []

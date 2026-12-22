@@ -12,8 +12,8 @@ from pathlib import Path
 from bioetl.application.services.run_reports.query import (
     ReportIndexEntry,
     has_pipeline_reports,
-    list_pipeline_reports,
-    list_workflow_reports,
+    scan_pipeline_reports,
+    scan_workflow_reports,
 )
 from bioetl.composition.observability_runtime import create_run_report_store
 from bioetl.domain.ports import RunReportStorePort
@@ -35,6 +35,7 @@ _INDEX_STATE_STATUS: Mapping[str, str] = {
     "tree_missing": "TREE_MISSING",
     "layout_unhealthy": "LAYOUT_UNHEALTHY",
     "identity_unhealthy": "IDENTITY_UNHEALTHY",
+    "read_error": "INDEX_READ_ERROR",
 }
 
 
@@ -268,6 +269,7 @@ def _list_report_payload(
     entries: Sequence[ReportIndexEntry],
     root: Path,
     selected_run_id: str | None = None,
+    read_error_count: int = 0,
 ) -> JsonDict:
     diagnostics = report_root_readiness_check(root=root)
     index_state, index_message = _classify_index_state(
@@ -275,12 +277,14 @@ def _list_report_payload(
         entry_count=len(entries),
         root=root,
         diagnostics=diagnostics,
+        read_error_count=read_error_count,
     )
     return {
         "status": "ok",
         "count": len(entries),
         "index_state": index_state,
         "index_state_message": index_message,
+        "index_read_errors": read_error_count,
         "report_root": str(root.as_posix()),
         "marker": diagnostics.get("marker"),
         # Backward-compatible layout status for existing Grafana payloads.
@@ -317,19 +321,21 @@ def list_pipeline_run_report_payloads(
     base = _effective_root(root)
     owner = _normalize_list_owner(pipeline_name)
     effective_store = store if store is not None else create_run_report_store()
-    entries = list_pipeline_reports(
+    scan = scan_pipeline_reports(
         pipeline_name=owner,
         limit=limit,
         root=base,
         store=effective_store,
         lookup_run_id=lookup_run_id,
+        strict_mtime=True,
     )
     payload = _list_report_payload(
         kind="pipeline",
         owner=owner,
-        entries=entries,
+        entries=scan.entries,
         root=base,
         selected_run_id=_concrete_run_id(selected_run_id),
+        read_error_count=scan.read_error_count,
     )
     if (
         lookup_run_id is not None
@@ -358,7 +364,7 @@ def list_workflow_run_report_payloads(
     """List recent workflow run reports (index only)."""
     base = _effective_root(root)
     owner = _normalize_list_owner(workflow_name)
-    entries = list_workflow_reports(
+    scan = scan_workflow_reports(
         workflow_name=owner,
         limit=limit,
         root=base,
@@ -367,8 +373,9 @@ def list_workflow_run_report_payloads(
     return _list_report_payload(
         kind="workflow",
         owner=owner,
-        entries=entries,
+        entries=scan.entries,
         root=base,
+        read_error_count=scan.read_error_count,
     )
 
 

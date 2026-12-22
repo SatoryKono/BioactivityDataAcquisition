@@ -14,6 +14,7 @@ from bioetl.application.services.evidence_location.resolver import (
 from bioetl.domain.control_plane import RunManifest
 from bioetl.domain.ports import RunManifestPort, RunReportStorePort
 from bioetl.domain.types import RunID
+from bioetl.interfaces.http._control_plane_selector_filters import row_matches_scope
 from bioetl.interfaces.http._control_plane_selector_records import (
     RunLedgerLookup,
     SelectorRecord,
@@ -75,6 +76,7 @@ def _catalog_row(record: SelectorRecord) -> dict[str, object]:
         "provider": record.manifest.provider,
         "run_id": record.run_id,
         "workflow_id": _workflow_name(record),
+        "workflow_candidates": list(record.workflow_candidates),
         "workflow_run_id": _workflow_run_id(record),
         "run_type": record.run_type,
         "started_at": record.started_at.isoformat(),
@@ -207,20 +209,6 @@ def _merge_catalog_rows(
         raise RuntimeError("Recent launch catalog could not be read") from exc
 
 
-def _row_matches_scope(
-    row: dict[str, object],
-    *,
-    workflows: tuple[str, ...],
-    run_types: tuple[str, ...],
-    lookup_run_id: str,
-) -> bool:
-    if workflows and row.get("workflow_id") not in workflows:
-        return False
-    if run_types and row.get("run_type") not in run_types:
-        return False
-    return not lookup_run_id or row["run_id"] == lookup_run_id
-
-
 def list_recent_pipeline_runs(
     *,
     pipeline: str | None,
@@ -283,7 +271,7 @@ def list_recent_pipeline_runs(
     items = [
         row
         for row in rows.values()
-        if _row_matches_scope(
+        if row_matches_scope(
             row,
             workflows=workflows,
             run_types=run_types,
@@ -396,6 +384,20 @@ def _present_page(
     """Enrich only the bounded page after filtering and ranking all identities."""
     for item in items:
         item.update(_report_link(item, root))
+        report_state = str(item.get("report_state", ""))
+        identity_error = {
+            "REPORT IDENTITY MISMATCH": "identity_mismatch",
+            "UNSUPPORTED REPORT SCHEMA": "unsupported_schema",
+        }.get(report_state)
+        if identity_error:
+            item["identity_check"] = identity_error
+            if item.get("status_source") != "run_ledger_terminal_event":
+                item.update(
+                    status=report_state,
+                    processing_status=report_state,
+                    status_source=identity_error,
+                    completed_at=None,
+                )
         if item.get("scope_conflicts"):
             item["report_label"] = f"SCOPE CONFLICT · {item['report_label']}"
         apply_recent_presentation(item, root, manifest_port, resolver)
