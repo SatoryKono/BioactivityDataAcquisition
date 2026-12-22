@@ -332,6 +332,24 @@ def pipeline_report_identity_check(
     return "ok"
 
 
+def pipeline_index_identity_check(
+    kind: str,
+    owner: str,
+    run_id: str,
+    identity: dict[str, object] | None,
+    schema_version: str | None,
+) -> str:
+    """Record the pipeline path check; other report kinds stay unverified-ok."""
+    if kind != "pipeline":
+        return "ok"
+    return pipeline_report_identity_check(
+        owner=owner,
+        run_id=run_id,
+        identity=identity,
+        schema_version=schema_version,
+    )
+
+
 def _optional_identity_text(value: object) -> str | None:
     if value is None:
         return None

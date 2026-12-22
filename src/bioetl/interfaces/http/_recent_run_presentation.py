@@ -264,6 +264,31 @@ def refresh_recent_timing(
     return refreshed
 
 
+def apply_unverified_report_status(
+    merged: dict[str, object],
+    row: dict[str, object],
+    catalog: dict[str, object],
+    terminal_event_type: object,
+) -> None:
+    """Keep report status only when the indexed identity check passed."""
+    identity_check = row.get("identity_check")
+    if identity_check in {None, "", "ok"}:
+        merged["status_source"] = row.get("status_source") or "report_identity"
+        return
+    if terminal_event_type is not None:
+        merged["status"] = catalog["status"]
+        merged["processing_status"] = catalog["processing_status"]
+        merged["completed_at"] = catalog["completed_at"]
+        merged["status_source"] = (
+            catalog.get("completed_at_source") or "run_ledger_terminal_event"
+        )
+        return
+    merged["status"] = row.get("status")
+    merged["processing_status"] = row.get("processing_status")
+    merged["status_source"] = identity_check
+    merged["completed_at"] = None
+
+
 def timing_fields(row: dict[str, object], now: datetime) -> dict[str, object]:
     """Use event timestamps, never file mtime or scrape time, for elapsed values."""
     minimum = datetime.min.replace(tzinfo=UTC)
