@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "5038045e12fb810f83e6519f2f98e0a0f96046bb",
+  "source_ref": "a61caf06a25a97e75a04717ab3f4e9da4bb63a42",
+  "source_reviews": {
+    "src/bioetl/application/services/run_reports/paths.py": "Issue #15128 records the pipeline report identity and schema check before catalog fields are borrowed. Existing store.read_text acquisition, ownership, and shutdown are unchanged; the new helper is a pure classification.",
+    "src/bioetl/application/services/run_reports/query.py": "Issue #15128 stores the identity check on the report index entry. Existing store.read_text and store.iterdir acquisitions, ownership, and shutdown are unchanged; shifted references require relocation only.",
+    "src/bioetl/interfaces/http/_recent_run_presentation.py": "Issue #15128 moves the unverified-report status merge into presentation. The helper only rewrites in-memory row fields and acquires no file, pool, cache, or task.",
+    "src/bioetl/interfaces/http/_report_selector_options.py": "Issue #15128 reuses the shared identity check before selector options accept a report. The existing ThreadPoolExecutor and store.iterdir acquisitions, context exit, and shutdown are unchanged; shifted references require relocation only.",
+    "src/bioetl/interfaces/http/recent_pipeline_runs.py": "Issue #15128 withholds unverified report status unless a ledger terminal event independently confirms it. Existing report, manifest, and ledger lookups remain borrowed; no new resource is acquired.",
+    "src/bioetl/interfaces/http/run_report_index.py": "Issue #15128 emits the recorded identity check and withholds unverified status, time, and workflow from the catalog row. Index assembly acquires no new file handle, pool, or task."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {}
+}
