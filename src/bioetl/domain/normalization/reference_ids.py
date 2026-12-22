@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Mapping
 from types import NoneType
@@ -60,6 +61,7 @@ from bioetl.domain.normalization.identifiers import normalize_doi, normalize_pmi
 __all__ = [
     "ReferenceIdentifierFamily",
     "ReferenceNormalizer",
+    "agreed_target_id",
     "composite_target_taxon",
     "normalize_chembl_reference_id",
     "normalize_doi_reference_id",
@@ -119,6 +121,20 @@ def target_scope_taxon_id(row: Mapping[str, object]) -> str | None:
     return normalize_target_taxon_id(
         row.get("taxonomy_id")
     ) or normalize_target_taxon_id(row.get("chembl.target.taxonomy_id"))
+
+
+def _nullable_target_identity(value: object) -> object:
+    return None if isinstance(value, float) and math.isnan(value) else value
+
+
+def agreed_target_id(row: Mapping[str, object]) -> str | None:
+    """Resolve the exact ChEMBL target identity across supplied qualified aliases."""
+    target = _nullable_target_identity(row.get("target_id"))
+    qualified = _nullable_target_identity(row.get("chembl.target.target_id"))
+    target = qualified if target is None else target
+    if not isinstance(target, str) or qualified not in (None, target):
+        return None
+    return target if normalize_chembl_reference_id(target) == target else None
 
 
 def normalize_uniprot_mixed_mapping_reference_id(value: object) -> object:
