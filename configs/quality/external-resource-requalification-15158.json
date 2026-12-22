@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "a48bcd2e9492c77ad73579fed5992ae9f52d6686",
+  "source_ref": "06306af2ec1df28f907fec33ede121af67eb5213",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_candidate_correction.py": "Exposes existing identity binding against supplied row data; no new resource or resource lifetime.",
+    "src/bioetl/domain/normalization/target_owner_review.py": "Parses caller-supplied release bytes in memory, verifies public content hash, validates identity and delegates admitted scalar changes to the existing correction context. No external resource acquisition."
+  }
+}

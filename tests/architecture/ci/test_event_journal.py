@@ -518,9 +518,11 @@ def _run_journal(
     body: str,
     extra: list[str],
     env: dict[str, str] | None = None,
+    *,
+    journal_dir: Path | None = None,
 ) -> subprocess.CompletedProcess[str]:
     tmp_path.mkdir(parents=True, exist_ok=True)
-    journal = tmp_path / "journal"
+    journal = journal_dir if journal_dir is not None else tmp_path / "journal"
     test_file = tmp_path / "test_sample.py"
     test_file.write_text(body, encoding="utf-8")
     config_file = tmp_path / "pytest.ini"
@@ -714,43 +716,12 @@ def test_disk_error_does_not_replace_the_test_result(tmp_path: Path) -> None:
     blocked = tmp_path / "not-a-directory"
     blocked.write_text("blocked", encoding="utf-8")
     journal = blocked / "journal"
-    test_file = tmp_path / "test_disk.py"
-    test_file.write_text("def test_fail():\n    assert False\n", encoding="utf-8")
-    config_file = tmp_path / "pytest.ini"
-    config_file.write_text("[pytest]\naddopts =\n", encoding="utf-8")
-    child_env = _drop_inherited_xdist(os.environ.copy())
-    child_env.pop("PYTEST_ADDOPTS", None)
-    child_env.pop("EXPECTED_CHECKOUT_SHA", None)
-    child_env["PYTHONPATH"] = str(_ROOT)
-    child_env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
-    child_env["BIOETL_JOURNAL_INVOCATION_ID"] = "inv-disk"
-    child_env["BIOETL_JOURNAL_PASS"] = "parallel"
-    result = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "pytest",
-            "-c",
-            str(config_file),
-            f"--basetemp={tmp_path / 'child-temp'}",
-            str(test_file),
-            "--noconftest",
-            "-p",
-            "no:cacheprovider",
-            "-p",
-            "no:benchmark",
-            "-o",
-            "addopts=",
-            "-p",
-            "scripts.engineering.ci.pytest_event_journal",
-            f"--event-journal-dir={journal}",
-        ],
-        cwd=_ROOT,
-        env=child_env,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=90,
+    result = _run_journal(
+        tmp_path,
+        "def test_fail():\n    assert False\n",
+        [],
+        {"BIOETL_JOURNAL_INVOCATION_ID": "inv-disk"},
+        journal_dir=journal,
     )
     assert result.returncode != 0
     assert "AssertionError" in result.stdout or "assert False" in result.stdout
