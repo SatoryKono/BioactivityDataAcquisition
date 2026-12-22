@@ -25,6 +25,7 @@ from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_VERSION,
 )
 from bioetl.domain.normalization.target_owner_operation import (
+    _admitted_correction,
     authorize_layer,
     operation_changes,
 )
@@ -203,6 +204,36 @@ def test_owner_layer_rejects_request_without_candidate_binding(policy, review):
     malformed = replace(prior, request=generic)
     with pytest.raises(ValueError, match="retain the candidate correction type"):
         authorize_layer(malformed, authority, row, policy, "target_gold")
+
+
+@pytest.mark.parametrize(
+    "operation",
+    ["SYNC_WORKING_SUBCLASS", "CORRECT_SUBCLASS", "REFINE_FAMILY", "ANNOTATE_ACTIVITY"],
+)
+@pytest.mark.parametrize("layer", tuple(BASELINES))
+def test_admitted_correction_retains_prior_type_and_all_bindings(
+    review, operation, layer
+):
+    prior, authority, _ = _operation_fixture(review, operation)
+    request = replace(
+        prior.request,
+        known_decision_ids=frozenset({"synthetic-existing"}),
+        supersession_edges={"synthetic-existing": None},
+        category="synthetic-category",
+    )
+    expected = replace(
+        request,
+        decision_id=authority.decision_id,
+        snapshot_version=f"{BASELINES[layer]}:0",
+        supersedes=request.decision_id,
+        independent_conclusion="APPROVED",
+        approvals=authority.roles,
+        review_status="APPLY",
+        known_decision_ids=request.known_decision_ids | {request.decision_id},
+    )
+    admitted = _admitted_correction(request, authority, layer)
+    assert type(admitted) is type(request)
+    assert admitted == expected
 
 
 @pytest.mark.parametrize(
