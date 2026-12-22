@@ -39,6 +39,8 @@ services:
       # Must match Grafana BIOETL_EXPECTED_RUNTIME_SOURCE_ID (runtime_manager injects).
       - BIOETL_RUNTIME_SOURCE_ID=${BIOETL_RUNTIME_SOURCE_ID:-unmanaged}
       - BIOETL_REPORT_ROOT=${BIOETL_REPORT_ROOT:-/app/reports/run-reports}
+      # Persist the derived catalog in the writable host state mount.
+      - BIOETL_MANIFEST_CATALOG_INDEX_PATH=/app/logs/manifest-catalog-index/validated.v1.jsonl.gz
       # Local archive reader. Default lives inside the reports bind so host
       # producer packs are visible; an empty pack tree stays UNKNOWN.
       - BIOETL_ARCHIVE_ROOT=${BIOETL_ARCHIVE_ROOT:-/app/reports/local/gf14-archive/verified}
