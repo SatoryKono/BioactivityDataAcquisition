@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from collections.abc import Mapping
 from contextvars import ContextVar
 
@@ -37,6 +38,15 @@ def consistent_accessions(row: Row, accession: str) -> bool:
         for k in sources
         if k in row
     )
+
+
+def has_unbound_candidate_axis(row: Row, accepted: Row, prefix: str) -> bool:
+    """The candidate cannot seal an unbound role or gating assertion."""
+    role = prefix + "component_role_ref"
+    gating = prefix + "gating_mechanism"
+    value = row.get(role)
+    present = value is not None and not (isinstance(value, float) and math.isnan(value))
+    return any((gating in row, gating in accepted, role in accepted, present))
 
 
 def matches_working_sync(row: Row) -> bool:

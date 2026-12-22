@@ -34,6 +34,7 @@ from bioetl.composition.runtime_builders.config_access import (
     build_target_dependency_binding,
     get_settings,
     load_pipeline_config,
+    resolve_configs_root,
     validate_target_write_admission,
 )
 from bioetl.domain.composite import CompositeConfig
@@ -41,6 +42,9 @@ from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.adapters import iuphar
 from bioetl.infrastructure.adapters.iuphar import (
     reviewed_enzyme_sources as enzyme_sources,
+)
+from bioetl.infrastructure.adapters.iuphar.candidate_cascade import (
+    load_candidate_cascade,
 )
 from bioetl.infrastructure.config.settings_api import Settings
 from bioetl.infrastructure.storage import target_classification_guard
@@ -186,6 +190,11 @@ def build_target_classification_session(
         table_contract=table_contract,
         joined_ec_sources=joined_ec_sources,
         reviewed_enzyme_evidence=proof,
+        candidate_cascade=load_candidate_cascade(
+            resolve_configs_root() / "reference/iuphar", profile
+        )
+        if table_contract == "4.0.0"
+        else None,
     )
     versions = {
         "normalization_version": profile.normalization_version,
@@ -204,7 +213,9 @@ def build_target_classification_session(
         classifier=classifier,
         evidence=store,
         mode=mode,
-        candidate_reference=None,
+        candidate_reference=classifier.verify_candidate_decision
+        if table_contract == "4.0.0"
+        else None,
         occurrence_id_factory=lambda: create_runtime_occurrence_id(
             "target_classification_attempt"
         ),

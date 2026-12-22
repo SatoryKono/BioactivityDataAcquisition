@@ -3,32 +3,37 @@
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass
-from hashlib import sha256
 
+from bioetl.domain.normalization.reference_ids import normalize_target_taxon_id
 from bioetl.domain.normalization.target_candidate_policy import (
     CandidatePolicy,
     SubclassProposal,
     select_working_subclass,
 )
-from iuphar_target_class.cascade_catalog import CATALOG_SHA256, Catalog, Hit, Row
+from bioetl.domain.normalization.target_cascade_contract import evidence_hash
+from iuphar_target_class.cascade_catalog import Catalog, Hit, Row
 
 _KEY = "target_component_synonyms"
 
 
 def _terms(value: object) -> tuple[str, ...]:
-    if not isinstance(value, str):
-        return ()
-    return tuple(t.strip() for t in value.split("|") if t.strip())
+    if isinstance(value, str) and not value.lstrip().startswith("["):
+        return tuple(t.strip() for t in value.split("|") if t.strip())
+    return tuple(t.strip() for t in _array(value) if isinstance(t, str) and t.strip())
 
 
 def _array(value: object) -> list[object]:
     if not value:
         return []
     if isinstance(value, str):
-        value = json.loads(value)
-    return value if isinstance(value, list) else [value]
+        try:
+            value = json.loads(value)
+        except json.JSONDecodeError:
+            return []
+    return list(value) if isinstance(value, (list, tuple)) else [value]
 
 
 def _tokens(row: Row, kind: str) -> set[str]:
@@ -67,6 +72,47 @@ class Protein:
     family: tuple[str, ...]
     keywords: frozenset[str]
     domains: frozenset[str]
+
+    @classmethod
+    def from_joined(cls, row: Row) -> Protein | None:
+        """Read only independently bound normalized UniProt feature columns."""
+        value = row.get("candidate_joined_protein")
+        scope = component_scope(row)
+        if not isinstance(value, dict) or scope is None:
+            return None
+        digest = value.get("source_hash")
+        if (
+            value.get("accession") != scope["accession"]
+            or value.get("taxonomy_id") != scope["taxon"]
+            or not isinstance(digest, str)
+            or re.fullmatch(r"[0-9a-f]{64}", digest) is None
+        ):
+            return None
+        go = {
+            str(item["id"])
+            for item in _array(value.get("go_terms"))
+            if isinstance(item, dict) and item.get("aspect") == "F" and item.get("id")
+        }
+        keywords = {
+            str(item["name"])
+            for item in _array(value.get("keywords"))
+            if isinstance(item, dict) and item.get("name")
+        }
+        domains = {
+            str(item["id"])
+            for field in ("interpro_xrefs", "pfam_xrefs")
+            for item in _array(value.get(field))
+            if isinstance(item, dict) and item.get("id")
+        }
+        family = value.get("similarity_comment")
+        return cls(
+            scope["accession"],
+            _terms(value.get("protein_ec_numbers")),
+            tuple(sorted(go)),
+            (family.casefold(),) if isinstance(family, str) and family else (),
+            frozenset(keywords),
+            frozenset(domains),
+        )
 
     @classmethod
     def from_entry(cls, entry: Row) -> Protein:
@@ -162,18 +208,36 @@ def _hits(catalog: Catalog, row: Row, entry: Protein | None) -> Iterable[Hit | N
 
 def evidence_digest(row: Row, hit: Hit) -> str:
     """Tie the origin to the target, component, parent, rule and catalog version."""
-    anchor = [
-        row[k]
-        for k in (
-            "target_id",
-            "primary_component_id",
-            "taxonomy_id",
-            "component_accessions",
-            "effective_class",
-        )
-    ]
-    facts = json.dumps([CATALOG_SHA256, anchor, hit], separators=(",", ":"))
-    return sha256(facts.encode()).hexdigest()
+    scope = component_scope(row)
+    if scope is None:
+        raise ValueError("Cascade evidence requires component scope")
+    return evidence_hash(
+        scope,
+        parent=str(row["effective_class"]),
+        label=hit.label,
+        step=hit.step,
+        basis=hit.basis,
+    )
+
+
+def component_scope(row: Row) -> dict[str, str] | None:
+    """Use the supplied single component and never infer an accession."""
+    if row.get("target_type") != "SINGLE PROTEIN":
+        return None
+    key = row.get("target_id")
+    component = normalize_target_taxon_id(row.get("primary_component_id"))
+    taxon = normalize_target_taxon_id(row.get("taxonomy_id"))
+    accessions = _array(row.get("component_accessions"))
+    if not isinstance(key, str) or not key or not component or not taxon:
+        return None
+    if len(accessions) != 1 or not isinstance(accessions[0], str) or not accessions[0]:
+        return None
+    return {
+        "target_id": key,
+        "component_id": component,
+        "taxon": taxon,
+        "accession": accessions[0],
+    }
 
 
 @dataclass(frozen=True, slots=True)
@@ -200,16 +264,29 @@ class Resolver:
             or row.get("target_working_subclass") is not None
         ):
             return None
-        if row.get("target_type") != "SINGLE PROTEIN" or not row.get(
-            "primary_component_id"
-        ):
-            return None
-        accessions = _array(row.get("component_accessions"))
-        if len(accessions) != 1 or not accessions[0]:
+        scope = component_scope(row)
+        if scope is None:
             return None
         entry = protein if composite else None
-        if entry and accessions != [entry.accession]:
+        if entry and scope["accession"] != entry.accession:
             return None
+        direct = self._resolve_direct(row, entry, composite, blocked, independent)
+        if direct is not None:
+            return direct
+        label, _ = select_working_subclass(
+            self.policy, parent, (), composite=composite, blocked_evidence=blocked
+        )
+        return Hit(label, 7, "frozen_parent_mode") if label else None
+
+    def _resolve_direct(
+        self,
+        row: Row,
+        entry: Protein | None,
+        composite: bool,
+        blocked: frozenset[str],
+        independent: frozenset[str],
+    ) -> Hit | None:
+        parent = str(row["effective_class"])
         for hit in _hits(self.catalog, row, entry):
             if hit is None or self.catalog.parents.get(hit.label) != parent:
                 continue
@@ -226,7 +303,4 @@ class Resolver:
             )
             if (label, reason) == (hit.label, f"step_{hit.step}"):
                 return hit
-        label, _ = select_working_subclass(
-            self.policy, parent, (), composite=composite, blocked_evidence=blocked
-        )
-        return Hit(label, 7, "frozen_parent_mode") if label else None
+        return None

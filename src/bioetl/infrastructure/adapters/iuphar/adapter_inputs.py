@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
     TargetClassificationResult,
+)
+from bioetl.domain.normalization.target_effective_subclass import (
+    valid_effective_subclasses,
 )
 from iuphar_target_class.bioetl_input import (
     input_contract_for_policy as _input_contract,
@@ -39,6 +44,27 @@ def candidate_replay_input(
     return TargetClassificationInput(
         item.input_row_id, candidate_business_fields(item.business_data)
     )
+
+
+def verify_candidate_projection(
+    item: TargetClassificationInput,
+    result: TargetClassificationResult,
+    *,
+    expected_fields: frozenset[str],
+    joined: bool,
+    projection_version: str,
+    classify: Callable[[TargetClassificationInput], TargetClassificationResult],
+) -> None:
+    """Replay the trusted original input and compare all projected fields."""
+    source = candidate_replay_input(
+        item, result, expected_fields=expected_fields, joined=joined
+    )
+    expected = classify(source)
+    row = {**item.business_data, **result.projection}
+    if not valid_effective_subclasses(
+        row, accepted=expected.projection, projection_version=projection_version
+    ):
+        raise ValueError("invalid candidate target decision before write")
 
 
 def prepare_ec_inputs(

@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from datetime import datetime
 from types import MappingProxyType
+from typing import TYPE_CHECKING
 
 import polars as pl
 
@@ -32,6 +34,11 @@ from bioetl.domain.normalization.target_effective_subclass import (
 )
 from bioetl.domain.types import JsonDict
 
+if TYPE_CHECKING:
+    from bioetl.application.composite.helpers.target_classification_stage import (
+        CompositeTargetClassification,
+    )
+
 _Decisions = Mapping[str, Mapping[str, str | None]]
 
 
@@ -57,6 +64,22 @@ def has_targets(df: pl.DataFrame) -> bool:
     return not df.is_empty() and any(name in df.columns for name in TARGET_ID_COLUMNS)
 
 
+def apply_joined_classification(
+    stage: CompositeTargetClassification | None,
+    df: pl.DataFrame,
+    *,
+    run_id: str,
+    started_at: datetime | None,
+    dependency_frames: Mapping[str, pl.DataFrame] | None,
+) -> pl.DataFrame:
+    """Classify when a post-join stage is bound."""
+    if stage is None:
+        return df
+    return stage.apply(
+        df, run_id=run_id, started_at=started_at, dependency_frames=dependency_frames
+    )
+
+
 def collect(
     df: pl.DataFrame,
     *,
@@ -67,6 +90,7 @@ def collect(
     classification_fields: tuple[str, ...],
     capture_input: Callable[[str, JsonDict], None] | None = None,
     target_ec_policy: str | None = None,
+    candidate_relations: Mapping[str, list[dict[str, object]]] | None = None,
 ) -> tuple[dict[str, list[str | None]], dict[str, dict[str, str | None]]]:
     """Project joined rows and retain decisions by target identifier."""
     write_fields = (*classification_fields, *METADATA_FIELDS)
@@ -84,6 +108,7 @@ def collect(
             seen=seen,
             capture_input=capture_input,
             target_ec_policy=target_ec_policy,
+            candidate_relations=candidate_relations,
         )
         target_id = text_value(row.get("target_id")) or text_value(
             row.get("chembl.target.target_id")
@@ -129,6 +154,7 @@ class TargetDecisionSnapshot:
 
     _rows: _Decisions
     _sources: Mapping[str, str | None]
+    _projection_version: str = EFFECTIVE_SUBCLASS_VERSION
 
     def restore(
         self, df: pl.DataFrame, decisions: _Decisions, fields: tuple[str, ...]
@@ -160,12 +186,17 @@ class TargetDecisionSnapshot:
                 raise ValueError("candidate target source hash changed")
             accepted = self._rows[target]
             # Candidate validation covers all persisted fields, aliases and EC.
-            if not valid_effective_subclasses(row, accepted=accepted):
+            if not valid_effective_subclasses(
+                row, accepted=accepted, projection_version=self._projection_version
+            ):
                 raise ValueError("invalid candidate target decision before hashing")
 
 
 def snapshot_decisions(
-    frame: pl.DataFrame, decisions: _Decisions
+    frame: pl.DataFrame,
+    decisions: _Decisions,
+    *,
+    projection_version: str = EFFECTIVE_SUBCLASS_VERSION,
 ) -> TargetDecisionSnapshot:
     """Copy both mapping levels and bind each target to its original source hash."""
     rows = {key: MappingProxyType(dict(value)) for key, value in decisions.items()}
@@ -173,7 +204,9 @@ def snapshot_decisions(
         _agreed_target(row): row[SOURCE_HASH_FIELD]
         for row in frame.iter_rows(named=True)
     }
-    return TargetDecisionSnapshot(MappingProxyType(rows), MappingProxyType(sources))
+    return TargetDecisionSnapshot(
+        MappingProxyType(rows), MappingProxyType(sources), projection_version
+    )
 
 
 def seal_decisions(

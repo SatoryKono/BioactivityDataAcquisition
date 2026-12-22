@@ -5,12 +5,14 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 
-from bioetl.domain.normalization import target_curated_membership as curated
 from bioetl.domain.normalization import target_family_subclass_catalog as families
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_candidate_policy import (
     OWNER_STATUS,
     valid_nuclear_membership,
+)
+from bioetl.domain.normalization.target_cascade_validation import (
+    candidate_projection_match,
 )
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     EC_ENZYME_SUBCLASS_LABELS,
@@ -284,13 +286,9 @@ def valid_effective_subclasses(
 def _matches_projection(row: _Record, projection_version: str) -> bool:
     if row.get("target_subclass_status") == OWNER_STATUS:
         return projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
-    if row.get("target_subclass_status") == "local":
-        evidence = _object(row.get("target_subclass_evidence"))
-        if evidence.get("source") == curated.SOURCE:
-            return (
-                projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
-                and curated.valid_curated(row, evidence)
-            )
+    candidate = candidate_projection_match(row, projection_version)
+    if candidate is not None:
+        return candidate
     return _matches_regular_projection(row, projection_version)
 
 

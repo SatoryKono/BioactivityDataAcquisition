@@ -7,6 +7,9 @@ from datetime import datetime
 
 import polars as pl
 
+from bioetl.application.composite.helpers.candidate_cascade_features import (
+    protein_class_relations,
+)
 from bioetl.application.composite.helpers.target_classification_decisions import (
     TargetDecisionSnapshot,
     collect,
@@ -14,6 +17,9 @@ from bioetl.application.composite.helpers.target_classification_decisions import
     seal_decisions,
     snapshot_decisions,
     with_source_hash,
+)
+from bioetl.application.composite.helpers.target_classification_decisions import (
+    apply_joined_classification as apply_joined_classification,
 )
 from bioetl.application.composite.helpers.target_classification_features import (
     HASH_ANCHOR,
@@ -88,9 +94,11 @@ class CompositeTargetClassification:
             else None
         )
         if self._candidate_reference is not None and (
-            table_contract != "3.7.0" or session.mode != "enrich"
+            table_contract not in {"3.7.0", "4.0.0"} or session.mode != "enrich"
         ):
-            raise ValueError("candidate target verification requires V37 enrichment")
+            raise ValueError(
+                "candidate target verification requires an effective subclass enrich contract"
+            )
         self._accepted: TargetDecisionSnapshot | None = None
         self._replay_capture = replay_capture
         self._materialize_silver = materialize_silver
@@ -131,13 +139,18 @@ class CompositeTargetClassification:
             hashes=source_hashes(dependency_frames),
             classification_fields=self._classification_fields,
             target_ec_policy=self._target_ec_policy,
+            candidate_relations=protein_class_relations(dependency_frames)
+            if self._projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
+            else None,
             capture_input=self._replay_capture._record_input
             if self._replay_capture is not None
             else None,
         )
         self._decisions = decisions
         if self._candidate_reference is not None:
-            self._accepted = snapshot_decisions(df, decisions)
+            self._accepted = snapshot_decisions(
+                df, decisions, projection_version=self._projection_version
+            )
         return write_columns(df, updates)
 
     def _accepted_rows(self) -> TargetDecisionSnapshot:
@@ -219,25 +232,6 @@ class CompositeTargetClassification:
         finally:
             if self._replay_capture is not None:
                 self._replay_capture._abort()
-
-
-def apply_joined_classification(
-    stage: CompositeTargetClassification | None,
-    df: pl.DataFrame,
-    *,
-    run_id: str,
-    started_at: datetime | None,
-    dependency_frames: Mapping[str, pl.DataFrame] | None,
-) -> pl.DataFrame:
-    """Classify when a post-join stage is bound."""
-    if stage is None:
-        return df
-    return stage.apply(
-        df,
-        run_id=run_id,
-        started_at=started_at,
-        dependency_frames=dependency_frames,
-    )
 
 
 __all__ = [

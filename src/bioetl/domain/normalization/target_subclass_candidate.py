@@ -9,8 +9,10 @@ from collections.abc import Mapping
 from bioetl.domain.config.target_classification import (
     target_classification_fields_for_version,
 )
-from bioetl.domain.normalization import target_curated_membership as curated
 from bioetl.domain.normalization.reference_ids import normalize_target_taxon_id
+from bioetl.domain.normalization.target_cascade_validation import (
+    candidate_source_assignment,
+)
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.domain.normalization.target_effective_subclass_scope import (
     row_accessions,
@@ -20,6 +22,9 @@ from bioetl.domain.normalization.target_subclass_reviews import (
     NUCLEAR_RECEPTOR_SUBCLASS,
     WORKING_REVIEW_SOURCE,
     valid_reviewed_working_subclass,
+)
+from bioetl.domain.normalization.target_working_subclass_sync import (
+    has_unbound_candidate_axis,
 )
 
 type _Record = Mapping[str, object]
@@ -240,8 +245,9 @@ def _assignment(row: _Record, evidence: _Record) -> bool:
     source = evidence["source"]
     if row["target_subclass_status"] == "official":
         return _official(row, evidence)
-    if source == curated.SOURCE:
-        return curated.valid_curated(row, evidence)
+    candidate = candidate_source_assignment(row, evidence)
+    if candidate is not None:
+        return candidate
     if source == "BioETL":
         return _provider_local(row, evidence)
     if source == WORKING_REVIEW_SOURCE:
@@ -249,20 +255,10 @@ def _assignment(row: _Record, evidence: _Record) -> bool:
     return _reviewed_assignment(row, evidence)
 
 
-def _unbound_axis(row: _Record, accepted: _Record, prefix: str) -> bool:
-    """V37 cannot bind a role reference or even an empty gating claim."""
-    role = prefix + "component_role_ref"
-    gating = prefix + "gating_mechanism"
-    return (
-        gating in row
-        or gating in accepted
-        or role in accepted
-        or _present(row.get(role))
-    )
-
-
 def _sealed_projection(row: _Record, accepted: Mapping[str, str | None]) -> bool:
-    if _unbound_axis(row, accepted, "") or _unbound_axis(row, accepted, _QUALIFIED):
+    if has_unbound_candidate_axis(row, accepted, "") or has_unbound_candidate_axis(
+        row, accepted, _QUALIFIED
+    ):
         return False
     return _FIELDS.issubset(accepted) and all(
         _matches_field(row, name, value) for name, value in accepted.items()
