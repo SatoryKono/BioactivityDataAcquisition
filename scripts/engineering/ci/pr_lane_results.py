@@ -3217,6 +3217,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external-resource-requalification-pr15107.json",
             "configs/quality/external-resource-requalification-pr15162.json",
             "configs/quality/external-resource-requalification-pr15171.json",
+            "configs/quality/external-resource-requalification-15154.json",
             "configs/quality/external-resource-requalification-15159-regression-prep.json",
             "configs/quality/external-resource-requalification-15159-complexity.json",
             "configs/quality/external-resource-requalification-15158.json",
@@ -4450,6 +4451,9 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     "reports/evidence/15157/nuclear-review.csv": (
         "tests/unit/iuphar_target_class/test_nuclear_candidate.py",
+    ),
+    "reports/evidence/15154/": (
+        "tests/unit/iuphar_target_class/test_curated_candidate.py",
     ),
     "reports/evidence/15153/": (
         "tests/unit/iuphar_target_class/test_cascade_candidate.py",

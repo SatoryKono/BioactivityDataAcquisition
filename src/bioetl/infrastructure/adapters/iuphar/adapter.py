@@ -10,6 +10,7 @@ from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
     TargetClassificationResult,
 )
+from bioetl.domain.normalization import target_curated_membership as curated
 from bioetl.domain.normalization.target_classification_values import (
     project_effective_class,
 )
@@ -22,7 +23,7 @@ from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_VERSION,
 )
 from bioetl.infrastructure.config.target_classification_profile import (
-    target_classification_fields_for_version,
+    target_classification_fields_for_version as fields_for_version,
 )
 from iuphar_target_class.bioetl_input import allows_preliminary_ec
 from iuphar_target_class.effective_policy import (
@@ -61,8 +62,7 @@ class IupharTargetClassificationAdapter:
         validate_adapter_compatibility(profile, table_contract=table_contract)
         self._profile = profile
         self._include_effective_subclass = table_contract in {"3.7.0", "4.0.0"}
-        ec_only = table_contract in {"3.5.0", "3.6.0"}
-        self._include_ec = ec_only or self._include_effective_subclass
+        self._include_ec = table_contract in {"3.5.0", "3.6.0", "3.7.0", "4.0.0"}
         self._include_subclass = self._include_ec or table_contract == "3.4.0"
         self._include_extended = self._include_subclass or table_contract == "3.3.0"
         self._include_detail = self._include_extended or table_contract == "3.2.0"
@@ -81,9 +81,7 @@ class IupharTargetClassificationAdapter:
             profile.rules_version in EFFECTIVE_CLASS_REVIEW_RULES_VERSIONS
         )
         field_contract = "3.1.0" if table_contract == "3.0.0" else table_contract
-        self._expected_fields = frozenset(
-            target_classification_fields_for_version(field_contract)
-        )
+        self._expected_fields = frozenset(fields_for_version(field_contract))
         self.profile_sha256 = profile.profile_sha256
         self.snapshot_id = profile.snapshot.snapshot.snapshot_id
         self.snapshot_manifest_sha256 = profile.snapshot.snapshot_manifest_sha256
@@ -137,6 +135,7 @@ class IupharTargetClassificationAdapter:
         results: dict[str, TargetClassificationResult],
     ) -> None:
         profile = self._profile
+        v4 = self._projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
         rows_by_id = {row.result.input_row_id: row for row in classified.rows}
         release = profile.snapshot.manifest.get("provider_release")
         for item in inputs:
@@ -152,6 +151,7 @@ class IupharTargetClassificationAdapter:
                 profile_sha256=self.profile_sha256,
                 rejected=reason,
                 family_snapshot=profile.snapshot.snapshot,
+                review_rules=curated.RULE if v4 else None,
             )
             if self._include_effective_subclass:
                 extra.update(project_effective_class({**result.projection, **extra}))
@@ -178,9 +178,11 @@ class IupharTargetClassificationAdapter:
                         projection_version=self._projection_version,
                     )
                 )
-            results[item.input_row_id] = replace(
-                result, projection={**result.projection, **extra}
-            )
+            projection = {**result.projection, **extra}
+            if v4:
+                data = {**item.business_data, **projection}
+                projection.update(curated.curated_projection(data))
+            results[item.input_row_id] = replace(result, projection=projection)
 
     def classify_batch(
         self,

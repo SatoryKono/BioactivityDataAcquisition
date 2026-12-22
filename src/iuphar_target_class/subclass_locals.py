@@ -12,8 +12,10 @@ from bioetl.domain.normalization.target_subclass_reviews import (
 )
 from bioetl.domain.types import JsonDict
 from iuphar_target_class.effective_policy import WORKING_SUBCLASS_REVIEW_RULES_VERSIONS
+from iuphar_target_class.family_candidates import resolve_candidate_family
 from iuphar_target_class.gtopdb_2026_3_1 import FAMILY_ROWS, TYPE_SUBCLASS_PAIRS
-from iuphar_target_class.pipeline import RowResult
+from iuphar_target_class.other_protein_groups import reviewed_other_group
+from iuphar_target_class.pipeline import IndexedSnapshot, RowResult
 from iuphar_target_class.primary_component import primary_component_form
 from iuphar_target_class.transporter_groups import transporter_group
 
@@ -122,12 +124,17 @@ def reviewed_working_membership(
     row: RowResult | None,
     evidence: JsonDict,
     status: str,
+    *,
+    review_rules: str | None = None,
 ) -> tuple[str | None, str, str | None] | None:
     """Project a confirmed subclass while retaining the stored official fields."""
     if (
         row is None
-        or row.result.provenance.rules_version
-        not in WORKING_SUBCLASS_REVIEW_RULES_VERSIONS
+        or (
+            review_rules != "rf002-curated-1.0.0"
+            and row.result.provenance.rules_version
+            not in WORKING_SUBCLASS_REVIEW_RULES_VERSIONS
+        )
         or row.result.decision_status != "resolved"
         or status != "unassigned"
         or evidence.get("release") != "2026.3.1"
@@ -150,3 +157,37 @@ def reviewed_working_membership(
         admission="candidate",
     )
     return review.label, "local", review.subgroup
+
+
+def local_protein_membership(
+    business: Mapping[str, object],
+    row: RowResult | None,
+    evidence: JsonDict,
+    status: str,
+    family_snapshot: IndexedSnapshot | None,
+    *,
+    allow_local: bool,
+    review_rules: str | None,
+) -> tuple[str | None, str, str | None] | None:
+    """Prefer specific family evidence before enabling working membership."""
+    if not allow_local:
+        return None
+    if (
+        row
+        and family_snapshot
+        and status == "unassigned"
+        and evidence.get("release") == "2026.3.1"
+    ):
+        reviewed = reviewed_other_group(
+            business,
+            evidence,
+            resolve_candidate_family(row, family_snapshot),
+            row.result.effective_class,
+        )
+        if reviewed is not None:
+            working, facts = reviewed
+            evidence.update(facts)
+            return working, "local" if working else "unassigned", None
+    return reviewed_working_membership(
+        business, row, evidence, status, review_rules=review_rules
+    )

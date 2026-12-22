@@ -28,6 +28,12 @@ FAMILY_SUBCLASS_SNAPSHOT = (
 FAMILY_SUBCLASS_RELEASE = "2026.3.1"
 OTHER_PROTEIN = "Other Protein"
 
+# Contract markers for the versioned family vocabulary. The second physical
+# identifier pins that vocabulary, including in an empty V4 Delta table.
+EFFECTIVE_SUBCLASS_V4_VERSION = "1.2.0"
+EFFECTIVE_SUBCLASS_V4_POLICY_FIELD = "target_subclass_family_catalog_sha256"
+EFFECTIVE_SUBCLASS_V4_POLICY_SHA256 = FAMILY_SUBCLASS_SOURCE_SHA256
+
 # Integer-like native family IDs are represented by their canonical strings.
 # Pathway types such as Enzyme.Multifunctional are not concrete members.
 _FAMILY_IDS_BY_LABEL = {
