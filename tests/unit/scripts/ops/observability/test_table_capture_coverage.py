@@ -37,7 +37,10 @@ requireEmptyNativeCatalog(evidence('—'));
 assert.throws(() => requireEmptyNativeCatalog(previous), /still contains a run/);
 assert.throws(() => requireEmptyNativeCatalog(evidence('f27b61c2…')), /still contains a run/);
 """
-    subprocess.run([node, "-e", code], check=True, timeout=15, capture_output=True)
+    result = subprocess.run(
+        [node, "-e", code], check=True, timeout=15, capture_output=True
+    )
+    assert result.returncode == 0
 
 
 def test_native_catalog_ignores_the_table_footer_row():
@@ -74,7 +77,10 @@ const observed=capture({
 });
 assert.deepEqual(Array.from(observed.cells,c=>Boolean(c.footer)),[true,false,true]);
 """
-    subprocess.run([node, "-e", code], check=True, timeout=15, capture_output=True)
+    result = subprocess.run(
+        [node, "-e", code], check=True, timeout=15, capture_output=True
+    )
+    assert result.returncode == 0
 
 
 @pytest.mark.parametrize(

@@ -186,9 +186,9 @@ family_freeze_rules:
         path: src/bioetl/application/core/lifecycle/lock_runtime_service.py
         issue: "#3552"
         owner: "@bioetl-platform"
-        expires_on: "2027-01-30"
+        expires_on: "2027-01-22"
         removal_step: Remove family exception once lock runtime/admin naming freeze is retired by ADR-041 follow-up.
-        reason: Canonical runtime lock collaborator creation seam.
+        reason: Reviewed 2026-12-22 as the frozen creation context used by composition runner assembly and LockRuntimeService.create; schedule its next review ahead of the runtime lock service and operator service review.
       - symbol: LockService
         path: src/bioetl/application/services/ops/lock_service.py
         issue: "#3552"

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import shlex
 import subprocess
@@ -182,6 +183,12 @@ def test_replay_checksums_reject_drift(tmp_path, monkeypatch, second, expected):
     import shutil
 
     bash = shutil.which("bash")
+    if os.name == "nt":
+        # The System32 Bash launcher runs in WSL and does not inherit the
+        # Windows GITHUB_WORKSPACE path. Use Git's native shell for this test.
+        git = shutil.which("git")
+        git_bash = Path(git).resolve().parents[1] / "bin/bash.exe" if git else None
+        bash = str(git_bash) if git_bash and git_bash.is_file() else None
     if not bash:
         pytest.skip("bash is required for the GitHub Actions checksum script")
     roots = tmp_path / ".artifacts/nightly-replay"

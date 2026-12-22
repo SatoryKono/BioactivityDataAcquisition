@@ -197,8 +197,10 @@ def _verify(
 
 
 def test_every_cohort_id_is_classified_and_refused() -> None:
+    cohort = _union()
+    assert set(cohort) == set(PASSPORT["cohort"])
     _verify(
-        _union(),
+        cohort,
         _keyed(PACKAGE / "readback.csv"),
         _chembl(),
         _slice(),

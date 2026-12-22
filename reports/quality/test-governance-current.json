@@ -34,6 +34,13 @@
   "assertless_candidates": [
     {
       "category": "intentional_no_exception_contract",
+      "line": "217",
+      "path": "tests/integration/composite/test_other_protein_group_readback.py",
+      "rationale": "explicit no-op/smoke/does-not-raise contract tests",
+      "test_name": "test_same_leaf_preserves_four_role_assertions"
+    },
+    {
+      "category": "intentional_no_exception_contract",
       "line": "586",
       "path": "tests/integration/infrastructure/storage/test_delta_reader.py",
       "rationale": "explicit no-op/smoke/does-not-raise contract tests",
@@ -503,14 +510,7 @@
     },
     {
       "category": "intentional_no_exception_contract",
-      "line": "16",
-      "path": "tests/unit/scripts/ops/observability/test_table_capture_coverage.py",
-      "rationale": "explicit no-op/smoke/does-not-raise contract tests",
-      "test_name": "test_native_catalog_rejects_prefix_only_evidence_and_stale_rows_in_empty_state"
-    },
-    {
-      "category": "intentional_no_exception_contract",
-      "line": "506",
+      "line": "623",
       "path": "tests/unit/scripts/ops/observability/test_table_capture_coverage.py",
       "rationale": "explicit no-op/smoke/does-not-raise contract tests",
       "test_name": "test_audit_disables_refresh_via_picker_and_validates_runtime_state"
@@ -524,6 +524,7 @@
     "weak_no_value": 0
   },
   "assertless_examples": [
+    "tests/integration/composite/test_other_protein_group_readback.py:217",
     "tests/integration/infrastructure/storage/test_delta_reader.py:586",
     "tests/unit/application/test_issue_10518_app_leftovers_branches.py:100",
     "tests/unit/application/test_issue_10518_application_coreobs_b.py:43",
@@ -547,10 +548,15 @@
     "tests/unit/infrastructure/test_issue_10469_stream_a_infra_l12_silver.py:221",
     "tests/unit/infrastructure/test_issue_10469_stream_a_infra_twenty_one.py:507",
     "tests/unit/infrastructure/test_storage_factory.py:820",
-    "tests/unit/infrastructure/test_storage_factory.py:832",
-    "tests/unit/infrastructure/adapters/test_cached_bronze_support.py:145"
+    "tests/unit/infrastructure/test_storage_factory.py:832"
   ],
   "assertless_families": {
+    "tests/integration/composite/test_other_protein_group_readback.py": {
+      "assertless_tests": 1,
+      "categories": {
+        "intentional_no_exception_contract": 1
+      }
+    },
     "tests/integration/infrastructure/storage/test_delta_reader.py": {
       "assertless_tests": 1,
       "categories": {
@@ -812,9 +818,9 @@
       }
     },
     "tests/unit/scripts/ops/observability/test_table_capture_coverage.py": {
-      "assertless_tests": 2,
+      "assertless_tests": 1,
       "categories": {
-        "intentional_no_exception_contract": 2
+        "intentional_no_exception_contract": 1
       }
     }
   },
@@ -982,11 +988,11 @@
     "max_group_size": 0,
     "scan_root": "tests/fixtures",
     "scope_file_counts": {
-      "fixture": 92,
+      "fixture": 111,
       "golden": 33,
       "vcr": 344
     },
-    "total_files": 469,
+    "total_files": 488,
     "tracked_extensions": [
       ".json",
       ".yaml",
@@ -1041,6 +1047,13 @@
     },
     "assertion_branch_reachability_percent": 100.0,
     "assertless_candidates": [
+      {
+        "category": "intentional_no_exception_contract",
+        "line": "217",
+        "path": "tests/integration/composite/test_other_protein_group_readback.py",
+        "rationale": "explicit no-op/smoke/does-not-raise contract tests",
+        "test_name": "test_same_leaf_preserves_four_role_assertions"
+      },
       {
         "category": "intentional_no_exception_contract",
         "line": "586",
@@ -1512,14 +1525,7 @@
       },
       {
         "category": "intentional_no_exception_contract",
-        "line": "16",
-        "path": "tests/unit/scripts/ops/observability/test_table_capture_coverage.py",
-        "rationale": "explicit no-op/smoke/does-not-raise contract tests",
-        "test_name": "test_native_catalog_rejects_prefix_only_evidence_and_stale_rows_in_empty_state"
-      },
-      {
-        "category": "intentional_no_exception_contract",
-        "line": "506",
+        "line": "623",
         "path": "tests/unit/scripts/ops/observability/test_table_capture_coverage.py",
         "rationale": "explicit no-op/smoke/does-not-raise contract tests",
         "test_name": "test_audit_disables_refresh_via_picker_and_validates_runtime_state"
@@ -1533,6 +1539,7 @@
       "weak_no_value": 0
     },
     "assertless_examples": [
+      "tests/integration/composite/test_other_protein_group_readback.py:217",
       "tests/integration/infrastructure/storage/test_delta_reader.py:586",
       "tests/unit/application/test_issue_10518_app_leftovers_branches.py:100",
       "tests/unit/application/test_issue_10518_application_coreobs_b.py:43",
@@ -1556,8 +1563,7 @@
       "tests/unit/infrastructure/test_issue_10469_stream_a_infra_l12_silver.py:221",
       "tests/unit/infrastructure/test_issue_10469_stream_a_infra_twenty_one.py:507",
       "tests/unit/infrastructure/test_storage_factory.py:820",
-      "tests/unit/infrastructure/test_storage_factory.py:832",
-      "tests/unit/infrastructure/adapters/test_cached_bronze_support.py:145"
+      "tests/unit/infrastructure/test_storage_factory.py:832"
     ],
     "assertless_total_candidates": 69,
     "compatibility_examples": [],
@@ -1722,11 +1728,11 @@
       "max_group_size": 0,
       "scan_root": "tests/fixtures",
       "scope_file_counts": {
-        "fixture": 92,
+        "fixture": 111,
         "golden": 33,
         "vcr": 344
       },
-      "total_files": 469,
+      "total_files": 488,
       "tracked_extensions": [
         ".json",
         ".yaml",
@@ -1752,8 +1758,8 @@
         "test_*.py"
       ],
       "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-      "test_glob_file_count": 3623,
-      "test_python_file_count": 3887,
+      "test_glob_file_count": 3751,
+      "test_python_file_count": 4026,
       "top_level_directories": [
         "tests/architecture/",
         "tests/benchmarks/",
@@ -1794,13 +1800,13 @@
       "top_level_directory_count_including_pycache": 16
     },
     "top_duplicate_test_names": [],
-    "total_test_files": 3623,
-    "total_test_functions": 37025,
+    "total_test_files": 3751,
+    "total_test_functions": 37818,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "b01d68f7e4bc9930513efbd348f5149b8a129f480dde09fac70002d39bb47232",
+  "source_tree_sha256": "7ff563868b7701bcd4ff35675acf15e4b88d66761772fb97cc0bb60096014b70",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 69,
@@ -1820,8 +1826,8 @@
       "test_*.py"
     ],
     "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-    "test_glob_file_count": 3623,
-    "test_python_file_count": 3887,
+    "test_glob_file_count": 3751,
+    "test_python_file_count": 4026,
     "top_level_directories": [
       "tests/architecture/",
       "tests/benchmarks/",
@@ -1862,8 +1868,8 @@
     "top_level_directory_count_including_pycache": 16
   },
   "top_duplicate_test_names": [],
-  "total_test_files": 3623,
-  "total_test_functions": 37025,
+  "total_test_files": 3751,
+  "total_test_functions": 37818,
   "unreviewed_assertion_bypass_count": 0,
   "uuid4_call_sites": 0
 }
