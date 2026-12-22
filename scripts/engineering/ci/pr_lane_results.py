@@ -149,6 +149,9 @@ RUN_REPORT_CONTRACTS_TEST = "tests/unit/domain/run_reports/test_contracts.py"
 SCRIPTS_INVENTORY_MANIFEST_TEST = (
     "tests/architecture/test_scripts_inventory_manifest.py"
 )
+SCRIPTS_LIFECYCLE_REGISTRY_TEST = (
+    "tests/architecture/test_scripts_lifecycle_registry.py"
+)
 INCIDENT_RUNBOOK_ALERT_SEMANTICS_TEST = (
     "tests/unit/grafana/test_incident_runbook_alert_semantics.py"
 )
@@ -3802,7 +3805,12 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/architecture/test_composition_protocol_inventory.py",
     ),
     "configs/quality/scripts_lifecycle_registry.json": (
-        "tests/architecture/test_scripts_lifecycle_registry.py",
+        SCRIPTS_LIFECYCLE_REGISTRY_TEST,
+    ),
+    "reports/quality/scripts-lifecycle-static-review-20261222.json": (
+        SCRIPTS_LIFECYCLE_REGISTRY_TEST,
+        "tests/architecture/test_scripts_lifecycle_fast_guard.py",
+        "tests/unit/scripts/repo/test_check_scripts_inventory_lifecycle.py",
     ),
     "configs/quality/technical_debt_audit_registry.yaml": (
         "tests/unit/scripts/engineering/qa/test_technical_debt_audit_registry.py",
@@ -3983,7 +3991,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "reports/codex/review_py-audit-bot_20261118_1200_review.md": (
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
-        "tests/architecture/test_scripts_lifecycle_registry.py",
+        SCRIPTS_LIFECYCLE_REGISTRY_TEST,
         "tests/unit/scripts/qa/test_lifecycle_review_output_destinations.py",
     ),
 }

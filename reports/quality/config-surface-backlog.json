@@ -578,7 +578,9 @@
         "configs/quality/external_resource_inventory_security_aud005_main_merge_review.json",
         "configs/quality/external_resource_inventory_security_aud006_review.json",
         "configs/quality/external-resource-requalification-pr15162.json",
-        "configs/quality/external_resource_inventory_run_explorer_15137_review.json"
+        "configs/quality/external_resource_inventory_run_explorer_15137_review.json",
+        "configs/quality/external_resource_inventory_15174_catalog_review.json",
+        "configs/quality/external_resource_inventory_15174_main_review.json"
       ],
       "excluded_shared_contract_blocks": [
         {
@@ -598,7 +600,7 @@
         ".yml",
         ".json"
       ],
-      "files_scanned": 484,
+      "files_scanned": 488,
       "ignored_by_jscpd_patterns": [
         "**/configs/**",
         "**/*.yaml",

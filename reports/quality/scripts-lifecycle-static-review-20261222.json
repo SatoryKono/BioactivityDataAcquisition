@@ -1,0 +1,2621 @@
+{
+  "schema_version": "script-lifecycle-static-review-v1",
+  "reviewed_on": "2026-12-22",
+  "source_commit": "7deb0dcfe21ad5af44fbcf2a09903136c15ded9c",
+  "scope": "Complete tracked source inspection and current reference verification of 73 expired lifecycle entries; sources were not executed. No operational or live-service acceptance is asserted.",
+  "criteria": [
+    "Read each complete tracked source and existing lifecycle entry.",
+    "Verify current source, route, callsite or documentation reference; state limits of actual callers.",
+    "Inspect path, credential and side-effect behavior; record concrete findings or retirement work.",
+    "Parse Python, PowerShell and shell syntax without executing scripts; inspect one batch wrapper manually.",
+    "Preserve owner, lifecycle decision and historical review notes; exclude exact historical date assertions."
+  ],
+  "summary": {
+    "reviewed_entries": 73,
+    "renewed_entries": 71,
+    "historical_date_preserved": 2,
+    "source_lines_reviewed": 2673,
+    "expired_before": 242,
+    "expired_after": 171,
+    "existing_limits": [
+      171,
+      171
+    ],
+    "syntax_checks": {
+      "PASS": 72,
+      "MANUAL_READ_ONLY": 1
+    },
+    "priority_followups": [
+      "scripts/docs/fixers/fix_links_auto.py",
+      "scripts/engineering/performance/run_measurements.sh",
+      "scripts/engineering/qa/count_source_lines.py",
+      "scripts/engineering/qa/get_large_modules.py",
+      "scripts/ops/runtime/mcp/stop-shared.sh",
+      "scripts/ops/runtime/neo4j/start-neo4j-audit.ps1",
+      "scripts/ops/runtime/neo4j/start-neo4j-audit.sh",
+      "scripts/ai/mcp/mcp_dockerhub_wrapper.ps1",
+      "scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh"
+    ]
+  },
+  "entries": [
+    {
+      "path": "scripts/ai/codex/helper/run-codex-wsl-noninteractive.sh",
+      "source_lines_reviewed": 41,
+      "tracked_git_blob": "f441e551dadaa4fbee5789849ff74a1e270c2321",
+      "worktree_sha256": "1da7e8b7c5f01220cfcef6c7c56766749952080895233d767d3052b0a30f1127",
+      "owner": "@bioetl-platform",
+      "decision": "internal_helper_orphan",
+      "prior_review_by": "2026-11-17",
+      "next_review_by": "2027-01-21",
+      "disposition": "reviewed_renewed",
+      "observation": "Documented WSL noninteractive compatibility path remains in codex-paths and helper README. It suppresses npm prompts, checks auth through codex-auth-lib and execs run-codex.sh with stdin closed. No tracked direct launcher reference was found in the inventory; retain bounded orphan status pending caller retirement, not active use.",
+      "verified_references": [
+        {
+          "path": "docs/03-guides/development/codex-paths.md",
+          "line": 38,
+          "observed_text": "| Non-interactive helper | `scripts/ai/codex/helper/run-codex-wsl-noninteractive.sh` | Non-interactive WSL wrapper for scripted Codex runs. |"
+        },
+        {
+          "path": "scripts/ai/codex/helper/README.md",
+          "line": 32,
+          "observed_text": "| `run-codex-wsl-noninteractive.sh` | WSL non-interactive launch | WSL launchers |"
+        },
+        {
+          "path": "scripts/ai/codex/helper/README.md",
+          "line": 85,
+          "observed_text": "- `scripts/ai/codex/run-codex-wsl-noninteractive.sh` - WSL non-interactive launcher"
+        },
+        {
+          "path": "tests/architecture/test_tech_debt_issues_5790_5796_closeout.py",
+          "line": 399,
+          "observed_text": "assert \"scripts/ai/codex/helper/run-codex-wsl-noninteractive.sh\" in backlog_text"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/codex/helper/run-codex-wsl-noninteractive.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ai/codex/helper/wsl_proxy_env.sh",
+      "source_lines_reviewed": 18,
+      "tracked_git_blob": "4e12540548d89287dbd3b3b46cdb876c3961ed2c",
+      "worktree_sha256": "60007ddceb58fbcf9e2189816d4a017d9c994e2cc301cb665be7c8c76a707769",
+      "owner": "@bioetl-platform",
+      "decision": "shared_helper_module",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Sourced adapter delegates to the shared engineering WSL proxy helper, fails if absent and sets a browser command only when Windows cmd exists. setup-wsl and setup-wsl-complete retain named compatibility handling; no standalone launch.",
+      "verified_references": [
+        {
+          "path": "scripts/ai/codex/helper/README.md",
+          "line": 33,
+          "observed_text": "| `wsl_proxy_env.sh` | Shared WSL proxy environment | Multiple parent scripts |"
+        },
+        {
+          "path": "scripts/ai/codex/helper/setup-wsl-complete.sh",
+          "line": 192,
+          "observed_text": "if grep -q \"wsl_proxy_env.sh\" \"${BASHRC}\" 2>/dev/null; then"
+        },
+        {
+          "path": "scripts/ai/codex/helper/setup-wsl.sh",
+          "line": 90,
+          "observed_text": "if ! grep -q \"wsl_proxy_env.sh\" \"$BASHRC\" 2>/dev/null; then"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/codex/helper/wsl_proxy_env.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ai/codex/sync_native_skills.py",
+      "source_lines_reviewed": 37,
+      "tracked_git_blob": "600ded8e138f576ea97ae6faca21ea380eea0101",
+      "worktree_sha256": "072bfc46c7ebc38f9262cd5cba3baca7751d3e35b651f540e41920eef9d25e1f",
+      "owner": "@bioetl-platform",
+      "decision": "compatibility_wrapper",
+      "prior_review_by": "2026-11-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Legacy Python entrypoint only calls validate_canonical_skills, emits results and exit code; it writes no discovery adapters. The setup script contract still names this entrypoint.",
+      "verified_references": [
+        {
+          "path": "docs/00-project/governance/script-testing-standards.md",
+          "line": 255,
+          "observed_text": "- `scripts/ai/codex/sync_native_skills.py` - Skills synchronization"
+        },
+        {
+          "path": "tests/architecture/test_ops_ai_setup_scripts.py",
+          "line": 78,
+          "observed_text": "\"scripts/ai/codex/sync_native_skills.py\","
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/codex/sync_native_skills.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/ai/gemini/gemini-interactive.ps1",
+      "source_lines_reviewed": 22,
+      "tracked_git_blob": "700c985a89a3c7cb424190ed6e4e6107d0a81e59",
+      "worktree_sha256": "5fa576014bcff113c188ceb8050588f35c3a84ec247ac0d7929a64b531ba66bc",
+      "owner": "@bioetl-platform",
+      "decision": "windows_compatibility_wrapper",
+      "prior_review_by": "2026-11-17",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "PowerShell compatibility launcher imports the WSL helper, converts the repo path, forwards all remaining arguments and propagates the shell launcher exit code; existing setup guide retains Windows invocation.",
+      "verified_references": [
+        {
+          "path": "scripts/ai/gemini/GEMINI_INTERACTIVE_GUIDE.md",
+          "line": 138,
+          "observed_text": "├── gemini-interactive.ps1          # Thin compatibility launcher"
+        },
+        {
+          "path": "scripts/ai/gemini/SETUP_COMPLETE.md",
+          "line": 23,
+          "observed_text": ".\\scripts\\ai\\gemini\\gemini-interactive.ps1"
+        },
+        {
+          "path": "scripts/ai/gemini/SETUP_COMPLETE.md",
+          "line": 34,
+          "observed_text": ".\\scripts\\ai\\gemini\\gemini-interactive.ps1 \"analyze this codebase\""
+        },
+        {
+          "path": "scripts/ai/gemini/SETUP_COMPLETE.md",
+          "line": 51,
+          "observed_text": "| `gemini-interactive.ps1` | PowerShell quick launcher (Windows) |"
+        },
+        {
+          "path": "scripts/ai/gemini/SETUP_COMPLETE.md",
+          "line": 151,
+          "observed_text": "- [x] Interactive launchers created (`gemini-interactive.ps1/sh`)"
+        },
+        {
+          "path": "scripts/ai/gemini/SETUP_COMPLETE.md",
+          "line": 158,
+          "observed_text": ".\\scripts\\ai\\gemini\\gemini-interactive.ps1"
+        },
+        {
+          "path": "scripts/ai/gemini/SETUP_COMPLETE.md",
+          "line": 227,
+          "observed_text": ".\\scripts\\ai\\gemini\\gemini-interactive.ps1"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/gemini/gemini-interactive.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/ai/gemini/gemini-interactive.sh",
+      "source_lines_reviewed": 24,
+      "tracked_git_blob": "338091de9da46f4fce8a700ed94ba948164e5323",
+      "worktree_sha256": "0594e04db5504676838a2073d0641131691770bdcae9fbd9bda268353494f311",
+      "owner": "@bioetl-platform",
+      "decision": "compatibility_wrapper",
+      "prior_review_by": "2026-11-17",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Bash compatibility launcher handles help locally and execs canonical run-gemini.sh with either forwarded prompt or start. PowerShell and optional alias helper still call it.",
+      "verified_references": [
+        {
+          "path": "scripts/ai/gemini/GEMINI_INTERACTIVE_GUIDE.md",
+          "line": 139,
+          "observed_text": "├── gemini-interactive.sh           # Thin compatibility launcher"
+        },
+        {
+          "path": "scripts/ai/gemini/README.md",
+          "line": 82,
+          "observed_text": "`gemini-interactive.sh` remains as a thin compatibility wrapper over"
+        },
+        {
+          "path": "scripts/ai/gemini/SETUP_COMPLETE.md",
+          "line": 28,
+          "observed_text": "bash scripts/ai/gemini/gemini-interactive.sh"
+        },
+        {
+          "path": "scripts/ai/gemini/SETUP_COMPLETE.md",
+          "line": 38,
+          "observed_text": "bash scripts/ai/gemini/gemini-interactive.sh \"explain quantum computing\""
+        },
+        {
+          "path": "scripts/ai/gemini/SETUP_COMPLETE.md",
+          "line": 52,
+          "observed_text": "| `gemini-interactive.sh` | Bash quick launcher (WSL) |"
+        },
+        {
+          "path": "scripts/ai/gemini/SETUP_COMPLETE.md",
+          "line": 232,
+          "observed_text": "bash scripts/ai/gemini/gemini-interactive.sh"
+        },
+        {
+          "path": "scripts/ai/gemini/gemini-interactive.ps1",
+          "line": 19,
+          "observed_text": "$LauncherWSL = \"$RepoWSL/scripts/ai/gemini/gemini-interactive.sh\""
+        },
+        {
+          "path": "scripts/ai/gemini/setup-bash-alias.sh",
+          "line": 7,
+          "observed_text": "GEMINI_SCRIPT=\"${REPO_ROOT}/scripts/ai/gemini/gemini-interactive.sh\""
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/gemini/gemini-interactive.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ai/gemini/helper/check-env.ps1",
+      "source_lines_reviewed": 15,
+      "tracked_git_blob": "f715443c49d3aa54d4ca1aec4127a28b22c57cc1",
+      "worktree_sha256": "77479f6fc5948e204a1f944363f53c3e2fc22e8eb153f8f9bf3d317e042ac999",
+      "owner": "@bioetl-platform",
+      "decision": "shared_helper_module",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Windows helper delegates check-env to the canonical shell script through wsl-support and propagates exit code. No direct external caller was established beyond explicit inventory classification; retain supporting status until owner reviews removal of the paired check.",
+      "verified_references": [
+        {
+          "path": "scripts/engineering/repo/check_scripts_inventory.py",
+          "line": 210,
+          "observed_text": "\"scripts/ai/gemini/helper/check-env.ps1\","
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/gemini/helper/check-env.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/ai/gemini/setup-bash-alias.sh",
+      "source_lines_reviewed": 29,
+      "tracked_git_blob": "6b51c3b1a616bdc23bd047813f286896d3402b10",
+      "worktree_sha256": "4e3021c304913680ad5b4e7a8f6135f60970dadcef2303b47308fcdd76e95793",
+      "owner": "@bioetl-platform",
+      "decision": "legacy_manual_utility",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2026-09-30",
+      "disposition": "reviewed_date_preserved_for_historical_test",
+      "observation": "Optional sourced shell utility defines a forwarding function only when the documented legacy launcher exists; returns failure otherwise. It does not modify shell startup files itself; setup guide and lifecycle contract still name it.",
+      "verified_references": [
+        {
+          "path": "scripts/ai/gemini/SETUP_COMPLETE.md",
+          "line": 55,
+          "observed_text": "| `setup-bash-alias.sh` | Optional: Add `gemini` command alias to bash |"
+        },
+        {
+          "path": "tests/architecture/test_tech_debt_issues_6159_6169_closeout.py",
+          "line": 353,
+          "observed_text": "\"scripts/ai/gemini/setup-bash-alias.sh\": \"legacy_manual_utility\","
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/gemini/setup-bash-alias.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/_check_env_keys.py",
+      "source_lines_reviewed": 53,
+      "tracked_git_blob": "b5588a497817de5dfc57b3db67c133988af8094b",
+      "worktree_sha256": "1e629048ec3cff40941842be257074fa1c45d732a73217730e432e89fc64a996",
+      "owner": "@bioetl-platform",
+      "decision": "legacy_manual_utility",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-01-21",
+      "disposition": "reviewed_renewed",
+      "observation": "Diagnostic parses dotenv assignments and reports only key presence/length; doctor imports load_dotenv and an existing parser test covers it. No credential values are emitted by the CLI.",
+      "verified_references": [
+        {
+          "path": "docs/00-project/governance/script-testing-standards.md",
+          "line": 260,
+          "observed_text": "- `scripts/ai/mcp/_check_env_keys.py` - Environment validation"
+        },
+        {
+          "path": "scripts/ai/codex/doctor.py",
+          "line": 410,
+          "observed_text": "from scripts.ai.mcp._check_env_keys import load_dotenv"
+        },
+        {
+          "path": "tests/unit/scripts/ai/mcp/test_check_env_keys.py",
+          "line": 11,
+          "observed_text": "\"\"\"Tests for _check_env_keys.py .env parsing logic.\"\"\""
+        },
+        {
+          "path": "tests/unit/scripts/ai/mcp/test_check_env_keys.py",
+          "line": 19,
+          "observed_text": "from scripts.ai.mcp._check_env_keys import load_dotenv"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/_check_env_keys.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/amp_memory_wrapper.sh",
+      "source_lines_reviewed": 17,
+      "tracked_git_blob": "c7b536173c457579af89736c61b89b2ae4b268e6",
+      "worktree_sha256": "c717ddc1a18b6586f696da4fc58c4ddb0a7f25e5eddc633465646aa8c4383c00",
+      "owner": "@bioetl-platform",
+      "decision": "mcp_compatibility_wrapper",
+      "prior_review_by": "2026-12-20",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Amp adapter resolves an inherited memory path and discards it outside repo MCP cache before execing shared memory wrapper. Memory persistence contract and PR routing still reference it.",
+      "verified_references": [
+        {
+          "path": "scripts/engineering/ci/pr_lane_results.py",
+          "line": 775,
+          "observed_text": "\"scripts/ai/mcp/amp_memory_wrapper.sh\": ("
+        },
+        {
+          "path": "tests/unit/repo_backed/scripts/ai/mcp/test_memory_persistence_mode.py",
+          "line": 164,
+          "observed_text": "assert wrapper.name == \"amp_memory_wrapper.sh\""
+        },
+        {
+          "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
+          "line": 1911,
+          "observed_text": "[\"scripts/ai/mcp/amp_memory_wrapper.sh\"], repo_root=root"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/amp_memory_wrapper.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_adr_analysis_wrapper.ps1",
+      "source_lines_reviewed": 39,
+      "tracked_git_blob": "d49f2abeb8e4b48699ef3ffb71cc48ab2ea3b20c",
+      "worktree_sha256": "b4bdfdeeffebbe122eda5b8377ef50f90a6ac2e2339c032432269ced07a3d6c9",
+      "owner": "@bioetl-platform",
+      "decision": "windows_compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "ADR Analysis Windows transport roots project and ADR path, uses prompt-only default, suppresses native install by default and supports validate-only before pinned stdio server. Catalog and paired wrapper contract justify compatibility.",
+      "verified_references": [
+        {
+          "path": "docs/00-project/ai/mcp-governance.md",
+          "line": 152,
+          "observed_text": "- **Обёртки:** `scripts/ai/mcp/mcp_adr_analysis_wrapper.sh` (Linux/WSL), `scripts/ai/mcp/mcp_adr_analysis_wrapper.ps1` (Windows)"
+        },
+        {
+          "path": "tests/unit/repo_backed/scripts/ai/mcp/test_mcp_wrapper_contracts.py",
+          "line": 66,
+          "observed_text": "ADR_ANALYSIS_PS1 = MCP_DIR / \"mcp_adr_analysis_wrapper.ps1\""
+        },
+        {
+          "path": "tests/unit/scripts/ai/mcp/test_adr_analysis_wrapper_contracts.py",
+          "line": 20,
+          "observed_text": "PS1 = ROOT / \"scripts/ai/mcp/mcp_adr_analysis_wrapper.ps1\""
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_adr_analysis_wrapper.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_adr_analysis_wrapper.sh",
+      "source_lines_reviewed": 33,
+      "tracked_git_blob": "15eb4d13f188e7b98f33d2fd36dc8f32f3a01d6f",
+      "worktree_sha256": "50ae77f1bee548896dbd1ec9491e44500a4680fdd8d172068734fa3301352bce",
+      "owner": "@bioetl-platform",
+      "decision": "mcp_compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Tracked MCP projection uses this ADR Analysis shell transport; repo env loading skips local overlay, prompt-only remains keyless, validate-only precedes pinned node package and npm script policy is scoped to child.",
+      "verified_references": [
+        {
+          "path": "docs/00-project/ai/mcp-governance.md",
+          "line": 152,
+          "observed_text": "- **Обёртки:** `scripts/ai/mcp/mcp_adr_analysis_wrapper.sh` (Linux/WSL), `scripts/ai/mcp/mcp_adr_analysis_wrapper.ps1` (Windows)"
+        },
+        {
+          "path": "scripts/ai/.mcp.json",
+          "line": 105,
+          "observed_text": "\"scripts/ai/mcp/mcp_adr_analysis_wrapper.sh\""
+        },
+        {
+          "path": "scripts/engineering/ci/pr_lane_results.py",
+          "line": 2083,
+          "observed_text": "\"scripts/ai/mcp/mcp_adr_analysis_wrapper.sh\","
+        },
+        {
+          "path": "tests/unit/scripts/ai/mcp/test_adr_analysis_wrapper_contracts.py",
+          "line": 21,
+          "observed_text": "SH = ROOT / \"scripts/ai/mcp/mcp_adr_analysis_wrapper.sh\""
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_adr_analysis_wrapper.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_ast_grep_wrapper.ps1",
+      "source_lines_reviewed": 29,
+      "tracked_git_blob": "4323833848ffeaf2fffd66f6e90281ede91d2552",
+      "worktree_sha256": "da074a42d9c03bf736cc083b38d562696c98defff21d94b94193935701ac76b7",
+      "owner": "@bioetl-platform",
+      "decision": "windows_compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Windows AST Grep transport first tries owned host route and accepts fallback only on 78, then uses pinned primary/mirror stdio packages. Catalog wrapper selection contract still asserts the Windows path.",
+      "verified_references": [
+        {
+          "path": "scripts/engineering/ci/pr_lane_results.py",
+          "line": 2130,
+          "observed_text": "\"scripts/ai/mcp/mcp_ast_grep_wrapper.ps1\","
+        },
+        {
+          "path": "tests/unit/repo_backed/scripts/ai/mcp/test_wrappers.py",
+          "line": 44,
+          "observed_text": "assert wrapper == wrappers.MCP_DIR / \"mcp_ast_grep_wrapper.ps1\""
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_ast_grep_wrapper.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_ast_grep_wrapper.sh",
+      "source_lines_reviewed": 32,
+      "tracked_git_blob": "075237d1be3b1d39c0917898b43a8d459daeb917",
+      "worktree_sha256": "a1a3c8d4c60f4459dce36fa41802c6f847220a7ed44a4fa65c0128af49333cac",
+      "owner": "@bioetl-platform",
+      "decision": "mcp_compatibility_wrapper",
+      "prior_review_by": "2026-11-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Tracked AST Grep projection selects shell implementation. Owned host route has same 78-only local fallback and pinned primary/mirror transport; validate-only checks npx without launching a server.",
+      "verified_references": [
+        {
+          "path": "docs/00-project/ai/agents/guides/MUSE.md",
+          "line": 75,
+          "observed_text": "\"ast-grep\":   { \"type\": \"stdio\", \"command\": \"bash\", \"args\": [\"scripts/ai/mcp/mcp_ast_grep_wrapper.sh\"], \"startup_timeout_sec\": 120, \"mode\": \"optional\" }"
+        },
+        {
+          "path": "docs/00-project/ai/agents/policy/MCP_SHARED_RUNTIME.md",
+          "line": 179,
+          "observed_text": "bash scripts/ai/mcp/mcp_ast_grep_wrapper.sh"
+        },
+        {
+          "path": "scripts/ai/.mcp.json",
+          "line": 60,
+          "observed_text": "\"scripts/ai/mcp/mcp_ast_grep_wrapper.sh\""
+        },
+        {
+          "path": "scripts/engineering/ci/pr_lane_results.py",
+          "line": 2151,
+          "observed_text": "\"scripts/ai/mcp/mcp_ast_grep_wrapper.sh\","
+        },
+        {
+          "path": "tests/architecture/test_dev_setup_copilot_codex_mcp_consolidation.py",
+          "line": 318,
+          "observed_text": "\"ast-grep\": \"mcp_ast_grep_wrapper.sh\","
+        },
+        {
+          "path": "tests/unit/repo_backed/scripts/ai/mcp/test_mcp_wrapper_contracts.py",
+          "line": 69,
+          "observed_text": "AST_GREP_SH = MCP_DIR / \"mcp_ast_grep_wrapper.sh\""
+        },
+        {
+          "path": "tests/unit/scripts/test_mcp_readiness.py",
+          "line": 714,
+          "observed_text": "\"mcp_ast_grep_wrapper.sh\","
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_ast_grep_wrapper.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_brave_search_wrapper.ps1",
+      "source_lines_reviewed": 37,
+      "tracked_git_blob": "4241c750c554fbef833a0695bdccdf2864fd3104",
+      "worktree_sha256": "7b83b7899c37f884dc6a7cc3a8b6fdcbb8ed5a8a9a259ac1cd5a6d5007790b68",
+      "owner": "@bioetl-platform",
+      "decision": "windows_compatibility_wrapper",
+      "prior_review_by": "2026-11-17",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Windows Brave transport uses owned host route first and local fallback only on 78, validates key before Docker launch, limits pruning to exited matching containers. Token and setup contract retain this route.",
+      "verified_references": [
+        {
+          "path": "scripts/engineering/ci/pr_lane_results.py",
+          "line": 2131,
+          "observed_text": "\"scripts/ai/mcp/mcp_brave_search_wrapper.ps1\","
+        },
+        {
+          "path": "tests/architecture/test_mcp_token_configuration.py",
+          "line": 112,
+          "observed_text": "\"scripts/ai/mcp/mcp_brave_search_wrapper.ps1\": \"Test-McpRequiredToken\","
+        },
+        {
+          "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
+          "line": 359,
+          "observed_text": "\"mcp_brave_search_wrapper.ps1\","
+        },
+        {
+          "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
+          "line": 369,
+          "observed_text": "not in sources[\"mcp_brave_search_wrapper.ps1\"]"
+        },
+        {
+          "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
+          "line": 372,
+          "observed_text": "assert '\"BRAVE_API_KEY\"' in sources[\"mcp_brave_search_wrapper.ps1\"]"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_brave_search_wrapper.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_code_analyzer_wrapper.ps1",
+      "source_lines_reviewed": 21,
+      "tracked_git_blob": "7287b797e26d13b25401d4a2049a3a970af3ab09",
+      "worktree_sha256": "d2262ec2a8b50fdcd044c9ac1e9a003531370dee749603f1669bd8475680e2be",
+      "owner": "@bioetl-platform",
+      "decision": "windows_compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Windows Code Analyzer resolves project root, skips local overlay and ends validate-only before pinned npm stdio tool. Shared catalog stem and documented companion route retain Windows compatibility.",
+      "verified_references": [
+        {
+          "path": "docs/00-project/ai/mcp-governance.md",
+          "line": 172,
+          "observed_text": "- **Обёртки:** `scripts/ai/mcp/mcp_code_analyzer_wrapper.sh` (Linux/WSL), `scripts/ai/mcp/mcp_code_analyzer_wrapper.ps1` (Windows)"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_code_analyzer_wrapper.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_code_analyzer_wrapper.sh",
+      "source_lines_reviewed": 28,
+      "tracked_git_blob": "87ca69dc397d0dc8d9938a315ae99d1f08ddb264",
+      "worktree_sha256": "21c5c177e3392e4e32d0536c03613a862b20faf45332710350c4474b2f4a61ed",
+      "owner": "@bioetl-platform",
+      "decision": "mcp_compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Tracked Code Analyzer MCP projection uses this shell wrapper. It sets repo-scoped caches/project path and uses pinned npm package after validate-only; no dependency installation during review.",
+      "verified_references": [
+        {
+          "path": "docs/00-project/ai/mcp-governance.md",
+          "line": 172,
+          "observed_text": "- **Обёртки:** `scripts/ai/mcp/mcp_code_analyzer_wrapper.sh` (Linux/WSL), `scripts/ai/mcp/mcp_code_analyzer_wrapper.ps1` (Windows)"
+        },
+        {
+          "path": "docs/00-project/governance/script-naming-conventions.md",
+          "line": 112,
+          "observed_text": "- ❌ `mcp_code_analyzer_wrapper.sh`"
+        },
+        {
+          "path": "docs/00-project/governance/script-naming-conventions.md",
+          "line": 140,
+          "observed_text": "- Wrapper scripts: `mcp_code_analyzer_wrapper.sh`"
+        },
+        {
+          "path": "scripts/ai/.mcp.json",
+          "line": 124,
+          "observed_text": "\"scripts/ai/mcp/mcp_code_analyzer_wrapper.sh\""
+        },
+        {
+          "path": "scripts/engineering/ci/pr_lane_results.py",
+          "line": 2084,
+          "observed_text": "\"scripts/ai/mcp/mcp_code_analyzer_wrapper.sh\","
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_code_analyzer_wrapper.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_context7_wrapper.ps1",
+      "source_lines_reviewed": 31,
+      "tracked_git_blob": "ab7f6b72f47039ed7cf01ee376d91a1e48cb5b83",
+      "worktree_sha256": "23e1a8a3aeb2cb192ab533fb24b16cb6a42f43415a7cf0c20560fc70b3c4b1c8",
+      "owner": "@bioetl-platform",
+      "decision": "windows_compatibility_wrapper",
+      "prior_review_by": "2026-11-17",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Windows Context7 first routes to owned host and uses local only on 78; optional token validator and inherited env avoid credential argv, pinned stdio package remains catalog-selected.",
+      "verified_references": [
+        {
+          "path": "scripts/engineering/ci/pr_lane_results.py",
+          "line": 2133,
+          "observed_text": "\"scripts/ai/mcp/mcp_context7_wrapper.ps1\","
+        },
+        {
+          "path": "tests/unit/repo_backed/scripts/ai/mcp/test_mcp_wrapper_contracts.py",
+          "line": 68,
+          "observed_text": "CONTEXT7_PS1 = MCP_DIR / \"mcp_context7_wrapper.ps1\""
+        },
+        {
+          "path": "tests/unit/repo_backed/scripts/ai/mcp/test_wrappers.py",
+          "line": 33,
+          "observed_text": "assert windows_command[-1].endswith(\"mcp_context7_wrapper.ps1\")"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_context7_wrapper.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_deja_wrapper.sh",
+      "source_lines_reviewed": 31,
+      "tracked_git_blob": "0aef666c103d4f543c49c166c90ac404690947dd",
+      "worktree_sha256": "0598f1df984970b653e723393c343c32819ae1e06d0df7551d3605f51e8fdbf9",
+      "owner": "@bioetl-platform",
+      "decision": "mcp_compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Tracked deja projection prefers installed binary with mcp subcommand, otherwise pinned npm package, sets recall to repository AGENTS and validation before launch. Keep compatibility transport.",
+      "verified_references": [
+        {
+          "path": "docs/00-project/ai/mcp-governance.md",
+          "line": 146,
+          "observed_text": "- **Обёртки:** `scripts/ai/mcp/mcp_deja_wrapper.sh` (Linux/WSL), `scripts/ai/mcp/mcp_deja_wrapper.ps1` (Windows)"
+        },
+        {
+          "path": "scripts/ai/.mcp.json",
+          "line": 96,
+          "observed_text": "\"scripts/ai/mcp/mcp_deja_wrapper.sh\""
+        },
+        {
+          "path": "scripts/engineering/ci/pr_lane_results.py",
+          "line": 2085,
+          "observed_text": "\"scripts/ai/mcp/mcp_deja_wrapper.sh\","
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_deja_wrapper.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_docker_docs_wrapper.sh",
+      "source_lines_reviewed": 9,
+      "tracked_git_blob": "49f795e07c4fbc528eb774ba57a73122017390bf",
+      "worktree_sha256": "961e47932b61b7d43537e80af7e946d278da433f97f49ac6717ea79c707e9136",
+      "owner": "@bioetl-platform",
+      "decision": "mcp_compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Documented Docker Docs optional gateway transport resolves explicit Docker MCP gateway then selects docker-docs/stdio; supporting only, no active catalog selection asserted.",
+      "verified_references": [
+        {
+          "path": "docs/00-project/ai/mcp-governance.md",
+          "line": 211,
+          "observed_text": "- `scripts/ai/mcp/mcp_docker_docs_wrapper.sh`"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_docker_docs_wrapper.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_docker_wrapper.ps1",
+      "source_lines_reviewed": 8,
+      "tracked_git_blob": "a96e1fa5b1a854f676a4e8f9d57e14ea95beac51",
+      "worktree_sha256": "3e2cbb38ffc8087c784c6856d1bc50d6b0db3629c966958368507404a2021b98",
+      "owner": "@bioetl-platform",
+      "decision": "windows_compatibility_wrapper",
+      "prior_review_by": "2026-11-17",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Windows Docker wrapper resolves Docker Desktop MCP gateway, pins server= docker and stdio, propagates exit status. Grok fixture and Docker runtime contract retain this companion.",
+      "verified_references": [
+        {
+          "path": "scripts/ops/runtime/mcp/tests/apply-shared-to-grok.fixture.ps1",
+          "line": 37,
+          "observed_text": "'args = [\"-File\", \"mcp_docker_wrapper.ps1\"]',"
+        },
+        {
+          "path": "tests/architecture/test_docker_runtime_contracts.py",
+          "line": 975,
+          "observed_text": "powershell_wrapper = (ROOT / \"scripts/ai/mcp/mcp_docker_wrapper.ps1\").read_text("
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_docker_wrapper.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_dockerhub_wrapper.sh",
+      "source_lines_reviewed": 9,
+      "tracked_git_blob": "4481906f94f57e12090fbb175851cc707d0de3e6",
+      "worktree_sha256": "9796b9490dc06f4066e67d140659f1708a4a76fec043b6923a4bfa4ba48976ad",
+      "owner": "@bioetl-platform",
+      "decision": "mcp_compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Documented DockerHub optional gateway transport resolves explicit Docker MCP gateway then selects dockerhub/stdio; supporting only, no active catalog selection asserted.",
+      "verified_references": [
+        {
+          "path": "docs/00-project/ai/mcp-governance.md",
+          "line": 212,
+          "observed_text": "- `scripts/ai/mcp/mcp_dockerhub_wrapper.sh` (Linux/WSL),"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_dockerhub_wrapper.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_filesystem_wrapper.ps1",
+      "source_lines_reviewed": 16,
+      "tracked_git_blob": "a235975248ae252fd31ff19dc45f9afd0bccdfbc",
+      "worktree_sha256": "0bd474acd5ea0b06b3227a203cd016738e1aca44832f777cde92761604e520b7",
+      "owner": "@bioetl-platform",
+      "decision": "windows_compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Windows filesystem route validates then restricts owner launcher to readonly policy, expected owner path and hex profile; invokes isolated owned stdio interpreter. Shell wrapper and npm runtime tests still route here.",
+      "verified_references": [
+        {
+          "path": "scripts/ai/mcp/mcp_filesystem_wrapper.sh",
+          "line": 11,
+          "observed_text": "\"mcp_filesystem_wrapper.ps1\" \\"
+        },
+        {
+          "path": "scripts/engineering/ci/pr_lane_results.py",
+          "line": 3647,
+          "observed_text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.ps1\": (NPM_RUNTIME_TEST,),"
+        },
+        {
+          "path": "tests/unit/repo_backed/scripts/ai/mcp/test_agent_audit_regressions.py",
+          "line": 430,
+          "observed_text": "str(ROOT / \"scripts/ai/mcp/mcp_filesystem_wrapper.ps1\"),"
+        },
+        {
+          "path": "tests/unit/repo_backed/scripts/ai/test_npm_runtime_contract.py",
+          "line": 148,
+          "observed_text": "for name in (\"mcp_filesystem_wrapper.sh\", \"mcp_filesystem_wrapper.ps1\"):"
+        },
+        {
+          "path": "tests/unit/repo_backed/scripts/ai/test_npm_runtime_contract.py",
+          "line": 235,
+          "observed_text": "script = ROOT / \"scripts/ai/mcp/mcp_filesystem_wrapper.ps1\""
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_filesystem_wrapper.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_github_actions_wrapper.ps1",
+      "source_lines_reviewed": 36,
+      "tracked_git_blob": "e56653663e1b63bd06f1dfe29e81e9162902b8aa",
+      "worktree_sha256": "a93f34b5baab063f1e55ad00cbb0df79cebbf9a3cd5c37a365f4ac070f0dc8cc",
+      "owner": "@bioetl-platform",
+      "decision": "windows_compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Windows GitHub Actions ops-only transport validates before local checkout or pinned npm fallback; source explicitly excludes daily stable registration. Documented and token contract retain companion.",
+      "verified_references": [
+        {
+          "path": "docs/00-project/ai/mcp-governance.md",
+          "line": 180,
+          "observed_text": "- **Обёртки:** `scripts/ai/mcp/mcp_github_actions_wrapper.sh` (Linux/WSL), `scripts/ai/mcp/mcp_github_actions_wrapper.ps1` (Windows)"
+        },
+        {
+          "path": "tests/architecture/test_mcp_token_configuration.py",
+          "line": 65,
+          "observed_text": "actions_powershell = _read(\"scripts/ai/mcp/mcp_github_actions_wrapper.ps1\")"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_github_actions_wrapper.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_github_actions_wrapper.sh",
+      "source_lines_reviewed": 35,
+      "tracked_git_blob": "8f242053d700cbc482bddcd7809b9c35fc3f39b6",
+      "worktree_sha256": "ccf6aa74096d48714db1ee692174cb6b960fc15c389feb606970937a10ed4d7b",
+      "owner": "@bioetl-platform",
+      "decision": "mcp_compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Tracked GitHub Actions ops projection retains shell transport with exact local checkout preference and pinned npm fallback, validate-only before executable and stable profile exclusion documented.",
+      "verified_references": [
+        {
+          "path": "docs/00-project/ai/mcp-governance.md",
+          "line": 180,
+          "observed_text": "- **Обёртки:** `scripts/ai/mcp/mcp_github_actions_wrapper.sh` (Linux/WSL), `scripts/ai/mcp/mcp_github_actions_wrapper.ps1` (Windows)"
+        },
+        {
+          "path": "scripts/ai/.mcp.json",
+          "line": 133,
+          "observed_text": "\"scripts/ai/mcp/mcp_github_actions_wrapper.sh\""
+        },
+        {
+          "path": "scripts/engineering/ci/pr_lane_results.py",
+          "line": 2086,
+          "observed_text": "\"scripts/ai/mcp/mcp_github_actions_wrapper.sh\","
+        },
+        {
+          "path": "tests/architecture/test_mcp_token_configuration.py",
+          "line": 64,
+          "observed_text": "actions_shell = _read(\"scripts/ai/mcp/mcp_github_actions_wrapper.sh\")"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_github_actions_wrapper.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_mermaid_wrapper.ps1",
+      "source_lines_reviewed": 56,
+      "tracked_git_blob": "1e5928751c9debbf9d22f22faf68378f3b98c39d",
+      "worktree_sha256": "836a9799eef4b65ba16a379c4eda6d513db3da72898a9cca340dfef81ef71dc6",
+      "owner": "@bioetl-platform",
+      "decision": "windows_compatibility_wrapper",
+      "prior_review_by": "2026-11-17",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Mermaid Windows transport restricts streamable bind to loopback and endpoint/port range, uses pinned package and local browser cache. WSL script and Windows bridge call it. Browser download is operational and was not invoked.",
+      "verified_references": [
+        {
+          "path": "scripts/ai/mcp/mcp_mermaid_wrapper.sh",
+          "line": 10,
+          "observed_text": "wrapper=\"$(wslpath -w \"${script_dir}/mcp_mermaid_wrapper.ps1\")\""
+        },
+        {
+          "path": "scripts/ops/runtime/mcp/windows_docker_mcp_bridge.py",
+          "line": 113,
+          "observed_text": "/ \"mcp_mermaid_wrapper.ps1\""
+        },
+        {
+          "path": "tests/unit/repo_backed/scripts/ops/test_windows_docker_mcp_bridge.py",
+          "line": 110,
+          "observed_text": "assert \"WIN:mcp_mermaid_wrapper.ps1\" in command"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_mermaid_wrapper.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_mermaid_wrapper.sh",
+      "source_lines_reviewed": 18,
+      "tracked_git_blob": "21dee745fa375ccf712266991acf0bf9ee10d6b6",
+      "worktree_sha256": "17591a72ba5d9a27fc33a77a64fc510034ef2ebc0526bea69bae52420a1b69f5",
+      "owner": "@bioetl-platform",
+      "decision": "mcp_compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Tracked Mermaid projection selects shell route, delegates WSL to Windows stdio launcher and otherwise runs same pinned node package with local cache. Package-pin check still names it.",
+      "verified_references": [
+        {
+          "path": "scripts/ai/.mcp.json",
+          "line": 90,
+          "observed_text": "\"scripts/ai/mcp/mcp_mermaid_wrapper.sh\""
+        },
+        {
+          "path": "scripts/ai/mcp/check.sh",
+          "line": 151,
+          "observed_text": "! grep -Fq -- \"mcp-mermaid@0.4.1\" \"${SCRIPT_DIR}/mcp_mermaid_wrapper.sh\"; then"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_mermaid_wrapper.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_mutmut_wrapper.ps1",
+      "source_lines_reviewed": 43,
+      "tracked_git_blob": "5347f85fa2c1a20631f603a1df22c7e40f7705f1",
+      "worktree_sha256": "24542e7c4a0662870a193920aaf7f6540d6c3d22bd5085c3f1843fc16c212d9c",
+      "owner": "@bioetl-platform",
+      "decision": "windows_compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Windows mutmut transport initializes repo cache, validate-only before uvx launch and immutable upstream commit. Paired shell contract retains this companion; validate-only may create cache dirs, not invoked.",
+      "verified_references": [
+        {
+          "path": "docs/00-project/ai/mcp-governance.md",
+          "line": 159,
+          "observed_text": "- **Обёртки:** `scripts/ai/mcp/mcp_mutmut_wrapper.sh` (Linux/WSL), `scripts/ai/mcp/mcp_mutmut_wrapper.ps1` (Windows)"
+        },
+        {
+          "path": "tests/unit/repo_backed/scripts/ai/mcp/test_mcp_wrapper_contracts.py",
+          "line": 65,
+          "observed_text": "MUTMUT_PS1 = MCP_DIR / \"mcp_mutmut_wrapper.ps1\""
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_mutmut_wrapper.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_mutmut_wrapper.sh",
+      "source_lines_reviewed": 35,
+      "tracked_git_blob": "b569b305dae157f438ce0244e3b3017c60418e18",
+      "worktree_sha256": "936aa53546c310f0628369258e5707b9d9ef424356300b851da522a17154f5dc",
+      "owner": "@bioetl-platform",
+      "decision": "mcp_compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Tracked mutmut projection uses shell implementation with repo caches and same immutable upstream commit, validate-only before network bypass and uvx exec. Cache dirs are created only during invocation, not review.",
+      "verified_references": [
+        {
+          "path": "docs/00-project/ai/mcp-governance.md",
+          "line": 159,
+          "observed_text": "- **Обёртки:** `scripts/ai/mcp/mcp_mutmut_wrapper.sh` (Linux/WSL), `scripts/ai/mcp/mcp_mutmut_wrapper.ps1` (Windows)"
+        },
+        {
+          "path": "scripts/ai/.mcp.json",
+          "line": 115,
+          "observed_text": "\"scripts/ai/mcp/mcp_mutmut_wrapper.sh\""
+        },
+        {
+          "path": "tests/unit/repo_backed/scripts/ai/mcp/test_mcp_wrapper_contracts.py",
+          "line": 64,
+          "observed_text": "MUTMUT_SH = MCP_DIR / \"mcp_mutmut_wrapper.sh\""
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_mutmut_wrapper.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_needle_wrapper.sh",
+      "source_lines_reviewed": 9,
+      "tracked_git_blob": "75380839a7f5a37961d16254ab39a889e623a85b",
+      "worktree_sha256": "63a56d15f2557a3512de108ac788f81578cea62c04887b2296870c38324cf87d",
+      "owner": "@bioetl-platform",
+      "decision": "mcp_compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Documented Needle optional gateway transport resolves explicit Docker MCP gateway then selects needle/stdio; supporting only, no active catalog selection asserted.",
+      "verified_references": [
+        {
+          "path": "docs/00-project/ai/mcp-governance.md",
+          "line": 214,
+          "observed_text": "- `scripts/ai/mcp/mcp_needle_wrapper.sh`"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_needle_wrapper.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_neo4j_cypher_wrapper.ps1",
+      "source_lines_reviewed": 48,
+      "tracked_git_blob": "c17492b23265778d62675c52e871bac490cc6fb2",
+      "worktree_sha256": "2a9b8ee0c797366ac8b5cd71a20e06d7f56e89ebbfbf4cde1f27db5093218787",
+      "owner": "@bioetl-platform",
+      "decision": "windows_compatibility_wrapper",
+      "prior_review_by": "2026-11-17",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Windows Neo4j Cypher wrapper resolves credential aliases, refuses missing user/password and validates before pinned node client. Secret fields stay in environment; token and wrapper contracts still reference it.",
+      "verified_references": [
+        {
+          "path": "scripts/engineering/ci/pr_lane_results.py",
+          "line": 2091,
+          "observed_text": "\"scripts/ai/mcp/mcp_neo4j_cypher_wrapper.ps1\","
+        },
+        {
+          "path": "tests/architecture/test_mcp_token_configuration.py",
+          "line": 113,
+          "observed_text": "\"scripts/ai/mcp/mcp_neo4j_cypher_wrapper.ps1\": \"Test-McpNeo4jCredentials\","
+        },
+        {
+          "path": "tests/unit/repo_backed/scripts/ai/mcp/test_mcp_wrapper_contracts.py",
+          "line": 1425,
+          "observed_text": "powershell_source = (MCP_DIR / \"mcp_neo4j_cypher_wrapper.ps1\").read_text("
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_neo4j_cypher_wrapper.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_neo4j_memory_wrapper.ps1",
+      "source_lines_reviewed": 56,
+      "tracked_git_blob": "e227f159697e7b6b0a70c32d6909eb0df75386e7",
+      "worktree_sha256": "bd57e80346d0df65c96597864264b445ec24e50c90ae2396e1f5d9f545223579",
+      "owner": "@bioetl-platform",
+      "decision": "windows_compatibility_wrapper",
+      "prior_review_by": "2026-11-17",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Windows Neo4j Memory wrapper parses aliases or NEO4J_AUTH and refuses missing credentials before pinned node transport. Existing token gate and catalog stem still retain companion.",
+      "verified_references": [
+        {
+          "path": "scripts/engineering/ci/pr_lane_results.py",
+          "line": 2093,
+          "observed_text": "\"scripts/ai/mcp/mcp_neo4j_memory_wrapper.ps1\","
+        },
+        {
+          "path": "tests/architecture/test_mcp_token_configuration.py",
+          "line": 114,
+          "observed_text": "\"scripts/ai/mcp/mcp_neo4j_memory_wrapper.ps1\": \"Test-McpNeo4jCredentials\","
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_neo4j_memory_wrapper.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_paper_search_wrapper.sh",
+      "source_lines_reviewed": 9,
+      "tracked_git_blob": "08f224cfb74b5819e8d455f4327724d1b91b667d",
+      "worktree_sha256": "12b60dd57fa62c4aa09902e3f2dba60e7aa18264cf00b806f59592bed82e58a9",
+      "owner": "@bioetl-platform",
+      "decision": "mcp_compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Documented Paper Search optional gateway transport resolves explicit Docker MCP gateway then selects paper-search/stdio; supporting only, no active catalog selection asserted.",
+      "verified_references": [
+        {
+          "path": "docs/00-project/ai/mcp-governance.md",
+          "line": 215,
+          "observed_text": "- `scripts/ai/mcp/mcp_paper_search_wrapper.sh`"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_paper_search_wrapper.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/public_fetch_wrapper.sh",
+      "source_lines_reviewed": 13,
+      "tracked_git_blob": "71d45f37a9849bcea79b528dff3db4372263891b",
+      "worktree_sha256": "d4504fbc3fa8542e6a1872dfacddf2e02db4dc159084cc3f4fb7b8a1b9a79801",
+      "owner": "@bioetl-platform",
+      "decision": "mcp_compatibility_wrapper",
+      "prior_review_by": "2026-12-18",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Linux-only public fetch transport checks hash-keyed physical runtime, launches isolated Python with cleared environment and leaves Windows owner separate. Amp runbook and PR routing retain it; no external fetch performed.",
+      "verified_references": [
+        {
+          "path": "docs/05-operations/runbooks/amp-orbs.md",
+          "line": 136,
+          "observed_text": "- Fetch on Linux uses `public_fetch_wrapper.sh`, independently of the"
+        },
+        {
+          "path": "scripts/engineering/ci/pr_lane_results.py",
+          "line": 781,
+          "observed_text": "\"scripts/ai/mcp/public_fetch_wrapper.sh\","
+        },
+        {
+          "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
+          "line": 1937,
+          "observed_text": "\"scripts/ai/mcp/public_fetch_wrapper.sh\","
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/public_fetch_wrapper.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/setup_public_fetch.sh",
+      "source_lines_reviewed": 21,
+      "tracked_git_blob": "7d73a7bed23d81c297ddc81b94a6d656110ee06a",
+      "worktree_sha256": "f4d4fc143f2056ddc87707849019452c88dcd5c5c3f166bea58cbc95bf97430b",
+      "owner": "@bioetl-platform",
+      "decision": "shared_helper_module",
+      "prior_review_by": "2026-12-18",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Linux-only setup validates real physical runtime ancestors, uses restrictive umask and hash-locked binary-only uv sync separate from BioETL. skills-consistency workflow and Amp docs still invoke it; installer was not run.",
+      "verified_references": [
+        {
+          "path": ".github/workflows/skills-consistency.yml",
+          "line": 96,
+          "observed_text": "bash scripts/ai/mcp/setup_public_fetch.sh"
+        },
+        {
+          "path": "docs/05-operations/runbooks/amp-orbs.md",
+          "line": 62,
+          "observed_text": "- Installs Fetch with `scripts/ai/mcp/setup_public_fetch.sh` into a separate"
+        },
+        {
+          "path": "scripts/engineering/ci/pr_lane_results.py",
+          "line": 782,
+          "observed_text": "\"scripts/ai/mcp/setup_public_fetch.sh\","
+        },
+        {
+          "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
+          "line": 1938,
+          "observed_text": "\"scripts/ai/mcp/setup_public_fetch.sh\","
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/setup_public_fetch.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/support/docker_cli_resolver.ps1",
+      "source_lines_reviewed": 52,
+      "tracked_git_blob": "6fe0250d2d95a79e298a127558fac7944a53beb4",
+      "worktree_sha256": "06ac063c290ed877f67e65b893bbb07e2592ef365337fe8433d8e027b3a63938",
+      "owner": "@bioetl-platform",
+      "decision": "shared_helper_module",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Shared PowerShell resolver tests engine and gateway independently, prefers Docker Desktop for gateway and rejects absent compatible CLI rather than silently changing transport. Docker and DockerHub wrappers call it.",
+      "verified_references": [
+        {
+          "path": "scripts/ai/mcp/mcp_docker_wrapper.ps1",
+          "line": 4,
+          "observed_text": ". (Join-Path $PSScriptRoot \"support/docker_cli_resolver.ps1\")"
+        },
+        {
+          "path": "scripts/ai/mcp/mcp_dockerhub_wrapper.ps1",
+          "line": 13,
+          "observed_text": ". (Join-Path $PSScriptRoot \"support/docker_cli_resolver.ps1\")"
+        },
+        {
+          "path": "tests/architecture/test_docker_runtime_contracts.py",
+          "line": 965,
+          "observed_text": "powershell = (ROOT / \"scripts/ai/mcp/support/docker_cli_resolver.ps1\").read_text("
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/support/docker_cli_resolver.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/data_quality/__main__.py",
+      "source_lines_reviewed": 39,
+      "tracked_git_blob": "58df25dda890d7e5ace63efcc5c51c933d9ba778",
+      "worktree_sha256": "055221a1a6904a1fec29f945e58e4d21b28c7a560e6066e4337b62e7bce19665",
+      "owner": "@bioetl-dq",
+      "decision": "shared_helper_module",
+      "prior_review_by": "2026-11-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Unified DQ dispatcher maps five commands to modules through cli_dispatch and owns no implementation. Docs workflow and parity command still invoke this package boundary.",
+      "verified_references": [
+        {
+          "path": ".github/workflows/docs.yml",
+          "line": 143,
+          "observed_text": "uv run --frozen --no-build python -m scripts.data_quality"
+        },
+        {
+          "path": "docs/03-guides/docs-parity-gate.md",
+          "line": 28,
+          "observed_text": "uv run --frozen --no-build python -m scripts.data_quality"
+        },
+        {
+          "path": "docs/03-guides/docs-parity-gate.md",
+          "line": 38,
+          "observed_text": "uv run --frozen --no-build python -m scripts.data_quality check-entity-config-parity"
+        },
+        {
+          "path": "docs/filters/README.md",
+          "line": 51,
+          "observed_text": "python -m scripts.data_quality inventory-silver-filters-migration"
+        },
+        {
+          "path": "scripts/ci_check_docs_parity.sh",
+          "line": 5,
+          "observed_text": "# `python -m scripts.data_quality check-entity-config-parity` in docs.yml."
+        },
+        {
+          "path": "scripts/ci_check_docs_parity.sh",
+          "line": 13,
+          "observed_text": "python3 -m scripts.data_quality check-entity-config-parity"
+        },
+        {
+          "path": "scripts/data_quality/check_entity_config_parity.py",
+          "line": 9,
+          "observed_text": "python3 -m scripts.data_quality check-entity-config-parity"
+        },
+        {
+          "path": "scripts/docs_parity_check.py",
+          "line": 5,
+          "observed_text": "reports. The active CI gate is `python -m scripts.data_quality"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/data_quality/__main__.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/docker-setup.ps1",
+      "source_lines_reviewed": 15,
+      "tracked_git_blob": "a3982251a2d1350ed98abe7ffbbe705784e5a803",
+      "worktree_sha256": "c4b89f461f87402f72acae16f4d75f9087afef29bdbfb5dd60d7370154566e37",
+      "owner": "@bioetl-platform",
+      "decision": "compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Compatibility entrypoint checks canonical ops Docker PowerShell target exists, forwards remaining args and exit status. Root wrapper tests preserve path; docs startup now routes to ops directly.",
+      "verified_references": [
+        {
+          "path": "scripts/shutdown.ps1",
+          "line": 6,
+          "observed_text": "& \"$ProjectDir\\scripts\\ops\\docker-setup.ps1\" stop"
+        },
+        {
+          "path": "scripts/startup.ps1",
+          "line": 11,
+          "observed_text": "& \"$ProjectDir\\scripts\\ops\\docker-setup.ps1\" start"
+        },
+        {
+          "path": "tests/architecture/test_root_script_wrapper_surfaces.py",
+          "line": 25,
+          "observed_text": "\"scripts/docker-setup.ps1\","
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/docker-setup.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/docker-setup.sh",
+      "source_lines_reviewed": 14,
+      "tracked_git_blob": "c05a4ef9311824b414700c0d59b2e167287eed47",
+      "worktree_sha256": "0924986bd604658cec3d3fafcce69280b9604746efa29e80df6135ef64447307",
+      "owner": "@bioetl-platform",
+      "decision": "compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Compatibility entrypoint resolves canonical ops shell target relative to itself, refuses missing script and execs forwarded args. Root wrapper tests preserve path; no Docker action performed.",
+      "verified_references": [
+        {
+          "path": "scripts/shutdown.sh",
+          "line": 5,
+          "observed_text": "exec bash \"${repo_root}/scripts/ops/docker-setup.sh\" stop"
+        },
+        {
+          "path": "scripts/startup.sh",
+          "line": 8,
+          "observed_text": "exec bash \"${repo_root}/scripts/ops/docker-setup.sh\" start"
+        },
+        {
+          "path": "tests/architecture/test_root_script_wrapper_surfaces.py",
+          "line": 26,
+          "observed_text": "\"scripts/docker-setup.sh\","
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/docker-setup.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/docs/common/markdown.py",
+      "source_lines_reviewed": 46,
+      "tracked_git_blob": "fe3cece84be7fbf4ee8123e2a614f766e8185fb9",
+      "worktree_sha256": "060dcf9919f2c571a28007df65046ceb222b63ede1f9141c13239617bb210b8e",
+      "owner": "@bioetl-docs",
+      "decision": "shared_helper_module",
+      "prior_review_by": "2026-12-18",
+      "next_review_by": "2027-01-21",
+      "disposition": "reviewed_renewed",
+      "observation": "Shared Markdown module exposes regexes, bounded ATX heading parser and nav extraction. Both check_links and docs KPI import it; existing heading parser test remains.",
+      "verified_references": [
+        {
+          "path": "scripts/docs/README.md",
+          "line": 21,
+          "observed_text": "- `scripts/docs/common/markdown.py`: shared markdown/link/nav regex helpers"
+        },
+        {
+          "path": "scripts/docs/checks/check_links.py",
+          "line": 84,
+          "observed_text": "from scripts.docs.common.markdown import ("
+        },
+        {
+          "path": "scripts/docs/checks/report_docs_kpi.py",
+          "line": 34,
+          "observed_text": "from scripts.docs.common.markdown import ("
+        },
+        {
+          "path": "tests/unit/scripts/test_docs_markdown_helpers.py",
+          "line": 17,
+          "observed_text": "from scripts.docs.common.markdown import MD_HEADING_RE"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/docs/common/markdown.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/docs/common/paths.py",
+      "source_lines_reviewed": 34,
+      "tracked_git_blob": "b39d3cead8b89ae695d2af1961347574923ca5f5",
+      "worktree_sha256": "bab926b902f8f644acfbd30cb41d4d39a324253b312f4f748b858d1aff333bcb",
+      "owner": "@bioetl-docs",
+      "decision": "shared_helper_module",
+      "prior_review_by": "2026-12-18",
+      "next_review_by": "2027-01-21",
+      "disposition": "reviewed_renewed",
+      "observation": "Shared docs root/path policy recognizes generated site, merged exports, generated passports and export reports. Link check, KPI and both fixers import it.",
+      "verified_references": [
+        {
+          "path": "scripts/docs/README.md",
+          "line": 20,
+          "observed_text": "- `scripts/docs/common/paths.py`: repo roots, docs roots, generated-artifact filters"
+        },
+        {
+          "path": "scripts/docs/checks/check_links.py",
+          "line": 92,
+          "observed_text": "from scripts.docs.common.paths import ("
+        },
+        {
+          "path": "scripts/docs/checks/report_docs_kpi.py",
+          "line": 39,
+          "observed_text": "from scripts.docs.common.paths import ("
+        },
+        {
+          "path": "scripts/docs/fixers/fix_links_auto.py",
+          "line": 10,
+          "observed_text": "from scripts.docs.common.paths import DOCS_DIR"
+        },
+        {
+          "path": "scripts/docs/fixers/fix_links_explicit.py",
+          "line": 8,
+          "observed_text": "from scripts.docs.common.paths import DOCS_DIR"
+        },
+        {
+          "path": "scripts/docs/fixers/repo_identity.py",
+          "line": 10,
+          "observed_text": "from scripts.docs.common.paths import ("
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/docs/common/paths.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/docs/fixers/fix_links_auto.py",
+      "source_lines_reviewed": 63,
+      "tracked_git_blob": "a16cb2485239ad4fc2061ed50f6ed843c1637287",
+      "worktree_sha256": "44868ae1e6465567d5acf89356b868d02b2efeb70125c8980d9dd7e392274f89",
+      "owner": "@bioetl-docs",
+      "decision": "compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-01-05",
+      "disposition": "reviewed_renewed",
+      "observation": "Canonical docs router still exposes this legacy auto-fixer. Source rewrites every underscore in each Markdown file, not just link targets; review found broad write scope. Retain compatibility-only pending targeted rewrite/dry-run design; do not run during lifecycle review.",
+      "verified_references": [
+        {
+          "path": "scripts/docs/README.md",
+          "line": 64,
+          "observed_text": "| `fix-links-auto`                         | `scripts/docs/fixers/fix_links_auto.py`                         | Auto-fix broken documentation links                                                      "
+        },
+        {
+          "path": "scripts/docs/__main__.py",
+          "line": 59,
+          "observed_text": "\"fix-links-auto\": \"scripts.docs.fixers.fix_links_auto\","
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/docs/fixers/fix_links_auto.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/docs/fixers/fix_links_explicit.py",
+      "source_lines_reviewed": 61,
+      "tracked_git_blob": "9e1973c6385bcb65614849c94fc6bf26ae1f7a61",
+      "worktree_sha256": "41ea7cfd2d8ac8cb7a69147a868397975302d30f5e8f596bf3daf84b870062b8",
+      "owner": "@bioetl-platform",
+      "decision": "shared_helper_module",
+      "prior_review_by": "2026-12-18",
+      "next_review_by": "2027-01-21",
+      "disposition": "reviewed_renewed",
+      "observation": "Docs router still exposes the explicit link map and narrow architecture RULES rewrite. It changes docs files only when content differs; manual write operation, not invoked.",
+      "verified_references": [
+        {
+          "path": "scripts/docs/README.md",
+          "line": 65,
+          "observed_text": "| `fix-links-explicit`                     | `scripts/docs/fixers/fix_links_explicit.py`                     | Fix documentation links with explicit rules                                              "
+        },
+        {
+          "path": "scripts/docs/__main__.py",
+          "line": 60,
+          "observed_text": "\"fix-links-explicit\": \"scripts.docs.fixers.fix_links_explicit\","
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/docs/fixers/fix_links_explicit.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/docs/matrix/export_structural_contract.py",
+      "source_lines_reviewed": 68,
+      "tracked_git_blob": "03f65fd36ee2679c5778bef935eb13acf89916ef",
+      "worktree_sha256": "4856b6f206b872e1cd938c414ac455ec2cae43de55ca88ff1059d228c1094513",
+      "owner": "@bioetl-docs",
+      "decision": "compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2026-09-30",
+      "disposition": "reviewed_date_preserved_for_historical_test",
+      "observation": "Router and direct-file contract retain this export shim with check-only comparison and canonical structural contract writer. Exact historical review date is pinned by #6159 test; source reviewed but registry date deliberately unchanged in this wave.",
+      "verified_references": [
+        {
+          "path": "scripts/docs/README.md",
+          "line": 56,
+          "observed_text": "| `export-matrix-structural-contract`      | `scripts/docs/matrix/export_structural_contract.py`             | Export the canonical runtime structural contract for ChEMBL workbook sync                "
+        },
+        {
+          "path": "scripts/docs/__main__.py",
+          "line": 51,
+          "observed_text": "\"export-matrix-structural-contract\": \"scripts.docs.matrix.export_structural_contract\","
+        },
+        {
+          "path": "tests/architecture/test_docs_internal_bootstrap_governance.py",
+          "line": 29,
+          "observed_text": "\"scripts/docs/matrix/export_structural_contract.py\","
+        },
+        {
+          "path": "tests/architecture/test_tech_debt_issues_6159_6169_closeout.py",
+          "line": 356,
+          "observed_text": "\"scripts/docs/matrix/export_structural_contract.py\": \"compatibility_wrapper\","
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/docs/matrix/export_structural_contract.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/docs/passports/manual_sidecar.py",
+      "source_lines_reviewed": 38,
+      "tracked_git_blob": "7fcdaa95e77c418a4807503584af9266f55757de",
+      "worktree_sha256": "69113b7ca9eeccf9276f50acd5d3707b79dde29bd6de535a25c15f8a0b67e60a",
+      "owner": "@bioetl-platform",
+      "decision": "shared_helper_module",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Passport projector imports strict optional sidecar loader. It rejects non-mapping/unknown keys, missing owner approval or owner; no source fact overrides accepted. Existing passport projector tests cover it.",
+      "verified_references": [
+        {
+          "path": "scripts/docs/passports/projector.py",
+          "line": 19,
+          "observed_text": "from .manual_sidecar import load_manual_sidecar"
+        },
+        {
+          "path": "tests/unit/scripts/docs/passports/test_passport_projector.py",
+          "line": 24,
+          "observed_text": "from scripts.docs.passports.manual_sidecar import load_manual_sidecar"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/docs/passports/manual_sidecar.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/docs/passports/source_facts.py",
+      "source_lines_reviewed": 35,
+      "tracked_git_blob": "6e2b863ace15c466b7722fcf94274c914028c320",
+      "worktree_sha256": "93d5897ed483293e7d4957cd5d5475cb5ab1dea55f2e682eb4b86bf56084b5a2",
+      "owner": "@bioetl-platform",
+      "decision": "shared_helper_module",
+      "prior_review_by": "2026-12-18",
+      "next_review_by": "2027-01-21",
+      "disposition": "reviewed_renewed",
+      "observation": "Passport and diagram IR import same effective config loader, converting sorted string-keyed values/path to JSON-compatible projection. Pure helper preserves shared canonical source facts.",
+      "verified_references": [
+        {
+          "path": "scripts/diagrams/render/pipeline_dataflow_ir.py",
+          "line": 21,
+          "observed_text": "from scripts.docs.passports.source_facts import load_effective_pipeline_facts"
+        },
+        {
+          "path": "scripts/docs/passports/projector.py",
+          "line": 26,
+          "observed_text": "from .source_facts import load_effective_pipeline_facts"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/docs/passports/source_facts.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/engineering/common/report_outputs.py",
+      "source_lines_reviewed": 55,
+      "tracked_git_blob": "002c88886f96b62846fdb38e79e83ec82adf597a",
+      "worktree_sha256": "ab6b4f11bef10b4c71ab28944ef8fc959d7ee6c7afdb659e584cb1e8f4e7c611",
+      "owner": "@bioetl-platform",
+      "decision": "shared_helper_module",
+      "prior_review_by": "2026-12-18",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Architecture-suite, VCR and weak-assert reporters share destination resolve, staged output and atomic publication, with distinct-destination toolkit path; existing lifecycle output tests exercise it.",
+      "verified_references": [
+        {
+          "path": "scripts/engineering/qa/report_architecture_suite_burndown.py",
+          "line": 13,
+          "observed_text": "from scripts.engineering.common.report_outputs import write_report_outputs"
+        },
+        {
+          "path": "scripts/engineering/qa/report_vcr_corpus_budget.py",
+          "line": 12,
+          "observed_text": "from scripts.engineering.common.report_outputs import write_report_outputs"
+        },
+        {
+          "path": "scripts/engineering/qa/report_weak_assert_inventory.py",
+          "line": 13,
+          "observed_text": "from scripts.engineering.common.report_outputs import write_report_outputs"
+        },
+        {
+          "path": "tests/unit/scripts/engineering/test_external_toolkit_context.py",
+          "line": 78,
+          "observed_text": "from scripts.engineering.common import repo_paths, report_outputs"
+        },
+        {
+          "path": "tests/unit/scripts/qa/test_lifecycle_review_output_destinations.py",
+          "line": 15,
+          "observed_text": "from scripts.engineering.common.report_outputs import write_report_outputs"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/engineering/common/report_outputs.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/engineering/finances/github_billing_schema.py",
+      "source_lines_reviewed": 64,
+      "tracked_git_blob": "2b192c66a7e642a0f0fb549b53eb3cd964553ce7",
+      "worktree_sha256": "766897813d18f8322faa0bad3023d954c83fb66f1c760de753ba07803fe3103f",
+      "owner": "@bioetl-platform",
+      "decision": "shared_helper_module",
+      "prior_review_by": "2026-11-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Pipeline and validator import decimal billing schema, reject binary floats/implicit currency, check gross less discount equals net and hide inputs in errors. Existing billing tests retain library use.",
+      "verified_references": [
+        {
+          "path": "docs/02-architecture/finances-github-billing.md",
+          "line": 51,
+          "observed_text": "- `scripts/engineering/finances/github_billing_schema.py`"
+        },
+        {
+          "path": "scripts/engineering/finances/github_billing_pipeline.py",
+          "line": 8,
+          "observed_text": "from scripts.engineering.finances.github_billing_schema import GitHubBillingRecord"
+        },
+        {
+          "path": "scripts/engineering/finances/github_billing_validator.py",
+          "line": 11,
+          "observed_text": "from scripts.engineering.finances.github_billing_schema import GitHubBillingRecord"
+        },
+        {
+          "path": "tests/unit/scripts/test_github_billing.py",
+          "line": 17,
+          "observed_text": "from scripts.engineering.finances.github_billing_schema import GitHubBillingRecord"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/engineering/finances/github_billing_schema.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/engineering/performance/check_hash.py",
+      "source_lines_reviewed": 55,
+      "tracked_git_blob": "23a29704fb524aa4aedf901dd65c850d0b308279",
+      "worktree_sha256": "c151fe3a032f08b2ecb447116f07025a1932fb1febb4328ae9510495edf93f02",
+      "owner": "@bioetl-platform",
+      "decision": "legacy_manual_utility",
+      "prior_review_by": "2026-11-30",
+      "next_review_by": "2027-01-21",
+      "disposition": "reviewed_renewed",
+      "observation": "Manual performance driver imports hash-equivalence helper for eager/lazy parquet, comparing names and row-hash bytes, explicit mismatch exit. Existing eager/lazy report tests refer to it; no production data read.",
+      "verified_references": [
+        {
+          "path": "scripts/engineering/performance/generate_report.py",
+          "line": 315,
+          "observed_text": "- Peak RSS was measured in an isolated run (without creating in-memory CSVs which polluted previous results). Hash checking was performed externally using `scripts/engineering/performance/check_hash.p"
+        },
+        {
+          "path": "scripts/engineering/performance/run_measurements.sh",
+          "line": 43,
+          "observed_text": "if uv run --frozen --no-build python scripts/engineering/performance/check_hash.py \"$parquet\" >\"$OUT_DIR/hash_${size}.txt\" 2>&1; then"
+        },
+        {
+          "path": "tests/unit/scripts/engineering/test_eager_lazy_report.py",
+          "line": 11,
+          "observed_text": "from scripts.engineering.performance import check_hash, generate_report"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/engineering/performance/check_hash.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/engineering/performance/run_measurements.sh",
+      "source_lines_reviewed": 52,
+      "tracked_git_blob": "6e2676f4db99be487884fc0132ffbafe20fc3443",
+      "worktree_sha256": "f7e55176b1b3bc2933d84f1483ffd0e9aea3d1907d432bb3a902e6a85acf4527",
+      "owner": "@bioetl-platform",
+      "decision": "legacy_manual_utility",
+      "prior_review_by": "2026-11-30",
+      "next_review_by": "2027-01-05",
+      "disposition": "reviewed_renewed",
+      "observation": "Measurement report names this manual driver. It records tool versions and commit, prepares large fixture sizes, measures isolated eager/lazy commands and validates hashes before report. It writes raw logs in fixed target; do not rerun over existing measurements without explicit output isolation.",
+      "verified_references": [
+        {
+          "path": "scripts/engineering/performance/generate_report.py",
+          "line": 314,
+          "observed_text": "- **Measurement Tooling:** `scripts/engineering/performance/measure_merge_eager.py` and `scripts/engineering/performance/run_measurements.sh`."
+        },
+        {
+          "path": "scripts/engineering/performance/generate_report.py",
+          "line": 324,
+          "observed_text": "The raw logs are the immutable snapshot of that run. `/usr/bin/time` recorded the command that actually executed. Later hardening of `run_measurements.sh` to `uv run --frozen --no-build` does not rewr"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/engineering/performance/run_measurements.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/engineering/qa/_refresh_issue5376_live_metrics.py",
+      "source_lines_reviewed": 65,
+      "tracked_git_blob": "3535882a4701bed23e0cffb961ccbdc0eb131352",
+      "worktree_sha256": "3be23cd460ab25f2b8b7807ae3d91c1805c851f07b4ed5ab278f3764b23e92a4",
+      "owner": "@bioetl-platform",
+      "decision": "legacy_manual_utility",
+      "prior_review_by": "2026-12-07",
+      "next_review_by": "2027-01-21",
+      "disposition": "reviewed_renewed",
+      "observation": "CI workflow map documents historical issue 5376 helper. It reads accepted module inventory, updates only current fields, checks historical delta/removed module and regressed status before writing. No fresh coverage claim and no automatic invocation.",
+      "verified_references": [
+        {
+          "path": "docs/05-operations/ci-workflow-map.md",
+          "line": 669,
+          "observed_text": "The [issue 5376 metric snapshot helper](../../scripts/engineering/qa/_refresh_issue5376_live_metrics.py)"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/engineering/qa/_refresh_issue5376_live_metrics.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/engineering/qa/analyze_duplicate_functions.py",
+      "source_lines_reviewed": 21,
+      "tracked_git_blob": "a86b1969cc98d01a0aff1819c4697df1591f54e1",
+      "worktree_sha256": "3795a86b733b13e6b61fb11768151e601f54a0354036f71e5bdc0e30bd775daa",
+      "owner": "@bioetl-platform",
+      "decision": "compatibility_wrapper",
+      "prior_review_by": "2026-11-17",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "QA router still exposes compatibility duplicate analyzer, resolves canonical legacy path and fails if missing before runpy. Retain until legacy analyzer is retired; no analyzer execution necessary for static review.",
+      "verified_references": [
+        {
+          "path": "scripts/engineering/qa/README.md",
+          "line": 90,
+          "observed_text": "| `analyze-duplicate-functions`    | `analyze_duplicate_functions.py`                      | Compatibility wrapper for the legacy AST duplicate-function analyzer                              |"
+        },
+        {
+          "path": "scripts/engineering/qa/__main__.py",
+          "line": 216,
+          "observed_text": "\"analyze-duplicate-functions\": \"scripts.engineering.qa.analyze_duplicate_functions\","
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/engineering/qa/analyze_duplicate_functions.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/engineering/qa/config_surface_governance.py",
+      "source_lines_reviewed": 44,
+      "tracked_git_blob": "68e13d6b59f908e4678da35b89101cd2286e0571",
+      "worktree_sha256": "78cf3f48d606fb05a8822a1635e29d444485d23e24a95926403981c602b98661",
+      "owner": "@bioetl-platform",
+      "decision": "shared_helper_module",
+      "prior_review_by": "2026-12-18",
+      "next_review_by": "2027-01-21",
+      "disposition": "reviewed_renewed",
+      "observation": "Config matrix and backlog import intentional partial-key predicates; source keeps explicit prefix allowlist and no writes. Existing residual plateau test references same constants.",
+      "verified_references": [
+        {
+          "path": "docs/filters/inventory-baseline.csv",
+          "line": 174,
+          "observed_text": ",,,,,,inventory,,surface,source_profile,extraction_params,config_source_profile_policy,scripts/engineering/qa/config_surface_governance.py,2,8,Source-profile extraction policy,extraction_params are pr"
+        },
+        {
+          "path": "docs/filters/inventory-baseline.json",
+          "line": 2246,
+          "observed_text": "\"path\": \"scripts/engineering/qa/config_surface_governance.py\","
+        },
+        {
+          "path": "docs/filters/inventory-baseline.md",
+          "line": 124,
+          "observed_text": "| `config_source_profile_policy` | `extraction_params` | `scripts/engineering/qa/config_surface_governance.py` | 2 | 8 | Source-profile extraction policy |"
+        },
+        {
+          "path": "scripts/data_quality/inventory_silver_filters_migration.py",
+          "line": 231,
+          "observed_text": "\"scripts/engineering/qa/config_surface_governance.py\","
+        },
+        {
+          "path": "scripts/engineering/qa/report_config_surface_backlog.py",
+          "line": 20,
+          "observed_text": "from scripts.engineering.qa.config_surface_governance import ("
+        },
+        {
+          "path": "scripts/schema/analysis/generate_config_matrix.py",
+          "line": 20,
+          "observed_text": "from scripts.engineering.qa.config_surface_governance import is_sanctioned_partial_key"
+        },
+        {
+          "path": "scripts/schema/analysis/generate_config_matrix.py",
+          "line": 722,
+          "observed_text": "Path(\"scripts/engineering/qa/config_surface_governance.py\"),"
+        },
+        {
+          "path": "tests/architecture/test_config_surface_entity_residual_plateau.py",
+          "line": 23,
+          "observed_text": "from scripts.engineering.qa.config_surface_governance import INTENTIONAL_PREFIXES"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/engineering/qa/config_surface_governance.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/engineering/qa/count_source_lines.py",
+      "source_lines_reviewed": 41,
+      "tracked_git_blob": "cd53f594df27ec696562a2345d6bbab35d9c34e2",
+      "worktree_sha256": "c916a3f736d49e562117146c7f83945d25d6c0b8f7873b2e978b12c5cf161be0",
+      "owner": "@bioetl-architecture",
+      "decision": "legacy_manual_utility",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-01-05",
+      "disposition": "reviewed_renewed",
+      "observation": "Legacy line-count display is documented duplicate slated consolidation. It counts all physical lines but attempts to make a relative source path relative to absolute cwd, which can raise ValueError. Retain legacy decision pending removal/contract alignment; do not treat as usable measurement.",
+      "verified_references": [
+        {
+          "path": "scripts/engineering/README.md",
+          "line": 40,
+          "observed_text": "`scripts/engineering/qa/count_source_lines.py` and"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/engineering/qa/count_source_lines.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/engineering/qa/docker_stability_campaign/stage_support.py",
+      "source_lines_reviewed": 61,
+      "tracked_git_blob": "4bfea5bce807889ea5c129a6f8cdf0498a847764",
+      "worktree_sha256": "2c7738f826ce0593d8c68ed11b810bd899e075ea721a647805a862fb89323d8c",
+      "owner": "@bioetl-platform",
+      "decision": "shared_helper_module",
+      "prior_review_by": "2026-10-15",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Docker stability opt-in campaign runner/cycles/promotion/soak import stage state, immutable baseline write and indexed evidence helpers. manager_step delegates with explicit contract/time limit; static review only.",
+      "verified_references": [
+        {
+          "path": "scripts/engineering/qa/docker_stability_campaign/cycles.py",
+          "line": 22,
+          "observed_text": "from .stage_support import ("
+        },
+        {
+          "path": "scripts/engineering/qa/docker_stability_campaign/promotion.py",
+          "line": 27,
+          "observed_text": "from .stage_support import ("
+        },
+        {
+          "path": "scripts/engineering/qa/docker_stability_campaign/runner.py",
+          "line": 26,
+          "observed_text": "from .stage_support import save_state"
+        },
+        {
+          "path": "scripts/engineering/qa/docker_stability_campaign/soak.py",
+          "line": 12,
+          "observed_text": "from .stage_support import ("
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/engineering/qa/docker_stability_campaign/stage_support.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/engineering/qa/extract_uniprot_semantic_payload_vocab.py",
+      "source_lines_reviewed": 72,
+      "tracked_git_blob": "40b5e666a74f2e535091c8d8c7dbe98fee1317a4",
+      "worktree_sha256": "c8aee384323ad2777ace1095d0ec5a6d0fd10c44177fcd0b612f082239143107",
+      "owner": "@bioetl-platform",
+      "decision": "shared_helper_module",
+      "prior_review_by": "2026-12-18",
+      "next_review_by": "2027-01-21",
+      "disposition": "reviewed_renewed",
+      "observation": "Observed-value reporter and UniProt integration test import shared fixture extraction. It gathers distinct feature/comment/keyword values, deterministic sorted JSON, optional explicit output. No external query or data modification during review.",
+      "verified_references": [
+        {
+          "path": "scripts/engineering/qa/report_non_chembl_observed_value_inventory.py",
+          "line": 25,
+          "observed_text": "from scripts.engineering.qa.extract_uniprot_semantic_payload_vocab import ("
+        },
+        {
+          "path": "tests/integration/config/test_uniprot_semantic_payload_vocabulary_inventory.py",
+          "line": 21,
+          "observed_text": "from scripts.engineering.qa.extract_uniprot_semantic_payload_vocab import ("
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/engineering/qa/extract_uniprot_semantic_payload_vocab.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/engineering/qa/get_large_modules.py",
+      "source_lines_reviewed": 39,
+      "tracked_git_blob": "5c5dd6de1ff8661096f37218892909eaac6b3966",
+      "worktree_sha256": "c8491ca36480523156720ae69ac0a126a1e4837faaf2b34d13b4b5f5ca0e598d",
+      "owner": "@bioetl-architecture",
+      "decision": "legacy_manual_utility",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-01-05",
+      "disposition": "reviewed_renewed",
+      "observation": "Manual largest-module reporter remains documented duplicate slated consolidation. Relative traversal path is made relative to absolute cwd and can fail; retain legacy decision pending migration, not an accepted measurement tool.",
+      "verified_references": [
+        {
+          "path": "scripts/engineering/README.md",
+          "line": 41,
+          "observed_text": "`scripts/engineering/qa/get_large_modules.py` remain available. Their output is"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/engineering/qa/get_large_modules.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/ops/data/neo4j_audit.py",
+      "source_lines_reviewed": 65,
+      "tracked_git_blob": "8a4d15869416c65a63bffd2d229f295d5c5a9040",
+      "worktree_sha256": "d776d11103adb78f63eef404dbdb7e71ef05899448d956daaf7e6165142e937b",
+      "owner": "@bioetl-platform",
+      "decision": "shared_helper_module",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Deployment quick-start retains helper for selecting separate audit vs MCP localhost port/credential env. Missing credential raises before connection; no DB access made by helper or review. Heap text remains informational.",
+      "verified_references": [
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
+          "line": 71,
+          "observed_text": "# In scripts/ops/data/neo4j_audit.py"
+        },
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
+          "line": 103,
+          "observed_text": "### scripts/ops/data/neo4j_audit.py"
+        },
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
+          "line": 132,
+          "observed_text": "from scripts/ops/data/neo4j_audit.py import get_neo4j_uri, get_neo4j_auth"
+        },
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-implementation.md",
+          "line": 40,
+          "observed_text": "1. ✅ **scripts/ops/data/neo4j_audit.py**"
+        },
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-implementation.md",
+          "line": 64,
+          "observed_text": "- [ ] Review scripts/ops/data/neo4j_audit.py helper functions"
+        },
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-implementation.md",
+          "line": 194,
+          "observed_text": "# Then update scripts/ops/data/neo4j_audit.py get_neo4j_uri()"
+        },
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-implementation.md",
+          "line": 296,
+          "observed_text": "| scripts/ops/data/neo4j_audit.py                 | Connection helper              | ✅ Ready |"
+        },
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-quick-start.md",
+          "line": 32,
+          "observed_text": "- **scripts/ops/data/neo4j_audit.py** — Helper functions for context-aware connections"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ops/data/neo4j_audit.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/ops/launchers/codex/verify-setup.bat",
+      "source_lines_reviewed": 6,
+      "tracked_git_blob": "6db52f45ffacb8385ff1fad8f78dc7d85e14eb3f",
+      "worktree_sha256": "a9f86060b6848a78ba84b3a3c75837af2de7c4586079dd9f4699a97e2af52350",
+      "owner": "@bioetl-platform",
+      "decision": "windows_compatibility_wrapper",
+      "prior_review_by": "2026-11-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Batch facade delegates to PowerShell verify-setup with forwarded args and exit status; bootstrap architecture test retains exact path. Does not implement setup independently.",
+      "verified_references": [
+        {
+          "path": "tests/architecture/test_codex_launcher_bootstrap.py",
+          "line": 112,
+          "observed_text": "root / \"scripts\" / \"ops\" / \"launchers\" / \"codex\" / \"verify-setup.bat\""
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ops/launchers/codex/verify-setup.bat",
+        "syntax": "MANUAL_READ_ONLY",
+        "method": "batch source inspected; not executed"
+      }
+    },
+    {
+      "path": "scripts/ops/launchers/codex/verify-setup.ps1",
+      "source_lines_reviewed": 18,
+      "tracked_git_blob": "1748b6e53519baf7c169d4ff563abb4f31a101d5",
+      "worktree_sha256": "13996e42e5bfee6ab9602c298c9245990c6fae0c0f5ddb7411ba67dab2f53edc",
+      "owner": "@bioetl-platform",
+      "decision": "windows_compatibility_wrapper",
+      "prior_review_by": "2026-11-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "PowerShell facade calls canonical run-codex.ps1 check, retains exit status and optional interactive pause. Batch and bootstrap test still reference it; manual check not invoked.",
+      "verified_references": [
+        {
+          "path": "tests/architecture/test_codex_launcher_bootstrap.py",
+          "line": 115,
+          "observed_text": "root / \"scripts\" / \"ops\" / \"launchers\" / \"codex\" / \"verify-setup.ps1\""
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ops/launchers/codex/verify-setup.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/ops/observability/grafana/qa_context.py",
+      "source_lines_reviewed": 72,
+      "tracked_git_blob": "0c5d6c623dba7488348953f38b6db4a145257583",
+      "worktree_sha256": "25e4fe5674a40c6ecb04770c82157503a39543d5cdbfa9e12985bd2ae92d8578",
+      "owner": "@bioetl-observability",
+      "decision": "shared_helper_module",
+      "prior_review_by": "2026-11-17",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Grafana QA loader reads tracked canonical JSON, requires provider/pipeline/run/time values and builds query parameter mapping. Unit contract remains; no live Grafana access.",
+      "verified_references": [
+        {
+          "path": "tests/unit/scripts/ops/observability/test_observability_qa_context.py",
+          "line": 9,
+          "observed_text": "from scripts.ops.observability.grafana.qa_context import ("
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ops/observability/grafana/qa_context.py",
+        "syntax": "PASS",
+        "method": "ast.parse"
+      }
+    },
+    {
+      "path": "scripts/ops/observability/grafana/recover_renderer.ps1",
+      "source_lines_reviewed": 68,
+      "tracked_git_blob": "170a4b7622320efedbc8a34cd124e2f33498bb70",
+      "worktree_sha256": "b90341a4dbe12689cc09f9c6711346c55f7ed3872cd84f939f0df5dbbbed2f29",
+      "owner": "@bioetl-platform",
+      "decision": "windows_compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Documented optional renderer recovery delegates to Python owner, fallback recreates only renderer with no dependencies and bounded health wait, never restarts UI. Existing provisioning contract covers route; no service changes performed.",
+      "verified_references": [
+        {
+          "path": "docs/DOCKER_QUICKSTART.md",
+          "line": 464,
+          "observed_text": "# .\\scripts\\ops\\observability\\grafana\\recover_renderer.ps1"
+        },
+        {
+          "path": "tests/integration/test_grafana_datasource_provisioning.py",
+          "line": 422,
+          "observed_text": "recover_ps1 = Path(\"scripts/ops/observability/grafana/recover_renderer.ps1\")"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ops/observability/grafana/recover_renderer.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/ops/observability/grafana/recover_renderer.sh",
+      "source_lines_reviewed": 40,
+      "tracked_git_blob": "e1efd485e2b68c2393cdd92ff527326c0c6cec9c",
+      "worktree_sha256": "ce1f14715611845f62166a4d4b735c6ee1a67ea0361d9b498ef54986bcafacdf",
+      "owner": "@bioetl-platform",
+      "decision": "legacy_manual_utility",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-01-21",
+      "disposition": "reviewed_renewed",
+      "observation": "Shell renderer recovery delegates to Python owner when available, otherwise recreates renderer only and polls bounded health status. Existing provisioning tests retain compatibility; no service change.",
+      "verified_references": [
+        {
+          "path": "tests/integration/test_grafana_datasource_provisioning.py",
+          "line": 423,
+          "observed_text": "recover_sh = Path(\"scripts/ops/observability/grafana/recover_renderer.sh\")"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ops/observability/grafana/recover_renderer.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ops/observability/grafana/start_quarantine_explorer.ps1",
+      "source_lines_reviewed": 73,
+      "tracked_git_blob": "2506e575e8438d4cd64c80088d3e44c2f4f265e3",
+      "worktree_sha256": "aba3740d842dbf1b3ea55bc4069ac540afd2e90b2f3af0bb799c4294290afd19",
+      "owner": "@bioetl-platform",
+      "decision": "windows_compatibility_wrapper",
+      "prior_review_by": "2026-11-17",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Runbook documents direct PowerShell facade: locates governed Python, forwards port/JSON to scripts.ops ensure-quarantine-explorer and preserves status. Help is read-only; service startup was not invoked.",
+      "verified_references": [
+        {
+          "path": "docs/05-operations/runbooks/monitoring-surface-reduction-2026-07-23.md",
+          "line": 97,
+          "observed_text": "`scripts/ops/observability/grafana/start_quarantine_explorer.ps1` delegates to"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ops/observability/grafana/start_quarantine_explorer.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/ops/runtime/mcp/stop-shared.sh",
+      "source_lines_reviewed": 28,
+      "tracked_git_blob": "acb8171bc60b21048671225167a33699d9c63a6f",
+      "worktree_sha256": "5dfb03132de8f30dbb0535b3c4aa7f2fa09274aa9ba6296b995906b3645f18d8",
+      "owner": "@bioetl-platform",
+      "decision": "shared_helper_module",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-01-05",
+      "disposition": "reviewed_renewed",
+      "observation": "Operator guide still names shared MCP stop helper, which reads repo-owned pid files and attempts process-group termination. Source review found no PID identity verification against reuse; retain compatibility pending owned-runtime migration and identity guard, do not invoke in review.",
+      "verified_references": [
+        {
+          "path": "scripts/ops/runtime/mcp/OPERATOR.md",
+          "line": 336,
+          "observed_text": "./scripts/ops/runtime/mcp/stop-shared.sh"
+        },
+        {
+          "path": "scripts/ops/runtime/mcp/README.md",
+          "line": 52,
+          "observed_text": "bash scripts/ops/runtime/mcp/stop-shared.sh"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ops/runtime/mcp/stop-shared.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ops/runtime/neo4j/start-neo4j-audit.ps1",
+      "source_lines_reviewed": 58,
+      "tracked_git_blob": "8f6dd883cc5a57b12e354c89bd47abf39f2dd486",
+      "worktree_sha256": "784f4bf860ecb4610e5040ea1a62f621aafd419b5ae9b6459bd46bd8c4cc2d4f",
+      "owner": "@bioetl-platform",
+      "decision": "legacy_manual_utility",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-01-05",
+      "disposition": "reviewed_renewed",
+      "observation": "Deprecated PowerShell audit launcher still appears in deployment guide; isolates project name and separate credential env, but direct compose mutations/fixed wait and text health check are weaker than runtime_manager. Preserve retirement decision; do not run.",
+      "verified_references": [
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
+          "line": 22,
+          "observed_text": ".\\scripts\\ops\\start-neo4j-audit.ps1"
+        },
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
+          "line": 52,
+          "observed_text": ".\\scripts\\ops\\start-neo4j-audit.ps1 -Stop"
+        },
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
+          "line": 145,
+          "observed_text": ".\\scripts\\ops\\start-neo4j-audit.ps1"
+        },
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
+          "line": 160,
+          "observed_text": ".\\scripts\\ops\\start-neo4j-audit.ps1 -Logs"
+        },
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
+          "line": 163,
+          "observed_text": ".\\scripts\\ops\\start-neo4j-audit.ps1 -Stop"
+        },
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
+          "line": 227,
+          "observed_text": ".\\scripts\\ops\\start-neo4j-audit.ps1 -Logs"
+        },
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
+          "line": 277,
+          "observed_text": "| Run live validation        | bioetl-neo4j-audit | `.\\scripts\\ops\\start-neo4j-audit.ps1`              |"
+        },
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
+          "line": 282,
+          "observed_text": "**Status**: Audit instance ready. Use `start-neo4j-audit.ps1` before running live validation. Expected: No OOMKilled errors."
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ops/runtime/neo4j/start-neo4j-audit.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/ops/runtime/neo4j/start-neo4j-audit.sh",
+      "source_lines_reviewed": 54,
+      "tracked_git_blob": "c080efdff29728a528fb04a3fff07553aab1ad27",
+      "worktree_sha256": "ebbbc90d9557bc6b506972b68fa91ef9c31aeab0103e543f229bef861de37ecc",
+      "owner": "@bioetl-platform",
+      "decision": "legacy_manual_utility",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-01-05",
+      "disposition": "reviewed_renewed",
+      "observation": "Deprecated Bash audit launcher remains in quick-start/implementation guide; bounds operations to audit project and validates credential env, but direct compose/fixed wait/text health check require migration to runtime_manager. No service access.",
+      "verified_references": [
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-implementation.md",
+          "line": 35,
+          "observed_text": "1. ✅ **scripts/ops/runtime/neo4j/start-neo4j-audit.sh**"
+        },
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-implementation.md",
+          "line": 295,
+          "observed_text": "| scripts/ops/runtime/neo4j/start-neo4j-audit.sh  | Start/stop script (Bash)       | ✅ Ready |"
+        },
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-quick-start.md",
+          "line": 28,
+          "observed_text": "- **scripts/ops/runtime/neo4j/start-neo4j-audit.sh** — Bash: start/stop/logs (WSL)"
+        },
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-quick-start.md",
+          "line": 63,
+          "observed_text": "chmod +x scripts/ops/runtime/neo4j/start-neo4j-audit.sh"
+        },
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-quick-start.md",
+          "line": 64,
+          "observed_text": "./scripts/ops/runtime/neo4j/start-neo4j-audit.sh"
+        },
+        {
+          "path": "docs/05-operations/deployment/neo4j-audit-instance-quick-start.md",
+          "line": 90,
+          "observed_text": "./scripts/ops/runtime/neo4j/start-neo4j-audit.sh --stop"
+        },
+        {
+          "path": "scripts/engineering/repo/check_scripts_inventory.py",
+          "line": 220,
+          "observed_text": "\"scripts/ops/runtime/neo4j/start-neo4j-audit.sh\","
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ops/runtime/neo4j/start-neo4j-audit.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ops/support/skills/check_ai_skills_layout.sh",
+      "source_lines_reviewed": 8,
+      "tracked_git_blob": "e806d1b84f38d9e83f82b83708d3ef657f3651b6",
+      "worktree_sha256": "998f850777a4a8e20459d7a45a100dbf00f9fe29ab2b6c793079693f14076821",
+      "owner": "@bioetl-platform",
+      "decision": "compatibility_wrapper",
+      "prior_review_by": "2026-11-17",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Skills workflow and ops command map still call compatibility facade; it resolves repo root and execs canonical Codex skills layout check with supplied args. Supporting only.",
+      "verified_references": [
+        {
+          "path": ".github/workflows/skills-consistency.yml",
+          "line": 305,
+          "observed_text": "run: bash scripts/ops/support/skills/check_ai_skills_layout.sh"
+        },
+        {
+          "path": "scripts/ops/__main__.py",
+          "line": 179,
+          "observed_text": "\"check-skills\": \"support/skills/check_ai_skills_layout.sh\","
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ops/support/skills/check_ai_skills_layout.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/shutdown.ps1",
+      "source_lines_reviewed": 7,
+      "tracked_git_blob": "c1183fc21eba6af8cae8ad1d73da503ec34c2411",
+      "worktree_sha256": "47b58220229a436f891adc9d21966bcfe548d51a3ee8890d129aa42cc79c5353",
+      "owner": "@bioetl-platform",
+      "decision": "compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Root PowerShell shutdown only forwards stop to canonical project Compose owner and propagates status. Root wrapper/Docker contract tests retain path; no shared service mutation performed.",
+      "verified_references": [
+        {
+          "path": "tests/architecture/test_docker_runtime_contracts.py",
+          "line": 950,
+          "observed_text": "for name in (\"startup.sh\", \"startup.ps1\", \"shutdown.sh\", \"shutdown.ps1\")"
+        },
+        {
+          "path": "tests/architecture/test_docker_runtime_contracts.py",
+          "line": 1228,
+          "observed_text": "ROOT / \"scripts\" / name for name in (\"startup.ps1\", \"shutdown.ps1\")"
+        },
+        {
+          "path": "tests/architecture/test_root_script_wrapper_surfaces.py",
+          "line": 29,
+          "observed_text": "\"scripts/shutdown.ps1\","
+        },
+        {
+          "path": "tests/architecture/test_root_script_wrapper_surfaces.py",
+          "line": 42,
+          "observed_text": "ROOT / \"scripts\" / \"shutdown.ps1\","
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/shutdown.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/shutdown.sh",
+      "source_lines_reviewed": 5,
+      "tracked_git_blob": "1a660c8b6da27a06c741bf90bebffcd691e18211",
+      "worktree_sha256": "8ae79aa5c8e794c47768cbbbe4659ca704b6ba23659559f1524671a124fd3fef",
+      "owner": "@bioetl-platform",
+      "decision": "compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Root shell shutdown resolves repo root, execs canonical project Compose stop, no independent MCP lifecycle. Wrapper contracts retain source; no service mutation performed.",
+      "verified_references": [
+        {
+          "path": "tests/architecture/test_docker_runtime_contracts.py",
+          "line": 950,
+          "observed_text": "for name in (\"startup.sh\", \"startup.ps1\", \"shutdown.sh\", \"shutdown.ps1\")"
+        },
+        {
+          "path": "tests/architecture/test_root_script_wrapper_surfaces.py",
+          "line": 30,
+          "observed_text": "\"scripts/shutdown.sh\","
+        },
+        {
+          "path": "tests/architecture/test_root_script_wrapper_surfaces.py",
+          "line": 43,
+          "observed_text": "ROOT / \"scripts\" / \"shutdown.sh\","
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/shutdown.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/startup.ps1",
+      "source_lines_reviewed": 16,
+      "tracked_git_blob": "83db95775cb57251a8b3797bec22ba2aa3a5763f",
+      "worktree_sha256": "6dfc37d5c69887acc13e1a3725a5b3eaef92e9e31cdef63214314dd50eaffa6b",
+      "owner": "@bioetl-platform",
+      "decision": "compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Root PowerShell startup uses explicit dev/prod enum, prod forwards Docker start, dev validates on-demand MCP registration without persistent container startup. Root wrapper and secrets policy tests retain behavior; no execution.",
+      "verified_references": [
+        {
+          "path": "tests/architecture/test_docker_runtime_contracts.py",
+          "line": 950,
+          "observed_text": "for name in (\"startup.sh\", \"startup.ps1\", \"shutdown.sh\", \"shutdown.ps1\")"
+        },
+        {
+          "path": "tests/architecture/test_docker_runtime_contracts.py",
+          "line": 1228,
+          "observed_text": "ROOT / \"scripts\" / name for name in (\"startup.ps1\", \"shutdown.ps1\")"
+        },
+        {
+          "path": "tests/architecture/test_gitignore_secret_and_agents_policy.py",
+          "line": 99,
+          "observed_text": "ps1 = (ROOT / \"scripts\" / \"startup.ps1\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "path": "tests/architecture/test_root_script_wrapper_surfaces.py",
+          "line": 27,
+          "observed_text": "\"scripts/startup.ps1\","
+        },
+        {
+          "path": "tests/architecture/test_root_script_wrapper_surfaces.py",
+          "line": 40,
+          "observed_text": "ROOT / \"scripts\" / \"startup.ps1\","
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/startup.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/startup.sh",
+      "source_lines_reviewed": 10,
+      "tracked_git_blob": "ce74a330d8fb20604eb45865dcc7b9dfa98f9b75",
+      "worktree_sha256": "e64732880fc0ad52040e83ed2f0638f90cb50d1c1fb78d8377532461e2e8477b",
+      "owner": "@bioetl-platform",
+      "decision": "compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-02-20",
+      "disposition": "reviewed_renewed",
+      "observation": "Root shell startup chooses prod Docker start or default on-demand MCP check; repo-root resolution and exec retain canonical ownership. Root wrapper tests retain source; no execution.",
+      "verified_references": [
+        {
+          "path": "tests/architecture/test_docker_runtime_contracts.py",
+          "line": 950,
+          "observed_text": "for name in (\"startup.sh\", \"startup.ps1\", \"shutdown.sh\", \"shutdown.ps1\")"
+        },
+        {
+          "path": "tests/architecture/test_gitignore_secret_and_agents_policy.py",
+          "line": 98,
+          "observed_text": "sh = (ROOT / \"scripts\" / \"startup.sh\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "path": "tests/architecture/test_root_script_wrapper_surfaces.py",
+          "line": 28,
+          "observed_text": "\"scripts/startup.sh\","
+        },
+        {
+          "path": "tests/architecture/test_root_script_wrapper_surfaces.py",
+          "line": 41,
+          "observed_text": "ROOT / \"scripts\" / \"startup.sh\","
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/startup.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    },
+    {
+      "path": "scripts/ai/mcp/mcp_dockerhub_wrapper.ps1",
+      "source_lines_reviewed": 76,
+      "tracked_git_blob": "192b8b98c6e25f1941d38689b42389db5ad28716",
+      "worktree_sha256": "626adae783a63d62a5054e84771a0290707d0d9c2253e45d55d7f1ef81ef2d1b",
+      "owner": "@bioetl-platform",
+      "decision": "windows_compatibility_wrapper",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-01-05",
+      "disposition": "reviewed_renewed",
+      "observation": "Documented Windows DockerHub gateway companion aliases credentials, validates before materializing temporary secret file, removes it in finally after gateway launch. Resolver currently runs before try, so resolver failure can leave file; retain compatibility decision with priority cleanup hardening and no live invocation.",
+      "verified_references": [
+        {
+          "path": "docs/00-project/ai/mcp-governance.md",
+          "line": 213,
+          "observed_text": "`scripts/ai/mcp/mcp_dockerhub_wrapper.ps1` (Windows)"
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ai/mcp/mcp_dockerhub_wrapper.ps1",
+        "syntax": "PASS",
+        "error_count": 0
+      }
+    },
+    {
+      "path": "scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh",
+      "source_lines_reviewed": 77,
+      "tracked_git_blob": "f88829af49de300fbbd98f4197a3e5d0db2f2f29",
+      "worktree_sha256": "cd0464c02f6b0903a6cd2784b506f6f12f0eb0fae0abbfa5724fea613dd60b17",
+      "owner": "@bioetl-platform",
+      "decision": "legacy_manual_utility",
+      "prior_review_by": "2026-09-30",
+      "next_review_by": "2027-01-05",
+      "disposition": "reviewed_renewed",
+      "observation": "Grafana README documents optional Docker screenshot fallback. It enforces pinned image digest and lock-based browser runtime, mounts capture/lock scripts read-only, writes only supplied screenshot output/cache. Credentials are passed as Docker -e values; retain manual fallback and harden transport before expansion. No browser or live Grafana execution.",
+      "verified_references": [
+        {
+          "path": "grafana/README.md",
+          "line": 227,
+          "observed_text": "> `bash scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh`."
+        },
+        {
+          "path": "scripts/engineering/ci/pr_lane_results.py",
+          "line": 4326,
+          "observed_text": "\"scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh\": ("
+        },
+        {
+          "path": "tests/unit/repo_backed/scripts/ai/test_npm_runtime_contract.py",
+          "line": 164,
+          "observed_text": "ROOT / \"scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh\""
+        },
+        {
+          "path": "tests/unit/repo_backed/scripts/ai/test_npm_runtime_contract.py",
+          "line": 377,
+          "observed_text": "ROOT / \"scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh\""
+        }
+      ],
+      "syntax_check": {
+        "path": "scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh",
+        "syntax": "PASS",
+        "method": "Git Bash -n",
+        "returncode": 0
+      }
+    }
+  ]
+}

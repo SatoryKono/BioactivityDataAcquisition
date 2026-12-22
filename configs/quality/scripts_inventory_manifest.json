@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-22T17:42:58.994189+00:00",
+  "generated_at": "2026-12-22T18:30:39.200546+00:00",
   "summary": {
     "total_scripts": 811,
     "status_counts": {
@@ -699,7 +699,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2096,
+          "line": 2099,
           "source_group": "scripts",
           "text": "\"scripts/ai/codex/helper/ensure-mcp.sh\","
         }
@@ -804,8 +804,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "internal_helper_orphan",
-      "review_by": "2026-11-17",
-      "next_step": "Retain only as the bounded non-interactive WSL helper used to avoid Codex launch hangs while the surrounding Windows bootstrap flow is still being consolidated; remove it if launch-codex-wsl.ps1 is retired or rewritten onto a different startup path. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17."
+      "review_by": "2027-01-21",
+      "next_step": "Retain only as the bounded non-interactive WSL helper used to avoid Codex launch hangs while the surrounding Windows bootstrap flow is still being consolidated; remove it if launch-codex-wsl.ps1 is retired or rewritten onto a different startup path. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Documented WSL noninteractive compatibility path remains in codex-paths and helper README. It suppresses npm prompts, checks auth through codex-auth-lib and execs run-codex.sh with stdin closed. No tracked direct launcher reference was found in the inventory; retain bounded orphan status pending caller retirement, not active use. Confirmed reference docs/03-guides/development/codex-paths.md:38. Next review 2027-01-21."
     },
     {
       "path": "scripts/ai/codex/helper/setup-env.sh",
@@ -1089,8 +1089,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as a sourced WSL proxy environment helper for Codex setup flows; keep it supporting unless it becomes a standalone, documented CLI entrypoint."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as a sourced WSL proxy environment helper for Codex setup flows; keep it supporting unless it becomes a standalone, documented CLI entrypoint. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Sourced adapter delegates to the shared engineering WSL proxy helper, fails if absent and sets a browser command only when Windows cmd exists. setup-wsl and setup-wsl-complete retain named compatibility handling; no standalone launch. Confirmed reference scripts/ai/codex/helper/README.md:33. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/codex/hook_inventory.py",
@@ -1577,13 +1577,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 289,
+          "line": 292,
           "source_group": "scripts",
           "text": "\"scripts/ai/codex/native_runtime_contract.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1874,
+          "line": 1877,
           "source_group": "scripts",
           "text": "\"scripts/ai/codex/native_runtime_contract.py\": ("
         },
@@ -2147,8 +2147,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "compatibility_wrapper",
-      "review_by": "2026-11-30",
-      "next_step": "Retain only as a deprecated read-only canonical skill validator for direct legacy invocations; it must never generate discovery adapters and may be removed after callers use setup_skills.sh --check."
+      "review_by": "2027-02-20",
+      "next_step": "Retain only as a deprecated read-only canonical skill validator for direct legacy invocations; it must never generate discovery adapters and may be removed after callers use setup_skills.sh --check. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Legacy Python entrypoint only calls validate_canonical_skills, emits results and exit code; it writes no discovery adapters. The setup script contract still names this entrypoint. Confirmed reference docs/00-project/governance/script-testing-standards.md:255. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/cursor/setup_cursor.sh",
@@ -2216,7 +2216,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2138,
+          "line": 2141,
           "source_group": "scripts",
           "text": "\"scripts/ai/cursor/setup_skills.sh\","
         },
@@ -2286,8 +2286,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-11-17",
-      "next_step": "Retain only as the Windows compatibility launcher that delegates through scripts/ai/gemini/gemini-interactive.sh; remove it once callers migrate to the canonical scripts/ai/gemini/run-gemini.ps1 or run-gemini.sh launcher surface. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17."
+      "review_by": "2027-02-20",
+      "next_step": "Retain only as the Windows compatibility launcher that delegates through scripts/ai/gemini/gemini-interactive.sh; remove it once callers migrate to the canonical scripts/ai/gemini/run-gemini.ps1 or run-gemini.sh launcher surface. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: PowerShell compatibility launcher imports the WSL helper, converts the repo path, forwards all remaining arguments and propagates the shell launcher exit code; existing setup guide retains Windows invocation. Confirmed reference scripts/ai/gemini/GEMINI_INTERACTIVE_GUIDE.md:138. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/gemini/gemini-interactive.sh",
@@ -2347,8 +2347,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "compatibility_wrapper",
-      "review_by": "2026-11-17",
-      "next_step": "Retain only as a backward-compatible Gemini launcher while the canonical interactive entrypoint delegates through scripts/ai/gemini/run-gemini.sh; remove it once callers migrate to the canonical launcher surface. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17."
+      "review_by": "2027-02-20",
+      "next_step": "Retain only as a backward-compatible Gemini launcher while the canonical interactive entrypoint delegates through scripts/ai/gemini/run-gemini.sh; remove it once callers migrate to the canonical launcher surface. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Bash compatibility launcher handles help locally and execs canonical run-gemini.sh with either forwarded prompt or start. PowerShell and optional alias helper still call it. Confirmed reference scripts/ai/gemini/GEMINI_INTERACTIVE_GUIDE.md:139. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/gemini/headless.ps1",
@@ -2450,8 +2450,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the Windows wrapper around the Gemini shell environment-check helper; keep it supporting unless it becomes a standalone documented entrypoint."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the Windows wrapper around the Gemini shell environment-check helper; keep it supporting unless it becomes a standalone documented entrypoint. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Windows helper delegates check-env to the canonical shell script through wsl-support and propagates exit code. No direct external caller was established beyond explicit inventory classification; retain supporting status until owner reviews removal of the paired check. Confirmed reference scripts/engineering/repo/check_scripts_inventory.py:210. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/gemini/helper/check-env.sh",
@@ -3147,8 +3147,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-09-30",
-      "next_step": "Retain only as a bounded local diagnostic that reports MCP .env key presence and lengths without printing values; prefer the canonical MCP check workflow for routine validation and remove this helper once token diagnostics are consolidated."
+      "review_by": "2027-01-21",
+      "next_step": "Retain only as a bounded local diagnostic that reports MCP .env key presence and lengths without printing values; prefer the canonical MCP check workflow for routine validation and remove this helper once token diagnostics are consolidated. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Diagnostic parses dotenv assignments and reports only key presence/length; doctor imports load_dotenv and an existing parser test covers it. No credential values are emitted by the CLI. Confirmed reference docs/00-project/governance/script-testing-standards.md:260. Next review 2027-01-21."
     },
     {
       "path": "scripts/ai/mcp/_patch_grok_mcp_tokens.py",
@@ -3190,7 +3190,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 779,
+          "line": 782,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/amp_memory_wrapper.sh\": ("
         },
@@ -3209,8 +3209,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "mcp_compatibility_wrapper",
-      "review_by": "2026-12-20",
-      "next_step": "Retain as the Amp-specific MCP environment compatibility adapter before the shared memory wrapper; it is not a standalone operator entrypoint."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the Amp-specific MCP environment compatibility adapter before the shared memory wrapper; it is not a standalone operator entrypoint. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Amp adapter resolves an inherited memory path and discards it outside repo MCP cache before execing shared memory wrapper. Memory persistence contract and PR routing still reference it. Confirmed reference scripts/engineering/ci/pr_lane_results.py:775. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/check.sh",
@@ -3263,7 +3263,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3718,
+          "line": 3721,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/check.sh\": ("
         }
@@ -3456,7 +3456,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2122,
+          "line": 2125,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/github-mcp-wrapper.ps1\","
         },
@@ -3525,7 +3525,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2123,
+          "line": 2126,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/github-mcp-wrapper.sh\","
         },
@@ -3571,8 +3571,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the Windows-side companion for the canonical ADR Analysis MCP wrapper generated on Windows; keep it supporting unless tracked Windows runtime configs become first-class governed artifacts."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the Windows-side companion for the canonical ADR Analysis MCP wrapper generated on Windows; keep it supporting unless tracked Windows runtime configs become first-class governed artifacts. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: ADR Analysis Windows transport roots project and ADR path, uses prompt-only default, suppresses native install by default and supports validate-only before pinned stdio server. Catalog and paired wrapper contract justify compatibility. Confirmed reference docs/00-project/ai/mcp-governance.md:152. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_adr_analysis_wrapper.sh",
@@ -3595,7 +3595,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2098,
+          "line": 2101,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_adr_analysis_wrapper.sh\","
         },
@@ -3608,8 +3608,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "mcp_compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the MCP transport wrapper for ADR Analysis while canonical MCP configs route through it; keep it supporting unless it becomes a standalone governed CLI entrypoint."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the MCP transport wrapper for ADR Analysis while canonical MCP configs route through it; keep it supporting unless it becomes a standalone governed CLI entrypoint. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Tracked MCP projection uses this ADR Analysis shell transport; repo env loading skips local overlay, prompt-only remains keyless, validate-only precedes pinned node package and npm script policy is scoped to child. Confirmed reference docs/00-project/ai/mcp-governance.md:152. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_ast_grep_wrapper.ps1",
@@ -3620,7 +3620,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2145,
+          "line": 2148,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_ast_grep_wrapper.ps1\","
         },
@@ -3633,8 +3633,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the Windows-side companion for the canonical AST Grep MCP wrapper generated on Windows; keep it supporting unless tracked Windows runtime configs become first-class governed artifacts."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the Windows-side companion for the canonical AST Grep MCP wrapper generated on Windows; keep it supporting unless tracked Windows runtime configs become first-class governed artifacts. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Windows AST Grep transport first tries owned host route and accepts fallback only on 78, then uses pinned primary/mirror stdio packages. Catalog wrapper selection contract still asserts the Windows path. Confirmed reference scripts/engineering/ci/pr_lane_results.py:2130. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_ast_grep_wrapper.sh",
@@ -3663,7 +3663,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2166,
+          "line": 2169,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_ast_grep_wrapper.sh\","
         },
@@ -3688,8 +3688,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "mcp_compatibility_wrapper",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the catalog-selected AST Grep transport implementation behind scripts.ai.mcp wrappers; keep it supporting during the compatibility transition and retire the shell implementation after a platform-neutral backend replaces it."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the catalog-selected AST Grep transport implementation behind scripts.ai.mcp wrappers; keep it supporting during the compatibility transition and retire the shell implementation after a platform-neutral backend replaces it. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Tracked AST Grep projection selects shell implementation. Owned host route has same 78-only local fallback and pinned primary/mirror transport; validate-only checks npx without launching a server. Confirmed reference docs/00-project/ai/agents/guides/MUSE.md:75. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_brave_search_wrapper.ps1",
@@ -3700,7 +3700,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2146,
+          "line": 2149,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_brave_search_wrapper.ps1\","
         },
@@ -3731,8 +3731,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-11-17",
-      "next_step": "Retain as the Windows-side companion for the canonical Brave Search MCP wrapper while Linux/WSL configs actively reference the .sh wrapper; promote only if Windows MCP configs become first-class tracked artifacts. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the Windows-side companion for the canonical Brave Search MCP wrapper while Linux/WSL configs actively reference the .sh wrapper; promote only if Windows MCP configs become first-class tracked artifacts. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Windows Brave transport uses owned host route first and local fallback only on 78, validates key before Docker launch, limits pruning to exited matching containers. Token and setup contract retain this route. Confirmed reference scripts/engineering/ci/pr_lane_results.py:2131. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_brave_search_wrapper.sh",
@@ -3761,7 +3761,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2147,
+          "line": 2150,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_brave_search_wrapper.sh\","
         },
@@ -3807,8 +3807,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the Windows-side companion for the canonical Code Analyzer MCP wrapper generated on Windows; keep it supporting unless tracked Windows runtime configs become first-class governed artifacts."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the Windows-side companion for the canonical Code Analyzer MCP wrapper generated on Windows; keep it supporting unless tracked Windows runtime configs become first-class governed artifacts. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Windows Code Analyzer resolves project root, skips local overlay and ends validate-only before pinned npm stdio tool. Shared catalog stem and documented companion route retain Windows compatibility. Confirmed reference docs/00-project/ai/mcp-governance.md:172. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_code_analyzer_wrapper.sh",
@@ -3843,15 +3843,15 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2099,
+          "line": 2102,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_code_analyzer_wrapper.sh\","
         }
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "mcp_compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the MCP transport wrapper for Code Analyzer while canonical MCP configs route through it; keep it supporting unless it becomes a standalone governed CLI entrypoint."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the MCP transport wrapper for Code Analyzer while canonical MCP configs route through it; keep it supporting unless it becomes a standalone governed CLI entrypoint. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Tracked Code Analyzer MCP projection uses this shell wrapper. It sets repo-scoped caches/project path and uses pinned npm package after validate-only; no dependency installation during review. Confirmed reference docs/00-project/ai/mcp-governance.md:172. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_code_interpreter_wrapper.ps1",
@@ -3900,7 +3900,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2148,
+          "line": 2151,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_context7_wrapper.ps1\","
         },
@@ -3919,8 +3919,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-11-17",
-      "next_step": "Retain as the Windows-side companion for the canonical Context7 MCP wrapper while Linux/WSL configs actively reference the .sh wrapper; promote only if Windows MCP configs become first-class tracked artifacts. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the Windows-side companion for the canonical Context7 MCP wrapper while Linux/WSL configs actively reference the .sh wrapper; promote only if Windows MCP configs become first-class tracked artifacts. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Windows Context7 first routes to owned host and uses local only on 78; optional token validator and inherited env avoid credential argv, pinned stdio package remains catalog-selected. Confirmed reference scripts/engineering/ci/pr_lane_results.py:2133. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_context7_wrapper.sh",
@@ -3943,7 +3943,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2167,
+          "line": 2170,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_context7_wrapper.sh\","
         },
@@ -3994,7 +3994,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3670,
+          "line": 3673,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_deja_wrapper.ps1\": ("
         },
@@ -4055,15 +4055,15 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2100,
+          "line": 2103,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_deja_wrapper.sh\","
         }
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "mcp_compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the MCP transport wrapper for deja while canonical MCP configs route through it; keep it supporting unless it becomes a standalone governed CLI entrypoint."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the MCP transport wrapper for deja while canonical MCP configs route through it; keep it supporting unless it becomes a standalone governed CLI entrypoint. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Tracked deja projection prefers installed binary with mcp subcommand, otherwise pinned npm package, sets recall to repository AGENTS and validation before launch. Keep compatibility transport. Confirmed reference docs/00-project/ai/mcp-governance.md:146. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_docker_docs_wrapper.sh",
@@ -4081,8 +4081,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "mcp_compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the MCP wrapper for Docker Docs server integration; keep it supporting unless it becomes a governed CI workflow or first-class MCP entrypoint."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the MCP wrapper for Docker Docs server integration; keep it supporting unless it becomes a governed CI workflow or first-class MCP entrypoint. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Documented Docker Docs optional gateway transport resolves explicit Docker MCP gateway then selects docker-docs/stdio; supporting only, no active catalog selection asserted. Confirmed reference docs/00-project/ai/mcp-governance.md:211. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_docker_wrapper.ps1",
@@ -4106,8 +4106,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-11-17",
-      "next_step": "Retain as the Windows-side companion for the canonical Docker MCP wrapper while Linux/WSL configs actively reference the .sh wrapper; promote only if Windows MCP configs become first-class tracked artifacts. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the Windows-side companion for the canonical Docker MCP wrapper while Linux/WSL configs actively reference the .sh wrapper; promote only if Windows MCP configs become first-class tracked artifacts. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Windows Docker wrapper resolves Docker Desktop MCP gateway, pins server= docker and stdio, propagates exit status. Grok fixture and Docker runtime contract retain this companion. Confirmed reference scripts/ops/runtime/mcp/tests/apply-shared-to-grok.fixture.ps1:37. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_docker_wrapper.sh",
@@ -4144,8 +4144,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the Windows-side companion for the canonical DockerHub MCP wrapper while Linux/WSL configs actively reference the .sh wrapper; promote only if Windows MCP configs become first-class tracked artifacts."
+      "review_by": "2027-01-05",
+      "next_step": "Retain as the Windows-side companion for the canonical DockerHub MCP wrapper while Linux/WSL configs actively reference the .sh wrapper; promote only if Windows MCP configs become first-class tracked artifacts. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Documented Windows DockerHub gateway companion aliases credentials, validates before materializing temporary secret file, removes it in finally after gateway launch. Resolver currently runs before try, so resolver failure can leave file; retain compatibility decision with priority cleanup hardening and no live invocation. Confirmed reference docs/00-project/ai/mcp-governance.md:213. Next review 2027-01-05."
     },
     {
       "path": "scripts/ai/mcp/mcp_dockerhub_wrapper.sh",
@@ -4163,8 +4163,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "mcp_compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the MCP wrapper for DockerHub server integration; keep it supporting unless it becomes a governed CI workflow or first-class MCP entrypoint."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the MCP wrapper for DockerHub server integration; keep it supporting unless it becomes a governed CI workflow or first-class MCP entrypoint. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Documented DockerHub optional gateway transport resolves explicit Docker MCP gateway then selects dockerhub/stdio; supporting only, no active catalog selection asserted. Confirmed reference docs/00-project/ai/mcp-governance.md:212. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_fetch_wrapper.ps1",
@@ -4181,7 +4181,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3676,
+          "line": 3679,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.ps1\","
         },
@@ -4254,7 +4254,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3673,
+          "line": 3676,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.sh\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -4287,7 +4287,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3669,
+          "line": 3672,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.ps1\": (NPM_RUNTIME_TEST,),"
         },
@@ -4312,8 +4312,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the Windows-side companion for the canonical filesystem MCP wrapper; keep it supporting while portable tracked projections may select the POSIX wrapper."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the Windows-side companion for the canonical filesystem MCP wrapper; keep it supporting while portable tracked projections may select the POSIX wrapper. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Windows filesystem route validates then restricts owner launcher to readonly policy, expected owner path and hex profile; invokes isolated owned stdio interpreter. Shell wrapper and npm runtime tests still route here. Confirmed reference scripts/ai/mcp/mcp_filesystem_wrapper.sh:11. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_filesystem_wrapper.sh",
@@ -4342,7 +4342,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3668,
+          "line": 3671,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.sh\": (NPM_RUNTIME_TEST,),"
         },
@@ -4394,8 +4394,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the Windows-side companion for the canonical GitHub Actions MCP wrapper generated on Windows; keep it supporting unless tracked Windows runtime configs become first-class governed artifacts."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the Windows-side companion for the canonical GitHub Actions MCP wrapper generated on Windows; keep it supporting unless tracked Windows runtime configs become first-class governed artifacts. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Windows GitHub Actions ops-only transport validates before local checkout or pinned npm fallback; source explicitly excludes daily stable registration. Documented and token contract retain companion. Confirmed reference docs/00-project/ai/mcp-governance.md:180. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_github_actions_wrapper.sh",
@@ -4418,7 +4418,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2101,
+          "line": 2104,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_github_actions_wrapper.sh\","
         },
@@ -4431,8 +4431,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "mcp_compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the MCP transport wrapper for GitHub Actions while canonical MCP configs route through it; keep it supporting unless it becomes a standalone governed CLI entrypoint."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the MCP transport wrapper for GitHub Actions while canonical MCP configs route through it; keep it supporting unless it becomes a standalone governed CLI entrypoint. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Tracked GitHub Actions ops projection retains shell transport with exact local checkout preference and pinned npm fallback, validate-only before executable and stable profile exclusion documented. Confirmed reference docs/00-project/ai/mcp-governance.md:180. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_memory_wrapper.ps1",
@@ -4449,7 +4449,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2104,
+          "line": 2107,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_memory_wrapper.ps1\","
         },
@@ -4506,7 +4506,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2105,
+          "line": 2108,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_memory_wrapper.sh\","
         },
@@ -4558,8 +4558,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-11-17",
-      "next_step": "Retain as the Windows-side companion for the canonical Mermaid MCP wrapper while Linux/WSL configs actively reference the .sh wrapper; promote only if Windows MCP configs become first-class tracked artifacts. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the Windows-side companion for the canonical Mermaid MCP wrapper while Linux/WSL configs actively reference the .sh wrapper; promote only if Windows MCP configs become first-class tracked artifacts. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Mermaid Windows transport restricts streamable bind to loopback and endpoint/port range, uses pinned package and local browser cache. WSL script and Windows bridge call it. Browser download is operational and was not invoked. Confirmed reference scripts/ai/mcp/mcp_mermaid_wrapper.sh:10. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_mermaid_wrapper.sh",
@@ -4583,8 +4583,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "mcp_compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the MCP wrapper for Mermaid diagram server integration; keep it supporting unless it becomes a governed CI workflow or first-class MCP entrypoint."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the MCP wrapper for Mermaid diagram server integration; keep it supporting unless it becomes a governed CI workflow or first-class MCP entrypoint. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Tracked Mermaid projection selects shell route, delegates WSL to Windows stdio launcher and otherwise runs same pinned node package with local cache. Package-pin check still names it. Confirmed reference scripts/ai/.mcp.json:90. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_mutmut_wrapper.ps1",
@@ -4608,8 +4608,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the Windows-side companion for the canonical mutmut MCP wrapper generated on Windows; keep it supporting unless tracked Windows runtime configs become first-class governed artifacts."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the Windows-side companion for the canonical mutmut MCP wrapper generated on Windows; keep it supporting unless tracked Windows runtime configs become first-class governed artifacts. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Windows mutmut transport initializes repo cache, validate-only before uvx launch and immutable upstream commit. Paired shell contract retains this companion; validate-only may create cache dirs, not invoked. Confirmed reference docs/00-project/ai/mcp-governance.md:159. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_mutmut_wrapper.sh",
@@ -4639,8 +4639,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "mcp_compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the MCP transport wrapper for mutmut while canonical MCP configs route through it; keep it supporting unless it becomes a standalone governed CLI entrypoint."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the MCP transport wrapper for mutmut while canonical MCP configs route through it; keep it supporting unless it becomes a standalone governed CLI entrypoint. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Tracked mutmut projection uses shell implementation with repo caches and same immutable upstream commit, validate-only before network bypass and uvx exec. Cache dirs are created only during invocation, not review. Confirmed reference docs/00-project/ai/mcp-governance.md:159. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_needle_wrapper.sh",
@@ -4658,8 +4658,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "mcp_compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the MCP wrapper for Needle search server integration; keep it supporting unless it becomes a governed CI workflow or first-class MCP entrypoint."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the MCP wrapper for Needle search server integration; keep it supporting unless it becomes a governed CI workflow or first-class MCP entrypoint. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Documented Needle optional gateway transport resolves explicit Docker MCP gateway then selects needle/stdio; supporting only, no active catalog selection asserted. Confirmed reference docs/00-project/ai/mcp-governance.md:214. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_neo4j_cypher_wrapper.ps1",
@@ -4670,7 +4670,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2106,
+          "line": 2109,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_neo4j_cypher_wrapper.ps1\","
         },
@@ -4689,8 +4689,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-11-17",
-      "next_step": "Retain as the Windows-side companion for the canonical Neo4j Cypher MCP wrapper while Linux/WSL configs actively reference the .sh wrapper; promote only if Windows MCP configs become first-class tracked artifacts. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the Windows-side companion for the canonical Neo4j Cypher MCP wrapper while Linux/WSL configs actively reference the .sh wrapper; promote only if Windows MCP configs become first-class tracked artifacts. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Windows Neo4j Cypher wrapper resolves credential aliases, refuses missing user/password and validates before pinned node client. Secret fields stay in environment; token and wrapper contracts still reference it. Confirmed reference scripts/engineering/ci/pr_lane_results.py:2091. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_neo4j_cypher_wrapper.sh",
@@ -4713,7 +4713,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2107,
+          "line": 2110,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_neo4j_cypher_wrapper.sh\","
         },
@@ -4746,7 +4746,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2108,
+          "line": 2111,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_neo4j_memory_wrapper.ps1\","
         },
@@ -4759,8 +4759,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-11-17",
-      "next_step": "Retain as the Windows-side companion for the canonical Neo4j Memory MCP wrapper while Linux/WSL configs actively reference the .sh wrapper; promote only if Windows MCP configs become first-class tracked artifacts. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the Windows-side companion for the canonical Neo4j Memory MCP wrapper while Linux/WSL configs actively reference the .sh wrapper; promote only if Windows MCP configs become first-class tracked artifacts. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Windows Neo4j Memory wrapper parses aliases or NEO4J_AUTH and refuses missing credentials before pinned node transport. Existing token gate and catalog stem still retain companion. Confirmed reference scripts/engineering/ci/pr_lane_results.py:2093. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/mcp_neo4j_memory_wrapper.sh",
@@ -4835,8 +4835,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "mcp_compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the MCP wrapper for Paper Search server integration; keep it supporting unless it becomes a governed CI workflow or first-class MCP entrypoint."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the MCP wrapper for Paper Search server integration; keep it supporting unless it becomes a governed CI workflow or first-class MCP entrypoint. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Documented Paper Search optional gateway transport resolves explicit Docker MCP gateway then selects paper-search/stdio; supporting only, no active catalog selection asserted. Confirmed reference docs/00-project/ai/mcp-governance.md:215. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/memory_reconciliation.py",
@@ -5030,7 +5030,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 785,
+          "line": 788,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/public_fetch_wrapper.sh\","
         },
@@ -5043,8 +5043,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "mcp_compatibility_wrapper",
-      "review_by": "2026-12-18",
-      "next_step": "Retain as the Linux-only Amp public Fetch launcher from .amp/settings.json; keep the registered Windows owner independent. Recheck fixed public-egress limits and the isolated hash-locked runtime when the Fetch package changes."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the Linux-only Amp public Fetch launcher from .amp/settings.json; keep the registered Windows owner independent. Recheck fixed public-egress limits and the isolated hash-locked runtime when the Fetch package changes. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Linux-only public fetch transport checks hash-keyed physical runtime, launches isolated Python with cleared environment and leaves Windows owner separate. Amp runbook and PR routing retain it; no external fetch performed. Confirmed reference docs/05-operations/runbooks/amp-orbs.md:136. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/safe_file.py",
@@ -5214,7 +5214,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 786,
+          "line": 789,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/setup_public_fetch.sh\","
         },
@@ -5227,8 +5227,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-18",
-      "next_step": "Retain as the isolated hash-locked installer invoked by the Amp setup hook and Linux qualification job; do not add its SDK dependencies to the BioETL environment."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the isolated hash-locked installer invoked by the Amp setup hook and Linux qualification job; do not add its SDK dependencies to the BioETL environment. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Linux-only setup validates real physical runtime ancestors, uses restrictive umask and hash-locked binary-only uv sync separate from BioETL. skills-consistency workflow and Amp docs still invoke it; installer was not run. Confirmed reference .github/workflows/skills-consistency.yml:96. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/support/docker_cli_resolver.ps1",
@@ -5258,8 +5258,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the PowerShell Docker CLI resolver helper used by MCP wrapper transports; keep it supporting unless Docker CLI discovery becomes a standalone governed MCP command."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the PowerShell Docker CLI resolver helper used by MCP wrapper transports; keep it supporting unless Docker CLI discovery becomes a standalone governed MCP command. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Shared PowerShell resolver tests engine and gateway independently, prefers Docker Desktop for gateway and rejects absent compatible CLI rather than silently changing transport. Docker and DockerHub wrappers call it. Confirmed reference scripts/ai/mcp/mcp_docker_wrapper.ps1:4. Next review 2027-02-20."
     },
     {
       "path": "scripts/ai/mcp/support/docker_cli_resolver.sh",
@@ -5351,7 +5351,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3714,
+          "line": 3717,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/exec_windows_ps1_wrapper.sh\": ("
         },
@@ -5400,7 +5400,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2124,
+          "line": 2127,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/github_project_transport.mjs\","
         },
@@ -5437,7 +5437,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2149,
+          "line": 2152,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/host_transport.mjs\","
         },
@@ -5486,7 +5486,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2150,
+          "line": 2153,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/invoke_host_transport.ps1\","
         },
@@ -5547,7 +5547,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2151,
+          "line": 2154,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/invoke_host_transport.sh\","
         },
@@ -5758,7 +5758,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3677,
+          "line": 3680,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/protected_mcp_python.ps1\","
         },
@@ -5807,13 +5807,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 292,
+          "line": 295,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_runtime.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 789,
+          "line": 792,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_runtime.py\","
         },
@@ -5862,13 +5862,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 290,
+          "line": 293,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_stdio.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 787,
+          "line": 790,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_stdio.py\","
         },
@@ -5905,13 +5905,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 291,
+          "line": 294,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_transport.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 788,
+          "line": 791,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_transport.py\","
         },
@@ -5954,7 +5954,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3710,
+          "line": 3713,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/run_owned_stdio.ps1\": ("
         },
@@ -6117,7 +6117,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3709,
+          "line": 3712,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/uv_resolver.ps1\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -6233,7 +6233,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2103,
+          "line": 2106,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/test_env_loading.sh\","
         },
@@ -7262,8 +7262,8 @@
       ],
       "owner": "@bioetl-dq",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the unified data-quality module dispatcher; keep operator commands routed through python -m scripts.data_quality and do not promote this package boundary into a second command implementation."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the unified data-quality module dispatcher; keep operator commands routed through python -m scripts.data_quality and do not promote this package boundary into a second command implementation. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Unified DQ dispatcher maps five commands to modules through cli_dispatch and owns no implementation. Docs workflow and parity command still invoke this package boundary. Confirmed reference .github/workflows/docs.yml:143. Next review 2027-02-20."
     },
     {
       "path": "scripts/data_quality/check_dq_dsl_parity.py",
@@ -9418,8 +9418,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain only as the legacy root PowerShell Docker setup wrapper while operator references migrate to scripts/ops/docker-setup.ps1; keep it supporting and do not promote root setup launchers back to active script inventory."
+      "review_by": "2027-02-20",
+      "next_step": "Retain only as the legacy root PowerShell Docker setup wrapper while operator references migrate to scripts/ops/docker-setup.ps1; keep it supporting and do not promote root setup launchers back to active script inventory. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Compatibility entrypoint checks canonical ops Docker PowerShell target exists, forwards remaining args and exit status. Root wrapper tests preserve path; docs startup now routes to ops directly. Confirmed reference scripts/shutdown.ps1:6. Next review 2027-02-20."
     },
     {
       "path": "scripts/docker-setup.sh",
@@ -9449,8 +9449,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain only as the legacy root shell Docker setup wrapper while operator references migrate to scripts/ops/docker-setup.sh; keep it supporting and do not promote root setup launchers back to active script inventory."
+      "review_by": "2027-02-20",
+      "next_step": "Retain only as the legacy root shell Docker setup wrapper while operator references migrate to scripts/ops/docker-setup.sh; keep it supporting and do not promote root setup launchers back to active script inventory. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Compatibility entrypoint resolves canonical ops shell target relative to itself, refuses missing script and execs forwarded args. Root wrapper tests preserve path; no Docker action performed. Confirmed reference scripts/shutdown.sh:5. Next review 2027-02-20."
     },
     {
       "path": "scripts/docs/__main__.py",
@@ -9996,8 +9996,8 @@
       ],
       "owner": "@bioetl-docs",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-18",
-      "next_step": "Retain as a shared markdown parsing helper imported by docs checks and docs KPI reporting; keep it non-active unless it is promoted to a standalone docs command surface. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Monthly static lifecycle review 2026-11-18 at e44ca5d22ecc76befca3389e8c27abf4d0de18e0: retained purpose and current tracked caller/command scripts/docs/checks/check_links.py:84; Python syntax and source identity verified. Existing lifecycle decision and owner retained; no runtime or live-service acceptance. Next review 2026-12-18."
+      "review_by": "2027-01-21",
+      "next_step": "Retain as a shared markdown parsing helper imported by docs checks and docs KPI reporting; keep it non-active unless it is promoted to a standalone docs command surface. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Monthly static lifecycle review 2026-11-18 at e44ca5d22ecc76befca3389e8c27abf4d0de18e0: retained purpose and current tracked caller/command scripts/docs/checks/check_links.py:84; Python syntax and source identity verified. Existing lifecycle decision and owner retained; no runtime or live-service acceptance. Next review 2026-12-18. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Shared Markdown module exposes regexes, bounded ATX heading parser and nav extraction. Both check_links and docs KPI import it; existing heading parser test remains. Confirmed reference scripts/docs/README.md:21. Next review 2027-01-21."
     },
     {
       "path": "scripts/docs/common/paths.py",
@@ -10045,8 +10045,8 @@
       ],
       "owner": "@bioetl-docs",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-18",
-      "next_step": "Retain as a shared docs path-policy helper consumed by docs tooling; keep it non-active unless it becomes a documented standalone docs command surface. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Monthly static lifecycle review 2026-11-18 at e44ca5d22ecc76befca3389e8c27abf4d0de18e0: retained purpose and current tracked caller/command scripts/docs/checks/check_links.py:92; Python syntax and source identity verified. Existing lifecycle decision and owner retained; no runtime or live-service acceptance. Next review 2026-12-18."
+      "review_by": "2027-01-21",
+      "next_step": "Retain as a shared docs path-policy helper consumed by docs tooling; keep it non-active unless it becomes a documented standalone docs command surface. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Monthly static lifecycle review 2026-11-18 at e44ca5d22ecc76befca3389e8c27abf4d0de18e0: retained purpose and current tracked caller/command scripts/docs/checks/check_links.py:92; Python syntax and source identity verified. Existing lifecycle decision and owner retained; no runtime or live-service acceptance. Next review 2026-12-18. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Shared docs root/path policy recognizes generated site, merged exports, generated passports and export reports. Link check, KPI and both fixers import it. Confirmed reference scripts/docs/README.md:20. Next review 2027-01-21."
     },
     {
       "path": "scripts/docs/common/xlsx.py",
@@ -10119,8 +10119,8 @@
       ],
       "owner": "@bioetl-docs",
       "lifecycle_decision": "compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as a top-level docs link auto-fix compatibility shim while legacy direct-file invocations still reference the old path; keep it supporting and prefer python -m scripts.docs fix-links-auto."
+      "review_by": "2027-01-05",
+      "next_step": "Retain as a top-level docs link auto-fix compatibility shim while legacy direct-file invocations still reference the old path; keep it supporting and prefer python -m scripts.docs fix-links-auto. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Canonical docs router still exposes this legacy auto-fixer. Source rewrites every underscore in each Markdown file, not just link targets; review found broad write scope. Retain compatibility-only pending targeted rewrite/dry-run design; do not run during lifecycle review. Confirmed reference scripts/docs/README.md:64. Next review 2027-01-05."
     },
     {
       "path": "scripts/docs/fixers/fix_links_explicit.py",
@@ -10144,8 +10144,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-18",
-      "next_step": "Retain as an internal implementation module invoked through the canonical docs command surface; keep it supporting unless it becomes a documented standalone entrypoint. Monthly static lifecycle review 2026-11-18 at e44ca5d22ecc76befca3389e8c27abf4d0de18e0: retained purpose and current tracked caller/command scripts/docs/__main__.py:60; Python syntax and source identity verified. Existing lifecycle decision and owner retained; no runtime or live-service acceptance. Next review 2026-12-18."
+      "review_by": "2027-01-21",
+      "next_step": "Retain as an internal implementation module invoked through the canonical docs command surface; keep it supporting unless it becomes a documented standalone entrypoint. Monthly static lifecycle review 2026-11-18 at e44ca5d22ecc76befca3389e8c27abf4d0de18e0: retained purpose and current tracked caller/command scripts/docs/__main__.py:60; Python syntax and source identity verified. Existing lifecycle decision and owner retained; no runtime or live-service acceptance. Next review 2026-12-18. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Docs router still exposes the explicit link map and narrow architecture RULES rewrite. It changes docs files only when content differs; manual write operation, not invoked. Confirmed reference scripts/docs/README.md:65. Next review 2027-01-21."
     },
     {
       "path": "scripts/docs/fixers/link_warnings.py",
@@ -10807,8 +10807,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the internal manual-sidecar helper behind the canonical docs passport command; keep it supporting rather than exposing another standalone script surface."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the internal manual-sidecar helper behind the canonical docs passport command; keep it supporting rather than exposing another standalone script surface. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Passport projector imports strict optional sidecar loader. It rejects non-mapping/unknown keys, missing owner approval or owner; no source fact overrides accepted. Existing passport projector tests cover it. Confirmed reference scripts/docs/passports/projector.py:19. Next review 2027-02-20."
     },
     {
       "path": "scripts/docs/passports/markdown_renderer.py",
@@ -10944,8 +10944,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-18",
-      "next_step": "Retain as the shared source-fact extraction helper used by passport and diagram tooling; keep it supporting unless it becomes a documented standalone entrypoint. Monthly static lifecycle review 2026-11-18 at e44ca5d22ecc76befca3389e8c27abf4d0de18e0: retained purpose and current tracked caller/command scripts/diagrams/render/pipeline_dataflow_ir.py:21; Python syntax and source identity verified. Existing lifecycle decision and owner retained; no runtime or live-service acceptance. Next review 2026-12-18."
+      "review_by": "2027-01-21",
+      "next_step": "Retain as the shared source-fact extraction helper used by passport and diagram tooling; keep it supporting unless it becomes a documented standalone entrypoint. Monthly static lifecycle review 2026-11-18 at e44ca5d22ecc76befca3389e8c27abf4d0de18e0: retained purpose and current tracked caller/command scripts/diagrams/render/pipeline_dataflow_ir.py:21; Python syntax and source identity verified. Existing lifecycle decision and owner retained; no runtime or live-service acceptance. Next review 2026-12-18. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Passport and diagram IR import same effective config loader, converting sorted string-keyed values/path to JSON-compatible projection. Pure helper preserves shared canonical source facts. Confirmed reference scripts/diagrams/render/pipeline_dataflow_ir.py:21. Next review 2027-01-21."
     },
     {
       "path": "scripts/docs/passports/validation.py",
@@ -11894,7 +11894,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3658,
+          "line": 3661,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/nightly_shadow_archive.py\": NIGHTLY_SHADOW_TESTS,"
         },
@@ -12090,7 +12090,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3515,
+          "line": 3518,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/presubmit_gate.py\": ("
         },
@@ -12133,7 +12133,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3737,
+          "line": 3740,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/publish_docker_image.sh\": ("
         },
@@ -13192,8 +13192,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-18",
-      "next_step": "Retain the shared JSON/Markdown publisher used by architecture-suite, VCR-corpus and weak-assert reporters. It resolves both destinations before publication and reuses confined atomic text output; added with exercised distinct-destination regressions during the 2026-11-18 lifecycle review."
+      "review_by": "2027-02-20",
+      "next_step": "Retain the shared JSON/Markdown publisher used by architecture-suite, VCR-corpus and weak-assert reporters. It resolves both destinations before publication and reuses confined atomic text output; added with exercised distinct-destination regressions during the 2026-11-18 lifecycle review. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Architecture-suite, VCR and weak-assert reporters share destination resolve, staged output and atomic publication, with distinct-destination toolkit path; existing lifecycle output tests exercise it. Confirmed reference scripts/engineering/qa/report_architecture_suite_burndown.py:13. Next review 2027-02-20."
     },
     {
       "path": "scripts/engineering/dev/.wsl-vpn-fix.ps1",
@@ -13483,7 +13483,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 928,
+          "line": 931,
           "source_group": "scripts",
           "text": "\"scripts/engineering/dev/pretest_guardrails.ps1\": (SCOPED_CHECKS_TEST,),"
         },
@@ -14206,7 +14206,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 933,
+          "line": 936,
           "source_group": "scripts",
           "text": "\"scripts/engineering/dev/setup_bioetl_wsl.ps1\": ("
         },
@@ -14574,7 +14574,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3018,
+          "line": 3021,
           "source_group": "scripts",
           "text": "\"scripts/engineering/dev/zed_mypy.py\","
         },
@@ -15102,8 +15102,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the shared billing record schema imported by the pipeline and validator; keep it supporting because it is a library module."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the shared billing record schema imported by the pipeline and validator; keep it supporting because it is a library module. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Pipeline and validator import decimal billing schema, reject binary floats/implicit currency, check gross less discount equals net and hide inputs in errors. Existing billing tests retain library use. Confirmed reference docs/02-architecture/finances-github-billing.md:51. Next review 2027-02-20."
     },
     {
       "path": "scripts/engineering/finances/github_billing_validator.py",
@@ -15217,8 +15217,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as a manual hash-equivalence helper for the eager versus lazy Silver read measurements; do not promote it to a product entrypoint."
+      "review_by": "2027-01-21",
+      "next_step": "Retain as a manual hash-equivalence helper for the eager versus lazy Silver read measurements; do not promote it to a product entrypoint. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Manual performance driver imports hash-equivalence helper for eager/lazy parquet, comparing names and row-hash bytes, explicit mismatch exit. Existing eager/lazy report tests refer to it; no production data read. Confirmed reference scripts/engineering/performance/generate_report.py:315. Next review 2027-01-21."
     },
     {
       "path": "scripts/engineering/performance/generate_report.py",
@@ -15323,8 +15323,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the manual driver for eager versus lazy Silver read measurements; do not promote it to a product entrypoint."
+      "review_by": "2027-01-05",
+      "next_step": "Retain as the manual driver for eager versus lazy Silver read measurements; do not promote it to a product entrypoint. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Measurement report names this manual driver. It records tool versions and commit, prepares large fixture sizes, measures isolated eager/lazy commands and validates hashes before report. It writes raw logs in fixed target; do not rerun over existing measurements without explicit output isolation. Confirmed reference scripts/engineering/performance/generate_report.py:314. Next review 2027-01-05."
     },
     {
       "path": "scripts/engineering/qa/__main__.py",
@@ -15424,8 +15424,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-12-07",
-      "next_step": "Retain historical report reproduction source under scripts rather than executable code in reports; no automatic invocation or new public entry point. 2026-11-07 review: this writes the issue-specific closeout JSON from the coverage inventory. Keep historical/manual; no Make, workflow or QA router callers found."
+      "review_by": "2027-01-21",
+      "next_step": "Retain historical report reproduction source under scripts rather than executable code in reports; no automatic invocation or new public entry point. 2026-11-07 review: this writes the issue-specific closeout JSON from the coverage inventory. Keep historical/manual; no Make, workflow or QA router callers found. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: CI workflow map documents historical issue 5376 helper. It reads accepted module inventory, updates only current fields, checks historical delta/removed module and regressed status before writing. No fresh coverage claim and no automatic invocation. Confirmed reference docs/05-operations/ci-workflow-map.md:669. Next review 2027-01-21."
     },
     {
       "path": "scripts/engineering/qa/_tracked_glob.py",
@@ -15510,8 +15510,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "compatibility_wrapper",
-      "review_by": "2026-11-17",
-      "next_step": "Retain only as the compatibility wrapper for the legacy AST duplicate-function analyzer under src/tools/scripts/duplicate_function_analyzer.py; remove the wrapper when documented callers move to the canonical implementation or the analyzer is retired. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17."
+      "review_by": "2027-02-20",
+      "next_step": "Retain only as the compatibility wrapper for the legacy AST duplicate-function analyzer under src/tools/scripts/duplicate_function_analyzer.py; remove the wrapper when documented callers move to the canonical implementation or the analyzer is retired. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: QA router still exposes compatibility duplicate analyzer, resolves canonical legacy path and fails if missing before runpy. Retain until legacy analyzer is retired; no analyzer execution necessary for static review. Confirmed reference scripts/engineering/qa/README.md:90. Next review 2027-02-20."
     },
     {
       "path": "scripts/engineering/qa/assemble_observability_closure_evidence.py",
@@ -16495,8 +16495,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-18",
-      "next_step": "Retain as the shared config-surface governance helper while canonical matrix generation and adjacent backlog scripts still import its sanctioned partial-key policy; fold it into a broader schema/governance helper only if those surfaces consolidate. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Monthly static lifecycle review 2026-11-18 at e44ca5d22ecc76befca3389e8c27abf4d0de18e0: retained purpose and current tracked caller/command scripts/engineering/qa/report_config_surface_backlog.py:20; Python syntax and source identity verified. Existing lifecycle decision and owner retained; no runtime or live-service acceptance. Next review 2026-12-18."
+      "review_by": "2027-01-21",
+      "next_step": "Retain as the shared config-surface governance helper while canonical matrix generation and adjacent backlog scripts still import its sanctioned partial-key policy; fold it into a broader schema/governance helper only if those surfaces consolidate. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Monthly static lifecycle review 2026-11-18 at e44ca5d22ecc76befca3389e8c27abf4d0de18e0: retained purpose and current tracked caller/command scripts/engineering/qa/report_config_surface_backlog.py:20; Python syntax and source identity verified. Existing lifecycle decision and owner retained; no runtime or live-service acceptance. Next review 2026-12-18. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Config matrix and backlog import intentional partial-key predicates; source keeps explicit prefix allowlist and no writes. Existing residual plateau test references same constants. Confirmed reference docs/filters/inventory-baseline.csv:174. Next review 2027-01-21."
     },
     {
       "path": "scripts/engineering/qa/count_source_lines.py",
@@ -16514,8 +16514,8 @@
       ],
       "owner": "@bioetl-architecture",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-09-30",
-      "next_step": "Consolidate this manual source-line counter with the canonical module-coverage inventory reporting path, then remove the duplicate utility after its output contract is covered."
+      "review_by": "2027-01-05",
+      "next_step": "Consolidate this manual source-line counter with the canonical module-coverage inventory reporting path, then remove the duplicate utility after its output contract is covered. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Legacy line-count display is documented duplicate slated consolidation. It counts all physical lines but attempts to make a relative source path relative to absolute cwd, which can raise ValueError. Retain legacy decision pending removal/contract alignment; do not treat as usable measurement. Confirmed reference scripts/engineering/README.md:40. Next review 2027-01-05."
     },
     {
       "path": "scripts/engineering/qa/dashboard_data_bearing.py",
@@ -16963,8 +16963,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-10-15",
-      "next_step": "Retain as the shared stage-state, baseline, and restoration helper behind the opt-in Docker stability campaign; keep resumability evidence atomic and fail-closed."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the shared stage-state, baseline, and restoration helper behind the opt-in Docker stability campaign; keep resumability evidence atomic and fail-closed. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Docker stability opt-in campaign runner/cycles/promotion/soak import stage state, immutable baseline write and indexed evidence helpers. manager_step delegates with explicit contract/time limit; static review only. Confirmed reference scripts/engineering/qa/docker_stability_campaign/cycles.py:22. Next review 2027-02-20."
     },
     {
       "path": "scripts/engineering/qa/docker_stability_campaign/trivy_baseline.py",
@@ -17164,8 +17164,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-18",
-      "next_step": "Retain as the governed vocabulary-extraction helper while UniProt semantic payload inventory docs and parity checks still consume this generated support surface; only fold it into a broader schema/docs generator when that pipeline is consolidated. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Monthly static lifecycle review 2026-11-18 at e44ca5d22ecc76befca3389e8c27abf4d0de18e0: retained purpose and current tracked caller/command scripts/engineering/qa/report_non_chembl_observed_value_inventory.py:25; Python syntax and source identity verified. Existing lifecycle decision and owner retained; no runtime or live-service acceptance. Next review 2026-12-18."
+      "review_by": "2027-01-21",
+      "next_step": "Retain as the governed vocabulary-extraction helper while UniProt semantic payload inventory docs and parity checks still consume this generated support surface; only fold it into a broader schema/docs generator when that pipeline is consolidated. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Monthly static lifecycle review 2026-11-18 at e44ca5d22ecc76befca3389e8c27abf4d0de18e0: retained purpose and current tracked caller/command scripts/engineering/qa/report_non_chembl_observed_value_inventory.py:25; Python syntax and source identity verified. Existing lifecycle decision and owner retained; no runtime or live-service acceptance. Next review 2026-12-18. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Observed-value reporter and UniProt integration test import shared fixture extraction. It gathers distinct feature/comment/keyword values, deterministic sorted JSON, optional explicit output. No external query or data modification during review. Confirmed reference scripts/engineering/qa/report_non_chembl_observed_value_inventory.py:25. Next review 2027-01-21."
     },
     {
       "path": "scripts/engineering/qa/file_discovery.py",
@@ -17396,7 +17396,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2990,
+          "line": 2993,
           "source_group": "scripts",
           "text": "\"scripts/engineering/qa/generate_dashboard_audit_roster.py\","
         },
@@ -17611,8 +17611,8 @@
       ],
       "owner": "@bioetl-architecture",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-09-30",
-      "next_step": "Consolidate this manual large-module report with the canonical module-coverage inventory reporting path, then remove the duplicate utility after its output contract is covered."
+      "review_by": "2027-01-05",
+      "next_step": "Consolidate this manual large-module report with the canonical module-coverage inventory reporting path, then remove the duplicate utility after its output contract is covered. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Manual largest-module reporter remains documented duplicate slated consolidation. Relative traversal path is made relative to absolute cwd and can fail; retain legacy decision pending migration, not an accepted measurement tool. Confirmed reference scripts/engineering/README.md:41. Next review 2027-01-05."
     },
     {
       "path": "scripts/engineering/qa/hotspot_family_metrics.py",
@@ -17901,7 +17901,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1453,
+          "line": 1456,
           "source_group": "scripts",
           "text": "\"scripts/engineering/qa/iuphar_target_acceptance.py\","
         },
@@ -20561,13 +20561,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1920,
+          "line": 1923,
           "source_group": "scripts",
           "text": "\"scripts/engineering/qa/runtime_acceptance_12553.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1922,
+          "line": 1925,
           "source_group": "scripts",
           "text": "\"tests/helpers/runtime_acceptance_12553.py\","
         },
@@ -20610,7 +20610,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1921,
+          "line": 1924,
           "source_group": "scripts",
           "text": "\"scripts/engineering/qa/runtime_acceptance_12553_coverage.py\","
         },
@@ -22925,7 +22925,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3924,
+          "line": 3932,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/check_github_actions_runtime_policy.py\": ("
         }
@@ -22982,7 +22982,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1097,
+          "line": 1100,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/check_no_partial_tree.py\": ("
         }
@@ -23948,13 +23948,13 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 293,
+          "line": 296,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/process_supervisor.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1071,
+          "line": 1074,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/process_supervisor.py\": ("
         },
@@ -23991,7 +23991,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 923,
+          "line": 926,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/scoped_checks.py\": ("
         },
@@ -24215,13 +24215,13 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 294,
+          "line": 297,
           "source_group": "scripts",
           "text": "\"scripts/iuphar/generate_taxonomy_audit.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1864,
+          "line": 1867,
           "source_group": "scripts",
           "text": "\"scripts/iuphar/generate_taxonomy_audit.py\","
         },
@@ -24328,7 +24328,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1378,
+          "line": 1381,
           "source_group": "scripts",
           "text": "\"scripts/memory/run_workflow.sh\": ("
         },
@@ -24559,7 +24559,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1482,
+          "line": 1485,
           "source_group": "scripts",
           "text": "\"scripts/ops/_dry_create_v37_data.py\","
         },
@@ -24898,8 +24898,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the context-aware Neo4j audit connection helper while deployment and live-audit runbooks reference scripts/ops/data/neo4j_audit.py; fold it into a broader canonical ops helper surface only if the audit workflow is consolidated."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the context-aware Neo4j audit connection helper while deployment and live-audit runbooks reference scripts/ops/data/neo4j_audit.py; fold it into a broader canonical ops helper surface only if the audit workflow is consolidated. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Deployment quick-start retains helper for selecting separate audit vs MCP localhost port/credential env. Missing credential raises before connection; no DB access made by helper or review. Heap text remains informational. Confirmed reference docs/05-operations/deployment/neo4j-audit-instance-guide.md:71. Next review 2027-02-20."
     },
     {
       "path": "scripts/ops/data/vacuum_delta.py",
@@ -25202,7 +25202,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1470,
+          "line": 1473,
           "source_group": "scripts",
           "text": "\"scripts/ops/iuphar_gold_rehearsal.py\","
         },
@@ -25561,7 +25561,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1088,
+          "line": 1091,
           "source_group": "scripts",
           "text": "\"scripts/ops/launchers/codex/setup_plugins.sh\": ("
         },
@@ -25634,8 +25634,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the cmd.exe compatibility facade over verify-setup.ps1; keep setup verification behavior in the canonical run-codex.ps1 check path and remove this wrapper only after batch callers are retired."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the cmd.exe compatibility facade over verify-setup.ps1; keep setup verification behavior in the canonical run-codex.ps1 check path and remove this wrapper only after batch callers are retired. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Batch facade delegates to PowerShell verify-setup with forwarded args and exit status; bootstrap architecture test retains exact path. Does not implement setup independently. Confirmed reference tests/architecture/test_codex_launcher_bootstrap.py:112. Next review 2027-02-20."
     },
     {
       "path": "scripts/ops/launchers/codex/verify-setup.ps1",
@@ -25653,8 +25653,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the legacy PowerShell setup-verification facade over scripts/ai/codex/run-codex.ps1 check; keep the canonical launcher as the behavior owner and remove this facade after documented compatibility callers migrate."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the legacy PowerShell setup-verification facade over scripts/ai/codex/run-codex.ps1 check; keep the canonical launcher as the behavior owner and remove this facade after documented compatibility callers migrate. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: PowerShell facade calls canonical run-codex.ps1 check, retains exit status and optional interactive pause. Batch and bootstrap test still reference it; manual check not invoked. Confirmed reference tests/architecture/test_codex_launcher_bootstrap.py:115. Next review 2027-02-20."
     },
     {
       "path": "scripts/ops/maintenance/github/remove_required_status_check.sh",
@@ -26186,7 +26186,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 895,
+          "line": 898,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/_audit_presentation.py\","
         },
@@ -26464,7 +26464,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 896,
+          "line": 899,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/_incident_explanations.py\","
         },
@@ -26617,7 +26617,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 897,
+          "line": 900,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/_overview_global_alerts.py\","
         },
@@ -26654,7 +26654,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 898,
+          "line": 901,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/_overview_identity.py\","
         },
@@ -27426,7 +27426,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1972,
+          "line": 1975,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/audit_live_grafana_panels.py\": ("
         },
@@ -27544,7 +27544,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 4349,
+          "line": 4357,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh\": ("
         },
@@ -27563,8 +27563,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as an optional Docker-based screenshot fallback for hosts where the canonical Grafana render flow cannot launch Chromium; keep it supporting and do not make Docker monitoring mandatory."
+      "review_by": "2027-01-05",
+      "next_step": "Retain as an optional Docker-based screenshot fallback for hosts where the canonical Grafana render flow cannot launch Chromium; keep it supporting and do not make Docker monitoring mandatory. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Grafana README documents optional Docker screenshot fallback. It enforces pinned image digest and lock-based browser runtime, mounts capture/lock scripts read-only, writes only supplied screenshot output/cache. Credentials are passed as Docker -e values; retain manual fallback and harden transport before expansion. No browser or live Grafana execution. Confirmed reference grafana/README.md:227. Next review 2027-01-05."
     },
     {
       "path": "scripts/ops/observability/grafana/capture_provenance.py",
@@ -27718,7 +27718,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1975,
+          "line": 1978,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/dashboard_context_links.py\": ("
         },
@@ -27954,8 +27954,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-17",
-      "next_step": "Retain as the canonical observability QA-context loader imported by dashboard tooling and tests; keep it supporting unless it becomes a governed standalone entrypoint."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the canonical observability QA-context loader imported by dashboard tooling and tests; keep it supporting unless it becomes a governed standalone entrypoint. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Grafana QA loader reads tracked canonical JSON, requires provider/pipeline/run/time values and builds query parameter mapping. Unit contract remains; no live Grafana access. Confirmed reference tests/unit/scripts/ops/observability/test_observability_qa_context.py:9. Next review 2027-02-20."
     },
     {
       "path": "scripts/ops/observability/grafana/recover_renderer.ps1",
@@ -27979,8 +27979,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the Windows compatibility wrapper for optional renderer-only recovery; keep the canonical recovery behavior in the platform-neutral observability workflow."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the Windows compatibility wrapper for optional renderer-only recovery; keep the canonical recovery behavior in the platform-neutral observability workflow. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Documented optional renderer recovery delegates to Python owner, fallback recreates only renderer with no dependencies and bounded health wait, never restarts UI. Existing provisioning contract covers route; no service changes performed. Confirmed reference docs/DOCKER_QUICKSTART.md:464. Next review 2027-02-20."
     },
     {
       "path": "scripts/ops/observability/grafana/recover_renderer.py",
@@ -28053,8 +28053,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-09-30",
-      "next_step": "Retain only as a bounded optional renderer-only recovery helper while Grafana monitoring remains local and optional; consolidate it into the canonical observability command surface before promotion."
+      "review_by": "2027-01-21",
+      "next_step": "Retain only as a bounded optional renderer-only recovery helper while Grafana monitoring remains local and optional; consolidate it into the canonical observability command surface before promotion. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Shell renderer recovery delegates to Python owner when available, otherwise recreates renderer only and polls bounded health status. Existing provisioning tests retain compatibility; no service change. Confirmed reference tests/integration/test_grafana_datasource_provisioning.py:423. Next review 2027-01-21."
     },
     {
       "path": "scripts/ops/observability/grafana/refresh_router_delivery.py",
@@ -28121,7 +28121,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2002,
+          "line": 2005,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/render_all_grafana_screenshots.ps1\": ("
         },
@@ -28702,8 +28702,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-11-17",
-      "next_step": "Retain as the Windows-side compatibility launcher for the canonical scripts.ops ensure-quarantine-explorer command while Grafana local audit flows may still need a direct PowerShell entrypoint; retire it once Windows-specific observability launch wrappers are fully consolidated. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17."
+      "review_by": "2027-02-20",
+      "next_step": "Retain as the Windows-side compatibility launcher for the canonical scripts.ops ensure-quarantine-explorer command while Grafana local audit flows may still need a direct PowerShell entrypoint; retire it once Windows-specific observability launch wrappers are fully consolidated. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Runbook documents direct PowerShell facade: locates governed Python, forwards port/JSON to scripts.ops ensure-quarantine-explorer and preserves status. Help is read-only; service startup was not invoked. Confirmed reference docs/05-operations/runbooks/monitoring-surface-reduction-2026-07-23.md:97. Next review 2027-02-20."
     },
     {
       "path": "scripts/ops/observability/grafana/trusted_docker.py",
@@ -29220,7 +29220,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1483,
+          "line": 1486,
           "source_group": "scripts",
           "text": "\"scripts/ops/run_v37_dry_rehearsal.ps1\","
         },
@@ -29321,7 +29321,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 4376,
+          "line": 4384,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1\": ("
         }
@@ -29966,7 +29966,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2160,
+          "line": 2163,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/mcp/apply-shared-to-devin.py\","
         },
@@ -30511,8 +30511,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the Linux/WSL companion shutdown helper for the shared MCP runtime plane while cross-platform local tooling depends on it; remove it together with the shared-plane launcher if that workflow is retired."
+      "review_by": "2027-01-05",
+      "next_step": "Retain as the Linux/WSL companion shutdown helper for the shared MCP runtime plane while cross-platform local tooling depends on it; remove it together with the shared-plane launcher if that workflow is retired. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Operator guide still names shared MCP stop helper, which reads repo-owned pid files and attempts process-group termination. Source review found no PID identity verification against reuse; retain compatibility pending owned-runtime migration and identity guard, do not invoke in review. Confirmed reference scripts/ops/runtime/mcp/OPERATOR.md:336. Next review 2027-01-05."
     },
     {
       "path": "scripts/ops/runtime/mcp/tests/shared_env_proxy.test.mjs",
@@ -30769,8 +30769,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-09-30",
-      "next_step": "Deprecated for one release while Windows PowerShell callers migrate to runtime_manager.py --stack neo4j-audit; remove after first-party PowerShell reference proof."
+      "review_by": "2027-01-05",
+      "next_step": "Deprecated for one release while Windows PowerShell callers migrate to runtime_manager.py --stack neo4j-audit; remove after first-party PowerShell reference proof. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Deprecated PowerShell audit launcher still appears in deployment guide; isolates project name and separate credential env, but direct compose mutations/fixed wait and text health check are weaker than runtime_manager. Preserve retirement decision; do not run. Confirmed reference docs/05-operations/deployment/neo4j-audit-instance-guide.md:22. Next review 2027-01-05."
     },
     {
       "path": "scripts/ops/runtime/neo4j/start-neo4j-audit.sh",
@@ -30824,8 +30824,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-09-30",
-      "next_step": "Deprecated for one release while POSIX/WSL callers migrate to runtime_manager.py --stack neo4j-audit; remove after first-party shell reference proof."
+      "review_by": "2027-01-05",
+      "next_step": "Deprecated for one release while POSIX/WSL callers migrate to runtime_manager.py --stack neo4j-audit; remove after first-party shell reference proof. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Deprecated Bash audit launcher remains in quick-start/implementation guide; bounds operations to audit project and validates credential env, but direct compose/fixed wait/text health check require migration to runtime_manager. No service access. Confirmed reference docs/05-operations/deployment/neo4j-audit-instance-implementation.md:35. Next review 2027-01-05."
     },
     {
       "path": "scripts/ops/runtime/wsl/start-wsl-proxy.bat",
@@ -31081,8 +31081,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "compatibility_wrapper",
-      "review_by": "2026-11-17",
-      "next_step": "Retain only as a backward-compatible wrapper while the canonical Codex skills layout audit lives under scripts/ai/codex/check_skills_layout.sh; remove it once operator/docs callers migrate to the canonical path. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17."
+      "review_by": "2027-02-20",
+      "next_step": "Retain only as a backward-compatible wrapper while the canonical Codex skills layout audit lives under scripts/ai/codex/check_skills_layout.sh; remove it once operator/docs callers migrate to the canonical path. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Skills workflow and ops command map still call compatibility facade; it resolves repo root and execs canonical Codex skills layout check with supplied args. Supporting only. Confirmed reference .github/workflows/skills-consistency.yml:305. Next review 2027-02-20."
     },
     {
       "path": "scripts/ops/support/skills/check_skills_mirror.sh",
@@ -32108,8 +32108,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain only as the legacy root PowerShell shutdown wrapper for project-isolated Compose helpers; prefer scripts/ops/docker-setup.ps1 and keep this surface supporting."
+      "review_by": "2027-02-20",
+      "next_step": "Retain only as the legacy root PowerShell shutdown wrapper for project-isolated Compose helpers; prefer scripts/ops/docker-setup.ps1 and keep this surface supporting. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Root PowerShell shutdown only forwards stop to canonical project Compose owner and propagates status. Root wrapper/Docker contract tests retain path; no shared service mutation performed. Confirmed reference tests/architecture/test_docker_runtime_contracts.py:950. Next review 2027-02-20."
     },
     {
       "path": "scripts/shutdown.sh",
@@ -32139,8 +32139,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain only as the legacy root shell shutdown wrapper for project-isolated Compose helpers; prefer scripts/ops/docker-setup.sh and keep this surface supporting."
+      "review_by": "2027-02-20",
+      "next_step": "Retain only as the legacy root shell shutdown wrapper for project-isolated Compose helpers; prefer scripts/ops/docker-setup.sh and keep this surface supporting. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Root shell shutdown resolves repo root, execs canonical project Compose stop, no independent MCP lifecycle. Wrapper contracts retain source; no service mutation performed. Confirmed reference tests/architecture/test_docker_runtime_contracts.py:950. Next review 2027-02-20."
     },
     {
       "path": "scripts/startup.ps1",
@@ -32182,8 +32182,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain only as the legacy root PowerShell launcher while canonical Docker helper lifecycle management moves to scripts/ops/docker-setup.ps1; keep it supporting and do not expand its fixed-delay startup behavior."
+      "review_by": "2027-02-20",
+      "next_step": "Retain only as the legacy root PowerShell launcher while canonical Docker helper lifecycle management moves to scripts/ops/docker-setup.ps1; keep it supporting and do not expand its fixed-delay startup behavior. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Root PowerShell startup uses explicit dev/prod enum, prod forwards Docker start, dev validates on-demand MCP registration without persistent container startup. Root wrapper and secrets policy tests retain behavior; no execution. Confirmed reference tests/architecture/test_docker_runtime_contracts.py:950. Next review 2027-02-20."
     },
     {
       "path": "scripts/startup.sh",
@@ -32219,8 +32219,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain only as the legacy root shell launcher while canonical Docker helper lifecycle management moves to scripts/ops/docker-setup.sh; keep it supporting and do not expand its fixed-delay startup behavior."
+      "review_by": "2027-02-20",
+      "next_step": "Retain only as the legacy root shell launcher while canonical Docker helper lifecycle management moves to scripts/ops/docker-setup.sh; keep it supporting and do not expand its fixed-delay startup behavior. Static lifecycle review 2026-12-22 at 7deb0dcfe21a: Root shell startup chooses prod Docker start or default on-demand MCP check; repo-root resolution and exec retain canonical ownership. Root wrapper tests retain source; no execution. Confirmed reference tests/architecture/test_docker_runtime_contracts.py:950. Next review 2027-02-20."
     }
   ]
 }
