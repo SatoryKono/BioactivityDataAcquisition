@@ -1,0 +1,679 @@
+{
+  "state": "PHYSICAL_SOURCE_VERIFIED",
+  "layers": {
+    "silver": {
+      "candidate": {
+        "delta_id": "e980a2b0-052f-45ff-8d40-dff8b593336c",
+        "version": 22
+      },
+      "legacy": {
+        "delta_id": "29a1cf85-1c3c-42f3-ace8-488291984ea8",
+        "version": 22
+      },
+      "expected_keys": [
+        "CHEMBL2065",
+        "CHEMBL2111",
+        "CHEMBL2112",
+        "CHEMBL227",
+        "CHEMBL2365",
+        "CHEMBL263",
+        "CHEMBL3039",
+        "CHEMBL3041",
+        "CHEMBL3255",
+        "CHEMBL4271",
+        "CHEMBL4745",
+        "CHEMBL4977"
+      ],
+      "actual_keys": [
+        "CHEMBL2065",
+        "CHEMBL2111",
+        "CHEMBL2112",
+        "CHEMBL227",
+        "CHEMBL2365",
+        "CHEMBL263",
+        "CHEMBL3039",
+        "CHEMBL3041",
+        "CHEMBL3255",
+        "CHEMBL4271",
+        "CHEMBL4745",
+        "CHEMBL4977"
+      ]
+    },
+    "gold": {
+      "candidate": {
+        "delta_id": "1ec9441c-1567-4cce-abc5-048d9c1ea00f",
+        "version": 11
+      },
+      "legacy": {
+        "delta_id": "cdc9910f-75b4-4268-88c0-2ec190dd4733",
+        "version": 11
+      },
+      "expected_keys": [
+        "CHEMBL2111",
+        "CHEMBL2112",
+        "CHEMBL227",
+        "CHEMBL2365",
+        "CHEMBL263",
+        "CHEMBL3039",
+        "CHEMBL3041",
+        "CHEMBL3255",
+        "CHEMBL4271",
+        "CHEMBL4745",
+        "CHEMBL4977"
+      ],
+      "actual_keys": [
+        "CHEMBL2111",
+        "CHEMBL2112",
+        "CHEMBL227",
+        "CHEMBL2365",
+        "CHEMBL263",
+        "CHEMBL3039",
+        "CHEMBL3041",
+        "CHEMBL3255",
+        "CHEMBL4271",
+        "CHEMBL4745",
+        "CHEMBL4977"
+      ]
+    }
+  },
+  "entries": [
+    {
+      "layer": "silver",
+      "target_id": "CHEMBL2065",
+      "candidate_class": "Enzyme",
+      "candidate_working": "Hydrolase",
+      "effective_subclasses": [
+        "Hydrolase"
+      ],
+      "candidate_status": "local",
+      "source": "BioETL RF-002 component review",
+      "rule_version": "rf002-curated-1.0.0",
+      "reason": "exact_component_review",
+      "references": [
+        "UniProt:P62593",
+        "EC:3.5.2.6"
+      ],
+      "owner_review_hold": null,
+      "capture_before_cascade": true,
+      "component_id": 405.0,
+      "taxon": 562,
+      "accessions": "[\"P62593\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "silver",
+      "target_id": "CHEMBL2111",
+      "candidate_class": "Enzyme",
+      "candidate_working": "Translocase",
+      "effective_subclasses": [
+        "Translocase"
+      ],
+      "candidate_status": "local",
+      "source": "BioETL RF-002 component review",
+      "rule_version": "rf002-curated-1.0.0",
+      "reason": "exact_component_review",
+      "references": [
+        "UniProt:P03886",
+        "EC:7.1.1.2",
+        "EC:1.6.5.3->7.1.1.2"
+      ],
+      "owner_review_hold": null,
+      "capture_before_cascade": true,
+      "component_id": 453.0,
+      "taxon": 9606,
+      "accessions": "[\"P03886\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "silver",
+      "target_id": "CHEMBL2112",
+      "candidate_class": "Enzyme",
+      "candidate_working": "Translocase",
+      "effective_subclasses": [
+        "Translocase"
+      ],
+      "candidate_status": "local",
+      "source": "BioETL RF-002 component review",
+      "rule_version": "rf002-curated-1.0.0",
+      "reason": "exact_component_review",
+      "references": [
+        "UniProt:P03892",
+        "EC:7.1.1.2",
+        "EC:1.6.5.3->7.1.1.2"
+      ],
+      "owner_review_hold": null,
+      "capture_before_cascade": true,
+      "component_id": 454.0,
+      "taxon": 9913,
+      "accessions": "[\"P03892\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "silver",
+      "target_id": "CHEMBL227",
+      "candidate_class": "Receptor",
+      "candidate_working": "G protein-coupled receptors",
+      "effective_subclasses": [
+        "G protein-coupled receptors"
+      ],
+      "candidate_status": "local",
+      "source": "BioETL RF-002 component review",
+      "rule_version": "rf002-curated-1.0.0",
+      "reason": "exact_component_review",
+      "references": [
+        "UniProt:P30556",
+        "GtoPdb:34:excluded"
+      ],
+      "owner_review_hold": null,
+      "capture_before_cascade": true,
+      "component_id": 132.0,
+      "taxon": 9606,
+      "accessions": "[\"P30556\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "silver",
+      "target_id": "CHEMBL2365",
+      "candidate_class": "Ion Channel",
+      "candidate_working": "Other ion channels",
+      "effective_subclasses": [
+        "Other ion channels"
+      ],
+      "candidate_status": "local",
+      "source": "BioETL RF-002 component review",
+      "rule_version": "rf002-curated-1.0.0",
+      "reason": "exact_component_review",
+      "references": [
+        "UniProt:A2AGL3"
+      ],
+      "owner_review_hold": null,
+      "capture_before_cascade": true,
+      "component_id": 707.0,
+      "taxon": 10090,
+      "accessions": "[\"A2AGL3\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "silver",
+      "target_id": "CHEMBL263",
+      "candidate_class": "Receptor",
+      "candidate_working": "G protein-coupled receptors",
+      "effective_subclasses": [
+        "G protein-coupled receptors"
+      ],
+      "candidate_status": "local",
+      "source": "BioETL RF-002 component review",
+      "rule_version": "rf002-curated-1.0.0",
+      "reason": "exact_component_review",
+      "references": [
+        "UniProt:P29089",
+        "GtoPdb:34:excluded"
+      ],
+      "owner_review_hold": null,
+      "capture_before_cascade": true,
+      "component_id": 1661.0,
+      "taxon": 10116,
+      "accessions": "[\"P29089\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "silver",
+      "target_id": "CHEMBL3039",
+      "candidate_class": "Enzyme",
+      "candidate_working": "Translocase",
+      "effective_subclasses": [
+        "Translocase"
+      ],
+      "candidate_status": "local",
+      "source": "BioETL RF-002 component review",
+      "rule_version": "rf002-curated-1.0.0",
+      "reason": "exact_component_review",
+      "references": [
+        "UniProt:O75306",
+        "EC:7.1.1.2",
+        "EC:1.6.5.3->7.1.1.2"
+      ],
+      "owner_review_hold": null,
+      "capture_before_cascade": true,
+      "component_id": 1366.0,
+      "taxon": 9606,
+      "accessions": "[\"O75306\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "silver",
+      "target_id": "CHEMBL3041",
+      "candidate_class": "Receptor",
+      "candidate_working": "G protein-coupled receptors",
+      "effective_subclasses": [],
+      "candidate_status": "local",
+      "source": "BioETL exact working subclass review",
+      "rule_version": "reviewed-working-subclass-1.0.0",
+      "reason": "independent_exact_protein_review",
+      "references": [
+        "UniProt:P79350",
+        "PMID:10581406"
+      ],
+      "owner_review_hold": null,
+      "capture_before_cascade": true,
+      "component_id": 1368.0,
+      "taxon": 9913,
+      "accessions": "[\"P79350\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "silver",
+      "target_id": "CHEMBL3255",
+      "candidate_class": null,
+      "candidate_working": null,
+      "effective_subclasses": [],
+      "candidate_status": "unassigned",
+      "source": null,
+      "rule_version": "target-subclass-1.0.0",
+      "reason": "source_unavailable",
+      "references": null,
+      "owner_review_hold": {
+        "blocked_evidence": [
+          "23db56beb16a1f854c3252aa0294c72150af339a7a8e52ea6cacb1f79f74d73e"
+        ],
+        "decision_id": "RF003:v1:CHEMBL3255",
+        "reason": "MISSING_L3A_ADMISSION"
+      },
+      "capture_before_cascade": true,
+      "component_id": 1576.0,
+      "taxon": 9606,
+      "accessions": "[\"P18846\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "silver",
+      "target_id": "CHEMBL4271",
+      "candidate_class": "Transporter",
+      "candidate_working": "SLC",
+      "effective_subclasses": [
+        "SLC"
+      ],
+      "candidate_status": "local",
+      "source": "BioETL exact working subclass review",
+      "rule_version": "reviewed-working-subclass-1.0.0",
+      "reason": "independent_exact_protein_review",
+      "references": [
+        "UniProt:Q27963",
+        "PMID:8307150"
+      ],
+      "owner_review_hold": null,
+      "capture_before_cascade": true,
+      "component_id": 2590.0,
+      "taxon": 9913,
+      "accessions": "[\"Q27963\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "silver",
+      "target_id": "CHEMBL4745",
+      "candidate_class": "Ion Channel",
+      "candidate_working": "Other ion channels",
+      "effective_subclasses": [
+        "Other ion channels"
+      ],
+      "candidate_status": "local",
+      "source": "BioETL RF-002 component review",
+      "rule_version": "rf002-curated-1.0.0",
+      "reason": "exact_component_review",
+      "references": [
+        "UniProt:E9Q401"
+      ],
+      "owner_review_hold": null,
+      "capture_before_cascade": true,
+      "component_id": 5789.0,
+      "taxon": 10090,
+      "accessions": "[\"E9Q401\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "silver",
+      "target_id": "CHEMBL4977",
+      "candidate_class": "Other Protein Target",
+      "candidate_working": "Transcription factors",
+      "effective_subclasses": [
+        "Transcription factors"
+      ],
+      "candidate_status": "local",
+      "source": "BioETL RF-002 component review",
+      "rule_version": "rf002-curated-1.0.0",
+      "reason": "exact_component_review",
+      "references": [
+        "UniProt:P05412"
+      ],
+      "owner_review_hold": null,
+      "capture_before_cascade": true,
+      "component_id": 3289.0,
+      "taxon": 9606,
+      "accessions": "[\"P05412\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "gold",
+      "target_id": "CHEMBL2111",
+      "candidate_class": "Enzyme",
+      "candidate_working": "Translocase",
+      "effective_subclasses": [
+        "Translocase"
+      ],
+      "candidate_status": "local",
+      "source": "BioETL RF-002 component review",
+      "rule_version": "rf002-curated-1.0.0",
+      "reason": "exact_component_review",
+      "references": [
+        "UniProt:P03886",
+        "EC:7.1.1.2",
+        "EC:1.6.5.3->7.1.1.2"
+      ],
+      "owner_review_hold": null,
+      "capture_before_cascade": true,
+      "component_id": 453.0,
+      "taxon": 9606.0,
+      "accessions": "[\"P03886\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "gold",
+      "target_id": "CHEMBL2112",
+      "candidate_class": "Enzyme",
+      "candidate_working": "Translocase",
+      "effective_subclasses": [
+        "Translocase"
+      ],
+      "candidate_status": "local",
+      "source": "BioETL RF-002 component review",
+      "rule_version": "rf002-curated-1.0.0",
+      "reason": "exact_component_review",
+      "references": [
+        "UniProt:P03892",
+        "EC:7.1.1.2",
+        "EC:1.6.5.3->7.1.1.2"
+      ],
+      "owner_review_hold": null,
+      "capture_before_cascade": true,
+      "component_id": 454.0,
+      "taxon": 9913.0,
+      "accessions": "[\"P03892\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "gold",
+      "target_id": "CHEMBL227",
+      "candidate_class": "Receptor",
+      "candidate_working": "G protein-coupled receptors",
+      "effective_subclasses": [
+        "G protein-coupled receptors"
+      ],
+      "candidate_status": "local",
+      "source": "BioETL RF-002 component review",
+      "rule_version": "rf002-curated-1.0.0",
+      "reason": "exact_component_review",
+      "references": [
+        "UniProt:P30556",
+        "GtoPdb:34:excluded"
+      ],
+      "owner_review_hold": null,
+      "capture_before_cascade": true,
+      "component_id": 132.0,
+      "taxon": 9606.0,
+      "accessions": "[\"P30556\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "gold",
+      "target_id": "CHEMBL2365",
+      "candidate_class": "Ion Channel",
+      "candidate_working": "Other ion channels",
+      "effective_subclasses": [
+        "Other ion channels"
+      ],
+      "candidate_status": "local",
+      "source": "BioETL RF-002 component review",
+      "rule_version": "rf002-curated-1.0.0",
+      "reason": "exact_component_review",
+      "references": [
+        "UniProt:A2AGL3"
+      ],
+      "owner_review_hold": null,
+      "capture_before_cascade": true,
+      "component_id": 707.0,
+      "taxon": 10090.0,
+      "accessions": "[\"A2AGL3\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "gold",
+      "target_id": "CHEMBL263",
+      "candidate_class": "Receptor",
+      "candidate_working": "G protein-coupled receptors",
+      "effective_subclasses": [
+        "G protein-coupled receptors"
+      ],
+      "candidate_status": "local",
+      "source": "BioETL RF-002 component review",
+      "rule_version": "rf002-curated-1.0.0",
+      "reason": "exact_component_review",
+      "references": [
+        "UniProt:P29089",
+        "GtoPdb:34:excluded"
+      ],
+      "owner_review_hold": null,
+      "capture_before_cascade": true,
+      "component_id": 1661.0,
+      "taxon": 10116.0,
+      "accessions": "[\"P29089\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "gold",
+      "target_id": "CHEMBL3039",
+      "candidate_class": "Enzyme",
+      "candidate_working": "Translocase",
+      "effective_subclasses": [
+        "Translocase"
+      ],
+      "candidate_status": "local",
+      "source": "BioETL RF-002 component review",
+      "rule_version": "rf002-curated-1.0.0",
+      "reason": "exact_component_review",
+      "references": [
+        "UniProt:O75306",
+        "EC:7.1.1.2",
+        "EC:1.6.5.3->7.1.1.2"
+      ],
+      "owner_review_hold": null,
+      "capture_before_cascade": true,
+      "component_id": 1366.0,
+      "taxon": 9606.0,
+      "accessions": "[\"O75306\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "gold",
+      "target_id": "CHEMBL3041",
+      "candidate_class": "Receptor",
+      "candidate_working": "G protein-coupled receptors",
+      "effective_subclasses": [],
+      "candidate_status": "local",
+      "source": "BioETL exact working subclass review",
+      "rule_version": "reviewed-working-subclass-1.0.0",
+      "reason": "independent_exact_protein_review",
+      "references": [
+        "UniProt:P79350",
+        "PMID:10581406"
+      ],
+      "owner_review_hold": null,
+      "capture_before_cascade": true,
+      "component_id": 1368.0,
+      "taxon": 9913.0,
+      "accessions": "[\"P79350\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "gold",
+      "target_id": "CHEMBL3255",
+      "candidate_class": null,
+      "candidate_working": null,
+      "effective_subclasses": [],
+      "candidate_status": "unassigned",
+      "source": null,
+      "rule_version": "target-subclass-1.0.0",
+      "reason": "source_unavailable",
+      "references": null,
+      "owner_review_hold": {
+        "blocked_evidence": [
+          "23db56beb16a1f854c3252aa0294c72150af339a7a8e52ea6cacb1f79f74d73e"
+        ],
+        "decision_id": "RF003:v1:CHEMBL3255",
+        "reason": "MISSING_L3A_ADMISSION"
+      },
+      "capture_before_cascade": true,
+      "component_id": 1576.0,
+      "taxon": 9606.0,
+      "accessions": "[\"P18846\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "gold",
+      "target_id": "CHEMBL4271",
+      "candidate_class": "Transporter",
+      "candidate_working": "SLC",
+      "effective_subclasses": [
+        "SLC"
+      ],
+      "candidate_status": "local",
+      "source": "BioETL exact working subclass review",
+      "rule_version": "reviewed-working-subclass-1.0.0",
+      "reason": "independent_exact_protein_review",
+      "references": [
+        "UniProt:Q27963",
+        "PMID:8307150"
+      ],
+      "owner_review_hold": null,
+      "capture_before_cascade": true,
+      "component_id": 2590.0,
+      "taxon": 9913.0,
+      "accessions": "[\"Q27963\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "gold",
+      "target_id": "CHEMBL4745",
+      "candidate_class": "Ion Channel",
+      "candidate_working": "Other ion channels",
+      "effective_subclasses": [
+        "Other ion channels"
+      ],
+      "candidate_status": "local",
+      "source": "BioETL RF-002 component review",
+      "rule_version": "rf002-curated-1.0.0",
+      "reason": "exact_component_review",
+      "references": [
+        "UniProt:E9Q401"
+      ],
+      "owner_review_hold": null,
+      "capture_before_cascade": true,
+      "component_id": 5789.0,
+      "taxon": 10090.0,
+      "accessions": "[\"E9Q401\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    },
+    {
+      "layer": "gold",
+      "target_id": "CHEMBL4977",
+      "candidate_class": "Other Protein Target",
+      "candidate_working": "Transcription factors",
+      "effective_subclasses": [
+        "Transcription factors"
+      ],
+      "candidate_status": "local",
+      "source": "BioETL RF-002 component review",
+      "rule_version": "rf002-curated-1.0.0",
+      "reason": "exact_component_review",
+      "references": [
+        "UniProt:P05412"
+      ],
+      "owner_review_hold": null,
+      "capture_before_cascade": true,
+      "component_id": 3289.0,
+      "taxon": 9606.0,
+      "accessions": "[\"P05412\"]",
+      "profile": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "official_or_decision_changes": [],
+      "valid_projection": true,
+      "passed": true
+    }
+  ],
+  "failures": [],
+  "status": "PASS"
+}

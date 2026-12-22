@@ -86,7 +86,9 @@ def test_candidate_15157_route() -> None:
 def test_candidate_15154_routes() -> None:
     evidence = "reports/evidence/15154/cohort-140.csv"
     requalification = "configs/quality/external-resource-requalification-15154.json"
-    report = build_shadow_compare([evidence, requalification], repo_root=ROOT)
+    physical = "reports/evidence/15154/physical-workflow-1-rf002.json"
+    assert (ROOT / physical).is_file()
+    report = build_shadow_compare([evidence, requalification, physical], repo_root=ROOT)
     assert (
         "tests/unit/iuphar_target_class/test_curated_candidate.py" in report["selected"]
     )

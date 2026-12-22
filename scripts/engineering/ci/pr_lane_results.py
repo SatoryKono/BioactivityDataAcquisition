@@ -4433,7 +4433,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/15157/nuclear-review.csv": (
         "tests/unit/iuphar_target_class/test_nuclear_candidate.py",
     ),
-    "reports/evidence/15154/cohort-140.csv": (
+    "reports/evidence/15154/": (
         "tests/unit/iuphar_target_class/test_curated_candidate.py",
     ),
     "reports/evidence/15153/": (
