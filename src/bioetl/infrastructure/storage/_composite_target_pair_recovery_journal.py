@@ -16,6 +16,11 @@ from bioetl.domain.types.merged_transaction import MergedTransactionMetadata
 from bioetl.infrastructure.export.csv_exporter import CsvExporter
 from bioetl.infrastructure.export.csv_exporter_pair_ops import raw_csv_path
 from bioetl.infrastructure.observability.noop_logger import NoOpLogger
+from bioetl.infrastructure.storage.atomic import AtomicWriteError, atomic_write_bytes
+from bioetl.infrastructure.storage.target_classification_table import open_target_table
+from bioetl.infrastructure.storage.target_contract_transition import (
+    assert_existing_composite_target_schema,
+)
 from iuphar_target_class.stage0.io import canonical_json_bytes
 
 PAIR_RECOVERY_ARTIFACT = "bioetl_composite_target_pair_recovery"
@@ -167,6 +172,117 @@ def is_matching_restore(
     )
 
 
+def assert_prior_pair_history(
+    silver: DeltaTable, gold: DeltaTable, plan: RecoveryPlan
+) -> None:
+    """Verify the prior effective Silver and Gold commits at their pinned versions."""
+    prior_silver = resolve_effective_commit(silver, plan.silver_version_before - 1)
+    effective_gold = resolve_effective_commit(gold, plan.gold_version_before)
+    prior_digest = prior_silver.get("seal_digest")
+    gold_digest = effective_gold.get("seal_digest")
+    if not all(
+        isinstance(digest, str) and digest for digest in (prior_digest, gold_digest)
+    ):
+        raise ValueError(
+            "cannot verify prior Silver/Gold pair identity without seal_digest; manual reconciliation required"
+        )
+    if prior_digest != gold_digest:
+        raise ValueError("prior Silver commit does not match current Gold commit")
+
+
+def verify_restore_target(ctx: RecoveryContext, plan: RecoveryPlan) -> None:
+    """Inspect the proposed historical Silver snapshot before journal or restore writes."""
+    version = plan.silver_version_before - 1
+    opened = open_target_table(ctx.silver, version=version)
+    if opened is None:
+        raise ValueError("historical Silver restore target is missing")
+    assert_existing_composite_target_schema(opened.fields, ctx.gold_contract_version)
+    opened.validate_composite_projection_version(ctx.gold_contract_version)
+    if ctx.gold_contract_version == "2.0.0":
+        try:
+            current = DeltaTable(str(ctx.silver))
+            prior = DeltaTable(str(ctx.silver), version=version)
+        except DeltaError as exc:
+            raise ValueError(
+                "historical Silver restore target cannot be verified"
+            ) from exc
+        if (
+            current.metadata().id != prior.metadata().id
+            or current.schema().to_json() != prior.schema().to_json()
+        ):
+            raise ValueError("V40 historical Silver restore target UUID/schema differs")
+
+
+def verify_restored_pair(
+    ctx: RecoveryContext, plan: RecoveryPlan, silver_after: int, gold_after: int
+) -> None:
+    """Prove an actual matching RESTORE and prior pair before abandoning evidence."""
+    if (
+        silver_after != plan.silver_version_before + 1
+        or gold_after != plan.gold_version_before
+    ):
+        raise ValueError(
+            "recovered journal versions do not identify the expected restore"
+        )
+    silver = open_delta(ctx.silver, layer="Silver")
+    gold = open_delta(ctx.gold, layer="Gold")
+    if silver.version() < silver_after or gold.version() < gold_after:
+        raise ValueError("recovered journal points to a missing Delta version")
+    assert_prior_pair_history(silver, gold, plan)
+    verify_restore_target(ctx, plan)
+    failed = commit_by_version(silver, plan.silver_version_before)
+    restored = commit_by_version(silver, silver_after)
+    if (
+        not commit_matches(failed, ctx.silver_meta)
+        or not is_matching_restore(
+            restored,
+            seal_digest=ctx.seal_digest,
+            target_version=plan.silver_version_before - 1,
+        )
+        or restored.get("rolled_back_run_id") != ctx.run_id
+        or restored.get("rolled_back_attempt_id") != ctx.attempt_id
+    ):
+        raise ValueError("recovered journal does not match an actual restore commit")
+    try:
+        prior_silver = DeltaTable(
+            str(ctx.silver), version=plan.silver_version_before - 1
+        )
+        restored_silver = DeltaTable(str(ctx.silver), version=silver_after)
+        prior_gold = DeltaTable(str(ctx.gold), version=gold_after)
+    except DeltaError as exc:
+        raise ValueError(
+            "recovered journal snapshot history cannot be verified"
+        ) from exc
+    if (
+        silver.metadata().id != restored_silver.metadata().id
+        or restored_silver.metadata().id != prior_silver.metadata().id
+        or restored_silver.schema().to_json() != prior_silver.schema().to_json()
+        or set(restored_silver.file_uris()) != set(prior_silver.file_uris())
+        or gold.metadata().id != prior_gold.metadata().id
+    ):
+        raise ValueError(
+            "recovered journal Delta identity/schema/files differ from the prior pair"
+        )
+
+
+def verified_recovered_versions(
+    ctx: RecoveryContext, plan: RecoveryPlan, journal: Mapping[str, object]
+) -> tuple[int, int]:
+    """Do not trust a recovered status without both the recorded and physical proof."""
+    silver_after, gold_after = (
+        journal.get("silver_version_after"),
+        journal.get("gold_version_after"),
+    )
+    if (
+        journal.get("guard_verified") is not True
+        or type(silver_after) is not int
+        or type(gold_after) is not int
+    ):
+        raise ValueError("recovered journal lacks verified restore versions")
+    verify_restored_pair(ctx, plan, silver_after, gold_after)
+    return silver_after, gold_after
+
+
 def write_journal(
     ctx: RecoveryContext,
     plan: RecoveryPlan,
@@ -201,18 +317,29 @@ def write_journal(
             gold_contract_version=ctx.gold_contract_version,
             operational_scope_sha256=ctx.operational_scope_sha256,
         )
-    ctx.journal_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = ctx.journal_path.with_name(f"{ctx.journal_path.name}.tmp")
-    tmp_path.write_bytes(canonical_json_bytes(payload))
-    tmp_path.replace(ctx.journal_path)
+    _require_journal_paths(ctx.journal_path)
+    try:
+        atomic_write_bytes(ctx.journal_path, canonical_json_bytes(payload))
+    except AtomicWriteError as exc:
+        raise OSError(str(exc)) from exc
+
+
+def _require_journal_paths(path: Path) -> None:
+    """Refuse redirected journal files, including the historical fixed temp leaf."""
+    for leaf in (path, path.with_name(f"{path.name}.tmp")):
+        if any(
+            part.is_symlink() or part.is_junction() for part in (leaf, *leaf.parents)
+        ) or (leaf.exists() and not leaf.is_file()):
+            raise ValueError(
+                "composite pair recovery journal path is invalid or redirected"
+            )
 
 
 def read_existing_journal(ctx: RecoveryContext) -> dict[str, object] | None:
     """Load an existing journal and verify it belongs to the same occurrence."""
+    _require_journal_paths(ctx.journal_path)
     if not ctx.journal_path.exists():
         return None
-    if ctx.journal_path.is_symlink() or not ctx.journal_path.is_file():
-        raise ValueError("composite pair recovery journal path is invalid")
     if ctx.gold_contract_version == "2.0.0":
         from bioetl.infrastructure.storage.target_v40_operational_receipt import (
             _strict_json,

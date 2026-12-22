@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 import yaml
 
@@ -18,6 +18,7 @@ from bioetl.domain.normalization.target_classification_correction_contract impor
 from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_POLICY_SHA256,
 )
+from bioetl.infrastructure.adapters.iuphar.snapshot_models import LoadedIupharProfile
 from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.configs_root_env import read_bioetl_configs_root_env
 from bioetl.infrastructure.storage.target_classification_table import open_target_table
@@ -35,14 +36,6 @@ from bioetl.infrastructure.storage.target_v40_operational_receipt import (
 from bioetl.infrastructure.storage.target_v40_qualification import (
     assert_v40_qualification_recovery_paths,
 )
-
-if TYPE_CHECKING:
-    from bioetl.infrastructure.adapters.iuphar.evidence_store import (
-        LocalTargetClassificationEvidenceStore,
-    )
-    from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
-        LoadedIupharProfile,
-    )
 
 
 def _validate_policy(scope: V40DeploymentScope, root: Path) -> None:
@@ -85,140 +78,21 @@ def _validate_policy(scope: V40DeploymentScope, root: Path) -> None:
         raise ValueError("V40 active configurations select a different profile")
 
 
-def _baseline_matches(
-    scope: V40DeploymentScope, data: object, *, exact_paths: bool
-) -> None:
-    """Bind native fresh-root qualification/rollback evidence to the actual four tables."""
-    if (
-        not isinstance(data, dict)
-        or data.get("artifact") != "bioetl_target_v40_fresh_root_rehearsal_v1"
-    ):
-        raise ValueError("V40 native qualification baseline is missing")
-    if (
-        data.get("standalone_contract"),
-        data.get("composite_gold_contract"),
-        data.get("profile_sha256"),
-        data.get("qualification_admission_sha256"),
-    ) != ("4.0.0", "2.0.0", scope.pins.profile_sha256, CANDIDATE_SHA256):
-        raise ValueError("V40 qualification baseline source pins differ")
-    pins = scope.pins
-    release_pins = {
-        "profile_sha256": pins.profile_sha256,
-        "acceptance_sha256": pins.acceptance_sha256,
-        "snapshot_manifest_sha256": pins.snapshot_manifest_sha256,
-        "rules_version": pins.rules_version,
-        "matching_policy_version": pins.matching_policy_version,
-        "classification_schema_version": pins.classification_schema_version,
-        "normalization_version": pins.normalization_version,
-        "gold_family_approvals_sha256": pins.reference_pins.get(
-            "gold_family_approvals"
-        ),
-        "table_contract": pins.table_contract,
-        "composite_contract": pins.composite_contract,
-    }
-    if None in release_pins.values() or data.get("release_pins") != release_pins:
-        raise ValueError("V40 qualification baseline release pins differ")
-    if exact_paths and (
-        data.get("config_root"),
-        data.get("data_root"),
-        data.get("release_id"),
-    ) != (
-        scope.config_root,
-        scope.data_root,
-        scope.release_id,
-    ):
-        raise ValueError("V40 qualification baseline roots differ")
-    tables = data.get("tables")
-    if (
-        not isinstance(tables, list)
-        or len(tables) != 4
-        or not all(isinstance(table, dict) for table in tables)
-    ):
-        raise ValueError("V40 qualification baseline requires four tables")
-    identity = {(table["owner"], table["layer"]): table for table in tables}
-    for pin in scope.tables:
-        actual = identity.get((pin.owner, pin.layer), {})
-        expected = pin.model_dump()
-        if not exact_paths:
-            expected.pop("path")
-        if (
-            actual.get("exists") is not True
-            or type(actual.get("delta_version")) is not int
-            or type(actual.get("row_count")) is not int
-            or any(actual.get(key) != value for key, value in expected.items())
-        ):
-            raise ValueError("V40 qualification/rollback table identity differs")
-
-
 def _validate_native_evidence(
     kind: str, scope: V40DeploymentScope, inputs: list[bytes]
 ) -> None:
+    from bioetl.infrastructure.storage.target_v37_fresh_root_pins import (
+        verify_v40_qualification_baseline,
+        verify_v40_rollback_readback,
+    )
+
     data = _strict_json(inputs[0])
     if kind == "qualification":
-        _baseline_matches(scope, data, exact_paths=True)
+        verify_v40_qualification_baseline(scope, data, exact_paths=True)
     elif kind == "rollback":
-        journal = data
-        if (
-            not isinstance(journal, dict)
-            or journal.get("production_cutover") is not False
-            or (
-                journal.get("artifact"),
-                journal.get("phase"),
-                journal.get("production_cutover"),
-            )
-            != ("bioetl_target_v40_fresh_root_rehearsal_v1", "rolled_back", False)
-        ):
-            raise ValueError(
-                "V40 rollback requires the completed qualification-only journal"
-            )
-        _baseline_matches(scope, journal.get("candidate_baseline"), exact_paths=False)
-        legacy = journal.get("legacy_baseline")
-        if (
-            not isinstance(legacy, dict)
-            or len(inputs) < 2
-            or (
-                legacy.get("standalone_contract"),
-                legacy.get("composite_gold_contract"),
-            )
-            != ("3.7.0", "1.7.0")
-        ):
-            raise ValueError("V40 rollback baseline or active readback is missing")
-        binding = _strict_json(inputs[1])
-        if (
-            not isinstance(binding, dict)
-            or binding.get("production_cutover") is not False
-            or (
-                binding.get("artifact"),
-                binding.get("production_cutover"),
-                binding.get("config_root"),
-                binding.get("data_root"),
-            )
-            != (
-                journal["artifact"],
-                False,
-                legacy.get("config_root"),
-                legacy.get("data_root"),
-            )
-        ):
-            raise ValueError(
-                "V40 rollback active binding does not select its legacy baseline"
-            )
-        tables = legacy.get("tables")
-        if not isinstance(tables, list) or len(tables) != 4:
-            raise ValueError("V40 rollback legacy baseline is incomplete")
-        before = {
-            (table["owner"], table["layer"]): (
-                table.get("row_count"),
-                table.get("key_set_sha256"),
-            )
-            for table in tables
-            if isinstance(table, dict)
-        }
-        if before != {
-            (pin.owner, pin.layer): (pin.row_count, pin.key_set_sha256)
-            for pin in scope.tables
-        }:
-            raise ValueError("V40 rollback legacy table cohorts differ")
+        if len(inputs) < 2:
+            raise ValueError("V40 rollback active readback is missing")
+        verify_v40_rollback_readback(scope, data, _strict_json(inputs[1]))
     elif kind == "preliminary_ci" and (
         not isinstance(data, dict)
         or data.get("headSha") != scope.candidate_revision
@@ -379,7 +253,8 @@ def assert_v40_operational_pair(
 
 def validate_v40_recovery_scope(
     admission: V40OperationalAdmission | None,
-    evidence_store: LocalTargetClassificationEvidenceStore,
+    store_root: Path,
+    store_pins: Mapping[str, object],
     profile: LoadedIupharProfile | None,
     evidence_root: Path | None,
     recovery_root: Path,
@@ -391,7 +266,7 @@ def validate_v40_recovery_scope(
         )
     evidence_root = _absolute_path(evidence_root)
     recovery_root = _absolute_path(recovery_root)
-    if evidence_store._root != evidence_root or evidence_store._pins() != {
+    if store_root != evidence_root or store_pins != {
         "mode": "enrich",
         "profile_sha256": profile.profile_sha256,
         "snapshot_manifest_sha256": profile.snapshot.snapshot_manifest_sha256,

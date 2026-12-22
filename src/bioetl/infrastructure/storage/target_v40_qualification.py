@@ -10,6 +10,7 @@ from itertools import combinations
 from pathlib import Path
 
 from bioetl.infrastructure.storage.target_deployment_binding import (
+    _unredirected_absolute,
     validate_rehearsal_paths,
 )
 
@@ -157,6 +158,7 @@ def assert_v40_qualification_recovery_paths(evidence: Path, recovery: Path) -> N
     binding = _binding.get()
     if binding is None or binding.table_contract != "4.0.0":
         raise ValueError("V40 qualification recovery requires an isolated occurrence")
+    _verify_paths(binding)
     paths = (
         *binding.standalone,
         *(binding.composite or ()),
@@ -164,18 +166,12 @@ def assert_v40_qualification_recovery_paths(evidence: Path, recovery: Path) -> N
         evidence,
         recovery,
     )
-    if any(not path.is_absolute() or ".." in path.parts for path in paths):
-        raise ValueError("V40 qualification recovery requires absolute paths")
+    _unredirected_absolute(evidence)
+    _unredirected_absolute(recovery)
     if any(
         a.is_relative_to(b) or b.is_relative_to(a) for a, b in combinations(paths, 2)
     ):
         raise ValueError("V40 qualification recovery requires disjoint paths")
-    if any(
-        part.is_symlink() or part.is_junction()
-        for path in paths
-        for part in (path, *path.parents)
-    ):
-        raise ValueError("V40 qualification recovery refuses redirected paths")
     validate_rehearsal_paths(
         {str(index): path for index, path in enumerate(paths)},
         workspace=binding.workspace,

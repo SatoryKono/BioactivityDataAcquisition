@@ -398,6 +398,9 @@ def admitted(tmp_path, monkeypatch, loaded_profile):
         "data": data,
         "workspace": tmp_path,
         "occurrence": occurrence,
+        "baseline": baseline,
+        "rollback_journal": journal,
+        "rollback_binding": fresh.read_active_binding(occurrence),
     }
 
 
@@ -513,6 +516,22 @@ def test_operational_physical_mismatch_fails_closed(admitted, corruption, tmp_pa
         )
 
 
+def test_padded_owner_identity_cannot_self_certify_independent_review(
+    admitted, monkeypatch
+):
+    monkeypatch.setitem(globals(), "_INDEPENDENT", _OWNER + " ")
+    admitted["doc"]["evidence"] = _evidence(
+        admitted["evidence"],
+        admitted["scope"],
+        admitted["baseline"],
+        admitted["rollback_journal"],
+        admitted["rollback_binding"],
+    )
+    _json(admitted["receipt"], admitted["doc"])
+    with pytest.raises(ValueError, match="authority/status"):
+        load_v40_operational_admission(admitted["receipt"])
+
+
 def test_v40_operational_recovery_restarts_after_restore(admitted, monkeypatch):
     silver, gold = admitted["pairs"]["composite"]
     store = admitted["store"]
@@ -546,6 +565,35 @@ def test_v40_operational_recovery_restarts_after_restore(admitted, monkeypatch):
             recovery.recover_composite_target_pair(**{**kwargs, **overrides})
         assert DeltaTable(str(silver)).version() == 1
         assert not recovery_root.exists()
+    forged = {
+        "artifact": recovery.PAIR_RECOVERY_ARTIFACT,
+        "schema_version": recovery.PAIR_RECOVERY_SCHEMA_VERSION,
+        "status": "recovered",
+        "strategy": "restore_silver_previous_version",
+        "run_id": "failed",
+        "attempt_id": "attempt-1",
+        "seal_digest": s1.seal_digest,
+        "silver_path": str(silver),
+        "gold_path": str(gold),
+        "silver_table": "composite/target",
+        "gold_table": "composite/target",
+        "silver_version_before": 1,
+        "gold_version_before": 0,
+        "silver_version_after": 2,
+        "gold_version_after": 0,
+        "guard_verified": True,
+        "gold_contract_version": "2.0.0",
+        "operational_scope_sha256": v40_scope_sha256(admitted["scope"]),
+    }
+    journal_path = recovery_root / "journal.json"
+    for patch in ({"guard_verified": False}, {"silver_version_after": 1}, {}):
+        _json(journal_path, {**forged, **patch})
+        with pytest.raises(ValueError, match="recovered journal"):
+            recovery.recover_composite_target_pair(**kwargs)
+        assert DeltaTable(str(silver)).version() == 1
+        assert store.inspect_run(run_id="failed").status == "recovery_required"
+    journal_path.unlink()
+    recovery_root.rmdir()
     assert DeltaTable(str(silver)).version() == 1
     assert not recovery_root.exists()
     original = recovery._verify_and_close
@@ -557,6 +605,7 @@ def test_v40_operational_recovery_restarts_after_restore(admitted, monkeypatch):
     with pytest.raises(RuntimeError, match="synthetic interruption"):
         recovery.recover_composite_target_pair(**kwargs)
     assert DeltaTable(str(silver)).version() == 2
+
     assert DeltaTable(str(gold)).version() == 0
     monkeypatch.setattr(recovery, "_verify_and_close", original)
     result = recovery.recover_composite_target_pair(**kwargs)
@@ -572,6 +621,102 @@ def test_v40_operational_recovery_restarts_after_restore(admitted, monkeypatch):
     with pytest.raises(ValueError, match="different occurrence"):
         recovery.recover_composite_target_pair(**kwargs)
     assert DeltaTable(str(silver)).version() == 2
+
+
+@pytest.mark.parametrize("corrupt", ["marker", "schema"])
+def test_v40_invalid_historical_restore_target_does_not_mutate(admitted, corrupt):
+    silver, gold = admitted["pairs"]["composite"]
+    store = admitted["store"]
+    prior_silver, prior_gold = _seal(store, "intermediate", silver, gold)
+    invalid = _arrow("CHEMBL43")
+    if corrupt == "marker":
+        invalid = invalid.set_column(
+            invalid.schema.get_field_index(EFFECTIVE_SUBCLASS_MARKER),
+            EFFECTIVE_SUBCLASS_MARKER,
+            pa.array(["invalid"]),
+        )
+    else:
+        invalid = invalid.append_column("unexpected_schema", pa.array(["x"]))
+    write_deltalake(
+        str(silver),
+        invalid,
+        mode="overwrite",
+        schema_mode="overwrite",
+        commit_properties=CommitProperties(custom_metadata=asdict(prior_silver)),
+    )
+    _write(gold, "CHEMBL43", prior_gold)
+    store.commit_attempt(run_id="intermediate", attempt_id="attempt-1")
+    failed, _ = _seal(store, "failed_later", silver, gold)
+    write_deltalake(
+        str(silver),
+        _arrow("CHEMBL44"),
+        mode="overwrite",
+        schema_mode="overwrite",
+        commit_properties=CommitProperties(custom_metadata=asdict(failed)),
+    )
+    store.mark_run_incomplete(
+        run_id="failed_later",
+        stage="publish",
+        reason="gold failed",
+        expected_row_ids=(),
+    )
+    recovery_root = admitted["data"] / "output/control/recovery/invalid-prior"
+    with pytest.raises(
+        ValueError,
+        match="unknown projection version|historical Silver restore target UUID/schema",
+    ):
+        recovery.recover_composite_target_pair(
+            silver_path=silver,
+            gold_path=gold,
+            silver_table="composite/target",
+            gold_table="composite/target",
+            evidence_store=store,
+            run_id="failed_later",
+            attempt_id="attempt-1",
+            recovery_root=recovery_root,
+            gold_contract_version="2.0.0",
+            v40_profile=admitted["profile"],
+            v40_evidence_root=admitted["evidence_root"],
+        )
+    assert DeltaTable(str(silver)).version() == 2
+    assert DeltaTable(str(gold)).version() == 1
+    assert not recovery_root.exists()
+    assert store.inspect_run(run_id="failed_later").status == "recovery_required"
+
+
+def test_v40_recovery_rejects_redirected_fixed_temporary_leaf(admitted, tmp_path):
+    silver, gold = admitted["pairs"]["composite"]
+    store = admitted["store"]
+    failed, _ = _seal(store, "failed", silver, gold)
+    _write(silver, "CHEMBL43", failed)
+    store.mark_run_incomplete(
+        run_id="failed", stage="publish", reason="gold failed", expected_row_ids=()
+    )
+    recovery_root = admitted["data"] / "output/control/recovery/redirected"
+    recovery_root.mkdir(parents=True)
+    sentinel = tmp_path / "outside-journal.txt"
+    sentinel.write_bytes(b"preserve-original")
+    try:
+        (recovery_root / "journal.json.tmp").symlink_to(sentinel)
+    except OSError:
+        pytest.skip("symlink privileges unavailable")
+    with pytest.raises(ValueError, match="journal path is invalid or redirected"):
+        recovery.recover_composite_target_pair(
+            silver_path=silver,
+            gold_path=gold,
+            silver_table="composite/target",
+            gold_table="composite/target",
+            evidence_store=store,
+            run_id="failed",
+            attempt_id="attempt-1",
+            recovery_root=recovery_root,
+            gold_contract_version="2.0.0",
+            v40_profile=admitted["profile"],
+            v40_evidence_root=admitted["evidence_root"],
+        )
+    assert sentinel.read_bytes() == b"preserve-original"
+    assert not (recovery_root / "journal.json").exists()
+    assert DeltaTable(str(silver)).version() == 1
 
 
 def test_v40_qualification_remains_separate_from_operational_receipt(admitted):

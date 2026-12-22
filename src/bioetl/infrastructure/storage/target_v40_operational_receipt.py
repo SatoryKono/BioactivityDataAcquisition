@@ -224,7 +224,9 @@ def _record_time(value: str) -> datetime:
     return observed
 
 
-def _validate_evidence(receipt: V40OperationalAdmission) -> None:
+def _load_evidence_records(
+    receipt: V40OperationalAdmission,
+) -> tuple[dict[str, _EvidenceRecord], dict[str, datetime]]:
     refs = receipt.evidence
     if set(refs) != set(_EVIDENCE_KINDS) or len(
         {ref.path for ref in refs.values()}
@@ -254,6 +256,7 @@ def _validate_evidence(receipt: V40OperationalAdmission) -> None:
             or not record.authority.strip()
             or not record.source_reference.strip()
             or not record.actor.strip()
+            or record.actor != record.actor.strip()
         ):
             raise ValueError(
                 "V40 evidence lacks the required observed authority/status"
@@ -262,13 +265,24 @@ def _validate_evidence(receipt: V40OperationalAdmission) -> None:
             _evidence_bytes(evidence_root, source)
         times[kind] = _record_time(record.observed_at_utc)
         records[kind] = record
+    return records, times
+
+
+def _validate_owner_decision(
+    receipt: V40OperationalAdmission,
+    records: dict[str, _EvidenceRecord],
+    times: dict[str, datetime],
+    required: dict[str, str],
+) -> None:
+    evidence_root = Path(receipt.evidence_root)
+    scope = receipt.scope
+    scope_digest = v40_scope_sha256(scope)
     decision = records["owner_decision"]
-    _validate_review_release(evidence_root, records, decision.actor, scope)
-    required = {kind: refs[kind].sha256 for kind in _PREREQUISITES}
     if (
         decision.approved_evidence != required
         or decision.authority != "explicit-external-owner-decision"
-        or decision.actor.casefold() == records["independent_review"].actor.casefold()
+        or decision.actor.strip().casefold()
+        == records["independent_review"].actor.strip().casefold()
         or any(times[kind] > times["owner_decision"] for kind in _PREREQUISITES)
     ):
         raise ValueError(
@@ -287,6 +301,18 @@ def _validate_evidence(receipt: V40OperationalAdmission) -> None:
         raise ValueError(
             "V40 external owner decision record differs from its bound approval"
         )
+
+
+def _validate_active_pointer(
+    receipt: V40OperationalAdmission,
+    records: dict[str, _EvidenceRecord],
+    times: dict[str, datetime],
+    required: dict[str, str],
+) -> None:
+    refs = receipt.evidence
+    evidence_root = Path(receipt.evidence_root)
+    scope = receipt.scope
+    scope_digest = v40_scope_sha256(scope)
     active = records["activation"]
     if (
         active.approved_evidence
@@ -316,6 +342,19 @@ def _validate_evidence(receipt: V40OperationalAdmission) -> None:
         raise ValueError(
             "V40 active deployment pointer differs from the approved release"
         )
+
+
+def _validate_evidence(receipt: V40OperationalAdmission) -> None:
+    records, times = _load_evidence_records(receipt)
+    required = {kind: receipt.evidence[kind].sha256 for kind in _PREREQUISITES}
+    _validate_review_release(
+        Path(receipt.evidence_root),
+        records,
+        records["owner_decision"].actor,
+        receipt.scope,
+    )
+    _validate_owner_decision(receipt, records, times, required)
+    _validate_active_pointer(receipt, records, times, required)
 
 
 def read_v40_evidence_inputs(

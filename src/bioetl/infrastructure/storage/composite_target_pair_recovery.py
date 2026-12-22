@@ -28,6 +28,7 @@ from bioetl.infrastructure.storage._composite_target_pair_recovery_journal impor
     RecoveryContext,
     RecoveryPlan,
     RecoveryStrategy,
+    assert_prior_pair_history,
     commit_by_version,
     commit_matches,
     is_matching_restore,
@@ -38,6 +39,9 @@ from bioetl.infrastructure.storage._composite_target_pair_recovery_journal impor
     reconcile_restored_silver_csv,
     resolve_effective_commit,
     validate_paths,
+    verified_recovered_versions,
+    verify_restore_target,
+    verify_restored_pair,
     write_journal,
 )
 from bioetl.infrastructure.storage.delta.merged_transaction import verify_merged_commits
@@ -114,19 +118,7 @@ def _assert_prior_pair(
 ) -> None:
     if gold.version() != plan.gold_version_before:
         raise ValueError("Gold changed before recovery restore could complete")
-    prior_silver = resolve_effective_commit(silver, plan.silver_version_before - 1)
-    effective_gold = resolve_effective_commit(gold, plan.gold_version_before)
-    prior_digest = prior_silver.get("seal_digest")
-    gold_digest = effective_gold.get("seal_digest")
-    if not all(
-        isinstance(digest, str) and digest for digest in (prior_digest, gold_digest)
-    ):
-        raise ValueError(
-            "cannot verify prior Silver/Gold pair identity without seal_digest; "
-            "manual reconciliation required"
-        )
-    if prior_digest != gold_digest:
-        raise ValueError("prior Silver commit does not match current Gold commit")
+    assert_prior_pair_history(silver, gold, plan)
 
 
 def _execute_restore(ctx: RecoveryContext, plan: RecoveryPlan) -> tuple[int, int]:
@@ -138,7 +130,6 @@ def _execute_restore(ctx: RecoveryContext, plan: RecoveryPlan) -> tuple[int, int
     if is_matching_restore(
         latest_silver, seal_digest=ctx.seal_digest, target_version=target_version
     ):
-        reconcile_restored_silver_csv(ctx)
         return silver_dt.version(), open_delta(ctx.gold, layer="Gold").version()
     if silver_dt.version() != plan.silver_version_before or not commit_matches(
         latest_silver, ctx.silver_meta
@@ -156,7 +147,6 @@ def _execute_restore(ctx: RecoveryContext, plan: RecoveryPlan) -> tuple[int, int
             }
         ),
     )
-    reconcile_restored_silver_csv(ctx)
     return (
         open_delta(ctx.silver, layer="Silver").version(),
         open_delta(ctx.gold, layer="Gold").version(),
@@ -252,9 +242,11 @@ def _resolve_plan(
             raise ValueError("composite pair recovery journal has unexpected status")
         plan = plan_from_journal(existing)
         _require_restore_version(plan, minimum_silver_version)
+        verify_restore_target(ctx, plan)
         return plan
     plan = _plan_recovery(ctx)
     _require_restore_version(plan, minimum_silver_version)
+    verify_restore_target(ctx, plan)
     write_journal(
         ctx,
         plan,
@@ -318,7 +310,8 @@ def recover_composite_target_pair(
         )
         validate_v40_recovery_scope(
             prior_admission,
-            evidence_store,
+            evidence_store._root,
+            evidence_store._pins(),
             v40_profile,
             v40_evidence_root,
             recovery_root,
@@ -336,7 +329,12 @@ def recover_composite_target_pair(
                     "V40 recovery authority changed before acquiring the pair lock"
                 )
             minimum_silver_version = validate_v40_recovery_scope(
-                admission, evidence_store, v40_profile, v40_evidence_root, recovery_root
+                admission,
+                evidence_store._root,
+                evidence_store._pins(),
+                v40_profile,
+                v40_evidence_root,
+                recovery_root,
             )
         elif (silver / "_delta_log").is_dir() and (gold / "_delta_log").is_dir():
             assert_composite_target_table_compatibility(
@@ -384,21 +382,20 @@ def recover_composite_target_pair(
         if existing is not None and existing.get("status") == "recovered":
             plan = plan_from_journal(existing)
             _require_restore_version(plan, minimum_silver_version)
+            silver_after, gold_after = verified_recovered_versions(ctx, plan, existing)
             _verify_and_close(ctx, evidence_store)
-            raw_silver_after = existing.get("silver_version_after")
-            raw_gold_after = existing.get("gold_version_after")
             return _build_result(
                 ctx,
                 plan,
-                silver_after=(
-                    raw_silver_after if type(raw_silver_after) is int else None
-                ),
-                gold_after=raw_gold_after if type(raw_gold_after) is int else None,
+                silver_after=silver_after,
+                gold_after=gold_after,
             )
         plan = _resolve_plan(
             ctx, existing, minimum_silver_version=minimum_silver_version
         )
         silver_after, gold_after = _execute_restore(ctx, plan)
+        verify_restored_pair(ctx, plan, silver_after, gold_after)
+        reconcile_restored_silver_csv(ctx)
         _verify_and_close(ctx, evidence_store)
         write_journal(
             ctx,

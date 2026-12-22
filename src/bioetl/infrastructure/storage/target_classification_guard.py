@@ -26,6 +26,9 @@ from bioetl.infrastructure.storage.target_classification_table import open_targe
 from bioetl.infrastructure.storage.target_contract_transition import (
     assert_existing_composite_target_schema,
 )
+from bioetl.infrastructure.storage.target_contract_transition import (
+    contract_version_for_profile as contract_version_for_profile,
+)
 from bioetl.infrastructure.storage.target_deployment_binding import (
     validate_rehearsal_paths,
 )
@@ -44,17 +47,6 @@ _StoredProfile = Literal["V30", "V31", "V32", "V33", "V34", "V35", "V36", "V37",
 _TargetProfile = Literal["empty"] | _StoredProfile
 
 TARGET_CLASSIFICATION_V32_FIELDS = TARGET_CLASSIFICATION_DETAIL_FIELDS
-_PROFILE_CONTRACT_VERSIONS = {
-    "V30": "3.0.0",
-    "V31": "3.1.0",
-    "V32": "3.2.0",
-    "V33": "3.3.0",
-    "V34": "3.4.0",
-    "V35": "3.5.0",
-    "V36": "3.6.0",
-    "V37": "3.7.0",
-    "V40": "4.0.0",
-}
 _INCOMPLETE_CLASSIFICATION = (
     "incomplete target classification schema; recovery required"
 )
@@ -218,14 +210,6 @@ def classification_profile_name(fields: frozenset[str]) -> _StoredProfile:
             raise ValueError(_INCOMPLETE_CLASSIFICATION)
         return "V37"
     return profile
-
-
-def contract_version_for_profile(profile: str) -> str:
-    """Return the hash/table contract bound to one physical profile name."""
-    try:
-        return _PROFILE_CONTRACT_VERSIONS[profile]
-    except KeyError as error:
-        raise ValueError("unsupported target table profile") from error
 
 
 def get_target_table_profile(*, silver_path: Path, gold_path: Path) -> _TargetProfile:
@@ -392,9 +376,8 @@ def _assert_target_schema_compatibility(
 ) -> None:
     """Require one coherent contract and preserve existing enriched tables."""
     profile = classification_profile_name(fields)
-    if (
-        profile in {"V37", "V40"}
-        and table_contract != _PROFILE_CONTRACT_VERSIONS[profile]
+    if profile in {"V37", "V40"} and table_contract != contract_version_for_profile(
+        profile
     ):
         raise ValueError(
             f"{profile} target requires physical rollback before writing contract {table_contract}"
