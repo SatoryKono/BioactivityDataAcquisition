@@ -1,4 +1,4 @@
-name: Nightly / Target owner admission source evidence
+name: Nightly / Target signed owner receipt source evidence
 on:
   workflow_dispatch:
 permissions:
@@ -13,17 +13,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - name: Checkout exact target owner admission source
+      - name: Checkout exact target signed receipt source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 010ec90fda4908066911f9bf3cac94ca16ca0524
+          ref: 8908cbba6d219c7e1649ecd14b2c235aaa27983b
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
       - name: Verify source identity
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = 010ec90fda4908066911f9bf3cac94ca16ca0524
+          test "$(git rev-parse HEAD)" = 8908cbba6d219c7e1649ecd14b2c235aaa27983b
           test -z "$(git status --porcelain)"
           mkdir -p reports/pytest/target-owner-scoped
           git rev-parse HEAD > reports/pytest/target-owner-scoped/source-sha.txt
@@ -36,23 +36,27 @@ jobs:
         run: |
           set -euo pipefail
           uv run --frozen --no-build python -c 'from pathlib import Path; from scripts.engineering.qa.report_module_coverage_inventory import compute_source_tree_sha256; print(compute_source_tree_sha256(repo_root=Path.cwd()))' > reports/pytest/target-owner-scoped/source-tree-sha256.txt
-      - name: Execute exact focused coverage test
+      - name: Execute exact focused coverage tests
         run: |
           set -euo pipefail
           files=(
             tests/unit/iuphar_target_class/test_owner_admission_runtime.py
+            tests/unit/iuphar_target_class/test_owner_review_receipts.py
+            tests/unit/iuphar_target_class/_owner_signed_review_fixtures.py
             src/bioetl/domain/normalization/target_owner_projection.py
             src/bioetl/domain/normalization/target_owner_release.py
             src/bioetl/domain/normalization/target_owner_review_authority.py
+            src/bioetl/domain/normalization/target_owner_signed_reconciliation.py
           )
-          git ls-tree HEAD src "${files[@]}" > reports/pytest/target-owner-scoped/git-objects.txt
+          git ls-tree HEAD src/bioetl > reports/pytest/target-owner-scoped/git-objects.txt
+          git ls-tree HEAD "${files[@]}" >> reports/pytest/target-owner-scoped/git-objects.txt
           sha256sum "${files[@]}" > reports/pytest/target-owner-scoped/source-test-files.sha256
           set +e
-          uv run --frozen --no-build python -m pytest tests/unit/iuphar_target_class/test_owner_admission_runtime.py -q --tb=short --junitxml=reports/pytest/target-owner-scoped/junit.xml --cov=bioetl.domain.normalization.target_owner_projection --cov=bioetl.domain.normalization.target_owner_release --cov=bioetl.domain.normalization.target_owner_review_authority --cov-report=xml:reports/pytest/target-owner-scoped/coverage.xml | tee reports/pytest/target-owner-scoped/pytest.log
+          uv run --frozen --no-build python -m pytest tests/unit/iuphar_target_class/test_owner_admission_runtime.py tests/unit/iuphar_target_class/test_owner_review_receipts.py -q --tb=short --junitxml=reports/pytest/target-owner-scoped/junit.xml --cov=bioetl.domain.normalization.target_owner_projection --cov=bioetl.domain.normalization.target_owner_release --cov=bioetl.domain.normalization.target_owner_review_authority --cov=bioetl.domain.normalization.target_owner_signed_reconciliation --cov-report=xml:reports/pytest/target-owner-scoped/coverage.xml | tee reports/pytest/target-owner-scoped/pytest.log
           rc=${PIPESTATUS[0]}
           set -e
           printf 'pytest_exit=%s\n' "$rc" > reports/pytest/target-owner-scoped/exit-status.txt
-          test "$(git rev-parse HEAD)" = 010ec90fda4908066911f9bf3cac94ca16ca0524
+          test "$(git rev-parse HEAD)" = 8908cbba6d219c7e1649ecd14b2c235aaa27983b
           test -z "$(git status --porcelain -- src tests)"
           sha256sum -c reports/pytest/target-owner-scoped/source-test-files.sha256
           sha256sum reports/pytest/target-owner-scoped/junit.xml reports/pytest/target-owner-scoped/coverage.xml > reports/pytest/target-owner-scoped/measurement.sha256
@@ -61,7 +65,7 @@ jobs:
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: target-owner-admission-010ec90f
+          name: target-owner-signed-8908cbba
           path: reports/pytest/target-owner-scoped/
           if-no-files-found: error
           retention-days: 7
