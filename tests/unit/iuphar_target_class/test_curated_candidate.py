@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 from pathlib import Path
 from collections import Counter
@@ -197,3 +198,41 @@ def test_candidate_cohort_preserves_priority_and_exceptions():
     assert cohort["CHEMBL2010625"]["baseline_class"] == ""
     assert cohort["CHEMBL4977"]["candidate_working"] == "Transcription factors"
     assert cohort["CHEMBL3255"]["owner_label"] == "Basic leucine zipper domain TFs"
+
+
+def test_physical_workflow_evidence_has_all_rf002_memberships() -> None:
+    root = Path("reports/evidence/15154")
+    raw = (root / "physical-workflow-1-rf002.json").read_bytes().replace(b"\r\n", b"\n")
+    receipt = json.loads((root / "physical-workflow-1-provenance.json").read_bytes())
+    assert hashlib.sha256(raw).hexdigest() == receipt["physical_report_sha256"]
+    assert receipt["scope"] == "PHYSICAL_STANDALONE_WORKFLOW_ONLY"
+    assert receipt["workflow_exit_code"] == 0
+    assert receipt["independent_science_or_production_admission"] == "PENDING"
+    assert receipt["physical_tables"]["silver"]["rows"] == 10714
+    assert receipt["physical_tables"]["gold"]["rows"] == 9142
+    assert all(
+        table["keys_match_15101"] and table["keys_match_legacy"]
+        for table in receipt["physical_tables"].values()
+    )
+    report = json.loads(raw)
+    assert report["status"] == "PASS" and report["failures"] == []
+    assert len(report["entries"]) == 23
+    for layer in ("silver", "gold"):
+        entries = {
+            row["target_id"]: row for row in report["entries"] if row["layer"] == layer
+        }
+        expected = set(_EXPECT) - ({"CHEMBL2065"} if layer == "gold" else set())
+        assert set(entries) == expected | {"CHEMBL3041", "CHEMBL4271", "CHEMBL3255"}
+        for key in expected:
+            row = entries[key]
+            assert (row["candidate_class"], row["candidate_working"]) == _EXPECT[key]
+            assert (
+                row["source"] == "BioETL RF-002 component review"
+                and row["capture_before_cascade"]
+            )
+        assert entries["CHEMBL3255"]["candidate_working"] is None
+        assert entries["CHEMBL3255"]["owner_review_hold"]
+        assert all(
+            row["passed"] and not row["official_or_decision_changes"]
+            for row in entries.values()
+        )

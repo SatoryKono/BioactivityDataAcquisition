@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "31e113eda5877e877c86bb6310f8290382a4b397",
+  "source_ref": "4ad17f53d1b29aa372c032eedab5a49e352b51fa",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_curated_membership.py": "Checks exact component anchors and existing EC evidence against in-memory target data. EC dotted numerals describe catalytic classes and are assembled from EC levels; no network addresses, lookups or resource acquisition.",
+    "src/bioetl/domain/normalization/target_effective_subclass.py": "Extends validation for the isolated candidate projection using existing row evidence.",
+    "src/bioetl/domain/normalization/target_effective_subclass_v4.py": "Reexports existing contract constants from the family vocabulary to avoid a circular import; no new resource.",
+    "src/bioetl/domain/normalization/target_family_subclass_catalog.py": "Owns existing candidate projection markers next to the family vocabulary hash.",
+    "src/bioetl/domain/normalization/target_subclass_candidate.py": "Validates supplied candidate facts through the existing in-memory replay path.",
+    "src/bioetl/domain/normalization/target_subclass_provenance.py": "Verifies the exact curated evidence using supplied row and existing component identity facts.",
+    "src/bioetl/domain/normalization/target_working_subclass_sync.py": "Shares the pure candidate role/gating-axis refusal logic with the existing sealed-row checks; no change to ContextVar scope or external resource lifetimes.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Projects curated membership in memory only on the isolated candidate path. No changed profile lifetime.",
+    "src/bioetl/infrastructure/adapters/iuphar/subclass_projection.py": "Reuses the loaded offline profile to project reviewed memberships; no new reading or external calls."
+  }
+}
