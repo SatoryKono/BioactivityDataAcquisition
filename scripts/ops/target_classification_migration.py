@@ -1174,7 +1174,9 @@ def _validate_qualification_root(
         )
 
 
-def _qualification_command(kind: str, physical: str, bronze_date: date) -> list[str]:
+def _qualification_command(
+    kind: str, physical: str, bronze_date: date, *, full_cohort: bool = False
+) -> list[str]:
     command = (
         ["workflow", "run", "chembl_target"]
         if kind == "workflow"
@@ -1186,13 +1188,15 @@ def _qualification_command(kind: str, physical: str, bronze_date: date) -> list[
             "--no-health-server",
         ]
     )
-    # Candidate physical contracts (3.6.0 / 4.0.0) use an explicit cohort.
-    # Baseline 3.7.0 processes the full selected Bronze cache (no --limit).
+    # Historical limited rehearsals retain their command matrix. RF-007 can
+    # explicitly qualify the full selected Bronze cache for the V40 candidate.
     if physical not in _GOLD_VERSIONS:
         raise ValueError(
             "qualification command requires physical target 3.6.0, 3.7.0 or 4.0.0"
         )
-    if physical != "3.7.0":
+    if full_cohort and physical == "3.6.0":
+        raise ValueError("Full-cohort qualification requires Target 3.7.0 or 4.0.0")
+    if physical != "3.7.0" and not full_cohort:
         command += ["--limit", "1000"]
     command += [
         "--use-cached-bronze",
@@ -1205,11 +1209,15 @@ def _qualification_command(kind: str, physical: str, bronze_date: date) -> list[
     return command
 
 
-def _run_subclass_qualification(kind: str, root: Path, bronze_date: date) -> int:
+def _run_subclass_qualification(
+    kind: str, root: Path, bronze_date: date, *, full_cohort: bool = False
+) -> int:
     layout, destinations = _qualification_layout(root)
     _validate_qualification_root(root, layout, destinations)
     physical = _qualification_table_contract(kind, layout["configs"])
-    command = _qualification_command(kind, physical, bronze_date)
+    command = _qualification_command(
+        kind, physical, bronze_date, full_cohort=full_cohort
+    )
     layout["marker"].mkdir()
     os.environ.update(
         BIOETL_CONFIGS_ROOT=str(layout["configs"]),
@@ -1252,10 +1260,15 @@ def _qualify_subclasses(argv: list[str]) -> int:
     parser.add_argument("kind", choices=("workflow", "composite"))
     parser.add_argument("--attempt-root", type=Path, required=True)
     parser.add_argument("--bronze-date", type=date.fromisoformat, required=True)
+    parser.add_argument(
+        "--full-cohort",
+        action="store_true",
+        help="Process the full selected local Bronze cache for Target 3.7.0 or 4.0.0",
+    )
     args = parser.parse_args(argv)
     try:
         return _run_subclass_qualification(
-            args.kind, args.attempt_root, args.bronze_date
+            args.kind, args.attempt_root, args.bronze_date, full_cohort=args.full_cohort
         )
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
