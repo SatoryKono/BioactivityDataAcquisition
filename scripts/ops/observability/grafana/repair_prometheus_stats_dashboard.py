@@ -95,8 +95,10 @@ def repair_dashboard(
 def _configure_table(panel: dict[str, Any], timeout: str) -> None:
     """Rank failures ahead of unknown, slow, empty and healthy scrape pools."""
     complete = (
-        f"(count by (job) (up) >= {_POOL}) and "
-        f"(count by (job) (scrape_duration_seconds) >= {_POOL}) and {timeout}"
+        f"(count by (job) (group by (job, instance) (up)) == {_POOL}) and "
+        f"(count by (job) (group by (job, instance) (scrape_duration_seconds)) == {_POOL}) and "
+        "(count by (job) (group by (job, instance) (up) and on (job, instance) "
+        f"group by (job, instance) (scrape_duration_seconds)) == {_POOL}) and {timeout}"
     )
     down = "(min by (job) (up) == 0)"
     missing = (

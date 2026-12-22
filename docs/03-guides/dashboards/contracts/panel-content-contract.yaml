@@ -2937,6 +2937,11 @@ dashboards:
         - full_dark
         - full_light
         - zoom_200
+        profile_overrides:
+          adaptive:
+            scope: current
+            scope_class: current
+            evidence_source: prometheus
       '22010':
         title: Inspect Global Suspects (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}
         role: forensic_table
@@ -2960,6 +2965,11 @@ dashboards:
         - telemetry_absent
         - backend_error
         render_profiles: *id008
+        profile_overrides:
+          adaptive:
+            scope: current
+            scope_class: current
+            evidence_source: prometheus
       '22011':
         title: Inspect Global Signal Measurements · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}
         role: forensic_table
@@ -4888,7 +4898,7 @@ dashboards:
         - backend_error
         render_profiles: *id012
         service_observation:
-          purpose: DOWN takes priority. MISSING DATA marks an incomplete observation. SLOW means p95 reaches 80% of that job's timeout over 5 minutes. An absent timeout is distinct from a measured zero target count. Targets is the configured pool size. Up counts targets with a successful latest scrape among observed samples. Missing samples can make Up incomplete. Open the target inventory for per-pool counts.
+          purpose: DOWN takes priority. MISSING DATA marks an incomplete observation. SLOW means p95 reaches 80% of that job's timeout over 5 minutes. An absent timeout is distinct from a measured zero target count.
           datasource:
             type: prometheus
             uid: prometheus
