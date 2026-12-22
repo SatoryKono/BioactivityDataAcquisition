@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
@@ -64,7 +64,7 @@ def verify_candidate_projection(
         item, result, expected_fields=expected_fields, joined=joined
     )
     expected = classify(source)
-    row = {**item.business_data, **result.projection}
+    row: Mapping[str, object] = {**item.business_data, **result.projection}
     if owner_evidence(row):
         row = owner_source_row(row)
     if not valid_effective_subclasses(

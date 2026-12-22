@@ -22,7 +22,7 @@ from bioetl.domain.normalization.target_owner_review import (
 from bioetl.infrastructure.adapters.iuphar.target_owner_review_authority import (
     OwnerReviewArtifacts,
 )
-from bioetl.infrastructure.adapters.iuphar.target_owner_signed_reconciliation import (
+from bioetl.infrastructure.adapters.iuphar.target_owner_signed_cards import (
     ANSWERS,
     NEUTRAL,
 )
