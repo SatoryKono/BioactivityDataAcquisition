@@ -38,7 +38,8 @@ _ALERT_HISTORY_DESCRIPTION = (
     "No active alerts requires recent self-scrapes and successful evaluations "
     "across the configured alert groups. Telemetry missing marks coverage gaps. "
     "Query errors use Grafana's panel error indicator. The minimum query step "
-    "is 30 seconds and the dashboard uses browser time."
+    "is 30 seconds and the dashboard uses browser time. Old scope links must be "
+    "reopened from the current alert list."
 )
 _ALERT_TABLE_DESCRIPTION = (
     " Select an alert name to open its history with the same raw alert scope and period. "

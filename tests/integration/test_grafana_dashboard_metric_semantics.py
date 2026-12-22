@@ -344,7 +344,7 @@ def test_runtime_alert_condition_summaries_are_telemetry_anchored() -> None:
         ),
         "Inspect Global Provider Alert Conditions": (
             "bioetl_provider_current_status",
-            "count(bioetl_provider_current_status)",
+            "count(group by(provider) (bioetl_provider_current_status))",
         ),
     }
     panels = {
@@ -484,7 +484,7 @@ def test_count_like_summary_panels_use_rounding_or_boolean_conditions() -> None:
         "bioetl-incident-v1.json": {
             "Monitor Pipeline Alerts": "bioetl_runtime_pipeline_alert_count",
             "Inspect DQ Alert Conditions": "bioetl_runtime_dq_alert_count",
-            "Inspect Control Plane Alerts": "bioetl_runtime_control_plane_alert_count",
+            "Inspect Control Plane Alerts": "bioetl_cp_alert_scoped",
             "Inspect Provider Alerts": "bioetl_runtime_provider_alert_count",
             "Inspect Global Provider Alert Conditions": (
                 "bioetl_runtime_alert_condition_provider_adapter_latency_high_30m"
@@ -511,6 +511,8 @@ def test_count_like_summary_panels_use_rounding_or_boolean_conditions() -> None:
                 for target in panel.get("targets", [])
                 if isinstance(target.get("expr"), str)
             ]
+            if panel_title == "Inspect Control Plane Alerts":
+                assert any("bioetl_cp_alert_shared" in expr for expr in expressions)
             assert any(expected_snippet in expr for expr in expressions), (
                 f"Dashboard {dashboard_name} panel {panel_title!r} must include "
                 f"{expected_snippet!r} for stable count semantics"
