@@ -22,3 +22,39 @@ The terminal V40 branch preserves nullable values and records structured reason
 and `preserve_nullable` disposition in the candidate evidence. No uncharacterized
 placeholder is counted as a scientific subclass. These baseline results precede
 the full candidate replay, qualification and independent disposition of held rows.
+
+## Earlier full standalone diagnostic (59a84000583a)
+
+The isolated Target V4.0 workflow on source commit
+`59a84000583a7f2e71f8200832838698bafa392c` exited 0. The readback
+manifest `rf005-physical-cohort-summary.json` binds its two physical
+Delta identities to the exact historical passport and baseline ledgers.
+Each named ID is recorded in `rf005-physical-gold-21.csv` or
+`rf005-physical-silver-1572.csv`. The 21 historical Gold residuals all
+remain NULL with terminal `UNKNOWN_PARENT`; the bound ChEMBL37 candidate
+CHEMBL2669 belongs to the joined Composite step and requires physical
+Composite verification.
+
+Silver-only is the exact difference of the 10,714 Silver and 9,142 Gold
+key sets. Of the 1,572 rows, 1,166 have both fields (specific tier);
+406 remain NULL in both fields, with 403 `UNKNOWN_PARENT` and three
+`INCOMPLETE_IDENTITY_KEY`. Those three include CHEMBL5500294 and
+CHEMBL5500295 (both component and accession absent) and CHEMBL3390824
+(non-unique accession set). All have explicit terminal
+`preserve_nullable`. Compared with #15101, 30 missing scalar labels
+are filled and five previously filled scalar labels are now NULL.
+`rf005-silver-only-losses-same-input-v37.json` proves that all five
+are also NULL in the V37 replay on identical cached inputs, each with
+`iuphar_match_status=source_unavailable`. Their historical source
+discrepancy remains visible.
+
+The four separate denominator metrics (1000 control Silver, 922 control
+Gold, 10,714 full Silver, 9,142 full Gold) are in the summary, including
+specific, generic, unresolved and empty tiers. The original RF-005
+505-ID cohort is only reported in the historical issue as 484 class
+fills, three paired fills and 21 residuals. #15101 passport publishes the
+exact 21 remaining IDs but does not publish all 505 IDs. Earlier RF-005a
+685/723 and RF-005c 3,617 populations are distinct. Therefore this
+diagnostic authenticates all 21 residual and all 1,572 Silver-only IDs;
+full 505-ID accounting remains unverified. Final-source repeat, joined
+Composite readback and independent scientific qualification are pending.
