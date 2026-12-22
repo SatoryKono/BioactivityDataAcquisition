@@ -16,14 +16,14 @@ jobs:
       - name: Checkout exact published source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 98378460b7c1274bf297ea8135c409ab14476b42
+          ref: b70d955d751922100c0b0e7cd5eed18a5bfdfb59
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
       - name: Verify source and record identity
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = 98378460b7c1274bf297ea8135c409ab14476b42
+          test "$(git rev-parse HEAD)" = b70d955d751922100c0b0e7cd5eed18a5bfdfb59
           test -z "$(git status --porcelain)"
           mkdir -p reports/pytest/6045-scoped
           git rev-parse HEAD > reports/pytest/6045-scoped/source-sha.txt
@@ -42,14 +42,14 @@ jobs:
         run: |
           set -euo pipefail
           uv run --frozen --no-build python -m pytest tests/unit/infrastructure/quarantine/test_filtered_reads_timeseries.py tests/unit/interfaces/http/test_control_plane_selector_filters.py -q --no-cov --junitxml=reports/pytest/6045-scoped/junit.xml | tee reports/pytest/6045-scoped/pytest.log
-          test "$(git rev-parse HEAD)" = 98378460b7c1274bf297ea8135c409ab14476b42
+          test "$(git rev-parse HEAD)" = b70d955d751922100c0b0e7cd5eed18a5bfdfb59
           test -z "$(git status --porcelain -- src tests)"
           sha256sum -c reports/pytest/6045-scoped/test-files.sha256
       - name: Upload scoped evidence
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: scoped-6045-98378460b7c1
+          name: scoped-6045-b70d955d7519
           path: reports/pytest/6045-scoped/
           if-no-files-found: error
           retention-days: 7
