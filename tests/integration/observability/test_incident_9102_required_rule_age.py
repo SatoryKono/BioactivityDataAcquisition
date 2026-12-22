@@ -14,7 +14,9 @@ import yaml
 pytestmark = pytest.mark.integration
 
 _RULES = Path("grafana/prometheus-rules/bioetl_observability.yml")
-_CONTROL_PLANE = Path("grafana/prometheus-rules/bioetl_control_plane_current_status.yml")
+_CONTROL_PLANE = Path(
+    "grafana/prometheus-rules/bioetl_control_plane_current_status.yml"
+)
 _REQUIRED_GROUPS = (
     "bioetl_runtime_dashboard_recording",
     "bioetl_monitoring_stack_observability",
@@ -28,22 +30,28 @@ _STALE_GROUP = "bioetl_provider_health_observability"
 
 
 def _walk_panels(items):
-    return [panel for item in items for panel in [item, *_walk_panels(item.get("panels", []))]]
+    return [
+        panel
+        for item in items
+        for panel in [item, *_walk_panels(item.get("panels", []))]
+    ]
 
 
 def _panel_queries(profile: str) -> dict[str, str]:
     path = Path("grafana") / profile / "bioetl-incident-v1.json"
     dashboard = json.loads(path.read_text(encoding="utf-8"))
-    panel = next(item for item in _walk_panels(dashboard["panels"]) if item.get("id") == 9102)
+    panel = next(
+        item for item in _walk_panels(dashboard["panels"]) if item.get("id") == 9102
+    )
     if profile == "dashboards":
         targets = panel["targets"]
     else:
         targets = panel["options"]["currentView"]["queries"]
     queries = {target["refId"]: target["expr"] for target in targets}
     return {
-        "quality": queries["B"].replace("$pipeline", "chembl_assay").replace(
-            "$run_type", "backfill"
-        ),
+        "quality": queries["B"]
+        .replace("$pipeline", "chembl_assay")
+        .replace("$run_type", "backfill"),
         "rule_age": queries["C"],
     }
 
@@ -94,7 +102,16 @@ def _evaluate(tmp_path: Path, fixture: dict) -> subprocess.CompletedProcess[str]
         command, stdin = [executable, "test", "rules", str(path)], None
     elif container:
         command, stdin = (
-            ["docker", "exec", "-i", container, "promtool", "test", "rules", "/dev/stdin"],
+            [
+                "docker",
+                "exec",
+                "-i",
+                container,
+                "promtool",
+                "test",
+                "rules",
+                "/dev/stdin",
+            ],
             payload,
         )
     else:
