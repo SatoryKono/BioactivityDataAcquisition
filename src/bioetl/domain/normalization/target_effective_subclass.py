@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 
+from bioetl.domain.normalization import target_curated_membership as curated
 from bioetl.domain.normalization import target_family_subclass_catalog as families
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_candidate_policy import (
@@ -283,6 +284,17 @@ def valid_effective_subclasses(
 def _matches_projection(row: _Record, projection_version: str) -> bool:
     if row.get("target_subclass_status") == OWNER_STATUS:
         return projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
+    if row.get("target_subclass_status") == "local":
+        evidence = _object(row.get("target_subclass_evidence"))
+        if evidence.get("source") == curated.SOURCE:
+            return (
+                projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
+                and curated.valid_curated(row, evidence)
+            )
+    return _matches_regular_projection(row, projection_version)
+
+
+def _matches_regular_projection(row: _Record, projection_version: str) -> bool:
     expected = project_effective_subclass(row, projection_version=projection_version)
     if "effective_subclasses" not in expected and families.orphaned_decision(row):
         return False
