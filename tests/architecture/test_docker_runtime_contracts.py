@@ -1034,6 +1034,25 @@ def test_retired_ci_helper_cannot_replace_canonical_docker_workflow() -> None:
     assert "apply_ci03" not in helper
 
 
+def test_manifest_catalog_index_uses_writable_runtime_mount() -> None:
+    service = _load_yaml(ROOT / "docker-compose.yml")["services"]["bioetl"]
+    assert (
+        "BIOETL_MANIFEST_CATALOG_INDEX_PATH=/app/logs/manifest-catalog-index/validated.v1.jsonl.gz"
+        in service["environment"]
+    )
+    assert "./logs:/app/logs" in service["volumes"]
+    mounts = {
+        mount["target"]: mount
+        for mount in service["volumes"]
+        if isinstance(mount, dict)
+    }
+    assert mounts["/app/data"]["read_only"] is True
+    assert mounts["/app/reports"]["read_only"] is True
+    assert 'ENV BIOETL_LOG_FILE=""' in (ROOT / "Dockerfile.bioetl").read_text(
+        encoding="utf-8"
+    )
+
+
 def test_readiness_and_build_tools_fail_closed() -> None:
     main = _load_yaml(ROOT / "docker-compose.yml")
     monitoring = _load_yaml(ROOT / "docker-compose.monitoring.yml")
@@ -1787,7 +1806,10 @@ def test_docker_workflow_probes_shellless_runtime_and_default_health() -> None:
         if step.get("name") == "Prove default image health contract"
     )
     health_probe = str(health["run"])
-    assert 'docker run --detach --rm "${IMAGE_REF}"' in health_probe
+    assert 'docker run --detach "${IMAGE_REF}"' in health_probe
+    assert 'docker rm --force "${container_id}"' in health_probe
+    assert 'docker logs "${container_id}"' in health_probe
+    assert "trap cleanup EXIT" in health_probe
     assert "--entrypoint" not in health_probe
     assert "{{.State.Health.Status}}" in health_probe
     assert "127.0.0.1:8000/health/live" in health_probe

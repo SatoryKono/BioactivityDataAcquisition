@@ -2332,6 +2332,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_issue14584_sync14642_review.json",
             "configs/quality/external_resource_inventory_issue14585_review.json",
             "configs/quality/external_resource_inventory_issue15128_review.json",
+            "configs/quality/external_resource_inventory_15174_catalog_review.json",
+            "configs/quality/external_resource_inventory_15174_main_review.json",
             "configs/quality/external_resource_inventory_pr14628_rf113_review.json",
             "configs/quality/external_resource_inventory_pr14729_review.json",
             "configs/quality/external_resource_inventory_pr14732_review.json",
@@ -4443,9 +4445,11 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/cascade_catalog.py": (
         "tests/unit/iuphar_target_class/test_cascade_candidate.py",
+        "tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py",
     ),
     "src/iuphar_target_class/cascade_fallback.py": (
         "tests/unit/iuphar_target_class/test_cascade_candidate.py",
+        "tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py",
     ),
     "src/iuphar_target_class/candidate_protein_class.py": (
         "tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py",

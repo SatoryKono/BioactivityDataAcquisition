@@ -14,6 +14,8 @@ from scripts.engineering.qa.dashboard_data_bearing import (
 )
 from scripts.engineering.qa.generate_dashboard_audit_roster import _panel_role
 
+pytestmark = pytest.mark.unit
+
 
 def test_enabled_target_with_expr_is_data_bearing() -> None:
     panel = {

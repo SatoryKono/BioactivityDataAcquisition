@@ -7,6 +7,8 @@ import pytest
 
 from bioetl.infrastructure.audit.missing_parents_audit import verify_missing_parents
 
+pytestmark = pytest.mark.unit
+
 
 def _rows(file: str) -> list[dict[str, str]]:
     with (Path("reports/evidence/target-gold-v13") / file).open(

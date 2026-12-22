@@ -62,7 +62,9 @@ def _check_cases(rows: list[dict[str, str]]) -> None:
 
 
 def test_manifest_cases() -> None:
-    _check_cases(_rows("scenarios.csv"))
+    rows = _rows("scenarios.csv")
+    assert len({row["case_id"] for row in rows}) == 1150
+    _check_cases(rows)
 
 
 @pytest.mark.parametrize("change", ["duplicate", "target", "admit"])

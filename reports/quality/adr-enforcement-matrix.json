@@ -2384,15 +2384,13 @@
       "decision_date": "2026-12-18",
       "decision_path": "docs/02-architecture/decisions/ADR-067-controlled-target-class-correction.md",
       "enforcement_owner_paths": [
-        "tests/architecture/test_adr_registry_governance_sync.py",
-        "tests/unit/scripts/test_documentation_governance_check.py"
+        "tests/architecture/test_adr_registry_governance_sync.py"
       ],
       "gap_reasons": [],
       "implementation_owner_paths": [
         "docs/00-project/RULES.md",
         "docs/05-operations/runbooks/iuphar-target-classification.md",
-        "tests/architecture/test_adr_registry_governance_sync.py",
-        "tests/unit/scripts/test_documentation_governance_check.py"
+        "tests/architecture/test_adr_registry_governance_sync.py"
       ],
       "manual_exception": null,
       "owner": "SatoryKono / BioETL Team",
@@ -2405,13 +2403,15 @@
       "decision_date": "2026-12-20",
       "decision_path": "docs/02-architecture/decisions/ADR-068-multidimensional-target-taxonomy.md",
       "enforcement_owner_paths": [
-        "tests/architecture/test_adr_registry_governance_sync.py"
+        "tests/architecture/test_adr_registry_governance_sync.py",
+        "tests/unit/iuphar_target_class/test_rf211_taxonomy_inventory.py"
       ],
       "gap_reasons": [],
       "implementation_owner_paths": [
         "docs/00-project/RULES.md",
         "docs/05-operations/runbooks/iuphar-target-classification.md",
-        "tests/architecture/test_adr_registry_governance_sync.py"
+        "tests/architecture/test_adr_registry_governance_sync.py",
+        "tests/unit/iuphar_target_class/test_rf211_taxonomy_inventory.py"
       ],
       "manual_exception": null,
       "owner": "SatoryKono / BioETL Team",

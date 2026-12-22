@@ -184,7 +184,7 @@ def test_unadmitted_l2d_refuses_acceptance_and_v4(bundle: Path) -> None:
 
 @pytest.mark.parametrize("operation", ["CORRECT_PARENT", "CORRECT_SUBCLASS"])
 def test_l2d_refuses_correction_operations(operation: str) -> None:
-    refuse_l2d_operation(operation)
+    assert refuse_l2d_operation(operation) is None
 
 
 def test_changed_pinned_input_requires_a_new_check(tmp_path: Path) -> None:
