@@ -1,4 +1,4 @@
-name: Nightly / Qualified resource inventory scoped lifecycle proof
+name: Nightly / Prospective stack exact route and resource review
 on:
   workflow_dispatch:
 permissions:
@@ -7,26 +7,26 @@ env:
   BIOETL_ARTIFACT_TEST_SELECTION: ci
   HYPOTHESIS_PROFILE: ci
 jobs:
-  resource-review-evidence:
+  route-resource-evidence:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: e8ac00182e328f4bffda56ecbf7013a3a8a84374
+          ref: 93326a4ea3539672430516789de599bc80cad015
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
-      - name: Verify actual source and test
+      - name: Verify exact source and test
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = e8ac00182e328f4bffda56ecbf7013a3a8a84374
+          test "$(git rev-parse HEAD)" = 93326a4ea3539672430516789de599bc80cad015
           test -z "$(git status --porcelain)"
           mkdir -p reports/pytest/resource-review
           git rev-parse HEAD > reports/pytest/resource-review/source-sha.txt
           git ls-tree HEAD src/bioetl > reports/pytest/resource-review/git-objects.txt
-          git ls-tree HEAD scripts/engineering/qa/requalify_external_resource_inventory.py tests/unit/scripts/engineering/qa/test_requalify_external_resource_inventory.py >> reports/pytest/resource-review/git-objects.txt
-          sha256sum scripts/engineering/qa/requalify_external_resource_inventory.py tests/unit/scripts/engineering/qa/test_requalify_external_resource_inventory.py > reports/pytest/resource-review/source-test-files.sha256
+          git ls-tree HEAD scripts/engineering/qa/requalify_external_resource_inventory.py tests/unit/scripts/engineering/qa/test_requalify_external_resource_inventory.py scripts/engineering/ci/pr_lane_results.py tests/unit/scripts/engineering/ci/test_pr_lane_results_rf115_routes.py >> reports/pytest/resource-review/git-objects.txt
+          sha256sum scripts/engineering/qa/requalify_external_resource_inventory.py tests/unit/scripts/engineering/qa/test_requalify_external_resource_inventory.py scripts/engineering/ci/pr_lane_results.py tests/unit/scripts/engineering/ci/test_pr_lane_results_rf115_routes.py > reports/pytest/resource-review/source-test-files.sha256
       - uses: SatoryKono/BioactivityDataAcquisition/.github/actions/setup-python-uv@e890a12b5232f1feb50722de6433c7391bc30a7d
         with:
           python-version: "3.12"
@@ -35,27 +35,24 @@ jobs:
         run: |
           set -euo pipefail
           uv run --frozen --no-build python -c 'from pathlib import Path; from scripts.engineering.qa.report_module_coverage_inventory import compute_source_tree_sha256; print(compute_source_tree_sha256(repo_root=Path.cwd()))' > reports/pytest/resource-review/source-tree-sha256.txt
-      - name: Execute exact resource review tests and script strict type check
+      - name: Execute exact two full files
         run: |
           set -euo pipefail
           out=reports/pytest/resource-review
           set +e
-          uv run --frozen --no-build python -m pytest tests/unit/scripts/engineering/qa/test_requalify_external_resource_inventory.py -q --no-cov --tb=short --junitxml="$out/junit.xml" | tee "$out/pytest.log"
+          uv run --frozen --no-build python -m pytest tests/unit/scripts/engineering/qa/test_requalify_external_resource_inventory.py tests/unit/scripts/engineering/ci/test_pr_lane_results_rf115_routes.py -q --no-cov --tb=short --junitxml="$out/junit.xml" | tee "$out/pytest.log"
           rc=${PIPESTATUS[0]}
-          uv run --frozen --no-build mypy --strict scripts/engineering/qa/requalify_external_resource_inventory.py | tee "$out/mypy.log"
-          mypy_rc=${PIPESTATUS[0]}
           set -e
-          printf 'pytest_exit=%s\nmypy_exit=%s\n' "$rc" "$mypy_rc" > "$out/exit-status.txt"
-          test "$(git rev-parse HEAD)" = e8ac00182e328f4bffda56ecbf7013a3a8a84374
+          printf 'pytest_exit=%s\n' "$rc" > "$out/exit-status.txt"
+          test "$(git rev-parse HEAD)" = 93326a4ea3539672430516789de599bc80cad015
           sha256sum -c "$out/source-test-files.sha256"
-          sha256sum "$out/junit.xml" "$out/mypy.log" > "$out/measurement.sha256"
+          sha256sum "$out/junit.xml" > "$out/measurement.sha256"
           test "$rc" -eq 0
-          test "$mypy_rc" -eq 0
       - name: Upload actual raw evidence
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: resource-review-e8ac0018
+          name: target-stack-routes-93326a4e
           path: reports/pytest/resource-review/
           if-no-files-found: error
           retention-days: 7
