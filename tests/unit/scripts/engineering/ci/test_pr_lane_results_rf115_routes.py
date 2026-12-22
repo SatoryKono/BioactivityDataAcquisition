@@ -117,8 +117,14 @@ def test_candidate_15153_routes() -> None:
         assert not report["covers_full_suite"]
 
 
-def test_candidate_15158_requalification_route() -> None:
-    path = "configs/quality/external-resource-requalification-15158.json"
+@pytest.mark.parametrize(
+    "path",
+    (
+        "configs/quality/external-resource-requalification-15158.json",
+        "configs/quality/external-resource-requalification-15158-owner-admission.json",
+    ),
+)
+def test_candidate_15158_requalification_route(path: str) -> None:
     assert (ROOT / path).is_file()
     report = build_shadow_compare([path], repo_root=ROOT)
     assert (
