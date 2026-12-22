@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "2195e3e02d0347778264ca4c58271105a5d668d7",
-  "source_ref": "02577995b9f533095dcc6bf49400cf1eb31c95a9",
+  "source_ref": "4834b3345d18430a6846dcaf871368bad95812be",
   "source_reviews": {
     "src/bioetl/domain/normalization/target_candidate_correction.py": "Merged PR #15176 source matches the reviewed head. Exposes existing identity binding against supplied row data; no new resource or resource lifetime.",
     "src/bioetl/domain/normalization/target_owner_review.py": "Merged PR #15176 source matches the reviewed head. Parses caller-supplied release bytes in memory, verifies the public content hash and delegates admitted changes to existing correction logic. No external resource acquisition.",
@@ -9,6 +9,6 @@
     "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": "Adds a locally fenced rehearsal artifact and uses existing scoped journal read, atomic JSON publication, verified root checks and rollback operations. No new managed resource acquisition.",
     "src/bioetl/infrastructure/storage/target_v37_fresh_root_pins.py": "Extends the existing readback comparison to the optional content hash for V40 rehearsal; no new I/O.",
     "src/bioetl/infrastructure/storage/target_v37_fresh_root_types.py": "Adds isolated rehearsal artifact and typed hash/authority fields without creating resources.",
-    "src/bioetl/infrastructure/storage/target_v40_fresh_root_rehearsal.py": "Delegates local path fencing, configuration/profile readback and content hashing to existing storage helpers. Seals the supplied verified qualification roots and validates the published local pointer; no additional directly acquired resource. Runtime remains NOT_RUN_12553."
+    "src/bioetl/infrastructure/storage/target_v40_fresh_root_rehearsal.py": "Delegates local path fencing, configuration/profile readback and content hashing to existing storage helpers. Uses orjson for deterministic sorted file hash serialization. Seals the supplied verified qualification roots and validates the published local pointer; no additional directly acquired resource. Runtime remains NOT_RUN_12553."
   }
 }
