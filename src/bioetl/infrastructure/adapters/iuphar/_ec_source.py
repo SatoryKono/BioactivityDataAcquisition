@@ -5,6 +5,9 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 
+from bioetl.domain.types import JsonDict
+from iuphar_target_class.primary_component import project_primary_component
+
 
 def source_id(value: object) -> str | None:
     """Normalize a text or integral source identifier, excluding booleans."""
@@ -42,3 +45,51 @@ def source_component_codes(component: Mapping[str, object]) -> list[str]:
             and isinstance(entry.get("component_synonym"), str)
         }
     )
+
+
+def _bound_enzyme_scope(
+    business: Mapping[str, object], catalytic: JsonDict, evidence: JsonDict
+) -> tuple[str, str]:
+    """Recover only primary identity, never a gene, from the untouched input."""
+    taxon = source_id(business.get("taxonomy_id"))
+    primary = project_primary_component(business, taxon=taxon)
+    component = project_primary_component(
+        business, taxon=taxon, include_annotations=False
+    ).features
+    if component is None or primary.reason != "ambiguous_component_gene_symbol":
+        raise ValueError("EC replay lacks an unambiguous primary component")
+    identity = {
+        "target_id": source_id(business.get("target_id")),
+        "taxon": component.taxon,
+        "entity": "SINGLE PROTEIN",
+    }
+    if not identity["target_id"] or any(
+        catalytic.get(k) != v or evidence.get(k) != v for k, v in identity.items()
+    ):
+        raise ValueError("EC replay target scope mismatch")
+    if (component.component_id, component.accession) != (
+        catalytic.get("component_id"),
+        catalytic.get("accession"),
+    ):
+        raise ValueError("EC replay component scope mismatch")
+    return component.component_id, component.accession
+
+
+def bind_enzyme_scope_for_replay(
+    business: Mapping[str, object],
+    catalytic: JsonDict,
+    evidence: JsonDict,
+    *,
+    parent_class: str | None,
+    status: str | None,
+) -> None:
+    """Bind a missing component key on an independently verified EC replay."""
+    if (
+        parent_class == "Enzyme"
+        and status == "single_group"
+        and evidence.get("component_id") is None
+        and evidence.get("accession") is None
+    ):
+        evidence["component_id"], evidence["accession"] = _bound_enzyme_scope(
+            business, catalytic, evidence
+        )

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "31e113eda5877e877c86bb6310f8290382a4b397",
+  "source_ref": "4251158461279da7e8403c8e4ad3757936532f81",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/_ec_source.py": "Moves primary-component replay binding and its opt-in predicate into the source helper, operating on supplied in-memory values. No resource acquisition or lifetime change.",
+    "src/bioetl/infrastructure/adapters/iuphar/ec_projection.py": "Delegates existing opt-in scope binding to the pure source helper; no additional resource operation.",
+    "src/bioetl/infrastructure/adapters/iuphar/ec_source_replay.py": "Validates independently supplied UTF-8 JSON bytes, exact source projection, scalar and component scopes, then delegates storage validation to the unchanged domain API. No file or network acquisition."
+  }
+}

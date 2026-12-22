@@ -14,6 +14,7 @@ from bioetl.domain.normalization.target_effective_enzyme_subclass import (
 )
 from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.adapters.iuphar._ec_source import (
+    bind_enzyme_scope_for_replay,
     source_component,
     source_component_codes,
     source_id,
@@ -175,6 +176,8 @@ def enzyme_subclass_projection(
     business: Mapping[str, object],
     parent_class: str | None,
     projection: Mapping[str, str | None],
+    *,
+    verify_ec_identity: bool = False,
 ) -> dict[str, str | None]:
     """Attach a working category and retain both independent sources of evidence."""
     raw_groups = projection.get("ec_top_level_categories")
@@ -217,6 +220,10 @@ def enzyme_subclass_projection(
     if label is None:
         return {}
     evidence = json.loads(base)
+    if verify_ec_identity:
+        bind_enzyme_scope_for_replay(
+            business, catalytic, evidence, parent_class=parent_class, status=status
+        )
     evidence.update(
         source="BioETL reviewed EC",
         release=evidence.get("release") or "validated_sources_v1",
