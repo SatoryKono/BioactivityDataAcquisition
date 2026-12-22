@@ -18,7 +18,8 @@ from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_VERSION,
 )
 
-CANDIDATE_SHA256 = "fe38e3e6e3d69d4f3d8596e19ca791170fe1a42defd609e48c945a1c81c97a9a"
+# Public SHA-256 of configs/reference/iuphar/candidate-v4/admission-v1.json.
+CANDIDATE_SHA256 = "fe38e3e6e3d69d4f3d8596e19ca791170fe1a42defd609e48c945a1c81c97a9a"  # pragma: allowlist secret
 OWNER_STATUS = "owner_approved"
 NUCLEAR_HORMONE = "Nuclear hormone receptor"
 
