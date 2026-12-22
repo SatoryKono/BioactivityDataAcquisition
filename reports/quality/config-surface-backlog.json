@@ -580,7 +580,9 @@
         "configs/quality/external-resource-requalification-pr15162.json",
         "configs/quality/external_resource_inventory_run_explorer_15137_review.json",
         "configs/quality/external_resource_inventory_15174_catalog_review.json",
-        "configs/quality/external_resource_inventory_15174_main_review.json"
+        "configs/quality/external_resource_inventory_15174_main_review.json",
+        "configs/quality/external_resource_inventory_15174_browser_freshness_review.json",
+        "configs/quality/external-resource-requalification-15153-15156.json"
       ],
       "excluded_shared_contract_blocks": [
         {
@@ -651,5 +653,5 @@
     "composite_runtime family is at zero inconsistent keys as of Stream B plateau.",
     "Residual entity drift is limited to intentional entity-specific filters, metadata policy blocks, schema field-alias surfaces, and pipeline overrides."
   ],
-  "snapshot_date": "2026-12-22"
+  "snapshot_date": "2026-12-23"
 }
