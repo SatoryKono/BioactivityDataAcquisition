@@ -21,6 +21,7 @@ from bioetl.domain.normalization.target_effective_subclass import (
 from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_VERSION,
 )
+from bioetl.domain.normalization.target_owner_operation import operation_changes
 from bioetl.domain.normalization.target_owner_projection import project_owner
 from bioetl.domain.normalization.target_owner_qualification import (
     OwnerAuthorization,
@@ -130,6 +131,59 @@ def _operation_fixture(review, operation):
         reason_source_field="scope_reason",
     )
     return prior, auth, row
+
+
+@pytest.mark.parametrize(
+    ("operation", "changes", "reason"),
+    (
+        (
+            "CORRECT_SUBCLASS",
+            {"proposed_subclasses": frozenset({"Annexins", "other"})},
+            "exact singleton",
+        ),
+        ("REFINE_FAMILY", {"previous_status": "local"}, "prior broad scalar"),
+        (
+            "ANNOTATE_ACTIVITY",
+            {"previous_working_subclass": "Hydrolase"},
+            "verified multifunctional form",
+        ),
+        (
+            "SYNC_WORKING_SUBCLASS",
+            {"proposed_class": "Transporter"},
+            "parent or vocabulary",
+        ),
+        ("SYNC_WORKING_SUBCLASS", {"operation": "CORRECT_PARENT"}, "Unsupported"),
+    ),
+)
+def test_owner_operation_refuses_incompatible_projection(
+    policy, review, operation, changes, reason
+):
+    prior, _, row = _operation_fixture(review, operation)
+    invalid = replace(prior, request=replace(prior.request, **changes))
+    with pytest.raises(ValueError, match=reason):
+        operation_changes(invalid, row, policy)
+
+
+def test_owner_operation_preserves_only_compatible_transporter_subgroup(policy, review):
+    prior, _, row = _operation_fixture(review, "SYNC_WORKING_SUBCLASS")
+    req = replace(
+        prior.request,
+        previous_class="Transporter",
+        proposed_class="Transporter",
+        previous_subclasses=frozenset({"SLC"}),
+        proposed_subclasses=frozenset({"SLC"}),
+        approved_label="SLC",
+        proposed_working_subclass="SLC",
+    )
+    prior = replace(prior, request=req, approved_label="SLC")
+    row.update(
+        effective_class="Transporter",
+        target_subgroup="SLC9",
+        iuphar_family_paths='[{"family_id":"181"}]',
+    )
+    assert operation_changes(prior, row, policy)["target_subgroup"] == "SLC9"
+    row["target_subgroup"] = "SLC18"
+    assert operation_changes(prior, row, policy)["target_subgroup"] is None
 
 
 @pytest.mark.parametrize(

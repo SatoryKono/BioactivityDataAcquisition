@@ -34,6 +34,7 @@ from bioetl.domain.normalization.target_effective_subclass import (
 )
 from bioetl.domain.normalization.target_subclass_decision import (
     NUCLEAR_RECEPTOR_MEMBERSHIP,
+    normalize_subclass_value,
     valid_subclass_decision,
 )
 from bioetl.domain.normalization.target_subclass_reviews import (
@@ -327,6 +328,62 @@ def test_reviewed_role_requires_exact_component_and_absence_of_ec(prefix):
             {**row, "target_subclass_evidence": evidence}
         )
         assert projected["effective_subclasses"] == serialize_json_canonical([expected])
+
+
+@pytest.mark.parametrize(
+    ("status", "sources", "expected"),
+    (
+        ("multiple_groups", [{"groups": [2, 4]}], "Multifunctional"),
+        ("conflicting_sources", [{"groups": [2, 4]}], "Multifunctional"),
+        ("multiple_groups", [{"groups": [7]}], "Unresolved enzyme subclass"),
+        ("multiple_groups", {"groups": [2, 4]}, "Unresolved enzyme subclass"),
+    ),
+)
+def test_reviewed_reactions_require_consistent_reported_groups(
+    status, sources, expected
+):
+    review = ENZYME_REVIEWS["CHEMBL2392"]
+    ec = {
+        "target_id": "CHEMBL2392",
+        "taxon": review.taxon,
+        "component_id": review.component_id,
+        "accession": review.accession,
+        "entity": "SINGLE PROTEIN",
+        "component_form": review.form,
+        "component_codes": list(review.codes),
+        "status": status,
+        "sources": sources,
+    }
+    row = {
+        "effective_class": "Enzyme",
+        "component_accessions": serialize_json_canonical([review.accession]),
+        "primary_component_id": int(review.component_id),
+        "ec_evidence": serialize_json_canonical(ec),
+        "ec_top_level_categories": "[2,4]",
+        "ec_assignment_status": status,
+        "target_subclass_evidence": _subclass_evidence(ec, reason="source_unavailable"),
+    }
+    projected = project_effective_subclass(row)
+    assert json.loads(projected["effective_subclasses"]) == [expected]
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    (
+        ("target_working_subclass", 42),
+        ("target_working_subclass", " padded label "),
+        ("target_subclass_evidence", "{}"),
+        ("target_subclass_evidence", "[]"),
+    ),
+)
+def test_subclass_value_rejects_noncanonical_storage(field, value):
+    with pytest.raises(ValueError):
+        normalize_subclass_value(field, value)
+
+
+def test_nullable_subclass_value_stays_null():
+    assert normalize_subclass_value("target_working_subclass", None) is None
+    assert normalize_subclass_value("target_subgroup", float("nan")) is None
 
 
 @pytest.mark.parametrize("reason", ["not_found", "source_unavailable"])
