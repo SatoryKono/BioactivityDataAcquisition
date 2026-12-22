@@ -20,6 +20,8 @@ from iuphar_target_class.subclass_review import (
     review_ec,
 )
 
+pytestmark = pytest.mark.unit
+
 _ROOT = Path(__file__).resolve().parents[3] / "configs/reference/iuphar"
 _DATA = _ROOT / "v37-subclasses-offline"
 _REF = _ROOT / "2026.3.1/profile-gold-family-v3.1.json"

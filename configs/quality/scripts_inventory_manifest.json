@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-22T15:26:25.379350+00:00",
+  "generated_at": "2026-12-22T15:31:38.074403+00:00",
   "summary": {
     "total_scripts": 811,
     "status_counts": {
@@ -11955,7 +11955,7 @@
         },
         {
           "path": "tests/architecture/test_circleci_migration_contract.py",
-          "line": 14,
+          "line": 15,
           "source_group": "tests",
           "text": "from scripts.engineering.ci.pr_gate import ("
         },
@@ -12195,7 +12195,7 @@
         },
         {
           "path": "tests/architecture/ci/test_event_journal.py",
-          "line": 1505,
+          "line": 1483,
           "source_group": "tests",
           "text": "from scripts.engineering.ci import pytest_abort_diagnostic_adapter as adapter"
         },
@@ -12286,7 +12286,7 @@
         },
         {
           "path": "tests/architecture/ci/test_event_journal.py",
-          "line": 538,
+          "line": 540,
           "source_group": "tests",
           "text": "from scripts.engineering.ci.pytest_event_journal import ("
         }
@@ -17518,7 +17518,7 @@
         },
         {
           "path": "tests/architecture/test_pytest_benchmark_caller_contract.py",
-          "line": 948,
+          "line": 958,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.generate_hotspot_degradation_report import ("
         }

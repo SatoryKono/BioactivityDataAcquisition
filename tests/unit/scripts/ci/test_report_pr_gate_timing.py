@@ -143,6 +143,7 @@ def _pr_gate_jobs(
     ]
 
 
+@pytest.mark.unit
 def test_architecture_timing_spans_both_required_shards() -> None:
     start = datetime(2026, 12, 20, tzinfo=UTC)
     end = start + timedelta(seconds=300)

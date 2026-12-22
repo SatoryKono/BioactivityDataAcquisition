@@ -724,6 +724,7 @@ def test_control_plane_failure_ratio_thresholds_match_descriptions() -> None:
             if item["type"] == "value"
         )
         assert value_mapping == {
+            "-1": {"text": "NO OBSERVATIONS", "color": "text"},
             "0": {"text": "OK", "color": "semi-dark-green"},
             "1": {"text": "WARN", "color": "text"},
             "2": {"text": "CRIT", "color": "red"},
@@ -840,6 +841,16 @@ def test_all_table_panels_use_uniform_cell_height() -> None:
     last-10 browse rows require lg to avoid clipping at a 683 px CSS viewport.
     Rendered containment remains mandatory for every pagination page.
     """
+    affordances = yaml.safe_load(
+        Path("docs/03-guides/dashboards/contracts/action-affordances.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+    complete_scroll = {
+        (entry["dashboard"], entry["id"])
+        for entry in affordances["list_completeness"]
+        if entry.get("mode") == "complete_scroll"
+    }
     tables = []
     for dashboard_path in sorted(Path("grafana/dashboards").glob("*.json")):
         for panel in get_dashboard_panels(load_dashboard(dashboard_path)):
@@ -870,6 +881,12 @@ def test_all_table_panels_use_uniform_cell_height() -> None:
                     and panel.get("id") == 2010
                 ):
                     assert paginated is False
+                elif (dashboard_path.name, panel.get("id")) in complete_scroll:
+                    assert not paginated
+                    assert panel_declared_row_cap(panel) is None
+                    assert height == "sm"
+                    assert options["footer"]["show"] is True
+                    assert options["footer"]["countRows"] is True
                 else:
                     assert paginated or panel_declared_row_cap(panel) is not None
                 assert custom.get("minWidth") == 50

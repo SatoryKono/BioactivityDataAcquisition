@@ -76,8 +76,9 @@ def test_config_extra_forbid_inventory_counts_match_effective_policy() -> None:
     live = build_payload()
     counts = payload["counts"]
     assert counts == live["counts"]
-    # PARENT-01 adds six strict schema models; the permissive baseline is unchanged.
-    expected_total = 113
+    # PARENT-01 adds six strict models and the optional policy override model.
+    # All seven forbid extras, and the historical permissive baseline is unchanged.
+    expected_total = 114
     policy_models = {row["name"]: row["effective_extra"] for row in live["models"]}
     assert policy_models["TargetClassificationYamlConfig"] == "forbid"
     assert policy_models["StereoPolicyOverrideSchema"] == "forbid"
@@ -88,6 +89,7 @@ def test_config_extra_forbid_inventory_counts_match_effective_policy() -> None:
         "FragmentEntryConfig",
         "FragmentDictionaryConfig",
         "ParentFragmentManifest",
+        "ParentPolicyOverrideSchema",
     ):
         assert policy_models[name] == "forbid"
     assert counts["basemodel_total"] == expected_total
