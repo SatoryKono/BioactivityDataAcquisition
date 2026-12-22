@@ -134,6 +134,7 @@
     "bioetl_runtime_pipeline_run_type_universe_scoped",
     "bioetl_runtime_provider_alert_complete",
     "bioetl_runtime_provider_alert_observation",
+    "bioetl_runtime_required_rule_age_seconds",
     "bioetl_runtime_stage_evidence_present_ratio",
     "bioetl_runtime_stage_evidence_status",
     "bioetl_runtime_stage_progress",
@@ -4015,6 +4016,9 @@
       "grafana/prometheus-rules/bioetl_observability.yml"
     ],
     "bioetl_runtime_provider_alert_observation": [
+      "grafana/prometheus-rules/bioetl_observability.yml"
+    ],
+    "bioetl_runtime_required_rule_age_seconds": [
       "grafana/prometheus-rules/bioetl_observability.yml"
     ],
     "bioetl_runtime_stage_evidence_present_ratio": [

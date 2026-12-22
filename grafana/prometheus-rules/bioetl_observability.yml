@@ -629,6 +629,65 @@ groups:
             1
           )
 
+      # Incident 9102: one required-group set for Rule age and Monitoring quality.
+      # Emit a sample only when exactly one job=prometheus instance has all seven
+      # groups with timestamps in [0, time()]. Age is the maximum delay on that set.
+      - record: bioetl_runtime_required_rule_age_seconds
+        expr: >-
+          (
+            time()
+            - min(
+              (
+                prometheus_rule_group_last_evaluation_timestamp_seconds{
+                  job="prometheus",
+                  rule_group=~".*;(bioetl_runtime_dashboard_recording|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)"
+                } <= time()
+              )
+              and on (job, instance)
+              (
+                count by (job, instance) (
+                  count by (job, instance, rule_group) (
+                    (
+                      prometheus_rule_group_last_evaluation_timestamp_seconds{
+                        job="prometheus",
+                        rule_group=~".*;(bioetl_runtime_dashboard_recording|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)"
+                      } <= time()
+                    )
+                    and
+                    (
+                      prometheus_rule_group_last_evaluation_timestamp_seconds{
+                        job="prometheus",
+                        rule_group=~".*;(bioetl_runtime_dashboard_recording|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)"
+                      } >= 0
+                    )
+                  )
+                ) == 7
+              )
+            )
+          )
+          and on()
+          (
+            count(
+              count by (job, instance) (
+                count by (job, instance, rule_group) (
+                  (
+                    prometheus_rule_group_last_evaluation_timestamp_seconds{
+                      job="prometheus",
+                      rule_group=~".*;(bioetl_runtime_dashboard_recording|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)"
+                    } <= time()
+                  )
+                  and
+                  (
+                    prometheus_rule_group_last_evaluation_timestamp_seconds{
+                      job="prometheus",
+                      rule_group=~".*;(bioetl_runtime_dashboard_recording|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)"
+                    } >= 0
+                  )
+                )
+              ) == 7
+            ) == 1
+          )
+
       - record: bioetl_runtime_trust_gap_status_10m
         expr: >-
           clamp_max(
@@ -639,10 +698,12 @@ groups:
             )
             + on() group_left()
             (
-              # Any BioETL rule group: eval failures, missed iterations, or stale eval.
-              # Filter form (== 1 / > 120) so false does not mask `or absent(...)`.
+              # Eval failures, missed iterations, or delay of any required group.
+              # Filter form (== 1 / > 120) so a healthy false does not hide later terms.
               # Terminal `or vector(0)` keeps a 0-sample so the group_left join
               # does not drop the left-hand metrics-absence signal when healthy.
+              # The trailing `and` keeps OK/DEGRADED only after the shared age
+              # sample exists; a missing, future, or mixed-instance set stays empty.
               (bioetl_prometheus_rule_partial_error_active_10m == 1)
               or (
                 sum(
@@ -653,25 +714,13 @@ groups:
                   )
                 ) > 0
               )
-              or (
-                (
-                  time()
-                  - max(
-                    prometheus_rule_group_last_evaluation_timestamp_seconds{
-                      rule_group=~".*bioetl.*\\.yml;.*"
-                    }
-                  )
-                ) > 120
-              )
-              or absent(
-                prometheus_rule_group_last_evaluation_timestamp_seconds{
-                  rule_group=~".*bioetl.*\\.yml;.*"
-                }
-              )
+              or (count(bioetl_runtime_required_rule_age_seconds > 120) > 0)
               or vector(0)
             ),
             2
           )
+          and on()
+          (bioetl_runtime_required_rule_age_seconds >= 0)
 
       - record: bioetl_runtime_trust_gap_active_10m
         expr: bioetl_runtime_trust_gap_status_10m > bool 0
@@ -1542,8 +1591,6 @@ groups:
           bioetl_runtime_missing_stage_signal
           or label_replace((bioetl_runtime_stage_evidence_status == 3), "signal", "UNKNOWN - expected stage catalog missing", "", "")
           or label_replace((bioetl_runtime_stage_evidence_status == 0), "signal", "VALID EMPTY - all expected stage signals present", "", ""))
-      - record: bioetl_runtime_required_rule_age_seconds
-        expr: (time()-min(prometheus_rule_group_last_evaluation_timestamp_seconds{rule_group=~".*;(bioetl_runtime_dashboard_recording|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)"})) and on() (count(prometheus_rule_group_last_evaluation_timestamp_seconds{rule_group=~".*;(bioetl_runtime_dashboard_recording|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)"}) == 7)
       - record: bioetl_runtime_stage_progress_by_scope
         expr: label_join(bioetl_runtime_stage_progress, "scope_stage", " / ", "pipeline", "run_type", "stage")
       - record: bioetl_incident_ranked_evidence

@@ -1180,7 +1180,19 @@ tests:
         values: "10000+0x20"
       - series: 'prometheus_rule_evaluation_failures_total{rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
         values: "0+0x20"
-      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_monitoring_stack_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_optional_docker_runtime_stability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_pipeline_runtime_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_control_plane_traceability_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_dq_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_provider_health_observability"}'
         values: "0+60x20"
       - series: 'bioetl_stage_lag_seconds{pipeline="chembl_assay",run_type="backfill",stage="output"}'
         values: "0+0x20"
@@ -1271,7 +1283,19 @@ tests:
         values: "0+0x20"
       - series: 'prometheus_rule_evaluation_failures_total{rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
         values: "0+0x20"
-      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_monitoring_stack_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_optional_docker_runtime_stability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_pipeline_runtime_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_control_plane_traceability_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_dq_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_provider_health_observability"}'
         values: "0+60x20"
       - series: 'bioetl_pipeline_stage_expected{pipeline="chembl_assay",stage="bronze"}'
         values: "1+0x20"
@@ -1303,9 +1327,7 @@ tests:
     promql_expr_test:
       - expr: bioetl_runtime_trust_gap_status_10m
         eval_time: 19m
-        exp_samples:
-          - labels: '{__name__="bioetl_runtime_trust_gap_status_10m"}'
-            value: 2
+        exp_samples: []
       - expr: bioetl_runtime_current_status_trusted{pipeline="chembl_assay",run_type="backfill"}
         eval_time: 19m
         exp_samples:
@@ -3606,7 +3628,19 @@ tests:
       values: 0+0x20
     - series: prometheus_rule_evaluation_failures_total{rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}
       values: 0+0x20
-    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}
+    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}
+      values: 0+60x20
+    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_monitoring_stack_observability"}
+      values: 0+60x20
+    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_optional_docker_runtime_stability"}
+      values: 0+60x20
+    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_pipeline_runtime_observability"}
+      values: 0+60x20
+    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_control_plane_traceability_observability"}
+      values: 0+60x20
+    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_dq_observability"}
+      values: 0+60x20
+    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_provider_health_observability"}
       values: 0+60x20
     - series: bioetl_pipeline_stage_expected{pipeline="chembl_assay",stage="bronze"}
       values: 1+0x20
@@ -5148,3 +5182,311 @@ tests:
         exp_samples:
           - labels: '{}'
             value: 1
+  - name: incident-9102-required-group-age-119s-stays-ok
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="chembl_assay",run_type="backfill",status="success"}'
+        values: "1+0x20"
+      - series: 'prometheus_rule_evaluation_failures_total{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
+        values: "0+0x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_monitoring_stack_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_optional_docker_runtime_stability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_pipeline_runtime_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_control_plane_traceability_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_dq_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_provider_health_observability"}'
+        values: "1021+0x20"
+    promql_expr_test:
+      - expr: bioetl_runtime_required_rule_age_seconds
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_required_rule_age_seconds"}'
+            value: 119
+      - expr: bioetl_runtime_trust_gap_active_10m
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_trust_gap_active_10m"}'
+            value: 0
+      - expr: label_replace(bioetl_runtime_trust_gap_active_10m,"k","quality","","")
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_trust_gap_active_10m",k="quality"}'
+            value: 0
+
+  - name: incident-9102-required-group-age-120s-stays-ok
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="chembl_assay",run_type="backfill",status="success"}'
+        values: "1+0x20"
+      - series: 'prometheus_rule_evaluation_failures_total{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
+        values: "0+0x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_monitoring_stack_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_optional_docker_runtime_stability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_pipeline_runtime_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_control_plane_traceability_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_dq_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_provider_health_observability"}'
+        values: "1020+0x20"
+    promql_expr_test:
+      - expr: bioetl_runtime_required_rule_age_seconds
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_required_rule_age_seconds"}'
+            value: 120
+      - expr: bioetl_runtime_trust_gap_active_10m
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_trust_gap_active_10m"}'
+            value: 0
+      - expr: label_replace(bioetl_runtime_trust_gap_active_10m,"k","quality","","")
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_trust_gap_active_10m",k="quality"}'
+            value: 0
+
+  - name: incident-9102-required-group-age-121s-is-degraded
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="chembl_assay",run_type="backfill",status="success"}'
+        values: "1+0x20"
+      - series: 'prometheus_rule_evaluation_failures_total{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
+        values: "0+0x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_monitoring_stack_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_optional_docker_runtime_stability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_pipeline_runtime_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_control_plane_traceability_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_dq_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_provider_health_observability"}'
+        values: "1019+0x20"
+    promql_expr_test:
+      - expr: bioetl_runtime_required_rule_age_seconds
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_required_rule_age_seconds"}'
+            value: 121
+      - expr: bioetl_runtime_trust_gap_active_10m
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_trust_gap_active_10m"}'
+            value: 1
+      - expr: label_replace(bioetl_runtime_trust_gap_active_10m,"k","quality","","")
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_trust_gap_active_10m",k="quality"}'
+            value: 1
+
+  - name: incident-9102-one-stale-required-group-is-degraded
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="chembl_assay",run_type="backfill",status="success"}'
+        values: "1+0x20"
+      - series: 'prometheus_rule_evaluation_failures_total{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
+        values: "0+0x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_monitoring_stack_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_optional_docker_runtime_stability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_pipeline_runtime_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_control_plane_traceability_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_dq_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_provider_health_observability"}'
+        values: "0+60x14 840+0x6"
+    promql_expr_test:
+      - expr: bioetl_runtime_required_rule_age_seconds
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_required_rule_age_seconds"}'
+            value: 300
+      - expr: bioetl_runtime_trust_gap_active_10m
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_trust_gap_active_10m"}'
+            value: 1
+      - expr: label_replace(bioetl_runtime_trust_gap_active_10m,"k","quality","","")
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_trust_gap_active_10m",k="quality"}'
+            value: 1
+
+  - name: incident-9102-missing-required-group-is-unknown
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="chembl_assay",run_type="backfill",status="success"}'
+        values: "1+0x20"
+      - series: 'prometheus_rule_evaluation_failures_total{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
+        values: "0+0x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_monitoring_stack_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_optional_docker_runtime_stability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_pipeline_runtime_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_control_plane_traceability_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_dq_observability"}'
+        values: "0+60x20"
+    promql_expr_test:
+      - expr: bioetl_runtime_required_rule_age_seconds
+        eval_time: 19m
+        exp_samples: []
+      - expr: bioetl_runtime_trust_gap_active_10m
+        eval_time: 19m
+        exp_samples: []
+      - expr: label_replace(bioetl_runtime_trust_gap_active_10m,"k","quality","","")
+        eval_time: 19m
+        exp_samples: []
+
+  - name: incident-9102-future-required-group-is-unknown
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="chembl_assay",run_type="backfill",status="success"}'
+        values: "1+0x20"
+      - series: 'prometheus_rule_evaluation_failures_total{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
+        values: "0+0x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_monitoring_stack_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_optional_docker_runtime_stability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_pipeline_runtime_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_control_plane_traceability_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_dq_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_provider_health_observability"}'
+        values: "1200+0x20"
+    promql_expr_test:
+      - expr: bioetl_runtime_required_rule_age_seconds
+        eval_time: 19m
+        exp_samples: []
+      - expr: bioetl_runtime_trust_gap_active_10m
+        eval_time: 19m
+        exp_samples: []
+      - expr: label_replace(bioetl_runtime_trust_gap_active_10m,"k","quality","","")
+        eval_time: 19m
+        exp_samples: []
+
+  - name: incident-9102-duplicate-instances-are-unknown
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="chembl_assay",run_type="backfill",status="success"}'
+        values: "1+0x20"
+      - series: 'prometheus_rule_evaluation_failures_total{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
+        values: "0+0x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_monitoring_stack_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_optional_docker_runtime_stability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_pipeline_runtime_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_control_plane_traceability_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_dq_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_provider_health_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="other",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="other",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_monitoring_stack_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="other",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_optional_docker_runtime_stability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="other",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_pipeline_runtime_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="other",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_control_plane_traceability_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="other",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_dq_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="other",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_provider_health_observability"}'
+        values: "0+60x20"
+    promql_expr_test:
+      - expr: bioetl_runtime_required_rule_age_seconds
+        eval_time: 19m
+        exp_samples: []
+      - expr: bioetl_runtime_trust_gap_active_10m
+        eval_time: 19m
+        exp_samples: []
+      - expr: label_replace(bioetl_runtime_trust_gap_active_10m,"k","quality","","")
+        eval_time: 19m
+        exp_samples: []
+
+  - name: incident-9102-stale-required-group-recovers-to-ok
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="chembl_assay",run_type="backfill",status="success"}'
+        values: "1+0x20"
+      - series: 'prometheus_rule_evaluation_failures_total{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
+        values: "0+0x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_monitoring_stack_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_optional_docker_runtime_stability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_pipeline_runtime_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_control_plane_traceability_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_dq_observability"}'
+        values: "0+60x20"
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="local",rule_group="grafana/prometheus-rules/bioetl_observability.yml;bioetl_provider_health_observability"}'
+        values: "0+60x14 840+0x2 1080+60x3"
+    promql_expr_test:
+      - expr: bioetl_runtime_required_rule_age_seconds
+        eval_time: 17m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_required_rule_age_seconds"}'
+            value: 180
+      - expr: bioetl_runtime_trust_gap_active_10m
+        eval_time: 17m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_trust_gap_active_10m"}'
+            value: 1
+      - expr: label_replace(bioetl_runtime_trust_gap_active_10m,"k","quality","","")
+        eval_time: 17m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_trust_gap_active_10m",k="quality"}'
+            value: 1
+      - expr: bioetl_runtime_required_rule_age_seconds
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_required_rule_age_seconds"}'
+            value: 0
+      - expr: bioetl_runtime_trust_gap_active_10m
+        eval_time: 19m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_trust_gap_active_10m"}'
+            value: 0
+
