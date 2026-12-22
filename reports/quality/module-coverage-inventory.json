@@ -1,6 +1,6 @@
 {
-  "additive_coverage_xml_path": "reports/local/rf116-15057-3f179092f8/provenance.xml",
-  "additive_coverage_xml_sha256": "c948c3b4fcc9f2ab5fb9d227bd8e125ca4b0a1247c82e1059f59f50f47e810a5",
+  "additive_coverage_xml_path": "reports/local/grafana-15127-coverage.xml",
+  "additive_coverage_xml_sha256": "3dc07e4f280045aff32b4e98f92786aca07132f5e3a7f93b5dd0d156b2313ac8",
   "additive_measured_module_count": 1,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
@@ -8007,6 +8007,16 @@
       "module": "bioetl.application.services.run_reports",
       "path": "src/bioetl/application/services/run_reports/__init__.py",
       "source_lines": 41
+    },
+    {
+      "coverage_percent": 93.75,
+      "coverage_status": "partially_covered",
+      "covered_lines": 15,
+      "executable_lines": 16,
+      "missing_lines": 1,
+      "module": "bioetl.application.services.run_reports._report_candidate_paths",
+      "path": "src/bioetl/application/services/run_reports/_report_candidate_paths.py",
+      "source_lines": 31
     },
     {
       "coverage_percent": 100.0,
@@ -36591,6 +36601,16 @@
       "source_lines": 41
     },
     {
+      "coverage_percent": 93.75,
+      "coverage_status": "partially_covered",
+      "covered_lines": 15,
+      "executable_lines": 16,
+      "missing_lines": 1,
+      "module": "bioetl.application.services.run_reports._report_candidate_paths",
+      "path": "src/bioetl/application/services/run_reports/_report_candidate_paths.py",
+      "source_lines": 31
+    },
+    {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
       "covered_lines": 94,
@@ -57328,12 +57348,12 @@
         "unmeasured_module_count": 0
       }
     },
-    "source_module_count": 2858,
+    "source_module_count": 2859,
     "status_counts": {
       "coverage_xml_missing": 0,
       "fully_covered": 2584,
       "no_executable_lines": 1,
-      "partially_covered": 270,
+      "partially_covered": 271,
       "uncovered": 0,
       "unmeasured": 3
     },
