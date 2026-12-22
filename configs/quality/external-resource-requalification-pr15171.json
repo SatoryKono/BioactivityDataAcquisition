@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "e0915a79a0612d798f7412305a001eb36eb060c1",
+  "source_ref": "a82795f06b2424e715ac012de5cada595e01a44a",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_candidate_policy.py": "Rejects unconfirmed nuclear votes in the in-memory ranking function without introducing any I/O.",
+    "src/bioetl/domain/normalization/target_effective_subclass.py": "Delegates V4 label comparison to a pure function. Reuses the already parsed list.",
+    "src/bioetl/domain/normalization/target_subclass_reviews.py": "Checks official membership and the singular/plural pair without acquiring resources.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Projects an existing local assertion in memory only for V4. No change to the offline profile or its lifetime."
+  }
+}
