@@ -26,6 +26,8 @@ RULE = "rf002-curated-1.0.0"
 _PROFILE = "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"  # pragma: allowlist secret
 _GPCR = "G protein-coupled receptors"
 _RYR = "Other ion channels"
+_ION_CHANNEL = "Ion Channel"
+_SINGLE_PROTEIN = "SINGLE PROTEIN"
 _TRANSFERRED = ".".join(("7", "1", "1", "2"))
 _TEM = "CHEMBL2065"
 
@@ -76,10 +78,10 @@ _ANCHORS = {
         _TRANSFERRED,
     ),
     "CHEMBL2365": _Anchor(
-        "10090", "707", "A2AGL3", "Ryanodine receptor 3", "Ion Channel", _RYR
+        "10090", "707", "A2AGL3", "Ryanodine receptor 3", _ION_CHANNEL, _RYR
     ),
     "CHEMBL4745": _Anchor(
-        "10090", "5789", "E9Q401", "Ryanodine receptor 2", "Ion Channel", _RYR
+        "10090", "5789", "E9Q401", "Ryanodine receptor 2", _ION_CHANNEL, _RYR
     ),
     "CHEMBL4977": _Anchor(
         "9606",
@@ -115,7 +117,7 @@ def _facts(key: str, anchor: _Anchor) -> dict[str, object]:
         "reason": "exact_component_review",
         "admission": "candidate",
         "target_id": key,
-        "entity": "SINGLE PROTEIN",
+        "entity": _SINGLE_PROTEIN,
         "scope": "target",
         "taxon": anchor.taxon,
         "component_id": anchor.component,
@@ -155,7 +157,7 @@ def _ec_matches(key: str, anchor: _Anchor, raw: object) -> bool:
         "target_id": key,
         "component_id": anchor.component,
         "taxon": anchor.taxon,
-        "entity": "SINGLE PROTEIN",
+        "entity": _SINGLE_PROTEIN,
         "accession": None if key == _TEM else anchor.accession,
         "component_form": anchor.form,
         "component_codes": [anchor.ec] if anchor.ec else [],
@@ -175,7 +177,7 @@ def _original_scope(key: str, anchor: _Anchor, row: Row) -> bool:
         "iuphar_subclasses": "[]",
         "decision_status": "resolved" if anchor.label == _GPCR else "requires_review",
         "iuphar_match_status": "ambiguous"
-        if anchor.parent in ("Ion Channel", "Other Protein Target")
+        if anchor.parent in (_ION_CHANNEL, "Other Protein Target")
         else "source_unavailable",
     }
 
@@ -202,7 +204,7 @@ def _input_matches(row: Row, anchor: _Anchor) -> bool:
             row_component_id(row) == anchor.component,
             row_accessions(row) == [anchor.accession],
             str(row.get("taxonomy_id")) in {anchor.taxon, anchor.taxon + ".0"},
-            row.get("target_type") == "SINGLE PROTEIN",
+            row.get("target_type") == _SINGLE_PROTEIN,
         )
     )
 
