@@ -1,15 +1,24 @@
 {
   "schema_version": 1,
   "catalog_ref": "31e113eda5877e877c86bb6310f8290382a4b397",
-  "source_ref": "1981c279fd709f7940b3beffc72d400764077ae4",
+  "source_ref": "94025184f44c2249255e669b1991f30182ee20b7",
   "source_reviews": {
     "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": "Retain the FileRunManifestStore.list_all lexical ThreadPoolExecutor acquisition and closure, including the existing callback directory enumeration and read-only streams. The catalog reader coordinates overlap; only the elected caller enters the twelve-worker executor. It sets the shared result after executor context exit. This store still emits operation metrics and validates identity via unchanged callbacks. The history callback is composed by the reader that owns ancestry validation.",
     "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_reader.py": "Own operation-local Future election and cleanup under a short registration lock. The elected caller holds the existing operation lock throughout the store-owned lexical executor. Waiters join the same result or propagated exception, and independent next calls revalidate source. The existing reader borrows the executor and owns no new external handles. Compose ancestry validation from the existing store callbacks, preserving the same load and validation semantics.",
     "src/bioetl/interfaces/http/_health_server_routing_support.py": "Pass the existing unscoped workflow query, unchanged 20-second options budget, and same filter-options callback to the selector catalog. The prewarm callback retains its original routing scope; the existing server-owned startup task and ordinary endpoint deadlines remain intact. No new external acquisition.",
-    "src/bioetl/interfaces/http/_selector_catalog.py": "Own startup state, independent bounded 600-second catalog preparation, and ordinary 20-second options projection through the already owned selector cache. Retry unavailable projections within the startup budget; publish readiness only on a fresh result. Existing task, executor, and cache ownership is retained; no new external task acquisition.",
+    "src/bioetl/interfaces/http/_selector_catalog.py": "Own startup state, independent bounded 600-second catalog preparation, and ordinary 20-second options projection through the already owned selector cache. Retry transient OSError source reads and unavailable projections only within the startup budget; ValueError/TypeError integrity failures remain fail-closed. Publish readiness only on a fresh result. Existing task, executor, and cache ownership is retained; no new external task acquisition.",
+    "src/bioetl/domain/normalization/target_curated_membership.py": "Checks exact component anchors and existing EC evidence against in-memory target data. EC dotted numerals describe catalytic classes and are assembled from EC levels; no network addresses, lookups or resource acquisition.",
+    "src/bioetl/domain/normalization/target_effective_subclass.py": "Extends validation for the isolated candidate projection using existing row evidence.",
+    "src/bioetl/domain/normalization/target_effective_subclass_v4.py": "Reexports existing contract constants from the family vocabulary to avoid a circular import; no new resource.",
+    "src/bioetl/domain/normalization/target_family_subclass_catalog.py": "Owns existing candidate projection markers next to the family vocabulary hash.",
+    "src/bioetl/domain/normalization/target_subclass_candidate.py": "Validates supplied candidate facts through the existing in-memory replay path.",
+    "src/bioetl/domain/normalization/target_subclass_provenance.py": "Verifies the exact curated evidence using supplied row and existing component identity facts.",
+    "src/bioetl/domain/normalization/target_working_subclass_sync.py": "Shares the pure candidate role/gating-axis refusal logic with the existing sealed-row checks; no change to ContextVar scope or external resource lifetimes.",
     "src/bioetl/infrastructure/adapters/iuphar/_ec_source.py": "Moves primary-component replay binding and its opt-in predicate into the source helper, operating on supplied in-memory values. No resource acquisition or lifetime change.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Projects curated membership in memory only on the isolated candidate path. No changed profile lifetime.",
     "src/bioetl/infrastructure/adapters/iuphar/ec_projection.py": "Delegates existing opt-in scope binding to the pure source helper; no additional resource operation.",
-    "src/bioetl/infrastructure/adapters/iuphar/ec_source_replay.py": "Validates independently supplied UTF-8 JSON bytes, exact source projection, scalar and component scopes, then delegates storage validation to the unchanged domain API. No file or network acquisition."
+    "src/bioetl/infrastructure/adapters/iuphar/ec_source_replay.py": "Validates independently supplied UTF-8 JSON bytes, exact source projection, scalar and component scopes, then delegates storage validation to the unchanged domain API. No file or network acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/subclass_projection.py": "Reuses the loaded offline profile to project reviewed memberships; no new reading or external calls."
   },
   "expression_updates": {
     "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": {
@@ -50,18 +59,18 @@
     "src/bioetl/interfaces/http/_selector_catalog.py": {
       "27": 31,
       "35": 39,
-      "65": 110,
-      "76": 121,
-      "90": 135,
-      "110": 155,
-      "111": 156,
-      "112": 157,
-      "144": 189,
-      "146": 191,
-      "162": 207,
-      "163": 208,
-      "165": 210,
-      "166": 211
+      "65": 115,
+      "76": 126,
+      "90": 140,
+      "110": 160,
+      "111": 161,
+      "112": 162,
+      "144": 194,
+      "146": 196,
+      "162": 212,
+      "163": 213,
+      "165": 215,
+      "166": 216
     }
   },
   "resource_updates": {
