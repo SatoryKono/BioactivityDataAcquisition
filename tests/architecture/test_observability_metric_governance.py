@@ -237,7 +237,7 @@ def test_typed_observability_inventory_is_bidirectional_and_source_specific() ->
     assert "bioetl_fleet_alerts" in report["recording_rule_outputs"]
     # R2 Stream 1 adds 15 distinct recording outputs for scoped observations,
     # coverage, completion time and compact replay-blocker range queries.
-    assert len(report["recording_rule_outputs"]) == 158
+    assert len(report["recording_rule_outputs"]) == 162
     assert len(report["policy_alias_metrics"]) == 19
     assert report["recording_outputs_without_declaration"] == []
     assert report["recording_declarations_without_output"] == []

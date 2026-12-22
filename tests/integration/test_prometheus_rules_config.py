@@ -919,8 +919,10 @@ def test_control_plane_current_status_recording_rules_exist_and_reference_source
 
     expected = {
         "bioetl_control_plane_run_type_universe": "bioetl_control_plane_manifest_writes_total",
-        "bioetl_replay_safety_blockers_15m": "bioetl_replay_drift_events_total",
-        "bioetl_manifest_ledger_failures_15m": "bioetl_control_plane_ledger_appends_total",
+        "bioetl_replay_safety_blockers_lb_15m": "bioetl_replay_drift_events_total",
+        "bioetl_manifest_ledger_failures_lb_15m": "bioetl_control_plane_ledger_appends_total",
+        "bioetl_replay_safety_blockers_15m": "bioetl_replay_safety_blockers_lb_15m",
+        "bioetl_manifest_ledger_failures_15m": "bioetl_manifest_ledger_failures_lb_15m",
         "bioetl_control_plane_telemetry_missing_5m": "bioetl_control_plane_telemetry_gap",
         "bioetl_checkpoint_age_seconds": "bioetl_checkpoint_saved_at_seconds",
         "bioetl_terminal_events_15m": "bioetl_control_plane_terminal_events_total",
@@ -1364,8 +1366,8 @@ def test_control_plane_current_status_rules_project_pipeline_signals_to_run_type
     payload = _load_control_plane_current_status_rules()
     record_map = _build_record_map(payload)
 
-    replay_expr = record_map["bioetl_replay_safety_blockers_15m"].get("expr", "")
-    failures_expr = record_map["bioetl_manifest_ledger_failures_15m"].get("expr", "")
+    replay_expr = record_map["bioetl_replay_safety_blockers_lb_15m"].get("expr", "")
+    failures_expr = record_map["bioetl_manifest_ledger_failures_lb_15m"].get("expr", "")
     telemetry_expr = "\n".join(
         str(rule["expr"])
         for group in payload["groups"]
@@ -1391,8 +1393,8 @@ def test_control_plane_rules_require_replay_risk_and_integrity_telemetry() -> No
     record_map = _build_record_map(payload)
 
     universe_expr = record_map["bioetl_control_plane_run_type_universe"]["expr"]
-    replay_expr = record_map["bioetl_replay_safety_blockers_15m"]["expr"]
-    failures_expr = record_map["bioetl_manifest_ledger_failures_15m"]["expr"]
+    replay_expr = record_map["bioetl_replay_safety_blockers_lb_15m"]["expr"]
+    failures_expr = record_map["bioetl_manifest_ledger_failures_lb_15m"]["expr"]
     telemetry_expr = "\n".join(
         str(rule["expr"])
         for group in payload["groups"]

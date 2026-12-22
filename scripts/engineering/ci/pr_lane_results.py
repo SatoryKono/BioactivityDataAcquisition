@@ -1928,6 +1928,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "grafana/prometheus-rules/tests/telemetry_coverage_panel.test.yml",
             "grafana/prometheus-rules/tests/inc04_stage_lag_or_preserve.test.yml",
             "grafana/prometheus-rules/tests/inc05_partial_telemetry.test.yml",
+            "grafana/prometheus-rules/tests/q02_increase_samples.test.yml",
             "grafana/prometheus-rules/tests/workflow_selector_isolation.test.yml",
         ),
         (
@@ -1936,6 +1937,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "tests/architecture/test_observability_metric_governance.py",
             INCIDENT_RUNBOOK_ALERT_SEMANTICS_TEST,
             "tests/integration/test_prometheus_rules_inc05_partial_telemetry.py",
+            "tests/integration/test_prometheus_rules_q02_increase_samples.py",
         ),
     ),
     # Exact/near PromQL duplicate inventory allowlist (RF-008 retain rationale).

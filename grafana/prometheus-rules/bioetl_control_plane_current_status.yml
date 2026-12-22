@@ -39,7 +39,94 @@ groups:
             bioetl_pipeline_runs_total
           )
 
-      - record: bioetl_replay_safety_blockers_15m
+      # #15130: presence of a series is not a measured increase. A present
+      # counter with fewer than two samples in its own 15m window cannot
+      # confirm a zero increment. Absent zero-valid series stay distinct.
+      - record: bioetl_replay_increase_insufficient_15m
+        expr: >-
+          max by (pipeline, run_type) (
+            (
+              count by (pipeline, run_type) (
+                count_over_time(bioetl_control_plane_manifest_writes_total[15m]) < 2
+              ) > bool 0
+            )
+            or
+            (
+              bioetl_control_plane_run_type_universe
+              * on (pipeline) group_left()
+              (
+                count by (pipeline) (
+                  count_over_time(bioetl_control_plane_ledger_appends_total[15m]) < 2
+                ) > bool 0
+              )
+            )
+            or
+            (
+              count by (pipeline, run_type) (
+                count_over_time(bioetl_replay_duplicate_overwrite_risk_total[15m]) < 2
+              ) > bool 0
+            )
+            or
+            (
+              count by (pipeline, run_type) (
+                count_over_time(bioetl_replay_drift_events_total[15m]) < 2
+              ) > bool 0
+            )
+            or
+            (
+              bioetl_control_plane_run_type_universe
+              * on (pipeline) group_left()
+              (
+                count by (pipeline) (
+                  count_over_time(bioetl_checkpoint_compatibility_events_total[15m]) < 2
+                ) > bool 0
+              )
+            )
+            or
+            (
+              bioetl_control_plane_run_type_universe
+              * on (pipeline) group_left()
+              (
+                count by (pipeline) (
+                  count_over_time(bioetl_replay_reconstructability_events_total[15m]) < 2
+                ) > bool 0
+              )
+            )
+            or
+            (
+              bioetl_control_plane_run_type_universe
+              * on (pipeline) group_left()
+              (
+                count by (pipeline) (
+                  count_over_time(bioetl_lineage_refs_missing_total[15m]) < 2
+                ) > bool 0
+              )
+            )
+          )
+          or (bioetl_control_plane_run_type_universe * 0)
+
+      - record: bioetl_ledger_increase_insufficient_15m
+        expr: >-
+          max by (pipeline, run_type) (
+            (
+              count by (pipeline, run_type) (
+                count_over_time(bioetl_control_plane_manifest_writes_total[15m]) < 2
+              ) > bool 0
+            )
+            or
+            (
+              bioetl_control_plane_run_type_universe
+              * on (pipeline) group_left()
+              (
+                count by (pipeline) (
+                  count_over_time(bioetl_control_plane_ledger_appends_total[15m]) < 2
+                ) > bool 0
+              )
+            )
+          )
+          or (bioetl_control_plane_run_type_universe * 0)
+
+      - record: bioetl_replay_safety_blockers_lb_15m
         expr: |
           round(
             sum by (pipeline, run_type) (
@@ -113,7 +200,17 @@ groups:
             )
           )
 
-      - record: bioetl_manifest_ledger_failures_15m
+      - record: bioetl_replay_safety_blockers_15m
+        expr: >-
+          (bioetl_replay_safety_blockers_lb_15m > 0)
+          or
+          (
+            bioetl_replay_safety_blockers_lb_15m
+            unless on (pipeline, run_type)
+            (bioetl_replay_increase_insufficient_15m == 1)
+          )
+
+      - record: bioetl_manifest_ledger_failures_lb_15m
         expr: |
           round(
             sum by (pipeline, run_type) (
@@ -146,6 +243,16 @@ groups:
                 )
               )
             )
+          )
+
+      - record: bioetl_manifest_ledger_failures_15m
+        expr: >-
+          (bioetl_manifest_ledger_failures_lb_15m > 0)
+          or
+          (
+            bioetl_manifest_ledger_failures_lb_15m
+            unless on (pipeline, run_type)
+            (bioetl_ledger_increase_insufficient_15m == 1)
           )
 
       # Coverage signal per (pipeline, run_type). Consumers that aggregate across
@@ -198,7 +305,14 @@ groups:
         expr: clamp_max(bioetl_manifest_ledger_failures_15m, 2)
 
       - record: bioetl_cpt
-        expr: (bioetl_control_plane_telemetry_missing_5m > bool 0) or bioetl_control_plane_run_type_universe
+        expr: >-
+          max by (pipeline, run_type) (
+            ((bioetl_control_plane_telemetry_missing_5m > bool 0) == 1)
+            or (bioetl_replay_increase_insufficient_15m == 1)
+            or (bioetl_ledger_increase_insufficient_15m == 1)
+          )
+          or (bioetl_control_plane_telemetry_missing_5m > bool 0)
+          or bioetl_control_plane_run_type_universe
 
       - record: bioetl_checkpoint_age_seconds
         expr: >-

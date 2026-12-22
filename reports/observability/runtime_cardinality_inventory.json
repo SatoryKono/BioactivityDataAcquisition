@@ -44,9 +44,11 @@
     "bioetl_l0_input_status",
     "bioetl_l0_input_status_selected",
     "bioetl_l0_status",
+    "bioetl_ledger_increase_insufficient_15m",
     "bioetl_lineage_fragments_emitted_total",
     "bioetl_lineage_refs_missing_total",
     "bioetl_manifest_ledger_failures_15m",
+    "bioetl_manifest_ledger_failures_lb_15m",
     "bioetl_manifest_ledger_integrity_ratio",
     "bioetl_memory_pressure_state",
     "bioetl_overview_pipeline_run_type_universe",
@@ -85,9 +87,11 @@
     "bioetl_records_processed_total",
     "bioetl_replay_drift_events_total",
     "bioetl_replay_duplicate_overwrite_risk_total",
+    "bioetl_replay_increase_insufficient_15m",
     "bioetl_replay_lag_seconds",
     "bioetl_replay_reconstructability_events_total",
     "bioetl_replay_safety_blockers_15m",
+    "bioetl_replay_safety_blockers_lb_15m",
     "bioetl_runtime_alert_condition_checkpoint_incompatible_30m",
     "bioetl_runtime_alert_condition_dq_critical_anomaly_30m",
     "bioetl_runtime_alert_condition_dq_hard_fail_15m",
@@ -720,9 +724,11 @@
     "bioetl_l1_runtime_blocker_status",
     "bioetl_l1_workflow_global_status",
     "bioetl_l1_workflow_selected_status",
+    "bioetl_ledger_increase_insufficient_15m",
     "bioetl_lineage_fragments_emitted_total",
     "bioetl_lineage_refs_missing_total",
     "bioetl_manifest_ledger_failures_15m",
+    "bioetl_manifest_ledger_failures_lb_15m",
     "bioetl_manifest_ledger_integrity_ratio",
     "bioetl_memory_batch_resize_events_total",
     "bioetl_memory_monitor_fallback_events_total",
@@ -800,9 +806,11 @@
     "bioetl_records_processed_total",
     "bioetl_replay_drift_events_total",
     "bioetl_replay_duplicate_overwrite_risk_total",
+    "bioetl_replay_increase_insufficient_15m",
     "bioetl_replay_lag_seconds",
     "bioetl_replay_reconstructability_events_total",
     "bioetl_replay_safety_blockers_15m",
+    "bioetl_replay_safety_blockers_lb_15m",
     "bioetl_rt_stage_ratio",
     "bioetl_runtime_alert_condition_checkpoint_incompatible_30m",
     "bioetl_runtime_alert_condition_dq_critical_anomaly_30m",
@@ -3372,9 +3380,11 @@
     "bioetl_l1_runtime_blocker_status",
     "bioetl_l1_workflow_global_status",
     "bioetl_l1_workflow_selected_status",
+    "bioetl_ledger_increase_insufficient_15m",
     "bioetl_lineage_fragments_emitted_total",
     "bioetl_lineage_refs_missing_total",
     "bioetl_manifest_ledger_failures_15m",
+    "bioetl_manifest_ledger_failures_lb_15m",
     "bioetl_manifest_ledger_integrity_ratio",
     "bioetl_memory_batch_resize_events_total",
     "bioetl_memory_monitor_fallback_events_total",
@@ -3452,9 +3462,11 @@
     "bioetl_records_processed_total",
     "bioetl_replay_drift_events_total",
     "bioetl_replay_duplicate_overwrite_risk_total",
+    "bioetl_replay_increase_insufficient_15m",
     "bioetl_replay_lag_seconds",
     "bioetl_replay_reconstructability_events_total",
     "bioetl_replay_safety_blockers_15m",
+    "bioetl_replay_safety_blockers_lb_15m",
     "bioetl_rt_stage_ratio",
     "bioetl_runtime_alert_condition_checkpoint_incompatible_30m",
     "bioetl_runtime_alert_condition_dq_critical_anomaly_30m",
@@ -3741,6 +3753,9 @@
     "bioetl_l0_status": [
       "grafana/prometheus-rules/bioetl_observability.yml"
     ],
+    "bioetl_ledger_increase_insufficient_15m": [
+      "grafana/prometheus-rules/bioetl_control_plane_current_status.yml"
+    ],
     "bioetl_lineage_fragments_emitted_total": [
       "grafana/prometheus-rules/bioetl_observability.yml"
     ],
@@ -3749,6 +3764,9 @@
       "grafana/prometheus-rules/bioetl_observability.yml"
     ],
     "bioetl_manifest_ledger_failures_15m": [
+      "grafana/prometheus-rules/bioetl_control_plane_current_status.yml"
+    ],
+    "bioetl_manifest_ledger_failures_lb_15m": [
       "grafana/prometheus-rules/bioetl_control_plane_current_status.yml"
     ],
     "bioetl_manifest_ledger_integrity_ratio": [
@@ -3869,6 +3887,9 @@
     "bioetl_replay_duplicate_overwrite_risk_total": [
       "grafana/prometheus-rules/bioetl_control_plane_current_status.yml"
     ],
+    "bioetl_replay_increase_insufficient_15m": [
+      "grafana/prometheus-rules/bioetl_control_plane_current_status.yml"
+    ],
     "bioetl_replay_lag_seconds": [
       "grafana/prometheus-rules/bioetl_observability.yml"
     ],
@@ -3877,6 +3898,9 @@
       "grafana/prometheus-rules/bioetl_observability.yml"
     ],
     "bioetl_replay_safety_blockers_15m": [
+      "grafana/prometheus-rules/bioetl_control_plane_current_status.yml"
+    ],
+    "bioetl_replay_safety_blockers_lb_15m": [
       "grafana/prometheus-rules/bioetl_control_plane_current_status.yml"
     ],
     "bioetl_runtime_alert_condition_checkpoint_incompatible_30m": [

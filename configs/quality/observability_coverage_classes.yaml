@@ -75,9 +75,11 @@ metric_coverage_classes:
   bioetl_l1_provider_global_status: required_current
   bioetl_l1_runtime_blocker_status: required_current
   bioetl_l1_workflow_global_status: required_current
+  bioetl_ledger_increase_insufficient_15m: required_current
   bioetl_lineage_fragments_emitted_total: event_optional
   bioetl_lineage_refs_missing_total: event_optional
   bioetl_manifest_ledger_failures_15m: event_optional
+  bioetl_manifest_ledger_failures_lb_15m: event_optional
   bioetl_manifest_ledger_integrity_ratio: required_current
   bioetl_memory_pressure_state: required_current
   bioetl_overview_pipeline_run_type_universe: required_current
@@ -102,9 +104,11 @@ metric_coverage_classes:
   bioetl_records_processed_total: event_optional
   bioetl_replay_drift_events_total: event_optional
   bioetl_replay_duplicate_overwrite_risk_total: event_optional
+  bioetl_replay_increase_insufficient_15m: required_current
   bioetl_replay_lag_seconds: required_current
   bioetl_replay_reconstructability_events_total: event_optional
   bioetl_replay_safety_blockers_15m: event_optional
+  bioetl_replay_safety_blockers_lb_15m: event_optional
   bioetl_rt_stage_ratio: required_current
   bioetl_runtime_alert_condition_checkpoint_incompatible_30m: required_when_active
   bioetl_runtime_alert_condition_dq_critical_anomaly_30m: required_when_active

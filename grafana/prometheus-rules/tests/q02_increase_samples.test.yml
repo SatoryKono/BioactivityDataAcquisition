@@ -1,0 +1,1193 @@
+# Q02 / #15130: presence of a counter series is not a measured 15m increase.
+# Panel 907 may confirm coverage from one sample. Panels 891/893 stay UNKNOWN
+# until every required increase counter has two samples in its own window.
+rule_files:
+  - ../bioetl_observability.yml
+  - ../bioetl_control_plane_current_status.yml
+evaluation_interval: 1m
+tests:
+  - name: q02-repro-one-sample-presence-is-not-measured-zero
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x9 100"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x9 1"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x9 1"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x9 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x9 0"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x9 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x9 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: bioetl_replay_increase_insufficient_15m{pipeline="chembl_assay",run_type="backfill"}
+        eval_time: 10m
+        exp_samples:
+          - labels: '{__name__="bioetl_replay_increase_insufficient_15m",pipeline="chembl_assay",run_type="backfill"}'
+            value: 1
+      - expr: bioetl_ledger_increase_insufficient_15m{pipeline="chembl_assay",run_type="backfill"}
+        eval_time: 10m
+        exp_samples:
+          - labels: '{__name__="bioetl_ledger_increase_insufficient_15m",pipeline="chembl_assay",run_type="backfill"}'
+            value: 1
+      - expr: bioetl_cpt{pipeline="chembl_assay",run_type="backfill"}
+        eval_time: 10m
+        exp_samples:
+          - labels: '{__name__="bioetl_cpt",pipeline="chembl_assay",run_type="backfill"}'
+            value: 1
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+
+  - name: q02-two-points-flat-zero-is-ok
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: bioetl_replay_increase_insufficient_15m{pipeline="chembl_assay",run_type="backfill"}
+        eval_time: 10m
+        exp_samples:
+          - labels: '{__name__="bioetl_replay_increase_insufficient_15m",pipeline="chembl_assay",run_type="backfill"}'
+            value: 0
+      - expr: bioetl_ledger_increase_insufficient_15m{pipeline="chembl_assay",run_type="backfill"}
+        eval_time: 10m
+        exp_samples:
+          - labels: '{__name__="bioetl_ledger_increase_insufficient_15m",pipeline="chembl_assay",run_type="backfill"}'
+            value: 0
+      - expr: bioetl_replay_safety_blockers_15m{pipeline="chembl_assay",run_type="backfill"}
+        eval_time: 10m
+        exp_samples:
+          - labels: '{__name__="bioetl_replay_safety_blockers_15m",pipeline="chembl_assay",run_type="backfill"}'
+            value: 0
+      - expr: bioetl_manifest_ledger_failures_15m{pipeline="chembl_assay",run_type="backfill"}
+        eval_time: 10m
+        exp_samples:
+          - labels: '{__name__="bioetl_manifest_ledger_failures_15m",pipeline="chembl_assay",run_type="backfill"}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+
+  - name: q02-manifest-zero-points
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+
+  - name: q02-manifest-one-point-is-unknown
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x9 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+
+  - name: q02-manifest-two-points-positive
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 1"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 2
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 2
+
+  - name: q02-ledger-zero-points
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+
+  - name: q02-ledger-one-point-is-unknown
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x9 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+
+  - name: q02-ledger-two-points-positive
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 1"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 2
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 2
+
+  - name: q02-duplicate-zero-points
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+
+  - name: q02-duplicate-one-point-is-unknown
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x9 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+
+  - name: q02-duplicate-two-points-positive
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 1"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 2
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+
+  - name: q02-overwrite-zero-points
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+
+  - name: q02-overwrite-one-point-is-unknown
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x9 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+
+  - name: q02-overwrite-two-points-positive
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 1"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 2
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+
+  - name: q02-drift-zero-points
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+
+  - name: q02-drift-one-point-is-unknown
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x9 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+
+  - name: q02-drift-two-points-positive
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 1"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 2
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+
+  - name: q02-checkpoint-zero-points
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+
+  - name: q02-checkpoint-one-point-is-unknown
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x9 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+
+  - name: q02-checkpoint-two-points-positive
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 1"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 2
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+
+  - name: q02-reconstruct-zero-points
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+
+  - name: q02-reconstruct-one-point-is-unknown
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x9 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+
+  - name: q02-reconstruct-two-points-positive
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 1"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 2
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+
+  - name: q02-lineage-zero-points
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+
+  - name: q02-lineage-one-point-is-unknown
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x9 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+
+  - name: q02-lineage-two-points-positive
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 1"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 2
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+
+  - name: q02-all-incomplete-one-sample-pair-is-unknown
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="incremental"}'
+        values: "_x9 100"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="incremental",integrity_type="consistent"}'
+        values: "_x9 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="incremental",integrity_type="inconsistent"}'
+        values: "_x9 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="incremental",status="failed"}'
+        values: "_x9 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x9 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="incremental",risk_type="duplicate"}'
+        values: "_x9 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="incremental",risk_type="overwrite"}'
+        values: "_x9 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="incremental"}'
+        values: "_x9 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x9 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x9 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x9 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill|incremental"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill|incremental"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill|incremental"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill|incremental"})==0)
+        eval_time: 10m
+        exp_samples: []
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill|incremental"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill|incremental"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill|incremental"})==0)
+        eval_time: 10m
+        exp_samples: []
+
+  - name: q02-all-positive-survives-partial-sample-coverage
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 1"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 1"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="incremental"}'
+        values: "_x9 100"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="incremental",integrity_type="consistent"}'
+        values: "_x9 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="incremental",integrity_type="inconsistent"}'
+        values: "_x9 0"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="incremental",status="failed"}'
+        values: "_x9 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x9 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="incremental",risk_type="duplicate"}'
+        values: "_x9 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="incremental",risk_type="overwrite"}'
+        values: "_x9 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="incremental"}'
+        values: "_x9 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x9 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x9 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x9 0"
+    promql_expr_test:
+      - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"chembl_assay",run_type=~"backfill|incremental"}), 2)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill|incremental"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill|incremental"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill|incremental"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 2
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill|incremental"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill|incremental"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill|incremental"})==0)
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 2
+
+  - name: q02-zero-points-all-families-absent-is-unknown
+    interval: 1m
+    input_series: []
+    promql_expr_test:
+      - expr: (max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpr{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []
+      - expr: (max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})>0)or max(bioetl_cpl{pipeline=~"chembl_assay",run_type=~"backfill"})and on()(max(bioetl_cpt{pipeline=~"chembl_assay",run_type=~"backfill"})==0)
+        eval_time: 10m
+        exp_samples: []

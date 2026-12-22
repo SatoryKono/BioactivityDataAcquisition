@@ -4958,3 +4958,50 @@ tests:
         exp_samples:
           - labels: '{}'
             value: 0
+
+  - name: q02-increase-sufficiency-records-are-directly-observable
+    interval: 1m
+    input_series:
+      - series: 'push_time_seconds{job="bioetl",pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 100 160"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl_assay",run_type="backfill",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl_assay",event_type="run_failed",status="failed"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="duplicate"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl_assay",run_type="backfill",risk_type="overwrite"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="consistent"}'
+        values: "_x8 1 1"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl_assay",run_type="backfill",integrity_type="inconsistent"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl_assay",run_type="backfill"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl_assay",disposition="schema_incompatible"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl_assay",status="not_reconstructable"}'
+        values: "_x8 0 0"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl_assay"}'
+        values: "_x8 0 0"
+    promql_expr_test:
+      - expr: bioetl_replay_increase_insufficient_15m{pipeline="chembl_assay",run_type="backfill"}
+        eval_time: 10m
+        exp_samples:
+          - labels: '{__name__="bioetl_replay_increase_insufficient_15m",pipeline="chembl_assay",run_type="backfill"}'
+            value: 0
+      - expr: bioetl_ledger_increase_insufficient_15m{pipeline="chembl_assay",run_type="backfill"}
+        eval_time: 10m
+        exp_samples:
+          - labels: '{__name__="bioetl_ledger_increase_insufficient_15m",pipeline="chembl_assay",run_type="backfill"}'
+            value: 0
+      - expr: bioetl_replay_safety_blockers_lb_15m{pipeline="chembl_assay",run_type="backfill"}
+        eval_time: 10m
+        exp_samples:
+          - labels: '{__name__="bioetl_replay_safety_blockers_lb_15m",pipeline="chembl_assay",run_type="backfill"}'
+            value: 0
+      - expr: bioetl_manifest_ledger_failures_lb_15m{pipeline="chembl_assay",run_type="backfill"}
+        eval_time: 10m
+        exp_samples:
+          - labels: '{__name__="bioetl_manifest_ledger_failures_lb_15m",pipeline="chembl_assay",run_type="backfill"}'
+            value: 0

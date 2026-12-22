@@ -310,6 +310,7 @@ tracked_suite_inventory:
       - tests/integration/test_prometheus_rules_inc01_bool_compare.py
       - tests/integration/test_prometheus_rules_inc03_absence_vs_measured_zero.py
       - tests/integration/test_prometheus_rules_inc05_partial_telemetry.py
+      - tests/integration/test_prometheus_rules_q02_increase_samples.py
       - tests/integration/test_prometheus_scrape_topology.py
     composite_config_and_merge:
     - tests/integration/composite/test_column_naming_integration.py

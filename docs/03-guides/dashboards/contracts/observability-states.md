@@ -4,7 +4,7 @@ Version: 1.0.0
 Status: active
 Class: published
 Owner: BioETL Team
-Last verified: '2026-12-09'
+Last verified: '2026-12-22'
 
 ______________________________________________________________________
 # Incident Workspace: observability states
@@ -35,7 +35,7 @@ status gauges have different encodings.
 | --- | --- |
 | Monitor Scope Status (9401), Monitor Pipeline Status (18940): `bioetl_workflow_scope_priority_by_input` | 0=OK, 1=UNKNOWN, 2=WARN, 3=CRIT; null=UNKNOWN |
 | Monitor Telemetry (907): clamped `bioetl_control_plane_telemetry_missing_5m` | 0=OK, 1=WARN, >=2=CRIT; null=UNKNOWN. Five checks (manifest, ledger, duplicate/overwrite risk, integrity, publication timestamp) are summed within each pipeline/run type before selecting the worst pair. These are missing telemetry groups, not failed runs. |
-| Monitor Replay (891): `bioetl_cpr` / `bioetl_cpt` display priority | 0=OK, 1=WARN, >=2=CRIT; null=UNKNOWN. `bioetl_cpr` clamps `bioetl_replay_safety_blockers_15m`; `bioetl_cpt` is `telemetry_missing_5m > bool 0`. Panel formula `(max(signal)>0) or (max(signal) and on() (max(gap)==0))` (INC-05 / INC-03): keep any positive scoped signal under partial telemetry; emit OK only when every selected scope is covered; otherwise UNKNOWN. Panel 907 remains the coverage verdict. |
+| Monitor Replay (891): `bioetl_cpr` / `bioetl_cpt` display priority | 0=OK, 1=WARN, >=2=CRIT; null=UNKNOWN. `bioetl_cpr` clamps `bioetl_replay_safety_blockers_15m`; `bioetl_cpt` is 1 when telemetry is missing or a required 15m counter is present with fewer than two samples. Panel formula `(max(signal)>0) or (max(signal) and on() (max(gap)==0))` (INC-05 / INC-03): keep any positive scoped signal under partial telemetry; emit OK only when every selected scope is covered and every required increase is measurable; otherwise UNKNOWN. Panel 907 remains the coverage verdict and may confirm series presence from one sample. |
 | Monitor Ledger (893): `bioetl_cpl` / `bioetl_cpt` display priority | Same display priority as Monitor Replay (891); `bioetl_cpl` clamps `bioetl_manifest_ledger_failures_15m`. |
 
 Real zero requires an actual observed sample and its unit, scope and window.
