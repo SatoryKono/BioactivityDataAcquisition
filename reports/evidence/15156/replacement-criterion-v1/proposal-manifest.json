@@ -1,0 +1,87 @@
+{
+  "state": "PROPOSED_REPLACEMENT_PENDING_USER_APPROVAL",
+  "historical_rf005_505": {
+    "rows": 505,
+    "class_filled": 484,
+    "both_filled": 3,
+    "remaining": 21,
+    "status": "ORIGINAL_FULL_ID_MANIFEST_UNAVAILABLE"
+  },
+  "source_files": {
+    "reports/evidence/15101/regression.csv": "48b981b4f9c282adce72a9bc0cc76023733d89ba9b0e5713c1ace190aa0e4363",
+    "reports/evidence/15101/passport.json": "3534d7150a9d2973d0641bf30109f40c8f090e44092dc24f5eb0679f37cc27ed",
+    "reports/evidence/15156/gold-remaining-21.csv": "2fa568a4bd4cbda878ce9844e97fd52b6520e16bf3db6209f0412fdea3cac0bc",
+    "reports/evidence/15156/silver-only-1572.csv": "b6ab27956da2f670e299e63124c17ac4c4e7f835aff1c7526e926404f30b5a12",
+    "reports/evidence/15156/rf005-physical-silver-1572.csv": "3e3bc90fba1f3c8cb4b49d8ae2153036f5594b535fe33e4e6d9f27e1af5d310b",
+    "reports/evidence/15156/rf005-physical-gold-21.csv": "97d6d10a7de377f2f1144495640fe0fd726b79aed6e5b586d3e7584aeb149132"
+  },
+  "gold_baseline": {
+    "delta_id": "c7398de6-1602-4a86-a1df-894efa019ce7",
+    "version": 0,
+    "rows": 9142
+  },
+  "silver_baseline": {
+    "delta_id": "459c236d-0274-4fc3-9287-a092625ae9be",
+    "version": 0,
+    "rows": 10714
+  },
+  "gold_full_key_digest": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+  "silver_full_key_digest": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+  "populations": {
+    "gold_missing_before_15101": {
+      "file": "gold-missing-parent-before-43.csv",
+      "rows": 43,
+      "ids_sha256_lf": "b34dcf0ef995cc278db47935422f58ea089379d2240e9cfeda703689d7b220d7",
+      "file_sha256": "04a00512eecc59802a41b3b5d603c87d82de4f60116e35710dc4fa47102309be"
+    },
+    "gold_parent_and_array_added_22": {
+      "file": "gold-parent-and-array-added-22.csv",
+      "rows": 22,
+      "ids_sha256_lf": "7748e0ac1fc058036b1323bb64c0efa38d793380fde9f75003a6fe348a46850e",
+      "file_sha256": "d0cbbac6bef73d322318106f473aa5dbbf6c802687bbdd23fc7cc01b346abb09"
+    },
+    "gold_remaining_21": {
+      "file": "gold-remaining-21-from-regression.csv",
+      "rows": 21,
+      "ids_sha256_lf": "3ed130dce33113f11c76fca90a71fd6fdca8f6f42c921cd6c77c690f62e6d5d4",
+      "file_sha256": "f0962e435b3d6a9db11358bfc1eae7575562bee5d09a95838cf2299abc234e3d"
+    },
+    "silver_only_1572": {
+      "source": "reports/evidence/15156/silver-only-1572.csv",
+      "rows": 1572,
+      "ids_sha256_lf": "c5b807139d44c453a213bc21f33f4e5b06ab430a1c3989df02f643919e96cea6",
+      "file_sha256": "b6ab27956da2f670e299e63124c17ac4c4e7f835aff1c7526e926404f30b5a12"
+    },
+    "silver_only_scalar_missing_431": {
+      "file": "silver-only-scalar-missing-431.csv",
+      "rows": 431,
+      "ids_sha256_lf": "1efb1d6cd520f5221a398d8f6c5c83e708a67122722ea47123c537fb54ba6c5b",
+      "file_sha256": "390a247617be8fb04881645efe9b972074f06a4368af80a803974cc52b985432"
+    },
+    "silver_only_missing_both_401": {
+      "file": "silver-only-missing-both-401.csv",
+      "rows": 401,
+      "ids_sha256_lf": "2f4a89ffe3d20ef32b5f391802eee581532b12869b2b7cfae6388195c30e1ec7",
+      "file_sha256": "92ffe590d05bf3ff1082e90b6c8ecb860fdf47ab57ac1505ca2a00f9ac93a06c"
+    },
+    "silver_only_no_component_2": {
+      "file": "silver-only-no-component-2.csv",
+      "rows": 2,
+      "ids_sha256_lf": "3c544b2a94a9a4aa402559008dacac9d5b1e45400da13a646760951769c7219e",
+      "file_sha256": "6046b0d0740546656c67f4dac292a6c46004bd107d1e4cf78f48083b2c557cff"
+    }
+  },
+  "relationships": {
+    "gold_22_and_21_disjoint_partitions_43": true,
+    "silver_and_gold_disjoint": true,
+    "silver_401_subset_431_subset_1572": true,
+    "two_no_component_subset_401": true,
+    "silver_union_gold_key_digest_matches_passport": true
+  },
+  "objective_acceptance": [
+    "Account for all 43 authenticated pre-#15101 Gold parent gaps by ID, preserve the separate 22 historically added array/parent labels as historic and audit any changed or held result with source-bound evidence, and retain all exact 21 remaining IDs with final classification or explicit ADR-068 allowed evidence-based exclusion.",
+    "Account independently for all 1572 Silver-only IDs, including the 431 historical scalar gaps, 401 with class also null, and both NO_COMPONENT controls with explicit incomplete identity reason.",
+    "Read all four denominators on the final candidate SHA, retain separate specific/generic/empty/unresolved metrics, validate official/decision parity against identical-input V37, exact keys, semantics and independent scientific review. Unknown parent remains NULL; no guessed token or forced coverage.",
+    "Preserve 505/484/3 historical aggregate as unauthenticated original population, continue audit if recovered. Do not claim reproduction of the 505 IDs."
+  ]
+}
