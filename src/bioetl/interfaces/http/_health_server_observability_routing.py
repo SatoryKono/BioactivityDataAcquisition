@@ -304,7 +304,8 @@ async def handle_pipeline_run_reports_list(
         run_type = host._read_optional_param(query, "run_type")
         lookup_run_id = host._read_optional_param(query, "lookup_run_id")
         cache = getattr(host, "_run_explorer_snapshot", None)
-        cached = take_default_recent_snapshot(
+        cached = await asyncio.to_thread(
+            take_default_recent_snapshot,
             cache,
             view=query.get("view"),
             limit=limit,
