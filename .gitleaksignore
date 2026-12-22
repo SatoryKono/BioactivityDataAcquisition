@@ -333,3 +333,7 @@ c3cd95adc14a2cbd43e9a4fe5067f5abd3a4b976:configs/reference/iuphar/candidate-v4/c
 bec8f29cfb4e8d720d7c55e13e0a178ed107841d:configs/quality/external_resource_inventory.json:generic-api-key:3287
 f2aab98d24daa1c154d5638a2bb23d15a86d9357:reports/evidence/15156/rf005-physical-cohort-summary.json:generic-api-key:12
 f2aab98d24daa1c154d5638a2bb23d15a86d9357:reports/evidence/15156/rf005-physical-cohort-summary.json:generic-api-key:18
+
+# After the assembly-boundary repair, this OID equals the existing main Git blob.
+# Exact Gitleaks 8.24.3 redacted local replay reported the restored OID on this commit.
+aaff0e9408d82de1be1228bcf59d54b09e8a8744:configs/quality/external_resource_inventory.json:generic-api-key:3288
