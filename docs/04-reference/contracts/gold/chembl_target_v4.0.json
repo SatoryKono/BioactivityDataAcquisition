@@ -611,7 +611,7 @@
   "normalization_profile": {
     "ref": "chembl.target",
     "version": "1.0.0",
-    "hash": "7695c8239c540b54cd83fad9dc6721fd5acf82449e7694ea1a8a06fa0b8ad89f"
+    "hash": "9d3000d413ca29aafeb65711499a0fd90c15dd6e4033538226d6f505a2634099"
   },
   "allOf": [
     {
