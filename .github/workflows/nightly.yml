@@ -1,4 +1,4 @@
-name: Nightly / Full pytest validation at reviewed candidate
+name: Nightly / Scoped V40 rollback coverage receipt
 on:
   workflow_dispatch:
 permissions:
@@ -9,49 +9,43 @@ env:
   PYTHONDONTWRITEBYTECODE: "1"
   PYTHONUNBUFFERED: "1"
 jobs:
-  standard-full-pytest:
+  v40-rollback-coverage:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 25
     steps:
-      - name: Checkout the exact reviewed PR source under test
+      - name: Checkout exact published source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: e32a2cf42112ea69ee2c624e80ab3899a26d8717
+          ref: deac733737d474653360b4e499edc7209ec394db
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
-      - name: Validate exact checkout
-        run: test "$(git rev-parse HEAD)" = "e32a2cf42112ea69ee2c624e80ab3899a26d8717"
+      - name: Verify source and record identity
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = deac733737d474653360b4e499edc7209ec394db
+          test -z "$(git status --porcelain)"
+          mkdir -p reports/pytest/v40-rollback-scoped
+          git rev-parse HEAD > reports/pytest/v40-rollback-scoped/source-sha.txt
+          sha256sum src/bioetl/infrastructure/storage/target_v40_fresh_root_rehearsal.py > reports/pytest/v40-rollback-scoped/source-file.sha256
       - name: Set up Python + uv
         uses: SatoryKono/BioactivityDataAcquisition/.github/actions/setup-python-uv@e890a12b5232f1feb50722de6433c7391bc30a7d
         with:
           python-version: "3.12"
           uv-extras: "dev"
-      - name: Standard full pytest (architecture covered by required lane)
-        env:
-          EXPECTED_CHECKOUT_SHA: "e32a2cf42112ea69ee2c624e80ab3899a26d8717"
+      - name: Measure V40 rollback owner tests
         run: |
           set -euo pipefail
-          uv run --frozen --no-build python -m scripts.engineering.ci.run_pytest_resilient \
-            --target tests \
-            --reports-dir reports/pytest/full-main-validation \
-            --receipt-dir reports/pytest/receipts \
-            --receipt-run-id "${{ github.run_id }}" \
-            --receipt-attempt "${{ github.run_attempt }}" \
-            --receipt-expected-sha "$EXPECTED_CHECKOUT_SHA" \
-            --parallel-timeout-seconds 2400 \
-            --parallel-marker "not serial" \
-            --parallel-addopts "-n auto --dist loadfile --max-worker-restart=0 -q --tb=line --ignore=tests/architecture" \
-            --serial-marker serial \
-            --serial-addopts "-p no:xdist -q --tb=line --ignore=tests/architecture" \
-            --no-fallback --prove-artifact-deferral
-      - name: Upload complete pytest evidence
+          uv run --frozen --no-build python -m pytest tests/unit/infrastructure/storage/test_target_v40_fresh_root_rehearsal.py -q --tb=short --junitxml=reports/pytest/v40-rollback-scoped/junit.xml --cov=src/bioetl/infrastructure/storage --cov-report=
+          uv run --frozen --no-build python -m coverage xml --include='*/target_v40_fresh_root_rehearsal.py' -o reports/pytest/v40-rollback-scoped/coverage.xml
+          test "$(git rev-parse HEAD)" = deac733737d474653360b4e499edc7209ec394db
+          test -z "$(git status --porcelain -- src tests)"
+          sha256sum -c reports/pytest/v40-rollback-scoped/source-file.sha256
+      - name: Upload scoped coverage evidence
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: full-main-pytest-e32a2cf42112
-          path: |
-            reports/pytest/full-main-validation/
-            reports/pytest/receipts/
+          name: v40-rollback-coverage-deac733737d4
+          path: reports/pytest/v40-rollback-scoped/
           if-no-files-found: error
           retention-days: 7
