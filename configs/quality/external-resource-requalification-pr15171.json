@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "e0915a79a0612d798f7412305a001eb36eb060c1",
-  "source_ref": "a82795f06b2424e715ac012de5cada595e01a44a",
+  "source_ref": "3a2a39b909f8bcda8eb1fa85e90792a42c82d252",
   "source_reviews": {
     "src/bioetl/domain/normalization/target_candidate_policy.py": "Rejects unconfirmed nuclear votes in the in-memory ranking function without introducing any I/O.",
     "src/bioetl/domain/normalization/target_effective_subclass.py": "Delegates V4 label comparison to a pure function. Reuses the already parsed list.",
