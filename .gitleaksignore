@@ -312,3 +312,9 @@ b07a3cf4d9be870a98f507b2a7f0b4794157c3ee:configs/quality/external_resource_inven
 # PR #15037: ChEMBL target ID in the L2D replay test, not a credential.
 # Exact historical fingerprint only; the current comparison no longer uses this shape.
 27ae11e68e51ce46fd584c0848a277d61b7eba68:tests/unit/iuphar_target_class/test_l2d_candidate.py:generic-api-key:160
+
+# PR #15179: public ChEMBL1795131 and CHEMBL1795132 donor protein names.
+# The exact catalog bytes were reproduced from the pinned Gold v13 and GO OBO.
+# Retain the two historical fingerprints without exempting the catalog or rule.
+c3cd95adc14a2cbd43e9a4fe5067f5abd3a4b976:configs/reference/iuphar/candidate-v4/cascade-v1.jsonl:generic-api-key:400
+c3cd95adc14a2cbd43e9a4fe5067f5abd3a4b976:configs/reference/iuphar/candidate-v4/cascade-v1.jsonl:generic-api-key:401

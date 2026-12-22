@@ -4434,6 +4434,15 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/15154/cohort-140.csv": (
         "tests/unit/iuphar_target_class/test_curated_candidate.py",
     ),
+    "reports/evidence/15153/": (
+        "tests/unit/iuphar_target_class/test_cascade_candidate.py",
+    ),
+    "src/iuphar_target_class/cascade_catalog.py": (
+        "tests/unit/iuphar_target_class/test_cascade_candidate.py",
+    ),
+    "src/iuphar_target_class/cascade_fallback.py": (
+        "tests/unit/iuphar_target_class/test_cascade_candidate.py",
+    ),
     "tests/unit/iuphar_target_class/_nuclear_replay_15157.py": (
         "tests/unit/iuphar_target_class/test_nuclear_candidate.py",
     ),
