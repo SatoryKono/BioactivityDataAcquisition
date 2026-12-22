@@ -1,26 +1,30 @@
 {
   "schema_version": 1,
-  "catalog_ref": "ec6aac19b2f54db41327c96d085270c58393ebb3",
-  "source_ref": "2f95fd884f14ad0f732032db35f6f4eee96ec996",
+  "catalog_ref": "2195e3e02d0347778264ca4c58271105a5d668d7",
+  "source_ref": "323c63099169c6ad8f4e15da7e7979e66c01b7b0",
   "source_reviews": {
-    "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": "Retain operation-owned executor with eight bounded workers and lexical shutdown; enumerate manifests and run-id pointers and open each changed manifest with a context-managed read-only stream. Signature and ancestry validation remain authoritative.",
+    "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": "Retain the operation-owned bounded executor and context-managed manifest read; enumerate authoritative directories with iterdir, distinguish missing directories from permission failures, and delegate pure ancestry validation.",
     "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_index.py": "Optional derived index: gzip.open owns a scoped read stream; atomic_write delegates atomic publication and GzipFile wraps the existing destination stream with lexical closure. No runtime lifecycle claim.",
-    "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_reader.py": "Store-local lock and validated metadata snapshots coalesce repeated reads. Executor is borrowed from FileRunManifestStore.list_all and lifetime remains in that scope. No additional external handles are acquired.",
+    "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_reader.py": "Store-local lock and validated metadata snapshots coalesce repeat reads. Directory enumeration and executor belong to FileRunManifestStore.list_all; propagate non-missing directory failures. Optional index failures use an injected LoggerPort, preserving the successful source-read outcome. No additional external handles acquired.",
     "src/bioetl/infrastructure/storage/file_metadata_index.py": "Expose the existing file-stat fingerprint for catalog validation; existing path.read_text context ownership unchanged.",
-    "src/bioetl/composition/bootstrap/assembly/health_server.py": "Pass a derived manifest catalog index location to the existing file-backed store factory; no additional resource acquisition or ownership transfer.",
+    "src/bioetl/composition/bootstrap/assembly/health_server.py": "Pass a distinct derived index location and a structured logger to the existing file-backed store factory. Logger bootstrap delegates to the existing composition owner; no new persistent handle or transfer.",
     "src/bioetl/application/observability/control_plane_integrity_metrics.py": "Group history reads by run within one metrics refresh, preserving independent manifest slice verification. Delegates to existing ledger ports; no new resource acquisition."
   },
-  "expression_updates": {},
+  "expression_updates": {
+    "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": {
+      "self.base_path.glob('*.json')": "self.base_path.iterdir()"
+    }
+  },
   "segment_updates": {
     "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": {
       "with ThreadPoolExecutor(max_workers=_MANIFEST_READ_WORKERS) as executor:": "ThreadPoolExecutor(max_workers=_MANIFEST_READ_WORKERS) as executor,",
-      "for path in self.base_path.glob(\"*.json\")": "self.base_path.glob(\"*.json\"),"
+      "for path in self.base_path.glob(\"*.json\")": "lambda: self.base_path.iterdir(),"
     }
   },
   "line_updates": {
     "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": {
-      "290": 308,
-      "293": 303
+      "290": 313,
+      "293": 308
     }
   },
   "additional_sites": {
@@ -29,10 +33,10 @@
         "site": {
           "file": "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py",
           "scope": "FileRunManifestStore.list_all",
-          "call": "(self.base_path / '_by_run_id').glob",
-          "expression": "(self.base_path / '_by_run_id').glob('*.txt')"
+          "call": "(self.base_path / '_by_run_id').iterdir",
+          "expression": "(self.base_path / '_by_run_id').iterdir()"
         },
-        "shutdown": "The pathlib glob iterator owns transient directory traversal; enumeration completes inside the existing operation lock and executor context."
+        "shutdown": "Path.iterdir owns transient directory traversal; enumeration completes inside the existing operation lock and executor context; non-missing directory failures propagate."
       }
     ]
   },
@@ -147,5 +151,32 @@
         }
       ]
     }
-  ]
+  ],
+  "reference_moves": [
+    {
+      "identity": "infrastructure.control_plane.file_run_manifest_store.directory-enumeration",
+      "fields": [
+        "creation_sites"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py",
+        "line": 290,
+        "expression": "self.base_path.glob('*.json')"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py",
+        "scope": "FileRunManifestStore.list_all",
+        "call": "self.base_path.iterdir",
+        "expression": "self.base_path.iterdir()"
+      }
+    }
+  ],
+  "resource_updates": {
+    "infrastructure.control_plane.file_run_manifest_store.directory-enumeration": {
+      "call_path": [
+        "run/workflow/maintenance/report/health -> control-plane store builders",
+        "FileRunManifestStore.list_all -> self.base_path.iterdir and run-id directory iterdir"
+      ]
+    }
+  }
 }
