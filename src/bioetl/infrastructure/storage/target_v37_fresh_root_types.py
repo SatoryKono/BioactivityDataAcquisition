@@ -14,6 +14,7 @@ from bioetl.infrastructure.storage.target_classification_migration_state import 
 )
 
 ARTIFACT: Final = "bioetl_target_v37_fresh_root_cutover_v1"
+V40_REHEARSAL_ARTIFACT: Final = "bioetl_target_v40_fresh_root_rehearsal_v1"
 SCHEMA_VERSION: Final = 2
 INSTRUCTION_VERSION: Final = "1.1.0"
 LEGACY_MARKER: Final = "1.0.0"
@@ -61,6 +62,7 @@ class TableBaseline(TypedDict):
     marker: str | None
     path_sha256: str
     key_set_sha256: NotRequired[str | None]
+    content_sha256: NotRequired[str]
 
 
 class ReleasePins(TypedDict):
@@ -90,6 +92,7 @@ class FreshRootBaseline(TypedDict):
     config_sha256: NotRequired[str]
     profile_sha256: NotRequired[str]
     release_pins: NotRequired[ReleasePins]
+    qualification_admission_sha256: NotRequired[str]
     required_marker: str
     legacy_marker: str
     tables: list[TableBaseline]
@@ -112,6 +115,8 @@ class CutoverJournal(TypedDict):
     candidate_baseline: FreshRootBaseline
     writers_stopped: bool
     interrupted_after: NotRequired[CutoverPhase]
+    rehearsal_workspace: NotRequired[str]
+    production_cutover: NotRequired[Literal[False]]
 
 
 @dataclass(frozen=True, slots=True)

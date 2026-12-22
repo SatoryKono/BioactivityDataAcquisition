@@ -5,11 +5,11 @@
   "max_group_size": 0,
   "scan_root": "tests/fixtures",
   "scope_file_counts": {
-    "fixture": 111,
+    "fixture": 112,
     "golden": 33,
     "vcr": 344
   },
-  "total_files": 488,
+  "total_files": 489,
   "tracked_extensions": [
     ".json",
     ".yaml",
