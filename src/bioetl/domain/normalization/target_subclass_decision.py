@@ -32,7 +32,7 @@ from bioetl.domain.normalization.target_subclass_values import (
     SUBCLASS_STATUSES as SUBCLASS_STATUSES,
 )
 from bioetl.domain.normalization.target_subclass_values import (
-    normalize_subclass_value as normalize_subclass_value,
+    normalize_subclass_value as _normalize_subclass_value,
 )
 
 ION_CHANNEL_REVIEWS = subclass_reviews.ION_CHANNEL_REVIEWS
@@ -55,6 +55,11 @@ OFFICIAL_SUBCLASS_CLASSES = {
     "Transporters": "Transporter",
     "Other protein targets": "Other Protein Target",
 }
+
+
+def normalize_subclass_value(field_name: str, value: object) -> str | None:
+    """Preserve the published subclass normalization callable identity."""
+    return _normalize_subclass_value(field_name, value)
 
 
 def ion_channel_decision(
