@@ -6,7 +6,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
 from dataclasses import dataclass, field
-from functools import lru_cache, partial
+from functools import lru_cache
 from os import fstat
 from os import name as os_name
 from pathlib import Path
@@ -30,11 +30,8 @@ from bioetl.infrastructure.control_plane._read_metrics import (
     emit_control_plane_read_metrics,
 )
 from bioetl.infrastructure.control_plane._run_manifest_catalog_reader import (
-    MANIFEST_READ_WORKERS as _MANIFEST_READ_WORKERS,
-)
-from bioetl.infrastructure.control_plane._run_manifest_catalog_reader import (
+    MANIFEST_READ_WORKERS,
     RunManifestCatalogReader,
-    validate_catalog_history,
 )
 from bioetl.infrastructure.control_plane._run_manifest_scope_index import (
     LatestScopeIndexCatalog,
@@ -303,25 +300,25 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
         started_at = perf_counter()
         status = "success"
         try:
-            with (
-                self._catalog_reader.lock,
-                ThreadPoolExecutor(max_workers=_MANIFEST_READ_WORKERS) as executor,
-            ):
-                manifests = self._catalog_reader.read(
-                    self.base_path,
-                    (
-                        lambda: self.base_path.iterdir(),
-                        lambda: (self.base_path / "_by_run_id").iterdir(),
-                    ),
-                    self._read_catalog_manifest_file,
-                    partial(
-                        validate_catalog_history,
-                        load_index=self._load_manifest_id_for_run_id,
-                        validate=self._validate_manifest_index,
-                    ),
-                    executor,
-                    self.catalog_index_path,
-                )
+            with self._catalog_reader.shared_read() as (leader, scan):
+                if leader:
+                    with ThreadPoolExecutor(
+                        max_workers=MANIFEST_READ_WORKERS
+                    ) as executor:
+                        result = self._catalog_reader.read(
+                            self.base_path,
+                            (
+                                lambda: self.base_path.iterdir(),
+                                lambda: (self.base_path / "_by_run_id").iterdir(),
+                            ),
+                            self._read_catalog_manifest_file,
+                            self._load_manifest_id_for_run_id,
+                            self._validate_manifest_index,
+                            executor,
+                            self.catalog_index_path,
+                        )
+                    scan.set_result(result)
+                manifests = scan.result()
             if not manifests:
                 status = "miss"
             return manifests

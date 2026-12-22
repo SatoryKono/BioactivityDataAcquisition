@@ -13,12 +13,16 @@ from bioetl.application.services.run_reports.query import ReportIndexEntry
 from bioetl.domain.control_plane import RunManifest, WorkflowManifest
 from bioetl.domain.ports import RunManifestPort, WorkflowManifestPort
 from bioetl.interfaces.http._forensic_request_budget import ForensicEndpointUnavailable
-from bioetl.interfaces.http._selector_options_cache import SelectorOptionsCache
+from bioetl.interfaces.http._selector_options_cache import (
+    RETRY_SECONDS,
+    SelectorOptionsCache,
+)
 
 SelectorCatalogSnapshot = tuple[tuple[RunManifest, ...], tuple[WorkflowManifest, ...]]
 SELECTOR_ENDPOINT_CONCURRENCY = 4
 SELECTOR_CATALOG_TTL_SECONDS = 5.0
 SELECTOR_ENDPOINT_QUEUE_TIMEOUT_SECONDS = 2.0
+_CATALOG_STARTUP_TIMEOUT_SECONDS = 600.0
 
 SelectorContextKey = tuple[tuple[str, str], ...]
 SelectorContextLoader = Callable[[], Awaitable[dict[str, object]]]
@@ -33,6 +37,8 @@ class SelectorCatalog:
 
     def __init__(self) -> None:
         self.options = SelectorOptionsCache()
+        self.preparation_state = "pending"
+        self.preparation_seconds: float | None = None
         self._context_tasks: dict[
             SelectorContextKey, asyncio.Task[dict[str, object]]
         ] = {}
@@ -46,6 +52,50 @@ class SelectorCatalog:
         self._report_snapshots: dict[
             tuple[str, ...], tuple[list[ReportIndexEntry], float]
         ] = {}
+
+    async def prepare(
+        self,
+        manifests: RunManifestPort,
+        workflows: WorkflowManifestPort | None,
+        query: dict[str, str],
+        loader: SelectorContextLoader,
+        *,
+        limiter: asyncio.Semaphore,
+        timeout_seconds: float,
+    ) -> None:
+        """Validate the startup catalog, then publish a normally bounded projection."""
+        self.preparation_state = "preparing"
+        started = monotonic()
+        try:
+            async with asyncio.timeout(_CATALOG_STARTUP_TIMEOUT_SECONDS):
+                while True:
+                    try:
+                        await self.read(manifests, workflows)
+                    except OSError:
+                        # Source publication or an unavailable filesystem may recover.
+                        await asyncio.sleep(RETRY_SECONDS)
+                        continue
+                    try:
+                        await self.options.read(
+                            query,
+                            loader,
+                            limiter=limiter,
+                            timeout_seconds=timeout_seconds,
+                            queue_timeout_seconds=SELECTOR_ENDPOINT_QUEUE_TIMEOUT_SECONDS,
+                        )
+                    except ForensicEndpointUnavailable:
+                        # A timed-out refresh must not publish readiness.
+                        pass
+                    else:
+                        if self.options.status(query)["state"] == "fresh":
+                            break
+                    await asyncio.sleep(RETRY_SECONDS)
+        except (TimeoutError, OSError, RuntimeError, TypeError, ValueError):
+            self.preparation_state = "failed"
+        else:
+            self.preparation_state = "ready"
+        finally:
+            self.preparation_seconds = monotonic() - started
 
     async def read_context(
         self, query: Mapping[str, str], loader: SelectorContextLoader

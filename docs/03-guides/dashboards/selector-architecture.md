@@ -77,6 +77,24 @@ intentionally modified files. Integrity refreshes share validated manifest
 reads and read each run-level ledger history once per refresh. The existing
 selector availability policy and request deadlines are unchanged.
 
+Catalog startup preparation uses a separate bounded 600-second budget to
+validate the source and construct or revalidate the derived index before a
+normal unscoped selector refresh. `/ops/control-plane/ready` remains a cheap
+port/source-identity probe and exposes `catalog_prepared`,
+`catalog_preparation_state`, and the measured `catalog_preparation_seconds`.
+Preparation succeeds only after a fresh options projection has completed within
+the existing 20-second request budget. A failed or pending preparation does
+not change ordinary health readiness.
+
+Grafana bootstrap and its managed late recovery require the preparation gate
+as well as the matching runtime identity when the backend advertises that gate.
+The soft default continues to serve the Prometheus-only profile during
+preparation and recovers the full profile once both conditions pass. Existing
+backends without the optional field retain the identity-only contract. Strict
+full-profile startup can use the existing ready-attempt and sleep settings to
+accommodate the separately measured preparation time. A catalog timeout does
+not extend the selector request deadline or admit stale data.
+
 The filter-options API marks older eligible snapshots by appending
 `[STALE catalog]` to each option's text. Grafana projects each HTTP-backed
 selector's options and status from the same response. The navigation badge
