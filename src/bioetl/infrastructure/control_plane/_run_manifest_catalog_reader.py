@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
-from concurrent.futures import ThreadPoolExecutor
+from collections.abc import Callable, Iterable, Iterator
+from concurrent.futures import Future, ThreadPoolExecutor
+from contextlib import contextmanager
+from functools import partial
 from pathlib import Path
 from stat import S_ISREG
 from threading import Lock
@@ -112,22 +114,55 @@ class RunManifestCatalogReader:
 
     def __init__(self, logger: LoggerPort | None = None) -> None:
         self.lock = Lock()
+        self._inflight_lock = Lock()
+        self._inflight: Future[tuple[RunManifest, ...]] | None = None
         self._snapshot: CatalogSnapshot | None = None
         self._logger = logger
+
+    @contextmanager
+    def shared_read(self) -> Iterator[tuple[bool, Future[tuple[RunManifest, ...]]]]:
+        """Elect one owner for overlapping validations and publish its failure."""
+        with self._inflight_lock:
+            scan = self._inflight
+            leader = scan is None
+            if scan is None:
+                scan = Future()
+                self._inflight = scan
+        if not leader:
+            yield False, scan
+            return
+        try:
+            with self.lock:
+                yield True, scan
+        except BaseException as error:
+            if not scan.done():
+                scan.set_exception(error)
+            raise
+        finally:
+            with self._inflight_lock:
+                self._inflight = None
 
     def read(
         self,
         base_path: Path,
         paths: CatalogPaths,
         load: Callable[[str, FileStatSignature], RunManifest],
-        validate: Callable[[dict[str, RunManifest]], None],
+        load_index: Callable[[RunID], str | None],
+        validate: Callable[[RunManifest, str | None], None],
         executor: ThreadPoolExecutor,
         index_path: Path | None = None,
     ) -> tuple[RunManifest, ...]:
-        """Read under the caller's operation lock and owned executor."""
+        """Read under the catalog operation lock and caller-owned executor."""
         try:
             return self._read_stable(
-                base_path, paths, load, validate, executor, index_path
+                base_path,
+                paths,
+                load,
+                partial(
+                    validate_catalog_history, load_index=load_index, validate=validate
+                ),
+                executor,
+                index_path,
             )
         except (OSError, TypeError, ValueError):
             self._snapshot = None

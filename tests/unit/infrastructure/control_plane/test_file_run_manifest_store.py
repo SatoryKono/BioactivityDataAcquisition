@@ -106,7 +106,7 @@ def test_concurrent_catalog_callers_share_inflight_scan_and_retry_after_error(
                 raise OSError("catalog unreadable")
         return original(*args)
 
-    monkeypatch.setattr(manifest_store_module, "Future", ObservedFuture)
+    monkeypatch.setattr(reader, "Future", ObservedFuture)
     monkeypatch.setattr(reader, "_catalog_signature", controlled_scan)
     with ThreadPoolExecutor(max_workers=2) as executor:
         first = executor.submit(store.list_all)

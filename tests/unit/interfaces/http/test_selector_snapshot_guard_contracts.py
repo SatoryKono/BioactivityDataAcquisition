@@ -11,6 +11,7 @@ import pytest
 from bioetl.interfaces.http import _health_server_routing_support as routing
 from bioetl.interfaces.http import _report_selector_options as options
 from bioetl.interfaces.http import _run_explorer_snapshot as snapshots
+from bioetl.interfaces.http import _selector_catalog as selector_catalog
 from bioetl.interfaces.http._selector_catalog import SelectorCatalog
 from bioetl.interfaces.http._forensic_request_budget import ForensicEndpointUnavailable
 
@@ -159,8 +160,8 @@ async def test_selector_context_reuses_one_shared_manifest_scan(
 
 @pytest.mark.asyncio
 async def test_prewarm_failure_does_not_prevent_health_server_startup(monkeypatch):
-    monkeypatch.setattr(routing, "_CATALOG_STARTUP_TIMEOUT_SECONDS", 0.02)
-    monkeypatch.setattr(routing, "RETRY_SECONDS", 0.001)
+    monkeypatch.setattr(selector_catalog, "_CATALOG_STARTUP_TIMEOUT_SECONDS", 0.02)
+    monkeypatch.setattr(selector_catalog, "RETRY_SECONDS", 0.001)
     catalog = SelectorCatalog()
     monkeypatch.setattr(catalog, "read", AsyncMock(return_value=((), ())))
     monkeypatch.setattr(

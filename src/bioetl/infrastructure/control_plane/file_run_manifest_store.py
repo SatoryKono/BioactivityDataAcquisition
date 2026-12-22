@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import json
-from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
 from dataclasses import dataclass, field
-from functools import lru_cache, partial
+from functools import lru_cache
 from os import fstat
 from os import name as os_name
 from pathlib import Path
-from threading import Lock
 from time import perf_counter
 from typing import TYPE_CHECKING, override
 
@@ -31,11 +30,8 @@ from bioetl.infrastructure.control_plane._read_metrics import (
     emit_control_plane_read_metrics,
 )
 from bioetl.infrastructure.control_plane._run_manifest_catalog_reader import (
-    MANIFEST_READ_WORKERS as _MANIFEST_READ_WORKERS,
-)
-from bioetl.infrastructure.control_plane._run_manifest_catalog_reader import (
+    MANIFEST_READ_WORKERS,
     RunManifestCatalogReader,
-    validate_catalog_history,
 )
 from bioetl.infrastructure.control_plane._run_manifest_scope_index import (
     LatestScopeIndexCatalog,
@@ -160,12 +156,6 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
     catalog_logger: LoggerPort | None = None
     _catalog_reader: RunManifestCatalogReader = field(
         init=False, repr=False, compare=False
-    )
-    _catalog_inflight: Future[tuple[RunManifest, ...]] | None = field(
-        default=None, init=False, repr=False, compare=False
-    )
-    _catalog_inflight_lock: Lock = field(
-        default_factory=Lock, init=False, repr=False, compare=False
     )
 
     def __post_init__(self) -> None:
@@ -310,20 +300,11 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
         started_at = perf_counter()
         status = "success"
         try:
-            with self._catalog_inflight_lock:
-                scan = self._catalog_inflight
-                leader = scan is None
-                if scan is None:
-                    scan = Future()
-                    self._catalog_inflight = scan
-            if leader:
-                try:
-                    with (
-                        self._catalog_reader.lock,
-                        ThreadPoolExecutor(
-                            max_workers=_MANIFEST_READ_WORKERS
-                        ) as executor,
-                    ):
+            with self._catalog_reader.shared_read() as (leader, scan):
+                if leader:
+                    with ThreadPoolExecutor(
+                        max_workers=MANIFEST_READ_WORKERS
+                    ) as executor:
                         result = self._catalog_reader.read(
                             self.base_path,
                             (
@@ -331,22 +312,13 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
                                 lambda: (self.base_path / "_by_run_id").iterdir(),
                             ),
                             self._read_catalog_manifest_file,
-                            partial(
-                                validate_catalog_history,
-                                load_index=self._load_manifest_id_for_run_id,
-                                validate=self._validate_manifest_index,
-                            ),
+                            self._load_manifest_id_for_run_id,
+                            self._validate_manifest_index,
                             executor,
                             self.catalog_index_path,
                         )
                     scan.set_result(result)
-                except BaseException as error:
-                    scan.set_exception(error)
-                    raise
-                finally:
-                    with self._catalog_inflight_lock:
-                        self._catalog_inflight = None
-            manifests = scan.result()
+                manifests = scan.result()
             if not manifests:
                 status = "miss"
             return manifests
