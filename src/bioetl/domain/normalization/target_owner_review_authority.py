@@ -4,13 +4,11 @@ from __future__ import annotations
 
 import csv
 import hashlib
-import io
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import cast
-from zipfile import is_zipfile
 
 
 @dataclass(frozen=True, slots=True)
@@ -18,6 +16,7 @@ class OwnerReviewArtifacts:
     """Original local bytes; never publish the blind key or the private access log."""
 
     blinded_archive: bytes
+    blinded_cards_csv: bytes
     signed_result: bytes
     signed_statement: bytes
     case_map: bytes
@@ -68,7 +67,7 @@ _ACCESS_FIELDS = (
 
 def _value(record: Mapping[str, object], name: str) -> str:
     value = record.get(name)
-    if not isinstance(value, str) or not value.strip() or value != value.strip():
+    if not isinstance(value, str) or not value.strip():
         raise ValueError(f"Missing formal reviewer evidence field: {name}")
     return value
 
@@ -84,7 +83,7 @@ def _records(raw: bytes) -> list[Mapping[str, object]]:
         ):
             raise ValueError("Invalid formal reviewer access log")
         return cast(list[Mapping[str, object]], decoded)
-    reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+    reader = csv.DictReader(raw.decode("utf-8-sig").splitlines(keepends=True))
     names = reader.fieldnames
     if (
         names is None
@@ -137,7 +136,8 @@ def verify_formal_authority(
 ) -> None:
     """Verify exact source bytes and the coordinator's attested human role and freeze."""
     if (
-        not is_zipfile(io.BytesIO(artifacts.blinded_archive))
+        not artifacts.blinded_archive
+        or not artifacts.blinded_cards_csv
         or not artifacts.signed_result
         or not artifacts.signed_statement
         or not artifacts.case_map
@@ -146,6 +146,7 @@ def verify_formal_authority(
         raise ValueError("Missing actual blinded archive, signed result or access log")
     pins = {
         "blinded_archive_sha256": _sha(artifacts.blinded_archive),
+        "blinded_cards_sha256": _sha(artifacts.blinded_cards_csv),
         "signed_result_sha256": _sha(artifacts.signed_result),
         "signed_statement_sha256": _sha(artifacts.signed_statement),
         "case_map_sha256": _sha(artifacts.case_map),
@@ -166,6 +167,10 @@ def verify_formal_authority(
         "reviewer_kind": "human-formal-independent",
         "independence_verified": True,
         "result_frozen_before_reconciliation": True,
+        "signed_statement_verified": True,
+        "signed_statement_signer": _value(review, "independent_reviewer"),
+        "statement_archive_sha256": pins["blinded_archive_sha256"],
+        "statement_result_sha256": pins["signed_result_sha256"],
         **pins,
         **{
             key: _value(review, key)
@@ -199,7 +204,7 @@ def verify_formal_authority(
     _value(authority, "reconciliation_reference")
     _value(authority, "signed_reference")
     reviewer = _value(authority, "independent_reviewer")
-    if coordinator.casefold() == reviewer.casefold():
+    if coordinator.strip().casefold() == reviewer.strip().casefold():
         raise ValueError(
             "Independent reviewer cannot self-attest coordinator authority"
         )

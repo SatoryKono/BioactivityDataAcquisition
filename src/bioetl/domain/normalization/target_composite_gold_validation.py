@@ -14,7 +14,14 @@ from bioetl.domain.normalization.target_effective_subclass import (
     EFFECTIVE_SUBCLASS_VERSION,
     valid_effective_subclasses,
 )
-from bioetl.domain.normalization.target_working_subclass_sync import owner_evidence
+from bioetl.domain.normalization.target_effective_subclass_v4 import (
+    EFFECTIVE_SUBCLASS_V4_VERSION,
+)
+from bioetl.domain.normalization.target_working_subclass_sync import (
+    owner_evidence,
+    owner_unchanged_evidence,
+    restore_owner_unchanged,
+)
 
 
 def _has_bound_observation(evidence: Mapping[str, object]) -> bool:
@@ -69,6 +76,13 @@ def valid_projected_effective_subclasses(
 ) -> bool:
     """Recover the component scope from the independently bound EC observation."""
     try:
+        if owner_unchanged_evidence(row):
+            if projection_version != EFFECTIVE_SUBCLASS_V4_VERSION:
+                return False
+            original = restore_owner_unchanged(row, None, layer=owner_layer)
+            if original is None:
+                return False
+            row, _ = original
         if owner_evidence(row):
             return valid_effective_subclasses(
                 row, projection_version=projection_version, owner_layer=owner_layer

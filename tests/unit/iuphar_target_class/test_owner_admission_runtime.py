@@ -132,7 +132,7 @@ def _operation_fixture(review, operation):
 
 @pytest.mark.parametrize(
     "operation",
-    ["SYNC_WORKING_SUBCLASS", "CORRECT_SUBCLASS", "REFINE_FAMILY", "ANNOTATE_ACTIVITY"],
+    ["SYNC_WORKING_SUBCLASS", "CORRECT_SUBCLASS", "REFINE_FAMILY"],
 )
 def test_owner_operations_are_sealed_for_each_physical_path_and_fresh_readback(
     policy, review, operation
@@ -171,15 +171,7 @@ def test_owner_operations_are_sealed_for_each_physical_path_and_fresh_readback(
                 or key.startswith("ec_")
                 or key in {"decision_status", "effective_class"}
             )
-            if operation == "ANNOTATE_ACTIVITY":
-                assert set(delta) == {"target_subclass_evidence"}
-                assert (
-                    json.loads(delta["target_subclass_evidence"])["owner_admission"][
-                        "activity"
-                    ]
-                    == "Transferase"
-                )
-            elif operation == "CORRECT_SUBCLASS":
+            if operation == "CORRECT_SUBCLASS":
                 assert json.loads(result["effective_subclasses"]) == [
                     prior.approved_label
                 ]
@@ -255,29 +247,21 @@ def test_refused_owner_correction_does_not_change_projection(policy, review, cas
     before = dict(row)
     with _owner_qualification_rows({prior.request.target_id: auth}) as scope:
         changes = project_owner(prior, row, policy, composite=False)
+        assert not changes
+        assert not scope.sealed
         if case in {"hold", "reject"}:
-            assert set(changes) == {"target_subclass_evidence"}
-            evidence = json.loads(changes["target_subclass_evidence"])[
-                "owner_review_disposition"
-            ]
-            assert evidence["disposition"] == case.upper()
-            assert evidence["formal_reason"] == auth.reason
-            assert evidence["decision_id"] == auth.decision_id
-            assert evidence["blocked_evidence"] == [prior.request.evidence_hash]
-            assert valid_effective_subclasses(
-                {**row, **changes},
-                projection_version=EFFECTIVE_SUBCLASS_V4_VERSION,
-                owner_layer="target_silver",
-            )
-        else:
-            assert not changes
-            assert not scope.sealed
+            record = scope.dispositions["target_silver"][prior.request.target_id]
+            assert record["formal_verdict"] == case.upper()
+            assert record["formal_reason"] == auth.reason
+            assert record["disposition"] == "CONFLICT_HOLD"
+            assert record["blocked_evidence"] == [prior.request.evidence_hash]
     assert row == before
 
 
+@pytest.mark.parametrize("disposition", ["APPLY", "HOLD", "REJECT"])
 @pytest.mark.parametrize("joined", [False, True])
 def test_actual_adapter_owner_activity_replays_and_validates_before_write(
-    policy, review, joined
+    policy, review, joined, disposition
 ):
     from bioetl.domain.entities.target_classification_boundary import (
         TargetClassificationInput,
@@ -357,7 +341,15 @@ def test_actual_adapter_owner_activity_replays_and_validates_before_write(
         candidate_cascade=candidate,
     )
     auth = OwnerAuthorization(
-        "synthetic-activity-review", "APPLY", "1" * 64, "2" * 64, "3" * 64, _ROLES
+        "synthetic-activity-review",
+        disposition,
+        "1" * 64,
+        "2" * 64,
+        "3" * 64,
+        _ROLES,
+        formal_verdict="APPROVED" if disposition == "APPLY" else disposition,
+        reason="Synthetic signed activity rationale",
+        reason_source_field="scope_reason",
     )
     item = TargetClassificationInput(row_id, business)
     with _owner_qualification_rows({row_id: auth}):
@@ -368,6 +360,27 @@ def test_actual_adapter_owner_activity_replays_and_validates_before_write(
             "target_subclass_evidence"
         }
         adapter.verify_candidate_decision(item, result, run_id, started)
+        physical = {**business, **result.projection, "entity_id": f"chembl:{row_id}"}
+        for layer in BASELINES:
+            if layer.startswith("composite") == joined:
+                assert valid_effective_subclasses(
+                    physical,
+                    projection_version=EFFECTIVE_SUBCLASS_V4_VERSION,
+                    owner_layer=layer,
+                )
+        marker = (
+            "owner_admission" if disposition == "APPLY" else "owner_review_disposition"
+        )
+        evidence = json.loads(result.projection["target_subclass_evidence"])[marker]
+        assert evidence["prior_subclass_evidence"] == base["target_subclass_evidence"]
+        if disposition != "APPLY":
+            assert (
+                evidence["decision_id"] == auth.decision_id
+                and evidence["disposition"] == disposition
+            )
+            assert evidence["formal_reason"] == auth.reason and evidence[
+                "blocked_evidence"
+            ] == [req.evidence_hash]
         changed = TargetClassificationResult(
             row_id, {**result.projection, "iuphar_class": "Receptor"}
         )
@@ -434,6 +447,8 @@ def test_qualification_cli_keeps_authority_scope_through_execution_and_audit(
     (receipts / "access-log.bin").write_bytes(artifacts.access_log)
     (receipts / "authority-evidence.json").write_bytes(artifacts.authority_evidence)
     pins = (_sha(_bytes(review)), _sha(_bytes(gate)))
+    with pytest.raises(ValueError, match="review SHA-256"):
+        runner._owner_qualification_context(root, configs, "4.0.0", ("0" * 64, pins[1]))
     for key in (
         "BIOETL_CONFIGS_ROOT",
         "BIOETL_DATA_DIR",
@@ -474,3 +489,66 @@ def test_qualification_cli_keeps_authority_scope_through_execution_and_audit(
     )
     with pytest.raises(ValueError, match="only in isolated Target 4.0.0"):
         runner._owner_qualification_context(root, configs, "3.7.0", pins)
+
+
+@pytest.mark.parametrize("marker", ["owner_review_disposition", "owner_admission"])
+def test_forged_unchanged_owner_seal_never_bypasses_invalid_base_assignment(
+    policy, review, marker
+):
+    prior, auth, row = _operation_fixture(review, "ANNOTATE_ACTIVITY")
+    original = row["target_subclass_evidence"]
+    evidence = json.loads(original)
+    evidence[marker] = {
+        "operation": "ANNOTATE_ACTIVITY",
+        "prior_subclass_evidence": original,
+    }
+    forged = {
+        **row,
+        "target_subclass_evidence": json.dumps(
+            evidence, sort_keys=True, separators=(",", ":")
+        ),
+    }
+    with _owner_qualification_rows({prior.request.target_id: auth}) as scope:
+        scope.seal(("target_silver", "target_gold"), prior.request.target_id, forged)
+        assert not valid_effective_subclasses(
+            forged,
+            projection_version=EFFECTIVE_SUBCLASS_V4_VERSION,
+            owner_layer="target_silver",
+        )
+
+
+def test_invalid_base_activity_is_held_without_sealing_prior_incompatibility(
+    policy, review
+):
+    prior, auth, row = _operation_fixture(review, "ANNOTATE_ACTIVITY")
+    with _owner_qualification_rows({prior.request.target_id: auth}) as scope:
+        assert project_owner(prior, row, policy, composite=False) == {}
+        assert not scope.sealed
+        assert (
+            scope.dispositions["target_silver"][prior.request.target_id]["disposition"]
+            == "CONFLICT_HOLD"
+        )
+
+
+def test_blind_archive_extraction_rejects_duplicate_member_and_extra_attachment(policy):
+    import io
+    from zipfile import ZipFile
+
+    from scripts.ops.target_classification_migration import _owner_blinded_cards
+
+    _, _, _, _, artifacts = _receipt_fixture(policy)
+    assert (
+        _owner_blinded_cards(artifacts.blinded_archive) == artifacts.blinded_cards_csv
+    )
+    for duplicate in (False, True):
+        buffer = io.BytesIO()
+        with ZipFile(buffer, "w") as archive:
+            archive.writestr("blind-review-v4.csv", b"synthetic")
+            archive.writestr("review-protocol-v4.md", b"synthetic")
+            if duplicate:
+                with pytest.warns(UserWarning, match="Duplicate name"):
+                    archive.writestr("blind-review-v4.csv", b"substituted")
+            else:
+                archive.writestr("unexpected.txt", b"substituted")
+        with pytest.raises(ValueError, match="Unexpected blinded reviewer ZIP members"):
+            _owner_blinded_cards(buffer.getvalue())

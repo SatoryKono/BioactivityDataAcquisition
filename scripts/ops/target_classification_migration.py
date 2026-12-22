@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import os
 import re
@@ -1223,6 +1224,23 @@ def _owner_receipt_path(root: Path, name: str) -> Path:
     return path
 
 
+def _owner_blinded_cards(raw: bytes) -> bytes:
+    """Extract the unique declared blank CSV from the exact supplied ZIP bytes."""
+    from io import BytesIO
+    from zipfile import BadZipFile, ZipFile
+
+    try:
+        with ZipFile(BytesIO(raw)) as archive:
+            if sorted(archive.namelist()) != [
+                "blind-review-v4.csv",
+                "review-protocol-v4.md",
+            ]:
+                raise ValueError("Unexpected blinded reviewer ZIP members")
+            return archive.read("blind-review-v4.csv")
+    except BadZipFile as exc:
+        raise ValueError("Invalid blinded reviewer ZIP") from exc
+
+
 def _owner_qualification_context(
     root: Path, configs: Path, physical: str, pins: tuple[str, str] | None
 ) -> AbstractContextManager[OwnerQualification | None]:
@@ -1236,22 +1254,31 @@ def _owner_qualification_context(
     from bioetl.domain.normalization.target_owner_release import verify_owner_release
     from bioetl.domain.normalization.target_owner_review_authority import (
         OwnerReviewArtifacts,
+        strict_json,
     )
 
     candidate = configs / "reference/iuphar/candidate-v4"
     policy = CandidatePolicy((candidate / "admission-v1.json").read_bytes())
     review_pin, write_pin = pins
+    review_raw = _owner_receipt_path(root, "independent-review.json").read_bytes()
+    if hashlib.sha256(review_raw).hexdigest() != review_pin:
+        raise ValueError("Owner review SHA-256 differs from the approved receipt")
+    review = strict_json(review_raw)
+    blinded = _owner_receipt_path(root, "blinded-intake.zip").read_bytes()
+    if not isinstance(review, dict) or hashlib.sha256(
+        blinded
+    ).hexdigest() != review.get("blinded_archive_sha256"):
+        raise ValueError("Blinded archive SHA-256 differs from the approved review")
     authorized = verify_owner_release(
         (candidate / "owner-decisions-v1.jsonl").read_bytes(),
         policy,
-        review_raw=_owner_receipt_path(root, "independent-review.json").read_bytes(),
+        review_raw=review_raw,
         review_sha256=review_pin,
         write_raw=_owner_receipt_path(root, "write-admission.json").read_bytes(),
         write_sha256=write_pin,
         artifacts=OwnerReviewArtifacts(
-            blinded_archive=_owner_receipt_path(
-                root, "blinded-intake.zip"
-            ).read_bytes(),
+            blinded_archive=blinded,
+            blinded_cards_csv=_owner_blinded_cards(blinded),
             signed_result=_owner_receipt_path(root, "signed-result.csv").read_bytes(),
             signed_statement=_owner_receipt_path(
                 root, "signed-statement.bin"
@@ -1291,6 +1318,10 @@ def _write_owner_qualification_audit(
                     "decision_id": scope.authorizations[key].decision_id,
                     "formal_reason": scope.authorizations[key].reason,
                     "formal_verdict": scope.authorizations[key].formal_verdict,
+                    "signed_verdicts": dict(scope.authorizations[key].signed_verdicts),
+                    "reconciliation_reason": scope.authorizations[
+                        key
+                    ].reconciliation_reason,
                     "supersedes": scope.authorizations[key].supersedes,
                     "historical_reason": scope.authorizations[key].historical_reason,
                     "blocked_evidence": [

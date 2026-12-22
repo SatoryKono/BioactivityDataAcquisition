@@ -26,8 +26,14 @@ from bioetl.domain.normalization.target_classification_correction import (
     evaluate_correction,
 )
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
+from bioetl.domain.normalization.target_effective_subclass import (
+    valid_effective_subclasses,
+)
 from bioetl.domain.normalization.target_effective_subclass_scope import (
     transporter_subgroup,
+)
+from bioetl.domain.normalization.target_effective_subclass_v4 import (
+    EFFECTIVE_SUBCLASS_V4_VERSION,
 )
 from bioetl.domain.normalization.target_working_subclass_sync import (
     _QUALIFIED,
@@ -59,6 +65,8 @@ class OwnerAuthorization:
     supersedes: str = ""
     source_evidence_sha256: str = ""
     historical_reason: str = ""
+    signed_verdicts: Mapping[str, str] = field(default_factory=dict)
+    reconciliation_reason: str = ""
 
 
 @dataclass(slots=True)
@@ -249,6 +257,8 @@ def _evidence(
         "approved_label": review.approved_label,
         "activity": review.activity,
         "formal_verdict": authority.formal_verdict,
+        "signed_verdicts": dict(authority.signed_verdicts),
+        "reconciliation_reason": authority.reconciliation_reason,
         "formal_reason": authority.reason,
         "reason_source_field": authority.reason_source_field,
         "source_evidence_sha256": req.evidence_hash,
@@ -260,6 +270,10 @@ def _evidence(
         "rules_version": req.rules_version,
         "snapshot_versions": {layer: f"{BASELINES[layer]}:0" for layer in layers},
     }
+    if req.operation == "ANNOTATE_ACTIVITY":
+        data["owner_admission"]["prior_subclass_evidence"] = row[
+            "target_subclass_evidence"
+        ]
     return serialize_json_canonical(data)
 
 
@@ -276,6 +290,8 @@ def _disposition(
         "decision_id": authority.decision_id,
         "supersedes": req.decision_id,
         "formal_verdict": authority.formal_verdict,
+        "signed_verdicts": dict(authority.signed_verdicts),
+        "reconciliation_reason": authority.reconciliation_reason,
         "formal_reason": authority.reason,
         "reason_source_field": authority.reason_source_field,
         "reason": detail or authority.reason,
@@ -293,7 +309,10 @@ def _refusal_projection(
     row: Row, disposition: dict[str, object]
 ) -> dict[str, str | None]:
     evidence = json.loads(str(row["target_subclass_evidence"]))
-    evidence["owner_review_disposition"] = disposition
+    evidence["owner_review_disposition"] = {
+        **disposition,
+        "prior_subclass_evidence": row["target_subclass_evidence"],
+    }
     if row.get("target_working_subclass") is None:
         evidence["candidate_step8"] = {
             "reason": f"OWNER_REVIEW_{disposition['disposition']}",
@@ -330,6 +349,14 @@ def _project_authorized(
     disposition = _disposition(review, authority, authority.verdict)
     try:
         review.check_original(row)
+        if (
+            authority.verdict != "APPLY" or req.operation == "ANNOTATE_ACTIVITY"
+        ) and not valid_effective_subclasses(
+            row, projection_version=EFFECTIVE_SUBCLASS_V4_VERSION
+        ):
+            raise ValueError(
+                "Unchanged owner operation cannot authorize an invalid base assignment"
+            )
         if authority.verdict == "APPLY":
             for layer in layers:
                 _authorize_layer(review, authority, row, policy, layer)

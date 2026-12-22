@@ -115,11 +115,14 @@ def _row(review: Mapping[str, object], prior: OwnerReview) -> ReviewDecision:
         not _digest(evidence) or evidence == req.evidence_hash
     ):
         raise ValueError("Owner approval lacks independent source evidence")
+    reason = review.get("reason")
+    if not isinstance(reason, str) or not reason.strip():
+        raise ValueError("Missing signed owner disposition rationale")
     return ReviewDecision(
         decision,
         str(verdict),
         str(evidence) if evidence is not None else "",
-        _actor(review, "reason"),
+        reason,
         _actor(review, "reason_source_field"),
     )
 
@@ -200,7 +203,7 @@ def _verified_rows(
     owner, independent = _verify_review_header(review, policy)
     verify_formal_authority(review, artifacts)
     records = _review_rows(review, frozen)
-    verify_signed_reconciliation(owner_raw, frozen, review, artifacts)
+    signed_verdicts = verify_signed_reconciliation(owner_raw, frozen, review, artifacts)
     write = _read(write_raw, write_sha256)
     admitted = _write_decisions(write, review_sha256, owner, independent)
     eligible = {
@@ -216,7 +219,14 @@ def _verified_rows(
         )
     return MappingProxyType(
         {
-            key: _authorization(row, frozen[key], admitted, review_sha256, write_sha256)
+            key: _authorization(
+                row,
+                frozen[key],
+                admitted,
+                review_sha256,
+                write_sha256,
+                signed_verdicts[key],
+            )
             for key, row in records.items()
         }
     )
@@ -283,6 +293,7 @@ def _authorization(
     admitted: frozenset[str],
     review_sha256: str,
     write_sha256: str,
+    signed: tuple[dict[str, str], str],
 ) -> OwnerAuthorization:
     if row.decision_id in admitted:
         verdict = "APPLY"
@@ -315,4 +326,6 @@ def _authorization(
         supersedes=prior.request.decision_id,
         source_evidence_sha256=prior.request.evidence_hash,
         historical_reason=prior.historical_reason,
+        signed_verdicts=MappingProxyType(signed[0]),
+        reconciliation_reason=signed[1],
     )

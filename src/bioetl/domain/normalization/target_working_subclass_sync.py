@@ -91,6 +91,43 @@ def owner_evidence(row: Row) -> bool:
     )
 
 
+def owner_unchanged_evidence(row: Row) -> bool:
+    """Identify refusal or activity-only evidence that must retain base validation."""
+    if not owner_evidence(row):
+        return False
+    evidence = json.loads(str(row["target_subclass_evidence"]))
+    admission = evidence.get("owner_admission")
+    return "owner_review_disposition" in evidence or (
+        isinstance(admission, dict)
+        and admission.get("operation") == "ANNOTATE_ACTIVITY"
+    )
+
+
+def restore_owner_unchanged(
+    row: Row, accepted: Mapping[str, str | None] | None, *, layer: str | None
+) -> tuple[Row, Mapping[str, str | None] | None] | None:
+    """Verify the sealed metadata-only row, then restore its exact original evidence."""
+    if not matches_owner(row, accepted, layer=layer):
+        return None
+    evidence = json.loads(str(row["target_subclass_evidence"]))
+    marker = evidence.get("owner_review_disposition", evidence.get("owner_admission"))
+    if not isinstance(marker, dict):
+        return None
+    raw = marker.get("prior_subclass_evidence")
+    if not isinstance(raw, str):
+        return None
+    original = {**row, "target_subclass_evidence": raw}
+    if (
+        owner_evidence(original)
+        or original.get("target_subclass_status") == "owner_approved"
+    ):
+        return None
+    reference = (
+        None if accepted is None else {**accepted, "target_subclass_evidence": raw}
+    )
+    return original, reference
+
+
 def matches_working_sync(row: Row, *, layer: str | None = None) -> bool:
     """Refuse self-certified evidence, stale aliases and unbound owner labels."""
     scope = _SEALED.get()

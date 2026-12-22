@@ -203,8 +203,9 @@ def _formal_artifacts(frozen, approved, *, role="independent_reviewer", csv_log=
     _supplement_cards(blank_cards, signed_cards, cases)
     columns = ("review_card_id", *NEUTRAL, *ANSWERS)
     buffer = io.BytesIO()
+    blank_csv = _csv(columns, blank_cards)
     with ZipFile(buffer, "w") as archive:
-        archive.writestr(ZipInfo("blind-review-v4.csv"), _csv(columns, blank_cards))
+        archive.writestr(ZipInfo("blind-review-v4.csv"), blank_csv)
         archive.writestr(ZipInfo("review-protocol-v4.md"), "Test-only blinded protocol")
     blinded = buffer.getvalue()
     result = _csv(columns, signed_cards)
@@ -232,6 +233,7 @@ def _formal_artifacts(frozen, approved, *, role="independent_reviewer", csv_log=
     )
     pins = {
         "blinded_archive_sha256": _sha(blinded),
+        "blinded_cards_sha256": _sha(blank_csv),
         "signed_result_sha256": _sha(result),
         "signed_statement_sha256": _sha(statement),
         "case_map_sha256": _sha(private_map),
@@ -247,6 +249,10 @@ def _formal_artifacts(frozen, approved, *, role="independent_reviewer", csv_log=
         "review_type": "human-formal-independent",
         "independence_verified": True,
         "result_frozen_before_reconciliation": True,
+        "signed_statement_verified": True,
+        "signed_statement_signer": "synthetic-reviewer",
+        "statement_archive_sha256": pins["blinded_archive_sha256"],
+        "statement_result_sha256": pins["signed_result_sha256"],
         **pins,
         "owner_actor": "synthetic-owner",
         "independent_reviewer": "synthetic-reviewer",
@@ -268,7 +274,9 @@ def _formal_artifacts(frozen, approved, *, role="independent_reviewer", csv_log=
         "signed_reference": authority["signed_reference"],
     }
     return (
-        OwnerReviewArtifacts(blinded, result, statement, private_map, access_log, raw),
+        OwnerReviewArtifacts(
+            blinded, blank_csv, result, statement, private_map, access_log, raw
+        ),
         fields,
         decisions,
     )

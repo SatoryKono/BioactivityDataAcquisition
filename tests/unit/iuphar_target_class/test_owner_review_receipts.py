@@ -351,6 +351,7 @@ def test_signed_csv_cannot_change_neutral_identity_even_with_new_attested_hash(p
     pins = {"signed_result_sha256": _sha(result), "access_log_sha256": _sha(access_log)}
     review.update(pins)
     authority.update(pins)
+    authority["statement_result_sha256"] = pins["signed_result_sha256"]
     authority["access_record"] = access["records"][0]
     proof = _bytes(authority)
     review["authority_evidence_sha256"] = _sha(proof)
@@ -359,4 +360,138 @@ def test_signed_csv_cannot_change_neutral_identity_even_with_new_attested_hash(p
         artifacts, signed_result=result, access_log=access_log, authority_evidence=proof
     )
     with pytest.raises(ValueError, match="substituted a frozen neutral card"):
+        _verify(policy, review, gate, changed)
+
+
+@pytest.mark.parametrize("signed, relabelled", [("HOLD", "REJECT"), ("REJECT", "HOLD")])
+def test_signed_nonapproval_kind_is_preserved(policy, signed, relabelled):
+    review, gate, _, _, artifacts = _receipt_fixture(policy)
+    row = next(item for item in review["decisions"] if item["verdict"] == signed)
+    row["verdict"] = relabelled
+    certified = _certify_reconciliation(review, gate, artifacts)
+    with pytest.raises(ValueError, match="contradicts signed human disposition"):
+        _verify(policy, review, gate, certified)
+
+
+def _resigned_fixture(review, gate, artifacts, card_id, **changes):
+    reader = csv.DictReader(io.StringIO(artifacts.signed_result.decode()))
+    signed = list(reader)
+    card = next(item for item in signed if item["review_card_id"] == card_id)
+    card.update(changes)
+    decisions = next(
+        item for item in review["decisions"] if item["review_card_id"] == card_id
+    )
+    decisions["independent_evidence_sha256"] = _sha(_canonical(card))
+    result = _csv(reader.fieldnames, signed)
+    authority = json.loads(artifacts.authority_evidence)
+    access = json.loads(artifacts.access_log)
+    access["records"][0]["result_sha256"] = _sha(result)
+    access_log = _bytes(access)
+    pins = {"signed_result_sha256": _sha(result), "access_log_sha256": _sha(access_log)}
+    review.update(pins)
+    authority.update(pins)
+    authority["statement_result_sha256"] = pins["signed_result_sha256"]
+    authority["access_record"] = access["records"][0]
+    proof = _bytes(authority)
+    review["authority_evidence_sha256"] = _sha(proof)
+    return _certify_reconciliation(
+        review,
+        gate,
+        replace(
+            artifacts,
+            signed_result=result,
+            access_log=access_log,
+            authority_evidence=proof,
+        ),
+    )
+
+
+@pytest.mark.parametrize("noop", [False, True])
+def test_activity_set_must_exactly_support_frozen_single_action_or_noop(policy, noop):
+    review, gate, selected, frozen, artifacts = _receipt_fixture(policy)
+    if noop:
+        target = next(
+            key
+            for key, item in frozen.items()
+            if item.request.operation == "ANNOTATE_ACTIVITY" and item.activity is None
+        )
+        review, gate, selected, frozen, artifacts = _receipt_fixture(
+            policy, extra_approved={target}
+        )
+    else:
+        target = selected["ANNOTATE_ACTIVITY"]
+    row = next(item for item in review["decisions"] if item["target_id"] == target)
+    activities = (
+        ["Synthetic unrelated activity"]
+        if noop
+        else [frozen[target].activity, "Synthetic unrelated activity"]
+    )
+    certified = _resigned_fixture(
+        review,
+        gate,
+        artifacts,
+        row["review_card_id"],
+        independent_activity_json=json.dumps(activities),
+    )
+    with pytest.raises(ValueError, match="contradicts signed human disposition"):
+        _verify(policy, review, gate, certified)
+    row["verdict"] = "HOLD"
+    if row["decision_id"] in gate["approved_decision_ids"]:
+        gate["approved_decision_ids"].remove(row["decision_id"])
+    certified = _certify_reconciliation(review, gate, certified)
+    grant = _verify(policy, review, gate, certified).authorizations[target]
+    assert grant.verdict == "HOLD" and grant.formal_verdict == "HOLD"
+    assert grant.signed_verdicts["approval"] == "APPROVED"
+    assert grant.reconciliation_reason == "UNSUPPORTED_OPERATION"
+
+
+@pytest.mark.parametrize(
+    "verdict, expected", [("REJECT", "REJECT"), ("ABSTAIN", "HOLD")]
+)
+def test_relevant_parent_verdict_cannot_be_upgraded_by_overall_approval(
+    policy, verdict, expected
+):
+    review, gate, selected, _, artifacts = _receipt_fixture(policy)
+    target = selected["CORRECT_SUBCLASS"]
+    row = next(item for item in review["decisions"] if item["target_id"] == target)
+    reason_field = "counterevidence" if verdict == "REJECT" else "abstention_reason"
+    reason = "Synthetic signed parent limitation"
+    certified = _resigned_fixture(
+        review,
+        gate,
+        artifacts,
+        row["review_card_id"],
+        parent_verdict=verdict,
+        **{reason_field: reason},
+    )
+    with pytest.raises(ValueError, match="contradicts signed human disposition"):
+        _verify(policy, review, gate, certified)
+    row.update(verdict=expected, reason_source_field=reason_field, reason=reason)
+    gate["approved_decision_ids"].remove(row["decision_id"])
+    certified = _certify_reconciliation(review, gate, certified)
+    grant = _verify(policy, review, gate, certified).authorizations[target]
+    assert grant.verdict == expected and grant.reason == reason
+    assert (
+        grant.signed_verdicts["parent_verdict"] == verdict
+        and grant.signed_verdicts["approval"] == "APPROVED"
+    )
+
+
+def test_verbatim_multiline_signed_rationale_is_preserved(policy):
+    review, gate, selected, _, artifacts = _receipt_fixture(policy)
+    target = selected["SYNC_WORKING_SUBCLASS"]
+    row = next(item for item in review["decisions"] if item["target_id"] == target)
+    reason = "  Synthetic exact molecular form.\nPreserve trailing whitespace.  "
+    row["reason"] = reason
+    certified = _resigned_fixture(
+        review, gate, artifacts, row["review_card_id"], scope_reason=reason
+    )
+    result = _verify(policy, review, gate, certified).authorizations[target]
+    assert result.reason == reason and result.verdict == "APPLY"
+
+
+def test_substituted_extracted_blank_csv_fails_attested_member_hash(policy):
+    review, gate, _, _, artifacts = _receipt_fixture(policy)
+    changed = replace(artifacts, blinded_cards_csv=artifacts.blinded_cards_csv + b"\n")
+    with pytest.raises(ValueError, match="source bytes"):
         _verify(policy, review, gate, changed)

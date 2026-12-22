@@ -296,6 +296,11 @@ def valid_subclass_decision(
 ) -> bool:
     """Check official vocabulary, nullable groups and evidence as a single decision."""
     try:
+        if sync.owner_unchanged_evidence(row):
+            original = sync.restore_owner_unchanged(row, accepted, layer=owner_layer)
+            if original is None:
+                return False
+            row, accepted = original
         labels = _official_labels(row)
         if row.get("target_subclass_status") == "owner_approved" or sync.owner_evidence(
             row

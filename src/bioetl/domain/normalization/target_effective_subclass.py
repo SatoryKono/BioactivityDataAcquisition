@@ -54,6 +54,10 @@ from bioetl.domain.normalization.target_working_subclass_sync import (
 from bioetl.domain.normalization.target_working_subclass_sync import (
     owner_source_row as owner_source_row,
 )
+from bioetl.domain.normalization.target_working_subclass_sync import (
+    owner_unchanged_evidence,
+    restore_owner_unchanged,
+)
 
 type _Record = Mapping[str, object]
 
@@ -283,6 +287,13 @@ def valid_effective_subclasses(
 ) -> bool:
     """Validate both the admitted source decision and version-specific projection."""
     try:
+        if owner_unchanged_evidence(row):
+            if projection_version != EFFECTIVE_SUBCLASS_V4_VERSION:
+                return False
+            original = restore_owner_unchanged(row, accepted, layer=owner_layer)
+            if original is None:
+                return False
+            row, accepted = original
         if (
             projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
             and not _valid_candidate_labels(row)

@@ -4,14 +4,12 @@ from __future__ import annotations
 
 import csv
 import hashlib
-import io
 import json
 import re
 from collections.abc import Mapping
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, cast
 from uuid import UUID
-from zipfile import ZipFile
 
 from bioetl.domain.normalization.target_owner_review_authority import strict_json
 
@@ -80,7 +78,7 @@ def _digest(value: object) -> bool:
 
 
 def _cards(raw: bytes, *, blank: bool) -> dict[str, dict[str, str]]:
-    reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline=""))
+    reader = csv.DictReader(raw.decode("utf-8-sig").splitlines(keepends=True))
     if reader.fieldnames is None or tuple(reader.fieldnames) != _FIELDS:
         raise ValueError("Blinded review CSV has unexpected neutral or response fields")
     cards: dict[str, dict[str, str]] = {}
@@ -104,13 +102,7 @@ def _neutral(card: Mapping[str, str]) -> dict[str, str]:
 
 
 def _signed_cards(artifacts: OwnerReviewArtifacts) -> dict[str, dict[str, str]]:
-    with ZipFile(io.BytesIO(artifacts.blinded_archive)) as archive:
-        if sorted(archive.namelist()) != [
-            "blind-review-v4.csv",
-            "review-protocol-v4.md",
-        ]:
-            raise ValueError("Unexpected blinded reviewer ZIP members")
-        original = _cards(archive.read("blind-review-v4.csv"), blank=True)
+    original = _cards(artifacts.blinded_cards_csv, blank=True)
     signed = _cards(artifacts.signed_result, blank=False)
     if original.keys() != signed.keys() or any(
         _neutral(card) != _neutral(signed[key]) for key, card in original.items()
@@ -241,9 +233,10 @@ def _supports_operation(card: Mapping[str, str], prior: OwnerReview) -> bool:
     req = prior.request
     if req.operation == "ANNOTATE_ACTIVITY":
         # An independently supported activity is a separate axis from the unchanged class.
-        return prior.activity is None or prior.activity in _labels(
-            card["independent_activity_json"]
+        expected = (
+            frozenset() if prior.activity is None else frozenset({prior.activity})
         )
+        return _labels(card["independent_activity_json"]) == expected
     return (
         card["parent_verdict"] == card["subclass_verdict"] == "APPROVED"
         and card["independent_parent"] == req.proposed_class
@@ -252,9 +245,28 @@ def _supports_operation(card: Mapping[str, str], prior: OwnerReview) -> bool:
     )
 
 
+def _formal_disposition(card: Mapping[str, str], prior: OwnerReview) -> tuple[str, str]:
+    relevant = [card["approval"], card["identity_verdict"]]
+    if prior.request.operation != "ANNOTATE_ACTIVITY":
+        relevant.extend((card["parent_verdict"], card["subclass_verdict"]))
+    if "REJECT" in relevant:
+        return "REJECT", "SIGNED_REJECT"
+    if any(verdict != "APPROVED" for verdict in relevant):
+        return "HOLD", "SIGNED_HOLD_OR_ABSTAIN"
+    try:
+        supported = _supports_operation(card, prior)
+    except (TypeError, ValueError):
+        supported = False
+    return (
+        ("APPROVED", "SUPPORTED_APPROVAL")
+        if supported
+        else ("HOLD", "UNSUPPORTED_OPERATION")
+    )
+
+
 def _reconcile_decision(
     decision: Mapping[str, object], card: Mapping[str, str], prior: OwnerReview
-) -> None:
+) -> tuple[dict[str, str], str]:
     if decision.get("review_card_id") != card["review_card_id"] or decision.get(
         "independent_evidence_sha256"
     ) != _sha(_canonical(card)):
@@ -282,10 +294,21 @@ def _reconcile_decision(
         raise ValueError(
             "Normalized owner disposition lacks the actual signed rationale"
         )
-    if verdict == "APPROVED" and not _supports_operation(card, prior):
+    expected, reconciliation_reason = _formal_disposition(card, prior)
+    if verdict != expected:
         raise ValueError(
-            "Normalized owner approval contradicts signed human disposition or scope"
+            "Normalized owner verdict contradicts signed human disposition or scope"
         )
+    signed = {
+        field: card[field]
+        for field in (
+            "approval",
+            "identity_verdict",
+            "parent_verdict",
+            "subclass_verdict",
+        )
+    }
+    return signed, reconciliation_reason
 
 
 def verify_signed_reconciliation(
@@ -293,7 +316,7 @@ def verify_signed_reconciliation(
     frozen: Mapping[str, OwnerReview],
     review: Mapping[str, object],
     artifacts: OwnerReviewArtifacts,
-) -> None:
+) -> Mapping[str, tuple[dict[str, str], str]]:
     """Account for the private case map, signed dispositions and exact normalized roster."""
     raw_decisions = review.get("decisions")
     if not isinstance(raw_decisions, list) or not all(
@@ -316,6 +339,7 @@ def verify_signed_reconciliation(
     owners: set[str] = set()
     supplements: set[str] = set()
     mapped_cards: set[str] = set()
+    signed_verdicts: dict[str, tuple[dict[str, str], str]] = {}
     for case in _case_map(artifacts.case_map):
         card_id = case.get("review_card_id")
         if (
@@ -345,7 +369,9 @@ def verify_signed_reconciliation(
                 raise ValueError(
                     "Coordinator map differs from immutable RF-003 identity and source record"
                 )
-            _reconcile_decision(decisions[target], card, prior)
+            signed_verdicts[target] = _reconcile_decision(
+                decisions[target], card, prior
+            )
             owners.add(target)
         elif (
             case.get("cohort") == "RF-004"
@@ -360,3 +386,4 @@ def verify_signed_reconciliation(
         raise ValueError(
             "Incomplete owner or supplemental signed review reconciliation"
         )
+    return signed_verdicts
