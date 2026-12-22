@@ -1867,6 +1867,7 @@ def _post_start_report_bind_gate(*, spec: StackSpec, report_dir: Path) -> int:
 
 _GRAFANA_CONTAINER = "bioetl-grafana"
 _GRAFANA_TIMEOUT_RETRY_REASON = "identity_timeout_or_unreachable"
+_GRAFANA_RETRY_REASONS = {_GRAFANA_TIMEOUT_RETRY_REASON, "catalog_not_ready"}
 # Keep this lease/claim protocol aligned with bootstrap-datasources.sh. The
 # process start time and boot ID prevent a lease surviving a container restart
 # from blocking recovery. The persistent claim prevents a restart loop.
@@ -1914,6 +1915,10 @@ already_full() {
     ops_base="http://bioetl:8000"
   fi
   ready="$(wget -qO- -T 3 "$ops_base/ops/control-plane/ready" 2>/dev/null)" || return 1
+  if printf '%s' "$ready" | grep -Eq '"catalog_prepared"[[:space:]]*:' &&
+     ! printf '%s' "$ready" | grep -Eq '"catalog_prepared"[[:space:]]*:[[:space:]]*true([,}[:space:]]|$)'; then
+    return 1
+  fi
   printf '%s' "$ready" | grep -Eq "\"runtime_source_id\"[[:space:]]*:[[:space:]]*\"$source_id\""
 }
 lease_is_active() {
@@ -2034,7 +2039,7 @@ def _grafana_bootstrap_timeout_retry_needed(
         return False
     return (
         str(payload.get("ops_http") or "").strip() == "deferred"
-        and str(payload.get("reason") or "").strip() == _GRAFANA_TIMEOUT_RETRY_REASON
+        and str(payload.get("reason") or "").strip() in _GRAFANA_RETRY_REASONS
         and str(payload.get("dashboard_profile") or "").strip() == "prometheus_only"
     )
 
@@ -2111,6 +2116,10 @@ def _grafana_ops_ready_runtime_source_id(runner: Runner, *, timeout: float) -> s
         timeout,
     )
     if result.returncode != 0 or not result.stdout:
+        return ""
+    if re.search(r'"catalog_prepared"\s*:', result.stdout) and not re.search(
+        r'"catalog_prepared"\s*:\s*true(?:[,}\s]|$)', result.stdout
+    ):
         return ""
     match = re.search(
         r'"runtime_source_id"\s*:\s*"([0-9a-fA-F]{64})"',
@@ -2191,7 +2200,7 @@ def _grafana_full_profile_state(
     if profile == "full" and str(payload.get("ops_http") or "") == "ready":
         return "full"
     reason = str(payload.get("reason") or "").strip()
-    if reason not in {"", _GRAFANA_TIMEOUT_RETRY_REASON, "identity_matched"}:
+    if reason not in {"", *_GRAFANA_RETRY_REASONS, "identity_matched"}:
         return "terminal"
     return "pending"
 

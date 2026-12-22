@@ -72,16 +72,27 @@ host-side capture can render from the active monitoring stack.
 Healthy containers alone do not establish dashboard readiness. Inspect
 `/var/lib/grafana/bioetl-bootstrap-status.json` inside `bioetl-grafana`.
 The full profile requires `ops_http=ready`, `reason=identity_matched`,
-`source_id_matched=1` and `dashboard_profile=full`. Five dashboard UIDs can
+`source_id_matched=1`, `catalog_prepared=1` and `dashboard_profile=full` when
+the backend advertises catalog preparation. Five dashboard UIDs can
 still be static notices saying `Full dashboard profile unavailable`.
 
 After a soft startup timeout, Grafana checks readiness in the background for
 up to 45 minutes. HTTP probes time out after three seconds. Checks run five
 seconds apart in the first minute and whenever both probes pass, otherwise
-30 seconds apart. Matching source identity and ten seconds of continuous
+30 seconds apart. Matching source identity, a prepared catalog (when advertised)
+and ten seconds of continuous
 Grafana health trigger one restart. A foreign identity blocks recovery.
 An unavailable backend keeps the fallback and an explicit recovery state.
 Strict audit and render modes still fail closed.
+
+For a cold data root, collect `catalog_preparation_state` and
+`catalog_preparation_seconds` from `/ops/control-plane/ready` separately from
+the Grafana startup measurement. A valid response can report a pending catalog
+while the control plane is reachable. The catalog preparation budget is 600 s;
+strict-profile acceptance can set the existing ready polling attempts and sleep
+interval to cover this startup phase. Start live panel acceptance only after
+the full profile and catalog gate are ready. Record both cold and repeated
+filter-options latency against the unchanged 20-second endpoint deadline.
 
 The ten-second interval starts at the first healthy observation and resets
 when health or matching identity is lost. Runtime full-profile waiting also

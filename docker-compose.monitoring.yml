@@ -155,7 +155,8 @@ services:
       # Omit the var, or set a non-empty URL. Bootstrap also materializes a fallback.
       - BIOETL_OPS_HTTP_URL=${BIOETL_OPS_HTTP_URL:-http://bioetl:8000}
       # Expected runtime origin from runtime_manager (64-char hex). Bootstrap
-      # provisions Ops HTTP only when /ops/control-plane/ready matches this id.
+      # provisions Ops HTTP only when /ops/control-plane/ready matches this id
+      # and the advertised catalog preparation gate is ready.
       # Default "unmanaged" → Prometheus-only (Grafana still starts). Set
       # BIOETL_GRAFANA_REQUIRE_OPS_HTTP=1 for audit/render fail-closed.
       - BIOETL_EXPECTED_RUNTIME_SOURCE_ID=${BIOETL_RUNTIME_SOURCE_ID:-unmanaged}

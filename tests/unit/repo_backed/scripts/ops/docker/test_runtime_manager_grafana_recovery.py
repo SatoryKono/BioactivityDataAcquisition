@@ -41,6 +41,24 @@ from tests.unit.repo_backed.scripts.ops.docker.test_runtime_manager import (
 pytestmark = pytest.mark.repo_backed
 
 
+@pytest.mark.parametrize("prepared", [None, False, True])
+def test_runtime_manager_recovery_waits_for_catalog_gate(prepared) -> None:
+    source_id = "a" * 64
+    payload = {"runtime_source_id": source_id}
+    if prepared is not None:
+        payload["catalog_prepared"] = prepared
+
+    def runner(cmd, _cwd, _timeout):
+        return runtime_manager.CommandResult(list(cmd), 0, stdout=json.dumps(payload))
+
+    assert runtime_manager._grafana_ops_ready_runtime_source_id(runner, timeout=3) == (
+        "" if prepared is False else source_id
+    )
+    deferred = _prometheus_only_deferred("catalog_not_ready")
+    assert runtime_manager._grafana_bootstrap_timeout_retry_needed(deferred)
+    assert not runtime_manager._explicit_monitoring_profile_incomplete(deferred)
+
+
 def test_post_start_grafana_cutover_restarts_when_deferred(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
