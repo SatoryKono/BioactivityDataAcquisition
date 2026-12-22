@@ -7,7 +7,10 @@ from collections.abc import Mapping
 
 from bioetl.domain.normalization import target_family_subclass_catalog as families
 from bioetl.domain.normalization.json import serialize_json_canonical
-from bioetl.domain.normalization.target_candidate_policy import OWNER_STATUS
+from bioetl.domain.normalization.target_candidate_policy import (
+    OWNER_STATUS,
+    valid_nuclear_membership,
+)
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     EC_ENZYME_SUBCLASS_LABELS,
     select_effective_enzyme_subclass,
@@ -40,7 +43,6 @@ from bioetl.domain.normalization.target_subclass_reviews import (
     NUCLEAR_HORMONE,
     TRANSPORTER_ROLE_REVIEWS,
     SubclassReview,
-    valid_nuclear_membership,
 )
 
 type _Record = Mapping[str, object]

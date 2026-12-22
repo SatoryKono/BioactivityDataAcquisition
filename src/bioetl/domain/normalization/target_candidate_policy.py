@@ -21,6 +21,7 @@ from bioetl.domain.normalization.target_subclass_reviews import (
     NUCLEAR_HORMONE,
     NUCLEAR_RECEPTOR_SUBCLASS,
     NUCLEAR_WORKING,
+    confirmed_nuclear_receptor,
 )
 
 # Public SHA-256 of configs/reference/iuphar/candidate-v4/admission-v1.json.
@@ -139,6 +140,30 @@ type Ranked = dict[tuple[int, int], set[str]]
 
 def _held_evidence(items: tuple[SubclassProposal, ...]) -> frozenset[str]:
     return frozenset(item.evidence_hash for item in items if item.verdict != "APPLY")
+
+
+def _invalid_nuclear_spelling(row: Mapping[str, object], labels: list[object]) -> bool:
+    legacy = (NUCLEAR_RECEPTOR_SUBCLASS, f"Receptor.{NUCLEAR_RECEPTOR_SUBCLASS}")
+    scalar = (row.get("local_class"), row.get("target_working_subclass"))
+    return any(value in legacy for value in scalar) or any(
+        label in (*legacy, NUCLEAR_WORKING) for label in labels
+    )
+
+
+def valid_nuclear_membership(row: Mapping[str, object], labels: list[object]) -> bool:
+    """Only a matched receptor supports the singular/plural V4 pair."""
+    working = row.get("target_working_subclass")
+    if _invalid_nuclear_spelling(row, labels):
+        return False
+    if NUCLEAR_HORMONE not in labels and working not in (
+        NUCLEAR_HORMONE,
+        NUCLEAR_WORKING,
+    ):
+        return True
+    return (row.get("effective_class"), labels) == (
+        "Receptor",
+        [NUCLEAR_HORMONE],
+    ) and confirmed_nuclear_receptor(row)
 
 
 def _check_nuclear_proposal(parent: str, item: SubclassProposal) -> None:

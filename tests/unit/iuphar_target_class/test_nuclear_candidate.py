@@ -15,7 +15,7 @@ from bioetl.domain.normalization.target_candidate_policy import (
     SubclassProposal,
     select_working_subclass,
 )
-from bioetl.domain.normalization.target_subclass_reviews import valid_nuclear_membership
+from bioetl.domain.normalization.target_candidate_policy import valid_nuclear_membership
 from iuphar_target_class.effective_policy import candidate_local_projection
 from iuphar_target_class.reviewed_classes import ReviewedClass
 
