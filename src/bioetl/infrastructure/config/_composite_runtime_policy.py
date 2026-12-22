@@ -19,6 +19,7 @@ from bioetl.domain.composite.target_classification_hash import (
     composite_target_classification_hash,
 )
 from bioetl.domain.config.target_classification import (
+    TARGET_GOLD_PAIRS,
     target_classification_fields_for_version,
 )
 from bioetl.domain.types import JsonDict
@@ -72,10 +73,11 @@ def bind_target_gold_contract(payload: JsonDict, path: Path) -> None:
     if not isinstance(composite, dict) or composite.get("name") != "composite_target":
         return
     declared = composite.get("gold_contract_version")
-    if declared not in (None, "1.7.0", "2.0.0"):
-        return
     root = path.parent.parent
     target_config_path = root / "entities/chembl/target.yaml"
+    legacy = declared not in (None, "1.7.0", "2.0.0")
+    if legacy and not target_config_path.is_file():
+        return
     if not target_config_path.is_file():
         raise ValueError(
             "composite_target requires entities/chembl/target.yaml in the same "
@@ -84,10 +86,12 @@ def bind_target_gold_contract(payload: JsonDict, path: Path) -> None:
     classification = load_pipeline_config_from_root(
         "chembl_target", configs_root=root
     ).target_classification
-    pairs = {"4.0.0": "2.0.0", "3.7.0": "1.7.0"}
+    if legacy and classification.table_contract != "4.0.0":
+        return
     expected = (
-        pairs.get(classification.table_contract or "")
+        TARGET_GOLD_PAIRS[classification.table_contract]
         if classification.mode == "enrich"
+        and classification.table_contract in {"3.7.0", "4.0.0"}
         else None
     )
     if declared is not None and declared != expected:

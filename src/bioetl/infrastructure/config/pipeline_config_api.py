@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any, Protocol, cast
 
 import yaml
 
+from bioetl.domain.config.target_classification import TARGET_GOLD_PAIRS
 from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.entity_filter_metadata_registry import (
@@ -30,6 +31,7 @@ from bioetl.infrastructure.storage.target_classification_guard import (
     isolated_target_v36_source_root,
 )
 from bioetl.infrastructure.storage.target_v40_qualification import (
+    load_candidate_policy,
     target_qualification_active,
 )
 
@@ -346,13 +348,18 @@ def validate_target_write_admission(
             )
         if (
             composite is not None
-            and composite_contract
-            != {"3.7.0": "1.7.0", "4.0.0": "2.0.0"}[table_contract]
+            and composite_contract != TARGET_GOLD_PAIRS[table_contract]
         ):
             raise ValueError(
                 "Composite contract differs from the qualification contract"
             )
+        if table_contract == "4.0.0":
+            load_candidate_policy(path.parent, profile)
         return
+    if table_contract == "4.0.0":
+        raise ValueError(
+            "V40 requires isolated qualification, no operational admission"
+        )
     if composite is None:
         pipeline = "chembl_target"
         table = f"{config.provider}.{config.entity_type}"

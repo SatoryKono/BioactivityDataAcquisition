@@ -12,8 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Миграция Target и Composite Target (#15152, 2026-12-22).** Для кандидата
   утверждены переходы `3.7.0 → 4.0.0` и `1.7.0 → 2.0.0`. Неизвестный класс
   остаётся `NULL`. Для подтверждённой метки в массиве предусмотрена операция
-  `SYNC_WORKING_SUBCLASS` с отдельным допуском. Реализация и переключение
-  профиля впереди. Дата переключения ожидает решения по #15159.
+  `SYNC_WORKING_SUBCLASS` с отдельным допуском. Допуск кандидата изолирован
+  от рабочего профиля. Дата переключения ожидает решения по #15159.
   См. [порядок миграции и отката](docs/02-architecture/decisions/notes/TC-RF-007-target-contract-migration.md).
 - **IUPHAR target contract 3.2.0:** explicit `table_contract` selects an additive
   physical contract that keeps the nine V31 columns. IUPHAR source type,

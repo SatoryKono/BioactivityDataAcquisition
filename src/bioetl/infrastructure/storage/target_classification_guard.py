@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Literal
 
 from bioetl.domain.config.target_classification import (
+    TARGET_BY_COMPOSITE,
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
     TARGET_CLASSIFICATION_V33_FIELDS,
@@ -285,7 +286,7 @@ def assert_composite_target_table_compatibility(
     if gold_contract_version in {"1.7.0", "2.0.0"}:
         assert_target_qualification_pair(
             (silver_path, gold_path),
-            table_contract="3.7.0" if gold_contract_version == "1.7.0" else "4.0.0",
+            table_contract=TARGET_BY_COMPOSITE[gold_contract_version],
             composite=True,
         )
     validate_unlogged_paths = gold_contract_version in {"1.6.0", "1.7.0", "2.0.0"}

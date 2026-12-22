@@ -3663,8 +3663,8 @@ python -m scripts.ops rf100-cache-readiness evaluate-inventory `
 [порядок миграции](../../02-architecture/decisions/notes/TC-RF-007-target-contract-migration.md).
 При подготовке решений используйте снимки #15101. Для неизвестного класса
 сохраняйте `NULL` и регистрируйте причину. Операция `SYNC_WORKING_SUBCLASS`
-потребует новой версии правил и отдельного допуска. В действующей матрице
-ниже она недоступна.
+доступна только с правилами `tc-rf-203-correction-1.1.0` и отдельным
+допуском кандидата. В рабочей матрице ниже она недоступна.
 
 Принято [ADR-067](../../02-architecture/decisions/ADR-067-controlled-target-class-correction.md).
 Исполняемая матрица —

@@ -5,6 +5,7 @@ from __future__ import annotations
 from contextlib import ExitStack
 from pathlib import Path
 
+from bioetl.domain.config.target_classification import TARGET_BY_COMPOSITE
 from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.storage.target_classification_guard import (
     isolated_target_v36_replay_destinations,
@@ -33,7 +34,7 @@ def bind_target_replay_destinations(
                 silver,
                 gold,
                 destination=destination,
-                table_contract="3.7.0" if version == "1.7.0" else "4.0.0",
+                table_contract=TARGET_BY_COMPOSITE[version],
             )
         )
         return

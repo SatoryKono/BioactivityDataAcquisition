@@ -8,10 +8,17 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from itertools import combinations
 from pathlib import Path
+from typing import TYPE_CHECKING
 
+from bioetl.domain.normalization.target_classification_correction_contract import (
+    CandidatePolicy,
+)
 from bioetl.infrastructure.storage.target_deployment_binding import (
     validate_rehearsal_paths,
 )
+
+if TYPE_CHECKING:
+    from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,6 +96,8 @@ def isolated_target_qualification_replay_destinations(
     """Rebind only the verified replay outputs inside the qualification root."""
     binding = _binding.get()
     if binding is None:
+        if table_contract == "4.0.0":
+            raise ValueError("V40 replay requires an isolated qualification root")
         yield
         return
     _verify_contract(binding, table_contract)
@@ -134,6 +143,8 @@ def assert_target_qualification_pair(
     """Enforce the bound physical sinks whenever the local context is active."""
     binding = _binding.get()
     if binding is None:
+        if table_contract == "4.0.0":
+            raise ValueError("V40 writer requires an isolated qualification root")
         return
     _verify_contract(binding, table_contract)
     _verify_paths(binding)
@@ -153,3 +164,20 @@ def _verify_contract(binding: _Qualification, table_contract: str) -> None:
         raise ValueError(
             "Target writer contract differs from the qualification contract"
         )
+
+
+def load_candidate_policy(root: Path, profile: LoadedIupharProfile) -> CandidatePolicy:
+    """Bind the isolated V40 qualification to its exact source receipt."""
+    path = root / "candidate-v4" / "admission-v1.json"
+    try:
+        data = path.read_bytes()
+    except OSError as exc:
+        raise ValueError("Missing target candidate admission") from exc
+    policy = CandidatePolicy(data)
+    if (
+        policy.profile_sha256 != profile.profile_sha256
+        or policy.acceptance_sha256 != profile.acceptance_sha256
+        or policy.snapshot_sha256 != profile.snapshot.snapshot_manifest_sha256
+    ):
+        raise ValueError("Target candidate admission differs from the source receipt")
+    return policy

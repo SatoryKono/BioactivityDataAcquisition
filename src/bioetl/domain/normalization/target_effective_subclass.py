@@ -8,6 +8,10 @@ from typing import NamedTuple
 
 from bioetl.domain.normalization import target_family_subclass_catalog as families
 from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.target_classification_correction_contract import (
+    NUCLEAR_HORMONE,
+    OWNER_STATUS,
+)
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     EC_ENZYME_SUBCLASS_LABELS,
     MULTIFUNCTIONAL_ENZYME_SUBCLASS,
@@ -243,6 +247,8 @@ def _decision_evidence(
     row: _Record, working: _Record, *, v4: bool
 ) -> tuple[str, str | None, dict[str, object]]:
     decision = _select_effective_subclass(row, working)
+    if v4 and decision.label == NUCLEAR_RECEPTOR_SUBCLASS:
+        decision = decision._replace(label=NUCLEAR_HORMONE)
     effective: dict[str, object] = {
         "label": decision.label,
         "kind": decision.kind,
@@ -285,6 +291,17 @@ def project_effective_subclass(
     return output
 
 
+def _valid_candidate_labels(row: _Record) -> bool:
+    raw = row.get("effective_subclasses")
+    labels = [] if raw is None else json.loads(str(raw))
+    working = row.get("target_working_subclass")
+    if not isinstance(labels, list) or "Uncharacterized proteins" in labels:
+        return False
+    if not row.get("effective_class"):
+        return (labels, working) == ([], None)
+    return working != "Uncharacterized proteins"
+
+
 def valid_effective_subclasses(
     row: _Record,
     *,
@@ -292,13 +309,22 @@ def valid_effective_subclasses(
     accepted: Mapping[str, str | None] | None = None,
 ) -> bool:
     try:
+        if (
+            projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
+            and not _valid_candidate_labels(row)
+        ):
+            return False
         if not valid_subclass_decision(row, accepted=accepted):
             return False
-        expected = project_effective_subclass(
-            row, projection_version=projection_version
-        )
-        if "effective_subclasses" not in expected and families.orphaned_decision(row):
-            return False
-        return matches_effective_projection(row, expected)
+        return _matches_projection(row, projection_version)
     except (KeyError, ValueError, TypeError):
         return False
+
+
+def _matches_projection(row: _Record, projection_version: str) -> bool:
+    if row.get("target_subclass_status") == OWNER_STATUS:
+        return projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
+    expected = project_effective_subclass(row, projection_version=projection_version)
+    if "effective_subclasses" not in expected and families.orphaned_decision(row):
+        return False
+    return matches_effective_projection(row, expected)

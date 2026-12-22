@@ -115,15 +115,94 @@ def _labels(raw: str) -> set[str]:
     return set(labels)
 
 
+class CandidateCoverage(TypedDict):
+    """Raw counts for one process/layer, with an explicit unchanged denominator."""
+
+    total: int
+    filled: int
+    confirmed_specific: int
+    heuristic: int
+    unresolved: dict[str, str]
+
+
+def _specific(label: str) -> bool:
+    return label not in {
+        "Other protein targets",
+        "Uncharacterized proteins",
+    } and not label.startswith("Unresolved ")
+
+
 def tier(row: Row) -> str:
-    labels = _labels(row["effective_subclasses"])
+    """Classify the effective array independently of scalar coverage."""
+    raw = row["effective_subclasses"]
+    labels = set() if raw is None else _labels(raw)
     if not labels:
         return "empty"
-    if any(
-        v != "Other protein targets" and not v.startswith("Unresolved ") for v in labels
-    ):
+    if any(_specific(label) for label in labels):
         return "specific"
     return "generic" if labels == {"Other protein targets"} else "unresolved"
+
+
+def _missing_reason(row: Row) -> str | None:
+    if row.get("target_subclass_status") in {"conflicting", "out_of_scope"}:
+        return str(row["target_subclass_status"])
+    if row.get("effective_class") not in {
+        "Enzyme",
+        "Receptor",
+        "Ion Channel",
+        "Transporter",
+        "Other Protein Target",
+    }:
+        return "missing_class"
+    working = row.get("target_working_subclass")
+    if (
+        not isinstance(working, str)
+        or not working.strip()
+        or working == "Uncharacterized proteins"
+        or working.startswith("Unresolved ")
+    ):
+        return "missing_working_subclass"
+    if row.get("target_subclass_status") not in {
+        "official",
+        "local",
+        "fallback",
+        "owner_approved",
+    }:
+        return "unassigned"
+    return None
+
+
+def candidate_coverage(rows: Iterable[Row]) -> CandidateCoverage:
+    """Count validated assignments without converting unresolved rows into votes."""
+    indexed = _index(rows)
+    unresolved: dict[str, str] = {}
+    confirmed = heuristic = 0
+    for target, row in sorted(indexed.items()):
+        if reason := _missing_reason(row):
+            unresolved[target] = reason
+            continue
+        status = row["target_subclass_status"]
+        evidence = json.loads(row.get("target_subclass_evidence") or "{}")
+        cascade = evidence.get("owner_cascade_15101") or {}
+        step = evidence.get("step", cascade.get("step"))
+        if status == "fallback" or (status != "owner_approved" and step in range(1, 8)):
+            heuristic += 1
+        elif (
+            status in {"official", "owner_approved", "local"}
+            and evidence.get("source")
+            and evidence.get("reason")
+            and evidence.get("scientific_accuracy") != "NOT_ASSESSED"
+            and _specific(row["target_working_subclass"])
+            and tier(row) == "specific"
+        ):
+            confirmed += 1
+    return {
+        "total": len(indexed),
+        "filled": len(indexed) - len(unresolved),
+        "confirmed_specific": confirmed,
+        "heuristic": heuristic,
+        "unresolved": unresolved,
+    }
 
 
 def _projection(rows: dict[str, Row], profile: str) -> None:

@@ -127,7 +127,9 @@ def _has_text(evidence: Mapping[str, object], keys: tuple[str, ...]) -> bool:
     return all(_text(evidence[key]) for key in keys)
 
 
-def normalize_subclass_value(field_name: str, value: object) -> str | None:
+def normalize_subclass_value(
+    field_name: str, value: object, *, candidate: bool = False
+) -> str | None:
     """Validate a nullable field and return deterministic text for storage."""
     if _missing(value):
         return None
@@ -135,6 +137,12 @@ def normalize_subclass_value(field_name: str, value: object) -> str | None:
         raise ValueError("target subclass fields require text")
     if field_name == "target_subclass_evidence":
         return _normalize_evidence(value)
+    if (candidate, field_name, value) == (
+        True,
+        "target_subclass_status",
+        "owner_approved",
+    ):
+        return value
     return _normalize_subclass_text(field_name, value)
 
 
@@ -295,6 +303,8 @@ def valid_subclass_decision(
     """Check official vocabulary, nullable groups and evidence as a single decision."""
     try:
         labels = _official_labels(row)
+        if row.get("target_subclass_status") == "owner_approved":
+            return _matches_owner(row, accepted)
         if not _persisted_fields_canonical(row):
             return False
         if not _validate_subclass_decision(row, labels):
@@ -302,3 +312,15 @@ def valid_subclass_decision(
         return provenance.matches_subclass_provenance(row, accepted)
     except (AttributeError, KeyError, TypeError, ValueError):
         return False
+
+
+def _matches_owner(
+    row: Mapping[str, object], accepted: Mapping[str, str | None] | None
+) -> bool:
+    from bioetl.domain.normalization.target_classification_correction import (
+        matches_working_sync,
+    )
+
+    return matches_working_sync(row) and (
+        accepted is None or accepted.items() <= row.items()
+    )
