@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "31e113eda5877e877c86bb6310f8290382a4b397",
-  "source_ref": "a4d02bdb7ffd1aa9b75145c3fa511ae3723e8619",
+  "source_ref": "9e76c6a54e5c7847d95c9051ef7cbea42bd269d1",
   "source_reviews": {
     "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": "Retain the FileRunManifestStore.list_all lexical ThreadPoolExecutor acquisition and closure, including the existing callback directory enumeration and read-only streams. The catalog reader coordinates overlap; only the elected caller enters the twelve-worker executor. It sets the shared result after executor context exit. This store still emits operation metrics and validates identity via unchanged callbacks. The history callback is composed by the reader that owns ancestry validation.",
     "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_reader.py": "Own operation-local Future election and cleanup under a short registration lock. The elected caller holds the existing operation lock throughout the store-owned lexical executor. Waiters join the same result or propagated exception, and independent next calls revalidate source. The existing reader borrows the executor and owns no new external handles. Compose ancestry validation from the existing store callbacks, preserving the same load and validation semantics.",
@@ -19,7 +19,12 @@
     "src/bioetl/infrastructure/adapters/iuphar/ec_projection.py": "Delegates existing opt-in scope binding to the pure source helper; no additional resource operation.",
     "src/bioetl/infrastructure/adapters/iuphar/ec_source_replay.py": "Validates independently supplied UTF-8 JSON bytes, exact source projection, scalar and component scopes, then delegates storage validation to the unchanged domain API. No file or network acquisition.",
     "src/bioetl/infrastructure/adapters/iuphar/subclass_projection.py": "Reuses the loaded offline profile to project reviewed memberships; no new reading or external calls.",
-    "src/bioetl/interfaces/http/_selector_options_cache.py": "Prefer a fresh projection only for dashboard callers that pass an absolute request deadline. They join the existing _refresh task within remaining request time; no new task acquisition, cancellation behavior, executor, or limiter. On foreground timeout an eligible explicitly marked stale snapshot may be returned; unavailable/expired data preserves the typed failure. Non-dashboard stale callers keep immediate delivery, with unchanged exclusive age thresholds, backoff and capacity."
+    "src/bioetl/interfaces/http/_selector_options_cache.py": "Prefer a fresh projection only for dashboard callers that pass an absolute request deadline. They join the existing _refresh task within remaining request time; no new task acquisition, cancellation behavior, executor, or limiter. On foreground timeout an eligible explicitly marked stale snapshot may be returned; unavailable/expired data preserves the typed failure. Non-dashboard stale callers keep immediate delivery, with unchanged exclusive age thresholds, backoff and capacity.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": "Parameterizes the configuration contract pair for the isolated V40 readback while preserving existing file, Delta and configuration read expressions and ownership.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": "Adds a locally fenced rehearsal artifact and uses existing scoped journal read, atomic JSON publication, verified root checks and rollback operations. No new managed resource acquisition.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_pins.py": "Extends the existing readback comparison to the optional content hash for V40 rehearsal; no new I/O.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_types.py": "Adds isolated rehearsal artifact and typed hash/authority fields without creating resources.",
+    "src/bioetl/infrastructure/storage/target_v40_fresh_root_rehearsal.py": "Delegates local path fencing, configuration/profile readback and content hashing to existing storage helpers. Uses the domain's explicit canonical stdlib profile for stable JSON SHA-256 without an optional codec dependency. Seals the supplied verified qualification roots and validates the published local pointer; no additional directly acquired resource. Runtime remains NOT_RUN_12553."
   },
   "expression_updates": {
     "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": {
