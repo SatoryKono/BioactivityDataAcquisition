@@ -1,0 +1,82 @@
+{
+  "scope": "PHYSICAL_STANDALONE_WORKFLOW_ONLY",
+  "status": "PASS_RF002_EXACT_PHYSICAL_CONTROLS",
+  "independent_science_or_production_admission": "PENDING",
+  "runtime_source_commit": "59a84000583a7f2e71f8200832838698bafa392c",
+  "runtime_source_branch": "codex/target-15153-integration",
+  "reviewed_source_commit": "4ad17f53d1b29aa372c032eedab5a49e352b51fa",
+  "source_equivalence": {
+    "file": "src/bioetl/domain/normalization/target_curated_membership.py",
+    "runtime_sha256": "451dca3a7c5971ee2536a0c5b1713fc830e1783a057863917bcd37b9db4a32e7",
+    "review_sha256": "348c0dd20e22df0bd9f687ac03281d05d4d5fb7c291deda86389f8658f66bd71",
+    "normalized_ast_sha256": "89241c378fa78a1925516a2278c5674d5aafe9bfc85b4309dca7131dcb6f94d4",
+    "method": "Remove two exact literal constant definitions and inline their loads; ASTs identical, no semantic change. Four other RF002 projection/review source files byte-identical. Runtime adapter has additional integrated cascade wiring; evidence is for exact RF002 control behavior within the V40 workflow, not a full PR-head replay.",
+    "identical_files": [
+      {
+        "path": "src/bioetl/infrastructure/adapters/iuphar/subclass_projection.py",
+        "sha256": "e9db92aaa09bbbcf20be09952ed6eea1fabc503c8a9e9e42381c8e08d38fd47c"
+      },
+      {
+        "path": "src/iuphar_target_class/subclass_locals.py",
+        "sha256": "e323fae3ed65fbc95e0527824f399314fccd42a108270d4c6957d17557f22dff"
+      },
+      {
+        "path": "src/bioetl/domain/normalization/target_family_subclass_catalog.py",
+        "sha256": "a5ef219fd678affe97d4b6a10056a95de4db72a301f5d6b038d903468629afa4"
+      },
+      {
+        "path": "src/bioetl/domain/normalization/target_effective_subclass_v4.py",
+        "sha256": "ca8d01a8c1688947f9dfbc011fd56006661b43351bb632cff5e46e3158bfc5cb"
+      }
+    ]
+  },
+  "workflow_run_id": "7d9417fb-d638-5541-8ac1-5691c923823a",
+  "workflow_manifest_id": "e1b15fe2-404b-58aa-98b0-e7fc9d30849b",
+  "pipeline_run_id": "b619f3eb-2c02-5d55-b8ce-83031795e813",
+  "pipeline_manifest_id": "34bfcf5a-c23b-5fde-927f-00f03bee87f6",
+  "workflow_exit_code": 0,
+  "source_preflight_sha256": "ba44a410f782828fe42e1154ffb618e2b8bb283cc6c47b48b12a49e221a033e1",
+  "bronze_input_manifest_sha256": "ca726c51075d2e77bba0f43a7c47100a66466315a81c7a088fc2d3a340743b15",
+  "run_log_sha256": "810a555d65f424ae58e3f93c87c1a6baf272433ff9c866363e8e3c98465969c3",
+  "classification_evidence_manifest_sha256": "e1bedee34d624cd4c35d05d8341a4ef97d6b596d84f655aedf5ada1c8ce5e05a",
+  "physical_readback_full_sha256": "c50b4a29e2ba8852c8767c735773d43f1f34a54ebd2d7c6a57201edef51bb94f",
+  "physical_report_sha256": "9c4cc43a80f82fe8fcc5e85fdac35edada453c00e6275941fbfe01a4c59c11b5",
+  "physical_tables": {
+    "silver": {
+      "delta_id": "e980a2b0-052f-45ff-8d40-dff8b593336c",
+      "version": 22,
+      "rows": 10714,
+      "keys_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "keys_match_15101": true,
+      "keys_match_legacy": true
+    },
+    "gold": {
+      "delta_id": "1ec9441c-1567-4cce-abc5-048d9c1ea00f",
+      "version": 11,
+      "rows": 9142,
+      "keys_sha256_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "keys_match_15101": true,
+      "keys_match_legacy": true
+    }
+  },
+  "same_input_legacy_tables": {
+    "silver": {
+      "delta_id": "29a1cf85-1c3c-42f3-ace8-488291984ea8",
+      "version": 22,
+      "rows": 10714,
+      "keys_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4"
+    },
+    "gold": {
+      "delta_id": "cdc9910f-75b4-4268-88c0-2ec190dd4733",
+      "version": 11,
+      "rows": 9142,
+      "keys_sha256_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"
+    }
+  },
+  "physical_report": {
+    "path": "physical-workflow-1-rf002.json",
+    "entries": 23,
+    "failures": 0
+  },
+  "limits": "No Composite qualification, no production cutover. First isolated workflow emitted ordinary gateway telemetry during bootstrap/terminal publication; later runs use process-local disabled metrics and explicit loopback gateway."
+}

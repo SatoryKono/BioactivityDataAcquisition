@@ -12,12 +12,15 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any
 
 import pytest
-import yaml
+
+from tests.architecture.quality_artifacts import (
+    load_json_object as _load_json,
+    load_yaml_object as _load_yaml,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 CLOSEOUT = ROOT / "reports" / "quality" / "tech-debt-issues-5559-5563-closeout.json"
@@ -35,18 +38,6 @@ CONTRACT_OWNERSHIP = (
 EXPECTED_ISSUES = {5559, 5560, 5561, 5562, 5563}
 
 pytestmark = pytest.mark.architecture
-
-
-def _load_json(path: Path) -> dict[str, Any]:
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    assert isinstance(payload, dict)
-    return payload
-
-
-def _load_yaml(path: Path) -> dict[str, Any]:
-    payload = yaml.safe_load(path.read_text(encoding="utf-8"))
-    assert isinstance(payload, dict)
-    return payload
 
 
 def _composite_duplication_clusters(
