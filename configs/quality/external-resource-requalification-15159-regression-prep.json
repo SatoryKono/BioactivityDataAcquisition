@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "a48bcd2e9492c77ad73579fed5992ae9f52d6686",
+  "source_ref": "204ca2ad10a420bf40177654f3ff0198b90d0e60",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_ec_decision.py": "Compares an independently supplied source projection to stored values before existing normalization. No resource acquisition or lifetime change.",
+    "src/bioetl/infrastructure/adapters/iuphar/ec_projection.py": "Recovers component identity through the existing pure component projection when explicitly requested. Operates on supplied business and evidence mappings, with no new resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/ec_source_replay.py": "Validates externally supplied UTF-8 JSON bytes and SHA-256 against the provided manifest reference, then calls the existing pure EC projection. No file, network, or managed resource acquisition."
+  }
+}
