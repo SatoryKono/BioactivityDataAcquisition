@@ -43,6 +43,7 @@ class RecoveryContext:
     gold_contract_version: str
     silver_meta: MergedTransactionMetadata
     gold_meta: MergedTransactionMetadata
+    operational_scope_sha256: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -195,6 +196,11 @@ def write_journal(
         "backup_silver_path": None,
         "guard_verified": guard_verified,
     }
+    if ctx.gold_contract_version == "2.0.0":
+        payload.update(
+            gold_contract_version=ctx.gold_contract_version,
+            operational_scope_sha256=ctx.operational_scope_sha256,
+        )
     ctx.journal_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = ctx.journal_path.with_name(f"{ctx.journal_path.name}.tmp")
     tmp_path.write_bytes(canonical_json_bytes(payload))
@@ -207,7 +213,14 @@ def read_existing_journal(ctx: RecoveryContext) -> dict[str, object] | None:
         return None
     if ctx.journal_path.is_symlink() or not ctx.journal_path.is_file():
         raise ValueError("composite pair recovery journal path is invalid")
-    data = orjson.loads(ctx.journal_path.read_bytes())
+    if ctx.gold_contract_version == "2.0.0":
+        from bioetl.infrastructure.storage.target_v40_operational_receipt import (
+            _strict_json,
+        )
+
+        data = _strict_json(ctx.journal_path.read_bytes())
+    else:
+        data = orjson.loads(ctx.journal_path.read_bytes())
     if not isinstance(data, dict):
         raise ValueError("composite pair recovery journal must be a JSON object")
     expected = {
@@ -219,6 +232,17 @@ def read_existing_journal(ctx: RecoveryContext) -> dict[str, object] | None:
         "silver_path": str(ctx.silver),
         "gold_path": str(ctx.gold),
     }
+    if ctx.gold_contract_version == "2.0.0":
+        expected.update(
+            gold_contract_version=ctx.gold_contract_version,
+            operational_scope_sha256=ctx.operational_scope_sha256,
+            silver_table=ctx.silver_table,
+            gold_table=ctx.gold_table,
+        )
+        if not set(expected) <= set(data):
+            raise ValueError("V40 composite recovery journal is missing scope pins")
+    elif "gold_contract_version" in data or "operational_scope_sha256" in data:
+        raise ValueError("V37 recovery cannot reuse a scoped V40 journal")
     if any(data.get(key) != value for key, value in expected.items()):
         raise ValueError(
             "composite pair recovery journal belongs to a different occurrence"

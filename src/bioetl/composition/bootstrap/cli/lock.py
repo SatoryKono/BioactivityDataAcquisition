@@ -120,12 +120,7 @@ def _validate_bundle(
     _validate_existing_transforms(
         profile, config, transforms, intents, paths, target, settings
     )
-    ordinary_writers = tuple(
-        item
-        for item in writers
-        if item.step.pipeline_name != "chembl_target"
-        or not config.defaults.merged_with(item.step.run_options).exact_replay
-    )
+    ordinary_writers = tuple(item for item in writers if not item.target_exact_replay)
     operational = _has_pending_writes(ordinary_writers, transforms)
     if operational:
         target.target_classification.to_domain().require_active()
@@ -174,6 +169,7 @@ def _pipeline_intents(
                 bool(options.dry_run),
                 (options.run_type or "incremental") in {"backfill", "rebuild"},
                 _bounded_pipeline(yaml_config, options.to_mapping()),
+                step.pipeline_name == "chembl_target" and bool(options.exact_replay),
             )
         )
     return tuple(result)
@@ -213,6 +209,7 @@ def _validate_pipeline_writers(
         mode=target.target_classification.mode,
         destructive=any(item.destructive for item in writers),
         table_contract=target.target_classification.to_domain().contract_version,
+        require_isolated=any(item.target_exact_replay for item in writers),
     )
 
 

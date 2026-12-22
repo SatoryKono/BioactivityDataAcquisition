@@ -1,4 +1,4 @@
-"""Journalled recovery for an interrupted Composite Target 1.7 Silver/Gold write."""
+"""Journalled recovery for an interrupted Composite Target Silver/Gold write."""
 
 from __future__ import annotations
 
@@ -13,7 +13,10 @@ from bioetl.domain.types.merged_transaction import (
     MergedTransactionMetadata,
     MergedTransactionTargets,
 )
-from bioetl.infrastructure.adapters.iuphar import LocalTargetClassificationEvidenceStore
+from bioetl.infrastructure.adapters.iuphar import (
+    LoadedIupharProfile,
+    LocalTargetClassificationEvidenceStore,
+)
 from bioetl.infrastructure.adapters.iuphar.evidence_abandon import (
     abandon_uncommitted_attempt,
     sealed_digest,
@@ -41,6 +44,12 @@ from bioetl.infrastructure.storage.delta.merged_transaction import verify_merged
 from bioetl.infrastructure.storage.delta.merged_write_lock import merged_write_lock
 from bioetl.infrastructure.storage.target_classification_guard import (
     assert_composite_target_table_compatibility,
+)
+from bioetl.infrastructure.storage.target_v40_operational_admission import (
+    validate_v40_recovery_scope,
+)
+from bioetl.infrastructure.storage.target_v40_operational_receipt import (
+    v40_scope_sha256,
 )
 
 
@@ -184,11 +193,17 @@ def _verify_and_close(
     ctx: RecoveryContext,
     evidence_store: LocalTargetClassificationEvidenceStore,
 ) -> None:
-    assert_composite_target_table_compatibility(
+    admission = assert_composite_target_table_compatibility(
         silver_path=ctx.silver,
         gold_path=ctx.gold,
         gold_contract_version=ctx.gold_contract_version,
     )
+    if (
+        ctx.gold_contract_version == "2.0.0"
+        and (None if admission is None else v40_scope_sha256(admission.scope))
+        != ctx.operational_scope_sha256
+    ):
+        raise ValueError("V40 recovery authority changed before final verification")
     abandon_uncommitted_attempt(
         evidence_store,
         run_id=ctx.run_id,
@@ -227,13 +242,19 @@ def _build_result(
 
 
 def _resolve_plan(
-    ctx: RecoveryContext, existing: Mapping[str, object] | None
+    ctx: RecoveryContext,
+    existing: Mapping[str, object] | None,
+    *,
+    minimum_silver_version: int | None = None,
 ) -> RecoveryPlan:
     if existing is not None:
         if existing.get("status") != "rolling_back":
             raise ValueError("composite pair recovery journal has unexpected status")
-        return plan_from_journal(existing)
+        plan = plan_from_journal(existing)
+        _require_restore_version(plan, minimum_silver_version)
+        return plan
     plan = _plan_recovery(ctx)
+    _require_restore_version(plan, minimum_silver_version)
     write_journal(
         ctx,
         plan,
@@ -243,6 +264,18 @@ def _resolve_plan(
         guard_verified=False,
     )
     return plan
+
+
+def _require_restore_version(
+    plan: RecoveryPlan, minimum_silver_version: int | None
+) -> None:
+    if (
+        minimum_silver_version is not None
+        and plan.silver_version_before - 1 < minimum_silver_version
+    ):
+        raise ValueError(
+            "V40 recovery cannot restore before its authorized activation version"
+        )
 
 
 def recover_composite_target_pair(
@@ -256,12 +289,19 @@ def recover_composite_target_pair(
     attempt_id: str,
     recovery_root: Path,
     gold_contract_version: str = "1.7.0",
+    v40_profile: LoadedIupharProfile | None = None,
+    v40_evidence_root: Path | None = None,
 ) -> CompositeTargetPairRecoveryResult:
-    """Roll back a partial Composite Target 1.7 pair under the merged write pair lock."""
-    if gold_contract_version != "1.7.0":
+    """Roll back a qualified partial Composite Target pair under the merged write lock."""
+    if gold_contract_version not in {"1.7.0", "2.0.0"}:
         raise ValueError(
-            "composite pair recovery supports gold_contract_version 1.7.0 only"
+            "composite pair recovery supports gold_contract_version 1.7.0 or 2.0.0 only"
         )
+    if gold_contract_version == "2.0.0" and (silver_table, gold_table) != (
+        "composite/target",
+        "composite/target",
+    ):
+        raise ValueError("V40 recovery requires the admitted Composite table names")
     silver, gold, recovery_dir = validate_paths(silver_path, gold_path, recovery_root)
     expected_targets = MergedTransactionTargets(
         silver_uri=str(silver),
@@ -269,7 +309,41 @@ def recover_composite_target_pair(
         silver_table=silver_table,
         gold_table=gold_table,
     )
+    prior_admission = None
+    if gold_contract_version == "2.0.0":
+        prior_admission = assert_composite_target_table_compatibility(
+            silver_path=silver_path,
+            gold_path=gold_path,
+            gold_contract_version=gold_contract_version,
+        )
+        validate_v40_recovery_scope(
+            prior_admission,
+            evidence_store,
+            v40_profile,
+            v40_evidence_root,
+            recovery_root,
+        )
     with merged_write_lock(silver, gold):
+        minimum_silver_version = None
+        if gold_contract_version == "2.0.0":
+            admission = assert_composite_target_table_compatibility(
+                silver_path=silver_path,
+                gold_path=gold_path,
+                gold_contract_version=gold_contract_version,
+            )
+            if admission != prior_admission:
+                raise ValueError(
+                    "V40 recovery authority changed before acquiring the pair lock"
+                )
+            minimum_silver_version = validate_v40_recovery_scope(
+                admission, evidence_store, v40_profile, v40_evidence_root, recovery_root
+            )
+        elif (silver / "_delta_log").is_dir() and (gold / "_delta_log").is_dir():
+            assert_composite_target_table_compatibility(
+                silver_path=silver,
+                gold_path=gold,
+                gold_contract_version=gold_contract_version,
+            )
         if (
             evidence_store.sealed_targets(run_id=run_id, attempt_id=attempt_id)
             != expected_targets
@@ -296,6 +370,9 @@ def recover_composite_target_pair(
             gold_meta=MergedTransactionMetadata(
                 run_id, attempt_id, seal_digest, "gold", gold_table
             ),
+            operational_scope_sha256=None
+            if prior_admission is None
+            else v40_scope_sha256(prior_admission.scope),
         )
         if _verify_existing_pair_commits(
             str(silver), str(gold), silver=ctx.silver_meta, gold=ctx.gold_meta
@@ -306,6 +383,7 @@ def recover_composite_target_pair(
         existing = read_existing_journal(ctx)
         if existing is not None and existing.get("status") == "recovered":
             plan = plan_from_journal(existing)
+            _require_restore_version(plan, minimum_silver_version)
             _verify_and_close(ctx, evidence_store)
             raw_silver_after = existing.get("silver_version_after")
             raw_gold_after = existing.get("gold_version_after")
@@ -317,7 +395,9 @@ def recover_composite_target_pair(
                 ),
                 gold_after=raw_gold_after if type(raw_gold_after) is int else None,
             )
-        plan = _resolve_plan(ctx, existing)
+        plan = _resolve_plan(
+            ctx, existing, minimum_silver_version=minimum_silver_version
+        )
         silver_after, gold_after = _execute_restore(ctx, plan)
         _verify_and_close(ctx, evidence_store)
         write_journal(

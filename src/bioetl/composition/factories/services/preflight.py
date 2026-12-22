@@ -114,9 +114,10 @@ def _validate_stereochemistry_dependencies(
 def _validate_target_dependencies(
     pipeline: BasePipeline, config: PipelineYamlConfig
 ) -> None:
+    exact_replay = bool(getattr(pipeline.runtime, "exact_replay", False))
     validate_target_runtime_dependency(
         config,
-        exact_replay=bool(getattr(pipeline.runtime, "exact_replay", False)),
+        exact_replay=exact_replay,
         dry_run=pipeline.runtime.dry_run,
     )
     if pipeline.runtime.dry_run:
@@ -134,6 +135,7 @@ def _validate_target_dependencies(
         mode=config.target_classification.mode,
         destructive=pipeline.runtime.run_type.value in {"backfill", "rebuild"},
         table_contract=config.target_classification.to_domain().contract_version,
+        require_isolated=exact_replay,
     )
 
 

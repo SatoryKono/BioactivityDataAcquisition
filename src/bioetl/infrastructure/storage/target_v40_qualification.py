@@ -152,6 +152,37 @@ def assert_target_qualification_pair(
         )
 
 
+def assert_v40_qualification_recovery_paths(evidence: Path, recovery: Path) -> None:
+    """Fence a partial-pair recovery inside the same isolated occurrence."""
+    binding = _binding.get()
+    if binding is None or binding.table_contract != "4.0.0":
+        raise ValueError("V40 qualification recovery requires an isolated occurrence")
+    paths = (
+        *binding.standalone,
+        *(binding.composite or ()),
+        *(binding.replay_composite or ()),
+        evidence,
+        recovery,
+    )
+    if any(not path.is_absolute() or ".." in path.parts for path in paths):
+        raise ValueError("V40 qualification recovery requires absolute paths")
+    if any(
+        a.is_relative_to(b) or b.is_relative_to(a) for a, b in combinations(paths, 2)
+    ):
+        raise ValueError("V40 qualification recovery requires disjoint paths")
+    if any(
+        part.is_symlink() or part.is_junction()
+        for path in paths
+        for part in (path, *path.parents)
+    ):
+        raise ValueError("V40 qualification recovery refuses redirected paths")
+    validate_rehearsal_paths(
+        {str(index): path for index, path in enumerate(paths)},
+        workspace=binding.workspace,
+        rehearsal_root=binding.root,
+    )
+
+
 def _verify_contract(binding: _Qualification, table_contract: str) -> None:
     if binding.table_contract != table_contract:
         raise ValueError(

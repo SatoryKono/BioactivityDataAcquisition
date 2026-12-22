@@ -29,8 +29,13 @@ from bioetl.infrastructure.storage.target_contract_transition import (
 from bioetl.infrastructure.storage.target_deployment_binding import (
     validate_rehearsal_paths,
 )
+from bioetl.infrastructure.storage.target_v40_operational_admission import (
+    V40OperationalAdmission,
+    assert_v40_operational_pair,
+)
 from bioetl.infrastructure.storage.target_v40_qualification import (
     assert_target_qualification_pair,
+    target_qualification_active,
 )
 
 _StoredProfile = Literal["V30", "V31", "V32", "V33", "V34", "V35", "V36", "V37", "V40"]
@@ -251,6 +256,7 @@ def assert_target_table_compatibility(
     mode: str,
     destructive: bool = False,
     table_contract: str | None = None,
+    require_isolated: bool = False,
 ) -> None:
     """Check both existing tables before the runner can clear either one.
 
@@ -261,10 +267,12 @@ def assert_target_table_compatibility(
     paths = (silver_path, gold_path)
     if contract == "3.6.0":
         _assert_isolated_v36_pair(paths)
-    if contract in {"3.7.0", "4.0.0"}:
+    if contract == "4.0.0" and require_isolated:
         assert_target_qualification_pair(
             paths, table_contract=contract, composite=False
         )
+    elif contract in {"3.7.0", "4.0.0"}:
+        _assert_scoped_target_pair(paths, table_contract=contract, composite=False)
     for path in paths:
         table = open_target_table(path)
         if table is not None:
@@ -277,14 +285,28 @@ def assert_target_table_compatibility(
                 table.validate_v40_projection()
 
 
+def _assert_scoped_target_pair(
+    paths: tuple[Path, Path], *, table_contract: str, composite: bool
+) -> V40OperationalAdmission | None:
+    if table_contract == "4.0.0" and not target_qualification_active(
+        table_contract=table_contract, composite=composite
+    ):
+        return assert_v40_operational_pair(paths, composite=composite)
+    assert_target_qualification_pair(
+        paths, table_contract=table_contract, composite=composite
+    )
+    return None
+
+
 def assert_composite_target_table_compatibility(
     *, silver_path: Path, gold_path: Path, gold_contract_version: str
-) -> None:
+) -> V40OperationalAdmission | None:
     """Validate both real merged outputs before a target pair can be written."""
     if gold_contract_version == "1.6.0":
         _assert_isolated_v36_pair((silver_path, gold_path), composite=True)
+    admission = None
     if gold_contract_version in {"1.7.0", "2.0.0"}:
-        assert_target_qualification_pair(
+        admission = _assert_scoped_target_pair(
             (silver_path, gold_path),
             table_contract=TARGET_BY_COMPOSITE[gold_contract_version],
             composite=True,
@@ -310,6 +332,7 @@ def assert_composite_target_table_compatibility(
             f"Composite target {gold_contract_version} requires a complete Silver/Gold destination pair; "
             f"only {existing_layers[0]} exists"
         )
+    return admission
 
 
 def _assert_legacy_contract(profile: str, table_contract: str) -> None:
