@@ -14,6 +14,9 @@ from bioetl.domain.normalization.target_effective_subclass import (
     EFFECTIVE_SUBCLASS_VERSION,
     valid_effective_subclasses,
 )
+from bioetl.domain.normalization.target_reviewed_accession_alias import (
+    reviewed_projected_accession_alias,
+)
 
 
 def _has_bound_observation(evidence: Mapping[str, object]) -> bool:
@@ -32,7 +35,10 @@ def _matches_projected_target(
     return (
         bool(row.get("target_id"))
         and row.get("target_id") == evidence.get("target_id")
-        and row.get("uniprot_accession") in (None, evidence.get("accession"))
+        and (
+            row.get("uniprot_accession") in (None, evidence.get("accession"))
+            or reviewed_projected_accession_alias(row)
+        )
     )
 
 

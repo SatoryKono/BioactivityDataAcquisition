@@ -15,6 +15,9 @@ from bioetl.domain.normalization.target_effective_subclass_scope import (
     row_accessions,
     transporter_subgroup,
 )
+from bioetl.domain.normalization.target_reviewed_accession_alias import (
+    consistent_subclass_uniprot_links,
+)
 from bioetl.domain.normalization.target_subclass_reviews import (
     NUCLEAR_RECEPTOR_SUBCLASS,
     WORKING_REVIEW_SOURCE,
@@ -96,15 +99,7 @@ def _same_identifier(row: _Record, name: str, value: object) -> bool:
     )
 
 
-def _consistent_uniprot_links(row: _Record, evidence: _Record) -> bool:
-    return not any(
-        _present(row.get(k)) and row[k] != evidence["accession"]
-        for k in (
-            "uniprot_accession",
-            "uniprot.protein.accession",
-            "uniprot.idmapping.uniprot_accession",
-        )
-    )
+_consistent_uniprot_links = consistent_subclass_uniprot_links
 
 
 def _same_accession(row: _Record, evidence: _Record) -> bool:
