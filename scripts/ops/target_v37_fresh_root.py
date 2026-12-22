@@ -25,6 +25,9 @@ from bioetl.infrastructure.storage.target_v37_fresh_root import (
     switch_tables,
     target_v37_migration_matrix,
 )
+from bioetl.infrastructure.storage.target_v40_fresh_root_rehearsal import (
+    capture_v40_baseline,
+)
 
 
 def _dump(path: Path | None, payload: object) -> None:
@@ -55,7 +58,8 @@ def _cmd_matrix(args: argparse.Namespace) -> int:
 
 
 def _cmd_baseline(args: argparse.Namespace) -> int:
-    baseline = capture_baseline(
+    capture = capture_v40_baseline if args.v40_rehearsal else capture_baseline
+    baseline = capture(
         release_id=args.release_id,
         config_root=args.config_root,
         data_root=args.data_root,
@@ -77,6 +81,7 @@ def _cmd_begin(args: argparse.Namespace) -> int:
         candidate_config_root=args.candidate_config_root,
         candidate_data_root=args.candidate_data_root,
         qualified_candidate=qualified,
+        v40_rehearsal_workspace=args.v40_rehearsal_workspace,
     )
     _dump(args.output, journal)
     return 0
@@ -164,6 +169,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Validate the V37 candidate configuration and profile",
     )
+    baseline.add_argument(
+        "--v40-rehearsal",
+        action="store_true",
+        help="Capture a qualification-only V37 or V40 rollback baseline",
+    )
     baseline.add_argument("--output", type=Path)
     baseline.set_defaults(func=_cmd_baseline)
 
@@ -177,6 +187,11 @@ def build_parser() -> argparse.ArgumentParser:
     begin.add_argument("--candidate-config-root", type=Path, required=True)
     begin.add_argument("--candidate-data-root", type=Path, required=True)
     begin.add_argument("--candidate-baseline", type=Path, required=True)
+    begin.add_argument(
+        "--v40-rehearsal-workspace",
+        type=Path,
+        help="Explicit workspace for an isolated V37 to V40 recovery rehearsal",
+    )
     begin.add_argument("--output", type=Path)
     begin.set_defaults(func=_cmd_begin)
 
