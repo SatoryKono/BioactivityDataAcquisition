@@ -134,10 +134,14 @@ def test_candidate_15158_requalification_route(path: str) -> None:
     assert not report["covers_full_suite"]
 
 
-def test_operational_v40_requalification_route() -> None:
-    path = (
-        "configs/quality/external-resource-requalification-15159-v40-operational.json"
-    )
+@pytest.mark.parametrize(
+    "path",
+    (
+        "configs/quality/external-resource-requalification-15159-v40-operational.json",
+        "configs/quality/external-resource-requalification-15159-v37-joined-identity.json",
+    ),
+)
+def test_operational_v40_and_joined_identity_requalification_routes(path: str) -> None:
     assert (ROOT / path).is_file()
     report = build_shadow_compare([path], repo_root=ROOT)
     assert {
