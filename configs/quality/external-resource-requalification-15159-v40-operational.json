@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
-  "catalog_ref": "781579ec6e624e126e45663562f4b13a309d6045",
-  "source_ref": "e8ac00182e328f4bffda56ecbf7013a3a8a84374",
+  "catalog_ref": "f3556a013556b6bf72ea5a61d6e52c204e82c60c",
+  "source_ref": "526f72c691750e7b5efe9ed3b1fb7c8274172690",
   "source_reviews": {
     "src/bioetl/composition/bootstrap/cli/lock.py": "Propagate the existing exact replay intent into the physical target guard before workflow writers execute under the existing lock. Operational incremental writes and local qualification replay retain separate physical admission. No new resource acquisition.",
     "src/bioetl/composition/bootstrap/cli/noop.py": "Carry the actual exact replay flag in the existing pipeline intent. No new resource acquisition.",
     "src/bioetl/composition/factories/services/preflight.py": "Pass the actual exact replay flag from the preflight to the existing physical target guard; preserve both real writer resolvers and dependency validation. No new acquisition.",
-    "src/bioetl/infrastructure/config/pipeline_config_api.py": "Require exact loaded V40 release profile and validated external operational admission outside the isolated qualification scope. Existing V37 configuration admission and per-call configuration reads retain their ownership; new receipt reads are owned by the operational binder and receipt module.",
+    "src/bioetl/infrastructure/config/pipeline_config_api.py": "Delegate the logical V40 destination/contract and exact loaded profile gate to the owning operational admission module outside the isolated qualification scope. Existing V37 configuration admission and per-call configuration reads retain their ownership; new receipt reads are owned by the operational binder and receipt module.",
     "src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py": "Validate prior and actually restored Delta snapshots under the merged writer lock with operation-local DeltaTable instances and no global retention. V40 journal reads use strict JSON. Replace the old fixed temporary Path.write_bytes with the existing atomic_write_bytes primitive whose lexical stream/temp lifecycle is explicitly reviewed, preserving the verified journal path and atomic publication; no write through the historical fixed leaf.",
     "src/bioetl/infrastructure/storage/composite_target_pair_recovery.py": "Validate the physical and authoritative V40 pair before and under the established merged writer lock, verify the historical restore target and actual restore receipt before evidence abandonment, and use the existing recovery helpers and closure. Existing V37 recovery remains, with the same fail-closed verification. No new direct resource acquisition or lock lifetime.",
-    "src/bioetl/infrastructure/storage/target_classification_guard.py": "Keep isolated qualification and exact replay on their existing scoped guard, validate external V40 admission and exact physical table pair for ordinary writers, and re-export the pure contract mapping from its leaf. Delegate storage reads to the existing table reader and new operation-local binder. No direct acquisition change.",
+    "src/bioetl/infrastructure/storage/target_classification_guard.py": "Keep isolated qualification and exact replay on their existing scoped pair guard, validate external V40 admission and exact physical table pair for ordinary writers, and verify each existing table contract and marker through the per-table helper. Re-export the pure contract mapping from its leaf. Delegate storage reads to the existing table reader and new operation-local binder. No direct acquisition change.",
     "src/bioetl/infrastructure/storage/target_classification_migration_state.py": "Import the same pure physical contract mapping from its new owning leaf, preserving migration authorization and all state transitions. No new acquisition.",
     "src/bioetl/infrastructure/storage/target_classification_table.py": "Open an explicitly requested historical Delta version using the existing local reader, keeping the current snapshot path, Delta metadata ownership, and deferred projection marker validation. Both handles remain operation-scoped with no process-global retention.",
     "src/bioetl/infrastructure/storage/target_contract_transition.py": "Move the pure profile-to-contract mapping and unchanged unsupported-profile exception into this physical contract leaf. No resource acquisition.",
     "src/bioetl/infrastructure/storage/target_v37_fresh_root_pins.py": "Validate the supplied native V40 qualification and rollback evidence against exact release and table identity pins using in-memory records. Retain the existing borrowed Delta key-set readback helper; no new direct acquisition.",
-    "src/bioetl/infrastructure/storage/target_v40_operational_admission.py": "Load and hash the exact approved immutable policy, profile and two config byte streams through bounded Path.read_bytes; verify native supplied evidence and loaded profile. Open operation-local Delta snapshots for the actual four writer identities and retained activation history, require exact initial files and monotonic ordinary versions, and delegate manifest hashing to existing local helpers. Recovery receives the existing evidence store root and pins without constructing or retaining the store. No global handle, real activation, or changed runtime resource lifetime.",
+    "src/bioetl/infrastructure/storage/target_v40_operational_admission.py": "Load and hash the exact approved immutable policy, profile and two config byte streams through bounded Path.read_bytes; verify native supplied evidence and loaded profile, requiring the exact logical standalone or Composite writer contract and names before receipt acquisition. Open operation-local Delta snapshots for the actual four writer identities and retained activation history, require exact initial files and monotonic ordinary versions, and delegate manifest hashing to existing local helpers. Recovery receives the existing evidence store root and pins without constructing or retaining the store. No global handle, real activation, or changed runtime resource lifetime.",
     "src/bioetl/infrastructure/storage/target_v40_operational_receipt.py": "Read the exact versioned external owner decision receipt and authority evidence files through Path.read_bytes after absolute local path/redirect checks. Each convenience read owns and closes its stream, returns bytes, enforces strict keys and matching hashes/roles. In-memory models validate all exact scope identities and approvals. No network or production activation.",
     "src/bioetl/infrastructure/storage/target_v40_qualification.py": "Fence isolated V40 recovery and replay evidence paths inside the existing unredirected qualification occurrence. Reuse the same lexical ContextVar scope and path checks; no new resource acquisition."
   },
@@ -166,7 +166,7 @@
       {
         "site": {
           "file": "src/bioetl/infrastructure/storage/target_v40_operational_admission.py",
-          "line": 156,
+          "line": 178,
           "scope": "_verify_table",
           "call": "DeltaTable",
           "expression": "DeltaTable(str(path))"
@@ -176,7 +176,7 @@
       {
         "site": {
           "file": "src/bioetl/infrastructure/storage/target_v40_operational_admission.py",
-          "line": 206,
+          "line": 228,
           "scope": "_verify_activation_snapshot",
           "call": "DeltaTable",
           "expression": "DeltaTable(str(path), version=pin.delta_version)"
@@ -303,14 +303,14 @@
       },
       {
         "file": "src/bioetl/infrastructure/storage/target_v40_operational_admission.py",
-        "line": 156,
+        "line": 178,
         "scope": "_verify_table",
         "call": "DeltaTable",
         "expression": "DeltaTable(str(path))"
       },
       {
         "file": "src/bioetl/infrastructure/storage/target_v40_operational_admission.py",
-        "line": 206,
+        "line": 228,
         "scope": "_verify_activation_snapshot",
         "call": "DeltaTable",
         "expression": "DeltaTable(str(path), version=pin.delta_version)"
