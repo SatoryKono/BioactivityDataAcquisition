@@ -1,0 +1,23 @@
+target_id,class_before,class_after,subclass_before,subclass_after,status
+CHEMBL1250404,,Enzyme,,Translocase,ADDED
+CHEMBL2112,,Enzyme,,Translocase,ADDED
+CHEMBL2311238,,Enzyme,,Isomerase,ADDED
+CHEMBL4096,,Other Protein Target,,RNA-binding proteins (RBPs),ADDED
+CHEMBL4105757,,Other Protein Target,,Zinc finger TFs,ADDED
+CHEMBL4105789,,Enzyme,,Transferase,ADDED
+CHEMBL4105858,,Enzyme,,Hydrolase,ADDED
+CHEMBL4295842,,Enzyme,,Hydrolase,ADDED
+CHEMBL4296006,,Other Protein Target,,RNA-binding proteins (RBPs),ADDED
+CHEMBL4498,,Enzyme,,Translocase,ADDED
+CHEMBL4499,,Enzyme,,Translocase,ADDED
+CHEMBL4523107,,Other Protein Target,,Intermediate filament proteins,ADDED
+CHEMBL4739703,,Ion Channel,,Ligand-gated ion channels,ADDED
+CHEMBL5069367,,Other Protein Target,,Zinc finger TFs,ADDED
+CHEMBL5227,,Enzyme,,Oxidoreductase,ADDED
+CHEMBL5291557,,Enzyme,,Transferase,ADDED
+CHEMBL5303556,,Enzyme,,Transferase,ADDED
+CHEMBL5465347,,Enzyme,,Hydrolase,ADDED
+CHEMBL5724678,,Enzyme,,Lyase,ADDED
+CHEMBL6066418,,Other Protein Target,,Zinc finger TFs,ADDED
+CHEMBL6066916,,Other Protein Target,,Ribosomal proteins,ADDED
+CHEMBL6066946,,Enzyme,,Translocase,ADDED
