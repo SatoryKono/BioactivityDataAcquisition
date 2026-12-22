@@ -495,16 +495,13 @@ list_completeness:
     disclosure_label: Open all suspects (no row truncation)
   - dashboard: bioetl-incident-v1.json
     id: 2002
-    mode: limited
-    limit: 10
+    mode: complete_scroll
   - dashboard: bioetl-incident-v1.json
     id: 2003
-    mode: limited
-    limit: 10
+    mode: complete_scroll
   - dashboard: bioetl-incident-v1.json
     id: 2004
-    mode: limited
-    limit: 10
+    mode: complete_scroll
   - dashboard: bioetl-incident-v1.json
     id: 2005
     mode: limited
