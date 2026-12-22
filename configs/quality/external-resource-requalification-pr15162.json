@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "36e4f94bd5b1d875179257d187ae489f7f5ef451",
-  "source_ref": "f870c261dbafa9476dba93b267782f7641b68cb7",
+  "source_ref": "1f865a3bd819cdb9fcb8bf47ce22f36749b5a6b2",
   "source_reviews": {
     "src/bioetl/domain/config/target_classification.py": "Defines the Target and Composite version mapping in process. No file or network acquisition.",
     "src/bioetl/domain/normalization/profiles/chembl_target_classification.py": "Selects a scalar normalizer only for the candidate profile. No resource creation.",
