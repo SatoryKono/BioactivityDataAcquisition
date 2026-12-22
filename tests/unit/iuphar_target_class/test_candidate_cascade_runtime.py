@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from bioetl.composition.bootstrap.assembly import target_candidate
+from bioetl.infrastructure.adapters.iuphar import candidate_cascade as candidate_loader
 from bioetl.domain.composite.enriched_target_features import (
     composite_classification_fields_for_version,
 )
@@ -56,13 +56,11 @@ def test_candidate_runtime_loader_is_v4_only(monkeypatch, tmp_path, candidate):
         loader_calls.append((root, bound_profile))
         return candidate
 
-    monkeypatch.setattr(target_candidate, "resolve_configs_root", configs_root)
-    monkeypatch.setattr(
-        target_candidate.candidate_cascade, "load_candidate_cascade", load_candidate
-    )
-    assert target_candidate.load_candidate("3.7.0", profile) is None
+    monkeypatch.setattr(candidate_loader, "resolve_configs_root", configs_root)
+    monkeypatch.setattr(candidate_loader, "load_candidate_cascade", load_candidate)
+    assert candidate_loader.load_for_contract("3.7.0", profile) is None
     assert root_calls == loader_calls == []
-    assert target_candidate.load_candidate("4.0.0", profile) is candidate
+    assert candidate_loader.load_for_contract("4.0.0", profile) is candidate
     assert root_calls == [tmp_path]
     assert loader_calls == [(tmp_path / "reference/iuphar", profile)]
 

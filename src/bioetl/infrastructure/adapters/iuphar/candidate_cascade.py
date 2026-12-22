@@ -16,6 +16,7 @@ from bioetl.domain.normalization.target_cascade_contract import (
     PROTEIN_CLASS_SHA256,
 )
 from bioetl.domain.normalization.target_owner_review import OwnerReview, owner_reviews
+from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.target_candidate_admission import (
     load_candidate_policy,
 )
@@ -191,3 +192,12 @@ def load_candidate_cascade(
         (candidate / "chembl-protein-class-v1.json").read_bytes()
     )
     return CandidateCascade(Resolver(catalog, policy), reviews, protein_classes)
+
+
+def load_for_contract(
+    table_contract: str, profile: LoadedIupharProfile
+) -> CandidateCascade | None:
+    """Load pinned V4 references through the active runtime configuration root."""
+    if table_contract != "4.0.0":
+        return None
+    return load_candidate_cascade(resolve_configs_root() / "reference/iuphar", profile)

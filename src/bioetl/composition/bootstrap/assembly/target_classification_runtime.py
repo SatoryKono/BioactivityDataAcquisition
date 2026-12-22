@@ -18,7 +18,6 @@ from bioetl.application.services.target_runtime.scope import (
     bind_target_classification_dependency,
     get_target_classification_dependency,
 )
-from bioetl.composition.bootstrap.assembly import target_candidate
 from bioetl.composition.bootstrap.assembly.storage import (
     hydrate_target_runtime_config,
     load_target_runtime_profile,
@@ -40,6 +39,7 @@ from bioetl.composition.runtime_builders.config_access import (
 from bioetl.domain.composite import CompositeConfig
 from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.adapters import iuphar
+from bioetl.infrastructure.adapters.iuphar import candidate_cascade as candidate_loader
 from bioetl.infrastructure.adapters.iuphar import (
     reviewed_enzyme_sources as enzyme_sources,
 )
@@ -188,7 +188,7 @@ def build_target_classification_session(
         table_contract=table_contract,
         joined_ec_sources=joined_ec_sources,
         reviewed_enzyme_evidence=proof,
-        candidate_cascade=target_candidate.load_candidate(table_contract, profile),
+        candidate_cascade=candidate_loader.load_for_contract(table_contract, profile),
     )
     versions = {
         "normalization_version": profile.normalization_version,
