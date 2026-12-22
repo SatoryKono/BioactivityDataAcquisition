@@ -1,5 +1,5 @@
 {
-  "duplicate_basename_count": 78,
+  "duplicate_basename_count": 79,
   "duplicate_basenames": {
     "test_adapter.py": [
       "tests/integration/adapters/openalex/test_adapter.py",
@@ -209,6 +209,10 @@
     "test_observability_contract.py": [
       "tests/unit/composition/test_observability_contract.py",
       "tests/unit/domain/test_observability_contract.py"
+    ],
+    "test_parent_service.py": [
+      "tests/unit/application/core/test_parent_service.py",
+      "tests/unit/composition/factories/test_parent_service.py"
     ],
     "test_performance.py": [
       "tests/architecture/test_performance.py",

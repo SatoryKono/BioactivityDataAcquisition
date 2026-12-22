@@ -21,6 +21,8 @@ from bioetl.infrastructure.adapters.iuphar.reviewed_subclass_registry import (
 )
 from bioetl.infrastructure.adapters.iuphar.reviewed_subclass_types import ReviewDecision
 
+pytestmark = pytest.mark.unit
+
 REGISTRY = (
     Path(__file__).resolve().parents[5]
     / "configs/reference/iuphar/reviewed-subclasses/v1"

@@ -862,6 +862,17 @@ def test_guard_leaves_project_subprocess_calls_intact() -> None:
         utils.check_output(["git", "rev-parse", "HEAD"])
 
 
+def _shell_executable() -> str:
+    """Keep shell contract fixtures on the same host as the wrapper under test."""
+    bash = shutil.which("bash")
+    if os.name == "nt":
+        git = shutil.which("git")
+        git_bash = Path(git).resolve().parents[1] / "bin/bash.exe" if git else None
+        bash = str(git_bash) if git_bash and git_bash.is_file() else None
+    assert bash is not None, "bash is required for the shell wrapper contract"
+    return bash
+
+
 @pytest.mark.parametrize("autoload", ["0", "1"])
 @pytest.mark.parametrize(
     "activation",
@@ -885,8 +896,7 @@ def test_shell_wrapper_guards_explicit_activation(
     tmp_path: Path, autoload: str, activation: list[str]
 ) -> None:
     """The actual wrapper guards activation outside benchmark directories in all modes."""
-    bash = shutil.which("bash")
-    assert bash is not None, "bash is required for the shell wrapper contract"
+    bash = _shell_executable()
     runtime = tmp_path / "python"
     runtime.write_text(
         "#!/bin/sh\nif [ \"$1\" = '-c' ]; then exit 0; fi\nprintf '%s\\n' \"$@\"\n",
@@ -896,7 +906,7 @@ def test_shell_wrapper_guards_explicit_activation(
     env = dict(
         os.environ,
         BIOETL_BENCHMARK_DATASET="caller-fixture-v1",
-        BIOETL_PYTEST_RUNTIME_PYTHON=str(runtime),
+        BIOETL_PYTEST_RUNTIME_PYTHON=runtime.as_posix(),
         BIOETL_SKIP_PREFLIGHT="1",
         BIOETL_SKIP_SETUP_PLUGINS="1",
         BIOETL_PYTEST_AUTOLOAD=autoload,
@@ -905,7 +915,7 @@ def test_shell_wrapper_guards_explicit_activation(
     completed = subprocess.run(
         [
             bash,
-            str(ROOT / "scripts/engineering/dev/run_pytest.sh"),
+            (ROOT / "scripts/engineering/dev/run_pytest.sh").as_posix(),
             "tests/unit/test_example.py",
             *activation,
         ],
@@ -973,8 +983,7 @@ def test_measurement_context_matches_reducer_contract(
 def test_shell_json_caller_requires_explicit_dataset_before_execution(
     tmp_path, dataset
 ):
-    bash = shutil.which("bash")
-    assert bash is not None, "bash is required for the shell wrapper contract"
+    bash = _shell_executable()
     runtime = tmp_path / "python"
     runtime.write_text(
         "#!/bin/sh\nif [ \"$1\" = '-c' ]; then exit 0; fi\nprintf '%s\\n' \"$BIOETL_BENCHMARK_DATASET\"\n"
@@ -982,7 +991,7 @@ def test_shell_json_caller_requires_explicit_dataset_before_execution(
     runtime.chmod(0o755)
     env = dict(
         os.environ,
-        BIOETL_PYTEST_RUNTIME_PYTHON=str(runtime),
+        BIOETL_PYTEST_RUNTIME_PYTHON=runtime.as_posix(),
         BIOETL_SKIP_PREFLIGHT="1",
         BIOETL_SKIP_SETUP_PLUGINS="1",
     )
@@ -992,7 +1001,7 @@ def test_shell_json_caller_requires_explicit_dataset_before_execution(
     result = subprocess.run(
         [
             bash,
-            str(ROOT / "scripts/engineering/dev/run_pytest.sh"),
+            (ROOT / "scripts/engineering/dev/run_pytest.sh").as_posix(),
             "tests/benchmarks",
             "--benchmark-json=fixture.json",
         ],
