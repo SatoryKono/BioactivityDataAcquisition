@@ -137,6 +137,28 @@ def validate_v40_operational_profile(
         raise ValueError("V40 operational admission does not match the loaded profile")
 
 
+def validate_v40_operational_writer(
+    path: Path,
+    profile: LoadedIupharProfile,
+    *,
+    destinations: tuple[str, str],
+    composite: bool,
+    composite_contract: str | None,
+) -> None:
+    """Bind the logical writer route and loaded profile to operational admission."""
+    expected = (
+        ("composite/target", "composite/target")
+        if composite
+        else ("chembl.target", "chembl.target")
+    )
+    if destinations != expected or (composite and composite_contract != "2.0.0"):
+        raise ValueError(
+            "V40 operational admission differs from the target writer contract or table names"
+        )
+    receipt = load_v40_operational_admission(path)
+    validate_v40_operational_profile(receipt, profile)
+
+
 def _verify_table(table_pin: V40TablePin, *, activation: bool) -> None:
     from deltalake import DeltaTable
     from deltalake.exceptions import DeltaError
