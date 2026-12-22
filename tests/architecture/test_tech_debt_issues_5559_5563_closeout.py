@@ -187,6 +187,8 @@ def test_issue_5562_skip_inventory_entries_are_individually_accountable() -> Non
         "#14817": 1,
         # RF-105 uses the pinned 005 Delta inputs for physical replay.
         "#14835": 1,
+        # Panel 130 reset cases skip only the promtool engine run when it is absent.
+        "#15129": 1,
     }
 
 

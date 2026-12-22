@@ -1936,6 +1936,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "tests/architecture/test_observability_metric_governance.py",
             INCIDENT_RUNBOOK_ALERT_SEMANTICS_TEST,
             "tests/integration/test_prometheus_rules_inc05_partial_telemetry.py",
+            "tests/integration/test_incident_panel_130_counter_reset.py",
+            "tests/integration/test_incident_panel_130_counting_scope.py",
         ),
     ),
     # Exact/near PromQL duplicate inventory allowlist (RF-008 retain rationale).
