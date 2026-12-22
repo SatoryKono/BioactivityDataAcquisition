@@ -1,7 +1,7 @@
 {
-  "additive_coverage_xml_path": "reports/local/grafana-pytest-performance-followup/new-modules-coverage-final.xml",
-  "additive_coverage_xml_sha256": "aafcb171300098fe955fa069a23b843d1cdc36e5825e91971375577c5d903efa",
-  "additive_measured_module_count": 1,
+  "additive_coverage_xml_path": "reports/local/target-15158/modules-current.xml",
+  "additive_coverage_xml_sha256": "6f032fbda6b3fd10f6924a4e9ecaa90fb5385dc70c6b49757b6b31b19ff5511a",
+  "additive_measured_module_count": 2,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
   "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
@@ -15589,14 +15589,14 @@
       "source_lines": 303
     },
     {
-      "coverage_percent": 95.65,
+      "coverage_percent": 96.84,
       "coverage_status": "partially_covered",
-      "covered_lines": 88,
-      "executable_lines": 92,
-      "missing_lines": 4,
+      "covered_lines": 92,
+      "executable_lines": 95,
+      "missing_lines": 3,
       "module": "bioetl.domain.normalization.target_candidate_correction",
       "path": "src/bioetl/domain/normalization/target_candidate_correction.py",
-      "source_lines": 247
+      "source_lines": 253
     },
     {
       "coverage_percent": 95.0,
@@ -15727,6 +15727,16 @@
       "module": "bioetl.domain.normalization.target_family_subclass_catalog",
       "path": "src/bioetl/domain/normalization/target_family_subclass_catalog.py",
       "source_lines": 74
+    },
+    {
+      "coverage_percent": 94.44,
+      "coverage_status": "partially_covered",
+      "covered_lines": 85,
+      "executable_lines": 90,
+      "missing_lines": 5,
+      "module": "bioetl.domain.normalization.target_owner_review",
+      "path": "src/bioetl/domain/normalization/target_owner_review.py",
+      "source_lines": 161
     },
     {
       "coverage_percent": 90.38,
@@ -22447,26 +22457,6 @@
       "module": "bioetl.infrastructure.control_plane._read_metrics",
       "path": "src/bioetl/infrastructure/control_plane/_read_metrics.py",
       "source_lines": 34
-    },
-    {
-      "coverage_percent": 88.61,
-      "coverage_status": "partially_covered",
-      "covered_lines": 70,
-      "executable_lines": 79,
-      "missing_lines": 9,
-      "module": "bioetl.infrastructure.control_plane._run_manifest_catalog_index",
-      "path": "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_index.py",
-      "source_lines": 135
-    },
-    {
-      "coverage_percent": 94.9,
-      "coverage_status": "partially_covered",
-      "covered_lines": 93,
-      "executable_lines": 98,
-      "missing_lines": 5,
-      "module": "bioetl.infrastructure.control_plane._run_manifest_catalog_reader",
-      "path": "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_reader.py",
-      "source_lines": 209
     },
     {
       "coverage_percent": 100.0,
@@ -44241,14 +44231,14 @@
       "source_lines": 303
     },
     {
-      "coverage_percent": 95.65,
+      "coverage_percent": 96.84,
       "coverage_status": "partially_covered",
-      "covered_lines": 88,
-      "executable_lines": 92,
-      "missing_lines": 4,
+      "covered_lines": 92,
+      "executable_lines": 95,
+      "missing_lines": 3,
       "module": "bioetl.domain.normalization.target_candidate_correction",
       "path": "src/bioetl/domain/normalization/target_candidate_correction.py",
-      "source_lines": 247
+      "source_lines": 253
     },
     {
       "coverage_percent": 95.0,
@@ -44379,6 +44369,16 @@
       "module": "bioetl.domain.normalization.target_family_subclass_catalog",
       "path": "src/bioetl/domain/normalization/target_family_subclass_catalog.py",
       "source_lines": 74
+    },
+    {
+      "coverage_percent": 94.44,
+      "coverage_status": "partially_covered",
+      "covered_lines": 85,
+      "executable_lines": 90,
+      "missing_lines": 5,
+      "module": "bioetl.domain.normalization.target_owner_review",
+      "path": "src/bioetl/domain/normalization/target_owner_review.py",
+      "source_lines": 161
     },
     {
       "coverage_percent": 90.38,
@@ -51101,26 +51101,6 @@
       "source_lines": 34
     },
     {
-      "coverage_percent": 88.61,
-      "coverage_status": "partially_covered",
-      "covered_lines": 70,
-      "executable_lines": 79,
-      "missing_lines": 9,
-      "module": "bioetl.infrastructure.control_plane._run_manifest_catalog_index",
-      "path": "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_index.py",
-      "source_lines": 135
-    },
-    {
-      "coverage_percent": 94.9,
-      "coverage_status": "partially_covered",
-      "covered_lines": 93,
-      "executable_lines": 98,
-      "missing_lines": 5,
-      "module": "bioetl.infrastructure.control_plane._run_manifest_catalog_reader",
-      "path": "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_reader.py",
-      "source_lines": 209
-    },
-    {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
       "covered_lines": 88,
@@ -57313,7 +57293,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "313c14c5875a799920d366f822bc8a5ca1c34da43bab0011b4dc675c48946a40",
+  "source_tree_sha256": "0332060ad10891a4a0ec098fb3634e4ed10a33db3b149891cecb6afd3293ac45",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
@@ -57468,12 +57448,12 @@
         "unmeasured_module_count": 0
       }
     },
-    "source_module_count": 2865,
+    "source_module_count": 2864,
     "status_counts": {
       "coverage_xml_missing": 0,
       "fully_covered": 2586,
       "no_executable_lines": 1,
-      "partially_covered": 275,
+      "partially_covered": 274,
       "uncovered": 0,
       "unmeasured": 3
     },
