@@ -81,3 +81,14 @@ def test_candidate_15157_route() -> None:
             in report["selected"]
         )
         assert not report["covers_full_suite"]
+
+
+def test_candidate_15158_requalification_route() -> None:
+    path = "configs/quality/external-resource-requalification-15158.json"
+    assert (ROOT / path).is_file()
+    report = build_shadow_compare([path], repo_root=ROOT)
+    assert (
+        "tests/architecture/test_external_resource_inventory_catalog.py"
+        in report["selected"]
+    )
+    assert not report["covers_full_suite"]
