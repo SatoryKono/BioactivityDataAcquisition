@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 from stat import S_ISREG
 from threading import Lock
@@ -111,7 +111,8 @@ class RunManifestCatalogReader:
     """
 
     def __init__(self, logger: LoggerPort | None = None) -> None:
-        self.lock = Lock()
+        self._lock = Lock()
+        self._in_flight: Future[tuple[RunManifest, ...]] | None = None
         self._snapshot: CatalogSnapshot | None = None
         self._logger = logger
 
@@ -124,7 +125,41 @@ class RunManifestCatalogReader:
         executor: ThreadPoolExecutor,
         index_path: Path | None = None,
     ) -> tuple[RunManifest, ...]:
-        """Read under the caller's operation lock and owned executor."""
+        """Join an overlapping scan; completed scans always revalidate source."""
+        with self._lock:
+            pending = self._in_flight
+            if pending is None:
+                pending = Future()
+                self._in_flight = pending
+                owner = True
+            else:
+                owner = False
+        if not owner:
+            return pending.result()
+        try:
+            result = self._read_checked(
+                base_path, paths, load, validate, executor, index_path
+            )
+        except BaseException as exc:
+            with self._lock:
+                self._in_flight = None
+                pending.set_exception(exc)
+            raise
+        with self._lock:
+            self._in_flight = None
+            pending.set_result(result)
+        return result
+
+    def _read_checked(
+        self,
+        base_path: Path,
+        paths: CatalogPaths,
+        load: Callable[[str, FileStatSignature], RunManifest],
+        validate: Callable[[dict[str, RunManifest]], None],
+        executor: ThreadPoolExecutor,
+        index_path: Path | None,
+    ) -> tuple[RunManifest, ...]:
+        """Invalidate the completed snapshot after a failed source read."""
         try:
             return self._read_stable(
                 base_path, paths, load, validate, executor, index_path

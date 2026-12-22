@@ -30,8 +30,10 @@
 from __future__ import annotations
 
 import json
+from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
+from threading import Event
 from unittest.mock import MagicMock
 from uuid import UUID
 
@@ -299,6 +301,61 @@ def test_catalog_revalidates_concurrent_publication_and_removal(
     (tmp_path / f"{second.manifest_id}.json").unlink()
     (tmp_path / "_by_run_id" / f"{second.run_id}.txt").unlink()
     assert store.list_all() == (first,)
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_overlapping_catalog_reads_share_one_scan_and_revalidate_afterwards(
+    tmp_path, monkeypatch, fail
+) -> None:
+    from bioetl.infrastructure.control_plane import _run_manifest_catalog_reader
+
+    store = FileRunManifestStore(tmp_path)
+    manifest = make_run_manifest(manifest_id="overlapping-catalog-read")
+    store.save(manifest)
+    entered, joined, release = Event(), Event(), Event()
+    signature = _run_manifest_catalog_reader._catalog_signature
+    scans = 0
+
+    class WaitingFuture(Future):
+        def result(self, timeout=None):
+            joined.set()
+            return super().result(timeout)
+
+    def observe_signature(paths, executor):
+        nonlocal scans
+        scans += 1
+        if scans == 1:
+            entered.set()
+            assert release.wait(5)
+            if fail:
+                raise PermissionError("catalog read denied")
+        return signature(paths, executor)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(_run_manifest_catalog_reader, "Future", WaitingFuture)
+        patch.setattr(
+            _run_manifest_catalog_reader, "_catalog_signature", observe_signature
+        )
+        with ThreadPoolExecutor(max_workers=2) as callers:
+            first = callers.submit(store.list_all)
+            try:
+                assert entered.wait(5)
+                second = callers.submit(store.list_all)
+                assert joined.wait(5)
+            finally:
+                release.set()
+            for result in (first, second):
+                if fail:
+                    with pytest.raises(PermissionError, match="catalog read denied"):
+                        result.result(timeout=5)
+                else:
+                    assert result.result(timeout=5) == (manifest,)
+        assert scans == (1 if fail else 2)
+
+    assert store.list_all() == (manifest,)
+    (tmp_path / f"{manifest.manifest_id}.json").unlink()
+    (tmp_path / "_by_run_id" / f"{manifest.run_id}.txt").unlink()
+    assert store.list_all() == ()
 
 
 def test_cached_manifest_still_checks_content_and_run_index(tmp_path) -> None:

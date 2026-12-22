@@ -303,10 +303,7 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
         started_at = perf_counter()
         status = "success"
         try:
-            with (
-                self._catalog_reader.lock,
-                ThreadPoolExecutor(max_workers=_MANIFEST_READ_WORKERS) as executor,
-            ):
+            with ThreadPoolExecutor(max_workers=_MANIFEST_READ_WORKERS) as executor:
                 manifests = self._catalog_reader.read(
                     self.base_path,
                     (
