@@ -1,167 +1,69 @@
 {
   "schema_version": 1,
   "catalog_ref": "31e113eda5877e877c86bb6310f8290382a4b397",
-  "source_ref": "1b9c875ba2afb89ec1596e2eebdb320f236ba195",
+  "source_ref": "1981c279fd709f7940b3beffc72d400764077ae4",
   "source_reviews": {
-    "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": "Register overlapping readers with an operation-local Future and separate short registration lock. The single elected leader retains the existing catalog operation lock, lexical executor scope (twelve bounded workers), authoritative source/index validation and context-managed read-only file handles. Waiters join the success or exception; a later generation validates source anew. No new external handles.",
-    "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_reader.py": "Raise the existing bounded worker constant from eight to twelve. Reader still borrows the store-owned executor, does not allocate resources, and validates source membership, metadata and ancestry before publishing a snapshot.",
-    "src/bioetl/interfaces/http/_health_server_routing_support.py": "Bound asynchronous initial manifest index preparation separately from the unchanged 20-second endpoint/options deadline. Existing server-owned prewarm task calls shared catalog and bounded options methods, retries within the startup budget, and exposes preparation state without filesystem probes on the cheap ready route. Moved the existing options callback into the preparation helper without adding a new external task acquisition.",
-    "src/bioetl/interfaces/http/_selector_catalog.py": "Add process-local startup preparation state and measured duration; the existing task, executor, and cache ownership are unchanged."
+    "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": "Retain the FileRunManifestStore.list_all lexical ThreadPoolExecutor acquisition and closure, including the existing callback directory enumeration and read-only streams. The catalog reader coordinates overlap; only the elected caller enters the twelve-worker executor. It sets the shared result after executor context exit. This store still emits operation metrics and validates identity via unchanged callbacks. The history callback is composed by the reader that owns ancestry validation.",
+    "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_reader.py": "Own operation-local Future election and cleanup under a short registration lock. The elected caller holds the existing operation lock throughout the store-owned lexical executor. Waiters join the same result or propagated exception, and independent next calls revalidate source. The existing reader borrows the executor and owns no new external handles. Compose ancestry validation from the existing store callbacks, preserving the same load and validation semantics.",
+    "src/bioetl/interfaces/http/_health_server_routing_support.py": "Pass the existing unscoped workflow query, unchanged 20-second options budget, and same filter-options callback to the selector catalog. The prewarm callback retains its original routing scope; the existing server-owned startup task and ordinary endpoint deadlines remain intact. No new external acquisition.",
+    "src/bioetl/interfaces/http/_selector_catalog.py": "Own startup state, independent bounded 600-second catalog preparation, and ordinary 20-second options projection through the already owned selector cache. Retry unavailable projections within the startup budget; publish readiness only on a fresh result. Existing task, executor, and cache ownership is retained; no new external task acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/_ec_source.py": "Moves primary-component replay binding and its opt-in predicate into the source helper, operating on supplied in-memory values. No resource acquisition or lifetime change.",
+    "src/bioetl/infrastructure/adapters/iuphar/ec_projection.py": "Delegates existing opt-in scope binding to the pure source helper; no additional resource operation.",
+    "src/bioetl/infrastructure/adapters/iuphar/ec_source_replay.py": "Validates independently supplied UTF-8 JSON bytes, exact source projection, scalar and component scopes, then delegates storage validation to the unchanged domain API. No file or network acquisition."
   },
-  "expression_updates": {},
+  "expression_updates": {
+    "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": {
+      "ThreadPoolExecutor(max_workers=_MANIFEST_READ_WORKERS)": "ThreadPoolExecutor(max_workers=MANIFEST_READ_WORKERS)"
+    }
+  },
   "segment_updates": {
     "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": {
-      "ThreadPoolExecutor(max_workers=_MANIFEST_READ_WORKERS) as executor,": "ThreadPoolExecutor("
+      "ThreadPoolExecutor(max_workers=_MANIFEST_READ_WORKERS) as executor,": "with ThreadPoolExecutor("
     }
   },
   "line_updates": {
     "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": {
-      "152": 153,
-      "179": 186,
-      "183": 190,
-      "192": 199,
-      "347": 372,
-      "411": 436,
-      "443": 468,
-      "308": 323,
-      "313": 330,
-      "314": 331
+      "152": 149,
+      "179": 176,
+      "183": 180,
+      "192": 189,
+      "347": 344,
+      "411": 408,
+      "443": 440,
+      "308": 305,
+      "313": 311,
+      "314": 312
     },
-    "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_reader.py": {},
     "src/bioetl/interfaces/http/_health_server_routing_support.py": {
-      "56": 57,
-      "74": 76,
-      "209": 247,
-      "229": 267,
-      "230": 268,
-      "240": 278,
-      "285": 323,
-      "287": 325,
-      "307": 345,
-      "329": 367,
-      "350": 388
+      "56": 56,
+      "74": 74,
+      "209": 212,
+      "229": 232,
+      "230": 233,
+      "240": 243,
+      "285": 288,
+      "287": 290,
+      "307": 310,
+      "329": 332,
+      "350": 353
     },
     "src/bioetl/interfaces/http/_selector_catalog.py": {
-      "27": 27,
-      "35": 35,
-      "65": 67,
-      "76": 78,
-      "90": 92,
-      "110": 112,
-      "111": 113,
-      "112": 114,
-      "144": 146,
-      "146": 148,
-      "162": 164,
-      "163": 165,
-      "165": 167,
-      "166": 168
+      "27": 31,
+      "35": 39,
+      "65": 110,
+      "76": 121,
+      "90": 135,
+      "110": 155,
+      "111": 156,
+      "112": 157,
+      "144": 189,
+      "146": 191,
+      "162": 207,
+      "163": 208,
+      "165": 210,
+      "166": 211
     }
   },
-  "reference_moves": [
-    {
-      "identity": "asyncio.default-executor",
-      "fields": [
-        "production_binding"
-      ],
-      "from": {
-        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
-        "line": 194,
-        "source_segment": "lambda: _filter_options_payload(host, query),"
-      },
-      "to": {
-        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
-        "scope": "_prepare_selector_catalog",
-        "segment": "lambda: _filter_options_payload(host, query),",
-        "binding_caller": "bioetl.interfaces.http._health_server_routing_support._prepare_selector_catalog"
-      }
-    },
-    {
-      "identity": "infrastructure.export.csv_exporter.directory-enumeration",
-      "fields": [
-        "production_binding"
-      ],
-      "from": {
-        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
-        "line": 194,
-        "source_segment": "lambda: _filter_options_payload(host, query),"
-      },
-      "to": {
-        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
-        "scope": "_prepare_selector_catalog",
-        "segment": "lambda: _filter_options_payload(host, query),",
-        "binding_caller": "bioetl.interfaces.http._health_server_routing_support._prepare_selector_catalog"
-      }
-    },
-    {
-      "identity": "infrastructure.storage.bronze.read_cleanup_mixin.directory-enumeration",
-      "fields": [
-        "production_binding"
-      ],
-      "from": {
-        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
-        "line": 194,
-        "source_segment": "lambda: _filter_options_payload(host, query),"
-      },
-      "to": {
-        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
-        "scope": "_prepare_selector_catalog",
-        "segment": "lambda: _filter_options_payload(host, query),",
-        "binding_caller": "bioetl.interfaces.http._health_server_routing_support._prepare_selector_catalog"
-      }
-    },
-    {
-      "identity": "interfaces.http._control_plane_selector_records._read_selector_records.executor",
-      "fields": [
-        "production_binding"
-      ],
-      "from": {
-        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
-        "line": 194,
-        "source_segment": "lambda: _filter_options_payload(host, query),"
-      },
-      "to": {
-        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
-        "scope": "_prepare_selector_catalog",
-        "segment": "lambda: _filter_options_payload(host, query),",
-        "binding_caller": "bioetl.interfaces.http._health_server_routing_support._prepare_selector_catalog"
-      }
-    },
-    {
-      "identity": "interfaces.http._health_server_routing_support._filter_options_payload.task",
-      "fields": [
-        "production_binding"
-      ],
-      "from": {
-        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
-        "line": 194,
-        "source_segment": "lambda: _filter_options_payload(host, query),"
-      },
-      "to": {
-        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
-        "scope": "_prepare_selector_catalog",
-        "segment": "lambda: _filter_options_payload(host, query),",
-        "binding_caller": "bioetl.interfaces.http._health_server_routing_support._prepare_selector_catalog"
-      }
-    },
-    {
-      "identity": "interfaces.http._report_selector_options.load_report_selector_entries.executor",
-      "fields": [
-        "production_binding"
-      ],
-      "from": {
-        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
-        "line": 194,
-        "source_segment": "lambda: _filter_options_payload(host, query),"
-      },
-      "to": {
-        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
-        "scope": "_prepare_selector_catalog",
-        "segment": "lambda: _filter_options_payload(host, query),",
-        "binding_caller": "bioetl.interfaces.http._health_server_routing_support._prepare_selector_catalog"
-      }
-    }
-  ],
   "resource_updates": {
     "asyncio.default-executor": {
       "call_path": [
@@ -278,8 +180,8 @@
         "bioetl.interfaces.http.health_server_routing_mixin.HealthServerRoutingMixin._handle_readiness -> bioetl.interfaces.http._health_server_readiness.build_readiness_response",
         "bioetl.interfaces.http._health_server_observability_routing.dispatch_observability_request -> bioetl.interfaces.http._health_server_records_table.handle_processed_records_table",
         "bioetl.interfaces.http._health_server_routing_support._filter_options_payload -> bioetl.interfaces.http._health_server_routing_support._filter_options_payload.manifest_options",
-        "bioetl.interfaces.http._health_server_routing_support.prewarm_selector_options -> bioetl.interfaces.http._health_server_routing_support._prepare_selector_catalog",
-        "bioetl.interfaces.http._health_server_routing_support._prepare_selector_catalog -> bioetl.interfaces.http._health_server_routing_support._filter_options_payload",
+        "bioetl.interfaces.http._health_server_routing_support.prewarm_selector_options -> bioetl.interfaces.http._selector_catalog.SelectorCatalog.prepare",
+        "bioetl.interfaces.http._selector_catalog.SelectorCatalog.prepare -> bioetl.interfaces.http._health_server_routing_support._filter_options_payload",
         "bioetl.interfaces.http.health_server.HealthServer.start -> bioetl.interfaces.http._health_server_routing_support.prewarm_selector_options",
         "bioetl.interfaces.http._run_explorer_snapshot.run_periodic_run_explorer_snapshot -> bioetl.interfaces.http._run_explorer_snapshot.RunExplorerSnapshotCache.refresh_once",
         "bioetl.interfaces.http.health_server.HealthServer.start -> bioetl.interfaces.http._run_explorer_snapshot.run_periodic_run_explorer_snapshot",
@@ -407,8 +309,8 @@
         "bioetl.interfaces.http.control_plane_selector_context.build_selector_filter_options_payload -> bioetl.interfaces.http._control_plane_selector_records.build_selector_records",
         "bioetl.interfaces.http._health_server_routing_support._filter_options_payload.manifest_options -> bioetl.interfaces.http.control_plane_selector_context.build_selector_filter_options_payload",
         "bioetl.interfaces.http._health_server_routing_support._filter_options_payload -> bioetl.interfaces.http._health_server_routing_support._filter_options_payload.manifest_options",
-        "bioetl.interfaces.http._health_server_routing_support.prewarm_selector_options -> bioetl.interfaces.http._health_server_routing_support._prepare_selector_catalog",
-        "bioetl.interfaces.http._health_server_routing_support._prepare_selector_catalog -> bioetl.interfaces.http._health_server_routing_support._filter_options_payload",
+        "bioetl.interfaces.http._health_server_routing_support.prewarm_selector_options -> bioetl.interfaces.http._selector_catalog.SelectorCatalog.prepare",
+        "bioetl.interfaces.http._selector_catalog.SelectorCatalog.prepare -> bioetl.interfaces.http._health_server_routing_support._filter_options_payload",
         "bioetl.interfaces.http.health_server.HealthServer.start -> bioetl.interfaces.http._health_server_routing_support.prewarm_selector_options",
         "bioetl.interfaces.http.health_server.HealthServer -> bioetl.interfaces.http.health_server.HealthServer.start",
         "bioetl.interfaces.cli.commands.domains.health.server_integration_deps.build_health_server -> bioetl.interfaces.http.health_server.HealthServer",
@@ -419,8 +321,8 @@
     "interfaces.http._health_server_routing_support._filter_options_payload.task": {
       "call_path": [
         "bioetl health server -> bootstrap_health_server -> HealthServer routes",
-        "bioetl.interfaces.http._health_server_routing_support.prewarm_selector_options -> bioetl.interfaces.http._health_server_routing_support._prepare_selector_catalog",
-        "bioetl.interfaces.http._health_server_routing_support._prepare_selector_catalog -> bioetl.interfaces.http._health_server_routing_support._filter_options_payload",
+        "bioetl.interfaces.http._health_server_routing_support.prewarm_selector_options -> bioetl.interfaces.http._selector_catalog.SelectorCatalog.prepare",
+        "bioetl.interfaces.http._selector_catalog.SelectorCatalog.prepare -> bioetl.interfaces.http._health_server_routing_support._filter_options_payload",
         "bioetl.interfaces.http.health_server.HealthServer.start -> bioetl.interfaces.http._health_server_routing_support.prewarm_selector_options",
         "bioetl.interfaces.http.health_server.HealthServer -> bioetl.interfaces.http.health_server.HealthServer.start",
         "bioetl.interfaces.cli.commands.domains.health.server_integration_deps.build_health_server -> bioetl.interfaces.http.health_server.HealthServer",
@@ -433,8 +335,8 @@
       "call_path": [
         "bioetl health server -> bootstrap_health_server -> HealthServer routes",
         "bioetl.interfaces.http._health_server_routing_support._filter_options_payload -> bioetl.interfaces.http._report_selector_options.load_report_selector_entries",
-        "bioetl.interfaces.http._health_server_routing_support.prewarm_selector_options -> bioetl.interfaces.http._health_server_routing_support._prepare_selector_catalog",
-        "bioetl.interfaces.http._health_server_routing_support._prepare_selector_catalog -> bioetl.interfaces.http._health_server_routing_support._filter_options_payload",
+        "bioetl.interfaces.http._health_server_routing_support.prewarm_selector_options -> bioetl.interfaces.http._selector_catalog.SelectorCatalog.prepare",
+        "bioetl.interfaces.http._selector_catalog.SelectorCatalog.prepare -> bioetl.interfaces.http._health_server_routing_support._filter_options_payload",
         "bioetl.interfaces.http.health_server.HealthServer.start -> bioetl.interfaces.http._health_server_routing_support.prewarm_selector_options",
         "bioetl.interfaces.http.health_server.HealthServer -> bioetl.interfaces.http.health_server.HealthServer.start",
         "bioetl.interfaces.cli.commands.domains.health.server_integration_deps.build_health_server -> bioetl.interfaces.http.health_server.HealthServer",
@@ -442,5 +344,8 @@
         " -> configured factory"
       ]
     }
-  }
+  },
+  "refresh_shutdown_coordinates": [
+    "infrastructure.control_plane.file_run_manifest_store.FileRunManifestStore.list_all.executor"
+  ]
 }
