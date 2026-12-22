@@ -74,8 +74,12 @@ concurrent publication invalidate or rebuild the projection. The index is
 separate from the original manifest and ledger files, may be removed and
 reconstructed, and is an I/O optimization rather than authentication of
 intentionally modified files. Integrity refreshes share validated manifest
-reads and read each run-level ledger history once per refresh. The existing
-selector availability policy and request deadlines are unchanged.
+reads and read each run-level ledger history once per refresh. At listener
+startup, overlapping manifest reads by selector requests, Run Explorer and
+integrity refresh share the same in-flight source validation, including any
+source read error. A later independent read checks the current signatures and
+directory membership again. The existing selector availability policy and
+request deadlines are unchanged.
 
 The filter-options API marks older eligible snapshots by appending
 `[STALE catalog]` to each option's text. Grafana projects each HTTP-backed

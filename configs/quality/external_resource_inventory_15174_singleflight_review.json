@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "95028462823850fa2817744a6a776525345ba56f",
+  "source_ref": "f45f4b0030d80082a39cbb368c07297a43e8a070",
+  "source_reviews": {
+    "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_reader.py": "Overlapping synchronous readers share one source-validated result or exception through an in-process Future. The lock protects only caller admission and completion; each subsequent independent scan revalidates authoritative signatures. The caller still owns the existing bounded executor and all external resource lifetimes remain unchanged.",
+    "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": "The existing lexical executor context retains ownership and shutdown. Reader-managed single-flight admission replaces the outer serialization lock; directory iteration, file reads and all fail-closed source checks remain in their existing owners."
+  },
+  "segment_updates": {
+    "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": {
+      "ThreadPoolExecutor(max_workers=_MANIFEST_READ_WORKERS) as executor,": "with ThreadPoolExecutor(max_workers=_MANIFEST_READ_WORKERS) as executor:"
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
-  "additive_coverage_xml_path": "reports/local/target-15154/modules-sonar.xml",
-  "additive_coverage_xml_sha256": "bc25dc23c6343990cfe5978473c2333723c85af1b91d3543777f57159eeab304",
-  "additive_measured_module_count": 179,
+  "additive_coverage_xml_path": "reports/local/grafana-singleflight-rebased-coverage.xml",
+  "additive_coverage_xml_sha256": "e727084f705270900dcb21f2d4a946bb06bc19b0e0bd1092d8c396cd5504d22e",
+  "additive_measured_module_count": 2,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
   "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
@@ -20179,11 +20179,11 @@
       "source_lines": 234
     },
     {
-      "coverage_percent": null,
-      "coverage_status": "unmeasured",
-      "covered_lines": null,
-      "executable_lines": null,
-      "missing_lines": null,
+      "coverage_percent": 95.08,
+      "coverage_status": "partially_covered",
+      "covered_lines": 58,
+      "executable_lines": 61,
+      "missing_lines": 3,
       "module": "bioetl.infrastructure.adapters.iuphar.ec_source_replay",
       "path": "src/bioetl/infrastructure/adapters/iuphar/ec_source_replay.py",
       "source_lines": 155
@@ -22489,14 +22489,14 @@
       "source_lines": 135
     },
     {
-      "coverage_percent": 92.44,
+      "coverage_percent": 93.62,
       "coverage_status": "partially_covered",
-      "covered_lines": 110,
-      "executable_lines": 119,
+      "covered_lines": 132,
+      "executable_lines": 141,
       "missing_lines": 9,
       "module": "bioetl.infrastructure.control_plane._run_manifest_catalog_reader",
       "path": "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_reader.py",
-      "source_lines": 244
+      "source_lines": 279
     },
     {
       "coverage_percent": 100.0,
@@ -48861,11 +48861,11 @@
       "source_lines": 234
     },
     {
-      "coverage_percent": null,
-      "coverage_status": "unmeasured",
-      "covered_lines": null,
-      "executable_lines": null,
-      "missing_lines": null,
+      "coverage_percent": 95.08,
+      "coverage_status": "partially_covered",
+      "covered_lines": 58,
+      "executable_lines": 61,
+      "missing_lines": 3,
       "module": "bioetl.infrastructure.adapters.iuphar.ec_source_replay",
       "path": "src/bioetl/infrastructure/adapters/iuphar/ec_source_replay.py",
       "source_lines": 155
@@ -51171,14 +51171,14 @@
       "source_lines": 135
     },
     {
-      "coverage_percent": 92.44,
+      "coverage_percent": 93.62,
       "coverage_status": "partially_covered",
-      "covered_lines": 110,
-      "executable_lines": 119,
+      "covered_lines": 132,
+      "executable_lines": 141,
       "missing_lines": 9,
       "module": "bioetl.infrastructure.control_plane._run_manifest_catalog_reader",
       "path": "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_reader.py",
-      "source_lines": 244
+      "source_lines": 279
     },
     {
       "coverage_percent": 100.0,
@@ -57373,7 +57373,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "440cc954b260d7ea152bf1e475e8410a5804d81a15b369f14867d546aeb344be",
+  "source_tree_sha256": "674807632059a09204065ef9513614f95bc510b1d9a0277ddf9459e2bee10e12",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
@@ -57533,9 +57533,9 @@
       "coverage_xml_missing": 0,
       "fully_covered": 2586,
       "no_executable_lines": 1,
-      "partially_covered": 278,
+      "partially_covered": 279,
       "uncovered": 2,
-      "unmeasured": 1
+      "unmeasured": 0
     },
     "uncovered_module_count": 2,
     "uncovered_modules": [
@@ -57550,13 +57550,7 @@
         "reason": "coverage_xml_reports_zero_executed_lines"
       }
     ],
-    "unmeasured_module_count": 1,
-    "unmeasured_modules": [
-      {
-        "module": "bioetl.infrastructure.adapters.iuphar.ec_source_replay",
-        "path": "src/bioetl/infrastructure/adapters/iuphar/ec_source_replay.py",
-        "reason": "coverage_xml_has_no_class_entry"
-      }
-    ]
+    "unmeasured_module_count": 0,
+    "unmeasured_modules": []
   }
 }
