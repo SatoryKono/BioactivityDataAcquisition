@@ -292,7 +292,8 @@ groups:
       # the source family is present. #14578: pipeline-only sources count once
       # (run_type=unattributed, counting_scope=pipeline) before any run_type join
       # so Run type=All keeps one incident as 1 and a concrete run_type is not
-      # falsely attributed.
+      # falsely attributed. #15129: keep risk_type until increase so a reset of
+      # duplicate or overwrite is not read as a drop of the summed family.
       - record: bioetl_trust_replay_blocker_events_total
         labels:
           family: manifest_write_failed
@@ -513,6 +514,7 @@ groups:
           (bioetl_trust_replay_blocker_expected{family="integrity"} and on (pipeline, run_type) (count by(pipeline,run_type)(group by(pipeline,run_type,integrity_type)(count_over_time(bioetl_manifest_ledger_integrity_ratio{integrity_type=~"consistent|inconsistent"}[5m]))) == 2))
           or (bioetl_trust_replay_blocker_expected{family="integrity"} * 0)
       # Short aliases keep the range query within the dashboard's expression budget.
+      # risk_type stays on the alias so increase[$__range] runs per counter.
       - record: bioetl_trb_e
         expr: bioetl_trust_replay_blocker_events_total
       - record: bioetl_trb_i

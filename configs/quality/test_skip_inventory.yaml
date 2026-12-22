@@ -167,6 +167,19 @@ entries:
       All query fixtures share one promtool availability guard. They run with a
       local executable or an explicitly selected existing container and require
       no provider credentials or live pipelines.
+  - path: tests/integration/test_incident_panel_130_counter_reset.py
+    suite: integration
+    category: conditional_environment_guard
+    owner: "@bioetl-observability"
+    linked_issue: "#15129"
+    lifecycle: permanent_policy
+    reviewed_skip_calls: 1
+    vcr_related: false
+    review_date: "2026-12-22"
+    rationale: >
+      The reset cases execute on promtool when the engine is available. The
+      single guard skips only that engine run; Native and Adaptive query checks
+      still run and need no provider credentials or live pipelines.
   - path: tests/integration/observability/test_overview_donor_jsonata.py
     suite: integration
     category: conditional_environment_guard

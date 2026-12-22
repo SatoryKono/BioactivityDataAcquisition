@@ -214,6 +214,7 @@ tracked_suite_inventory:
     - tests/integration/test_grafana_control_plane_variables.py
     - tests/integration/test_health_replay_production_bootstrap.py
     - tests/integration/test_incident_explanations.py
+    - tests/integration/test_incident_panel_130_counter_reset.py
     - tests/integration/test_incident_panel_130_counting_scope.py
     - tests/integration/test_iuphar_reference_archive.py
     - tests/integration/test_json_hash_stability.py
