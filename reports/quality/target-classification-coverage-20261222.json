@@ -103,5 +103,7 @@
     "full_coverage_regression_count": 70,
     "full_coverage_gate": "FAIL"
   },
-  "acceptance": "Four genuinely unmeasured module rows are proposed for additive adoption. All earlier accepted measured rows are preserved. Full-suite coverage acceptance remains outstanding."
+  "acceptance": "Four genuinely unmeasured module rows are proposed for additive adoption. All earlier accepted measured rows are preserved. Full-suite coverage acceptance remains outstanding.",
+  "published_equivalent_source_and_test_commit": "fbe50d9ec8eedacc705a8efd89d8f284dc0d4285",
+  "published_equivalence": "All four measured module blobs and all five executed test file blobs match the rebased source-and-test commit."
 }

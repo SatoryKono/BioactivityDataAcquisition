@@ -26,15 +26,19 @@ def test_local_telemetry_refresh_uses_verified_manifest_only(monkeypatch) -> Non
     ]
 
 
+@pytest.mark.parametrize(
+    ("previous_status", "fail_count", "current_status"),
+    [("passing", 0, "passing"), ("passing", 1, "failing"), ("failing", 0, "passing")],
+)
 def test_audit_rewrite_refreshes_score_narrative_without_relabeling_history(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, previous_status, fail_count, current_status
 ):
     from scripts.engineering.qa import technical_debt_audit_registry as registry
 
     report = tmp_path / "report.md"
     report.write_text(
         "Audited commit SHA: `original`\n"
-        "Current result: debt-governance gates passing. The current architecture score `9.89`\n"
+        f"Current result: debt-governance gates {previous_status}. The current architecture score `9.89`\n"
         "replaces the historical score `9.47`; the audited SHA and date remain historical.\n",
         encoding="utf-8",
     )
@@ -42,12 +46,18 @@ def test_audit_rewrite_refreshes_score_narrative_without_relabeling_history(
     monkeypatch.setattr(
         registry,
         "build_current_audit_semantic_summary",
-        lambda *_: {"metrics": {"architecture_integral_score": 10.0}},
+        lambda *_: {
+            "metrics": {
+                "architecture_integral_score": 10.0,
+                "debt_gate_fail_count": fail_count,
+            }
+        },
     )
     refresh._rewrite_current_audit_report(
         old="same", live="same", current=SimpleNamespace(report_path="report.md")
     )
     updated = report.read_text(encoding="utf-8")
+    assert f"Current result: debt-governance gates {current_status}." in updated
     assert "architecture score `10.00`" in updated
     assert "historical score `9.47`" in updated
     assert "Audited commit SHA: `original`" in updated
@@ -72,6 +82,7 @@ def test_audit_rewrite_marks_unevaluated_snapshot_gate_as_partial_idempotently(
         lambda *_: {
             "metrics": {
                 "architecture_integral_score": 10.0,
+                "debt_gate_fail_count": 0,
                 "debt_gate_unevaluated_count": 1,
                 "debt_gate_unevaluated_names": ["debt_scorecard_budget_no_growth"],
             }

@@ -223,6 +223,8 @@ def test_lifecycle_review_report_has_specific_impact_owners() -> None:
         "reports/coverage/pr12323-missing-modules-coverage.xml",
         "reports/coverage/pr13591-iuphar-candidate-modules.xml",
         "reports/coverage/runtime-basics-targeted-5795.xml",
+        "reports/quality/target-classification-coverage-20261222.xml",
+        "reports/quality/target-classification-coverage-20261222.json",
     ],
 )
 def test_tracked_additive_coverage_xml_routes_to_inventory_freshness(

@@ -1,10 +1,233 @@
 {
-  "duplicate_files": 0,
-  "duplicate_groups": 0,
+  "duplicate_files": 42,
+  "duplicate_groups": 18,
   "exclude_patterns": [
     "reports/quality/config-contract-registry-artifact-duplication.json"
   ],
-  "groups": [],
+  "groups": [
+    {
+      "file_count": 7,
+      "paths": [
+        "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0002-pipeline_proof/batches/c31d1e03-0c42-571d-98e5-59414b063b93/rows/149d8b829f67e4bb5e80f5a97885e39dfa03b9af4178ef69f4795f2ceebdc7cf/candidates.json",
+        "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0002-pipeline_proof/batches/c31d1e03-0c42-571d-98e5-59414b063b93/rows/149d8b829f67e4bb5e80f5a97885e39dfa03b9af4178ef69f4795f2ceebdc7cf/components.json",
+        "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0002-pipeline_proof/batches/c31d1e03-0c42-571d-98e5-59414b063b93/rows/149d8b829f67e4bb5e80f5a97885e39dfa03b9af4178ef69f4795f2ceebdc7cf/evidence.json",
+        "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0002-pipeline_proof/batches/c31d1e03-0c42-571d-98e5-59414b063b93/rows/38f22e742c320d802b06bc7104bab0c37a00239d069fa4d9eb523509a1b45ab8/components.json",
+        "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0002-pipeline_proof/batches/c31d1e03-0c42-571d-98e5-59414b063b93/rows/87ec656d9e85281dbac984d9e2d701f53ed2fa0f8ea15556809c5e915efca153/components.json",
+        "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0002-pipeline_proof/batches/c31d1e03-0c42-571d-98e5-59414b063b93/rows/be6f0c9523c941351ac581eb7f6f235488538afdab9b9df7c9ee132d01959739/components.json",
+        "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0016-components.json-37517e5f3dc66819.json"
+      ],
+      "scope_counts": {
+        "config": 7
+      },
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "total_bytes": 21
+    },
+    {
+      "file_count": 3,
+      "paths": [
+        "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0002-pipeline_proof/batches/c31d1e03-0c42-571d-98e5-59414b063b93/rows/38f22e742c320d802b06bc7104bab0c37a00239d069fa4d9eb523509a1b45ab8/metrics.json",
+        "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0002-pipeline_proof/batches/c31d1e03-0c42-571d-98e5-59414b063b93/rows/87ec656d9e85281dbac984d9e2d701f53ed2fa0f8ea15556809c5e915efca153/metrics.json",
+        "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0002-pipeline_proof/batches/c31d1e03-0c42-571d-98e5-59414b063b93/rows/be6f0c9523c941351ac581eb7f6f235488538afdab9b9df7c9ee132d01959739/metrics.json"
+      ],
+      "scope_counts": {
+        "config": 3
+      },
+      "sha256": "fb97e3cdae562b819a69f069f9443aa6e90e59b191e48fd489857effed421e50",
+      "total_bytes": 315
+    },
+    {
+      "file_count": 2,
+      "paths": [
+        "configs/reference/iuphar/2026.3.1/sources/coverage/independent-evidence.json",
+        "configs/reference/iuphar/extended-v1/publishable/sources/coverage/independent-evidence.json"
+      ],
+      "scope_counts": {
+        "config": 2
+      },
+      "sha256": "0e40ee4c6368b6555ebe8c35b3ed0e00ae1f3f3017c9daf9dc9a5ac5ce6fc516",
+      "total_bytes": 85350
+    },
+    {
+      "file_count": 2,
+      "paths": [
+        "configs/reference/iuphar/extended-v1/profile.json",
+        "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/profile.json"
+      ],
+      "scope_counts": {
+        "config": 2
+      },
+      "sha256": "17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662",
+      "total_bytes": 1110
+    },
+    {
+      "file_count": 2,
+      "paths": [
+        "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0000-stage0_manifest/stage_report.json",
+        "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0008-stage0_proof_stage_report.json-354c466caff9b586.json"
+      ],
+      "scope_counts": {
+        "config": 2
+      },
+      "sha256": "354c466caff9b586bc9e3db4183fa5d7e197f1094105b8a77cd52eabc08f4504",
+      "total_bytes": 208
+    },
+    {
+      "file_count": 2,
+      "paths": [
+        "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_family.csv",
+        "configs/reference/iuphar/extended-v1/publishable/sources/reviewed/_IUPHAR_family.csv"
+      ],
+      "scope_counts": {
+        "config": 2
+      },
+      "sha256": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3",
+      "total_bytes": 253032
+    },
+    {
+      "file_count": 2,
+      "paths": [
+        "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0000-stage0_manifest/content_checks.json",
+        "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0005-stage0_proof_content_checks.json-4621ebbf4c997b60.json"
+      ],
+      "scope_counts": {
+        "config": 2
+      },
+      "sha256": "4621ebbf4c997b609277f1d80f3e6ef532711e5add40bdb6ac6abb6b9556a018",
+      "total_bytes": 3944
+    },
+    {
+      "file_count": 2,
+      "paths": [
+        "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_target.csv",
+        "configs/reference/iuphar/extended-v1/publishable/sources/reviewed/_IUPHAR_target.csv"
+      ],
+      "scope_counts": {
+        "config": 2
+      },
+      "sha256": "4756ff664c195aa5b54031d4403fe8eed8a144abfe9a6c3882978d1ec445b440",
+      "total_bytes": 18308146
+    },
+    {
+      "file_count": 2,
+      "paths": [
+        "configs/reference/iuphar/2026.3.1/targets.json",
+        "configs/reference/iuphar/extended-v1/publishable/targets.json"
+      ],
+      "scope_counts": {
+        "config": 2
+      },
+      "sha256": "7ae2abf8b7f5fc1047512c112076d08bd3c9c10e94b8e058ba8573e925c0fcb2",
+      "total_bytes": 14600384
+    },
+    {
+      "file_count": 2,
+      "paths": [
+        "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv",
+        "configs/reference/iuphar/extended-v1/publishable/sources/acquisition/raw/targets_and_families.csv"
+      ],
+      "scope_counts": {
+        "config": 2
+      },
+      "sha256": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "total_bytes": 3793820
+    },
+    {
+      "file_count": 2,
+      "paths": [
+        "configs/reference/iuphar/extended-v1/acceptance.json",
+        "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json"
+      ],
+      "scope_counts": {
+        "config": 2
+      },
+      "sha256": "a2d3784d1c0645a2a244ec7a87e4dd6af7284476d4419a2f2a3ad7e0d2c7edcc",
+      "total_bytes": 23882
+    },
+    {
+      "file_count": 2,
+      "paths": [
+        "configs/reference/iuphar/2026.3.1/sources/coverage/coverage.json",
+        "configs/reference/iuphar/extended-v1/publishable/sources/coverage/coverage.json"
+      ],
+      "scope_counts": {
+        "config": 2
+      },
+      "sha256": "b5b06e9679bf776dc3ae222ffa57df8661d11f31ab8baaf4c51e671f0a95fc6e",
+      "total_bytes": 143146
+    },
+    {
+      "file_count": 2,
+      "paths": [
+        "configs/reference/iuphar/2026.3.1/sources/acquisition/acquisition.json",
+        "configs/reference/iuphar/extended-v1/publishable/sources/acquisition/acquisition.json"
+      ],
+      "scope_counts": {
+        "config": 2
+      },
+      "sha256": "bae61522358800cd2e090524fc2d5517fadcf9784418373cb736b479003b1d02",
+      "total_bytes": 1306
+    },
+    {
+      "file_count": 2,
+      "paths": [
+        "configs/reference/iuphar/2026.3.1/sources/coverage/scope-review.json",
+        "configs/reference/iuphar/extended-v1/publishable/sources/coverage/scope-review.json"
+      ],
+      "scope_counts": {
+        "config": 2
+      },
+      "sha256": "c2a1526aaf6c64d3d7aadf872e7b9409fa33e4ac7739eb2f0491c37209da07e1",
+      "total_bytes": 1290
+    },
+    {
+      "file_count": 2,
+      "paths": [
+        "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0000-stage0_manifest/cohort_manifest.json",
+        "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0004-cohort_manifest-c7bed22a87cde7ad.json"
+      ],
+      "scope_counts": {
+        "config": 2
+      },
+      "sha256": "c7bed22a87cde7ad7f8d8c81f2c02944d8dbe79b36c07c5baf65f69dff2232aa",
+      "total_bytes": 890
+    },
+    {
+      "file_count": 2,
+      "paths": [
+        "configs/reference/iuphar/2026.3.1/projection-audit.json",
+        "configs/reference/iuphar/extended-v1/publishable/projection-audit.json"
+      ],
+      "scope_counts": {
+        "config": 2
+      },
+      "sha256": "d0de7f8dac1ab367834ef8b301f67b8a1e01e161f585c1d7ec9bc3ebdd0bf6c4",
+      "total_bytes": 304716
+    },
+    {
+      "file_count": 2,
+      "paths": [
+        "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0000-stage0_manifest/provenance_map.json",
+        "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0007-stage0_proof_provenance_map.json-eddf1c3d1753f74f.json"
+      ],
+      "scope_counts": {
+        "config": 2
+      },
+      "sha256": "eddf1c3d1753f74f429d01116161ae6aaf635c752a714dd4c44b37ba5d4f97a9",
+      "total_bytes": 602
+    },
+    {
+      "file_count": 2,
+      "paths": [
+        "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0000-stage0_manifest/conversion_ledgers.json",
+        "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0006-conversion_ledger-f4bed6e195cbf939.json"
+      ],
+      "scope_counts": {
+        "config": 2
+      },
+      "sha256": "f4bed6e195cbf939d33e9ca01889bd8dfa42bfc53a06c0d53a0d98735a211731",
+      "total_bytes": 188
+    }
+  ],
   "include_patterns": [
     "configs/**/*.csv",
     "configs/**/*.json",
@@ -34,10 +257,10 @@
     "**/*.json",
     "**/*.md"
   ],
-  "max_group_size": 0,
+  "max_group_size": 7,
   "pattern_file_counts": {
-    "configs/**/*.csv": 2,
-    "configs/**/*.json": 120,
+    "configs/**/*.csv": 11,
+    "configs/**/*.json": 467,
     "configs/**/*.yaml": 235,
     "docs/04-reference/contracts/**/*.md": 11,
     "reports/quality/*contract*.json": 5,
@@ -49,19 +272,19 @@
     "reports/quality/*registry*.json": 3,
     "tests/fixtures/contracts/**/*.json": 8,
     "tests/fixtures/contracts/**/*.yaml": 1,
-    "tests/fixtures/golden/**/*.json": 30
+    "tests/fixtures/golden/**/*.json": 33
   },
   "policy_scope": "config_contract_registry_artifact_duplication",
   "scan_root": ".",
   "schema_version": 1,
   "scope_file_counts": {
-    "config": 305,
+    "config": 661,
     "contract": 52,
-    "golden": 27,
+    "golden": 30,
     "quality_report": 8,
     "registry": 26
   },
-  "total_files": 418,
+  "total_files": 777,
   "tracked_extensions": [
     ".csv",
     ".json",

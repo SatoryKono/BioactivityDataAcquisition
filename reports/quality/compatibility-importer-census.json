@@ -1,5 +1,5 @@
 {
-  "snapshot_date": "2026-11-19",
+  "snapshot_date": "2026-12-22",
   "inventory_source": "configs/quality/compatibility_facade_inventory.yaml",
   "twin_ratchet_source": "configs/quality/compatibility_twin_module_ratchet.yaml",
   "config_root_facade_source": "configs/quality/infrastructure_config_root_facade_inventory.yaml",
@@ -35,12 +35,14 @@
       "usage_classification": "stable_public_api_with_reviewed_first_party_usage",
       "src_importers": [],
       "test_importers": [
+        "tests/unit/composition/runtime_builders/test_stereochemistry_policy.py",
         "tests/unit/interfaces/cli/commands/test_boundary_families.py",
         "tests/unit/interfaces/cli/test_cli_run_commands.py",
+        "tests/unit/interfaces/cli/test_run_debug_export_options.py",
         "tests/unit/interfaces/test_issue_10469_two_line_residuals_three.py"
       ],
       "src_importer_count": 0,
-      "test_importer_count": 3,
+      "test_importer_count": 5,
       "surface_classification": "external-facing",
       "consumer_class": "stable_public_api_with_reviewed_first_party_usage",
       "sunset_status": "external-facing"
@@ -143,11 +145,12 @@
       "usage_classification": "stable_public_api_with_reviewed_first_party_usage",
       "src_importers": [],
       "test_importers": [
+        "tests/integration/infrastructure/quarantine/test_unified_quarantine_partition.py",
         "tests/unit/interfaces/cli/commands/test_cr_8957_cli_residuals.py",
         "tests/unit/interfaces/test_issue_10520_interfaces_tail.py"
       ],
       "src_importer_count": 0,
-      "test_importer_count": 2,
+      "test_importer_count": 3,
       "surface_classification": "external-facing",
       "consumer_class": "stable_public_api_with_reviewed_first_party_usage",
       "sunset_status": "external-facing"
@@ -286,6 +289,7 @@
         "tests/e2e/conftest.py",
         "tests/unit/composition/factories/datasource/test_http_client_factory.py",
         "tests/unit/composition/runtime_builders/test_run_manifest_contract_identity_edges.py",
+        "tests/unit/composition/runtime_builders/test_stereochemistry_policy.py",
         "tests/unit/composition/test_issue_10469_composition_tail_two.py",
         "tests/unit/infrastructure/config/test_composite_config_api.py",
         "tests/unit/infrastructure/config/test_config_ci_contract.py",
@@ -302,7 +306,7 @@
         "tests/unit/interfaces/http/test_selected_run_contract_exclusions.py"
       ],
       "src_importer_count": 0,
-      "test_importer_count": 17,
+      "test_importer_count": 18,
       "surface_classification": "external-facing",
       "consumer_class": "stable_public_api_zero_first_party_src",
       "sunset_status": "external-facing",
@@ -444,12 +448,14 @@
       "usage_classification": "stable_public_api_with_reviewed_first_party_usage",
       "src_importers": [],
       "test_importers": [
+        "tests/unit/composition/runtime_builders/test_stereochemistry_policy.py",
         "tests/unit/interfaces/cli/commands/test_boundary_families.py",
         "tests/unit/interfaces/cli/test_cli_run_commands.py",
+        "tests/unit/interfaces/cli/test_run_debug_export_options.py",
         "tests/unit/interfaces/test_issue_10469_two_line_residuals_three.py"
       ],
       "src_importer_count": 0,
-      "test_importer_count": 3,
+      "test_importer_count": 5,
       "surface_classification": "external-facing",
       "consumer_class": "stable_public_api_with_reviewed_first_party_usage",
       "sunset_status": "external-facing"
@@ -552,11 +558,12 @@
       "usage_classification": "stable_public_api_with_reviewed_first_party_usage",
       "src_importers": [],
       "test_importers": [
+        "tests/integration/infrastructure/quarantine/test_unified_quarantine_partition.py",
         "tests/unit/interfaces/cli/commands/test_cr_8957_cli_residuals.py",
         "tests/unit/interfaces/test_issue_10520_interfaces_tail.py"
       ],
       "src_importer_count": 0,
-      "test_importer_count": 2,
+      "test_importer_count": 3,
       "surface_classification": "external-facing",
       "consumer_class": "stable_public_api_with_reviewed_first_party_usage",
       "sunset_status": "external-facing"
@@ -695,6 +702,7 @@
         "tests/e2e/conftest.py",
         "tests/unit/composition/factories/datasource/test_http_client_factory.py",
         "tests/unit/composition/runtime_builders/test_run_manifest_contract_identity_edges.py",
+        "tests/unit/composition/runtime_builders/test_stereochemistry_policy.py",
         "tests/unit/composition/test_issue_10469_composition_tail_two.py",
         "tests/unit/infrastructure/config/test_composite_config_api.py",
         "tests/unit/infrastructure/config/test_config_ci_contract.py",
@@ -711,7 +719,7 @@
         "tests/unit/interfaces/http/test_selected_run_contract_exclusions.py"
       ],
       "src_importer_count": 0,
-      "test_importer_count": 17,
+      "test_importer_count": 18,
       "surface_classification": "external-facing",
       "consumer_class": "stable_public_api_zero_first_party_src",
       "sunset_status": "external-facing",
@@ -982,7 +990,7 @@
       "consumer_class": "stable_public_api_zero_first_party_src",
       "sunset_status": "external-facing",
       "src_importer_count": 0,
-      "test_importer_count": 17
+      "test_importer_count": 18
     }
   ],
   "retained_public_export_owner_usage_map": [
@@ -1126,7 +1134,7 @@
       "consumer_class": "stable_public_api_zero_first_party_src",
       "sunset_status": "external-facing",
       "src_importer_count": 0,
-      "test_importer_count": 17
+      "test_importer_count": 18
     }
   ],
   "first_safe_removal_wave": {

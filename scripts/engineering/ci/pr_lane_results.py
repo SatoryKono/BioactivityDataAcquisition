@@ -2834,6 +2834,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "reports/coverage/pr13972-postmerge-coverage.xml",
             "reports/coverage/runtime-basics-targeted-5795.xml",
             "reports/quality/ex007-candidate-coverage.xml",
+            "reports/quality/target-classification-coverage-20261222.xml",
+            "reports/quality/target-classification-coverage-20261222.json",
             "configs/quality/pr14173-parent-modules-coverage.xml",
         ),
         MODULE_COVERAGE_INVENTORY_FRESHNESS_TESTS,
