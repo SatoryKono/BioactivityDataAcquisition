@@ -9,7 +9,6 @@ from hashlib import sha256
 import pytest
 
 from bioetl.domain.normalization.json import serialize_json_canonical as canonical
-from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.infrastructure.adapters.iuphar.ec_projection import (
     ec_projection,
     enzyme_subclass_projection,
@@ -17,6 +16,7 @@ from bioetl.infrastructure.adapters.iuphar.ec_projection import (
 )
 from bioetl.infrastructure.adapters.iuphar.ec_source_replay import (
     ChemblECReference,
+    _matches_source_projection,
     matches_historical_005,
     valid_bound_chembl_ec,
 )
@@ -218,8 +218,9 @@ def test_contract_mode_is_external_to_observation(historical):
     row = {**data, **projection}
     assert matches_historical_005(row, document=doc, reference=ref) is historical
     assert valid_bound_chembl_ec(row, document=doc, reference=ref) is not historical
-    assert not valid_ec_decision({}, source_projection=projection)
-    assert not valid_ec_decision(row, source_projection={})
+    assert not _matches_source_projection({}, projection)
+    assert not _matches_source_projection(row, {})
+    assert not valid_bound_chembl_ec(data, document=doc, reference=ref)
     assert not valid_bound_chembl_ec(row, document=doc + b" ", reference=ref)
     assert not valid_bound_chembl_ec(row, document=b"", reference=ref)
     for mutation in (

@@ -108,6 +108,17 @@ def _matches_scope(row: Mapping[str, object], source: Mapping[str, object]) -> b
     return "primary_component_id" in row and "component_accessions" in row
 
 
+def _matches_source_projection(
+    row: Mapping[str, object], expected: Mapping[str, str]
+) -> bool:
+    """Require the full projection built from separately pinned source bytes."""
+    fields = ("ec_top_level_categories", "ec_assignment_status", "ec_evidence")
+    return all(
+        isinstance(row.get(key), str) and row[key] == expected.get(key)
+        for key in fields
+    )
+
+
 def _matches_ec(
     row: Mapping[str, object],
     document: bytes,
@@ -125,7 +136,7 @@ def _matches_ec(
         expected = ec_projection(
             prepared, allow_preliminary=True, component_identity_only=True
         )
-        return valid_ec_decision(row, source_projection=expected)
+        return _matches_source_projection(row, expected) and valid_ec_decision(row)
     except (AttributeError, IndexError, KeyError, TypeError, ValueError):
         return False
 
