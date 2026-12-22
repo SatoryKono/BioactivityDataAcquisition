@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import suppress
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -158,6 +158,9 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
     _catalog_reader: RunManifestCatalogReader = field(
         default_factory=RunManifestCatalogReader, init=False, repr=False, compare=False
     )
+    _catalog_inflight: Future[tuple[RunManifest, ...]] | None = field(
+        default=None, init=False, repr=False, compare=False
+    )
 
     def verify_replay_objects(self, manifest: RunManifest) -> dict[str, bool]:
         """Check saved objects against this manifest at read time."""
@@ -298,21 +301,35 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
         started_at = perf_counter()
         status = "success"
         try:
-            with (
-                self._catalog_reader.lock,
-                ThreadPoolExecutor(max_workers=_MANIFEST_READ_WORKERS) as executor,
-            ):
-                manifests = self._catalog_reader.read(
-                    self.base_path,
-                    lambda: (
-                        self.base_path.glob("*.json"),
-                        (self.base_path / "_by_run_id").glob("*.txt"),
-                    ),
-                    self._read_catalog_manifest_file,
-                    self._validate_catalog_history,
-                    executor,
-                    self.catalog_index_path,
-                )
+            with self._catalog_reader.lock:
+                scan = self._catalog_inflight
+                leader = scan is None
+                if scan is None:
+                    scan = Future()
+                    self._catalog_inflight = scan
+            if leader:
+                try:
+                    with ThreadPoolExecutor(
+                        max_workers=_MANIFEST_READ_WORKERS
+                    ) as executor:
+                        result = self._catalog_reader.read(
+                            self.base_path,
+                            lambda: (
+                                self.base_path.glob("*.json"),
+                                (self.base_path / "_by_run_id").glob("*.txt"),
+                            ),
+                            self._read_catalog_manifest_file,
+                            self._validate_catalog_history,
+                            executor,
+                            self.catalog_index_path,
+                        )
+                    scan.set_result(result)
+                except BaseException as error:
+                    scan.set_exception(error)
+                finally:
+                    with self._catalog_reader.lock:
+                        self._catalog_inflight = None
+            manifests = scan.result()
             if not manifests:
                 status = "miss"
             return manifests

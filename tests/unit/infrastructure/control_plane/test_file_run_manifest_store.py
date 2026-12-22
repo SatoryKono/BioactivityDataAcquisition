@@ -74,6 +74,59 @@ def test_repeated_catalog_decodes_identical_contents_once(tmp_path) -> None:
     assert stats.hits == 0
 
 
+@pytest.mark.parametrize("fail", [False, True])
+def test_concurrent_catalog_callers_share_inflight_scan_and_retry_after_error(
+    tmp_path, monkeypatch, fail
+) -> None:
+    from concurrent.futures import Future, ThreadPoolExecutor
+    from threading import Event
+
+    from bioetl.infrastructure.control_plane import (
+        _run_manifest_catalog_reader as reader,
+    )
+
+    store = FileRunManifestStore(base_path=tmp_path)
+    manifest = make_run_manifest(manifest_id="shared-catalog")
+    store.save(manifest)
+    original = reader._catalog_signature
+    started, waiting, release = Event(), Event(), Event()
+    signatures = []
+
+    class ObservedFuture(Future):
+        def result(self, timeout=None):
+            waiting.set()
+            return super().result(timeout)
+
+    def controlled_scan(*args):
+        signatures.append(1)
+        if len(signatures) == 1:
+            started.set()
+            assert release.wait(5)
+            if fail:
+                raise OSError("catalog unreadable")
+        return original(*args)
+
+    monkeypatch.setattr(manifest_store_module, "Future", ObservedFuture)
+    monkeypatch.setattr(reader, "_catalog_signature", controlled_scan)
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        first = executor.submit(store.list_all)
+        try:
+            assert started.wait(5)
+            second = executor.submit(store.list_all)
+            assert waiting.wait(5)
+        finally:
+            release.set()
+        for result in (first, second):
+            if fail:
+                with pytest.raises(OSError, match="catalog unreadable"):
+                    result.result(5)
+            else:
+                assert result.result(5) == (manifest,)
+    assert len(signatures) == (1 if fail else 2)
+    assert store.list_all() == (manifest,)
+    assert len(signatures) == 3
+
+
 def test_catalog_reuses_only_unchanged_verified_files(tmp_path, monkeypatch) -> None:
     store = FileRunManifestStore(base_path=tmp_path)
     first = make_run_manifest(manifest_id="cached-a")

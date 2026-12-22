@@ -27,7 +27,7 @@ from bioetl.infrastructure.storage.file_metadata_index import (
 
 # Overlap independent reads across the bind mount; a single reader owns the
 # catalog even when several dashboard routes request it concurrently.
-MANIFEST_READ_WORKERS = 8
+MANIFEST_READ_WORKERS = 12
 
 
 def _entry_signature(path: Path) -> tuple[str, FileStatSignature] | None:
@@ -88,7 +88,7 @@ class RunManifestCatalogReader:
         executor: ThreadPoolExecutor,
         index_path: Path | None = None,
     ) -> tuple[RunManifest, ...]:
-        """Read under the caller's operation lock and owned executor."""
+        """Read under the caller's exclusive scan ownership and executor."""
         try:
             return self._read_stable(
                 base_path, paths, load, validate, executor, index_path
