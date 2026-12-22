@@ -69,9 +69,12 @@ def test_duplicate_overwrite_keeps_risk_type_until_increase() -> None:
         "bioetl_trust_replay_blocker_events_total", "duplicate_overwrite_risk"
     )
     alias = _rule_expr("bioetl_trb_e")
-    assert "sum by (pipeline, run_type, risk_type)" in family
+    assert (
+        family
+        == 'bioetl_replay_duplicate_overwrite_risk_total{risk_type=~"duplicate|overwrite"}'
+    )
     assert " or " not in family
-    assert "risk_type" in alias
+    assert alias == "bioetl_trust_replay_blocker_events_total"
     assert "increase(" not in family
     assert "increase(" not in alias
 

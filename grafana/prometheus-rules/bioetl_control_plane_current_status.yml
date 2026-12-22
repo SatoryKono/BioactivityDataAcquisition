@@ -197,8 +197,19 @@ groups:
       - record: bioetl_cpl
         expr: clamp_max(bioetl_manifest_ledger_failures_15m, 2)
 
+      # Presence (907) and measurable counter increases (891/893) are distinct.
       - record: bioetl_cpt
-        expr: (bioetl_control_plane_telemetry_missing_5m > bool 0) or bioetl_control_plane_run_type_universe
+        expr: >-
+          max by (pipeline, run_type) (
+            label_replace((bioetl_control_plane_telemetry_missing_5m > bool 0), "gap", "presence", "", "")
+            or label_replace((bioetl_control_plane_run_type_universe unless on (pipeline, run_type)
+              (min by (pipeline, run_type) (count_over_time(bioetl_control_plane_manifest_writes_total{status="failed"}[15m])) >= 2)), "gap", "manifest", "", "")
+            or label_replace((bioetl_control_plane_run_type_universe unless on (pipeline)
+              (min by (pipeline) (count_over_time(bioetl_control_plane_ledger_appends_total{status="failed"}[15m])) >= 2)), "gap", "ledger", "", "")
+            or label_replace((bioetl_control_plane_run_type_universe unless on (pipeline, run_type)
+              (count by (pipeline, run_type) ((min by (pipeline, run_type, risk_type)
+                (count_over_time(bioetl_replay_duplicate_overwrite_risk_total{risk_type=~"duplicate|overwrite"}[15m])) >= 2)) == 2)), "gap", "risk", "", "")
+          ) or bioetl_control_plane_run_type_universe
 
       - record: bioetl_checkpoint_age_seconds
         expr: >-
@@ -367,7 +378,7 @@ groups:
         labels:
           family: duplicate_overwrite_risk
         expr: >-
-          sum by (pipeline, run_type, risk_type) (bioetl_replay_duplicate_overwrite_risk_total)
+          bioetl_replay_duplicate_overwrite_risk_total{risk_type=~"duplicate|overwrite"}
 
       - record: bioetl_trust_replay_blocker_events_total
         labels:
@@ -397,66 +408,21 @@ groups:
           )
 
       # Fixed 30m fail-rate severity for Trust id=132 / id=133 (#9595).
-      # 0=OK, 1=any failure, 2=fail rate >10%. Empty when the 30m increase is empty.
+      # -1=NO OBSERVATIONS, 0=OK, 1=any failure, 2=fail rate >10%.
+      # Missing counter samples remain unknown.
       - record: bioetl_control_plane_manifest_fail_severity_30m
         expr: >-
-          (
-            (
-              sum by (pipeline, run_type) (
-                increase(bioetl_control_plane_manifest_writes_total{status="failed"}[30m])
-              )
-              / clamp_min(
-                sum by (pipeline, run_type) (
-                  increase(bioetl_control_plane_manifest_writes_total[30m])
-                ),
-                1
-              )
-            ) > bool 0
-          )
-          +
-          (
-            (
-              sum by (pipeline, run_type) (
-                increase(bioetl_control_plane_manifest_writes_total{status="failed"}[30m])
-              )
-              / clamp_min(
-                sum by (pipeline, run_type) (
-                  increase(bioetl_control_plane_manifest_writes_total[30m])
-                ),
-                1
-              )
-            ) > bool 0.1
-          )
+          (((sum by (pipeline, run_type) (increase(bioetl_control_plane_manifest_writes_total{status="failed"}[30m])) / sum by (pipeline, run_type) (increase(bioetl_control_plane_manifest_writes_total[30m]))) > bool 0)
+          + ((sum by (pipeline, run_type) (increase(bioetl_control_plane_manifest_writes_total{status="failed"}[30m])) / sum by (pipeline, run_type) (increase(bioetl_control_plane_manifest_writes_total[30m]))) > bool 0.1))
+          and (sum by (pipeline, run_type) (increase(bioetl_control_plane_manifest_writes_total[30m])) > 0)
+          or ((sum by (pipeline, run_type) (increase(bioetl_control_plane_manifest_writes_total[30m])) == 0) * 0 - 1)
 
       - record: bioetl_control_plane_ledger_fail_severity_30m
         expr: >-
-          (
-            (
-              sum by (pipeline) (
-                increase(bioetl_control_plane_ledger_appends_total{status="failed"}[30m])
-              )
-              / clamp_min(
-                sum by (pipeline) (
-                  increase(bioetl_control_plane_ledger_appends_total[30m])
-                ),
-                1
-              )
-            ) > bool 0
-          )
-          +
-          (
-            (
-              sum by (pipeline) (
-                increase(bioetl_control_plane_ledger_appends_total{status="failed"}[30m])
-              )
-              / clamp_min(
-                sum by (pipeline) (
-                  increase(bioetl_control_plane_ledger_appends_total[30m])
-                ),
-                1
-              )
-            ) > bool 0.1
-          )
+          (((sum by (pipeline) (increase(bioetl_control_plane_ledger_appends_total{status="failed"}[30m])) / sum by (pipeline) (increase(bioetl_control_plane_ledger_appends_total[30m]))) > bool 0)
+          + ((sum by (pipeline) (increase(bioetl_control_plane_ledger_appends_total{status="failed"}[30m])) / sum by (pipeline) (increase(bioetl_control_plane_ledger_appends_total[30m]))) > bool 0.1))
+          and (sum by (pipeline) (increase(bioetl_control_plane_ledger_appends_total[30m])) > 0)
+          or ((sum by (pipeline) (increase(bioetl_control_plane_ledger_appends_total[30m])) == 0) * 0 - 1)
 
       # Expected families for the historical replay-blocker count.
       - record: bioetl_trust_replay_blocker_expected
@@ -550,7 +516,7 @@ groups:
       # Short aliases keep the range query within the dashboard's expression budget.
       # risk_type stays on the alias so increase[$__range] runs per counter.
       - record: bioetl_trb_e
-        expr: sum by (pipeline, run_type, family, counting_scope, risk_type) (bioetl_trust_replay_blocker_events_total)
+        expr: bioetl_trust_replay_blocker_events_total
       - record: bioetl_trb_i
         labels:
           family: integrity

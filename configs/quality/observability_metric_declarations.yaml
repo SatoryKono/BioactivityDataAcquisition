@@ -11,6 +11,8 @@ recording_rule_metrics:
   - bioetl_control_plane_run_type_universe
   - bioetl_control_plane_telemetry_gap
   - bioetl_control_plane_telemetry_missing_5m
+  - bioetl_cp_alert_scoped
+  - bioetl_cp_alert_shared
   - bioetl_cpl
   - bioetl_cpr
   - bioetl_cpt
@@ -79,6 +81,7 @@ recording_rule_metrics:
   - bioetl_provider_health_check_total_12h
   - bioetl_provider_health_check_total_15m
   - bioetl_provider_health_status_fresh
+  - bioetl_provider_hist_observations_30m
   - bioetl_provider_range_operational_ok
   - bioetl_pstatus
   - bioetl_replay_safety_blockers_15m

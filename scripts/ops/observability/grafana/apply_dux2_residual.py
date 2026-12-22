@@ -381,7 +381,7 @@ def incident_depth() -> None:
             table_panel(
                 2002,
                 "Suspects · Runtime blockers",
-                "topk(10, max by (pipeline, run_type, reason) (bioetl_runtime_current_blocker_reason) > 0)",
+                "max by (pipeline, run_type, reason) (bioetl_runtime_current_blocker_reason) > 0",
                 x=0,
                 y=y,
                 w=8,
@@ -394,7 +394,7 @@ def incident_depth() -> None:
             table_panel(
                 2003,
                 "Suspects · Provider causes",
-                "topk(10, max by (provider, cause) (bioetl_provider_current_cause) > 0)",
+                "max by (provider, cause) (bioetl_provider_current_cause) > 0",
                 x=8,
                 y=y,
                 w=8,
@@ -407,7 +407,7 @@ def incident_depth() -> None:
             table_panel(
                 2004,
                 "Suspects · DQ reasons",
-                "topk(10, max by (pipeline, reason) (bioetl_dq_current_reason) > 0)",
+                "max by (pipeline, reason) (bioetl_dq_current_reason) > 0",
                 x=16,
                 y=y,
                 w=8,

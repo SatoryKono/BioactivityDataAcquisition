@@ -10,7 +10,7 @@ _HISTORY_KEY = "history_key"
 _CLOCK_KEY = "alert_clock_key"
 _SCOPE_FIELDS = (
     '"alertname","pipeline","provider","instance","job","severity","run_type","entity",'
-    '"stage","invariant","event_type","operation","replay_capability","strict_requirement","status","drift_type","layer","ref_type","store","metric","anomaly_type","table","adapter","rule_group","workflow","reason","service","container","name"'
+    '"stage","invariant","event_type","operation","replay_capability","strict_requirement","status","drift_type","layer","ref_type","store","metric","anomaly_type","table","adapter","rule_group","workflow","reason","service","container","name","project","stack"'
 )
 _SCOPE_VARIABLE = "alert_history"
 _CAPTION_VARIABLE = "alert_history_caption"
@@ -38,18 +38,22 @@ _ALERT_HISTORY_DESCRIPTION = (
     "No active alerts requires recent self-scrapes and successful evaluations "
     "across the configured alert groups. Telemetry missing marks coverage gaps. "
     "Query errors use Grafana's panel error indicator. The minimum query step "
-    "is 30 seconds and the dashboard uses browser time."
+    "is 30 seconds and the dashboard uses browser time. Old scope links must be "
+    "reopened from the current alert list."
 )
 _ALERT_TABLE_DESCRIPTION = (
     " Select an alert name to open its history with the same raw alert scope and period. "
     "Since shows the active start for the raw alert scope using "
     "the dashboard timezone (browser time). Source start time can be Unknown."
+    " Docker alert history is scoped by project and stack. Reopen history from the "
+    "matching current row to refresh links created before this scope extension."
 )
 
 
 def alert_history_key(expression: str) -> str:
     """Derive the row scope before changing presentation labels."""
-    return f'label_join({expression},"{_HISTORY_KEY}",";",{_SCOPE_FIELDS})'
+    joined = f'label_join({expression},"{_HISTORY_KEY}",";",{_SCOPE_FIELDS})'
+    return f'label_replace({joined},"{_HISTORY_KEY}","$1;v2","{_HISTORY_KEY}","(.*)")'
 
 
 def _alert_clock_key(expression: str) -> str:
@@ -58,7 +62,7 @@ def _alert_clock_key(expression: str) -> str:
 
 def scope_current_alerts(expression: str) -> str:
     """Retain the raw identity for the activation time lookup."""
-    scope = f'label_join({expression},"scope_object"," / ","pipeline","provider","run_type","entity")'
+    scope = f'label_join({expression},"scope_object"," / ","pipeline","provider","run_type","entity","project","stack")'
     scope = f'label_replace({scope},"scope_object","$1","scope_object","(.*?)( / )+$")'
     scope = f'label_replace({scope},"scope_object","$1 / $2","scope_object","^(.*) /  / (.*)$")'
     return _alert_clock_key(scope)
@@ -81,6 +85,14 @@ def _selected_history_key() -> str:
     # Grafana doublequote supplies a quoted PromQL string. Compare the original
     # scope literally, including dots in pipeline names or addresses.
     return 'label_replace(vector(1),"history_key",${alert_history:doublequote},"","")'
+
+
+def _valid_history_selection() -> str:
+    selected = _selected_history_key()
+    return (
+        f'(label_replace({selected},"valid_scope","1","history_key","(^$|.*;v2)") '
+        'and on(valid_scope) label_replace(vector(1),"valid_scope","1","",""))'
+    )
 
 
 def _history_caption_query() -> str:
@@ -357,6 +369,8 @@ def _stamp_alert_range(history: dict) -> None:
             "refId": "B",
             "expr": (
                 f"(((count({active}) > 0) * 0 + 3) or vector(4)) and on() ({coverage})"
+                f" and on() {_valid_history_selection()}"
+                f" or on() ((vector(1) unless on() {_valid_history_selection()}) * 0 + 6)"
                 " or on() vector(5)"
             ),
             "legendFormat": "Alert history coverage",
@@ -382,6 +396,7 @@ def _stamp_alert_range(history: dict) -> None:
             "3": {"text": "ALERT OBSERVED", "color": "blue"},
             "4": {"text": "No active alerts", "color": "green"},
             "5": {"text": "Telemetry missing", "color": "gray"},
+            "6": {"text": "STALE LINK · Reopen alert", "color": "orange"},
         }
     )
     history["title"] = f"Track ${{{_CAPTION_VARIABLE}}}"
