@@ -41,6 +41,7 @@ def test_security_inventory_reviews_route_to_source_qualification_tests(audit):
         "configs/quality/external_resource_inventory_15174_catalog_review.json",
         "configs/quality/external_resource_inventory_15174_main_review.json",
         "configs/quality/external_resource_inventory_pr15181_singleflight_review.json",
+        "configs/quality/external_resource_inventory_15174_browser_freshness_review.json",
         "configs/quality/external_resource_inventory_pr13951_review.json",
         "configs/quality/external_resource_inventory_pr13952_review.json",
         "configs/quality/external_resource_inventory_pr13953_review.json",
@@ -188,6 +189,18 @@ def test_security_backport_inputs_select_executable_security_contracts(
     owner = "tests/architecture/test_picomatch_backport.py"
     assert owner in affected_pytest_targets([changed], repo_root=root)
     assert owner in build_shadow_compare([changed], repo_root=root)["selected"]
+
+
+def test_static_lifecycle_review_routes_to_registry_and_expiry_owners() -> None:
+    root = Path(__file__).resolve().parents[5]
+    report = "reports/quality/scripts-lifecycle-static-review-20261222.json"
+    owners = {
+        "tests/architecture/test_scripts_lifecycle_registry.py",
+        "tests/architecture/test_scripts_lifecycle_fast_guard.py",
+        "tests/unit/scripts/repo/test_check_scripts_inventory_lifecycle.py",
+    }
+    assert owners <= set(affected_pytest_targets([report], repo_root=root))
+    assert owners <= set(build_shadow_compare([report], repo_root=root)["selected"])
 
 
 def test_lifecycle_review_report_has_specific_impact_owners() -> None:

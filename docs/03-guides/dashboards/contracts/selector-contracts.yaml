@@ -37,6 +37,7 @@ catalog_availability:
   cold_start: bounded_wait_then_typed_503_or_504
   stale_display: '[STALE catalog]'
   dashboard_snapshot_opt_in: dashboard_snapshot=1
+  dashboard_stale_refresh: bounded_wait_within_request_deadline_then_eligible_stale_or_typed_unavailable
   dashboard_status_badge: selector_catalog_availability
   dashboard_snapshot_scope: workflow_pipeline_run_type_and_run_id_options
   dashboard_snapshot_unavailable: http_200_with_typed_source_failure

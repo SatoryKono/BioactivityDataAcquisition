@@ -645,9 +645,11 @@ async def test_dashboard_catalog_returns_explicit_unavailable_snapshot(
 ) -> None:
     host = _RoutingHost()
     received = []
+    freshness_deadlines = []
 
-    async def unavailable(_cache, query, *_args, **_kwargs):
+    async def unavailable(_cache, query, *_args, **kwargs):
         received.append(query)
+        freshness_deadlines.append(kwargs["freshness_deadline"])
         raise ForensicEndpointUnavailable(reason=reason, status_code=source_http_status)
 
     monkeypatch.setattr(type(host._selector_catalog.options), "read", unavailable)
@@ -666,6 +668,7 @@ async def test_dashboard_catalog_returns_explicit_unavailable_snapshot(
     assert strict_payload["status"] == "unavailable"
     assert strict_payload["reason"] == reason
 
+    dashboard_started = routing_support.time.monotonic()
     await routing_support.handle_control_plane_filter_options(
         host, _Writer(), {**scope, "dashboard_snapshot": "1"}
     )
@@ -683,6 +686,12 @@ async def test_dashboard_catalog_returns_explicit_unavailable_snapshot(
     assert host.sent[-1][1] == source_http_status
     assert host.sent[-1][2] == strict_payload
     assert received == [scope, scope, unsupported]
+    assert freshness_deadlines[0] is None and freshness_deadlines[2] is None
+    assert (
+        dashboard_started
+        <= freshness_deadlines[1] - 20.0
+        <= routing_support.time.monotonic()
+    )
 
 
 @pytest.mark.asyncio
