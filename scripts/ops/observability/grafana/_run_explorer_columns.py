@@ -54,6 +54,7 @@ _COLORS = {
     "TREE_MISSING": "red",
     "LAYOUT_UNHEALTHY": "red",
     "IDENTITY_UNHEALTHY": "red",
+    "INDEX_READ_ERROR": "red",
     "REPORT IDENTITY MISMATCH": "red",
     "UNSUPPORTED REPORT SCHEMA": "red",
     "REPORT INVALID": "red",

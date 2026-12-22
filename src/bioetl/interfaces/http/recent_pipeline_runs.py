@@ -36,9 +36,14 @@ from bioetl.interfaces.http._recent_run_presentation import (
 from bioetl.interfaces.http._recent_run_presentation import (
     timing_fields as _timing_fields,
 )
-from bioetl.interfaces.http.run_report_index import _normalize_list_owner
+from bioetl.interfaces.http.run_report_index import (
+    INDEX_READ_ERROR_MESSAGE,
+    PARTIAL_READ_ERROR_MESSAGE,
+    _normalize_list_owner,
+)
 from bioetl.interfaces.http.run_report_ops import (
     ReportArtifactError,
+    _diagnostic_index_item,
     _validated_artifact_paths,
     list_pipeline_run_report_payloads,
     load_pipeline_run_report_artifact,
@@ -122,6 +127,21 @@ def _workflow_name(record: SelectorRecord) -> str:
 
 def _workflow_run_id(record: SelectorRecord) -> str:
     return _present_label(record.manifest.workflow_run_id) or "—"
+
+
+def row_matches_workflow_scope(
+    row: dict[str, object], workflows: tuple[str, ...]
+) -> bool:
+    """Match declared workflow or pipeline-fallback selector tokens for parentless runs."""
+    if not workflows:
+        return True
+    declared = _present_label(row.get("workflow_id"))
+    if declared is not None:
+        return declared in workflows
+    pipeline = _present_label(row.get("pipeline"))
+    return pipeline is not None and (
+        pipeline in workflows or f"workflow_{pipeline}" in workflows
+    )
 
 
 def _merge_record(row: dict[str, object], record: SelectorRecord) -> dict[str, object]:
@@ -214,11 +234,61 @@ def _row_matches_scope(
     run_types: tuple[str, ...],
     lookup_run_id: str,
 ) -> bool:
-    if workflows and row.get("workflow_id") not in workflows:
+    if not row_matches_workflow_scope(row, workflows):
         return False
     if run_types and row.get("run_type") not in run_types:
         return False
     return not lookup_run_id or row["run_id"] == lookup_run_id
+
+
+def _final_recent_payload(
+    *,
+    payload: dict[str, object],
+    items: list[dict[str, object]],
+    pipeline: str | None,
+    manifest_port: RunManifestPort | None,
+) -> dict[str, object]:
+    raw_read_errors = payload.get("index_read_errors", 0)
+    index_read_errors = raw_read_errors if isinstance(raw_read_errors, int) else 0
+    catalog_state = "available" if manifest_port is not None else "unavailable"
+    if index_read_errors > 0 and not items:
+        return {
+            **payload,
+            "items": [
+                _diagnostic_index_item(
+                    kind="pipeline",
+                    owner=_normalize_list_owner(pipeline),
+                    index_state="read_error",
+                    message=INDEX_READ_ERROR_MESSAGE,
+                )
+            ],
+            "count": 0,
+            "index_state": "read_error",
+            "index_state_message": INDEX_READ_ERROR_MESSAGE,
+            "catalog_state": catalog_state,
+            "order_by": "started_at_desc",
+        }
+    index_state = (
+        "partial_read_error"
+        if index_read_errors > 0
+        else "ok"
+        if items
+        else "valid_empty"
+    )
+    index_state_message = (
+        PARTIAL_READ_ERROR_MESSAGE
+        if index_read_errors > 0
+        else "Latest launches by started_at; manifest creation is the explicit fallback."
+    )
+    return {
+        **payload,
+        "items": items,
+        "count": len(items),
+        "index_state": index_state,
+        "index_state_message": index_state_message,
+        "catalog_state": catalog_state,
+        "order_by": "started_at_desc",
+    }
 
 
 def list_recent_pipeline_runs(
@@ -251,7 +321,12 @@ def list_recent_pipeline_runs(
         selected_run_id=selected_run_id,
         store=store,
     )
-    if payload["index_state"] not in {"ok", "valid_empty"}:
+    if payload["index_state"] not in {
+        "ok",
+        "valid_empty",
+        "partial_read_error",
+        "read_error",
+    }:
         return payload
     if manifest_port is None:
         raise RuntimeError(
@@ -305,22 +380,23 @@ def list_recent_pipeline_runs(
     items = [dict(row) for row in items[:limit]]
     observed_at = now or current_utc_time()
     _present_page(items, root, manifest_port, observed_at, selected_run_id, resolver)
-    return {
-        **payload,
-        "items": items,
-        "count": len(items),
-        "index_state": "ok" if items else "valid_empty",
-        "index_state_message": "Latest launches by started_at; manifest creation is the explicit fallback.",
-        "catalog_state": "available" if manifest_port is not None else "unavailable",
-        "order_by": "started_at_desc",
-    }
+    return _final_recent_payload(
+        payload=payload,
+        items=items,
+        pipeline=pipeline,
+        manifest_port=manifest_port,
+    )
 
 
 def _report_rows(payload: dict[str, object]) -> list[dict[str, object]]:
     items = payload.get("items")
     if not isinstance(items, list):
         raise RuntimeError("Run report index returned invalid items")
-    return [dict(item) for item in items if isinstance(item, dict)]
+    return [
+        dict(item)
+        for item in items
+        if isinstance(item, dict) and item.get("row_kind") != "diagnostic"
+    ]
 
 
 def _unavailable_report(label: str, url: str = "") -> dict[str, object]:
