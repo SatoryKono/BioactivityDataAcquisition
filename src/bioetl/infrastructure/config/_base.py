@@ -112,6 +112,10 @@ class Settings(StoragePathSettingsMixin, BaseSettings):
     """Base directory for all data storage (bronze, silver, gold, checkpoints)."""
     archive_root: Path | None = Field(default=None)
     """Optional separate local archive root; no archive availability is assumed."""
+    manifest_catalog_index_path: Path | None = Field(
+        default=None,
+        description="Optional writable derived manifest catalog index path",
+    )
 
     pipeline: PipelineSettings = Field(default_factory=PipelineSettings)
     observability: ObservabilitySettings = Field(default_factory=ObservabilitySettings)
@@ -181,7 +185,13 @@ class Settings(StoragePathSettingsMixin, BaseSettings):
         """Coerce invalid or non-positive timeout values back to the safe default."""
         return coerce_silver_dedup_timeout_seconds(value)
 
-    @field_validator("report_root", "dashboard_data_root", "runtime_source_id", mode="before")  # fmt: skip
+    @field_validator(
+        "report_root",
+        "dashboard_data_root",
+        "runtime_source_id",
+        "manifest_catalog_index_path",
+        mode="before",
+    )
     @classmethod
     def _empty_runtime_setting_to_none(cls, value: object) -> object:
         """Normalize blank optional environment values to ``None``."""

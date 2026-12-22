@@ -459,10 +459,11 @@ late_recovery_finish() {
 catalog_prepared_payload() {
   # Older backends have no preparation gate. For a backend advertising it,
   # admit a full profile only after its bounded startup validation succeeds.
-  if ! printf '%s' "$1" | grep -Eq '"catalog_prepared"[[:space:]]*:'; then
+  local _catalog_payload="$1"
+  if ! printf '%s' "${_catalog_payload}" | grep -Eq '"catalog_prepared"[[:space:]]*:'; then
     return 0
   fi
-  printf '%s' "$1" | grep -Eq '"catalog_prepared"[[:space:]]*:[[:space:]]*true([,}[:space:]]|$)'
+  printf '%s' "${_catalog_payload}" | grep -Eq '"catalog_prepared"[[:space:]]*:[[:space:]]*true([,}[:space:]]|$)'
 }
 
 late_recovery_identity() {

@@ -1,14 +1,15 @@
 {
   "schema_version": 1,
   "catalog_ref": "ec7999c1852ace915eb77e61a81a61d60d200842",
-  "source_ref": "0fa5757bfbddc6d0f65b8fa9003f5a19e7764301",
+  "source_ref": "cc552d9d060940cbee8cdf654b3e83b2d60de461",
   "source_reviews": {
     "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": "Retain the operation-owned bounded executor and context-managed manifest read; enumerate authoritative directories with iterdir, distinguish missing directories from permission failures, and delegate pure ancestry validation.",
     "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_index.py": "Optional derived index: gzip.open owns a scoped read stream; atomic_write delegates atomic publication and GzipFile wraps the existing destination stream with lexical closure. No runtime lifecycle claim.",
     "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_reader.py": "Store-local lock and validated metadata snapshots coalesce repeat reads. Directory enumeration and executor belong to FileRunManifestStore.list_all; propagate non-missing directory failures. Optional index failures use an injected LoggerPort, preserving the successful source-read outcome. No additional external handles acquired.",
     "src/bioetl/infrastructure/storage/file_metadata_index.py": "Expose the existing file-stat fingerprint for catalog validation; existing path.read_text context ownership unchanged.",
-    "src/bioetl/composition/bootstrap/assembly/health_server.py": "Pass a distinct derived index location and a structured logger to the existing file-backed store factory. Logger bootstrap delegates to the existing composition owner; no new persistent handle or transfer.",
-    "src/bioetl/application/observability/control_plane_integrity_metrics.py": "Group history reads by run within one metrics refresh, preserving independent manifest slice verification. Delegates to existing ledger ports; no new resource acquisition."
+    "src/bioetl/composition/bootstrap/assembly/health_server.py": "Pass a distinct configurable derived index location and a structured logger to the existing file-backed store factory. Logger bootstrap delegates to the existing composition owner; no new persistent handle or transfer. Docker selects the existing writable state mount.",
+    "src/bioetl/application/observability/control_plane_integrity_metrics.py": "Group history reads by run within one metrics refresh, preserving independent manifest slice verification. Delegates to existing ledger ports; no new resource acquisition.",
+    "src/bioetl/infrastructure/config/_base.py": "Add typed optional index location and normalize blank values using the existing settings validator. No file acquisition, no additional runtime lifetime."
   },
   "expression_updates": {
     "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": {

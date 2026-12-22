@@ -64,6 +64,8 @@ from bioetl.domain.ports.health_check import HealthCheckResult, HealthStatePort
 from bioetl.domain.types import HealthStatus
 from bioetl.infrastructure.observability.noop_logger import NoOpLogger
 from bioetl.infrastructure.observability.prometheus_metrics import PrometheusMetrics
+from bioetl.infrastructure.config.settings_api import Settings
+from bioetl.infrastructure.control_plane import FileRunManifestStore
 from bioetl.infrastructure.time import SystemClock
 from tests.helpers.control_plane import InMemoryRunLedgerStore, InMemoryRunManifestStore
 
@@ -254,6 +256,25 @@ class TestBootstrapHealthServerDependencies:
         result = bootstrap_health_server_dependencies()
 
         assert isinstance(result.run_manifest_port, RunManifestPort)
+
+    @pytest.mark.parametrize("external_index", (False, True))
+    def test_bootstrap_wires_writable_catalog_index(self, tmp_path, external_index):
+        data_root = tmp_path / "data"
+        override = tmp_path / "state" / "catalog.jsonl.gz" if external_index else None
+        settings = Settings(data_dir=data_root, manifest_catalog_index_path=override)
+        with patch(
+            "bioetl.composition.bootstrap.assembly.health_server.get_settings",
+            return_value=settings,
+        ):
+            result = bootstrap_health_server_dependencies()
+        store = result.run_manifest_port
+        assert isinstance(store, FileRunManifestStore)
+        assert store.base_path == data_root / "output" / "control" / "run_manifest"
+        assert store.catalog_index_path == (
+            override
+            or data_root
+            / "output/control/_manifest_catalog_index/validated.v1.jsonl.gz"
+        )
 
     def test_bootstrap_wires_checkpoint_port(self):
         """Test that bootstrap_health_server_dependencies exposes checkpoint reads."""

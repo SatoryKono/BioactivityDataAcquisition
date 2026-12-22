@@ -342,6 +342,7 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
                     scan.set_result(result)
                 except BaseException as error:
                     scan.set_exception(error)
+                    raise
                 finally:
                     with self._catalog_inflight_lock:
                         self._catalog_inflight = None
