@@ -63,6 +63,9 @@ bioetl = "bioetl.interfaces.cli:main"
 [project.optional-dependencies]
 chemistry = [
     "rdkit>=2026.9.3,<2027.3",
+    # CVE-2026-137940: verified upstream pre-release, held in an immutable archive.
+    # Security exception until Pillow 13.1.0 is released on PyPI.
+    "pillow==13.1.0.dev0",
 ]
 agentdebugx = [
     # Optional, subprocess-only diagnostic producer. Keep exact for reproducibility.
@@ -221,6 +224,15 @@ constraint-dependencies = [
     "boto3>=1.43.1,<=1.43.116",
     "botocore>=1.43.1,<=1.43.116",
 ]
+
+[tool.uv.sources]
+pillow = { index = "pillow-cve-2026-137940" }
+
+[[tool.uv.index]]
+name = "pillow-cve-2026-137940"
+url = "https://github.com/SatoryKono/BioactivityDataAcquisition/releases/download/pillow-13.1.0.dev0-cve-2026-137940-033fe7e/pillow-index.html"
+format = "flat"
+explicit = true
 
 [tool.setuptools.packages.find]
 where = ["src"]

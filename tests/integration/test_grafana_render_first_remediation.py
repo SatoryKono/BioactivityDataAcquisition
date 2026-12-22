@@ -1010,7 +1010,7 @@ def test_incident_alert_count_and_dq_reason_have_honest_table_semantics() -> Non
     assert {"severity", "pipeline", "provider"} <= organize["indexByName"].keys()
 
     assert dq_suspects.get("targets", [{}])[0].get("expr") == (
-        "topk(10, max by (pipeline, reason) (bioetl_dq_current_reason) > 0)"
+        "max by (pipeline, reason) (bioetl_dq_current_reason) > 0"
     )
     organize = dq_suspects.get("transformations", [])[0]
     assert organize.get("id") == "organize"
@@ -1485,6 +1485,7 @@ def test_runtime_first_action_separates_endpoint_from_completeness() -> None:
         "Endpoint",
         "{{k}}",
         "Rule age",
+        "Unknown stage catalogs",
     }
     stage_expr = next(
         target["expr"] for target in coverage["targets"] if target["refId"] == "B"
@@ -1643,3 +1644,33 @@ def test_live_status_card_and_neutral_text_meet_normal_text_contrast():
     # Stock foregrounds from createColors.ts; retain the 4.5:1 floor in BOTH themes.
     for foreground, background in (("#ccccdc", "#181b1f"), ("#24292e", "#ffffff")):
         assert _contrast_ratio(foreground, background) >= 4.5
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_audit_catalog_and_quality_projections_preserve_diagnostic_reasons(profile):
+    root = DASHBOARD_DIR.with_name(profile)
+    runs = _panel(
+        json.loads((root / "bioetl-run-explorer-v1.json").read_text(encoding="utf-8")),
+        3010,
+    )
+    dq = _panel(
+        json.loads((root / "bioetl-dq-v2.json").read_text(encoding="utf-8")), 9403
+    )
+
+    def projection(panel):
+        queries = panel.get("targets", []) or panel["options"]["currentView"]["queries"]
+        return queries[0]["root_selector"]
+
+    run_expr = projection(runs)
+    assert "SOURCE IDENTITY MISMATCH" in run_expr
+    assert 'source_identity_status = "unhealthy"' in run_expr
+    assert "REFRESH FAILED · Last success" in run_expr
+    dq_expr = projection(dq)
+    for reason, label in (
+        ("selector_context_mismatch", "SELECTOR CONFLICT"),
+        ("manifest_missing", "MANIFEST MISSING"),
+        ("run_not_found", "RUN NOT FOUND"),
+        ("deadline_exceeded", "SOURCE TIMEOUT"),
+        ("capacity_exhausted", "SOURCE QUEUE"),
+    ):
+        assert reason in dq_expr and label in dq_expr

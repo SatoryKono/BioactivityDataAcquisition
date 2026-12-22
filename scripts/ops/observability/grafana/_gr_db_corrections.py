@@ -1028,6 +1028,8 @@ _PROCESSED_RECORDS_DESCRIPTION = (
     "apply. UNKNOWN means the value was not recorded. PARTIAL / QUERY ERROR "
     "means evidence could not be read. Open recorded losses for "
     "filtered, deduplicated and skipped records. Open stage details for the saved report. "
+    "SELECTOR CONFLICT — correct selection in Run Explorer. For RUN NOT FOUND "
+    "check the Run ID. For MANIFEST MISSING check saved evidence. "
     "Empty is a coverage gap: required saved evidence is missing, not a pass. "
     + SOURCE_FAILURE_BRIEF
 )
@@ -1046,7 +1048,10 @@ _DQ_STAGE_BALANCE = (
     "($rows := rows; $failed := status = 'unavailable'; "
     "$reason := $exists(reason) ? reason : ''; "
     "$reasonText := $reason = 'deadline_exceeded' ? 'SOURCE TIMEOUT' : "
-    "($reason = 'capacity_exhausted' ? 'SOURCE QUEUE' : 'SOURCE ERROR'); "
+    "($reason = 'capacity_exhausted' ? 'SOURCE QUEUE' : "
+    "($reason = 'selector_context_mismatch' ? 'SELECTOR CONFLICT — correct selection' : "
+    "($reason = 'manifest_missing' ? 'MANIFEST MISSING' : "
+    "($reason = 'run_not_found' ? 'RUN NOT FOUND' : 'SOURCE ERROR')))); "
     "$source := silver_deduplicated_source; $estimate := silver_deduplicated_estimate; "
     "$inputs := $type(stage_inputs) = 'array' ? stage_inputs : []; "
     "$input := function($stage) { ($n := $inputs[stage_id=$stage][0].records_in; "

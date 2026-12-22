@@ -627,7 +627,7 @@ _INCIDENT_COUNT_AXES = {
     209: "Starts per rate window",
     210: "Completions per rate window",
     238: "Records",
-    240: "Records",
+    240: "Sum of series peaks",
     8805: "Decisions per rate window",
     8806: "Reads per rate window",
     8807: "Appends per rate window",

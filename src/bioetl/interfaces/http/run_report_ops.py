@@ -327,6 +327,7 @@ def list_pipeline_run_report_payloads(
         root=base,
         store=effective_store,
         lookup_run_id=lookup_run_id,
+        strict_mtime=True,
     )
     payload = _list_report_payload(
         kind="pipeline",

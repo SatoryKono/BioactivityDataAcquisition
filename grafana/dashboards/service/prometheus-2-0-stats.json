@@ -53,7 +53,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "DOWN takes priority. MISSING DATA marks an incomplete observation. 15133: up and scrape_duration_seconds matched on job+instance; mismatched keys give MISSING DATA, DOWN priority preserved. SLOW means p95 reaches 80% of that job's timeout over 5 minutes. An absent timeout is distinct from a measured zero target count. Targets is the configured pool size. Up counts targets with a successful latest scrape among observed samples. Missing samples can make Up incomplete. Open the target inventory for per-pool counts.",
+      "description": "DOWN takes priority. MISSING DATA marks an incomplete observation. SLOW means p95 reaches 80% of that job's timeout over 5 minutes. An absent timeout is distinct from a measured zero target count.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -73,24 +73,24 @@
                 "id": "mappings",
                 "value": [
                   {
+                    "type": "value",
                     "options": {
-                      "0": {
-                        "text": "UP"
-                      },
-                      "1": {
-                        "text": "EMPTY GROUP"
-                      },
-                      "2": {
-                        "text": "SLOW"
+                      "4": {
+                        "text": "DOWN"
                       },
                       "3": {
                         "text": "MISSING DATA"
                       },
-                      "4": {
-                        "text": "DOWN"
+                      "2": {
+                        "text": "SLOW"
+                      },
+                      "1": {
+                        "text": "EMPTY GROUP"
+                      },
+                      "0": {
+                        "text": "UP"
                       }
-                    },
-                    "type": "value"
+                    }
                   }
                 ]
               },
@@ -178,8 +178,8 @@
         "showHeader": true,
         "sortBy": [
           {
-            "desc": true,
-            "displayName": "State"
+            "displayName": "State",
+            "desc": true
           }
         ]
       },
@@ -189,7 +189,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "((min by (job) (up) == 0) * 0 + 4) or ((((sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job=\"prometheus\"},\"job\",\"$1\",\"scrape_job\",\"(.+)\")) > 0) unless ((count by (job) (up) >= sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job=\"prometheus\"},\"job\",\"$1\",\"scrape_job\",\"(.+)\"))) and (count by (job) (scrape_duration_seconds) >= sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job=\"prometheus\"},\"job\",\"$1\",\"scrape_job\",\"(.+)\"))) and (max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job=\"prometheus\",scrape_job=~\"bioetl|grafana|grafana\\\\-image\\\\-renderer|prometheus|pushgateway\"},\"job\",\"$1\",\"scrape_job\",\"(.+)\")) + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job=\"prometheus\"}) == 1796815537.6714857) and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job=\"prometheus\"}) == 1796815537.6714857) and on() (min(prometheus_config_last_reload_successful{job=\"prometheus\"}) == 1)))))) or (count by (job) (up) unless sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job=\"prometheus\"},\"job\",\"$1\",\"scrape_job\",\"(.+)\")))) * 0 + 3) or ((max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m])) >= (0.8 * (max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job=\"prometheus\",scrape_job=~\"bioetl|grafana|grafana\\\\-image\\\\-renderer|prometheus|pushgateway\"},\"job\",\"$1\",\"scrape_job\",\"(.+)\")) + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job=\"prometheus\"}) == 1796815537.6714857) and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job=\"prometheus\"}) == 1796815537.6714857) and on() (min(prometheus_config_last_reload_successful{job=\"prometheus\"}) == 1)))))) * 0 + 2) or ((sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job=\"prometheus\"},\"job\",\"$1\",\"scrape_job\",\"(.+)\")) == 0) * 0 + 1) or ((min by (job) (up) == 1) * 0 + 0)",
+          "expr": "((min by (job) (up) == 0) * 0 + 4) or ((((sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job=\"prometheus\"},\"job\",\"$1\",\"scrape_job\",\"(.+)\")) > 0) unless ((count by (job) (group by (job, instance) (up)) == sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job=\"prometheus\"},\"job\",\"$1\",\"scrape_job\",\"(.+)\"))) and (count by (job) (group by (job, instance) (scrape_duration_seconds)) == sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job=\"prometheus\"},\"job\",\"$1\",\"scrape_job\",\"(.+)\"))) and (count by (job) (group by (job, instance) (up) and on (job, instance) group by (job, instance) (scrape_duration_seconds)) == sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job=\"prometheus\"},\"job\",\"$1\",\"scrape_job\",\"(.+)\"))) and (max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job=\"prometheus\",scrape_job=~\"bioetl|grafana|grafana\\\\-image\\\\-renderer|prometheus|pushgateway\"},\"job\",\"$1\",\"scrape_job\",\"(.+)\")) + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job=\"prometheus\"}) == 1796815537.6714857) and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job=\"prometheus\"}) == 1796815537.6714857) and on() (min(prometheus_config_last_reload_successful{job=\"prometheus\"}) == 1)))))) or (count by (job) (up) unless sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job=\"prometheus\"},\"job\",\"$1\",\"scrape_job\",\"(.+)\")))) * 0 + 3) or ((max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m])) >= (0.8 * (max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job=\"prometheus\",scrape_job=~\"bioetl|grafana|grafana\\\\-image\\\\-renderer|prometheus|pushgateway\"},\"job\",\"$1\",\"scrape_job\",\"(.+)\")) + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job=\"prometheus\"}) == 1796815537.6714857) and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job=\"prometheus\"}) == 1796815537.6714857) and on() (min(prometheus_config_last_reload_successful{job=\"prometheus\"}) == 1)))))) * 0 + 2) or ((sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job=\"prometheus\"},\"job\",\"$1\",\"scrape_job\",\"(.+)\")) == 0) * 0 + 1) or ((min by (job) (up) == 1) * 0 + 0)",
           "format": "table",
           "instant": true,
           "legendFormat": "{{job}}",
@@ -245,7 +245,7 @@
           "refId": "E"
         }
       ],
-      "title": "Scrape health Â· 5m",
+      "title": "Scrape health · 5m",
       "transformations": [
         {
           "id": "joinByField",
@@ -288,8 +288,8 @@
           "options": {
             "sort": [
               {
-                "desc": true,
-                "field": "State"
+                "field": "State",
+                "desc": true
               }
             ]
           }
@@ -1963,4 +1963,3 @@
   "version": 5,
   "weekStart": ""
 }
-

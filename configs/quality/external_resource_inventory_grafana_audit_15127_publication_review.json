@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "faca7cf8a55619ca368f34bfb58119e03772d079",
+  "source_ref": "5205147b36dd65bce2f1707f0e26efe11dfd9039",
+  "source_reviews": {
+    "src/bioetl/application/services/run_reports/_report_candidate_paths.py": "Candidate metadata lookup through the same caller-owned RunReportStorePort; disappearance and strict metadata failure remain distinct. No added acquisition.",
+    "src/bioetl/application/services/run_reports/paths.py": "Accepted canonical pipeline identity snapshots and schema checks use existing read operations on the caller-owned store.",
+    "src/bioetl/application/services/run_reports/query.py": "Bounded candidate metadata and identity lookup retain existing store calls and ownership; strict metadata failures are propagated only for the operator catalog.",
+    "src/bioetl/interfaces/http/_control_plane_selector_filters.py": "Shared workflow scope predicate retains manifest candidates without synthesizing lineage; pure filtering.",
+    "src/bioetl/interfaces/http/_recent_run_presentation.py": "Accepted canonical identity/provenance status presentation; existing lifecycle remains unchanged.",
+    "src/bioetl/interfaces/http/_report_selector_options.py": "Exclude unverified identity-derived status/workflow using caller-owned report port; no new acquisition.",
+    "src/bioetl/interfaces/http/_run_explorer_snapshot.py": "Reuse shared recent-row scope predicate; existing asyncio.to_thread refresh stays within the same snapshot lifecycle.",
+    "src/bioetl/interfaces/http/recent_pipeline_runs.py": "Canonical identity/schema failure handling, independent ledger evidence and workflow predicate; existing manifest/report-store operations retain ownership.",
+    "src/bioetl/interfaces/http/run_report_index.py": "Accepted #15128 validated identity, time and workflow projection; report store reads remain caller-owned.",
+    "src/bioetl/interfaces/http/run_report_ops.py": "Opt operator HTTP catalog into strict metadata failures; same caller-owned port."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {}
+}
