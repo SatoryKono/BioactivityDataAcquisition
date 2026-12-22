@@ -2836,9 +2836,15 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "reports/quality/ex007-candidate-coverage.xml",
             "reports/quality/target-classification-coverage-20261222.xml",
             "reports/quality/target-classification-coverage-20261222.json",
+            "reports/quality/target-v40-rollback-coverage-20261222.xml",
+            "reports/quality/target-v40-rollback-coverage-20261222.json",
             "configs/quality/pr14173-parent-modules-coverage.xml",
         ),
         MODULE_COVERAGE_INVENTORY_FRESHNESS_TESTS,
+    ),
+    "reports/observability/runtime_cardinality_review_deac-20261222_receipt.json": (
+        "tests/architecture/test_observability_metric_governance.py",
+        "tests/unit/repo_backed/scripts/test_report_observability_metric_inventory_cli.py",
     ),
     "reports/quality/response-body-13160-coverage.xml": (
         "tests/architecture/test_module_coverage_inventory_freshness.py",

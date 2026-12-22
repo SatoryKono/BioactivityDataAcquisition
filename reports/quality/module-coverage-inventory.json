@@ -1,7 +1,7 @@
 {
-  "additive_coverage_xml_path": "reports/quality/target-classification-coverage-20261222.xml",
-  "additive_coverage_xml_sha256": "babe55fecc4c13acacedecce328426f3ff7f79fa2f791f8843af250692080c11",
-  "additive_measured_module_count": 4,
+  "additive_coverage_xml_path": "reports/quality/target-v40-rollback-coverage-20261222.xml",
+  "additive_coverage_xml_sha256": "f7feb2553f12060c18340f65e1b88f8d9a6023eca92d6a905b7a291a57b97738",
+  "additive_measured_module_count": 1,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
   "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
@@ -26569,11 +26569,11 @@
       "source_lines": 271
     },
     {
-      "coverage_percent": null,
-      "coverage_status": "unmeasured",
-      "covered_lines": null,
-      "executable_lines": null,
-      "missing_lines": null,
+      "coverage_percent": 92.86,
+      "coverage_status": "partially_covered",
+      "covered_lines": 52,
+      "executable_lines": 56,
+      "missing_lines": 4,
       "module": "bioetl.infrastructure.storage.target_v40_fresh_root_rehearsal",
       "path": "src/bioetl/infrastructure/storage/target_v40_fresh_root_rehearsal.py",
       "source_lines": 150
@@ -55261,11 +55261,11 @@
       "source_lines": 271
     },
     {
-      "coverage_percent": null,
-      "coverage_status": "unmeasured",
-      "covered_lines": null,
-      "executable_lines": null,
-      "missing_lines": null,
+      "coverage_percent": 92.86,
+      "coverage_status": "partially_covered",
+      "covered_lines": 52,
+      "executable_lines": 56,
+      "missing_lines": 4,
       "module": "bioetl.infrastructure.storage.target_v40_fresh_root_rehearsal",
       "path": "src/bioetl/infrastructure/storage/target_v40_fresh_root_rehearsal.py",
       "source_lines": 150
@@ -57553,19 +57553,13 @@
       "coverage_xml_missing": 0,
       "fully_covered": 2586,
       "no_executable_lines": 1,
-      "partially_covered": 281,
+      "partially_covered": 282,
       "uncovered": 0,
-      "unmeasured": 1
+      "unmeasured": 0
     },
     "uncovered_module_count": 0,
     "uncovered_modules": [],
-    "unmeasured_module_count": 1,
-    "unmeasured_modules": [
-      {
-        "module": "bioetl.infrastructure.storage.target_v40_fresh_root_rehearsal",
-        "path": "src/bioetl/infrastructure/storage/target_v40_fresh_root_rehearsal.py",
-        "reason": "coverage_xml_has_no_class_entry"
-      }
-    ]
+    "unmeasured_module_count": 0,
+    "unmeasured_modules": []
   }
 }

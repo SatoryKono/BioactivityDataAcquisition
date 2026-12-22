@@ -225,6 +225,8 @@ def test_lifecycle_review_report_has_specific_impact_owners() -> None:
         "reports/coverage/runtime-basics-targeted-5795.xml",
         "reports/quality/target-classification-coverage-20261222.xml",
         "reports/quality/target-classification-coverage-20261222.json",
+        "reports/quality/target-v40-rollback-coverage-20261222.xml",
+        "reports/quality/target-v40-rollback-coverage-20261222.json",
     ],
 )
 def test_tracked_additive_coverage_xml_routes_to_inventory_freshness(
@@ -244,6 +246,17 @@ def test_tracked_additive_coverage_xml_routes_to_inventory_freshness(
             ["reports/coverage/untracked-additive-coverage.xml"],
             repo_root=root,
         )
+
+
+def test_live_cardinality_deployment_receipt_routes_to_owners() -> None:
+    root = Path(__file__).resolve().parents[5]
+    path = "reports/observability/runtime_cardinality_review_deac-20261222_receipt.json"
+    owners = {
+        "tests/architecture/test_observability_metric_governance.py",
+        "tests/unit/repo_backed/scripts/test_report_observability_metric_inventory_cli.py",
+    }
+    assert owners <= set(affected_pytest_targets([path], repo_root=root))
+    assert owners <= set(build_shadow_compare([path], repo_root=root)["selected"])
 
 
 @pytest.mark.parametrize(

@@ -6,7 +6,7 @@
     "bioetl_pipeline_runs_total": 500
   },
   "degraded_reasons": [],
-  "generated_at": "2026-11-28T17:23:15Z",
+  "generated_at": "2026-12-22T18:35:50Z",
   "label_keys": {
     "bioetl_checkpoint_load_events_total": [
       "pipeline",
@@ -26,9 +26,9 @@
   },
   "live_observed_series": {
     "bioetl_checkpoint_load_events_total": 110,
-    "bioetl_checkpoint_saved_at_seconds": 27,
-    "bioetl_health_check_latency_seconds": 1,
-    "bioetl_pipeline_runs_total": 73
+    "bioetl_checkpoint_saved_at_seconds": 26,
+    "bioetl_health_check_latency_seconds": 0,
+    "bioetl_pipeline_runs_total": 72
   },
   "live_threshold_violations": [],
   "local_cardinality_fallback_allowed": false,
@@ -100,15 +100,12 @@
         "openalex_publication",
         "pubchem_compound",
         "pubmed_publication",
-        "semanticscholar_publication",
         "uniprot_idmapping",
         "uniprot_protein"
       ]
     },
     "bioetl_health_check_latency_seconds": {
-      "provider": [
-        "chembl"
-      ]
+      "provider": []
     },
     "bioetl_pipeline_runs_total": {
       "pipeline": [
@@ -164,8 +161,8 @@
     "bioetl_health_check_latency_seconds",
     "bioetl_pipeline_runs_total"
   ],
-  "source_command": "python -m scripts.engineering.qa.report_observability_metric_inventory --check --fail-on-degraded-live-review --write-evidence 'reports\\observability\\runtime_cardinality_inventory.json' --review-json-out 'reports\\observability\\runtime_cardinality_review.json' --prometheus-base-url http://127.0.0.1:9090",
-  "source_revision": "4a5dcaeba360a60f0db1ccbdeacfcb5bdd83d140",
+  "source_command": "python -m scripts.engineering.qa.report_observability_metric_inventory --check --fail-on-degraded-live-review --write-evidence 'reports\\local\\pr15196-runtime-cardinality-deac-20261222\\runtime_cardinality_inventory.json' --review-json-out 'reports\\local\\pr15196-runtime-cardinality-deac-20261222\\runtime_cardinality_review.json' --prometheus-base-url http://127.0.0.1:9090",
+  "source_revision": "deac733737d474653360b4e499edc7209ec394db",
   "source_worktree_dirty": false,
   "static_threshold_violations": [],
   "status": "passed"

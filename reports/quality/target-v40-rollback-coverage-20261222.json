@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "measurement_date": "2026-12-22",
+  "scope": "Targeted measurement of V40 rollback owner unit tests on published main",
+  "source_and_test_commit": "deac733737d474653360b4e499edc7209ec394db",
+  "github_run": {
+    "run_id": 51137571641,
+    "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/actions/runs/51137571641",
+    "harness_commit": "f2c2e46fe3cdb31f1026dc5805b14116b5e1f56f",
+    "conclusion": "success"
+  },
+  "execution": {
+    "platform": "ubuntu-latest",
+    "python": "3.12",
+    "coverage": "7.15.2",
+    "command": "uv run --frozen --no-build python -m pytest tests/unit/infrastructure/storage/test_target_v40_fresh_root_rehearsal.py -q --tb=short --junitxml=reports/pytest/v40-rollback-scoped/junit.xml --cov=src/bioetl/infrastructure/storage --cov-report=",
+    "xml_command": "uv run --frozen --no-build python -m coverage xml --include='*/target_v40_fresh_root_rehearsal.py' -o reports/pytest/v40-rollback-scoped/coverage.xml",
+    "passed": 7,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsed_seconds": 15.627,
+    "exit_code": 0,
+    "test_files": [
+      {
+        "path": "tests/unit/infrastructure/storage/test_target_v40_fresh_root_rehearsal.py",
+        "git_blob": "5192107f96f53a8ffdeb05cc5ef5865bcbebac31",
+        "normalized_source_sha256": "c9438c849bd04ff2c61f1c6d461c418cd523f1b3077b529443b9752b1154127b"
+      }
+    ]
+  },
+  "source_files": [
+    {
+      "path": "src/bioetl/infrastructure/storage/target_v40_fresh_root_rehearsal.py",
+      "git_blob": "f2ce1da762841fa3846e95685c0c2273278f3bbf",
+      "normalized_source_sha256": "db15844800eb75e66755afefc3793bae3abcfd876f394fb825df3a80d28a8a45"
+    }
+  ],
+  "coverage": {
+    "executable_lines": 56,
+    "covered_lines": 52,
+    "missing_lines": 4,
+    "line_percent": 92.85714285714286,
+    "branches_valid": 18,
+    "branches_covered": 14,
+    "raw_xml_sha256": "0131a3cd4dc6867b1950ff3746576e4303ff83f64d9d07f4b1967bf6750a8241",
+    "normalized_xml_sha256": "f7feb2553f12060c18340f65e1b88f8d9a6023eca92d6a905b7a291a57b97738",
+    "junit_sha256": "e74b5a48d126da3d36417326e27d724f5322e54bcf7fe8a8de321fc6db072dd5"
+  },
+  "coverage_xml_path": "reports/quality/target-v40-rollback-coverage-20261222.xml",
+  "published_equivalent_source_and_test_commit": "afd891e90ad1d7b06fcdc7c3a9d6d8989cb11997",
+  "published_equivalence": "Measured module and owner test blobs match this rollback-source candidate exactly. The actual execution is the published deac source in run 51137571641; latest transitive/full suite remains separate.",
+  "acceptance": "Additive adoption of the one measured module after four previously recorded direct measurements, with all other accepted rows preserved."
+}
