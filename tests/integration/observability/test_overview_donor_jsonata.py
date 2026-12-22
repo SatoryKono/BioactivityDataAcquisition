@@ -1379,6 +1379,46 @@ def test_shipped_balance_zero_and_no_selection(profile: str) -> None:
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_catalog_source_warning_survives_regeneration_and_refresh(profile: str) -> None:
+    contract = Path(
+        "docs/03-guides/dashboards/contracts/run-explorer-http-catalog.yaml"
+    )
+    specs = yaml.safe_load(contract.read_text(encoding="utf-8"))["panels"]
+    selector = next(p for p in specs if p["id"] == 3010)["root_selector"]
+    path = Path("grafana") / profile / "bioetl-run-explorer-v1.json"
+    panels = json.loads(path.read_text(encoding="utf-8"))["panels"]
+    donor = next(p for p in panels if p["id"] == 3010)
+    assert donor["targets"][0]["root_selector"] == selector
+    run = {
+        "pipeline": "chembl_assay",
+        "run_id": "00000000-0000-0000-0000-000000000001",
+        "report_label": "Open report",
+        "report_url": "/ops/observability/pipeline-run-report-artifact",
+    }
+    for state, items in (("ok", [run]), ("valid_empty", [])):
+        for identity in ("healthy", "unhealthy", "unhealthy", "healthy"):
+            result = evaluate_donor(
+                {
+                    "index_state": state,
+                    "items": items,
+                    "source_identity_status": identity,
+                },
+                selector,
+            )
+            row = result[0] if isinstance(result, list) else result
+            warning = "SOURCE IDENTITY MISMATCH"
+            if items:
+                assert row["run_id"] == run["run_id"]
+                assert row["report_url"] == run["report_url"]
+                assert (warning in row["catalog_label"]) == (identity == "unhealthy")
+                assert (warning in row["report_label"]) == (identity == "unhealthy")
+            else:
+                assert row["catalog_label"] == "VALID EMPTY"
+                assert (warning in row["index_label"]) == (identity == "unhealthy")
+                assert "run_id" not in row
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
 @pytest.mark.parametrize("last", ["fail", "pass"])
 def test_replay_check_order_preserves_all_twenty_rows(profile: str, last: str) -> None:
     path = Path("grafana") / profile / "bioetl-control-plane-v1.json"
