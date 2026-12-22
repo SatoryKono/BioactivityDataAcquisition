@@ -100,74 +100,122 @@ def _concrete_run_id(value: str | None) -> str | None:
     return token
 
 
+def _pipeline_report_unverified(kind: IndexKind, item: ReportIndexEntry) -> bool:
+    """A pipeline row may borrow report fields only after the identity check."""
+    if kind != "pipeline":
+        return False
+    return item.identity_check not in {None, "", "ok"}
+
+
+def _catalog_execution_status(item: ReportIndexEntry, *, unverified: bool) -> object:
+    """Keep an unverified pipeline file from advertising its stored status."""
+    if not unverified:
+        return item.status
+    diagnostic = _UNVERIFIED_REPORT_STATUS.get(item.identity_check)
+    if diagnostic is None:
+        return item.status
+    return diagnostic
+
+
+def _index_paths(
+    item: ReportIndexEntry,
+    *,
+    selected_run_id: str | None,
+    unverified: bool,
+) -> JsonDict:
+    selected = 0
+    if selected_run_id is not None and item.run_id == selected_run_id:
+        selected = 1
+    status = _catalog_execution_status(item, unverified=unverified)
+    completed_at = item.completed_at
+    if unverified:
+        completed_at = None
+    markdown_path = None
+    if item.markdown_path is not None:
+        markdown_path = str(item.markdown_path.as_posix())
+    return {
+        "status": status,
+        "processing_status": status,
+        # The catalog lists execution outcomes. Saved trust is assessed separately.
+        "trust_status": "Not assessed in catalog",
+        "completed_at": completed_at,
+        "selected": selected,
+        "json_path": str(item.json_path.as_posix()),
+        "markdown_path": markdown_path,
+    }
+
+
+def _workflow_index_item(item: ReportIndexEntry, paths: JsonDict) -> JsonDict:
+    if item.schema_version == "workflow_run_report_v1":
+        return {"workflow": item.owner, "workflow_run_id": item.run_id, **paths}
+    reason = "report_invalid_or_unreadable"
+    status = "REPORT_INVALID"
+    if item.schema_version is not None:
+        reason = "schema_mismatch"
+        status = "SCHEMA_MISMATCH"
+    return {
+        "row_kind": "diagnostic",
+        "workflow": item.owner,
+        "workflow_run_id": item.run_id,
+        **paths,
+        "status": status,
+        "processing_status": status,
+        "trust_status": "QUERY ERROR",
+        "reason": reason,
+        "expected_schema": "workflow_run_report_v1",
+        "actual_schema": item.schema_version,
+        "message": (
+            "Persisted workflow report does not satisfy "
+            "workflow_run_report_v1; the original artifact was preserved."
+        ),
+    }
+
+
+def _pipeline_index_item(
+    item: ReportIndexEntry,
+    paths: JsonDict,
+    *,
+    unverified: bool,
+) -> JsonDict:
+    status_source = "report_identity"
+    workflow_id = item.workflow_id
+    workflow_run_id = item.workflow_run_id
+    started_at = item.started_at
+    run_type = item.run_type
+    if unverified:
+        status_source = item.identity_check
+        workflow_id = None
+        workflow_run_id = None
+        started_at = None
+        run_type = None
+    return {
+        "pipeline": item.owner,
+        "run_id": item.run_id,
+        "workflow_id": _index_optional_label(workflow_id),
+        "workflow_run_id": _index_optional_label(workflow_run_id),
+        "started_at": started_at,
+        "run_type": run_type,
+        **paths,
+        "identity_check": item.identity_check,
+        "status_source": status_source,
+    }
+
+
 def _run_index_item(
     kind: IndexKind,
     item: ReportIndexEntry,
     *,
     selected_run_id: str | None = None,
 ) -> JsonDict:
-    selected = (
-        1 if selected_run_id is not None and item.run_id == selected_run_id else 0
+    unverified = _pipeline_report_unverified(kind, item)
+    paths = _index_paths(
+        item,
+        selected_run_id=selected_run_id,
+        unverified=unverified,
     )
-    unverified = (
-        kind == "pipeline"
-        and item.identity_check not in {"", "ok"}
-        and item.identity_check is not None
-    )
-    diagnostic = _UNVERIFIED_REPORT_STATUS.get(item.identity_check)
-    paths = {
-        "status": diagnostic if unverified and diagnostic else item.status,
-        "processing_status": diagnostic if unverified and diagnostic else item.status,
-        # The catalog lists execution outcomes. Saved trust is assessed separately.
-        "trust_status": "Not assessed in catalog",
-        "completed_at": None if unverified else item.completed_at,
-        "selected": selected,
-        "json_path": str(item.json_path.as_posix()),
-        "markdown_path": (
-            str(item.markdown_path.as_posix()) if item.markdown_path else None
-        ),
-    }
-    if kind == "pipeline":
-        paths["identity_check"] = item.identity_check
-        paths["status_source"] = (
-            item.identity_check if unverified else "report_identity"
-        )
     if kind == "workflow":
-        if item.schema_version != "workflow_run_report_v1":
-            reason = (
-                "schema_mismatch"
-                if item.schema_version is not None
-                else "report_invalid_or_unreadable"
-            )
-            status = "SCHEMA_MISMATCH" if item.schema_version else "REPORT_INVALID"
-            return {
-                "row_kind": "diagnostic",
-                "workflow": item.owner,
-                "workflow_run_id": item.run_id,
-                **paths,
-                "status": status,
-                "processing_status": status,
-                "trust_status": "QUERY ERROR",
-                "reason": reason,
-                "expected_schema": "workflow_run_report_v1",
-                "actual_schema": item.schema_version,
-                "message": (
-                    "Persisted workflow report does not satisfy "
-                    "workflow_run_report_v1; the original artifact was preserved."
-                ),
-            }
-        return {"workflow": item.owner, "workflow_run_id": item.run_id, **paths}
-    return {
-        "pipeline": item.owner,
-        "run_id": item.run_id,
-        "workflow_id": _index_optional_label(None if unverified else item.workflow_id),
-        "workflow_run_id": _index_optional_label(
-            None if unverified else item.workflow_run_id
-        ),
-        "started_at": None if unverified else item.started_at,
-        "run_type": None if unverified else item.run_type,
-        **paths,
-    }
+        return _workflow_index_item(item, paths)
+    return _pipeline_index_item(item, paths, unverified=unverified)
 
 
 def _index_optional_label(value: str | None) -> str:
