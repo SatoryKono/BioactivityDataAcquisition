@@ -30,8 +30,10 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
     validate_rehearsal_paths,
 )
 from bioetl.infrastructure.storage.target_v40_operational_admission import (
-    V40OperationalAdmission,
     assert_v40_operational_pair,
+)
+from bioetl.infrastructure.storage.target_v40_operational_receipt import (
+    V40OperationalAdmission,
 )
 from bioetl.infrastructure.storage.target_v40_qualification import (
     assert_target_qualification_pair,
