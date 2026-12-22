@@ -1,0 +1,3 @@
+cohort,target_id,pref_name,taxonomy_id,component_id,component_accessions,effective_class,target_working_subclass,decision_status,component_missing,relation_rows,mapped_class,mapped_label,disposition
+silver_only,CHEMBL5500294,Diphtheria toxoid,1717,,,,,unresolved,True,1,,,INCOMPLETE_IDENTITY_KEY
+silver_only,CHEMBL5500295,Tetanus toxoid,1513,,,,,unresolved,True,1,,,INCOMPLETE_IDENTITY_KEY
