@@ -322,6 +322,21 @@ it('keeps all ten fields and every returned run accessible without widening the 
   expect(within(modal).getByRole('link', { name: 'Open report' })).toHaveAttribute('href', `/report/${ids[2]}`);
 });
 
+it('shows report identity and status source in run Details', () => {
+  const panel = props();
+  const frame = panel.data.series[0];
+  frame.fields.push(
+    { name: 'report_label', type: 'string' as FieldType, config: { custom: { hidden: true } }, values: ['REPORT IDENTITY MISMATCH', 'Open report', 'Open report'] },
+    { name: 'status_source', type: 'string' as FieldType, config: { custom: { hidden: true } }, values: ['identity_mismatch', 'report_identity', 'report_identity'] },
+    { name: 'identity_check', type: 'string' as FieldType, config: { custom: { hidden: true } }, values: ['identity_mismatch', 'ok', 'ok'] },
+  );
+  render(<AdaptiveTable {...panel} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+  const modal = screen.getByRole('dialog', { name: 'Run details' });
+  expect(within(modal).getByText('REPORT IDENTITY MISMATCH')).toBeInTheDocument();
+  expect(within(modal).getAllByText('identity_mismatch')).toHaveLength(2);
+});
+
 it.each([true, false])('separates selecting a run from the report action when report available=%s', (available) => {
   viewport(662);
   const panel = props();

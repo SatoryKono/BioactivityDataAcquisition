@@ -41,7 +41,7 @@ pipeline identifier and Overview receives the full UUID of the selected row.
 | Run ID | Short UUID; Select this run writes `$run_id`; full UUID in report link title | Same dashboard Selected Run, then persisted Report |
 | Started | YYYY-MM-DD HH:mm with browser UTC offset. Adaptive Details includes the source time in ISO UTC. | Descending sort |
 | Duration | Compact elapsed duration, e.g. 2m 32s; N/A when unavailable | None |
-| Overview | Execution status | Run Overview |
+| Overview | Execution status from a verified report, or an independent ledger event. A foreign identity or unsupported schema is shown explicitly and is not `success`. | Run Overview |
 | Saved Evidence | Verified saved-evidence status | Selected-run Pipeline Diagnostics |
 | Data Quality | Saved exact-run quality verdict | Data Quality |
 | Replay Readiness | Exact replay assessment | Replay Readiness |
@@ -62,6 +62,13 @@ Missing reports have no report URL; they must not open another run's report.
 The recent-list API verifies assessments only for the bounded result page.
 Processing success never implies quality, evidence or replay OK. Nonterminal
 ledger entries remain unfinished; their age is not evidence of current liveness.
+Overview accepts `success` from a report only after `schema_version`,
+`pipeline_name` and `run_id` match the catalog path. A mismatched or unsupported
+report shows `REPORT IDENTITY MISMATCH` or `UNSUPPORTED REPORT SCHEMA`. A status
+confirmed by the run ledger keeps that ledger source in `status_source`.
+Native Inspect and Adaptive Details keep the hidden `identity_check` and
+`status_source` fields so the catalog row can be checked without treating an
+unverified report as `success`.
 
 - OK: the relevant checks passed.
 - WARN: recorded noncritical findings.

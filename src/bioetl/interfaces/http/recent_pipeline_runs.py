@@ -26,6 +26,7 @@ from bioetl.interfaces.http._recent_run_presentation import (
 from bioetl.interfaces.http._recent_run_presentation import (
     TERMINAL_STATUSES,
     apply_recent_presentation,
+    apply_unverified_report_status,
     run_timestamp,
     workflow_scope,
 )
@@ -79,8 +80,12 @@ def _catalog_row(record: SelectorRecord) -> dict[str, object]:
         "started_at": record.started_at.isoformat(),
         "started_at_source": record.started_at_source,
         "completed_at": record.completed_at.isoformat() if terminal else None,
+        "completed_at_source": record.completed_at_source if terminal else None,
         "status": processing_status,
         "processing_status": processing_status,
+        "status_source": (
+            record.completed_at_source if terminal else record.started_at_source
+        ),
         "trust_status": "UNKNOWN",
         "report_state": REPORT_MISSING,
         "selected": 0,
@@ -140,6 +145,7 @@ def _merge_record(row: dict[str, object], record: SelectorRecord) -> dict[str, o
     ):
         merged["started_at"] = catalog["started_at"]
         merged["started_at_source"] = catalog["started_at_source"]
+    apply_unverified_report_status(merged, row, catalog, record.terminal_event_type)
     return merged
 
 
@@ -255,7 +261,9 @@ def list_recent_pipeline_runs(
         (str(item["pipeline"]), str(item["run_id"])): {
             **item,
             "report_state": "AVAILABLE",
-            "started_at_source": "report_identity",
+            "started_at_source": "report_identity"
+            if item.get("identity_check") in {None, "", "ok"}
+            else None,
         }
         for item in _report_rows(payload)
     }
@@ -369,6 +377,8 @@ def _report_link(
 
 
 def _has_terminal_identity(row: dict[str, object]) -> bool:
+    if row.get("identity_check") not in {None, "", "ok"}:
+        return False
     return (
         run_timestamp(row.get("started_at")) != datetime.min.replace(tzinfo=UTC)
         and row.get("status") in TERMINAL_STATUSES

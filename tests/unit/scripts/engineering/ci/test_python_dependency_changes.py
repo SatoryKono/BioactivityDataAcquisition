@@ -802,6 +802,62 @@ def test_console_entrypoint_without_workflow_owner_fails_closed(
         )
 
 
+@pytest.mark.parametrize("declared", [True, False])
+@pytest.mark.parametrize("connected", [True, False])
+@pytest.mark.parametrize("invoked", [True, False])
+def test_transitive_cli_dependency_requires_confirmed_workflow_owner(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    declared: bool,
+    connected: bool,
+    invoked: bool,
+) -> None:
+    """Docutils is owned through readme-renderer and the release CLI, Twine."""
+    (tmp_path / "pyproject.toml").write_text(
+        "[project.optional-dependencies]\ndev = "
+        + ('["twine"]' if declared else "[]")
+        + "\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "uv.lock").write_text(
+        '[[package]]\nname = "docutils"\n'
+        '[[package]]\nname = "readme-renderer"\n'
+        'dependencies = [{name = "docutils"}]\n'
+        '[[package]]\nname = "twine"\n'
+        + ('dependencies = [{name = "readme-renderer"}]\n' if connected else ""),
+        encoding="utf-8",
+    )
+    workflow = tmp_path / ".github/workflows/release.yml"
+    workflow.parent.mkdir(parents=True)
+    command = "twine check dist/*" if invoked else "python -m build"
+    workflow.write_text(
+        f"jobs:\n  build:\n    steps:\n      - run: uv run {command}\n",
+        encoding="utf-8",
+    )
+    target = "tests/architecture/test_github_actions_runtime_policy.py"
+    _consumer(tmp_path, target, "pytest")
+    monkeypatch.setattr(
+        dependencies,
+        "distribution",
+        lambda name: SimpleNamespace(
+            entry_points=[SimpleNamespace(group="console_scripts", name="twine")]
+            if name == "twine"
+            else []
+        ),
+    )
+
+    if declared and connected and invoked:
+        assert dependencies.dependency_consumers(tmp_path, {"docutils"}) == [
+            ".github/workflows/release.yml"
+        ]
+        assert lane.affected_pytest_targets(
+            ["uv.lock"], repo_root=tmp_path, changed_python_dependencies={"docutils"}
+        ) == [target]
+    else:
+        with pytest.raises(ValueError, match="Unconfirmed Python dependency.*docutils"):
+            dependencies.dependency_consumers(tmp_path, {"docutils"})
+
+
 @pytest.mark.parametrize(
     "helper,suite",
     [

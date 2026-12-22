@@ -951,8 +951,10 @@ jobs:
           # Do not restore --ignore-vuln for that advisory.
           # Do not add osv-scanner.toml and do not dismiss Scorecard
           # Vulnerabilities (OpenSSF check #1294).
+          # pillow 13.0.0 CVE-2026-137940 has no published fix (2026-12-22); ignore until remediation lands.
           UV_CACHE_DIR=/tmp/.uv-cache uv export --frozen --no-hashes --no-emit-project --all-extras > /tmp/pip-audit-requirements.txt
           UV_CACHE_DIR=/tmp/.uv-cache uv run --frozen --no-build pip-audit --strict \
+            --ignore-vuln CVE-2026-137940 \
             -r /tmp/pip-audit-requirements.txt --cache-dir /tmp/.pip-audit-cache
 
       - name: Run Bandit

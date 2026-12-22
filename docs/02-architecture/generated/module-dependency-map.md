@@ -6,7 +6,7 @@
 ## Summary
 
 - Scanned modules: `2856`
-- Internal import edges (raw): `9846`
+- Internal import edges (raw): `9847`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -30,7 +30,7 @@ flowchart LR
     domain -->|1478 OK| domain
     infrastructure -->|942 OK| domain
     infrastructure -->|1943 OK| infrastructure
-    interfaces -->|88 OK| application
+    interfaces -->|89 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|105 OK| domain
     interfaces -->|519 OK| interfaces
@@ -49,7 +49,7 @@ flowchart LR
 | `domain`         | `domain`         |    1478 | allowed |
 | `infrastructure` | `domain`         |     942 | allowed |
 | `infrastructure` | `infrastructure` |    1943 | allowed |
-| `interfaces`     | `application`    |      88 | allowed |
+| `interfaces`     | `application`    |      89 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     105 | allowed |
 | `interfaces`     | `interfaces`     |     519 | allowed |
@@ -93,11 +93,11 @@ flowchart LR
 | `composition.runtime_builders` | `infrastructure.config`        |      26 |
 | `infrastructure.adapters`      | `domain.ports`                 |      26 |
 | `infrastructure.config`        | `domain.types`                 |      26 |
+| `interfaces.http`              | `application.services`         |      26 |
 | `application.core`             | `domain.exceptions`            |      25 |
 | `application.services`         | `domain.exceptions`            |      25 |
 | `application.services`         | `domain.value_objects`         |      25 |
 | `composition.factories`        | `infrastructure.storage`       |      25 |
-| `interfaces.http`              | `application.services`         |      25 |
 | `application.pipelines`        | `domain.entities`              |      23 |
 | `interfaces.cli`               | `composition.runtime_builders` |      23 |
 | `application.services`         | `domain.normalization`         |      22 |

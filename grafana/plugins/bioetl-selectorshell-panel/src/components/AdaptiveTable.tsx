@@ -509,7 +509,10 @@ function selectDetailFields(
   isRuns: boolean,
   hiddenDetailFields: readonly string[] = [],
 ): Field[] {
-  const identityNames = new Set(['run_id', 'pipeline', 'run_type', 'workflow_scope', 'started_at_iso']);
+  const identityNames = new Set([
+    'run_id', 'pipeline', 'run_type', 'workflow_scope', 'started_at_iso',
+    'report_label', 'status_source', 'identity_check',
+  ]);
   const runExtraLabels = new Set(['Workflow', 'Provider', 'Duration', 'Saved Evidence', 'Data Quality']);
   return frame.fields.filter((field) =>
     !hiddenDetailFields.includes(field.name) && (
