@@ -4958,3 +4958,193 @@ tests:
         exp_samples:
           - labels: '{}'
             value: 0
+
+  - name: q01-one-counter-reset-keeps-zero
+    interval: 30s
+    input_series:
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl",run_type="incremental",risk_type="duplicate"}'
+        values: "100+0x719 0+0x719"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl",run_type="incremental",risk_type="overwrite"}'
+        values: "100+0x1439"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl",run_type="incremental",status="success"}'
+        values: "0+0x1439"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl",run_type="incremental",status="failed"}'
+        values: "0+0x1439"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl",event_type="run_finished",status="success"}'
+        values: "0+0x1439"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl",event_type="run_failed",status="failed"}'
+        values: "0+0x1439"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl",disposition="compatible"}'
+        values: "0+0x1439"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl",disposition="schema_incompatible"}'
+        values: "0+0x1439"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl",replay_capability="resume_only",strict_requirement="optional",status="reconstructable"}'
+        values: "0+0x1439"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl",replay_capability="resume_only",strict_requirement="optional",status="not_reconstructable"}'
+        values: "0+0x1439"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl",run_type="incremental",replay_capability="resume_only",drift_type="output_hash",status="none"}'
+        values: "0+0x1439"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl",layer="silver",ref_type="parent_run"}'
+        values: "0+0x1439"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="incremental",integrity_type="consistent"}'
+        values: "1+0x1439"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="incremental",integrity_type="inconsistent"}'
+        values: "0+0x1439"
+      - series: 'bioetl_pipeline_runs_total{pipeline="chembl",run_type="incremental",status="success"}'
+        values: "1+0x1439"
+    promql_expr_test:
+      - expr: round(sum(increase(bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl",run_type="incremental"}[12h])))
+        eval_time: 12h
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: round(increase(sum by (pipeline, run_type) (bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl",run_type="incremental"})[12h:30s]))
+        eval_time: 12h
+        exp_samples:
+          - labels: '{pipeline="chembl",run_type="incremental"}'
+            value: 100
+      - expr: count(bioetl_trb_e{pipeline="chembl",run_type="incremental",family="duplicate_overwrite_risk"})
+        eval_time: 12h
+        exp_samples:
+          - labels: '{}'
+            value: 2
+      - expr: round(sum(increase(bioetl_trb_e{pipeline=~"chembl",run_type=~"incremental"}[12h])>0 or (max_over_time(bioetl_trb_i{pipeline=~"chembl",run_type=~"incremental"}[12h])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~"chembl",run_type=~"incremental"}[12h]))==1)*0
+        eval_time: 12h
+        exp_samples:
+          - labels: '{}'
+            value: 0
+
+  - name: q01-both-counters-reset-keeps-zero
+    interval: 30s
+    input_series:
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl",run_type="incremental",risk_type="duplicate"}'
+        values: "100+0x719 0+0x719"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl",run_type="incremental",risk_type="overwrite"}'
+        values: "100+0x719 0+0x719"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl",run_type="incremental",status="success"}'
+        values: "0+0x1439"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl",run_type="incremental",status="failed"}'
+        values: "0+0x1439"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl",event_type="run_finished",status="success"}'
+        values: "0+0x1439"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl",event_type="run_failed",status="failed"}'
+        values: "0+0x1439"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl",disposition="compatible"}'
+        values: "0+0x1439"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl",disposition="schema_incompatible"}'
+        values: "0+0x1439"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl",replay_capability="resume_only",strict_requirement="optional",status="reconstructable"}'
+        values: "0+0x1439"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl",replay_capability="resume_only",strict_requirement="optional",status="not_reconstructable"}'
+        values: "0+0x1439"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl",run_type="incremental",replay_capability="resume_only",drift_type="output_hash",status="none"}'
+        values: "0+0x1439"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl",layer="silver",ref_type="parent_run"}'
+        values: "0+0x1439"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="incremental",integrity_type="consistent"}'
+        values: "1+0x1439"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="incremental",integrity_type="inconsistent"}'
+        values: "0+0x1439"
+      - series: 'bioetl_pipeline_runs_total{pipeline="chembl",run_type="incremental",status="success"}'
+        values: "1+0x1439"
+    promql_expr_test:
+      - expr: round(sum(increase(bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl",run_type="incremental"}[12h])))
+        eval_time: 12h
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: round(sum(increase(bioetl_trb_e{pipeline=~"chembl",run_type=~"incremental"}[12h])>0 or (max_over_time(bioetl_trb_i{pipeline=~"chembl",run_type=~"incremental"}[12h])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~"chembl",run_type=~"incremental"}[12h]))==1)*0
+        eval_time: 12h
+        exp_samples:
+          - labels: '{}'
+            value: 0
+
+  - name: q01-neither-counter-reset-keeps-zero
+    interval: 30s
+    input_series:
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl",run_type="incremental",risk_type="duplicate"}'
+        values: "100+0x1439"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl",run_type="incremental",risk_type="overwrite"}'
+        values: "100+0x1439"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl",run_type="incremental",status="success"}'
+        values: "0+0x1439"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl",run_type="incremental",status="failed"}'
+        values: "0+0x1439"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl",event_type="run_finished",status="success"}'
+        values: "0+0x1439"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl",event_type="run_failed",status="failed"}'
+        values: "0+0x1439"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl",disposition="compatible"}'
+        values: "0+0x1439"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl",disposition="schema_incompatible"}'
+        values: "0+0x1439"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl",replay_capability="resume_only",strict_requirement="optional",status="reconstructable"}'
+        values: "0+0x1439"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl",replay_capability="resume_only",strict_requirement="optional",status="not_reconstructable"}'
+        values: "0+0x1439"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl",run_type="incremental",replay_capability="resume_only",drift_type="output_hash",status="none"}'
+        values: "0+0x1439"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl",layer="silver",ref_type="parent_run"}'
+        values: "0+0x1439"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="incremental",integrity_type="consistent"}'
+        values: "1+0x1439"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="incremental",integrity_type="inconsistent"}'
+        values: "0+0x1439"
+      - series: 'bioetl_pipeline_runs_total{pipeline="chembl",run_type="incremental",status="success"}'
+        values: "1+0x1439"
+    promql_expr_test:
+      - expr: round(sum(increase(bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl",run_type="incremental"}[12h])))
+        eval_time: 12h
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: round(sum(increase(bioetl_trb_e{pipeline=~"chembl",run_type=~"incremental"}[12h])>0 or (max_over_time(bioetl_trb_i{pipeline=~"chembl",run_type=~"incremental"}[12h])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~"chembl",run_type=~"incremental"}[12h]))==1)*0
+        eval_time: 12h
+        exp_samples:
+          - labels: '{}'
+            value: 0
+
+  - name: q01-one-event-during-other-counter-reset
+    interval: 30s
+    input_series:
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl",run_type="incremental",risk_type="duplicate"}'
+        values: "100+0x719 0+0x719"
+      - series: 'bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl",run_type="incremental",risk_type="overwrite"}'
+        values: "100+0x719 101+0x719"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl",run_type="incremental",status="success"}'
+        values: "0+0x1439"
+      - series: 'bioetl_control_plane_manifest_writes_total{pipeline="chembl",run_type="incremental",status="failed"}'
+        values: "0+0x1439"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl",event_type="run_finished",status="success"}'
+        values: "0+0x1439"
+      - series: 'bioetl_control_plane_ledger_appends_total{pipeline="chembl",event_type="run_failed",status="failed"}'
+        values: "0+0x1439"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl",disposition="compatible"}'
+        values: "0+0x1439"
+      - series: 'bioetl_checkpoint_compatibility_events_total{pipeline="chembl",disposition="schema_incompatible"}'
+        values: "0+0x1439"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl",replay_capability="resume_only",strict_requirement="optional",status="reconstructable"}'
+        values: "0+0x1439"
+      - series: 'bioetl_replay_reconstructability_events_total{pipeline="chembl",replay_capability="resume_only",strict_requirement="optional",status="not_reconstructable"}'
+        values: "0+0x1439"
+      - series: 'bioetl_replay_drift_events_total{pipeline="chembl",run_type="incremental",replay_capability="resume_only",drift_type="output_hash",status="none"}'
+        values: "0+0x1439"
+      - series: 'bioetl_lineage_refs_missing_total{pipeline="chembl",layer="silver",ref_type="parent_run"}'
+        values: "0+0x1439"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="incremental",integrity_type="consistent"}'
+        values: "1+0x1439"
+      - series: 'bioetl_manifest_ledger_integrity_ratio{pipeline="chembl",run_type="incremental",integrity_type="inconsistent"}'
+        values: "0+0x1439"
+      - series: 'bioetl_pipeline_runs_total{pipeline="chembl",run_type="incremental",status="success"}'
+        values: "1+0x1439"
+    promql_expr_test:
+      - expr: round(sum(increase(bioetl_replay_duplicate_overwrite_risk_total{pipeline="chembl",run_type="incremental"}[12h])))
+        eval_time: 12h
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: round(sum(increase(bioetl_trb_e{pipeline=~"chembl",run_type=~"incremental"}[12h])>0 or (max_over_time(bioetl_trb_i{pipeline=~"chembl",run_type=~"incremental"}[12h])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~"chembl",run_type=~"incremental"}[12h]))==1)*0
+        eval_time: 12h
+        exp_samples:
+          - labels: '{}'
+            value: 1

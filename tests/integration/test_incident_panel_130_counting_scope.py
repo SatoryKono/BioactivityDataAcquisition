@@ -56,8 +56,10 @@ def test_trust_replay_blocker_pipeline_scoped_families_avoid_run_type_fanout() -
             assert "sum by (pipeline)" in expr
         elif family in RUN_TYPE_SCOPED:
             assert "counting_scope" not in labels
-            assert "sum by (pipeline, run_type)" in expr
+            assert "sum by (pipeline, run_type" in expr
             assert "unattributed" not in expr
+            if family == "duplicate_overwrite_risk":
+                assert "risk_type" in expr
 
 
 @pytest.mark.parametrize(
