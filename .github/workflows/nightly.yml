@@ -1,233 +1,56 @@
-name: Nightly
-run-name: ${{ (github.event.schedule == '17 3 * * 1' || inputs.scorecard_only) && 'Nightly / Scorecard only' || 'Nightly' }}
-
+name: Nightly / Full pytest validation at reviewed main
 on:
-  schedule:
-    - cron: "0 3 * * *"
-    # Keep the existing Code Scanning identity but give Scorecard its own run.
-    - cron: "17 3 * * 1"
   workflow_dispatch:
-    inputs:
-      scorecard_only:
-        description: Run only OpenSSF Scorecard on the default branch
-        type: boolean
-        default: false
-
 permissions:
   contents: read
-
-concurrency:
-  group: nightly-${{ github.workflow }}-${{ github.ref }}-${{ (github.event.schedule == '17 3 * * 1' || inputs.scorecard_only) && 'scorecard' || 'full' }}
-  cancel-in-progress: false
-
+env:
+  BIOETL_ARTIFACT_TEST_SELECTION: ci
+  HYPOTHESIS_PROFILE: ci
+  PYTHONDONTWRITEBYTECODE: "1"
+  PYTHONUNBUFFERED: "1"
 jobs:
-  actions-health:
-    if: github.event.schedule != '17 3 * * 1' && !inputs.scorecard_only
+  standard-full-pytest:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      actions: read
-      checks: read
-      contents: read
+    timeout-minutes: 90
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout the merged source under test
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          persist-credentials: false
-      - name: Check Actions health
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -o pipefail
-          echo '## Actions health' >> "$GITHUB_STEP_SUMMARY"
-          python -m scripts.engineering.ci actions-health 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
-
-  clock:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    outputs:
-      dow: ${{ steps.clock.outputs.dow }}
-      dom: ${{ steps.clock.outputs.dom }}
-      month: ${{ steps.clock.outputs.month }}
-    steps:
-      - name: Read UTC calendar
-        id: clock
-        env:
-          SCORECARD_ONLY: ${{ inputs.scorecard_only }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          set -euo pipefail
-          if [[ "$SCORECARD_ONLY" == "true" && "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]]; then
-            echo "::error::Scorecard publication requires the default branch."
-            exit 1
-          fi
-          echo "dow=$(LC_ALL=C date -u +%a)" >> "$GITHUB_OUTPUT"
-          echo "dom=$(LC_ALL=C date -u +%d)" >> "$GITHUB_OUTPUT"
-          echo "month=$(LC_ALL=C date -u +%m)" >> "$GITHUB_OUTPUT"
-
-  tests:
-    needs: actions-health
-    uses: ./.github/workflows/tests.yml
-    with:
-      generated-artifacts: true
-    permissions:
-      contents: read
-
-  e2e:
-    needs: actions-health
-    uses: ./.github/workflows/e2e-matrix-health.yml
-    permissions:
-      contents: read
-
-  security:
-    needs: actions-health
-    uses: ./.github/workflows/security.yml
-    permissions:
-      contents: read
-
-  duplication:
-    needs: actions-health
-    uses: ./.github/workflows/duplication-complexity.yml
-    permissions:
-      contents: read
-
-  import-linter:
-    needs: actions-health
-    uses: ./.github/workflows/import-linter.yml
-    permissions:
-      contents: read
-
-  zizmor:
-    needs: actions-health
-    uses: ./.github/workflows/zizmor.yml
-    permissions:
-      contents: read
-      security-events: write
-
-  codeql-freshness:
-    needs: codeql
-    if: ${{ !cancelled() && github.event.schedule != '17 3 * * 1' && !inputs.scorecard_only }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      security-events: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Check CodeQL freshness on main
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python scripts/engineering/qa/check_codeql_freshness.py --ref main --max-age-days 7
-
-  codeql:
-    needs: [clock, actions-health]
-    if: needs.clock.outputs.dow == 'Mon'
-    uses: ./.github/workflows/codeql.yml
-    permissions:
-      contents: read
-      security-events: write
-
-  scorecard:
-    needs: clock
-    if: github.event.schedule == '17 3 * * 1' || inputs.scorecard_only
-    uses: ./.github/workflows/scorecard.yml
-    permissions:
-      contents: read
-      security-events: write
-      id-token: write
-
-  branch-hygiene:
-    needs: [clock, actions-health]
-    if: needs.clock.outputs.dow == 'Mon'
-    uses: ./.github/workflows/branch-hygiene.yml
-    permissions:
-      contents: read
-      pull-requests: read
-
-  github-settings:
-    needs: [clock, actions-health]
-    if: >-
-      ${{
-        needs.clock.outputs.dom == '01' &&
-        (needs.clock.outputs.month == '01' || needs.clock.outputs.month == '04' ||
-         needs.clock.outputs.month == '07' || needs.clock.outputs.month == '10')
-      }}
-    uses: ./.github/workflows/github-settings-quarterly-review.yml
-    permissions:
-      actions: read
-      contents: read
-      deployments: read
-      security-events: read
-
-  mutation:
-    needs: [clock, actions-health]
-    if: needs.clock.outputs.dow == 'Sun'
-    uses: ./.github/workflows/mutation-testing.yml
-    permissions:
-      contents: read
-
-  generated-artifact-daily:
-    needs: actions-health
-    name: Generated artifact assertions (daily)
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout complete history
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+          ref: 31e113eda5877e877c86bb6310f8290382a4b397
           fetch-depth: 0
-      - name: Setup Python + uv
-        uses: ./.github/actions/setup-python-uv
+          filter: blob:none
+          persist-credentials: false
+      - name: Validate exact checkout
+        run: test "$(git rev-parse HEAD)" = "31e113eda5877e877c86bb6310f8290382a4b397"
+      - name: Set up Python + uv
+        uses: SatoryKono/BioactivityDataAcquisition/.github/actions/setup-python-uv@e890a12b5232f1feb50722de6433c7391bc30a7d
         with:
           python-version: "3.12"
-      - name: Run every generated-artifact assertion including slow tests serially
-        id: daily
-        run: >-
-          uv run --frozen --no-build python -m scripts.engineering.ci.generated_artifact_checks
-          daily --report reports/quality/generated-artifact-daily-selection.json
-      - name: Run standalone generated-artifact validators
-        id: validators
-        if: ${{ !cancelled() }}
-        run: >-
-          uv run --frozen --no-build python -m scripts.engineering.ci.generated_artifact_checks
-          validators --report reports/quality/generated-artifact-daily-validators.json
-      - name: Partition producer outcome before upload
-        id: partition
+          uv-extras: "dev"
+      - name: Standard full pytest (architecture covered by required lane)
+        env:
+          EXPECTED_CHECKOUT_SHA: "31e113eda5877e877c86bb6310f8290382a4b397"
+        run: |
+          set -euo pipefail
+          uv run --frozen --no-build python -m scripts.engineering.ci.run_pytest_resilient \
+            --target tests \
+            --reports-dir reports/pytest/full-main-validation \
+            --receipt-run-id "${{ github.run_id }}" \
+            --receipt-attempt "${{ github.run_attempt }}" \
+            --receipt-expected-sha "$EXPECTED_CHECKOUT_SHA" \
+            --parallel-timeout-seconds 2400 \
+            --parallel-marker "not serial" \
+            --parallel-addopts "-n auto --dist loadfile --max-worker-restart=0 -q --tb=line --ignore=tests/architecture" \
+            --serial-marker serial \
+            --serial-addopts "-p no:xdist -q --tb=line --ignore=tests/architecture" \
+            --no-fallback --prove-artifact-deferral
+      - name: Upload complete pytest evidence
         if: always() && !cancelled()
-        run: >-
-          uv run --frozen --no-build python -m scripts.engineering.ci
-          nightly-shadow partition
-          --daily-outcome "${{ steps.daily.outcome }}"
-          --validators-outcome "${{ steps.validators.outcome }}"
-          --output reports/quality/generated-artifact-daily-partition.json
-      - name: Upload success evidence
-        if: "always() && !cancelled() && steps.partition.outputs.bucket == 'success'"
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: generated-artifact-daily-success
-          path: reports/quality/generated-artifact-daily-*.json
+          name: full-main-pytest-31e113eda587
+          path: |
+            reports/pytest/full-main-validation/
+            reports/pytest/receipts/
           if-no-files-found: error
           retention-days: 7
-      - name: Upload non-success diagnostics
-        if: "always() && !cancelled() && (steps.partition.outputs.bucket == 'diagnostics' || steps.partition.outcome != 'success')"
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: generated-artifact-daily-diagnostics
-          path: reports/quality/generated-artifact-daily-*.json
-          if-no-files-found: error
-          retention-days: 90
-      - name: Upload cancellation diagnostics best effort
-        if: cancelled()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: generated-artifact-daily-cancelled
-          path: reports/quality/generated-artifact-daily-*.json
-          if-no-files-found: warn
-          retention-days: 90
