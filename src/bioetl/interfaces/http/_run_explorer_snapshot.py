@@ -13,6 +13,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from functools import lru_cache
+from pathlib import Path
 from typing import Protocol
 
 from bioetl.application.runtime_clock import current_utc_time
@@ -28,6 +29,7 @@ from bioetl.interfaces.http.recent_pipeline_runs import (
     _scope,
     list_recent_pipeline_runs,
     refresh_recent_timing,
+    row_matches_workflow_scope,
 )
 from bioetl.interfaces.http.report_root_config import report_root_readiness_check
 from bioetl.interfaces.http.run_report_index import _concrete_run_id
@@ -155,7 +157,7 @@ class _ScopedPages:
             row = self._rows[index]
             if pipelines and row["pipeline"] not in pipelines:
                 continue
-            if workflows and row.get("workflow_id") not in workflows:
+            if not row_matches_workflow_scope(row, workflows):
                 continue
             if run_types and row.get("run_type") not in run_types:
                 continue
@@ -223,6 +225,17 @@ class RunExplorerSnapshotCache:
             self._deadline is not None and time.monotonic() >= self._deadline
         ):
             return None
+        report_root = stored.get("report_root")
+        if isinstance(report_root, str) and report_root:
+            health = report_root_readiness_check(root=Path(report_root))
+            if (
+                health.get("layout_status") != stored.get("marker_status")
+                or health.get("source_identity_status")
+                != stored.get("source_identity_status")
+                or health.get("source_identity_actual")
+                != stored.get("source_identity_actual")
+            ):
+                return None
         payload = dict(stored)
         items = payload.get("items")
         if payload.get("order_by") != "started_at_desc" or not isinstance(items, list):

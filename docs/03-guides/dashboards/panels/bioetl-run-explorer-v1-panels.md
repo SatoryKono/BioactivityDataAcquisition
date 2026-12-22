@@ -21,6 +21,10 @@ geometry task; this page documents the shipped panel content.
 
 The catalog shows the newest twenty launches independently of the dashboard
 period. Filters and exact Run ID lookup apply before the twenty-row limit.
+Parentless runs (manifests without a declared parent workflow) remain in scope
+when the operator selects their pipeline-fallback workflow option offered by
+the Workflow selector (`<pipeline>` or `workflow_<pipeline>`), while keeping
+`Workflow` displayed as `—` without fabricating a parent workflow.
 On a desktop viewport the Adaptive comparison fits the catalog when the docked
 menu leaves at least 800 CSS pixels for the panel. Each row offers **Open Overview**
 and **Details**. Scroll the page to reach the last launch. The narrow card puts
@@ -69,6 +73,16 @@ confirmed by the run ledger keeps that ledger source in `status_source`.
 Native Inspect and Adaptive Details keep the hidden `identity_check` and
 `status_source` fields so the catalog row can be checked without treating an
 unverified report as `success`.
+Directory/metadata read errors (such as `PermissionError` on `mtime`) are
+distinguished from vanished files (`FileNotFoundError`) and genuinely empty
+directories (`VALID EMPTY`): total read failures surface `read_error` /
+`INDEX_READ_ERROR`, partial failures surface `partial_read_error` with readable
+rows preserved, and no filesystem paths are leaked in operator messages.
+When `source_identity_status` is `unhealthy` (even if `layout_status` is
+`healthy`), Panel `3010` surfaces the unverified-source warning on both found
+and empty search results (`UNVERIFIED SOURCE · ...` / `IDENTITY_UNHEALTHY`)
+while keeping artifact viewing available, and clears the warning as soon as
+`source_identity_status` recovers to `healthy`.
 
 - OK: the relevant checks passed.
 - WARN: recorded noncritical findings.

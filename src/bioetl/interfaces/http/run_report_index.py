@@ -16,7 +16,16 @@ IndexState = Literal[
     "tree_missing",
     "layout_unhealthy",
     "identity_unhealthy",
+    "read_error",
+    "partial_read_error",
 ]
+
+INDEX_READ_ERROR_MESSAGE = (
+    "Run-report metadata could not be read; catalog may be incomplete."
+)
+PARTIAL_READ_ERROR_MESSAGE = (
+    "Some run-report metadata could not be read; catalog may be incomplete."
+)
 
 _VERIFY_BIND_HINT = (
     "From the checkout you are viewing run: "
@@ -29,6 +38,8 @@ _UNVERIFIED_REPORT_STATUS = {
 }
 
 __all__ = [
+    "INDEX_READ_ERROR_MESSAGE",
+    "PARTIAL_READ_ERROR_MESSAGE",
     "_VERIFY_BIND_HINT",
     "IndexKind",
     "IndexState",
@@ -59,10 +70,15 @@ def _classify_index_state(
     entry_count: int,
     root: Path,
     diagnostics: Mapping[str, object],
+    read_error_count: int = 0,
 ) -> tuple[IndexState, str]:
-    """Distinguish a valid empty index from a missing or unhealthy tree."""
+    """Distinguish a valid empty index from read errors or an unhealthy tree."""
     if entry_count > 0:
+        if read_error_count > 0:
+            return "partial_read_error", PARTIAL_READ_ERROR_MESSAGE
         return "ok", f"{kind}-run-report index has matching artifacts."
+    if read_error_count > 0:
+        return "read_error", INDEX_READ_ERROR_MESSAGE
     kind_root = root / kind
     if not root.exists() or not kind_root.is_dir():
         return (
