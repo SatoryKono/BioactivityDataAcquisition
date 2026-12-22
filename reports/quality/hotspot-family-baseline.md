@@ -8,7 +8,7 @@
 
 | Family | Files | Total LOC | Files >=250 LOC | Helper ratio | Duplication | Max fan-in | Max fan-in module | Budgets | Budget warnings | Budget review notes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- | --- |
-| `application_core` | 211 | 26996 | 0 | 0.369 | 0 | 5 | `bioetl.application.core.record_processor_config` | `files_ge_250_loc=0, max_internal_fan_in=7` | `-` | `-` |
+| `application_core` | 211 | 26806 | 0 | 0.366 | 0 | 5 | `bioetl.application.core.record_processor_config` | `files_ge_250_loc=0, max_internal_fan_in=7` | `-` | `-` |
 | `composition_bootstrap_runtime` | 49 | 6943 | 0 | 0.298 | 0 | 2 | `bioetl.composition.bootstrap.runtime.tracing_bootstrap` | `files_ge_250_loc=0, max_internal_fan_in=3` | `-` | `-` |
 | `composition_factories_pipeline` | 32 | 4042 | 0 | 0.314 | 0 | 2 | `bioetl.composition.factories.pipeline.transformer_dependencies` | `files_ge_250_loc=0, max_internal_fan_in=3` | `-` | `-` |
 | `application_services_control_plane` | 130 | 15467 | 0 | 0.400 | 0 | 1 | `bioetl.application.services.control_plane.workflow.manifest_models` | `files_ge_250_loc=0, max_internal_fan_in=2` | `-` | `-` |
@@ -16,7 +16,7 @@
 
 ## `application_core` internal fan-in
 
-- distribution: `0:19, 1:106, 2:45, 3:20, 4:13, 5:8`
+- distribution: `0:19, 1:105, 2:46, 3:20, 4:13, 5:8`
 - at_budget_module_count: `0` (cap `7`)
 
 No modules currently sit at the fan-in cap.

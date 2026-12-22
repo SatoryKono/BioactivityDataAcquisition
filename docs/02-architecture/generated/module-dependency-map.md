@@ -21,8 +21,8 @@ flowchart LR
     infrastructure[infrastructure]
     composition[composition]
     interfaces[interfaces]
-    application -->|1753 OK| application
-    application -->|1219 OK| domain
+    application -->|1755 OK| application
+    application -->|1217 OK| domain
     composition -->|280 OK| application
     composition -->|706 OK| composition
     composition -->|348 OK| domain
@@ -40,8 +40,8 @@ flowchart LR
 
 | From             | To               | Imports | Policy  |
 | ---------------- | ---------------- | ------: | ------- |
-| `application`    | `application`    |    1753 | allowed |
-| `application`    | `domain`         |    1219 | allowed |
+| `application`    | `application`    |    1755 | allowed |
+| `application`    | `domain`         |    1217 | allowed |
 | `composition`    | `application`    |     280 | allowed |
 | `composition`    | `composition`    |     706 | allowed |
 | `composition`    | `domain`         |     348 | allowed |
@@ -61,7 +61,7 @@ flowchart LR
 | `application.services`         | `domain.control_plane`         |     160 |
 | `infrastructure.adapters`      | `domain.types`                 |     134 |
 | `application.composite`        | `domain.composite`             |     129 |
-| `application.core`             | `domain.types`                 |     109 |
+| `application.core`             | `domain.types`                 |     108 |
 | `infrastructure.storage`       | `domain.types`                 |      98 |
 | `application.services`         | `domain.types`                 |      90 |
 | `infrastructure.storage`       | `domain.ports`                 |      71 |
@@ -83,7 +83,7 @@ flowchart LR
 | `interfaces.cli`               | `application.services`         |      35 |
 | `infrastructure.adapters`      | `domain.normalization`         |      33 |
 | `interfaces.http`              | `domain.control_plane`         |      33 |
-| `application.core`             | `domain.ports`                 |      32 |
+| `application.core`             | `domain.ports`                 |      31 |
 | `composition.bootstrap`        | `application.composite`        |      31 |
 | `composition.bootstrap`        | `infrastructure.control_plane` |      31 |
 | `infrastructure.storage`       | `domain.medallion`             |      31 |
