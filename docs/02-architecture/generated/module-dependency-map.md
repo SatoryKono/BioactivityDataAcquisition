@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2857`
-- Internal import edges (raw): `9851`
+- Scanned modules: `2861`
+- Internal import edges (raw): `9878`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -27,9 +27,9 @@ flowchart LR
     composition -->|705 OK| composition
     composition -->|348 OK| domain
     composition -->|404 OK| infrastructure
-    domain -->|1478 OK| domain
-    infrastructure -->|942 OK| domain
-    infrastructure -->|1943 OK| infrastructure
+    domain -->|1500 OK| domain
+    infrastructure -->|945 OK| domain
+    infrastructure -->|1945 OK| infrastructure
     interfaces -->|89 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|105 OK| domain
@@ -46,9 +46,9 @@ flowchart LR
 | `composition`    | `composition`    |     705 | allowed |
 | `composition`    | `domain`         |     348 | allowed |
 | `composition`    | `infrastructure` |     404 | allowed |
-| `domain`         | `domain`         |    1478 | allowed |
-| `infrastructure` | `domain`         |     942 | allowed |
-| `infrastructure` | `infrastructure` |    1943 | allowed |
+| `domain`         | `domain`         |    1500 | allowed |
+| `infrastructure` | `domain`         |     945 | allowed |
+| `infrastructure` | `infrastructure` |    1945 | allowed |
 | `interfaces`     | `application`    |      89 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     105 | allowed |
@@ -111,8 +111,8 @@ flowchart LR
 | `composition.bootstrap`        | `infrastructure.observability` |      19 |
 | `application.composite`        | `domain.normalization`         |      18 |
 | `application.services`         | `domain.run_reports`           |      18 |
+| `infrastructure.storage`       | `domain.config`                |      18 |
 | `infrastructure.storage`       | `domain.exceptions`            |      18 |
-| `application.observability`    | `domain.control_plane`         |      17 |
 
 ## Policy Violations
 

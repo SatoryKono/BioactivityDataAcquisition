@@ -1,10 +1,11 @@
 {
   "schema_version": 1,
   "catalog_ref": "9de1550a51d895cf8fd1175283fbf6454ca1da8b",
-  "source_ref": "338cedf95955b67567a6546ec81ef67b00dae811",
+  "source_ref": "fe379f8d35f3f7cc2f80f7470c7113cb9b4f3291",
   "source_reviews": {
+    "src/bioetl/application/services/run_reports/_report_candidate_paths.py": "The #15150 metadata helper uses the caller-owned report store and separates missing files from strict metadata errors. No additional handle or shutdown operation.",
     "src/bioetl/application/services/run_reports/paths.py": "Carry forward the #15148 in-memory schema and identity predicate. No filesystem acquisition is introduced.",
-    "src/bioetl/application/services/run_reports/query.py": "Carry forward the #15148 index result field. The identity check uses the existing read and owns no lifetime.",
+    "src/bioetl/application/services/run_reports/query.py": "Preserves #15148 identity checks. The #15150 strict metadata flag delegates to the same caller-owned store without new acquisition.",
     "src/bioetl/domain/config/target_classification.py": "Defines the Target and Composite version mapping in process. No file or network acquisition.",
     "src/bioetl/domain/normalization/profiles/chembl_target_classification.py": "Selects a scalar normalizer only for the candidate profile. No resource creation.",
     "src/bioetl/domain/normalization/target_candidate_correction.py": "Checks incoming decision, identity, evidence and version fields in memory. No source reads or writes.",
@@ -24,10 +25,13 @@
     "src/bioetl/infrastructure/storage/composite_target_replay_destinations.py": "Routes replay through the shared version pair. Existing destination scope and lifetime are unchanged.",
     "src/bioetl/infrastructure/storage/target_classification_guard.py": "Uses the common version mapping to validate the write pair. No table acquisition added.",
     "src/bioetl/infrastructure/storage/target_v40_qualification.py": "Refuses unscoped V4 replay before yielding a destination. Existing scope reset remains unchanged.",
+    "src/bioetl/interfaces/http/_control_plane_selector_filters.py": "In #15150 a shared in-memory predicate handles manifest workflow matches. No external resource.",
     "src/bioetl/interfaces/http/_recent_run_presentation.py": "The published #15148 fallback reads status and times from already collected events without allocating a resource.",
     "src/bioetl/interfaces/http/_report_selector_options.py": "Selector identity validation in #15148 consumes an existing snapshot or report. Its reader and cleanup remain unchanged.",
-    "src/bioetl/interfaces/http/recent_pipeline_runs.py": "The #15148 status provenance checks use existing catalog and ledger values. No additional I/O.",
-    "src/bioetl/interfaces/http/run_report_index.py": "The #15148 row assembly split rejects unverified status, time and workflow fields. No new handle, pool or task."
+    "src/bioetl/interfaces/http/_run_explorer_snapshot.py": "In #15150 the cached row filtering uses the shared scope predicate with no change to the existing to_thread lifecycle.",
+    "src/bioetl/interfaces/http/recent_pipeline_runs.py": "The #15148 and #15150 status and scope checks retain ledger state on failed identity. Reader ownership is unchanged.",
+    "src/bioetl/interfaces/http/run_report_index.py": "The #15148 row assembly split rejects unverified status, time and workflow fields. No new handle, pool or task.",
+    "src/bioetl/interfaces/http/run_report_ops.py": "In #15150 strict mtime handling is enabled on the existing HTTP index port. Resource lifetime is unchanged."
   },
   "additional_sites": {
     "config.pipeline_config_api.file": [
