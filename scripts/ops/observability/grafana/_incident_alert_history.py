@@ -44,6 +44,8 @@ _ALERT_TABLE_DESCRIPTION = (
     " Select an alert name to open its history with the same raw alert scope and period. "
     "Since shows the active start for the raw alert scope using "
     "the dashboard timezone (browser time). Source start time can be Unknown."
+    " Docker alert history is scoped by project and stack. Reopen history from the "
+    "matching current row to refresh links created before this scope extension."
 )
 
 
