@@ -1,23 +1,23 @@
 {
-  "contract": "run_explorer_request_snapshot_v1",
-  "endpoint": "pipeline_run_reports",
-  "expected_empty_copy_tokens": [
-    "UNKNOWN"
-  ],
-  "method": "GET",
-  "panel_id": 3010,
-  "response_state": "valid_empty",
-  "root_selector": "index_state in [\"tree_missing\", \"layout_unhealthy\", \"identity_unhealthy\"] ? [{\"index_label\": $uppercase(index_state)}] : index_state = \"stale\" and $count(items) = 0 ? [{\"catalog_label\": \"STALE \u00b7 REFRESH FAILED\", \"index_label\": \"Last success \" & snapshot_last_success_at}] : index_state = \"valid_empty\" and $exists(items) and $count(items) = 0 ? [{\"catalog_label\": \"VALID EMPTY\"}] : items.(($type(run_id) = \"string\" and $contains($string(run_id), /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/) and $type(pipeline) = \"string\" and $trim(pipeline) != \"\") ? ( $validPassport := $type(pipeline_passport_url) = \"string\" and $contains($string(pipeline_passport_url), /^https:\\/\\/github\\.com\\/SatoryKono\\/BioactivityDataAcquisition\\/blob\\/main\\/docs\\/04-reference\\/passports\\/pipelines\\/[A-Za-z0-9_-]+\\.md$/); $validWorkflowPassport := $type(workflow_passport_url) = \"string\" and $contains($string(workflow_passport_url), /^https:\\/\\/github\\.com\\/SatoryKono\\/BioactivityDataAcquisition\\/blob\\/main\\/docs\\/04-reference\\/passports\\/workflows\\/[A-Za-z0-9_-]+\\.md$/); $label := $$.index_state = \"stale\" ? \"STALE \u00b7 \" & pipeline : pipeline; $merge([$, {\"started_at_iso\": started_at, \"workflow_id\": workflow_id != \"\" ? workflow_id : \"N/A\", \"run_label\": $substring(run_id,0,8) & \"\u2026\", \"workflow_passport_path\": $validWorkflowPassport ? $substringAfter(workflow_passport_url, \"https://github.com/SatoryKono/BioactivityDataAcquisition/\") : \"\", \"workflow_passport_url\": $validWorkflowPassport ? workflow_passport_url : \"\", \"pipeline_passport_path\": $validPassport ? $substringAfter(pipeline_passport_url, \"https://github.com/SatoryKono/BioactivityDataAcquisition/\") : \"\", \"pipeline_passport_url\": $validPassport ? pipeline_passport_url : \"\"}, $validPassport ? {\"pipeline_label\": $label} : {\"catalog_label\": $label}, $$.index_state = \"stale\" ? {\"report_label\": \"REFRESH FAILED \u00b7 Last success \" & $$.snapshot_last_success_at & \" \u00b7 \" & report_label} : {}]) ) : {\"index_label\":\"IDENTITY_UNHEALTHY\"})",
-  "scenario": "valid_empty",
-  "selectors": {
-    "__timezone": "utc",
-    "lookup_run_id": "",
-    "pipeline": "chembl_assay",
-    "run_id": "00000000-0000-4000-8000-000000000942",
-    "run_type": "backfill",
-    "workflow": "chembl_baseline"
-  },
-  "title": "Inspect Recent Runs (last 20) \u00b7 independent of time range",
-  "url": "/ops/observability/pipeline-run-reports?pipeline=chembl_assay&limit=20&run_id=00000000-0000-4000-8000-000000000942&view=recent&workflow=chembl_baseline&run_type=backfill&lookup_run_id=",
-  "url_template": "/ops/observability/pipeline-run-reports?pipeline=${pipeline:percentencode}&limit=20&run_id=${run_id:percentencode}&view=recent&workflow=${workflow:percentencode}&run_type=${run_type:csv}&lookup_run_id=${lookup_run_id:percentencode}"
+    "contract":  "run_explorer_request_snapshot_v1",
+    "endpoint":  "pipeline_run_reports",
+    "expected_empty_copy_tokens":  [
+                                       "UNKNOWN"
+                                   ],
+    "method":  "GET",
+    "panel_id":  3010,
+    "response_state":  "valid_empty",
+    "root_selector":  "index_state in [\"tree_missing\", \"layout_unhealthy\", \"identity_unhealthy\"] ? [{\"index_label\": $uppercase(index_state)}] : index_state = \"read_error\" ? [{\"catalog_label\": (source_identity_status = \"unhealthy\" ? \"UNVERIFIED SOURCE · INDEX READ ERROR\" : \"INDEX READ ERROR\"), \"index_label\": \"INDEX_READ_ERROR\"}] : index_state = \"stale\" and $count(items) = 0 ? [{\"catalog_label\": \"STALE · REFRESH FAILED\", \"index_label\": (source_identity_status = \"unhealthy\" ? \"UNVERIFIED SOURCE · \" : \"\") \u0026 \"Last success \" \u0026 snapshot_last_success_at}] : index_state = \"valid_empty\" and $exists(items) and $count(items) = 0 ? (source_identity_status = \"unhealthy\" ? [{\"catalog_label\": \"UNVERIFIED SOURCE · VALID EMPTY\", \"index_label\": \"IDENTITY_UNHEALTHY\"}] : [{\"catalog_label\": \"VALID EMPTY\"}]) : items.(($type(run_id) = \"string\" and $contains($string(run_id), /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/) and $type(pipeline) = \"string\" and $trim(pipeline) != \"\") ? ( $validPassport := $type(pipeline_passport_url) = \"string\" and $contains($string(pipeline_passport_url), /^https:\\/\\/github\\.com\\/SatoryKono\\/BioactivityDataAcquisition\\/blob\\/main\\/docs\\/04-reference\\/passports\\/pipelines\\/[A-Za-z0-9_-]+\\.md$/); $validWorkflowPassport := $type(workflow_passport_url) = \"string\" and $contains($string(workflow_passport_url), /^https:\\/\\/github\\.com\\/SatoryKono\\/BioactivityDataAcquisition\\/blob\\/main\\/docs\\/04-reference\\/passports\\/workflows\\/[A-Za-z0-9_-]+\\.md$/); $unverifiedSource := $$.source_identity_status = \"unhealthy\"; $partialRead := $$.index_state = \"partial_read_error\"; $labelPrefix := ($$.index_state = \"stale\" ? \"STALE · \" : \"\") \u0026 ($partialRead ? \"INDEX READ ERROR · \" : \"\") \u0026 ($unverifiedSource ? \"UNVERIFIED SOURCE · \" : \"\"); $label := $labelPrefix \u0026 pipeline; $reportPrefix := ($$.index_state = \"stale\" ? \"REFRESH FAILED · Last success \" \u0026 $$.snapshot_last_success_at \u0026 \" · \" : \"\") \u0026 ($partialRead ? \"INDEX READ ERROR · \" : \"\") \u0026 ($unverifiedSource ? \"SOURCE IDENTITY MISMATCH · \" : \"\"); $merge([$, {\"started_at_iso\": started_at, \"workflow_id\": workflow_id != \"\" ? workflow_id : \"N/A\", \"run_label\": $substring(run_id,0,8) \u0026 \"…\", \"workflow_passport_path\": $validWorkflowPassport ? $substringAfter(workflow_passport_url, \"https://github.com/SatoryKono/BioactivityDataAcquisition/\") : \"\", \"workflow_passport_url\": $validWorkflowPassport ? workflow_passport_url : \"\", \"pipeline_passport_path\": $validPassport ? $substringAfter(pipeline_passport_url, \"https://github.com/SatoryKono/BioactivityDataAcquisition/\") : \"\", \"pipeline_passport_url\": $validPassport ? pipeline_passport_url : \"\"}, $validPassport ? {\"pipeline_label\": $label} : {\"catalog_label\": $label}, $reportPrefix != \"\" ? {\"report_label\": $reportPrefix \u0026 report_label} : {}]) ) : {\"index_label\":\"IDENTITY_UNHEALTHY\"})",
+    "scenario":  "valid_empty",
+    "selectors":  {
+                      "__timezone":  "utc",
+                      "lookup_run_id":  "",
+                      "pipeline":  "chembl_assay",
+                      "run_id":  "00000000-0000-4000-8000-000000000942",
+                      "run_type":  "backfill",
+                      "workflow":  "chembl_baseline"
+                  },
+    "title":  "Inspect Recent Runs (last 20) � independent of time range",
+    "url":  "/ops/observability/pipeline-run-reports?pipeline=chembl_assay\u0026limit=20\u0026run_id=00000000-0000-4000-8000-000000000942\u0026view=recent\u0026workflow=chembl_baseline\u0026run_type=backfill\u0026lookup_run_id=",
+    "url_template":  "/ops/observability/pipeline-run-reports?pipeline=${pipeline:percentencode}\u0026limit=20\u0026run_id=${run_id:percentencode}\u0026view=recent\u0026workflow=${workflow:percentencode}\u0026run_type=${run_type:csv}\u0026lookup_run_id=${lookup_run_id:percentencode}"
 }
