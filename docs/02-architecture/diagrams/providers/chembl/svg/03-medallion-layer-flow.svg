@@ -1,12 +1,494 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="120" role="img">
-  <title>03-medallion-layer-flow</title>
-  <rect width="100%" height="100%" fill="#ffffff" stroke="#cccccc"/>
-  <text x="16" y="48" font-family="Segoe UI, sans-serif" font-size="16" fill="#333333">
-    SVG sibling for 03-medallion-layer-flow
-  </text>
-  <text x="16" y="76" font-family="Segoe UI, sans-serif" font-size="12" fill="#666666">
-    Placeholder — regenerate with docs/02-architecture/diagrams/tooling/render.sh when mmdc is available
-  </text>
-</svg>
-<!-- composition stroke #f59e0b -->
+<svg xmlns="http://www.w3.org/2000/svg" id="my-svg" width="100%" aria-roledescription="flowchart-v2" style="max-width:1390.44px;background-color:white" viewBox="-16 -16 1390.438 2283.141"><style>#my-svg{font-family:Inter,-apple-system,BlinkMacSystemFont,&apos;Segoe UI&apos;,Roboto,Oxygen,Ubuntu,sans-serif;font-size:16px;fill:#212121;}#my-svg .error-icon{fill:#f0fdf4;}#my-svg .error-text{fill:#212121;stroke:#212121;}#my-svg .edge-thickness-normal{stroke-width:2px;}#my-svg .edge-thickness-thick{stroke-width:3.5px;}#my-svg .edge-pattern-solid{stroke-dasharray:0;}#my-svg .edge-pattern-dashed{stroke-dasharray:3;}#my-svg .edge-pattern-dotted{stroke-dasharray:2;}#my-svg .marker{fill:#475569;stroke:#475569;}#my-svg .marker.cross{stroke:#475569;}#my-svg svg{font-family:Inter,-apple-system,BlinkMacSystemFont,&apos;Segoe UI&apos;,Roboto,Oxygen,Ubuntu,sans-serif;font-size:16px;}#my-svg .label{font-family:Inter,-apple-system,BlinkMacSystemFont,&apos;Segoe UI&apos;,Roboto,Oxygen,Ubuntu,sans-serif;color:#212121;}#my-svg .cluster-label text{fill:#1e40af;}#my-svg .cluster-label span,#my-svg p{color:#1e40af;}#my-svg .label text,#my-svg span,#my-svg p{fill:#212121;color:#212121;}#my-svg .node rect,#my-svg .node circle,#my-svg .node ellipse,#my-svg .node polygon,#my-svg .node path{fill:#eff6ff;stroke:#2563eb;stroke-width:1px;}#my-svg .flowchart-label text{text-anchor:middle;}#my-svg .node .label{text-align:center;}#my-svg .node.clickable{cursor:pointer;}#my-svg .arrowheadPath{fill:#0b0b0b;}#my-svg .edgePath .path{stroke:#475569;stroke-width:2.0px;}#my-svg .flowchart-link{stroke:#475569;fill:none;}#my-svg .edgeLabel{background-color:#ffffff;text-align:center;}#my-svg .edgeLabel rect{opacity:0.5;background-color:#ffffff;fill:#ffffff;}#my-svg .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#my-svg .cluster rect{fill:#f8fafc;stroke:#94a3b8;stroke-width:1px;}#my-svg .cluster text{fill:#1e40af;}#my-svg .cluster span,#my-svg p{color:#1e40af;}#my-svg div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:Inter,-apple-system,BlinkMacSystemFont,&apos;Segoe UI&apos;,Roboto,Oxygen,Ubuntu,sans-serif;font-size:12px;background:#f0fdf4;border:1px solid #16a34a;border-radius:2px;pointer-events:none;z-index:100;}#my-svg .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#212121;}#my-svg :root{--mermaid-font-family:&quot;trebuchet ms&quot;,verdana,arial,sans-serif;}/*
+ * Пользовательские стили диаграмм BioETL (структурированная копия)
+ * Источник: custom.css
+ * Цель: сгруппировать правила по типам элементов и документировать назначение каждого CSS-параметра.
+ */
+
+/* =========================================================
+ * 1) Глобальная типографика и базовое поведение текста
+ * ========================================================= */
+svg {
+    /* Задаёт основной стек шрифтов для всего текста в SVG. */
+    font-family: Inter, -apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto,
+    Oxygen, Ubuntu, sans-serif;
+}
+
+
+
+/* =========================================================
+ * 2) Общая геометрия узлов (для нескольких типов диаграмм)
+ * ========================================================= */
+.node rect,
+.node circle,
+.node ellipse,
+.node polygon,
+.node path {
+    /* Единая толщина контура для фигур узлов. */
+    stroke-width: 1.5px !important;
+    /* Скругляет углы по горизонтали для более мягкого вида. */
+    rx: 8px;
+    /* Скругляет углы по вертикали в паре с rx. */
+    ry: 8px;
+    /* Добавляет лёгкую тень и отделяет узлы от фона. */
+    filter:  none; /*  drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.05));*/
+}
+
+/* =========================================================
+ * 3) Контейнеры subgraph / cluster
+ * ========================================================= */
+.cluster rect,
+.cluster path {
+    /* Увеличивает радиус углов у контейнеров-групп. */
+    rx: 10px;
+    /* Поддерживает симметрию скругления по вертикали. */
+    ry: 10px;
+    /* Нейтральная заливка контейнера для снижения визуального шума. */
+    fill: #f8fafc;
+    /* Приглушённая обводка, чтобы границы были заметны, но не доминировали. */
+    stroke: #94a3b8;
+    /* Толщина границы контейнера в тон большинству узлов. */
+    stroke-width: 1.5px;
+    /* Убирает пунктир у рамок контейнеров. */
+    stroke-dasharray: none;
+    /* Делает фон контейнера полностью непрозрачным. */
+    fill-opacity: 1;
+    /* Отключает тень контейнера, чтобы акцент оставался на узлах. */
+    filter: none;
+}
+
+.cluster text {
+    /* Нормальный вес шрифта для заголовков групп. */
+    font-weight: 400;
+    /* Увеличенный размер заголовка относительно текста узлов. */
+    font-size: 16px;
+}
+
+/* =========================================================
+ * 4) Стили линий связей (edges/links)
+ * ========================================================= */
+.edgePath .path {
+    /* Делает основные ребра более заметными в плотных графах. */
+    stroke-width: 2.5px;
+    /* Скругляет соединения сегментов линий. */
+    stroke-linejoin: round;
+    /* Скругляет окончания линий. */
+    stroke-linecap: round;
+}
+
+.edgePath path,
+.flowchart-link,
+.relation,
+.messageLine0,
+.messageLine1,
+.transition path {
+    /* Унифицированные скруглённые соединения для всех типов линий. */
+    stroke-linejoin: round;
+    /* Унифицированные скруглённые окончания для всех типов линий. */
+    stroke-linecap: round;
+}
+
+.transition path {
+    /* Выравнивает толщину переходов state diagram с основными ребрами. */
+    stroke-width: 2.5px;
+}
+
+/* =========================================================
+ * 5) Подписи ребер и fallback-текст
+ * ========================================================= */
+.edgeLabel {
+    /* Компактный размер шрифта для подписей на связях. */
+    font-size: 12px;
+    /* Плотная межстрочность для экономии места. */
+    line-height: 1.1;
+    /* Базовый непрозрачный фон под подписью. */
+    background-color: #ffffff;
+    /* Небольшие внутренние отступы вокруг текста. */
+    padding: 1px 3px;
+    /* Мягкое скругление фона подписи. */
+    border-radius: 2px;
+}
+
+.edgeLabel span,
+.edgeLabel p,
+text.fo-fallback {
+    /* Принудительный тёмный fill для контраста в SVG-рендерах. */
+    fill: #111827 !important;
+    /* Принудительный тёмный цвет для HTML-подписей. */
+    color: #111827 !important;
+    /* Полная непрозрачность текста. */
+    opacity: 1 !important;
+    /* Компактная межстрочность для многострочных подписей. */
+    line-height: 1.1;
+    /* Убирает стандартные внешние отступы HTML-параграфов. */
+    margin: 0;
+    /* Убирает стандартные внутренние отступы HTML-параграфов. */
+    padding: 0;
+}
+
+.edgeLabel .labelBkg,
+.labelBkg {
+    /* Жёстко задаёт белый фон под текстом подписей. */
+    background-color: #ffffff !important;
+    /* Делает фон полностью непрозрачным во всех просмотрщиках. */
+    opacity: 1 !important;
+}
+
+.edgeLabel rect {
+    /* Переопределяет полупрозрачный фон по умолчанию у Mermaid. */
+    opacity: 1 !important;
+    /* Жёстко фиксирует белую заливку прямоугольника под подписью. */
+    fill: #ffffff !important;
+}
+
+/* =========================================================
+ * 6) Элементы sequence diagram
+ * ========================================================= */
+.actor {
+    /* Толщина границы actor-блоков. */
+    stroke-width: 1.5px;
+    /* Скругление углов actor-блоков по горизонтали. */
+    rx: 4px;
+    /* Скругление углов actor-блоков по вертикали. */
+    ry: 4px;
+}
+
+.messageLine0,
+.messageLine1 {
+    /* Толщина линий сообщений в sequence diagram. */
+    stroke-width: 1.6px;
+}
+
+.messageText {
+    /* Базовый размер текста сообщений. */
+    font-size: 13px;
+}
+
+.activation0 {
+    /* Более тонкая линия activation bar, чтобы не перегружать схему. */
+    stroke-width: 1px;
+}
+
+.note {
+    /* Скругление углов заметки по горизонтали. */
+    rx: 4px;
+    /* Скругление углов заметки по вертикали. */
+    ry: 4px;
+    /* Тонкая граница для вторичных блоков. */
+    stroke-width: 1px;
+    /* Лёгкая тень для визуального отделения заметок. */
+    filter: drop-shadow(1px 1px 2px rgba(0, 0, 0, 0.06));
+}
+
+/* =========================================================
+ * 7) Базовые элементы class diagram
+ * ========================================================= */
+g.classGroup rect {
+    /* Скругление углов class box по горизонтали. */
+    rx: 10px;
+    /* Скругление углов class box по вертикали. */
+    ry: 10px;
+    /* Толщина границы class box. */
+    stroke-width: 1.5px;
+    /* Мягкая тень у class box без агрессивного контраста. */
+    filter: drop-shadow(1px 1px 2px rgba(0, 0, 0, 0.06));
+}
+
+g.classGroup text {
+    /* Базовый размер текста внутри class diagram. */
+    font-size: 14px;
+    padding: 10px 10px;
+}
+
+g.classGroup line {
+    /* Толщина внутренних разделителей класса. */
+    stroke-width: 1px;
+}
+
+.relation {
+    /* Толщина связей между классами на уровне основных ребер. */
+    stroke-width: 2.5px;
+}
+
+/* =========================================================
+ * 8) Типографика HTML-лейблов class diagram
+ * ========================================================= */
+g.label-group .nodeLabel {
+    /* Увеличенный размер названия класса для иерархии. */
+    font-size: 16px !important;
+    /* Полужирный акцент на имени класса. */
+    font-weight: 200 !important;
+    /* Лёгкое межбуквенное расстояние для читаемости заголовка. */
+    letter-spacing: 0.01em;
+}
+
+g.annotation-group .nodeLabel {
+    /* Уменьшенный размер для стереотипов/аннотаций. */
+    font-size: 11px !important;
+    /* Курсив для визуального отделения аннотаций. */
+    font-style: italic !important;
+    /* Небольшое ослабление контраста вторичного текста. */
+    opacity: 0.8;
+}
+
+g.members-group .nodeLabel,
+g.methods-group .nodeLabel {
+    /* Компактный размер для атрибутов и методов. */
+    font-size: 12px !important;
+    /* Нормальный вес шрифта для плотного структурного текста. */
+    font-weight: 400 !important;
+}
+
+/* =========================================================
+ * 9) Помощники размеров foreignObject (class/flowchart)
+ * ========================================================= */
+g.members-group foreignObject,
+g.methods-group foreignObject {
+    /* Минимальная высота областей members/methods. */
+    min-height: 40px;
+}
+
+.node foreignObject &gt; div,
+g.classGroup foreignObject &gt; div {
+    /* Стабилизирует вычисление размеров с учётом отступов/границ. */
+    box-sizing: border-box;
+}
+
+.node.size-sm foreignObject &gt; div {
+    /* Минимальная высота для малого размерного уровня узла. */
+    min-height: 80px;
+    /* Минимальная ширина для малого размерного уровня узла. */
+    min-width: 180px;
+}
+
+.node.size-md foreignObject &gt; div {
+    /* Минимальная высота для среднего размерного уровня узла. */
+    min-height: 140px;
+    /* Минимальная ширина для среднего размерного уровня узла. */
+    min-width: 260px;
+}
+
+.node.size-lg foreignObject &gt; div {
+    /* Минимальная высота для большого размерного уровня узла. */
+    min-height: 200px;
+    /* Минимальная ширина для большого размерного уровня узла. */
+    min-width: 340px;
+}
+
+/* =========================================================
+ * 10) Элементы state diagram
+ * ========================================================= */
+g.stateGroup rect {
+    /* Скругление углов контейнеров состояний по горизонтали. */
+    rx: 8px;
+    /* Скругление углов контейнеров состояний по вертикали. */
+    ry: 8px;
+}
+
+.statediagram-state rect {
+    /* Скругление углов узлов состояния по горизонтали. */
+    rx: 8px;
+    /* Скругление углов узлов состояния по вертикали. */
+    ry: 8px;
+    /* Толщина границы узла состояния. */
+    stroke-width: 1.5px;
+    /* Лёгкая тень для визуального отделения state box. */
+    filter: drop-shadow(1px 2px 3px rgba(0, 0, 0, 0.08));
+}
+
+/* =========================================================
+ * 11) Элементы ER diagram
+ * ========================================================= */
+.er.entityBox {
+    /* Толщина границы сущности ER-диаграммы. */
+    stroke-width: 1.5px;
+    /* Скругление углов сущности по горизонтали. */
+    rx: 4px;
+    /* Скругление углов сущности по вертикали. */
+    ry: 4px;
+    /* Лёгкая тень для отделения блоков сущностей. */
+    filter: drop-shadow(1px 2px 3px rgba(0, 0, 0, 0.08));
+}
+
+/* =========================================================
+ * 12) Узлы mindmap
+ * ========================================================= */
+.mindmap-node rect,
+.mindmap-node circle {
+    /* Толщина контура узлов mindmap. */
+    stroke-width: 1.5px;
+    /* Чуть более выраженная тень для плотных радиальных веток. */
+    filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.1));
+}
+
+/* =========================================================
+ * 13) Маркеры стрелок
+ * ========================================================= */
+marker path {
+    /* Единый нейтральный цвет наконечников стрелок. */
+    fill: #475569;
+}
+
+/* =========================================================
+ * 14) Цветовая карта архитектурных слоёв (fallback-селекторы)
+ * ========================================================= */
+[id*=&quot;Domain&quot;] &gt; rect,
+[id*=&quot;Domain&quot;] &gt; path {
+    /* Цвет фона для доменного слоя. */
+    fill: #f5f3ff !important;
+    /* Цвет границы для доменного слоя. */
+    stroke: #7c3aed !important;
+}
+
+.cluster[id*=&quot;Domain&quot;] &gt; rect,
+.cluster[id*=&quot;Domain&quot;] &gt; path {
+    fill: #ffffff !important;
+}
+
+[id*=&quot;Application&quot;] &gt; rect,
+[id*=&quot;Application&quot;] &gt; path {
+    /* Цвет фона для application-слоя. */
+    fill: #f0fdf4 !important;
+    /* Цвет границы для application-слоя. */
+    stroke: #16a34a !important;
+}
+
+.cluster[id*=&quot;Application&quot;] &gt; rect,
+.cluster[id*=&quot;Application&quot;] &gt; path {
+    fill: #ffffff !important;
+}
+
+[id*=&quot;Infrastructure&quot;] &gt; rect,
+[id*=&quot;Infrastructure&quot;] &gt; path {
+    /* Цвет фона для infrastructure-слоя. */
+    fill: #fff1f2 !important;
+    /* Цвет границы для infrastructure-слоя. */
+    stroke: #dc2626 !important;
+}
+
+.cluster[id*=&quot;Infrastructure&quot;] &gt; rect,
+.cluster[id*=&quot;Infrastructure&quot;] &gt; path {
+    fill: #ffffff !important;
+}
+
+[id*=&quot;Composition&quot;] &gt; rect,
+[id*=&quot;Composition&quot;] &gt; path {
+    /* Цвет фона для composition-слоя. */
+    fill: #fff7ed !important;
+    /* Цвет границы для composition-слоя. */
+    stroke: #f59e0b !important;
+}
+
+.cluster[id*=&quot;Composition&quot;] &gt; rect,
+.cluster[id*=&quot;Composition&quot;] &gt; path {
+    fill: #ffffff !important;
+}
+
+[id*=&quot;Interfaces&quot;] &gt; rect,
+[id*=&quot;Interfaces&quot;] &gt; path {
+    /* Цвет фона для слоя интерфейсов. */
+    fill: #eff6ff !important;
+    /* Цвет границы для слоя интерфейсов. */
+    stroke: #2563eb !important;
+}
+
+.cluster[id*=&quot;Interfaces&quot;] &gt; rect,
+.cluster[id*=&quot;Interfaces&quot;] &gt; path {
+    fill: #ffffff !important;
+}
+
+[id*=&quot;External&quot;] &gt; rect,
+[id*=&quot;External&quot;] &gt; path {
+    /* Цвет фона для внешних систем. */
+    fill: #f1f5f9 !important;
+    /* Цвет границы для внешних систем. */
+    stroke: #64748b !important;
+}
+
+.cluster[id*=&quot;External&quot;] &gt; rect,
+.cluster[id*=&quot;External&quot;] &gt; path {
+    fill: #ffffff !important;
+}
+
+/* Белая подложка под подписи всех архитектурных/medallion слоёв */
+g.cluster[id*=&quot;Domain&quot;] .cluster-label foreignObject &gt; div,
+g.cluster[id*=&quot;Application&quot;] .cluster-label foreignObject &gt; div,
+g.cluster[id*=&quot;Infrastructure&quot;] .cluster-label foreignObject &gt; div,
+g.cluster[id*=&quot;Composition&quot;] .cluster-label foreignObject &gt; div,
+g.cluster[id*=&quot;Interfaces&quot;] .cluster-label foreignObject &gt; div,
+g.cluster[id*=&quot;External&quot;] .cluster-label foreignObject &gt; div,
+g.cluster[id*=&quot;Bronze&quot;] .cluster-label foreignObject &gt; div,
+g.cluster[id*=&quot;Silver&quot;] .cluster-label foreignObject &gt; div,
+g.cluster[id*=&quot;Gold&quot;] .cluster-label foreignObject &gt; div,
+g.cluster[id*=&quot;Quarantine&quot;] .cluster-label foreignObject &gt; div {
+    background: #ffffff !important;
+    padding: 0 6px !important;
+    border-radius: 4px;
+}
+
+/* Fallback для рендеров без foreignObject: не рисуем толстую обводку */
+g.cluster[id*=&quot;Domain&quot;] .cluster-label text.fo-fallback,
+g.cluster[id*=&quot;Application&quot;] .cluster-label text.fo-fallback,
+g.cluster[id*=&quot;Infrastructure&quot;] .cluster-label text.fo-fallback,
+g.cluster[id*=&quot;Composition&quot;] .cluster-label text.fo-fallback,
+g.cluster[id*=&quot;Interfaces&quot;] .cluster-label text.fo-fallback,
+g.cluster[id*=&quot;External&quot;] .cluster-label text.fo-fallback,
+g.cluster[id*=&quot;Bronze&quot;] .cluster-label text.fo-fallback,
+g.cluster[id*=&quot;Silver&quot;] .cluster-label text.fo-fallback,
+g.cluster[id*=&quot;Gold&quot;] .cluster-label text.fo-fallback,
+g.cluster[id*=&quot;Quarantine&quot;] .cluster-label text.fo-fallback {
+    fill: #111827 !important;
+    stroke: none !important;
+}
+
+/* =========================================================
+ * 15) Цветовая карта слоёв Medallion
+ * ========================================================= */
+[id*=&quot;Bronze&quot;] &gt; rect,
+[id*=&quot;Bronze&quot;] &gt; path {
+    /* Цвет фона Bronze-слоя. */
+    fill: #fff7ed !important;
+    /* Цвет границы Bronze-слоя. */
+    stroke: #f59e0b !important;
+}
+
+[id*=&quot;Silver&quot;] &gt; rect,
+[id*=&quot;Silver&quot;] &gt; path {
+    /* Цвет фона Silver-слоя. */
+    fill: #f8fafc !important;
+    /* Цвет границы Silver-слоя. */
+    stroke: #475569 !important;
+}
+
+[id*=&quot;Gold&quot;] &gt; rect,
+[id*=&quot;Gold&quot;] &gt; path {
+    /* Цвет фона Gold-слоя. */
+    fill: #fefce8 !important;
+    /* Цвет границы Gold-слоя. */
+    stroke: #ca8a04 !important;
+}
+
+[id*=&quot;Quarantine&quot;] &gt; rect,
+[id*=&quot;Quarantine&quot;] &gt; path {
+    /* Цвет фона для карантинных/проблемных потоков данных. */
+    fill: #ffe4e6 !important;
+    /* Цвет границы для карантинных/проблемных потоков данных. */
+    stroke: #e11d48 !important;
+}
+/* Нормализует вес текста в узлах и заголовках слоёв (без полужирного акцента). */
+.node .label text,
+.node .label tspan,
+.node .label .nodeLabel,
+text.fo-fallback {
+    stroke: none !important;
+    stroke-width: 0 !important;
+    fill: #111827 !important;
+    font-weight: 400 !important;
+}
+/* Single text layer (fallback-only) */
+text.fo-fallback {
+    display: inline !important;
+}
+
+foreignObject {
+    display: none !important;
+}/* bioetl-inject */#my-svg .edgeLabel rect{opacity:1!important;fill:#ffffff!important}#my-svg .labelBkg{background-color:#ffffff!important;opacity:1!important}#my-svg .edgeLabel .labelBkg{background-color:#ffffff!important;opacity:1!important}#my-svg .edgeLabel{font-size:12px;line-height:1.1;padding:1px 3px}#my-svg .edgeLabel span{color:#111827!important;fill:#111827!important;opacity:1!important;line-height:1.1;margin:0;padding:0}#my-svg .edgeLabel p{color:#111827!important;fill:#111827!important;opacity:1!important;line-height:1.1;margin:0;padding:0}#my-svg text.fo-fallback{color:#111827!important;fill:#111827!important;opacity:1!important}</style><marker id="my-svg_flowchart-pointEnd" class="marker flowchart" markerHeight="12" markerUnits="userSpaceOnUse" markerWidth="12" orient="auto" refX="6" refY="5" viewBox="0 0 10 10"><path d="m0 0 10 5-10 5z" class="arrowMarkerPath" style="stroke-width:1;stroke-dasharray:1,0"/></marker><marker id="my-svg_flowchart-pointStart" class="marker flowchart" markerHeight="12" markerUnits="userSpaceOnUse" markerWidth="12" orient="auto" refX="4.5" refY="5" viewBox="0 0 10 10"><path d="m0 5 10 5V0z" class="arrowMarkerPath" style="stroke-width:1;stroke-dasharray:1,0"/></marker><marker id="my-svg_flowchart-circleEnd" class="marker flowchart" markerHeight="11" markerUnits="userSpaceOnUse" markerWidth="11" orient="auto" refX="11" refY="5" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width:1;stroke-dasharray:1,0"/></marker><marker id="my-svg_flowchart-circleStart" class="marker flowchart" markerHeight="11" markerUnits="userSpaceOnUse" markerWidth="11" orient="auto" refX="-1" refY="5" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width:1;stroke-dasharray:1,0"/></marker><marker id="my-svg_flowchart-crossEnd" class="marker cross flowchart" markerHeight="11" markerUnits="userSpaceOnUse" markerWidth="11" orient="auto" refX="12" refY="5.2" viewBox="0 0 11 11"><path d="m1 1 9 9m0-9-9 9" class="arrowMarkerPath" style="stroke-width:2;stroke-dasharray:1,0"/></marker><marker id="my-svg_flowchart-crossStart" class="marker cross flowchart" markerHeight="11" markerUnits="userSpaceOnUse" markerWidth="11" orient="auto" refX="-1" refY="5.2" viewBox="0 0 11 11"><path d="m1 1 9 9m0-9-9 9" class="arrowMarkerPath" style="stroke-width:2;stroke-dasharray:1,0"/></marker><g class="root"><g class="edgePaths"><path id="L-Raw-Bronze-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M741.762 42v22.5h0v17.2h0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-Raw LE-Bronze" style="fill:none"/><path id="L-Bronze-BronzeOK-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M741.762 129v22.5h.192v17.701h.193" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-Bronze LE-BronzeOK" style="fill:none"/><path id="L-BronzeOK-Transform-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M691.167 369.062h-29.666v82.094h-29.665v26.2h0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-BronzeOK LE-Transform" style="fill:none"/><path id="L-BronzeOK-Fatal-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M840.173 322.245h254.02v128.911h254.018v52.5h0v43.5h0v148.867h0v157.868h0v52.5h0v43.5h0v137.312h0v146.313h0v52.5h0v43.5h0v43.5h0v43.5h0v146.64h0v155.64h0v52.5h0v52.5h0v133.423h0v133.422h-63.378v30.269h-63.378" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-BronzeOK LE-Fatal" style="fill:none"/><path id="L-Transform-Structural-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M631.836 524.656v22.5h.192v17.702h.193" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-Transform LE-Structural" style="fill:none"/><path id="L-Structural-Quarantine-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M536.283 726.837H333.95v127.054H131.617v52.5h0v43.5h0v137.312h0v146.313h0v52.5h0v43.5h0v43.5h0v43.5h0v146.64h0v155.64h0v52.5h0v52.5h0v133.423h0v133.422h0v26.2h0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-Structural LE-Quarantine" style="fill:none"/><path id="L-Structural-Silver-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M728.218 727.009h200.07V853.89h200.071v26.2h0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-Structural LE-Silver" style="fill:none"/><path id="L-Silver-GoldRule-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M1128.36 927.39v22.5h.192v17.702h.192" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-Silver LE-GoldRule" style="fill:none"/><path id="L-GoldRule-Gold-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M1048.238 1121.894H915.801v111.622H783.363v26.2h0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-GoldRule LE-Gold" style="fill:none"/><path id="L-GoldRule-Fatal-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M1128.86 1202.516h-.25v31h-.25v52.5h0v43.5h0v43.5h0v43.5h0v146.64h0v155.64h0v52.5h0v52.5h0v133.423h0v133.422h0v26.2h0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-GoldRule LE-Fatal" style="fill:none"/><path id="L-GoldRule-SilverOnly-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M1176.779 1154.596h28.196v78.92h28.197v26.2h0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-GoldRule LE-SilverOnly" style="fill:none"/><path id="L-Gold-WriteSilver-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M783.363 1307.016v22.5h0v17.2h0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-Gold LE-WriteSilver" style="fill:none"/><path id="L-SilverOnly-WriteSilver-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M1233.172 1307.016v22.5h-185.443v35.867H862.287" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-SilverOnly LE-WriteSilver" style="fill:none"/><path id="L-WriteSilver-Landed-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M783.363 1394.016v22.5h.193v17.7h.192" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-WriteSilver LE-Landed" style="fill:none"/><path id="L-Landed-Failed-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M701.452 1605.386h-112.73v113.41h-112.73v52.5h0v52.5h0v133.423h0v133.422h0v26.2h0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-Landed LE-Failed" style="fill:none"/><path id="L-Landed-WriteGold-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M772.819 1676.752h-2.328v42.045h-2.327v26.2h0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-Landed LE-WriteGold" style="fill:none"/><path id="L-Landed-Outcome-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M854.894 1616.766h68.315v102.03h68.314v52.5h0v52.5h0v133.423h0v133.422h0v52.5h0v43.5H887.386v28.942H783.25" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-Landed LE-Outcome" style="fill:none"/><path id="L-WriteGold-GoldOutcome-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M768.164 1792.297v31.5h.209v26.7h.208" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-WriteGold LE-GoldOutcome" style="fill:none"/><path id="L-GoldOutcome-Outcome-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M765.917 2056.894h-.724v33.747h-.724v52.5h0v43.5h-19.871v20.107h-19.87" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-GoldOutcome LE-Outcome" style="fill:none"/><path id="L-GoldOutcome-Fatal-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M814.255 2014.05h30.947v76.59h104.015v30.42h73.07" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-GoldOutcome LE-Fatal" style="fill:none"/><path id="L-Quarantine-Outcome-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M131.617 2164.14v22.5H352.66v35.165h221.042" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-Quarantine LE-Outcome" style="fill:none"/><path id="L-Failed-Outcome-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M475.992 2164.14v22.5h49.78v21.387h49.78" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-Failed LE-Outcome" style="fill:none"/><path id="L-Fatal-Outcome-0" marker-end="url(#my-svg_flowchart-pointEnd)" d="M1128.36 2164.14v22.5H955.816v33.369H783.275" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-Fatal LE-Outcome" style="fill:none"/></g><g class="edgeLabels"><g class="edgeLabel"><g class="label"><text xml:space="preserve" x="13.055" y="9" class="fo-fallback" text-anchor="middle" transform="translate(618.781 442.156)"><tspan x="13.055">Yes</tspan></text></g></g><g class="edgeLabel"><g class="label"><text xml:space="preserve" x="10.227" y="9" class="fo-fallback" text-anchor="middle" transform="translate(1337.984 1277.016)"><tspan x="10.227">No</tspan></text></g></g><g class="edgeLabel"><g class="label"><text xml:space="preserve" x="31.578" y="9" class="fo-fallback" text-anchor="middle" transform="translate(100.04 1364.016)"><tspan x="31.578">Rejected</tspan></text></g></g><g class="edgeLabel"><g class="label"><text xml:space="preserve" x="31.57" y="9" class="fo-fallback" text-anchor="middle" transform="translate(1096.79 844.89)"><tspan x="31.57">Admitted</tspan></text></g></g><g class="edgeLabel"><g class="label"><text xml:space="preserve" x="25.797" y="9" class="fo-fallback" text-anchor="middle" transform="translate(757.566 1224.516)"><tspan x="25.797">Eligible</tspan></text></g></g><g class="edgeLabel"><g class="label"><text xml:space="preserve" x="72.922" y=".6" class="fo-fallback" text-anchor="middle" transform="translate(1055.438 1554.156)"><tspan x="72.922">Fatal strict</tspan><tspan x="72.922" dy="16.8">validation</tspan></text></g></g><g class="edgeLabel"><g class="label"><text xml:space="preserve" x="32.914" y="9" class="fo-fallback" text-anchor="middle" transform="translate(1200.258 1224.516)"><tspan x="32.914">Excluded</tspan></text></g></g><g class="edgeLabel"><g class="label"><text xml:space="preserve" x="10.227" y="9" class="fo-fallback" text-anchor="middle" transform="translate(465.766 1814.797)"><tspan x="10.227">No</tspan></text></g></g><g class="edgeLabel"><g class="label"><text xml:space="preserve" x="74.867" y=".6" class="fo-fallback" text-anchor="middle" transform="translate(693.297 1709.797)"><tspan x="74.867">Yes, candidates</tspan><tspan x="74.867" dy="16.8">exist</tspan></text></g></g><g class="edgeLabel"><g class="label"><text xml:space="preserve" x="86.438" y=".6" class="fo-fallback" text-anchor="middle" transform="translate(905.086 1948.219)"><tspan x="86.438">Yes, no Gold</tspan><tspan x="86.438" dy="16.8">candidates</tspan></text></g></g><g class="edgeLabel"><g class="label"><text xml:space="preserve" x="90.719" y=".6" class="fo-fallback" text-anchor="middle" transform="translate(673.75 2134.14)"><tspan x="90.719">Confirmed or</tspan><tspan x="90.719" dy="16.8">quarantined</tspan></text></g></g><g class="edgeLabel"><g class="label"><text xml:space="preserve" x="17.789" y="9" class="fo-fallback" text-anchor="middle" transform="translate(858.36 2081.64)"><tspan x="17.789">Fatal</tspan></text></g></g></g><g class="nodes"><g id="flowchart-Raw-0" class="node default default flowchart-label" transform="translate(741.762 21)"><rect width="177.969" height="42" x="-88.984" y="-21" rx="21" ry="21"/><g class="label" transform="translate(-71.734 -9)"><rect/><text xml:space="preserve" x="71.734" y="9" class="fo-fallback" text-anchor="middle"><tspan x="71.734">Raw ChEMBL batch</tspan></text></g></g><g id="flowchart-Bronze-1" class="node default default flowchart-label" transform="translate(741.762 108)"><rect width="341.453" height="42" x="-170.727" y="-21" class="basic label-container" rx="0" ry="0"/><g class="label" transform="translate(-158.727 -9)"><rect/><text xml:space="preserve" x="158.727" y=".6" class="fo-fallback" text-anchor="middle"><tspan x="158.727">Write immutable compressed JSONL</tspan><tspan x="158.727" dy="16.8">Bronze</tspan></text></g></g><g id="flowchart-BronzeOK-3" class="node default default flowchart-label"><path d="M741.762 419.656 864.59 296.828 741.762 174 618.934 296.828z" class="label-container"/><g class="label" transform="translate(651.934 287.828)"><rect/><text xml:space="preserve" x="89.828" y=".6" class="fo-fallback" text-anchor="middle"><tspan x="89.828">Bronze write</tspan><tspan x="89.828" dy="16.8">succeeded?</tspan></text></g></g><g id="flowchart-Transform-5" class="node default default flowchart-label" transform="translate(631.836 503.656)"><rect width="244.547" height="42" x="-122.273" y="-21" class="basic label-container" rx="0" ry="0"/><g class="label" transform="translate(-110.273 -9)"><rect/><text xml:space="preserve" x="110.273" y=".6" class="fo-fallback" text-anchor="middle"><tspan x="110.273">Normalize and validate</tspan><tspan x="110.273" dy="16.8">records</tspan></text></g></g><g id="flowchart-Fatal-7" class="node default default flowchart-label" transform="translate(1128.36 2143.14)"><rect width="203.672" height="42" x="-101.836" y="-21" class="basic label-container" rx="0" ry="0"/><g class="label" transform="translate(-89.836 -9)"><rect/><text xml:space="preserve" x="89.836" y=".6" class="fo-fallback" text-anchor="middle"><tspan x="89.836">Propagate storage</tspan><tspan x="89.836" dy="16.8">failure</tspan></text></g></g><g id="flowchart-Structural-9" class="node default default flowchart-label"><path d="m631.836 822.39 126.367-126.367-126.367-126.367-126.367 126.367z" class="label-container"/><g class="label" transform="translate(538.469 687.023)"><rect/><text xml:space="preserve" x="93.367" y=".6" class="fo-fallback" text-anchor="middle"><tspan x="93.367">Silver structural</tspan><tspan x="93.367" dy="16.8">admission</tspan></text></g></g><g id="flowchart-Quarantine-11" class="node default default flowchart-label" transform="translate(131.617 2143.14)"><rect width="263.234" height="42" x="-131.617" y="-21" class="basic label-container" rx="0" ry="0"/><g class="label" transform="translate(-119.617 -9)"><rect/><text xml:space="preserve" x="119.617" y=".6" class="fo-fallback" text-anchor="middle"><tspan x="119.617">Record configured DQ</tspan><tspan x="119.617" dy="16.8">disposition</tspan></text></g></g><g id="flowchart-Silver-13" class="node default default flowchart-label" transform="translate(1128.36 906.39)"><rect width="183.172" height="42" x="-91.586" y="-21" class="basic label-container" rx="0" ry="0"/><g class="label" transform="translate(-79.586 -9)"><rect/><text xml:space="preserve" x="79.586" y=".6" class="fo-fallback" text-anchor="middle"><tspan x="79.586">Prepare Silver</tspan><tspan x="79.586" dy="16.8">records</tspan></text></g></g><g id="flowchart-GoldRule-15" class="node default default flowchart-label"><path d="m1128.36 1202.016 114.812-114.813-114.813-114.812-114.812 114.812z" class="label-container"/><g class="label" transform="translate(1046.547 1078.203)"><rect/><text xml:space="preserve" x="81.812" y=".6" class="fo-fallback" text-anchor="middle"><tspan x="81.812">Gold semantic</tspan><tspan x="81.812" dy="16.8">contract</tspan></text></g></g><g id="flowchart-Gold-17" class="node default default flowchart-label" transform="translate(783.363 1286.016)"><rect width="319.266" height="42" x="-159.633" y="-21" class="basic label-container" rx="0" ry="0"/><g class="label" transform="translate(-147.633 -9)"><rect/><text xml:space="preserve" x="147.633" y=".6" class="fo-fallback" text-anchor="middle"><tspan x="147.633">Prepare strictly validated Gold</tspan><tspan x="147.633" dy="16.8">candidates</tspan></text></g></g><g id="flowchart-SilverOnly-21" class="node default default flowchart-label" transform="translate(1233.172 1286.016)"><rect width="139.625" height="42" x="-69.813" y="-21" class="basic label-container" rx="0" ry="0"/><g class="label" transform="translate(-57.813 -9)"><rect/><text xml:space="preserve" x="57.812" y="9" class="fo-fallback" text-anchor="middle"><tspan x="57.812">Keep Silver only</tspan></text></g></g><g id="flowchart-WriteSilver-23" class="node default default flowchart-label" transform="translate(783.363 1373.016)"><rect width="147.297" height="42" x="-73.648" y="-21" class="basic label-container" rx="0" ry="0"/><g class="label" transform="translate(-61.648 -9)"><rect/><text xml:space="preserve" x="61.648" y="9" class="fo-fallback" text-anchor="middle"><tspan x="61.648">Write Silver Delta</tspan></text></g></g><g id="flowchart-Landed-27" class="node default default flowchart-label"><path d="m783.363 1687.297 124.14-124.14-124.14-124.141-124.14 124.14z" class="label-container"/><g class="label" transform="translate(692.223 1554.156)"><rect/><text xml:space="preserve" x="91.141" y=".6" class="fo-fallback" text-anchor="middle"><tspan x="91.141">Silver write permits</tspan><tspan x="91.141" dy="16.8">Gold?</tspan></text></g></g><g id="flowchart-Failed-29" class="node default default flowchart-label" transform="translate(475.992 2143.14)"><rect width="325.516" height="42" x="-162.758" y="-21" class="basic label-container" rx="0" ry="0"/><g class="label" transform="translate(-150.758 -9)"><rect/><text xml:space="preserve" x="150.758" y=".6" class="fo-fallback" text-anchor="middle"><tspan x="150.758">Block Gold and report failure or</tspan><tspan x="150.758" dy="16.8">quarantine</tspan></text></g></g><g id="flowchart-WriteGold-31" class="node default default flowchart-label" transform="translate(768.164 1771.297)"><rect width="141.078" height="42" x="-70.539" y="-21" class="basic label-container" rx="0" ry="0"/><g class="label" transform="translate(-58.54 -9)"><rect/><text xml:space="preserve" x="58.539" y="9" class="fo-fallback" text-anchor="middle"><tspan x="58.539">Write Gold Delta</tspan></text></g></g><g id="flowchart-Outcome-33" class="node default default flowchart-label" transform="translate(678.492 2230.14)"><rect width="199.016" height="42" x="-99.508" y="-21" rx="21" ry="21"/><g class="label" transform="translate(-82.258 -9)"><rect/><text xml:space="preserve" x="82.258" y=".6" class="fo-fallback" text-anchor="middle"><tspan x="82.258">Record layer</tspan><tspan x="82.258" dy="16.8">outcomes</tspan></text></g></g><g id="flowchart-GoldOutcome-35" class="node default default flowchart-label"><path d="m768.164 2059.14 101.922-101.921-101.922-101.922-101.922 101.922z" class="label-container"/><g class="label" transform="translate(699.242 1948.219)"><rect/><text xml:space="preserve" x="68.922" y="9" class="fo-fallback" text-anchor="middle"><tspan x="68.922">Gold write outcome</tspan></text></g></g></g></g></svg>

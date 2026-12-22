@@ -186,6 +186,7 @@ check, and do **not** dismiss #1294 as a false green.
 | GHSA-jmr9-qjv8-65gv | `extract-zip` | `.github/actions/setup-mermaid` via mermaid-cli 10.6.1 / puppeteer | Vendored 2.0.2 symlink-target patch (`vendor/extract-zip`); no upstream 2.x release | CI diagram render only |
 | GHSA-5p4m-2wfm-xmqj | `js-yaml` | mermaid-cli lockfile | Pinned **4.3.2** (patched; `< 4.3.1` was affected) | CI diagrams |
 | GHSA-2p49 / GHSA-xpqw | `svgo` | mermaid lockfile | Override **3.3.5** | CI diagrams |
+| GHSA-42h4-gpjh-8xhf | `domutils` | Mermaid lockfile via SVGO CSS selectors | Override **4.1.0** with `css-select` **7.0.0** (patched dependency chain); retain SVGO **3.3.5** | CI diagrams |
 | GHSA-8cj5 / pq67 / vj76 | `tar-fs` | mermaid puppeteer | Override **2.1.5** | CI diagrams |
 | GHSA-3h5v / 58qx / 96hv / 37g9 | `ws` | Mermaid Puppeteer and Grafana plugins | Override **8.23.1** | CI diagrams and optional monitoring |
 | GHSA-9g4r / c4gv / v36f | `websocket-driver` | Grafana plugin lockfiles | Override **0.8.3** | Optional monitoring |
