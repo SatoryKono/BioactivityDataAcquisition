@@ -134,6 +134,23 @@ def test_candidate_15158_requalification_route(path: str) -> None:
     assert not report["covers_full_suite"]
 
 
+def test_operational_v40_requalification_route() -> None:
+    path = (
+        "configs/quality/external-resource-requalification-15159-v40-operational.json"
+    )
+    assert (ROOT / path).is_file()
+    report = build_shadow_compare([path], repo_root=ROOT)
+    assert {
+        "tests/architecture/test_external_resource_inventory_catalog.py",
+        "tests/unit/scripts/engineering/qa/test_requalify_external_resource_inventory.py",
+    } <= set(report["selected"])
+    assert not report["covers_full_suite"]
+    with pytest.raises(ValueError, match="unmapped paths"):
+        build_shadow_compare(
+            [path.replace(".json", "-unreviewed.json")], repo_root=ROOT
+        )
+
+
 def test_candidate_cascade_15153_15156_routes() -> None:
     for path, test in (
         ("reports/evidence/15153/README.md", "test_cascade_candidate.py"),
