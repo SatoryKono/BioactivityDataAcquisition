@@ -929,3 +929,74 @@ def test_corrupt_report_preserves_the_independent_terminal_ledger_outcome(tmp_pa
     assert row["status_source"] == "run_ledger_terminal_event"
     assert row["report_state"] == "REPORT IDENTITY MISMATCH"
     assert row["completed_at"] == (NOW + timedelta(hours=1)).isoformat()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("has_report", [True, False])
+async def test_default_browse_rechecks_source_between_refreshes(
+    tmp_path, monkeypatch, has_report
+):
+    import asyncio
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from bioetl.interfaces.http import _health_server_observability_routing as routing
+    from bioetl.interfaces.http import _run_explorer_snapshot as snapshots
+    from bioetl.interfaces.http import run_report_ops
+
+    (tmp_path / "pipeline").mkdir()
+    if has_report:
+        _report(tmp_path, "chembl_assay", 1, started=NOW.isoformat(), mtime=1)
+    state = {
+        "layout_status": "healthy",
+        "source_identity_status": "healthy",
+        "source_identity_actual": "original",
+    }
+
+    def readiness(*, root):
+        assert root == tmp_path
+        with pytest.raises(RuntimeError, match="no running event loop"):
+            asyncio.get_running_loop()
+        return state.copy()
+
+    monkeypatch.setattr(run_report_ops, "_effective_root", lambda root: tmp_path)
+    for module in (snapshots, run_report_ops):
+        monkeypatch.setattr(module, "report_root_readiness_check", readiness)
+    cache = snapshots.RunExplorerSnapshotCache()
+    host = SimpleNamespace(
+        _read_optional_param=lambda query, key: query.get(key),
+        _run_manifest_port=Mock(),
+        _run_ledger_port=None,
+        _run_report_store=create_run_report_store(),
+        _run_explorer_snapshot=cache,
+        _send_payload_response=AsyncMock(),
+    )
+    host._run_manifest_port.list_all.return_value = ()
+    host._run_manifest_port.get_by_run_id.return_value = None
+    live = Mock(wraps=routing.list_recent_pipeline_runs)
+    monkeypatch.setattr(routing, "list_recent_pipeline_runs", live)
+
+    async def browse():
+        await routing.handle_pipeline_run_reports_list(host, None, {"view": "recent"})
+        _, status, page = host._send_payload_response.await_args.args
+        assert status == 200
+        assert page["source_identity_status"] == state["source_identity_status"]
+        assert page["source_identity_actual"] == state["source_identity_actual"]
+        assert page["count"] == int(has_report)
+
+    await cache.refresh_once(host)
+    await browse()
+    live.assert_not_called()
+    state["source_identity_status"] = "unhealthy"
+    await browse()
+    live.assert_called_once()
+    await cache.refresh_once(host)
+    await browse()
+    live.assert_called_once()
+    state["source_identity_status"] = "healthy"
+    await browse()
+    assert live.call_count == 2
+    await cache.refresh_once(host)
+    state["source_identity_actual"] = "replacement"
+    await browse()
+    assert live.call_count == 3

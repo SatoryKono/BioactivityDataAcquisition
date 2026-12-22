@@ -1,12 +1,12 @@
 {
   "summary": {
-    "scanned_modules": 2861,
-    "total_internal_imports": 9878,
+    "scanned_modules": 2857,
+    "total_internal_imports": 9851,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "f2bdb2b9ee233101c5b65b058f8d2a47b390e4973132c3318410039eecd83f88"
+    "source_fingerprint": "9b087108bd15625f21fcd07684ecf300d7f639fe262bc4f0d2550ad3deb4ef44"
   },
   "layer_edges": [
     {
@@ -48,19 +48,19 @@
     {
       "source": "domain",
       "target": "domain",
-      "imports": 1500,
+      "imports": 1478,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "domain",
-      "imports": 945,
+      "imports": 942,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 1945,
+      "imports": 1943,
       "allowed": true
     },
     {
@@ -356,13 +356,13 @@
     },
     {
       "source": "infrastructure.storage",
-      "target": "domain.config",
+      "target": "domain.exceptions",
       "imports": 18
     },
     {
-      "source": "infrastructure.storage",
-      "target": "domain.exceptions",
-      "imports": 18
+      "source": "application.observability",
+      "target": "domain.control_plane",
+      "imports": 17
     }
   ],
   "violations": []

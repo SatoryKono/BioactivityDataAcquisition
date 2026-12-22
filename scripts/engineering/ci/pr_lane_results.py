@@ -3193,6 +3193,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_grafana_audit_15127_followup_review.json",
             "configs/quality/external_resource_inventory_grafana_audit_15127_merge_review.json",
             "configs/quality/external_resource_inventory_grafana_audit_15127_publication_review.json",
+            "configs/quality/external_resource_inventory_run_explorer_15137_review.json",
             "configs/quality/external-resource-requalification-pr14730.json",
             "configs/quality/external-resource-requalification-pr14753.json",
             "configs/quality/external-resource-requalification-pr15058.json",
