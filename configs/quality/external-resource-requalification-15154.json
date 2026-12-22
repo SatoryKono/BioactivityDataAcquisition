@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "31e113eda5877e877c86bb6310f8290382a4b397",
-  "source_ref": "4ad17f53d1b29aa372c032eedab5a49e352b51fa",
+  "source_ref": "85df6d22f4a8e50f56eb3845807dc2869bbf147d",
   "source_reviews": {
     "src/bioetl/domain/normalization/target_curated_membership.py": "Checks exact component anchors and existing EC evidence against in-memory target data. EC dotted numerals describe catalytic classes and are assembled from EC levels; no network addresses, lookups or resource acquisition.",
     "src/bioetl/domain/normalization/target_effective_subclass.py": "Extends validation for the isolated candidate projection using existing row evidence.",
@@ -10,7 +10,10 @@
     "src/bioetl/domain/normalization/target_subclass_candidate.py": "Validates supplied candidate facts through the existing in-memory replay path.",
     "src/bioetl/domain/normalization/target_subclass_provenance.py": "Verifies the exact curated evidence using supplied row and existing component identity facts.",
     "src/bioetl/domain/normalization/target_working_subclass_sync.py": "Shares the pure candidate role/gating-axis refusal logic with the existing sealed-row checks; no change to ContextVar scope or external resource lifetimes.",
+    "src/bioetl/infrastructure/adapters/iuphar/_ec_source.py": "Moves primary-component replay binding and its opt-in predicate into the source helper, operating on supplied in-memory values. No resource acquisition or lifetime change.",
     "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Projects curated membership in memory only on the isolated candidate path. No changed profile lifetime.",
+    "src/bioetl/infrastructure/adapters/iuphar/ec_projection.py": "Delegates existing opt-in scope binding to the pure source helper; no additional resource operation.",
+    "src/bioetl/infrastructure/adapters/iuphar/ec_source_replay.py": "Validates independently supplied UTF-8 JSON bytes, exact source projection, scalar and component scopes, then delegates storage validation to the unchanged domain API. No file or network acquisition.",
     "src/bioetl/infrastructure/adapters/iuphar/subclass_projection.py": "Reuses the loaded offline profile to project reviewed memberships; no new reading or external calls."
   }
 }
