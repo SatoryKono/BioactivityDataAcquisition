@@ -4465,7 +4465,7 @@
           "id": 2006,
           "type": "state-timeline",
           "title": "Track ${alert_history_caption}",
-          "description": "TIME RANGE Â· Alert states in the selected raw alert scope, or all alerts. The heading shows the alert rule and the object recorded in its scope. FIRING and PENDING show observed alert samples. No alert sample in either row refers to that state; use the coverage row to interpret the interval. No active alerts requires recent self-scrapes and successful evaluations across the configured alert groups. Telemetry missing marks coverage gaps. Query errors use Grafana's panel error indicator. The minimum query step is 30 seconds and the dashboard uses browser time.",
+          "description": "TIME RANGE Â· Alert states in the selected raw alert scope 15143: Docker runtime start time and alert history are separate stacks; not conflated., or all alerts. The heading shows the alert rule and the object recorded in its scope. FIRING and PENDING show observed alert samples. No alert sample in either row refers to that state; use the coverage row to interpret the interval. No active alerts requires recent self-scrapes and successful evaluations across the configured alert groups. Telemetry missing marks coverage gaps. Query errors use Grafana's panel error indicator. The minimum query step is 30 seconds and the dashboard uses browser time.",
           "gridPos": {
             "h": 14,
             "w": 24,
@@ -7644,7 +7644,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE Â· Shows provider conditions for the provider inferred from the selected Pipeline. Provider status UNKNOWN (3) is not evidence for a measured alert zero; each condition needs its own source samples. Incomplete operands stay UNKNOWN Â· no samples. Open Provider Evidence for diagnosis. Positive counts are observed lower bounds when telemetry is INCOMPLETE; a measured zero requires complete coverage. Evaluated at the selected period end.",
+          "description": "TIME RANGE Â· Shows provider conditions for the provider inferred from the selected Pipeline. Provider status UNKNOWN (3) is not evidence for a measured alert zero 15140: empty histogram buckets (0 observations) remain UNKNOWN, not COMPLETE; finite quantile checked before threshold.; each condition needs its own source samples. Incomplete operands stay UNKNOWN Â· no samples. Open Provider Evidence for diagnosis. Positive counts are observed lower bounds when telemetry is INCOMPLETE; a measured zero requires complete coverage. Evaluated at the selected period end.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -14656,3 +14656,4 @@
     }
   ]
 }
+
