@@ -87,6 +87,30 @@ def test_refresh_publishes_complementary_scope_ratios() -> None:
     ] == [(0.5, "consistent"), (0.5, "inconsistent")]
 
 
+def test_refresh_reads_shared_run_history_once_per_refresh(monkeypatch) -> None:
+    manifests = InMemoryRunManifestStore()
+    ledger = InMemoryRunLedgerStore()
+    first = make_run_manifest(manifest_id="history-first")
+    second = make_run_manifest(manifest_id="history-second", run_id=first.run_id)
+    manifests.save(first)
+    manifests.save(second)
+    ledger.append(_entry(first, MANIFEST_CREATED_EVENT, "first-created"))
+    ledger.append(_entry(second, "run_completed", "second-completed"))
+    read = ledger.list_entries_by_run_id
+    calls = []
+
+    def counted(run_id: RunID) -> list[RunLedgerEntry]:
+        calls.append(run_id)
+        return read(run_id)
+
+    monkeypatch.setattr(ledger, "list_entries_by_run_id", counted)
+    service = _service(manifests, ledger, RecordingMetrics())
+    assert service.refresh()[0].consistent == 2
+    assert calls == [first.run_id]
+    assert service.refresh()[0].consistent == 2
+    assert calls == [first.run_id, first.run_id]
+
+
 @pytest.mark.parametrize(
     "launch_context",
     [

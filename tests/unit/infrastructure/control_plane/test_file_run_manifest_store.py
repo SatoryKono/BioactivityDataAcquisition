@@ -71,7 +71,177 @@ def test_repeated_catalog_decodes_identical_contents_once(tmp_path) -> None:
     assert store.list_all() == store.list_all() == (manifest,)
     stats = manifest_store_module._decode_manifest.cache_info()
     assert stats.misses == 1
-    assert stats.hits == 1
+    assert stats.hits == 0
+
+
+def test_catalog_reuses_only_unchanged_verified_files(tmp_path, monkeypatch) -> None:
+    store = FileRunManifestStore(base_path=tmp_path)
+    first = make_run_manifest(manifest_id="cached-a")
+    second = make_run_manifest(
+        manifest_id="cached-b",
+        run_id=RunID(deterministic_uuid_from_callsite("catalog-cached-b")),
+    )
+    store.save(first)
+    store.save(second)
+    assert {m.manifest_id for m in store.list_all()} == {
+        first.manifest_id,
+        second.manifest_id,
+    }
+    read = FileRunManifestStore._read_catalog_manifest_file
+    calls = []
+
+    def tracked(self, manifest_id, expected):
+        calls.append(manifest_id)
+        return read(self, manifest_id, expected)
+
+    monkeypatch.setattr(FileRunManifestStore, "_read_catalog_manifest_file", tracked)
+    assert {m.manifest_id for m in store.list_all()} == {
+        first.manifest_id,
+        second.manifest_id,
+    }
+    assert not calls
+
+    file = tmp_path / "cached-b.json"
+    payload = json.loads(file.read_text(encoding="utf-8"))
+    payload["entity"] = "changed-entity"
+    file.write_text(json.dumps(payload), encoding="utf-8")
+    assert (
+        next(m for m in store.list_all() if m.manifest_id == "cached-b").entity
+        == "changed-entity"
+    )
+    assert calls == ["cached-b"]
+
+    # Even when every manifest file is unchanged, pointer drift must fail closed.
+    index = tmp_path / "_by_run_id" / f"{second.run_id}.txt"
+    index.write_text("foreign-manifest", encoding="utf-8")
+    with pytest.raises(RunManifestStoreCorruptionError):
+        store.list_all()
+    index.write_text(second.manifest_id, encoding="utf-8")
+    assert len(store.list_all()) == 2
+
+    file.write_text("{invalid", encoding="utf-8")
+    with pytest.raises(ValueError):
+        store.list_all()
+
+
+def test_persisted_catalog_index_is_revalidated_by_a_new_store(
+    tmp_path, monkeypatch
+) -> None:
+    base = tmp_path / "manifests"
+    index_path = tmp_path / "index" / "catalog.jsonl.gz"
+    store = FileRunManifestStore(base, catalog_index_path=index_path)
+    first = make_run_manifest(manifest_id="persisted-a")
+    second = make_run_manifest(
+        manifest_id="persisted-b",
+        run_id=RunID(deterministic_uuid_from_callsite("catalog-persisted-b")),
+    )
+    store.save(first)
+    store.save(second)
+    expected = store.list_all()
+    assert index_path.is_file()
+    read = FileRunManifestStore._read_catalog_manifest_file
+    reads = []
+
+    def tracked(self, manifest_id, expected_signature):
+        reads.append(manifest_id)
+        return read(self, manifest_id, expected_signature)
+
+    monkeypatch.setattr(FileRunManifestStore, "_read_catalog_manifest_file", tracked)
+    assert (
+        FileRunManifestStore(base, catalog_index_path=index_path).list_all() == expected
+    )
+    assert not reads
+    file = base / "persisted-b.json"
+    payload = json.loads(file.read_text(encoding="utf-8"))
+    payload["entity"] = "modified-after-restart"
+    file.write_text(json.dumps(payload), encoding="utf-8")
+    refreshed = FileRunManifestStore(base, catalog_index_path=index_path).list_all()
+    assert reads == ["persisted-b"]
+    assert (
+        next(m for m in refreshed if m.manifest_id == "persisted-b").entity
+        == "modified-after-restart"
+    )
+
+    # A valid persisted projection cannot mask a missing or foreign pointer.
+    pointer = base / "_by_run_id" / f"{first.run_id}.txt"
+    pointer.unlink()
+    with pytest.raises(RunManifestStoreCorruptionError):
+        FileRunManifestStore(base, catalog_index_path=index_path).list_all()
+    pointer.write_text(first.manifest_id, encoding="utf-8")
+    reads.clear()
+
+    # A damaged derived index is discarded and the authoritative files reread.
+    index_path.write_bytes(b"not a valid gzip index")
+    assert (
+        FileRunManifestStore(base, catalog_index_path=index_path).list_all()
+        == refreshed
+    )
+    assert sorted(reads) == ["persisted-a", "persisted-b"]
+
+
+def test_semantically_invalid_persisted_index_rebuilds_from_source(tmp_path) -> None:
+    from dataclasses import replace
+
+    from bioetl.infrastructure.control_plane._run_manifest_catalog_index import (
+        CatalogSnapshot,
+        load_catalog_index,
+        save_catalog_index,
+    )
+
+    base = tmp_path / "manifests"
+    index = tmp_path / "catalog.jsonl.gz"
+    store = FileRunManifestStore(base, catalog_index_path=index)
+    manifest = make_run_manifest(manifest_id="semantic-index")
+    store.save(manifest)
+    assert store.list_all() == (manifest,)
+    original = load_catalog_index(index, base)
+    invalid = replace(
+        manifest, run_id=RunID(deterministic_uuid_from_callsite("invalid-index-run"))
+    )
+    save_catalog_index(
+        index,
+        base,
+        CatalogSnapshot(
+            original.signature, {manifest.manifest_id: invalid}, (invalid,)
+        ),
+    )
+    assert FileRunManifestStore(base, catalog_index_path=index).list_all() == (
+        manifest,
+    )
+    assert load_catalog_index(index, base).by_file == {manifest.manifest_id: manifest}
+
+
+def test_catalog_revalidates_concurrent_publication_and_removal(
+    tmp_path, monkeypatch
+) -> None:
+    store = FileRunManifestStore(tmp_path)
+    first = make_run_manifest(manifest_id="publication-first")
+    second = make_run_manifest(
+        manifest_id="publication-second",
+        run_id=RunID(deterministic_uuid_from_callsite("publication-second")),
+    )
+    store.save(first)
+    read = FileRunManifestStore._read_catalog_manifest_file
+    published = False
+
+    def publish_during_read(self, manifest_id, signature):
+        nonlocal published
+        result = read(self, manifest_id, signature)
+        if not published:
+            published = True
+            store.save(second)
+        return result
+
+    monkeypatch.setattr(
+        FileRunManifestStore, "_read_catalog_manifest_file", publish_during_read
+    )
+    assert {m.manifest_id for m in store.list_all()} == {
+        first.manifest_id,
+        second.manifest_id,
+    }
+    (tmp_path / f"{second.manifest_id}.json").unlink()
+    (tmp_path / "_by_run_id" / f"{second.run_id}.txt").unlink()
+    assert store.list_all() == (first,)
 
 
 def test_cached_manifest_still_checks_content_and_run_index(tmp_path) -> None:
@@ -115,34 +285,40 @@ def test_manifest_catalog_overlaps_bounded_reads_without_reordering(
     from threading import Barrier, Lock
 
     store = FileRunManifestStore(base_path=tmp_path)
+    from bioetl.infrastructure.control_plane._run_manifest_catalog_reader import (
+        MANIFEST_READ_WORKERS,
+    )
+
     expected = tuple(
         make_run_manifest(
-            manifest_id=f"parallel-{index}",
+            manifest_id=f"parallel-{index:02d}",
             run_id=RunID(deterministic_uuid_from_callsite(f"parallel-{index}")),
         )
-        for index in range(8)
+        for index in range(MANIFEST_READ_WORKERS * 2)
     )
     for manifest in reversed(expected):
         store.save(manifest)
-    read = FileRunManifestStore._read_manifest_file
-    barrier, lock = Barrier(4, timeout=5), Lock()
+    read = FileRunManifestStore._read_catalog_manifest_file
+    barrier, lock = Barrier(MANIFEST_READ_WORKERS, timeout=5), Lock()
     active = peak = 0
 
-    def synchronized_read(self, manifest_id):
+    def synchronized_read(self, manifest_id, expected_signature):
         nonlocal active, peak
         with lock:
             active += 1
             peak = max(peak, active)
         try:
             barrier.wait()
-            return read(self, manifest_id)
+            return read(self, manifest_id, expected_signature)
         finally:
             with lock:
                 active -= 1
 
-    monkeypatch.setattr(FileRunManifestStore, "_read_manifest_file", synchronized_read)
+    monkeypatch.setattr(
+        FileRunManifestStore, "_read_catalog_manifest_file", synchronized_read
+    )
     assert store.list_all() == expected
-    assert peak == 4
+    assert peak == MANIFEST_READ_WORKERS
 
 
 def test_file_store_round_trips_manifest_by_id_and_run_id(tmp_path) -> None:
