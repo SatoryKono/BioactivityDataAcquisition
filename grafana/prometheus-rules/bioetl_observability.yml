@@ -1,4 +1,4 @@
-groups:
+﻿groups:
   # INC-03 14579: check direct evidence before filling zeros for provider/status
   # SVC-GAP 14591: preserve visible gaps, spanNulls=false
   # Large recording monogroup (~140 rules). Evaluate every 30s (not global 15s)
@@ -479,7 +479,7 @@ groups:
         expr: >-
           label_replace(((bioetl_l0_input_status_selected{input="workflow"} == bool 3) * 15), "action_scope", "var-pipeline=$1", "pipeline", "([A-Za-z0-9_]+)")
 
-      # Compact NO_ROUTE fallback for Overview First Action (#6574) — keeps
+      # Compact NO_ROUTE fallback for Overview First Action (#6574) â€” keeps
       # first-screen PromQL under the 200-char diet without multi-label_replace.
       - record: bioetl_l0_next_action_no_route
         labels:
@@ -779,7 +779,7 @@ groups:
       - record: bioetl_incident_alert_priority
         expr: label_join((((ALERTS{alertname=~"BioETL.*",severity="critical",alertstate="firing"} and (time() - timestamp(ALERTS) < 75)) * 0 + 60) or ((ALERTS{alertname=~"BioETL.*",severity="critical",alertstate="pending"} and (time() - timestamp(ALERTS) < 75)) * 0 + 50) or ((ALERTS{alertname=~"BioETL.*",severity="warning",alertstate="firing"} and (time() - timestamp(ALERTS) < 75)) * 0 + 40) or ((ALERTS{alertname=~"BioETL.*",severity="warning",alertstate="pending"} and (time() - timestamp(ALERTS) < 75)) * 0 + 30) or ((ALERTS{alertname=~"BioETL.*",severity!~"critical|warning",alertstate="firing"} and (time() - timestamp(ALERTS) < 75)) * 0 + 20) or ((ALERTS{alertname=~"BioETL.*",severity!~"critical|warning",alertstate="pending"} and (time() - timestamp(ALERTS) < 75)) * 0 + 10)),"history_key",";","alertname","pipeline","provider","instance","job","severity","run_type","entity","stage","invariant","event_type","operation","replay_capability","strict_requirement","status","drift_type","layer","ref_type","store","metric","anomaly_type","table","adapter","rule_group","workflow","reason","service","container","name")
       - record: bioetl_incident_global_alerts
-        expr: label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace((label_replace(label_join((bioetl_incident_alert_priority{provider!=""} or ((bioetl_incident_alert_priority{provider=""} unless bioetl_incident_alert_priority{provider="",pipeline="",alertname="BioETLDockerRuntimeProbeMissing"}) * on(pipeline) group_left(provider) (group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!="",provider!="",provider!="unknown"} > 0) and on(pipeline) (count by(pipeline)(group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!="",provider!="",provider!="unknown"} > 0)) == 1))) or ((bioetl_incident_alert_priority{provider=""} unless bioetl_incident_alert_priority{provider="",pipeline="",alertname="BioETLDockerRuntimeProbeMissing"}) unless on(pipeline) (group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!="",provider!="",provider!="unknown"} > 0) and on(pipeline) (count by(pipeline)(group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!="",provider!="",provider!="unknown"} > 0)) == 1))) or label_replace(bioetl_incident_alert_priority{provider="",pipeline="",alertname="BioETLDockerRuntimeProbeMissing"},"provider","N/A — Infrastructure","","")),"pipeline_context",";","alertname","pipeline"),"pipeline","N/A — Docker infrastructure","pipeline_context","BioETLDockerRuntimeProbeMissing;")),"pipeline","Not provided","pipeline","^$"),"provider","Not provided","provider","^$"),"alert_runbook","incident-response","",""),"alert_runbook","docker-stability","alertname","BioETLDockerRuntimeProbeMissing"),"alert_runbook","pipeline-failure-critical","alertname","BioETLPipelineInfrastructureValidationFailed"),"alert_runbook","pipeline-failure-dq","alertname","BioETLDataFreshnessLagCritical"),"owner","BioETL Team","alertname","BioETLPipelineInfrastructureValidationFailed|BioETLDataFreshnessLagCritical"),"next_step","Open pipeline-failure-critical.md","alertname","BioETLPipelineInfrastructureValidationFailed"),"next_step","Open pipeline-failure-dq.md","alertname","BioETLDataFreshnessLagCritical")
+        expr: label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace((label_replace(label_join((bioetl_incident_alert_priority{provider!=""} or ((bioetl_incident_alert_priority{provider=""} unless bioetl_incident_alert_priority{provider="",pipeline="",alertname="BioETLDockerRuntimeProbeMissing"}) * on(pipeline) group_left(provider) (group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!="",provider!="",provider!="unknown"} > 0) and on(pipeline) (count by(pipeline)(group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!="",provider!="",provider!="unknown"} > 0)) == 1))) or ((bioetl_incident_alert_priority{provider=""} unless bioetl_incident_alert_priority{provider="",pipeline="",alertname="BioETLDockerRuntimeProbeMissing"}) unless on(pipeline) (group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!="",provider!="",provider!="unknown"} > 0) and on(pipeline) (count by(pipeline)(group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!="",provider!="",provider!="unknown"} > 0)) == 1))) or label_replace(bioetl_incident_alert_priority{provider="",pipeline="",alertname="BioETLDockerRuntimeProbeMissing"},"provider","N/A â€” Infrastructure","","")),"pipeline_context",";","alertname","pipeline"),"pipeline","N/A â€” Docker infrastructure","pipeline_context","BioETLDockerRuntimeProbeMissing;")),"pipeline","Not provided","pipeline","^$"),"provider","Not provided","provider","^$"),"alert_runbook","incident-response","",""),"alert_runbook","docker-stability","alertname","BioETLDockerRuntimeProbeMissing"),"alert_runbook","pipeline-failure-critical","alertname","BioETLPipelineInfrastructureValidationFailed"),"alert_runbook","pipeline-failure-dq","alertname","BioETLDataFreshnessLagCritical"),"owner","BioETL Team","alertname","BioETLPipelineInfrastructureValidationFailed|BioETLDataFreshnessLagCritical"),"next_step","Open pipeline-failure-critical.md","alertname","BioETLPipelineInfrastructureValidationFailed"),"next_step","Open pipeline-failure-dq.md","alertname","BioETLDataFreshnessLagCritical")
 
       # Completeness is scoped to pipeline evidence. Historical rule-scheduling
       # gaps remain visible separately as monitoring quality, not missing stages.
@@ -1615,7 +1615,11 @@ groups:
                     } >= 0) < 75
                   )
                   and on (job, instance, rule_group)
-                    (increase(prometheus_rule_evaluation_failures_total{job="prometheus"}[1m]) == 0)
+                    (increase(prometheus_rule_evaluation_failures_total{job="prometheus"}[2m]) == 0)
+                  and on (job, instance, rule_group)
+                    (count_over_time(prometheus_rule_evaluation_failures_total{job="prometheus"}[2m]) > 1)
+                  and on (job, instance, rule_group)
+                    (resets(prometheus_rule_evaluation_failures_total{job="prometheus"}[2m]) == 0)
                   and on (job, instance, rule_group)
                     (time() - timestamp(prometheus_rule_evaluation_failures_total{job="prometheus"}) < 45),
                   "alert_group", "$1", "rule_group", ".*;([^;]+)"
@@ -2314,3 +2318,4 @@ groups:
           summary: "Provider rate-limiter tokens were depleted"
           description: "Rate-limiter tokens dropped below 1 for provider={{ $labels.provider }} within the last 15m."
           runbook: "docs/05-operations/runbooks/incident-response.md"
+
