@@ -1322,6 +1322,63 @@ def test_processed_balance_maps_source_failure_text_in_recorded_losses(
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+@pytest.mark.parametrize(
+    ("reason", "label"),
+    [
+        ("selector_context_mismatch", "SELECTOR CONFLICT — correct selection"),
+        ("manifest_missing", "MANIFEST MISSING"),
+        ("run_not_found", "RUN NOT FOUND"),
+        ("backend_unavailable", "SOURCE ERROR"),
+        ("deadline_exceeded", "SOURCE TIMEOUT"),
+        ("capacity_exhausted", "SOURCE QUEUE"),
+    ],
+)
+def test_shipped_balance_diagnostics(profile: str, reason: str, label: str) -> None:
+    panels = json.loads(
+        (Path("grafana") / profile / "bioetl-dq-v2.json").read_text(encoding="utf-8")
+    )["panels"]
+    donor = next(p for p in panels if p["id"] == 9403)
+    losses = next(
+        p for group in panels for p in group.get("panels", []) if p["id"] == 9473
+    )
+    assert losses["targets"][0]["panelId"] == donor["id"]
+    transforms = {t["id"]: t["options"] for t in losses["transformations"]}
+    assert transforms["filterByRefId"]["include"] == donor["targets"][0]["refId"]
+    fields = set(transforms["filterFieldsByName"]["include"]["names"]) - {"parameter"}
+    assert {"excluded", "quarantined", "deduplicated"} <= fields
+    rows = evaluate_donor(
+        {"status": "unavailable", "reason": reason},
+        donor["targets"][0]["root_selector"],
+    )
+    assert len(rows) == 3
+    for row in rows:
+        assert row["value"] == label
+        assert {row[field] for field in fields} == {label}
+        assert row["count in"] == row["percentage"] == row["losses"] == "UNKNOWN"
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_shipped_balance_zero_and_no_selection(profile: str) -> None:
+    panels = json.loads(
+        (Path("grafana") / profile / "bioetl-dq-v2.json").read_text(encoding="utf-8")
+    )["panels"]
+    target = next(p for p in panels if p["id"] == 9403)["targets"][0]
+    query = target["root_selector"]
+    assert "view=balance" in target["url"]
+    assert evaluate_donor({"selection": "required", "rows": []}, query) == []
+    rows = evaluate_donor(
+        {
+            "rows": [
+                {"parameter": "01 bronze_records", "value": "0"},
+                {"parameter": "04 silver_quarantined_records", "value": "0"},
+            ]
+        },
+        query,
+    )
+    assert rows[0]["value"] == rows[1]["quarantined"] == "0"
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
 @pytest.mark.parametrize("last", ["fail", "pass"])
 def test_replay_check_order_preserves_all_twenty_rows(profile: str, last: str) -> None:
     path = Path("grafana") / profile / "bioetl-control-plane-v1.json"
