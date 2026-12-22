@@ -69,7 +69,12 @@ class SelectorCatalog:
         try:
             async with asyncio.timeout(_CATALOG_STARTUP_TIMEOUT_SECONDS):
                 while True:
-                    await self.read(manifests, workflows)
+                    try:
+                        await self.read(manifests, workflows)
+                    except OSError:
+                        # Source publication or an unavailable filesystem may recover.
+                        await asyncio.sleep(RETRY_SECONDS)
+                        continue
                     try:
                         await self.options.read(
                             query,

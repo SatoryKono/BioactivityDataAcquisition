@@ -125,6 +125,10 @@ def test_concurrent_catalog_callers_share_inflight_scan_and_retry_after_error(
     assert len(signatures) == (1 if fail else 2)
     assert store.list_all() == (manifest,)
     assert len(signatures) == 3
+    (tmp_path / f"{manifest.manifest_id}.json").unlink()
+    (tmp_path / "_by_run_id" / f"{manifest.run_id}.txt").unlink()
+    assert store.list_all() == ()
+    assert len(signatures) == 5
 
 
 def test_catalog_reuses_only_unchanged_verified_files(tmp_path, monkeypatch) -> None:
