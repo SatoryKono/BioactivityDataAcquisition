@@ -1,89 +1,71 @@
-name: Nightly / Target V40 operational admission scoped source evidence
+name: Nightly / Stacked core redacted Gitleaks bounded diagnostics
 on:
   workflow_dispatch:
 permissions:
   contents: read
-env:
-  BIOETL_ARTIFACT_TEST_SELECTION: ci
-  HYPOTHESIS_PROFILE: ci
-  PYTHONDONTWRITEBYTECODE: "1"
-  PYTHONUNBUFFERED: "1"
 jobs:
-  target-operational-evidence:
+  bounded-gitleaks:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 15
     steps:
-      - name: Checkout exact operational source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: c377a6b05112d7da28ec40fd7db107b9d079b195
+          ref: d6ec90e3568b05353fa5c1c7a5cf461f2bd3c550
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
-      - name: Verify source identity
+      - name: Verify exact source and checksum-pinned Gitleaks
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = c377a6b05112d7da28ec40fd7db107b9d079b195
-          test -z "$(git status --porcelain)"
-          mkdir -p reports/pytest/target-operational-scoped
-          git rev-parse HEAD > reports/pytest/target-operational-scoped/source-sha.txt
-      - name: Set up Python and uv
-        uses: SatoryKono/BioactivityDataAcquisition/.github/actions/setup-python-uv@e890a12b5232f1feb50722de6433c7391bc30a7d
-        with:
-          python-version: "3.12"
-          uv-extras: "dev"
-      - name: Verify source inventory digest
+          test "$(git rev-parse HEAD)" = d6ec90e3568b05353fa5c1c7a5cf461f2bd3c550
+          mkdir -p "$RUNNER_TEMP/gitleaks-diagnostic" reports/quality/gitleaks-bounded
+          git rev-parse HEAD HEAD^{tree} > reports/quality/gitleaks-bounded/source.txt
+          tool="$RUNNER_TEMP/gitleaks-diagnostic"
+          archive=gitleaks_8.24.3_linux_x64.tar.gz
+          curl -fsSL --proto "=https" --proto-redir "=https" --retry 2 --max-time 120 "https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/$archive" -o "$tool/$archive"
+          printf '%s  %s\n' '9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c' "$tool/$archive" | sha256sum --check --status
+          tar -xzf "$tool/$archive" -C "$tool" gitleaks
+          "$tool/gitleaks" version > reports/quality/gitleaks-bounded/version.txt
+      - name: Run diagnostics on both exact commit ranges
+        env:
+          GITLEAKS_CONFIG: .gitleaks.toml
         run: |
           set -euo pipefail
-          uv run --frozen --no-build python -c 'from pathlib import Path; from scripts.engineering.qa.report_module_coverage_inventory import compute_source_tree_sha256; print(compute_source_tree_sha256(repo_root=Path.cwd()))' > reports/pytest/target-operational-scoped/source-tree-sha256.txt
-      - name: Scoped synthetic tests and strict mypy
-        run: |
-          set -euo pipefail
-          sources=(
-            scripts/ops/target_classification_migration.py
-            src/bioetl/composition/bootstrap/cli/lock.py
-            src/bioetl/composition/bootstrap/cli/noop.py
-            src/bioetl/composition/factories/services/preflight.py
-            src/bioetl/infrastructure/config/pipeline_config_api.py
-            src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py
-            src/bioetl/infrastructure/storage/composite_target_pair_recovery.py
-            src/bioetl/infrastructure/storage/target_classification_guard.py
-            src/bioetl/infrastructure/storage/target_v40_operational_admission.py
-            src/bioetl/infrastructure/storage/target_v40_operational_receipt.py
-            src/bioetl/infrastructure/storage/target_v40_qualification.py
-          )
-          tests=(
-            tests/unit/scripts/ops/test_target_classification_migration.py
-            tests/unit/composition/test_target_classification_admission.py
-            tests/unit/composition/test_target_classification_runtime.py
-            tests/unit/infrastructure/config/test_target_candidate_admission.py
-            tests/unit/infrastructure/storage/test_composite_target_pair_recovery.py
-            tests/unit/infrastructure/storage/test_target_classification_guard.py
-            tests/unit/infrastructure/storage/test_target_v40_fresh_root_rehearsal.py
-            tests/unit/infrastructure/storage/test_target_v40_operational_admission.py
-            tests/unit/infrastructure/storage/test_target_v40_qualification.py
-          )
-          git ls-tree HEAD src/bioetl > reports/pytest/target-operational-scoped/git-objects.txt
-          git ls-tree HEAD "${sources[@]}" "${tests[@]}" >> reports/pytest/target-operational-scoped/git-objects.txt
-          sha256sum "${sources[@]}" "${tests[@]}" > reports/pytest/target-operational-scoped/source-test-files.sha256
-          set +e
-          uv run --frozen --no-build python -m pytest "${tests[@]}" -q --tb=short --junitxml=reports/pytest/target-operational-scoped/junit.xml --cov=bioetl.infrastructure.storage._composite_target_pair_recovery_journal --cov=bioetl.infrastructure.storage.composite_target_pair_recovery --cov=bioetl.infrastructure.storage.target_classification_guard --cov=bioetl.infrastructure.storage.target_v40_operational_admission --cov=bioetl.infrastructure.storage.target_v40_operational_receipt --cov=bioetl.infrastructure.storage.target_v40_qualification --cov=scripts.ops.target_classification_migration --cov-report=xml:reports/pytest/target-operational-scoped/coverage.xml | tee reports/pytest/target-operational-scoped/pytest.log
-          rc=${PIPESTATUS[0]}
-          uv run --frozen --no-build mypy --strict "${sources[@]}" | tee reports/pytest/target-operational-scoped/mypy.log
-          mypy_rc=${PIPESTATUS[0]}
-          set -e
-          printf 'pytest_exit=%s\nmypy_exit=%s\n' "$rc" "$mypy_rc" > reports/pytest/target-operational-scoped/exit-status.txt
-          test "$(git rev-parse HEAD)" = c377a6b05112d7da28ec40fd7db107b9d079b195
-          test -z "$(git status --porcelain -- src tests)"
-          sha256sum -c reports/pytest/target-operational-scoped/source-test-files.sha256
-          sha256sum reports/pytest/target-operational-scoped/junit.xml reports/pytest/target-operational-scoped/coverage.xml reports/pytest/target-operational-scoped/mypy.log > reports/pytest/target-operational-scoped/measurement.sha256
-          test "$rc" -eq 0
-          test "$mypy_rc" -eq 0
-      - name: Upload raw evidence
+          tool="$RUNNER_TEMP/gitleaks-diagnostic"
+          head=d6ec90e3568b05353fa5c1c7a5cf461f2bd3c550
+          out=reports/quality/gitleaks-bounded
+          sha256sum .gitleaks.toml .gitleaksignore > "$out/config.sha256"
+          for pair in 'main:3bdb3e03be3ba7f8bea7899fd3e95c08f9b90899' 'stack:36b69dde72356e99cc8defa3f2c9bf4629d9b6d2'; do
+            label="${pair%%:*}"
+            base="${pair#*:}"
+            git merge-base --is-ancestor "$base" "$head"
+            commits="$(git rev-list --count --no-merges --first-parent "$base..$head")"
+            set +e
+            "$tool/gitleaks" detect --redact --exit-code=2 --report-format=json --report-path="$tool/$label.json" "--log-opts=--no-merges --first-parent $base..$head" > "$tool/$label.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s %s %s %s\n' "$label" "$base" "$head" "$commits" >> "$out/ranges.txt"
+            printf '%s=%s\n' "$label" "$rc" >> "$out/exit-status.txt"
+            python3 - "$tool/$label.json" "$out/$label-sanitized.json" "$rc" <<'PY'
+          import json, pathlib, sys
+          source, target, status = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), int(sys.argv[3])
+          entries = json.loads(source.read_text()) if source.exists() else []
+          if status == 2 and not entries:
+              raise SystemExit("Finding exit without report")
+          sanitized = [{name: finding.get(name) for name in ("RuleID", "File", "StartLine", "EndLine", "Fingerprint")} for finding in entries or []]
+          target.write_text(json.dumps({"exit_status": status, "findings_count": len(sanitized), "findings": sanitized}, indent=2))
+          if status not in (0, 2):
+              raise SystemExit(f"Scanner error status {status}")
+          PY
+          done
+          test "$(git rev-parse HEAD)" = "$head"
+          grep -qx 'main=0' "$out/exit-status.txt"
+          grep -qx 'stack=0' "$out/exit-status.txt"
+      - name: Upload sanitized diagnostics
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: target-operational-c377a6b0
-          path: reports/pytest/target-operational-scoped/
+          name: core-d6ec-bounded-gitleaks
+          path: reports/quality/gitleaks-bounded/
           if-no-files-found: error
           retention-days: 7
