@@ -5,6 +5,7 @@
 %% @type flowchart
 %% @level system
 %% @nodes   16
+%% Verified against: infrastructure/adapters/chembl/_client_request_helpers.py; application/pipelines/chembl/molecule_transformer.py; target_transformer.py; pre_silver_finalization_flow.py
 %% @adr ADR-023,ADR-034,ADR-040
 
 %%{init: {'layout': 'elk'}}%%
@@ -15,7 +16,7 @@ flowchart TD
     Valid -->|Yes| Type{Configured entity resource}
     Type -->|Activity| Activity[Map activity values, units and target foreign key]
     Type -->|Target| Target[Normalize taxonomy and configured classification]
-    Type -->|Molecule| Molecule[Normalize molecule fields]
+    Type -->|Molecule| Molecule[Map identifiers, names and nested structure fields]
     Type -->|Other| Other[Apply configured entity transformer]
     Activity --> Normalize[Finalize normalized business data]
     Target --> Normalize

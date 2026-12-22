@@ -17,6 +17,7 @@ description: |
 %% @type state
 %% @level system
 %% @nodes   8
+%% Verified against: application/core/lifecycle/checkpoint_manager.py; checkpoint_disposition_policy.py; application/core/batch_checkpoint_recovery_service.py
 stateDiagram-v2
     [*] --> ResumeDecision: Run requested
     ResumeDecision --> Fresh: Resume disabled or full scan
@@ -24,11 +25,12 @@ stateDiagram-v2
     Loading --> Fresh: Checkpoint missing
     Loading --> Compatibility: Checkpoint found
     Compatibility --> Processing: Compatible or permitted observed degradation
-    Compatibility --> Fresh: Resume blocked by policy
+    Compatibility --> Fresh: Resume blocked by soft or observe policy
     Compatibility --> Failed: Missing context or hard failure
     Fresh --> Processing: Start from beginning
-    Processing --> Saved: Confirmed checkpoint boundary
-    Saved --> Processing: Continue processing
+    Processing --> Saved: Periodic confirmed checkpoint boundary
+    Processing --> Saved: Exception or graceful shutdown checkpoint when permitted
+    Saved --> Processing: Continue processing when active
     Processing --> Failed: Fatal failure
     Processing --> Complete: Successful run
     Saved --> Complete: Successful run
@@ -37,4 +39,6 @@ stateDiagram-v2
     note right of Compatibility
         Identity mismatch blocks resume
         Strict persistence requires compatibility
+        Observe may admit non-identity mismatch
+        Missing compatibility context fails closed
     end note

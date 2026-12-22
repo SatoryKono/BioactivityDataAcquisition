@@ -19,34 +19,45 @@ description: |
 %% @date 2026-12-22
 %% @type sequence
 %% @level system
-%% @nodes   7
+%% @nodes   8
+%% Verified against: composition/bootstrap/runtime/pipeline.py; application/core/runner.py; runner_execution_flow.py; batch_processing_service.py; _batch_processing_layer_write_support.py
 sequenceDiagram
     autonumber
-    participant CLI as CLI and bootstrap
+    participant CLI as CLI
+    participant Bootstrap as Composition root
     participant Runner as Pipeline runner
     participant Lock as Runtime lock
     participant Source as Data source
     participant Transform as Batch transformer
     participant Store as Layer writers
     participant Checkpoint as Checkpoint manager
-    CLI->>Runner: Run configured pipeline
+    CLI->>Bootstrap: Resolve and validate configured pipeline
+    Bootstrap->>Bootstrap: Wire ports, adapters and observability
+    Bootstrap-->>CLI: Ready runner
+    CLI->>Runner: Execute pipeline
+    Runner->>Runner: Record start and enter managed services
     Runner->>Lock: Acquire and start heartbeat
     alt Lock acquired
-        Runner->>Checkpoint: Load compatible resume state when requested
+        Runner->>Runner: Validate infrastructure and prepare medallion layers
+        Runner->>Checkpoint: Resolve compatible resume offset when requested
         loop Each admitted batch
             Runner->>Source: Extract raw records
             Source-->>Runner: Raw batch
             Runner->>Store: Write raw Bronze
             Runner->>Transform: Normalize, validate and derive layer candidates
             Transform-->>Runner: Silver and Gold candidates with DQ outcomes
-            Runner->>Store: Write Silver
+            Runner->>Runner: Seal batch and track filter and quarantine counts
+            Runner->>Store: Write Silver Delta
+            Store-->>Runner: Silver confirmed or rejected outcome
             opt Silver outcome permits Gold and candidates exist
-                Runner->>Store: Write strict Gold
+                Runner->>Store: Write strict Gold Delta
+                Store-->>Runner: Gold confirmed or rejected outcome
             end
             Runner->>Checkpoint: Save confirmed progress at checkpoint boundary
         end
         alt Successful run
-            Runner->>Checkpoint: Delete checkpoint
+            Runner->>Runner: Execute postrun DQ and reporting stages
+            Runner->>Checkpoint: Delete checkpoint after successful postrun
         else Failure or shutdown
             Note over Runner,Checkpoint: Apply failure or shutdown checkpoint policy
         end
@@ -54,4 +65,6 @@ sequenceDiagram
     else Lock unavailable
         Note over Runner: Record failure or shutdown
     end
-    Runner-->>CLI: Finalize telemetry and return terminal outcome
+    Runner->>Runner: Record terminal status and finalize debug export
+    Runner->>Runner: Clean up resources and observability
+    Runner-->>CLI: Terminal outcome

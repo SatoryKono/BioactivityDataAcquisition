@@ -16,7 +16,8 @@ description: |
 %% @date 2026-12-22
 %% @type sequence
 %% @level system
-%% @nodes   6
+%% @nodes   7
+%% Verified against: request_timing.py; _circuit_breaker_support.py; _client_retry_flow.py; _client_retry_request_flow.py; domain/resilience.py
 sequenceDiagram
     autonumber
     participant Caller as Pipeline component
@@ -24,25 +25,30 @@ sequenceDiagram
     participant Circuit as Circuit breaker
     participant Limiter as Rate limiter and cooldown
     participant Transport as HTTP transport
+    participant API as External API
     participant Observe as Observability
     Caller->>Client: Request
-    Client->>Observe: Start request span
+    Client->>Observe: Start request span and record safe request context
     loop Bounded attempts while retry is permitted
         Client->>Circuit: Check admission
         alt Circuit rejects
             Circuit-->>Client: CircuitBreakerOpenError
+            Note over Client: Stop attempts
         else Eligible
             Client->>Limiter: Await cooldown and acquire token
             Limiter-->>Client: Admission after cooldown recheck
             Client->>Circuit: Execute guarded transport
             Circuit->>Transport: Send request
+            Transport->>API: HTTP request
+            API-->>Transport: HTTP response when available
             Transport-->>Circuit: Response or transport error
             Circuit-->>Client: Guarded outcome
-            Note over Client,Circuit: HTTP 429 and 5xx count as circuit failures
+            Note over Client,Circuit: HTTP 429 and 5xx count as circuit failures; ordinary 4xx do not
+            Note over Client: Default retry statuses 429, 500, 502, 503, 504
             alt Retryable failure and budget remains
                 Client->>Client: Await bounded retry delay or Retry-After
             else Terminal result
-                Note over Client: Return or propagate original or exhausted error
+                Note over Client: Stop attempts; return or propagate original or exhausted error
             end
         end
     end

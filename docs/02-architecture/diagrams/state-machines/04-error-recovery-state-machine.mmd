@@ -17,6 +17,7 @@ description: |
 %% @type state
 %% @level system
 %% @nodes   6
+%% Verified against: domain/types/enums.py; domain/error_classifier.py; application/core/batch_transformer_attempt_failures.py; ADR-016
 stateDiagram-v2
     [*] --> Processing: Execute operation
     Processing --> Classified: Error observed
@@ -33,6 +34,11 @@ stateDiagram-v2
     Disposition --> Processing: Below hard threshold
     Disposition --> Failed: Hard threshold reached
     Failed --> [*]: Terminal failure
+    note right of Classified
+        Critical includes authentication, strict Gold schema and lock failures
+        Recoverable includes retryable transport or service failure
+        DQ includes invalid or missing record data
+    end note
     note right of Disposition
         Operator may explicitly retrieve records
         for a separate reprocessing operation

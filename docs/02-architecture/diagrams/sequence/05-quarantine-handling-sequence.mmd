@@ -17,21 +17,27 @@ description: |
 %% @date 2026-12-22
 %% @type sequence
 %% @level system
-%% @nodes   5
+%% @nodes   6
+%% Verified against: application/core/_quarantine_request_builders.py; _quarantine_write_support.py; application/services/quality/_quarantine_service_replay_purge_sync.py
 sequenceDiagram
     autonumber
     participant Pipeline as Batch runtime
     participant Runtime as Quarantine manager
     participant Storage as Quarantine port
+    participant Observe as Observability
     participant Service as Quarantine operator service
     participant Operator as Operator
     Pipeline->>Runtime: Route quarantinable record with reason
+    Runtime->>Runtime: Build request with payload, pipeline, error code, batch and run identity
+    Runtime->>Runtime: Attach diagnostic metadata and ingestion timestamp
     Runtime->>Storage: Persist quarantine record
     Storage-->>Runtime: Write outcome
+    Runtime->>Observe: Record quarantine metrics and events after persistence
     Runtime-->>Pipeline: Record DQ disposition
     Operator->>Service: Request replay lookup by pipeline and filters
     Service->>Storage: Replay lookup with error code and max age
     Storage-->>Service: Matching records
+    Service->>Observe: Record replay operation status and duration
     Service-->>Operator: Retrieved records and operation outcome
     Note over Operator,Service: Reprocessing requires a separate operation
     opt Explicit purge

@@ -16,8 +16,10 @@ description: |
 %% @type state
 %% @level system
 %% @nodes   6
+%% Verified against: application/core/lifecycle/lock_lifecycle.py; heartbeat.py; ADR-010
 stateDiagram-v2
     [*] --> Acquiring: Runtime requests lock
+    Acquiring --> Acquiring: Wait when configured and deadline remains
     Acquiring --> Acquired: Fencing token returned
     Acquiring --> Unavailable: No token within wait policy
     Acquired --> Held: Initial heartbeat succeeds
@@ -26,9 +28,11 @@ stateDiagram-v2
     Held --> Lost: Heartbeat fails
     Lost --> Releasing: Request shutdown
     Held --> Releasing: Runtime exits lock scope
-    Releasing --> [*]: Cleanup barriers, stop heartbeat and release
+    Releasing --> [*]: Cleanup barriers, stop heartbeat, release and clear token
     Unavailable --> [*]: Fail or shutdown
     note right of Held
         Local in-process deployment
         Fencing token identifies owner
+        Acquisition uses configured TTL and wait timeout
+        Lock loss requests graceful shutdown
     end note

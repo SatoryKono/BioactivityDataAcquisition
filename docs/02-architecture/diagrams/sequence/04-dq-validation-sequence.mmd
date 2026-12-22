@@ -19,6 +19,7 @@ description: |
 %% @type sequence
 %% @level system
 %% @nodes   6
+%% Verified against: domain/behavior/dq_rule_evaluator.py; application/services/quality/data_quality_thresholds.py; ADR-045 and ADR-050
 sequenceDiagram
     autonumber
     participant Runner as Pipeline
@@ -27,7 +28,8 @@ sequenceDiagram
     participant Gold as Gold contract
     participant Store as Layer writers
     participant DQ as DQ threshold service
-    Runner->>Rules: Validate normalized record
+    Runner->>Rules: Check structural types, required fields and constraints
+    Rules->>Rules: Evaluate configured field, cross-field and conditional rules
     Rules-->>Runner: Structural result and strongest rule disposition
     alt Admitted with pass or warning
         Runner->>Gold: Evaluate semantic eligibility and strict schema
@@ -45,6 +47,7 @@ sequenceDiagram
     else Fail
         Note over Runner: Propagate failure
     end
+    Note over Store,Runner: Write admitted Silver, then eligible Gold; record storage outcomes
     Runner->>DQ: Evaluate aggregate error rate
     alt Hard threshold reached
         DQ-->>Runner: DataQualityThresholdError

@@ -17,38 +17,55 @@ description: |
 %% @date 2026-12-22
 %% @type sequence
 %% @level system
-%% @nodes   7
+%% @nodes   8
+%% Verified against: domain/composite/state.py; runner_execution_orchestrator.py; dependency_coordinator.py; merger_output_mixin.py
 sequenceDiagram
     autonumber
     participant CLI as CLI
     participant Runner as Composite runner
+    participant FSM as Composite state
     participant Seed as Seed pipeline
     participant Dep as Dependency coordinator
     participant Enrich as Enricher coordinator
     participant Merge as Merger
     participant Store as Storage
     CLI->>Runner: bioetl run-composite --composite name
+    Runner->>Runner: Resolve composite configuration and merge policy
+    Runner->>FSM: SEED_RUNNING
     Runner->>Seed: Execute seed phase
+    Seed->>Store: Persist seed layers
     Seed-->>Runner: Seed Silver result
-    Runner->>Store: Extract configured keys from seed Silver
-    opt Configured dependencies
-        Runner->>Dep: Execute ordered dependency chain
-        Dep-->>Runner: Dependency results
+    opt Seed succeeded
+        Runner->>FSM: SEED_COMPLETED
+        Runner->>Store: Extract configured keys from seed Silver
+        opt Configured dependencies
+            Runner->>FSM: DEPENDENCIES_RUNNING
+            Runner->>Dep: Execute ordered dependency chain
+            Dep-->>Runner: Dependency results
+            Note over Runner,Dep: Required failure blocks downstream; optional failures can degrade
+            Runner->>FSM: DEPENDENCIES_COMPLETED when phase succeeds
+        end
+        opt Required prerequisites succeeded
+            Runner->>FSM: ENRICHING
+            Runner->>Enrich: Run enrichers using extracted keys
+            Note over Enrich: Bounded parallel execution
+            Enrich-->>Runner: Enrichment results and status
+        end
     end
-    Runner->>Enrich: Run enrichers using extracted keys
-    Note over Enrich: Bounded parallel execution
-    Enrich-->>Runner: Enrichment results
     alt Required phases successful
+        Runner->>FSM: ENRICHMENT_COMPLETED then MERGING
         Runner->>Merge: Join by keys and configured conflict priority
         Merge->>Merge: Apply configured cross-validation and quarantine
         alt Valid merged output
             Merge->>Store: Write Composite Silver
             Merge->>Store: Write strict Composite Gold
             Merge-->>Runner: Completed output
+            Runner->>FSM: COMPLETED
         else Merge or write failure
             Merge-->>Runner: Failed outcome
+            Runner->>FSM: FAILED
         end
     else Required phase failed
-        Note over Runner: Transition to failed
+        Runner->>FSM: FAILED
     end
     Runner-->>CLI: Terminal result

@@ -4,7 +4,8 @@
 %% @date 2026-12-22
 %% @type flowchart
 %% @level system
-%% @nodes   14
+%% @nodes   15
+%% Verified against: domain/resilience.py; domain/types/enums.py; client_retry_policy.py; _client_retry_flow.py; ADR-016
 %% @adr ADR-032,ADR-016,ADR-040
 
 %%{init: {'layout': 'elk'}}%%
@@ -20,6 +21,7 @@ flowchart TD
     Backoff --> Circuit
     Budget -->|No| Fail
     Result -->|Non-retryable or critical| Fail
+    Transform -->|Fatal schema, storage or infrastructure error| Fail
     Transform --> DQ{Configured DQ disposition}
     DQ -->|Pass or warning| Continue[Continue processing]
     DQ -->|Skip or quarantine| Count[Record disposition and error count]
@@ -28,3 +30,5 @@ flowchart TD
     Threshold -->|Yes| Fail
     Threshold -->|No| Continue
     Continue --> Done([Record outcome])
+    Fail --> Observe[Log error and emit failure observation]
+    Observe --> Done

@@ -4,18 +4,22 @@
 %% @date 2026-12-22
 %% @type flowchart
 %% @level system
-%% @nodes   14
+%% @nodes   17
+%% Verified against: application/core/batch_processing_service.py; _batch_processing_layer_write_support.py; ADR-002 and ADR-050
 %% @adr ADR-002,ADR-018,ADR-050,ADR-040
 
 %%{init: {'layout': 'elk'}}%%
 flowchart TD
     Raw([Raw ChEMBL batch]) --> Bronze[Write immutable compressed JSONL Bronze]
-    Bronze --> Transform[Normalize and validate records]
+    Bronze --> BronzeOK{Bronze write succeeded?}
+    BronzeOK -->|Yes| Transform[Normalize and validate records]
+    BronzeOK -->|No| Fatal[Propagate storage failure]
     Transform --> Structural{Silver structural admission}
     Structural -->|Rejected| Quarantine[Record configured DQ disposition]
     Structural -->|Admitted| Silver[Prepare Silver records]
     Silver --> GoldRule{Gold semantic contract}
     GoldRule -->|Eligible| Gold[Prepare strictly validated Gold candidates]
+    GoldRule -->|Fatal strict validation| Fatal
     GoldRule -->|Excluded| SilverOnly[Keep Silver only]
     Gold --> WriteSilver[Write Silver Delta]
     SilverOnly --> WriteSilver
@@ -23,6 +27,9 @@ flowchart TD
     Landed -->|No| Failed[Block Gold and report failure or quarantine]
     Landed -->|Yes, candidates exist| WriteGold[Write Gold Delta]
     Landed -->|Yes, no Gold candidates| Outcome([Record layer outcomes])
-    WriteGold --> Outcome
+    WriteGold --> GoldOutcome{Gold write outcome}
+    GoldOutcome -->|Confirmed or quarantined| Outcome
+    GoldOutcome -->|Fatal| Fatal
     Quarantine --> Outcome
     Failed --> Outcome
+    Fatal --> Outcome

@@ -18,6 +18,7 @@ description: |
 %% @type state
 %% @level system
 %% @nodes   9
+%% Verified against: domain/behavior/dq_rule_evaluator.py; application/services/quality/data_quality_thresholds.py; ADR-045 and ADR-050
 stateDiagram-v2
     [*] --> Structural: Validate normalized record
     Structural --> Rules: Structurally admitted
@@ -34,5 +35,13 @@ stateDiagram-v2
     SilverOnly --> Threshold: Record outcomes
     Threshold --> Failed: Hard threshold reached
     Threshold --> Passed: Within hard threshold
+    note right of Rules
+        Configured field, cross-field and conditional rules
+        Strongest configured disposition wins
+    end note
+    note right of GoldEligibility
+        Silver admits structurally valid records
+        Gold adds semantic and strict contract checks
+    end note
     Passed --> [*]: Report pass or soft warning
     Failed --> [*]: Propagate failure
