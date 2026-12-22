@@ -1,0 +1,1024 @@
+layer,target_id,effective_class,target_working_subclass,effective_subclasses,target_subclass_status,ec_assignment_status,route,relationship
+gold,CHEMBL1075094,Other Protein Target,Other protein targets,"[""Basic leucine zipper domain TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1075118,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1075125,Enzyme,Multifunctional,"[""Oxidoreductase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL1075127,Other Protein Target,Other protein targets,"[""Transferase""]",official,single_group,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL1075132,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL1075141,Other Protein Target,Other protein targets,"[""Basic leucine zipper domain TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1075148,Other Protein Target,Other protein targets,"[""Basic leucine zipper domain TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1075182,Other Protein Target,Other protein targets,"[""B-cell lymphoma 2 (Bcl-2) protein family""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1075317,Other Protein Target,Other protein targets,"[""Methyllysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1075323,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL1163125,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1250348,Other Protein Target,Other protein targets,"[""Basic helix-loop-helix (BHLH) TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1255128,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1255167,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1275223,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL1287623,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1293229,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1293231,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1293276,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL1293289,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1641353,Enzyme,Multifunctional,"[""Transferase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL1667670,Other Protein Target,Other protein targets,"[""STAT transcription factors""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1671611,Enzyme,Multifunctional,"[""Oxidoreductase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL1697674,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1741186,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1741220,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1743183,Enzyme,Multifunctional,"[""Lyase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL1743186,Enzyme,Multifunctional,"[""Transferase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL1743244,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1744522,Other Protein Target,Other protein targets,"[""Basic helix-loop-helix (BHLH) TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1744526,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1764933,Other Protein Target,Other protein targets,"[""Nuclear receptor""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL1764943,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1781865,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL1795085,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1795091,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL1795094,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1795108,Other Protein Target,Other protein targets,"[""Catalytic receptors""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL1795114,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1795184,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1795185,Other Protein Target,Other protein targets,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL1795186,Enzyme,Enzymes,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL1795198,Enzyme,Enzymes,"[""Kinase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1834,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1842,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1848,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1860,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1865,Enzyme,Multifunctional,"[""Hydrolase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL1870,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1871,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1909043,Enzyme,Multifunctional,"[""Lyase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL1912,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1914280,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1938217,Enzyme,Enzymes,"[""Kinase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1947,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1949489,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1950,Enzyme,Enzymes,"[""Enzyme inhibitor""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1958,Enzyme,Multifunctional,"[""Oxidoreductase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL1961783,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1961784,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1961786,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1961787,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1961788,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1961789,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1961790,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1961791,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1961792,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1961793,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1975,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL1977,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL1994,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2003,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2004,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2008,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2021755,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2029197,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2029198,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2034,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2034803,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL2034809,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2034810,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2040,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2047,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2055,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2058,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL206,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2061,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2062348,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL2069156,Other Protein Target,Other protein targets,"[""BTB (POZ) domain containing TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2070,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL2076,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2079,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2079846,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL208,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2083,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2093,Other Protein Target,Other protein targets,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL2108,Other Protein Target,Cyclins,"[""RNA-binding proteins (RBPs)""]",local,unassigned,RF004_RESIDUAL,DIFFERENT_SPECIFIC_LABEL_HOLD
+gold,CHEMBL2117,Enzyme,Enzymes,"[""Regulatory enzyme subunit""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2121,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2128,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2129,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2139,Other Protein Target,Growth factor-binding proteins,"[""RNA-binding proteins (RBPs)""]",local,unassigned,RF004_RESIDUAL,DIFFERENT_SPECIFIC_LABEL_HOLD
+gold,CHEMBL2146315,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2146346,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2149,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2151,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2165,Other Protein Target,Cyclins,"[""Transferase""]",local,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL2172,Enzyme,Multifunctional,"[""Lyase""]",local,multiple_groups,RF004_RESIDUAL,ADR066_ACTIVITY_ONLY
+gold,CHEMBL2176773,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2176774,Enzyme,Enzymes,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL2176775,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2176805,Enzyme,Enzymes,"[""Kinase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2176845,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2176846,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2176847,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2176855,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2176856,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2189117,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2189147,Other Protein Target,Other protein targets,"[""STAT transcription factors""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2189151,Enzyme,Enzymes,"[""Isomerase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2189152,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2189161,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2221,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2270,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2311236,Other Protein Target,Other protein targets,"[""Cytokines""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2320,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL235,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2358,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2362979,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL2364156,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2364157,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2364164,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2375202,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2384895,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2384897,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL239,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2390,Enzyme,Multifunctional,"[""Transferase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL2393,Enzyme,Enzymes,"[""Regulatory enzyme subunit""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2412,Other Protein Target,Other protein targets,"[""Cyclins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2417346,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL242,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2453,Enzyme,Enzymes,"[""Regulatory enzyme subunit""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2458,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2459,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2506,Enzyme,Enzymes,"[""Regulatory enzyme subunit""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2541,Enzyme,Multifunctional,"[""Ligase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL2545,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2554,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2596,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2597,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL2692,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2724,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2730,Enzyme,Multifunctional,"[""Transferase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL2754,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL2774,Enzyme,Multifunctional,"[""Ligase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL2783,Other Protein Target,Other protein targets,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL2792,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2805,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL2808,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL287,Other Protein Target,Other protein targets,"[""G protein-coupled receptors""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL2995,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3003,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3021,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3056,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3065,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3072,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3084,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3085619,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3085620,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL3085621,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3085622,Enzyme,Enzymes,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL3091,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3091268,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3093,Enzyme,Multifunctional,"[""Ligase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL3100,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3108639,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3108640,Enzyme,Enzymes,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL3108641,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3108642,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3108643,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3108644,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3108660,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3109,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3112378,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3124737,Enzyme,Multifunctional,"[""Transferase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL3132741,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3137,Enzyme,Multifunctional,"[""Ligase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL3143,Enzyme,Enzymes,"[""Enzyme cofactor""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3144,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3150,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3194,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3201,Other Protein Target,Other protein targets,"[""Nuclear receptor""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL3208,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3217403,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3218,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3232688,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL3251,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3259472,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3259497,Enzyme,Multifunctional,"[""Ligase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL3266,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3307223,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3308901,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3308948,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3309049,Enzyme,Multifunctional,"[""Isomerase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL3309098,Other Protein Target,Other protein targets,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL3309111,Other Protein Target,Other protein targets,"[""B-cell lymphoma 2 (Bcl-2) protein family""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3309112,Other Protein Target,Other protein targets,"[""B-cell lymphoma 2 (Bcl-2) protein family""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3334416,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3344,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3351192,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3351212,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3356,Enzyme,Multifunctional,"[""Oxidoreductase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL3368,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3390821,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3392946,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3392947,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3401,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3407319,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3407320,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3407321,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3425396,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL3429,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3465,Other Protein Target,Other protein targets,"[""G protein-coupled receptors""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL3491,Enzyme,Multifunctional,"[""Oxidoreductase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL3492,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3507,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3509594,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3544,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3559386,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3559702,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3562164,Other Protein Target,Other protein targets,"[""BTB (POZ) domain containing TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3572,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3580492,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3585238,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3588730,Other Protein Target,Other protein targets,"[""Kinase""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL3588731,Enzyme,Enzymes,"[""Voltage-gated ion channels""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL3593151,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3602,Other Protein Target,Other protein targets,"[""G protein-coupled receptors""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL3618,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3627580,Other Protein Target,Other protein targets,"[""Methyllysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3632458,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3661,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL3674,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3707468,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL3707469,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL3712852,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3712853,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3712859,Other Protein Target,Other protein targets,"[""Claudins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3712860,Other Protein Target,Other protein targets,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL3712863,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3712879,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3712880,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3712881,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3712885,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3712895,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3712928,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3712934,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3712938,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3712953,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3712956,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3712965,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3714583,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL3714705,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3721301,Enzyme,Enzymes,"[""Kinase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3751,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3763008,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3769296,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3784,Other Protein Target,Other protein targets,"[""Transferase""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL3822347,Enzyme,Enzymes,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL3822348,Enzyme,Enzymes,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL3826863,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3826864,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3826865,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3847,Enzyme,Enzymes,"[""Regulatory enzyme subunit""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3856162,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3856163,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3860,Enzyme,Enzymes,"[""Enzyme-associated protein""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3879839,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3879845,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3880,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL3890,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL3917,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3979,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL3988600,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4024,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL4026,Other Protein Target,Other protein targets,"[""Nuclear receptor""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL4047,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL4081,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4093,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL4095,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4105721,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL4105737,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4105754,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4105756,Enzyme,Enzymes,"[""Kinase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4105758,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4105759,Enzyme,Enzymes,"[""Kinase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4105785,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL4105786,Other Protein Target,Other protein targets,"[""Zinc finger TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4105864,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4105894,Other Protein Target,Other protein targets,"[""Basic helix-loop-helix (BHLH) TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4105898,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4105907,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4105917,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL4105997,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4172,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4177,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL4197,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL4198,Other Protein Target,Other protein targets,"[""Transferase""]",official,conflicting_activity_name,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL4208,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4245,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL4277,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL4295769,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL4295799,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4295801,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4295816,Other Protein Target,Other protein targets,"[""Catalytic receptors""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL4295828,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4295905,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4295911,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4295974,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL4296246,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4296267,Other Protein Target,Other protein targets,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL4296310,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4303,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4303061,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4345,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4361,Other Protein Target,Other protein targets,"[""B-cell lymphoma 2 (Bcl-2) protein family""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4374,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL4402,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL4431,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL4437,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4523121,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4523131,Enzyme,Multifunctional,"[""Isomerase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL4523197,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4523235,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4523247,Other Protein Target,Other protein targets,"[""Gasdermins (GSDM)""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4523273,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4523278,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL4523301,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4523311,Other Protein Target,Other protein targets,"[""Other ion channels""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL4523334,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4523336,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL4523351,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4523355,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4523377,Other Protein Target,Other protein targets,"[""Other ion channels""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL4523393,Enzyme,Enzymes,"[""Methyllysine reader proteins""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL4523417,Enzyme,Enzymes,"[""Kinase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4523435,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4523457,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4523497,Enzyme,Multifunctional,"[""Lyase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL4523509,Other Protein Target,Other protein targets,"[""Methyllysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4523596,Other Protein Target,Other protein targets,"[""BTB (POZ) domain containing TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4524042,Enzyme,Enzymes,"[""Kinase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4552,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4581,Other Protein Target,Other protein targets,"[""Isomerase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL4612,Enzyme,Multifunctional,"[""Ligase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL4625,Other Protein Target,Other protein targets,"[""B-cell lymphoma 2 (Bcl-2) protein family""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4630802,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4630877,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4630878,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4630879,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4630881,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4630886,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4630887,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4630889,Other Protein Target,Other protein targets,"[""Enzyme inhibitor""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL4630892,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4630895,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4660,Other Protein Target,Other protein targets,"[""Multifunctional""]",official,multiple_groups,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL4662940,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4662941,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4662944,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4666,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL4677,Other Protein Target,Other protein targets,"[""B-cell lymphoma 2 (Bcl-2) protein family""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4680031,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4692,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4739682,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL4739854,Other Protein Target,Other protein targets,"[""Methyllysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4797,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL4802011,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4802018,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4804246,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4804258,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4823,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL4860,Other Protein Target,Other protein targets,"[""B-cell lymphoma 2 (Bcl-2) protein family""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4879,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4879421,Other Protein Target,Other protein targets,"[""Transferase""]",official,conflicting_activity_name,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL4879424,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4879428,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4879437,Enzyme,Enzymes,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL4879477,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4879484,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4928,Enzyme,Enzymes,"[""Regulatory enzyme subunit""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4929,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL4969,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL4986,Enzyme,Multifunctional,"[""Ligase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL5002,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL5019,Enzyme,Multifunctional,"[""Catalytic receptors""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL5054,Enzyme,Enzymes,"[""Regulatory enzyme subunit""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5069375,Other Protein Target,Other protein targets,"[""Zinc finger TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5081,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5139,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5169100,Other Protein Target,Other protein targets,"[""Oxidoreductase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL5169111,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5169139,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL5169163,Other Protein Target,Other protein targets,"[""Multifunctional""]",official,multiple_groups,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL5169187,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5174,Other Protein Target,Other protein targets,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL5191,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5247,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5335,Other Protein Target,Other protein targets,"[""Transferase""]",official,single_group,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL5367,Enzyme,Multifunctional,"[""Transferase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL5378,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5398,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL5400,Other Protein Target,Other protein targets,"[""Nuclear receptor""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL5401,Other Protein Target,Other protein targets,"[""STAT transcription factors""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5402,Other Protein Target,Other protein targets,"[""Nuclear receptor""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL5403,Other Protein Target,Other protein targets,"[""STAT transcription factors""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5421,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5444,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL5460,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL5462,Other Protein Target,Other protein targets,"[""Transferase""]",official,single_group,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL5465288,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL5465354,Enzyme,Enzymes,"[""Kinase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5465355,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5480,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5503,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL5513,Other Protein Target,Other protein targets,"[""STAT transcription factors""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5533,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5603,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL5618,Other Protein Target,Other protein targets,"[""Basic helix-loop-helix (BHLH) TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5661,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5716,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL5724687,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5724768,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5738,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5742,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5747,Other Protein Target,Other protein targets,"[""Transferase""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL5768,Other Protein Target,Other protein targets,"[""B-cell lymphoma 2 (Bcl-2) protein family""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5787,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5841,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5851,Other Protein Target,Other protein targets,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL5868,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL5879,Enzyme,Multifunctional,"[""Isomerase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL5902,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5942,Enzyme,Multifunctional,"[""Hydrolase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL5953,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5966,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL5989,Other Protein Target,Other protein targets,"[""Enzyme inhibitor""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL6025,Enzyme,Multifunctional,"[""Transferase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL6039,Enzyme,Multifunctional,"[""Transferase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL6066184,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL6066202,Other Protein Target,Other protein targets,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL6066216,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL6066231,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL6066235,Enzyme,Enzymes,"[""BTB (POZ) domain containing TFs""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL6066254,Other Protein Target,Other protein targets,"[""S100 proteins""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL6066310,Enzyme,Multifunctional,"[""Transferase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL6066380,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL6066441,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL6066526,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL6067383,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL6067403,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL6067585,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL6067597,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL6099,Other Protein Target,Other protein targets,"[""Nuclear receptor""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL6101,Other Protein Target,Other protein targets,"[""STAT transcription factors""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL6152,Other Protein Target,Other protein targets,"[""Oxidoreductase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL6195649,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+gold,CHEMBL6195752,Enzyme,Multifunctional,"[""Lyase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+gold,CHEMBL6195758,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+gold,CHEMBL6196077,Other Protein Target,Other protein targets,"[""Catalytic receptors""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+gold,CHEMBL6196124,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1075094,Other Protein Target,Other protein targets,"[""Basic leucine zipper domain TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1075118,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1075125,Enzyme,Multifunctional,"[""Oxidoreductase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL1075127,Other Protein Target,Other protein targets,"[""Transferase""]",official,single_group,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL1075132,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL1075141,Other Protein Target,Other protein targets,"[""Basic leucine zipper domain TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1075148,Other Protein Target,Other protein targets,"[""Basic leucine zipper domain TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1075182,Other Protein Target,Other protein targets,"[""B-cell lymphoma 2 (Bcl-2) protein family""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1075317,Other Protein Target,Other protein targets,"[""Methyllysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1075323,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL1163118,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL1163125,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1163130,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL1250348,Other Protein Target,Other protein targets,"[""Basic helix-loop-helix (BHLH) TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1255128,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1255141,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL1255167,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1275223,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL1287623,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1293229,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1293231,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1293276,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL1293289,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1641353,Enzyme,Multifunctional,"[""Transferase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL1667670,Other Protein Target,Other protein targets,"[""STAT transcription factors""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1671611,Enzyme,Multifunctional,"[""Oxidoreductase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL1697674,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1741186,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1741192,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL1741205,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL1741220,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1743183,Enzyme,Multifunctional,"[""Lyase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL1743186,Enzyme,Multifunctional,"[""Transferase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL1743244,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1744522,Other Protein Target,Other protein targets,"[""Basic helix-loop-helix (BHLH) TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1744526,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1744528,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL1764933,Other Protein Target,Other protein targets,"[""Nuclear receptor""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL1764943,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1781865,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL1795085,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1795091,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL1795094,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1795108,Other Protein Target,Other protein targets,"[""Catalytic receptors""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL1795114,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1795184,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1795185,Other Protein Target,Other protein targets,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL1795186,Enzyme,Enzymes,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL1795198,Enzyme,Enzymes,"[""Kinase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1813,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL1814,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL1834,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1842,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1848,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1860,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1865,Enzyme,Multifunctional,"[""Hydrolase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL1870,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1871,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1872,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL1909043,Enzyme,Multifunctional,"[""Lyase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL1912,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1914280,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1938217,Enzyme,Enzymes,"[""Kinase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1939,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL1947,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1949489,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1950,Enzyme,Enzymes,"[""Enzyme inhibitor""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1958,Enzyme,Multifunctional,"[""Oxidoreductase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL1961783,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1961784,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1961786,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1961787,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1961788,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1961789,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1961790,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1961791,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1961792,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1961793,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1975,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL1977,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL1994,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2003,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2004,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2008,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2021755,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2029197,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2029198,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2034,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2034803,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL2034809,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2034810,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2040,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2047,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2055,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2058,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL206,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2061,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2062348,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL2069156,Other Protein Target,Other protein targets,"[""BTB (POZ) domain containing TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2070,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL2076,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2079,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2079846,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL208,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2083,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2093,Other Protein Target,Other protein targets,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL2108,Other Protein Target,Cyclins,"[""RNA-binding proteins (RBPs)""]",local,unassigned,RF004_RESIDUAL,DIFFERENT_SPECIFIC_LABEL_HOLD
+silver,CHEMBL2117,Enzyme,Enzymes,"[""Regulatory enzyme subunit""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2121,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2128,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2129,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2139,Other Protein Target,Growth factor-binding proteins,"[""RNA-binding proteins (RBPs)""]",local,unassigned,RF004_RESIDUAL,DIFFERENT_SPECIFIC_LABEL_HOLD
+silver,CHEMBL2146315,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2146346,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2149,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2151,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2165,Other Protein Target,Cyclins,"[""Transferase""]",local,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL2172,Enzyme,Multifunctional,"[""Lyase""]",local,multiple_groups,RF004_RESIDUAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL2176773,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2176774,Enzyme,Enzymes,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL2176775,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2176805,Enzyme,Enzymes,"[""Kinase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2176845,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2176846,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2176847,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2176855,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2176856,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2189117,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2189147,Other Protein Target,Other protein targets,"[""STAT transcription factors""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2189151,Enzyme,Enzymes,"[""Isomerase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2189152,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2189161,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2221,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2270,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2311236,Other Protein Target,Other protein targets,"[""Cytokines""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2320,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL235,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2358,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2362979,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL2362994,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL2364156,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2364157,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2364164,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2366452,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL2375202,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2384895,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2384897,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL239,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2390,Enzyme,Multifunctional,"[""Transferase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL2393,Enzyme,Enzymes,"[""Regulatory enzyme subunit""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2396505,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL2412,Other Protein Target,Other protein targets,"[""Cyclins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2417346,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL242,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2425,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL2453,Enzyme,Enzymes,"[""Regulatory enzyme subunit""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2458,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2459,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2506,Enzyme,Enzymes,"[""Regulatory enzyme subunit""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2541,Enzyme,Multifunctional,"[""Ligase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL2545,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2554,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2596,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2597,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL2692,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2724,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2730,Enzyme,Multifunctional,"[""Transferase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL2750,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL2754,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL2774,Enzyme,Multifunctional,"[""Ligase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL2783,Other Protein Target,Other protein targets,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL2792,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2805,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL2808,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL287,Other Protein Target,Other protein targets,"[""G protein-coupled receptors""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL2983,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL2995,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3003,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3021,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3056,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3065,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3072,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3084,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3085619,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3085620,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL3085621,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3085622,Enzyme,Enzymes,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL3091,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3091268,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3093,Enzyme,Multifunctional,"[""Ligase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3100,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3108639,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3108640,Enzyme,Enzymes,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL3108641,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3108642,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3108643,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3108644,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3108660,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3109,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3112378,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3112382,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3124737,Enzyme,Multifunctional,"[""Transferase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3132741,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3137,Enzyme,Multifunctional,"[""Ligase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3143,Enzyme,Enzymes,"[""Enzyme cofactor""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3144,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3150,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3194,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3201,Other Protein Target,Other protein targets,"[""Nuclear receptor""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL3208,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3217378,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3217403,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3218,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3232688,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL3251,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3259472,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3259497,Enzyme,Multifunctional,"[""Ligase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3259512,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3266,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3307223,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3308901,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3308948,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3308998,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3309020,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3309049,Enzyme,Multifunctional,"[""Isomerase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3309098,Other Protein Target,Other protein targets,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL3309111,Other Protein Target,Other protein targets,"[""B-cell lymphoma 2 (Bcl-2) protein family""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3309112,Other Protein Target,Other protein targets,"[""B-cell lymphoma 2 (Bcl-2) protein family""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3334416,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3341586,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3344,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3351192,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3351212,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3356,Enzyme,Multifunctional,"[""Oxidoreductase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3368,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3390821,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3392946,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3392947,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3401,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3407319,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3407320,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3407321,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3425396,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL3429,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3465,Other Protein Target,Other protein targets,"[""G protein-coupled receptors""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL3491,Enzyme,Multifunctional,"[""Oxidoreductase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3492,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3507,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3509594,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3544,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3559386,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3559702,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3562,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3562164,Other Protein Target,Other protein targets,"[""BTB (POZ) domain containing TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3569,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3572,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3580492,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3585238,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3588730,Other Protein Target,Other protein targets,"[""Kinase""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL3588731,Enzyme,Enzymes,"[""Voltage-gated ion channels""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL3593151,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3602,Other Protein Target,Other protein targets,"[""G protein-coupled receptors""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL3618,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3627580,Other Protein Target,Other protein targets,"[""Methyllysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3632458,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3638326,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3638331,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3638332,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3638344,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3638352,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3638360,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3661,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL3674,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3707464,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3707468,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL3707469,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL3712852,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3712853,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3712859,Other Protein Target,Other protein targets,"[""Claudins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3712860,Other Protein Target,Other protein targets,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL3712863,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3712879,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3712880,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3712881,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3712885,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3712895,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3712928,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3712934,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3712938,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3712953,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3712956,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3712965,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3714583,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL3714705,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3721301,Enzyme,Enzymes,"[""Kinase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3751,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3763008,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3769296,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3784,Other Protein Target,Other protein targets,"[""Transferase""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL3822347,Enzyme,Enzymes,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL3822348,Enzyme,Enzymes,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL3826863,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3826864,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3826865,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3833482,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3847,Enzyme,Enzymes,"[""Regulatory enzyme subunit""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3856162,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3856163,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3860,Enzyme,Enzymes,"[""Enzyme-associated protein""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3879839,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3879845,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3880,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL3890,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3917,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3927,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3937,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3963,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3979,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL3988586,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL3988600,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL3988603,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4024,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL4026,Other Protein Target,Other protein targets,"[""Nuclear receptor""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL4047,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL4081,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4093,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL4095,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4105721,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL4105737,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4105754,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4105756,Enzyme,Enzymes,"[""Kinase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4105758,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4105759,Enzyme,Enzymes,"[""Kinase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4105785,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL4105786,Other Protein Target,Other protein targets,"[""Zinc finger TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4105864,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4105894,Other Protein Target,Other protein targets,"[""Basic helix-loop-helix (BHLH) TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4105898,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4105907,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4105917,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL4105997,Other Protein Target,Other protein targets,"[""Acylated lysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4172,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4177,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL4197,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL4198,Other Protein Target,Other protein targets,"[""Transferase""]",official,conflicting_activity_name,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL4208,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4245,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL4277,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL4295525,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4295557,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4295564,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4295573,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4295606,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4295620,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4295622,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4295624,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4295769,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL4295799,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4295801,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4295816,Other Protein Target,Other protein targets,"[""Catalytic receptors""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL4295828,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4295905,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4295911,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4295932,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4295974,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL4296246,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4296267,Other Protein Target,Other protein targets,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL4296310,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4303,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4303061,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4303062,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4345,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4361,Other Protein Target,Other protein targets,"[""B-cell lymphoma 2 (Bcl-2) protein family""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4374,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL4402,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL4431,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL4437,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4515,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4523121,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4523131,Enzyme,Multifunctional,"[""Isomerase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4523167,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4523197,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4523235,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4523247,Other Protein Target,Other protein targets,"[""Gasdermins (GSDM)""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4523273,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4523278,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL4523301,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4523307,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4523311,Other Protein Target,Other protein targets,"[""Other ion channels""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL4523334,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4523336,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL4523351,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4523355,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4523377,Other Protein Target,Other protein targets,"[""Other ion channels""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL4523393,Enzyme,Enzymes,"[""Methyllysine reader proteins""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL4523417,Enzyme,Enzymes,"[""Kinase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4523435,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4523457,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4523497,Enzyme,Multifunctional,"[""Lyase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4523509,Other Protein Target,Other protein targets,"[""Methyllysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4523582,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4523583,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4523585,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4523596,Other Protein Target,Other protein targets,"[""BTB (POZ) domain containing TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4524042,Enzyme,Enzymes,"[""Kinase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4552,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4581,Other Protein Target,Other protein targets,"[""Isomerase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL4612,Enzyme,Multifunctional,"[""Ligase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4614,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4620,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4625,Other Protein Target,Other protein targets,"[""B-cell lymphoma 2 (Bcl-2) protein family""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4630802,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4630877,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4630878,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4630879,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4630881,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4630886,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4630887,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4630889,Other Protein Target,Other protein targets,"[""Enzyme inhibitor""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL4630892,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4630895,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4630897,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4660,Other Protein Target,Other protein targets,"[""Multifunctional""]",official,multiple_groups,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL4662928,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4662940,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4662941,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4662944,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4666,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL4677,Other Protein Target,Other protein targets,"[""B-cell lymphoma 2 (Bcl-2) protein family""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4680031,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4692,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4739682,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL4739846,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4739854,Other Protein Target,Other protein targets,"[""Methyllysine reader proteins""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4797,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL4802011,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4802018,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4804246,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4804258,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4823,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL4859,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4860,Other Protein Target,Other protein targets,"[""B-cell lymphoma 2 (Bcl-2) protein family""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4879,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4879421,Other Protein Target,Other protein targets,"[""Transferase""]",official,conflicting_activity_name,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL4879424,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4879428,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4879437,Enzyme,Enzymes,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL4879477,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4879484,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4888440,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL4928,Enzyme,Enzymes,"[""Regulatory enzyme subunit""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4929,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL4969,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL4986,Enzyme,Multifunctional,"[""Ligase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL5002,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL5019,Enzyme,Multifunctional,"[""Catalytic receptors""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL5054,Enzyme,Enzymes,"[""Regulatory enzyme subunit""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5069375,Other Protein Target,Other protein targets,"[""Zinc finger TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5081,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5118,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL5127,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL5139,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5169100,Other Protein Target,Other protein targets,"[""Oxidoreductase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL5169111,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5169139,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL5169163,Other Protein Target,Other protein targets,"[""Multifunctional""]",official,multiple_groups,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL5169187,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5174,Other Protein Target,Other protein targets,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL5191,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5247,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5291504,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL5292,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL5296,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL5335,Other Protein Target,Other protein targets,"[""Transferase""]",official,single_group,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL5367,Enzyme,Multifunctional,"[""Transferase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL5378,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5398,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL5400,Other Protein Target,Other protein targets,"[""Nuclear receptor""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL5401,Other Protein Target,Other protein targets,"[""STAT transcription factors""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5402,Other Protein Target,Other protein targets,"[""Nuclear receptor""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL5403,Other Protein Target,Other protein targets,"[""STAT transcription factors""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5419,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL5420,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL5421,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5444,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL5460,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL5462,Other Protein Target,Other protein targets,"[""Transferase""]",official,single_group,RF003_OWNER_REVIEW,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL5465288,Other Protein Target,Other protein targets,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL5465354,Enzyme,Enzymes,"[""Kinase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5465355,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5480,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5503,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL5513,Other Protein Target,Other protein targets,"[""STAT transcription factors""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5533,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5536,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL5603,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL5618,Other Protein Target,Other protein targets,"[""Basic helix-loop-helix (BHLH) TFs""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5661,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5662,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL5716,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL5724687,Enzyme,Enzymes,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5724768,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5725024,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL5738,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5742,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5747,Other Protein Target,Other protein targets,"[""Transferase""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL5768,Other Protein Target,Other protein targets,"[""B-cell lymphoma 2 (Bcl-2) protein family""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5787,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5823,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL5841,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5851,Other Protein Target,Other protein targets,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL5868,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL5879,Enzyme,Multifunctional,"[""Isomerase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL5902,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5942,Enzyme,Multifunctional,"[""Hydrolase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL5944,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL5946,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL5953,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5966,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL5980,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL5981,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL5989,Other Protein Target,Other protein targets,"[""Enzyme inhibitor""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL6025,Enzyme,Multifunctional,"[""Transferase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL6039,Enzyme,Multifunctional,"[""Transferase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL6040,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL6066184,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL6066202,Other Protein Target,Other protein targets,"[""Transferase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL6066216,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL6066226,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL6066228,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL6066231,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL6066235,Enzyme,Enzymes,"[""BTB (POZ) domain containing TFs""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL6066254,Other Protein Target,Other protein targets,"[""S100 proteins""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL6066310,Enzyme,Multifunctional,"[""Transferase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL6066380,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL6066441,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL6066526,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL6067383,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL6067403,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL6067585,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL6067597,Enzyme,Enzymes,"[""Hydrolase""]",official,unassigned,RF003_OWNER_REVIEW,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL6099,Other Protein Target,Other protein targets,"[""Nuclear receptor""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL6101,Other Protein Target,Other protein targets,"[""STAT transcription factors""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL6152,Other Protein Target,Other protein targets,"[""Oxidoreductase""]",official,unassigned,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL6195481,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL6195649,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL6195752,Enzyme,Multifunctional,"[""Lyase""]",local,multiple_groups,RF003_OWNER_REVIEW,ADR066_ACTIVITY_ONLY
+silver,CHEMBL6195758,Receptor,Nuclear hormone receptors,"[""Nuclear receptor""]",official,unassigned,RF001_NUCLEAR_EQUIVALENCE,RF001_EQUIVALENCE
+silver,CHEMBL6196067,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
+silver,CHEMBL6196077,Other Protein Target,Other protein targets,"[""Catalytic receptors""]",official,single_group,RF004_RESIDUAL,PARENT_OR_UNADMITTED_LABEL_CONFLICT
+silver,CHEMBL6196124,Other Protein Target,Other protein targets,"[""RNA-binding proteins (RBPs)""]",official,unassigned,RF004_RESIDUAL,BROAD_TO_SPECIFIC_CANDIDATE
+silver,CHEMBL6196181,Enzyme,Multifunctional,"[""Unresolved enzyme subclass""]",local,multiple_groups,SILVER_ONLY_ADDITIONAL,ADR066_ACTIVITY_ONLY
