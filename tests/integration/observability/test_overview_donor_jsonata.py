@@ -1414,7 +1414,10 @@ def test_catalog_source_warning_survives_regeneration_and_refresh(profile: str) 
                 assert (warning in row["report_label"]) == (identity == "unhealthy")
             else:
                 assert row["catalog_label"] == "VALID EMPTY"
-                assert (warning in row["index_label"]) == (identity == "unhealthy")
+                if identity == "unhealthy":
+                    assert row["index_label"] == warning
+                else:
+                    assert "index_label" not in row
                 assert "run_id" not in row
 
 

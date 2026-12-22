@@ -56,7 +56,9 @@ panels:
       : index_state = "stale" and $count(items) = 0
       ? [{"catalog_label": "STALE · REFRESH FAILED", "index_label": (source_identity_status = "unhealthy" ? "SOURCE IDENTITY MISMATCH · REFRESH FAILED · " : "") & "Last success " & snapshot_last_success_at}]
       : index_state = "valid_empty" and $exists(items) and $count(items) = 0
-      ? [{"catalog_label": "VALID EMPTY", "index_label": source_identity_status = "unhealthy" ? "SOURCE IDENTITY MISMATCH" : ""}]
+      ? [source_identity_status = "unhealthy"
+      ? {"catalog_label": "VALID EMPTY", "index_label": "SOURCE IDENTITY MISMATCH"}
+      : {"catalog_label": "VALID EMPTY"}]
       : items.(($type(run_id) = "string"
       and $contains($string(run_id), /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/)
       and $type(pipeline) = "string" and $trim(pipeline) != "")
