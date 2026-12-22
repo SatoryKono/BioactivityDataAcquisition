@@ -769,6 +769,93 @@ def test_uv_package_index_and_source_changes_require_full_suite(
         assert dependencies.pytest_configuration_changed(tmp_path, "base", "head")
 
 
+@pytest.mark.parametrize(
+    "case",
+    [
+        "valid",
+        "nonexplicit",
+        "bad_hash",
+        "other_lock_change",
+        "unreviewed_previous_source",
+    ],
+)
+def test_reviewed_pillow_archive_uses_dependency_consumers_only_for_scoped_change(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str
+) -> None:
+    index = dependencies.PILLOW_ARCHIVE_INDEX
+    name = dependencies.PILLOW_ARCHIVE_INDEX_NAME
+    release = dependencies.PILLOW_ARCHIVE_RELEASE
+    before = {"project": {"optional-dependencies": {"chemistry": ["rdkit"]}}}
+    after = {
+        "project": {
+            "optional-dependencies": {"chemistry": ["rdkit", "pillow==13.1.0.dev0"]}
+        },
+        "tool": {
+            "uv": {
+                "index": [
+                    {
+                        "name": name,
+                        "url": index,
+                        "format": "flat",
+                        "explicit": case != "nonexplicit",
+                    }
+                ],
+                "sources": {"pillow": {"index": name}},
+            }
+        },
+    }
+    old_lock = {
+        "package": [
+            {
+                "name": "pillow",
+                "version": "13.0.0",
+                "source": {
+                    "registry": "https://example.invalid"
+                    if case == "unreviewed_previous_source"
+                    else "https://pypi.org/simple"
+                },
+            },
+            {"name": "rdkit", "version": "2026.9.3"},
+        ]
+    }
+    digest = "sha256:" + "a" * 64
+    new_lock = {
+        "package": [
+            {
+                "name": "pillow",
+                "version": "13.1.0.dev0",
+                "source": {"registry": index},
+                "sdist": {
+                    "url": release + "pillow-13.1.0.dev0.tar.gz",
+                    "hash": digest,
+                },
+                "wheels": [
+                    {
+                        "url": release + "pillow-13.1.0.dev0-cp312-cp312-win_amd64.whl",
+                        "hash": "invalid" if case == "bad_hash" else digest,
+                    }
+                ],
+            },
+            {
+                "name": "rdkit",
+                "version": "2026.9.4" if case == "other_lock_change" else "2026.9.3",
+            },
+        ]
+    }
+
+    def revision(_root: Path, sha: str, path: str) -> dict:
+        if path == dependencies.PYTHON_MANIFEST:
+            return before if sha == "base" else after
+        return old_lock if sha == "base" else new_lock
+
+    monkeypatch.setattr(dependencies, "_read_revision", revision)
+    assert dependencies.pytest_configuration_changed(tmp_path, "base", "head") == (
+        case != "valid"
+    )
+    if case == "valid":
+        assert dependencies.changed_dependencies(tmp_path, "base", "head") == {"pillow"}
+
+
 def test_test_only_dependency_selects_its_consumers(tmp_path: Path) -> None:
     _consumer(tmp_path, "tests/unit/test_snapshot.py", "syrupy")
     (tmp_path / "uv.lock").write_text("version = 1\n", encoding="utf-8")
