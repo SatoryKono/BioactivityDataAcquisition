@@ -260,15 +260,23 @@ def assert_target_table_compatibility(
     elif contract in {"3.7.0", "4.0.0"}:
         _assert_scoped_target_pair(paths, table_contract=contract, composite=False)
     for path in paths:
-        table = open_target_table(path)
-        if table is not None:
-            _assert_target_schema_compatibility(table.fields, contract, destructive)
-            if contract == "3.6.0":
-                table.validate_projection_version()
-            if contract == "3.7.0":
-                table.validate_effective_projection_version()
-            if contract == "4.0.0":
-                table.validate_v40_projection()
+        _assert_existing_target_table_contract(path, contract, destructive)
+
+
+def _assert_existing_target_table_contract(
+    path: Path, contract: str, destructive: bool
+) -> None:
+    """Verify existing physical schema and its versioned projection marker."""
+    table = open_target_table(path)
+    if table is None:
+        return
+    _assert_target_schema_compatibility(table.fields, contract, destructive)
+    if contract == "3.6.0":
+        table.validate_projection_version()
+    if contract == "3.7.0":
+        table.validate_effective_projection_version()
+    if contract == "4.0.0":
+        table.validate_v40_projection()
 
 
 def _assert_scoped_target_pair(

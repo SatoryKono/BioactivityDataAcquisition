@@ -445,6 +445,30 @@ def test_exact_initial_operational_admission_and_normal_monotonic_writes(admitte
 
 
 @pytest.mark.parametrize(
+    ("silver_table", "composite", "composite_contract"),
+    [
+        ("chembl.other", None, None),
+        (None, ("composite/other", "composite/target"), "2.0.0"),
+        (None, ("composite/target", "composite/target"), "1.7.0"),
+    ],
+)
+def test_operational_admission_refuses_wrong_logical_writer_route(
+    admitted, silver_table, composite, composite_contract
+):
+    config = admitted["target"]
+    if silver_table is not None:
+        config = config.model_copy(update={"silver_table": silver_table})
+    with pytest.raises(ValueError, match="writer contract or table names"):
+        validate_target_write_admission(
+            config,
+            admitted["profile"],
+            path=admitted["receipt"],
+            composite=composite,
+            composite_contract=composite_contract,
+        )
+
+
+@pytest.mark.parametrize(
     "corruption",
     [
         "missing",

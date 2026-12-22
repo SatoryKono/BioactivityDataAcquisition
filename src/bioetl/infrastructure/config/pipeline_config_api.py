@@ -33,8 +33,7 @@ from bioetl.infrastructure.storage.target_classification_guard import (
     isolated_target_v36_source_root,
 )
 from bioetl.infrastructure.storage.target_v40_operational_admission import (
-    load_v40_operational_admission,
-    validate_v40_operational_profile,
+    validate_v40_operational_writer,
 )
 from bioetl.infrastructure.storage.target_v40_qualification import (
     target_qualification_active,
@@ -363,19 +362,13 @@ def validate_target_write_admission(
         pipeline = "composite_target"
         destinations = composite
     if table_contract == "4.0.0":
-        expected = (
-            ("composite/target", "composite/target")
-            if composite is not None
-            else ("chembl.target", "chembl.target")
+        validate_v40_operational_writer(
+            path,
+            profile,
+            destinations=destinations,
+            composite=composite is not None,
+            composite_contract=composite_contract,
         )
-        if destinations != expected or (
-            composite is not None and composite_contract != "2.0.0"
-        ):
-            raise ValueError(
-                "V40 operational admission differs from the target writer contract or table names"
-            )
-        receipt = load_v40_operational_admission(path)
-        validate_v40_operational_profile(receipt, profile)
         return
     _validate_operational_admission(
         path,
