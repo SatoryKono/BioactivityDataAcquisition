@@ -1,4 +1,4 @@
-name: Nightly / Target V40 operational admission scoped source evidence
+name: Nightly / Target signed owner receipt source evidence
 on:
   workflow_dispatch:
 permissions:
@@ -9,24 +9,24 @@ env:
   PYTHONDONTWRITEBYTECODE: "1"
   PYTHONUNBUFFERED: "1"
 jobs:
-  target-operational-evidence:
+  target-owner-evidence:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 35
     steps:
-      - name: Checkout exact operational source
+      - name: Checkout exact target signed receipt source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 6082aae14e37a639983ae44e6c04c3620e10c4f4
+          ref: 8f8b2a54c459f8e83a4987c9dc502df56afcf22b
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
       - name: Verify source identity
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = 6082aae14e37a639983ae44e6c04c3620e10c4f4
+          test "$(git rev-parse HEAD)" = 8f8b2a54c459f8e83a4987c9dc502df56afcf22b
           test -z "$(git status --porcelain)"
-          mkdir -p reports/pytest/target-operational-scoped
-          git rev-parse HEAD > reports/pytest/target-operational-scoped/source-sha.txt
+          mkdir -p reports/pytest/target-owner-scoped
+          git rev-parse HEAD > reports/pytest/target-owner-scoped/source-sha.txt
       - name: Set up Python and uv
         uses: SatoryKono/BioactivityDataAcquisition/.github/actions/setup-python-uv@e890a12b5232f1feb50722de6433c7391bc30a7d
         with:
@@ -35,53 +35,47 @@ jobs:
       - name: Verify source inventory digest
         run: |
           set -euo pipefail
-          uv run --frozen --no-build python -c 'from pathlib import Path; from scripts.engineering.qa.report_module_coverage_inventory import compute_source_tree_sha256; print(compute_source_tree_sha256(repo_root=Path.cwd()))' > reports/pytest/target-operational-scoped/source-tree-sha256.txt
-      - name: Scoped synthetic tests and strict mypy
+          uv run --frozen --no-build python -c 'from pathlib import Path; from scripts.engineering.qa.report_module_coverage_inventory import compute_source_tree_sha256; print(compute_source_tree_sha256(repo_root=Path.cwd()))' > reports/pytest/target-owner-scoped/source-tree-sha256.txt
+      - name: Execute exact focused coverage tests
         run: |
           set -euo pipefail
-          sources=(
-            src/bioetl/composition/bootstrap/cli/lock.py
-            src/bioetl/composition/bootstrap/cli/noop.py
-            src/bioetl/composition/factories/services/preflight.py
-            src/bioetl/infrastructure/config/pipeline_config_api.py
-            src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py
-            src/bioetl/infrastructure/storage/composite_target_pair_recovery.py
-            src/bioetl/infrastructure/storage/target_classification_guard.py
-            src/bioetl/infrastructure/storage/target_v40_operational_admission.py
-            src/bioetl/infrastructure/storage/target_v40_operational_receipt.py
-            src/bioetl/infrastructure/storage/target_v40_qualification.py
+          files=(
+            tests/unit/iuphar_target_class/test_owner_admission_runtime.py
+            tests/unit/iuphar_target_class/test_owner_review_receipts.py
+            tests/unit/iuphar_target_class/_owner_signed_review_fixtures.py
+            tests/architecture/test_domain_normalization_guardrails.py
+            src/bioetl/domain/normalization/target_owner_projection.py
+            src/bioetl/domain/normalization/target_owner_release.py
+            src/bioetl/domain/normalization/target_owner_review_authority.py
+            src/bioetl/domain/normalization/target_owner_signed_reconciliation.py
+            src/bioetl/domain/normalization/target_owner_review.py
+            src/bioetl/domain/normalization/target_classification_correction.py
+            src/bioetl/domain/normalization/target_classification_correction_contract.py
           )
-          tests=(
-            tests/unit/composition/test_target_classification_admission.py
-            tests/unit/composition/test_target_classification_runtime.py
-            tests/unit/infrastructure/config/test_target_candidate_admission.py
-            tests/unit/infrastructure/storage/test_composite_target_pair_recovery.py
-            tests/unit/infrastructure/storage/test_target_classification_guard.py
-            tests/unit/infrastructure/storage/test_target_v40_fresh_root_rehearsal.py
-            tests/unit/infrastructure/storage/test_target_v40_operational_admission.py
-            tests/unit/infrastructure/storage/test_target_v40_qualification.py
-          )
-          git ls-tree HEAD src/bioetl > reports/pytest/target-operational-scoped/git-objects.txt
-          git ls-tree HEAD "${sources[@]}" "${tests[@]}" >> reports/pytest/target-operational-scoped/git-objects.txt
-          sha256sum "${sources[@]}" "${tests[@]}" > reports/pytest/target-operational-scoped/source-test-files.sha256
+          git ls-tree HEAD src/bioetl > reports/pytest/target-owner-scoped/git-objects.txt
+          git ls-tree HEAD "${files[@]}" >> reports/pytest/target-owner-scoped/git-objects.txt
+          sha256sum "${files[@]}" > reports/pytest/target-owner-scoped/source-test-files.sha256
           set +e
-          uv run --frozen --no-build python -m pytest "${tests[@]}" -q --tb=short --junitxml=reports/pytest/target-operational-scoped/junit.xml --cov=bioetl.infrastructure.storage._composite_target_pair_recovery_journal --cov=bioetl.infrastructure.storage.composite_target_pair_recovery --cov=bioetl.infrastructure.storage.target_classification_guard --cov=bioetl.infrastructure.storage.target_v40_operational_admission --cov=bioetl.infrastructure.storage.target_v40_operational_receipt --cov=bioetl.infrastructure.storage.target_v40_qualification --cov-report=xml:reports/pytest/target-operational-scoped/coverage.xml | tee reports/pytest/target-operational-scoped/pytest.log
+          uv run --frozen --no-build python -m pytest tests/unit/iuphar_target_class/test_owner_admission_runtime.py tests/unit/iuphar_target_class/test_owner_review_receipts.py -q --tb=short --junitxml=reports/pytest/target-owner-scoped/junit.xml --cov=bioetl.domain.normalization.target_owner_projection --cov=bioetl.domain.normalization.target_owner_release --cov=bioetl.domain.normalization.target_owner_review_authority --cov=bioetl.domain.normalization.target_owner_signed_reconciliation --cov-report=xml:reports/pytest/target-owner-scoped/coverage.xml | tee reports/pytest/target-owner-scoped/pytest.log
           rc=${PIPESTATUS[0]}
-          uv run --frozen --no-build mypy --strict "${sources[@]}" | tee reports/pytest/target-operational-scoped/mypy.log
+          uv run --frozen --no-build python -m pytest tests/architecture/test_domain_normalization_guardrails.py -q --no-cov --tb=short --junitxml=reports/pytest/target-owner-scoped/architecture-junit.xml | tee reports/pytest/target-owner-scoped/architecture.log
+          arch_rc=${PIPESTATUS[0]}
+          uv run --frozen --no-build mypy --strict src/bioetl/domain/normalization/target_owner_projection.py src/bioetl/domain/normalization/target_owner_release.py src/bioetl/domain/normalization/target_owner_review_authority.py src/bioetl/domain/normalization/target_owner_signed_reconciliation.py src/bioetl/domain/normalization/target_owner_review.py src/bioetl/domain/normalization/target_classification_correction.py src/bioetl/domain/normalization/target_classification_correction_contract.py | tee reports/pytest/target-owner-scoped/mypy.log
           mypy_rc=${PIPESTATUS[0]}
           set -e
-          printf 'pytest_exit=%s\nmypy_exit=%s\n' "$rc" "$mypy_rc" > reports/pytest/target-operational-scoped/exit-status.txt
-          test "$(git rev-parse HEAD)" = 6082aae14e37a639983ae44e6c04c3620e10c4f4
+          printf 'pytest_exit=%s\narchitecture_exit=%s\nmypy_exit=%s\n' "$rc" "$arch_rc" "$mypy_rc" > reports/pytest/target-owner-scoped/exit-status.txt
+          test "$(git rev-parse HEAD)" = 8f8b2a54c459f8e83a4987c9dc502df56afcf22b
           test -z "$(git status --porcelain -- src tests)"
-          sha256sum -c reports/pytest/target-operational-scoped/source-test-files.sha256
-          sha256sum reports/pytest/target-operational-scoped/junit.xml reports/pytest/target-operational-scoped/coverage.xml reports/pytest/target-operational-scoped/mypy.log > reports/pytest/target-operational-scoped/measurement.sha256
+          sha256sum -c reports/pytest/target-owner-scoped/source-test-files.sha256
+          sha256sum reports/pytest/target-owner-scoped/junit.xml reports/pytest/target-owner-scoped/coverage.xml reports/pytest/target-owner-scoped/architecture-junit.xml reports/pytest/target-owner-scoped/mypy.log > reports/pytest/target-owner-scoped/measurement.sha256
           test "$rc" -eq 0
+          test "$arch_rc" -eq 0
           test "$mypy_rc" -eq 0
       - name: Upload raw evidence
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: target-operational-6082aae1
-          path: reports/pytest/target-operational-scoped/
+          name: target-owner-sonar-8f8b2a54
+          path: reports/pytest/target-owner-scoped/
           if-no-files-found: error
           retention-days: 7
