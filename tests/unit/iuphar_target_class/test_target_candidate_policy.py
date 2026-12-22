@@ -137,6 +137,25 @@ def review(policy):
     return req, row
 
 
+def test_reject_non_ascii_digits_even_when_the_entire_taxon_binding_matches(
+    policy, review
+):
+    req, row = review
+    taxon = "960\u0666"
+    evidence = json.loads(row["target_subclass_evidence"])
+    evidence["taxon"] = taxon
+    current = {
+        **row,
+        "taxonomy_id": taxon,
+        "target_subclass_evidence": json.dumps(evidence),
+    }
+    verdict = evaluate_correction(
+        replace(req, taxon=taxon), row=current, candidate=policy, layer=_LAYER
+    )
+    assert not verdict.allowed
+    assert verdict.reason == "INCOMPLETE_IDENTITY_OR_ASSIGNMENT"
+
+
 def test_compact_composite_gold_keeps_the_bound_identity(policy, review):
     req, row = review
     layer = "composite_gold_classification_projection"

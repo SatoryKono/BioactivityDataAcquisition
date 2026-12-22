@@ -46,7 +46,7 @@ type Row = Mapping[str, object]
 def _identifier(value: object) -> str:
     if isinstance(value, float) and value.is_integer():
         value = int(value)
-    if not re.fullmatch("[1-9][0-9]*", str(value)):
+    if not re.fullmatch(r"[1-9]\d*", str(value), flags=re.ASCII):
         raise ValueError("invalid component or taxonomy")
     return str(value)
 

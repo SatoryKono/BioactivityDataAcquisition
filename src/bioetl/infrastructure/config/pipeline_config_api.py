@@ -12,7 +12,6 @@ from typing import TYPE_CHECKING, Any, Protocol, cast
 
 import yaml
 
-from bioetl.domain.config.target_classification import TARGET_GOLD_PAIRS
 from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.entity_filter_metadata_registry import (
@@ -24,7 +23,7 @@ from bioetl.infrastructure.config.pipeline_payload_normalization import (
     normalize_pipeline_payload,
 )
 from bioetl.infrastructure.config.target_candidate_admission import (
-    load_candidate_policy,
+    validate_qualification_admission,
 )
 from bioetl.infrastructure.config_merge import config_merge
 from bioetl.infrastructure.schemas.pipeline_config import (
@@ -344,19 +343,13 @@ def validate_target_write_admission(
     if table_contract in {"3.7.0", "4.0.0"} and target_qualification_active(
         table_contract=table_contract, composite=composite is not None
     ):
-        if profile.acceptance_sha256 is None:
-            raise ValueError(
-                "Target qualification requires a verified IUPHAR profile receipt"
-            )
-        if (
-            composite is not None
-            and composite_contract != TARGET_GOLD_PAIRS[table_contract]
-        ):
-            raise ValueError(
-                "Composite contract differs from the qualification contract"
-            )
-        if table_contract == "4.0.0":
-            load_candidate_policy(path.parent, profile)
+        validate_qualification_admission(
+            profile,
+            root=path.parent,
+            table_contract=table_contract,
+            composite=composite is not None,
+            composite_contract=composite_contract,
+        )
         return
     if table_contract == "4.0.0":
         raise ValueError(

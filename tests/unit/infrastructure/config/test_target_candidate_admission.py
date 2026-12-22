@@ -102,6 +102,10 @@ def test_candidate_and_operational_admission_are_disjoint(tmp_path, active):
             )
         with pytest.raises(ValueError, match="contract"):
             validate_target_write_admission(config, profile, path=_ACTIVE)
+        with pytest.raises(ValueError, match="verified IUPHAR profile receipt"):
+            validate_target_write_admission(
+                selected, replace(profile, acceptance_sha256=None), path=_ACTIVE
+            )
         with pytest.raises(ValueError, match="source receipt"):
             validate_target_write_admission(
                 selected, replace(profile, acceptance_sha256="e" * 64), path=_ACTIVE
