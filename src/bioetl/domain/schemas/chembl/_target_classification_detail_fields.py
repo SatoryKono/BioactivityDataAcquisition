@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from functools import partial
 from typing import cast
 
 import pandas as pd
@@ -168,9 +169,7 @@ def build_target_effective_subclass_model(
     def effective_subclass(_cls: type, frame: pd.DataFrame) -> pd.Series:
         return _check_target_rows(
             frame,
-            lambda row: validate(
-                row, projection_version=version, owner_layer=owner_layer
-            ),
+            partial(validate, projection_version=version, owner_layer=owner_layer),
         )
 
     descriptions = {EFFECTIVE_SUBCLASS_MARKER: Series[str]}

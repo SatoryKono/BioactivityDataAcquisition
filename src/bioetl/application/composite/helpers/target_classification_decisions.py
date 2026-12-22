@@ -17,7 +17,10 @@ from bioetl.application.composite.helpers.target_classification_features import 
     project_row,
     write_columns,
 )
-from bioetl.application.composite.helpers.target_classification_values import text_value
+from bioetl.application.composite.helpers.target_classification_values import (
+    agreed_target,
+    text_value,
+)
 from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
 )
@@ -149,14 +152,6 @@ def sealed_columns(
     return updates
 
 
-def _agreed_target(row: Mapping[str, object]) -> str:
-    values = [row[key] for key in TARGET_ID_COLUMNS if row.get(key) is not None]
-    target = text_value(values[0]) if values else None
-    if not target or any(value != target for value in values):
-        raise ValueError("missing or inconsistent candidate target identity")
-    return target
-
-
 @dataclass(frozen=True, slots=True)
 class TargetDecisionSnapshot:
     """Keep verified projections independent of the mutable post-join cache."""
@@ -184,7 +179,7 @@ class TargetDecisionSnapshot:
             raise ValueError("candidate target decisions changed after classification")
         seen: set[str] = set()
         for row in df.iter_rows(named=True):
-            target = _agreed_target(row)
+            target = agreed_target(row)
             if target in seen or target not in self._rows:
                 raise ValueError("unknown or repeated candidate target identity")
             seen.add(target)
@@ -213,7 +208,7 @@ def snapshot_decisions(
     """Copy both mapping levels and bind each target to its original source hash."""
     rows = {key: MappingProxyType(dict(value)) for key, value in decisions.items()}
     sources = {
-        _agreed_target(row): row[SOURCE_HASH_FIELD]
+        agreed_target(row): row[SOURCE_HASH_FIELD]
         for row in frame.iter_rows(named=True)
     }
     return TargetDecisionSnapshot(

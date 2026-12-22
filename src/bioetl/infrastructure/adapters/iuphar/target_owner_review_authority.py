@@ -131,36 +131,26 @@ def _verify_chronology(record: Mapping[str, str]) -> None:
         raise ValueError("Invalid formal review issue, receipt or freeze chronology")
 
 
-def verify_formal_authority(
-    review: Mapping[str, object], artifacts: OwnerReviewArtifacts
-) -> None:
-    """Verify exact source bytes and the coordinator's attested human role and freeze."""
-    if (
-        not artifacts.blinded_archive
-        or not artifacts.blinded_cards_csv
-        or not artifacts.signed_result
-        or not artifacts.signed_statement
-        or not artifacts.case_map
-        or not artifacts.access_log
-    ):
-        raise ValueError("Missing actual blinded archive, signed result or access log")
-    pins = {
-        "blinded_archive_sha256": _sha(artifacts.blinded_archive),
-        "blinded_cards_sha256": _sha(artifacts.blinded_cards_csv),
-        "signed_result_sha256": _sha(artifacts.signed_result),
-        "signed_statement_sha256": _sha(artifacts.signed_statement),
-        "case_map_sha256": _sha(artifacts.case_map),
-        "access_log_sha256": _sha(artifacts.access_log),
+def _formal_input_pins(artifacts: OwnerReviewArtifacts) -> dict[str, str]:
+    inputs = {
+        "blinded_archive_sha256": artifacts.blinded_archive,
+        "blinded_cards_sha256": artifacts.blinded_cards_csv,
+        "signed_result_sha256": artifacts.signed_result,
+        "signed_statement_sha256": artifacts.signed_statement,
+        "case_map_sha256": artifacts.case_map,
+        "access_log_sha256": artifacts.access_log,
     }
-    if len(set(pins.values())) != len(pins) or not pins.items() <= review.items():
-        raise ValueError(
-            "Formal review does not bind the independently verified source bytes"
-        )
-    if review.get("authority_evidence_sha256") != _sha(artifacts.authority_evidence):
-        raise ValueError("Formal reviewer authority evidence SHA-256 mismatch")
-    authority = strict_json(artifacts.authority_evidence)
-    if not isinstance(authority, dict):
-        raise ValueError("Formal reviewer authority evidence must be an object")
+    if not all(inputs.values()):
+        raise ValueError("Missing actual blinded archive, signed result or access log")
+    return {key: _sha(value) for key, value in inputs.items()}
+
+
+def _verify_attested_authority(
+    review: Mapping[str, object],
+    authority: Mapping[str, object],
+    pins: Mapping[str, str],
+) -> str:
+    """Bind the formal human role and coordinator signoff to the exact input pins."""
     expected = {
         "schema": "bioetl_owner_review_authority_v1",
         "status": "VERIFIED",
@@ -208,6 +198,15 @@ def verify_formal_authority(
         raise ValueError(
             "Independent reviewer cannot self-attest coordinator authority"
         )
+    return reviewer
+
+
+def _verify_attested_access(
+    authority: Mapping[str, object],
+    reviewer: str,
+    artifacts: OwnerReviewArtifacts,
+    pins: Mapping[str, str],
+) -> None:
     record = _review_access_record(
         artifacts.access_log,
         reviewer,
@@ -226,3 +225,21 @@ def verify_formal_authority(
             "Access log does not establish an independent scientific reviewer role"
         )
     _verify_chronology(record)
+
+
+def verify_formal_authority(
+    review: Mapping[str, object], artifacts: OwnerReviewArtifacts
+) -> None:
+    """Verify exact source bytes and the coordinator's attested human role and freeze."""
+    pins = _formal_input_pins(artifacts)
+    if len(set(pins.values())) != len(pins) or not pins.items() <= review.items():
+        raise ValueError(
+            "Formal review does not bind the independently verified source bytes"
+        )
+    if review.get("authority_evidence_sha256") != _sha(artifacts.authority_evidence):
+        raise ValueError("Formal reviewer authority evidence SHA-256 mismatch")
+    authority = strict_json(artifacts.authority_evidence)
+    if not isinstance(authority, dict):
+        raise ValueError("Formal reviewer authority evidence must be an object")
+    reviewer = _verify_attested_authority(review, authority, pins)
+    _verify_attested_access(authority, reviewer, artifacts, pins)

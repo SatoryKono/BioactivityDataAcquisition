@@ -9,8 +9,10 @@ from dataclasses import replace
 
 import pytest
 
-from bioetl.domain.normalization.target_owner_release import verify_owner_release
 from bioetl.domain.normalization.target_owner_review import OWNER_REVIEW_SHA256
+from bioetl.infrastructure.adapters.iuphar.target_owner_release import (
+    verify_owner_release,
+)
 from tests.unit.iuphar_target_class._owner_signed_review_fixtures import (
     _OWNER,
     _bytes,

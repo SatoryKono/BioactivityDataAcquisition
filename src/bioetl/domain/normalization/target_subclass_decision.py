@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import math
 import re
 from collections.abc import Mapping
 from typing import TypeGuard
@@ -11,7 +10,6 @@ from typing import TypeGuard
 from bioetl.domain.normalization import target_subclass_provenance as provenance
 from bioetl.domain.normalization import target_subclass_reviews as subclass_reviews
 from bioetl.domain.normalization import target_working_subclass_sync as sync
-from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.reference_ids import (
     normalize_target_taxon_id,
     target_scope_taxon_id,
@@ -21,6 +19,20 @@ from bioetl.domain.normalization.target_effective_subclass_scope import (
 )
 from bioetl.domain.normalization.target_subclass_candidate import (
     matches_unprojected_subclasses,
+)
+from bioetl.domain.normalization.target_subclass_values import (
+    ASSIGNED_STATUSES,
+    _all_persisted_fields_missing,
+    _has_text,
+    _missing,
+    _persisted_fields_canonical,
+    _text,
+)
+from bioetl.domain.normalization.target_subclass_values import (
+    SUBCLASS_STATUSES as SUBCLASS_STATUSES,
+)
+from bioetl.domain.normalization.target_subclass_values import (
+    normalize_subclass_value as normalize_subclass_value,
 )
 
 ION_CHANNEL_REVIEWS = subclass_reviews.ION_CHANNEL_REVIEWS
@@ -42,24 +54,6 @@ OFFICIAL_SUBCLASS_CLASSES = {
     "Enzymes": "Enzyme",
     "Transporters": "Transporter",
     "Other protein targets": "Other Protein Target",
-}
-ASSIGNED_STATUSES = frozenset({"official", "local", "fallback"})
-SUBCLASS_STATUSES = ASSIGNED_STATUSES | {"unassigned", "conflicting", "out_of_scope"}
-_TEXT_FIELDS = {"target_working_subclass", "target_subgroup", "target_subclass_status"}
-_EVIDENCE_FIELDS = {
-    "source",
-    "release",
-    "provider_target_id",
-    "target_id",
-    "taxon",
-    "entity",
-    "scope",
-    "component_id",
-    "accession",
-    "snapshot_id",
-    "profile_sha256",
-    "rule_version",
-    "reason",
 }
 
 
@@ -100,58 +94,6 @@ def matches_effective_projection(
     ):
         return False
     return all(row.get(key) == value for key, value in expected.items())
-
-
-def _missing(value: object) -> bool:
-    return value is None or (isinstance(value, float) and math.isnan(value))
-
-
-def _text(value: object) -> bool:
-    return isinstance(value, str) and bool(value.strip()) and value.strip() == value
-
-
-def _valid_evidence(evidence: object) -> bool:
-    if not isinstance(evidence, dict) or not _EVIDENCE_FIELDS.issubset(evidence):
-        return False
-    return _valid_evidence_values(evidence) and _has_text(
-        evidence, ("scope", "rule_version", "reason")
-    )
-
-
-def _valid_evidence_values(evidence: Mapping[str, object]) -> bool:
-    return all(
-        evidence[key] is None or _text(evidence[key]) for key in _EVIDENCE_FIELDS
-    )
-
-
-def _has_text(evidence: Mapping[str, object], keys: tuple[str, ...]) -> bool:
-    return all(_text(evidence[key]) for key in keys)
-
-
-def normalize_subclass_value(field_name: str, value: object) -> str | None:
-    """Validate a nullable field and return deterministic text for storage."""
-    if _missing(value):
-        return None
-    if not isinstance(value, str):
-        raise ValueError("target subclass fields require text")
-    if field_name == "target_subclass_evidence":
-        return _normalize_evidence(value)
-    return _normalize_subclass_text(field_name, value)
-
-
-def _normalize_evidence(value: str) -> str:
-    evidence = json.loads(value)
-    if not _valid_evidence(evidence):
-        raise ValueError("invalid target subclass evidence")
-    return serialize_json_canonical(evidence)
-
-
-def _normalize_subclass_text(field_name: str, value: str) -> str:
-    if field_name not in _TEXT_FIELDS or not _text(value):
-        raise ValueError("invalid target subclass field")
-    if field_name == "target_subclass_status" and value not in SUBCLASS_STATUSES:
-        raise ValueError("invalid target subclass status")
-    return value
 
 
 def _official_labels(row: Mapping[str, object]) -> list[str]:
@@ -264,19 +206,6 @@ def _scope_value_text(value: object) -> str:
     return str(value)
 
 
-def _persisted_fields_canonical(row: Mapping[str, object]) -> bool:
-    for name in (*_TEXT_FIELDS, "target_subclass_evidence"):
-        value = row.get(name)
-        if not _missing(value) and normalize_subclass_value(name, value) != value:
-            return False
-    return True
-
-
-def _all_persisted_fields_missing(row: Mapping[str, object]) -> bool:
-    fields = (*_TEXT_FIELDS, "target_subclass_evidence")
-    return all(_missing(row.get(name)) for name in fields)
-
-
 def _validate_subclass_decision(row: Mapping[str, object], labels: list[str]) -> bool:
     raw = row.get("target_subclass_evidence")
     if _missing(row.get("target_subclass_status")) or _missing(raw):
@@ -296,20 +225,27 @@ def valid_subclass_decision(
 ) -> bool:
     """Check official vocabulary, nullable groups and evidence as a single decision."""
     try:
-        if sync.owner_unchanged_evidence(row):
-            original = sync.restore_owner_unchanged(row, accepted, layer=owner_layer)
-            if original is None:
-                return False
-            row, accepted = original
-        labels = _official_labels(row)
-        if row.get("target_subclass_status") == "owner_approved" or sync.owner_evidence(
-            row
-        ):
-            return sync.matches_owner(row, accepted, layer=owner_layer)
-        return (
-            _persisted_fields_canonical(row)
-            and _validate_subclass_decision(row, labels)
-            and provenance.matches_subclass_provenance(row, accepted)
-        )
+        original = sync.owner_validation_input(row, accepted, layer=owner_layer)
+        if original is None:
+            return False
+        return _valid_bound_decision(*original, owner_layer=owner_layer)
     except (AttributeError, KeyError, TypeError, ValueError):
         return False
+
+
+def _valid_bound_decision(
+    row: Mapping[str, object],
+    accepted: Mapping[str, str | None] | None,
+    *,
+    owner_layer: str | None,
+) -> bool:
+    labels = _official_labels(row)
+    if row.get("target_subclass_status") == "owner_approved" or sync.owner_evidence(
+        row
+    ):
+        return sync.matches_owner(row, accepted, layer=owner_layer)
+    return (
+        _persisted_fields_canonical(row)
+        and _validate_subclass_decision(row, labels)
+        and provenance.matches_subclass_provenance(row, accepted)
+    )

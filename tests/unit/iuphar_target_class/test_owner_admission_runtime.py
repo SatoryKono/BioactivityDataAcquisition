@@ -21,16 +21,18 @@ from bioetl.domain.normalization.target_effective_subclass import (
 from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_VERSION,
 )
-from bioetl.domain.normalization.target_owner_projection import (
+from bioetl.domain.normalization.target_owner_projection import project_owner
+from bioetl.domain.normalization.target_owner_qualification import (
     OwnerAuthorization,
     _owner_qualification_rows,
-    owner_qualification,
-    project_owner,
 )
 from bioetl.domain.normalization.target_owner_review import OwnerReview
 from bioetl.infrastructure.adapters.iuphar.ec_projection import (
     ec_projection,
     prepare_ec_input,
+)
+from bioetl.infrastructure.adapters.iuphar.target_owner_release import (
+    owner_qualification,
 )
 from tests.unit.iuphar_target_class._owner_signed_review_fixtures import (
     _OWNER,
@@ -417,7 +419,7 @@ def test_qualification_cli_keeps_authority_scope_through_execution_and_audit(
     from datetime import date
     from shutil import copyfile
 
-    from bioetl.domain.normalization.target_owner_projection import _ACTIVE
+    from bioetl.domain.normalization.target_owner_qualification import _ACTIVE
     from bioetl.interfaces.cli.main import cli
     from scripts.ops import target_classification_migration as runner
 

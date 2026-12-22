@@ -11,7 +11,7 @@ from uuid import UUID
 from zipfile import ZipFile, ZipInfo
 
 from bioetl.domain.normalization.target_candidate_policy import CANDIDATE_SHA256
-from bioetl.domain.normalization.target_owner_release import (
+from bioetl.infrastructure.adapters.iuphar.target_owner_release import (
     REVIEW_PACKAGE_SHA256,
     verify_owner_release,
 )
@@ -19,10 +19,10 @@ from bioetl.domain.normalization.target_owner_review import (
     OWNER_REVIEW_SHA256,
     owner_reviews,
 )
-from bioetl.domain.normalization.target_owner_review_authority import (
+from bioetl.infrastructure.adapters.iuphar.target_owner_review_authority import (
     OwnerReviewArtifacts,
 )
-from bioetl.domain.normalization.target_owner_signed_reconciliation import (
+from bioetl.infrastructure.adapters.iuphar.target_owner_signed_reconciliation import (
     ANSWERS,
     NEUTRAL,
 )

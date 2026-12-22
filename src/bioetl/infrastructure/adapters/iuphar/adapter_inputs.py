@@ -9,9 +9,11 @@ from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationResult,
 )
 from bioetl.domain.normalization.target_effective_subclass import (
+    valid_effective_subclasses,
+)
+from bioetl.domain.normalization.target_working_subclass_sync import (
     owner_evidence,
     owner_source_row,
-    valid_effective_subclasses,
 )
 from iuphar_target_class.bioetl_input import (
     input_contract_for_policy as _input_contract,

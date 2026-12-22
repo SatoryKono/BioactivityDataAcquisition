@@ -37,7 +37,9 @@ from pydantic_settings import SettingsConfigDict
 from typing import TYPE_CHECKING, Any, TypedDict
 
 if TYPE_CHECKING:
-    from bioetl.domain.normalization.target_owner_projection import OwnerQualification
+    from bioetl.domain.normalization.target_owner_qualification import (
+        OwnerQualification,
+    )
 
 from bioetl.composition.bootstrap.assembly.target_classification_identity import (
     build_composite_runtime_policy,
@@ -1250,9 +1252,11 @@ def _owner_qualification_context(
     if physical != "4.0.0":
         raise ValueError("Owner admission is available only in isolated Target 4.0.0")
     from bioetl.domain.normalization.target_candidate_policy import CandidatePolicy
-    from bioetl.domain.normalization.target_owner_projection import owner_qualification
-    from bioetl.domain.normalization.target_owner_release import verify_owner_release
-    from bioetl.domain.normalization.target_owner_review_authority import (
+    from bioetl.infrastructure.adapters.iuphar.target_owner_release import (
+        owner_qualification,
+        verify_owner_release,
+    )
+    from bioetl.infrastructure.adapters.iuphar.target_owner_review_authority import (
         OwnerReviewArtifacts,
         strict_json,
     )

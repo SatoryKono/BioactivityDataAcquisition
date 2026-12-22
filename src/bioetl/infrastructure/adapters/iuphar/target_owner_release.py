@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import re
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass
 from types import MappingProxyType
 from typing import cast
@@ -13,18 +14,22 @@ from bioetl.domain.normalization.target_candidate_policy import (
     CANDIDATE_SHA256,
     CandidatePolicy,
 )
-from bioetl.domain.normalization.target_owner_projection import OwnerAuthorization
+from bioetl.domain.normalization.target_owner_qualification import (
+    OwnerAuthorization,
+    OwnerQualification,
+    _owner_qualification_rows,
+)
 from bioetl.domain.normalization.target_owner_review import (
     OWNER_REVIEW_SHA256,
     OwnerReview,
     owner_reviews,
 )
-from bioetl.domain.normalization.target_owner_review_authority import (
+from bioetl.infrastructure.adapters.iuphar.target_owner_review_authority import (
     OwnerReviewArtifacts,
     strict_json,
     verify_formal_authority,
 )
-from bioetl.domain.normalization.target_owner_signed_reconciliation import (
+from bioetl.infrastructure.adapters.iuphar.target_owner_signed_reconciliation import (
     verify_signed_reconciliation,
 )
 
@@ -281,6 +286,17 @@ def verify_owner_release(
         write_sha256=write_sha256,
         artifacts=artifacts,
     )
+
+
+@contextmanager
+def owner_qualification(release: VerifiedOwnerRelease) -> Iterator[OwnerQualification]:
+    """Keep the verified release live through replay, schema DQ and physical writers."""
+    if not isinstance(release, VerifiedOwnerRelease):
+        raise ValueError(
+            "Owner qualification requires the verified independent release"
+        )
+    with _owner_qualification_rows(release.authorizations) as scope:
+        yield scope
 
 
 def _no_op(review: OwnerReview) -> bool:

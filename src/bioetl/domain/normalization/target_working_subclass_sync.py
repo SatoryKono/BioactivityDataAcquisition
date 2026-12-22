@@ -109,18 +109,11 @@ def restore_owner_unchanged(
     """Verify the sealed metadata-only row, then restore its exact original evidence."""
     if not matches_owner(row, accepted, layer=layer):
         return None
-    evidence = json.loads(str(row["target_subclass_evidence"]))
-    marker = evidence.get("owner_review_disposition", evidence.get("owner_admission"))
-    if not isinstance(marker, dict):
+    raw = _prior_owner_evidence(row)
+    if raw is None:
         return None
-    raw = marker.get("prior_subclass_evidence")
-    if not isinstance(raw, str):
-        return None
-    original = {**row, "target_subclass_evidence": raw}
-    if (
-        owner_evidence(original)
-        or original.get("target_subclass_status") == "owner_approved"
-    ):
+    original = _ordinary_owner_original(row, raw)
+    if original is None:
         return None
     reference = (
         None if accepted is None else {**accepted, "target_subclass_evidence": raw}
@@ -128,17 +121,61 @@ def restore_owner_unchanged(
     return original, reference
 
 
+def _prior_owner_evidence(row: Row) -> str | None:
+    evidence = json.loads(str(row["target_subclass_evidence"]))
+    marker = evidence.get("owner_review_disposition", evidence.get("owner_admission"))
+    if not isinstance(marker, dict):
+        return None
+    raw = marker.get("prior_subclass_evidence")
+    return raw if isinstance(raw, str) else None
+
+
+def _ordinary_owner_original(row: Row, raw: str) -> Row | None:
+    original = {**row, "target_subclass_evidence": raw}
+    if (
+        owner_evidence(original)
+        or original.get("target_subclass_status") == "owner_approved"
+    ):
+        return None
+    return original
+
+
+def owner_validation_input(
+    row: Row,
+    accepted: Mapping[str, str | None] | None,
+    *,
+    layer: str | None,
+    allow_unchanged: bool = True,
+) -> tuple[Row, Mapping[str, str | None] | None] | None:
+    """Use the base row for metadata-only evidence after verifying its exact layer seal."""
+    if not owner_unchanged_evidence(row):
+        return row, accepted
+    if not allow_unchanged:
+        return None
+    return restore_owner_unchanged(row, accepted, layer=layer)
+
+
 def matches_working_sync(row: Row, *, layer: str | None = None) -> bool:
     """Refuse self-certified evidence, stale aliases and unbound owner labels."""
     scope = _SEALED.get()
     if scope is not None:
-        original_layer, projections = scope
-        if layer is not None and layer != original_layer:
-            return False
-        expected = projections.get(str(row.get("target_id")))
-        return expected is not None and _matches_sealed_fields(
-            row, expected, original_layer
-        )
+        return _matches_active_sync(row, scope, layer)
+    return _matches_qualified_sync(row, layer)
+
+
+def _matches_active_sync(
+    row: Row, scope: tuple[str, Mapping[str, Row]], layer: str | None
+) -> bool:
+    original_layer, projections = scope
+    if layer is not None and layer != original_layer:
+        return False
+    expected = projections.get(str(row.get("target_id")))
+    return expected is not None and _matches_sealed_fields(
+        row, expected, original_layer
+    )
+
+
+def _matches_qualified_sync(row: Row, layer: str | None) -> bool:
     qualified = _QUALIFIED.get()
     # Actual write/DQ paths identify their physical layer. Generic readers must
     # restore a layer-specific qualification context before accepting evidence.
@@ -157,7 +194,7 @@ def has_unbound_candidate_axis(row: Row, accepted: Row, prefix: str) -> bool:
     return any((gating in row, gating in accepted, role in accepted, present))
 
 
-def _matches_sealed_fields(row: Row, expected: Row, layer: str) -> bool:
+def _required_sealed_fields(expected: Row, layer: str) -> set[str]:
     required = {
         "entity_id",
         "taxonomy_id",
@@ -187,6 +224,11 @@ def _matches_sealed_fields(row: Row, expected: Row, layer: str) -> bool:
     if layer == "composite_gold_classification_projection":
         fields = composite_classification_fields_for_version("2.0.0")
     required.update(set(fields).intersection(expected))
+    return required
+
+
+def _matches_sealed_fields(row: Row, expected: Row, layer: str) -> bool:
+    required = _required_sealed_fields(expected, layer)
     accession = json.loads(str(expected["target_subclass_evidence"]))["accession"]
     return (
         not has_unbound_candidate_axis(row, expected, "")

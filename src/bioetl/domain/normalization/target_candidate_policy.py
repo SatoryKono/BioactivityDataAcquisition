@@ -166,6 +166,18 @@ def valid_nuclear_membership(row: Mapping[str, object], labels: list[object]) ->
     ) and confirmed_nuclear_receptor(row)
 
 
+def valid_candidate_labels(row: Mapping[str, object]) -> bool:
+    """Validate nuclear spelling, absent parents and excluded terminal labels."""
+    raw = row.get("effective_subclasses")
+    labels = [] if raw is None else json.loads(str(raw))
+    working = row.get("target_working_subclass")
+    if not isinstance(labels, list) or not valid_nuclear_membership(row, labels):
+        return False
+    if not row.get("effective_class"):
+        return (labels, working) == ([], None)
+    return "Uncharacterized proteins" not in (*labels, working)
+
+
 def _check_nuclear_proposal(parent: str, item: SubclassProposal) -> None:
     if item.label in (NUCLEAR_RECEPTOR_SUBCLASS, NUCLEAR_HORMONE):
         raise ValueError("Invalid nuclear working label")

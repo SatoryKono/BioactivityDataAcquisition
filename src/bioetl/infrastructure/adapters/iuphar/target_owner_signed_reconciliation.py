@@ -11,11 +11,13 @@ from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, cast
 from uuid import UUID
 
-from bioetl.domain.normalization.target_owner_review_authority import strict_json
+from bioetl.infrastructure.adapters.iuphar.target_owner_review_authority import (
+    strict_json,
+)
 
 if TYPE_CHECKING:
     from bioetl.domain.normalization.target_owner_review import OwnerReview
-    from bioetl.domain.normalization.target_owner_review_authority import (
+    from bioetl.infrastructure.adapters.iuphar.target_owner_review_authority import (
         OwnerReviewArtifacts,
     )
 
