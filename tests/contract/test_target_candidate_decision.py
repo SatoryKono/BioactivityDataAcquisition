@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import csv
 import json
+from collections.abc import Mapping
 from pathlib import Path
 
 import pandas as pd
@@ -11,6 +13,9 @@ import pytest
 from iuphar_target_class.resolution import ResolutionInput, select_effective_class
 from iuphar_target_class.reviewed_profile import load_gpcr_profile
 
+from bioetl.domain.composite.enriched_target_features import (
+    composite_classification_fields_for_version,
+)
 from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV37,
     TargetSchemaV37,
@@ -266,3 +271,38 @@ def test_gpcr_review_cannot_transfer_to_a_different_target(
     row = json.loads(_CONNECTION.read_bytes())["examples"][key]
     with pytest.raises(ValueError, match="unverified"):
         profile.project(key, {**row, **change})
+
+
+def test_unprojected_channel_and_receptor_label_substitutions() -> None:
+    """Replay the #14839 channel fields and the #14818 receptor controls."""
+    root = Path("reports/evidence")
+    with (root / "14839/channels.csv").open(encoding="utf-8", newline="") as stream:
+        channels = list(csv.DictReader(stream))
+    with (root / "14818/controls.csv").open(encoding="utf-8", newline="") as stream:
+        receptors = list(csv.DictReader(stream))
+    with (root / "14818/gold-slice.jsonl").open(encoding="utf-8") as stream:
+        gold = {row["target_id"]: row for row in map(json.loads, stream)}
+    assert len({r["target_id"] for r in channels}) == len(channels) == 83
+    assert len({r["target_id"] for r in receptors}) == len(receptors) == 106
+    assert (
+        sum(r["substitution"] == "G protein-coupled receptors" for r in receptors) == 86
+    )
+    for row in channels:
+        assert row["effective_class"] == "Ion Channel"
+        # Replay the source and effective set recorded in the registry.
+        row["effective_subclass_projection_version"] = EFFECTIVE_SUBCLASS_VERSION
+        _check_unprojected(row, "Hydrolase")
+    for case in receptors:
+        _check_unprojected(gold[case["target_id"]], case["substitution"])
+
+
+def _check_unprojected(row: Mapping[str, object], label: str) -> None:
+    key = row["target_id"]
+    assert row["effective_subclasses"] == "[]"
+    assert valid_effective_subclasses(row), key
+    changed = {"effective_subclasses": json.dumps([label])}
+    assert not valid_effective_subclasses({**row, **changed}), key
+    fields = composite_classification_fields_for_version("1.7.0")
+    projected = {"target_id": key, **{k: row[k] for k in fields if k in row}}
+    assert valid_projected_effective_subclasses(projected), key
+    assert not valid_projected_effective_subclasses({**projected, **changed}), key

@@ -6,6 +6,9 @@ from dataclasses import asdict
 import pandera.pandas as pa
 import pytest
 
+from bioetl.infrastructure.adapters.iuphar.ec_source_replay import valid_bound_chembl_ec
+from tests.unit.infrastructure.adapters.iuphar.test_ec_source_replay import _fixture
+
 from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV36,
     TargetSchemaV36,
@@ -352,3 +355,50 @@ def test_same_ec_top_level_keeps_reaction_and_form_separate(
                     ),
                 )
             )
+
+
+@pytest.mark.parametrize("schema", (*EC_SCHEMAS, *SCHEMAS))
+def test_document_bound_pair_survives_serialization_and_rejects_omissions(schema):
+    """An invalid token and a second valid token both remain independently visible."""
+    case = ("CHEMBL204", 9606, 23, "P00742", "Synthetic EC control", "2.7.1.154", ())
+    data, projection, document, ref = _fixture(
+        case, codes=["2.7.1.154", "2.7.1.137", "not_an_ec_number"]
+    )
+    frame, _ = (
+        _classified(schema)
+        if schema in SCHEMAS
+        else _synthetic_partial_ec_row(schema, 2)
+    )
+    if "component_descriptions" in frame:
+        frame["component_descriptions"] = serialize_json_canonical(
+            data["component_descriptions"]
+        )
+    ec = json.loads(projection["ec_evidence"])
+    original = ec["sources"][0]
+    assert [item["valid"] for item in original["parsed"]] == [True, True, False]
+    for change in (
+        {},
+        {"source_hash": None},
+        {"source_hash": "a" * 64},
+        {"parsed": original["parsed"][:1] + original["parsed"][2:]},
+        {"parsed": original["parsed"][:2]},
+        {"raw": original["raw"][:2]},
+        {"raw": original["raw"][:1] + original["raw"][2:]},
+        {"preliminary_allowed": False},
+    ):
+        changed = {**ec, "sources": [{**original, **change}, ec["sources"][1]]}
+        trial = frame.copy(deep=True).assign(
+            ec_evidence=serialize_json_canonical(changed)
+        )
+        if schema in SCHEMAS:
+            trial = trial.assign(
+                target_subclass_evidence=_subclass_evidence(
+                    changed, reason="confirmed_ec_group"
+                )
+            )
+        if not change:
+            schema.validate(trial)
+        row = trial.to_dict("records")[0]
+        assert valid_bound_chembl_ec(row, document=document, reference=ref) is (
+            not change
+        )
