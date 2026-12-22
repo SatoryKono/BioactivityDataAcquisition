@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2864`
-- Internal import edges (raw): `9893`
+- Scanned modules: `2865`
+- Internal import edges (raw): `9901`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -28,8 +28,8 @@ flowchart LR
     composition -->|348 OK| domain
     composition -->|404 OK| infrastructure
     domain -->|1504 OK| domain
-    infrastructure -->|948 OK| domain
-    infrastructure -->|1952 OK| infrastructure
+    infrastructure -->|951 OK| domain
+    infrastructure -->|1957 OK| infrastructure
     interfaces -->|89 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|105 OK| domain
@@ -47,8 +47,8 @@ flowchart LR
 | `composition`    | `domain`         |     348 | allowed |
 | `composition`    | `infrastructure` |     404 | allowed |
 | `domain`         | `domain`         |    1504 | allowed |
-| `infrastructure` | `domain`         |     948 | allowed |
-| `infrastructure` | `infrastructure` |    1952 | allowed |
+| `infrastructure` | `domain`         |     951 | allowed |
+| `infrastructure` | `infrastructure` |    1957 | allowed |
 | `interfaces`     | `application`    |      89 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     105 | allowed |
@@ -98,6 +98,7 @@ flowchart LR
 | `application.services`         | `domain.exceptions`            |      25 |
 | `application.services`         | `domain.value_objects`         |      25 |
 | `composition.factories`        | `infrastructure.storage`       |      25 |
+| `infrastructure.storage`       | `domain.normalization`         |      24 |
 | `application.pipelines`        | `domain.entities`              |      23 |
 | `interfaces.cli`               | `composition.runtime_builders` |      23 |
 | `application.services`         | `domain.normalization`         |      22 |
@@ -105,7 +106,6 @@ flowchart LR
 | `application.composite`        | `domain.types`                 |      21 |
 | `composition.factories`        | `application.services`         |      21 |
 | `composition.factories`        | `domain.types`                 |      21 |
-| `infrastructure.storage`       | `domain.normalization`         |      21 |
 | `composition.runtime_builders` | `application.services`         |      20 |
 | `infrastructure.schemas`       | `domain.config`                |      20 |
 | `composition.bootstrap`        | `infrastructure.observability` |      19 |
