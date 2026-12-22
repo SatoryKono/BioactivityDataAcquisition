@@ -1,0 +1,17 @@
+{
+  "state": "PENDING_USER_APPROVAL",
+  "files": {
+    "control-incompatible-or-unadmitted-27.csv": "1be9021e670a2ff53e37258d07d21783101a23c9f71569323998050bae7f79cb",
+    "full-incompatible-or-unadmitted-383.csv": "12bb6d5b0f3aa4131781e33ff681e01d5654ce6fa455d1cf1a49c152781b7d6f",
+    "manifest.json": "b954f65185b424f5bfb6939a10a2f39cf5a2439e2ec9121e675b3dc7dc0a6038",
+    "parent-compatibility-21778.csv": "5e8841e8b8979f476851b3b586b5ca69bbd287ad9663d5e8e41f271a3159432d",
+    "parent-compatibility-manifest.json": "e957e93c3254e1bf57accc78a70109b5832fb52654f9e59a3ffd8e44c6df98ed",
+    "per-id-21778.csv": "c3d3ffd7cde7c27352c072889b88daf751aff39bbaedaa8cc13d8b16fd29598d",
+    "README.md": "2cdf96364eab078c651926699111b1fdb51dc82ae6caacce6b83d1b1dfd69b57"
+  },
+  "new_control_ids": 27,
+  "new_control_ids_sha256_lf": "59f4dfd010d752b6b7c7c1728960f448bc4f2987d9a7b2c2f2b53574c311a034",
+  "new_full_ids": 383,
+  "new_full_ids_sha256_lf": "578699bf36a5cced6bd14db589707311be317fbe67b4ac83946121243547ae8f",
+  "original_control_source": "MISSING_AUTHENTICATED_COHORT"
+}

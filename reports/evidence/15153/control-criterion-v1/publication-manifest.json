@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "criterion_status": "OWNER_APPROVED_2026-12-22",
+  "qualification_status": "PENDING",
+  "original_aud017_status": "MISSING_AUTHENTICATED_ORIGINAL_CONTROL_27",
+  "proposal_manifest_sha256": "d3b680a1eadc35d10de33f0ee0492ddfe51dd3082b7e6fb521c4a275af8f9c54",
+  "retained_full_ledgers": {
+    "per-id-21778.csv": {
+      "sha256": "c3d3ffd7cde7c27352c072889b88daf751aff39bbaedaa8cc13d8b16fd29598d",
+      "retained_path": "D:\\github\\BioactivityDataAcquisition-worktrees\\target-15153-integration\\reports\\local\\15159-v40-rf112-20261222\\rf004-proposed-replacement\\per-id-21778.csv",
+      "bytes": 6040926
+    },
+    "parent-compatibility-21778.csv": {
+      "sha256": "5e8841e8b8979f476851b3b586b5ca69bbd287ad9663d5e8e41f271a3159432d",
+      "retained_path": "D:\\github\\BioactivityDataAcquisition-worktrees\\target-15153-integration\\reports\\local\\15159-v40-rf112-20261222\\rf004-proposed-replacement\\parent-compatibility-21778.csv",
+      "bytes": 3128818
+    }
+  },
+  "retained_reproduction_scripts": {
+    "prepare-rf004-criterion-replacement.py": {
+      "path": "D:\\github\\BioactivityDataAcquisition-worktrees\\target-15153-integration\\reports\\local\\15159-v40-rf112-20261222\\prepare-rf004-criterion-replacement.py",
+      "sha256": "7b758b453f4f4558a9287be4d2c2c5237c2266e8e818030796a01172cd8c121a"
+    },
+    "verify-rf004-parent-compatibility.py": {
+      "path": "D:\\github\\BioactivityDataAcquisition-worktrees\\target-15153-integration\\reports\\local\\15159-v40-rf112-20261222\\verify-rf004-parent-compatibility.py",
+      "sha256": "b4d9dccc7bd8a1f7bb9864c2de2b89a77d8622b247ebfcfa167709a3cf0f3791"
+    }
+  },
+  "published_files": {
+    "acceptance-proposal-manifest.json": "d3b680a1eadc35d10de33f0ee0492ddfe51dd3082b7e6fb521c4a275af8f9c54",
+    "control-incompatible-or-unadmitted-27.csv": "1be9021e670a2ff53e37258d07d21783101a23c9f71569323998050bae7f79cb",
+    "full-incompatible-or-unadmitted-383.csv": "12bb6d5b0f3aa4131781e33ff681e01d5654ce6fa455d1cf1a49c152781b7d6f",
+    "manifest.json": "b954f65185b424f5bfb6939a10a2f39cf5a2439e2ec9121e675b3dc7dc0a6038",
+    "parent-compatibility-manifest.json": "e957e93c3254e1bf57accc78a70109b5832fb52654f9e59a3ffd8e44c6df98ed",
+    "proposal-README.md": "2cdf96364eab078c651926699111b1fdb51dc82ae6caacce6b83d1b1dfd69b57",
+    "README.md": "e721eb39b80bee46274005a07472e51901c93a8a31b3d9a6e5ba26a819911575",
+    "rf004-control-27-semantic-reconstruction.json": "84d8b55bddf1aee3da2736f14efc03f6e85637ccc212b4f6782b9cdcec678dce",
+    "rf004-control-27-source-gap.json": "348e8532cae075e6341e42876042bdb8d090563a9bc8854df2907d9e0d8fa0f5"
+  }
+}
