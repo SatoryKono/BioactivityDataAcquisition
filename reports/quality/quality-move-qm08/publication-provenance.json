@@ -6601,7 +6601,8 @@
       "retrieved_at_utc": "2026-12-22T07:08:31Z",
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/15150",
       "reviewed_source_commits": [
-        "bc0b4d4152632f4d3c70bd9e816115b3ea066887"
+        "bc0b4d4152632f4d3c70bd9e816115b3ea066887",
+        "1da37053fd2217d87415e95c12ec7df6a5883335"
       ],
       "trust_statement": "Reviewed source commit is pinned. Publication remains pending until the live GitHub mapping and Git trees are verified.",
       "github_pull_request": {
