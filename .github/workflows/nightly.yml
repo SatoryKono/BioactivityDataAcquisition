@@ -1,4 +1,4 @@
-name: Nightly / Target owner architecture-repaired source evidence
+name: Nightly / Core and scoped 6045 test evidence
 on:
   workflow_dispatch:
 permissions:
@@ -9,24 +9,24 @@ env:
   PYTHONDONTWRITEBYTECODE: "1"
   PYTHONUNBUFFERED: "1"
 jobs:
-  target-owner-evidence:
+  core-source-evidence:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 35
     steps:
-      - name: Checkout exact architecture-repaired source
+      - name: Checkout exact core source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 53aa24bb9821ee3e45d59c5f10b98067e557d6ed
+          ref: 2c99867aea512b2c36e6bd426144858055ab4225
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
       - name: Verify source identity
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = 53aa24bb9821ee3e45d59c5f10b98067e557d6ed
+          test "$(git rev-parse HEAD)" = 2c99867aea512b2c36e6bd426144858055ab4225
           test -z "$(git status --porcelain)"
-          mkdir -p reports/pytest/target-owner-scoped
-          git rev-parse HEAD > reports/pytest/target-owner-scoped/source-sha.txt
+          mkdir -p reports/pytest/core-scoped
+          git rev-parse HEAD > reports/pytest/core-scoped/source-sha.txt
       - name: Set up Python and uv
         uses: SatoryKono/BioactivityDataAcquisition/.github/actions/setup-python-uv@e890a12b5232f1feb50722de6433c7391bc30a7d
         with:
@@ -35,67 +35,49 @@ jobs:
       - name: Verify source inventory digest
         run: |
           set -euo pipefail
-          uv run --frozen --no-build python -c 'from pathlib import Path; from scripts.engineering.qa.report_module_coverage_inventory import compute_source_tree_sha256; print(compute_source_tree_sha256(repo_root=Path.cwd()))' > reports/pytest/target-owner-scoped/source-tree-sha256.txt
-      - name: Scoped functional, architectural and strict type checks
+          uv run --frozen --no-build python -c 'from pathlib import Path; from scripts.engineering.qa.report_module_coverage_inventory import compute_source_tree_sha256; print(compute_source_tree_sha256(repo_root=Path.cwd()))' > reports/pytest/core-scoped/source-tree-sha256.txt
+      - name: Execute both exact test suites
         run: |
           set -euo pipefail
-          files=(
-            src/bioetl/application/composite/helpers/target_classification_decisions.py
-            src/bioetl/application/composite/helpers/target_classification_values.py
-            src/bioetl/domain/normalization/target_candidate_policy.py
-            src/bioetl/domain/normalization/target_composite_gold_validation.py
-            src/bioetl/domain/normalization/target_effective_subclass.py
-            src/bioetl/domain/normalization/target_owner_operation.py
-            src/bioetl/domain/normalization/target_owner_projection.py
-            src/bioetl/domain/normalization/target_owner_qualification.py
-            src/bioetl/domain/normalization/target_reviewed_enzyme_subclass.py
-            src/bioetl/domain/normalization/target_subclass_decision.py
-            src/bioetl/domain/normalization/target_subclass_values.py
-            src/bioetl/domain/normalization/target_working_subclass_sync.py
-            src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py
-            src/bioetl/infrastructure/adapters/iuphar/adapter_inputs.py
-            src/bioetl/infrastructure/adapters/iuphar/target_owner_release.py
-            src/bioetl/infrastructure/adapters/iuphar/target_owner_review_authority.py
-            src/bioetl/infrastructure/adapters/iuphar/target_owner_signed_reconciliation.py
-            tests/unit/iuphar_target_class/test_owner_admission_runtime.py
-            tests/unit/iuphar_target_class/test_owner_review_receipts.py
-            tests/unit/iuphar_target_class/test_target_candidate_policy.py
-            tests/contract/test_target_effective_subclass.py
-            tests/contract/test_target_effective_subclass_v40.py
-            tests/contract/test_target_effective_enzyme_subclass.py
-            tests/unit/composition/test_target_composite_candidates.py
-            tests/unit/scripts/ops/test_target_subclass_qualification.py
-            tests/unit/iuphar_target_class/_owner_signed_review_fixtures.py
-            tests/architecture/test_code_metrics.py
-            tests/architecture/test_runtime_import_scc.py
-            tests/architecture/test_domain_purity.py
-            tests/architecture/test_removable_complexity_family_ratchets.py
-            tests/architecture/test_domain_normalization_guardrails.py
+          scoped=(
+            tests/unit/infrastructure/quarantine/test_filtered_reads_timeseries.py
+            tests/unit/interfaces/http/test_control_plane_selector_filters.py
           )
-          git ls-tree HEAD src/bioetl > reports/pytest/target-owner-scoped/git-objects.txt
-          git ls-tree HEAD "${files[@]}" >> reports/pytest/target-owner-scoped/git-objects.txt
-          sha256sum "${files[@]}" > reports/pytest/target-owner-scoped/source-test-files.sha256
+          core=(
+            tests/integration/adapters/test_chembl_filtered_resume.py
+            tests/unit/application/core/test_assay_parameters_data_source.py
+            tests/unit/application/core/test_batch_operation_errors.py
+            tests/unit/application/core/test_batch_processing_service.py
+            tests/unit/application/core/test_batch_processing_support.py
+            tests/unit/application/core/test_batch_tracing.py
+            tests/unit/application/core/test_filtered_data_source.py
+            tests/unit/application/core/test_issue_9793_coverage_restores.py
+            tests/unit/application/core/test_publication_term_data_source.py
+            tests/unit/application/core/test_quarantine_manager.py
+            tests/unit/application/core/test_removal_accounting_lifecycle.py
+            tests/unit/application/core/test_s3_record_quarantine_fetch_residuals.py
+            tests/unit/application/core/test_span_helpers_coverage_tranche.py
+            tests/unit/application/core/test_subcellular_fraction_data_source.py
+          )
+          git ls-tree HEAD src "${scoped[@]}" "${core[@]}" > reports/pytest/core-scoped/git-objects.txt
+          sha256sum "${scoped[@]}" "${core[@]}" > reports/pytest/core-scoped/test-files.sha256
           set +e
-          uv run --frozen --no-build python -m pytest tests/unit/iuphar_target_class/test_owner_admission_runtime.py tests/unit/iuphar_target_class/test_owner_review_receipts.py tests/unit/iuphar_target_class/test_target_candidate_policy.py tests/contract/test_target_effective_subclass.py tests/contract/test_target_effective_subclass_v40.py tests/contract/test_target_effective_enzyme_subclass.py tests/unit/composition/test_target_composite_candidates.py tests/unit/scripts/ops/test_target_subclass_qualification.py -q --tb=short --junitxml=reports/pytest/target-owner-scoped/junit.xml --cov=bioetl.domain.normalization.target_owner_operation --cov=bioetl.domain.normalization.target_owner_qualification --cov=bioetl.domain.normalization.target_owner_projection --cov=bioetl.domain.normalization.target_reviewed_enzyme_subclass --cov=bioetl.domain.normalization.target_subclass_values --cov=bioetl.infrastructure.adapters.iuphar.target_owner_release --cov=bioetl.infrastructure.adapters.iuphar.target_owner_review_authority --cov=bioetl.infrastructure.adapters.iuphar.target_owner_signed_reconciliation --cov-report=xml:reports/pytest/target-owner-scoped/coverage.xml | tee reports/pytest/target-owner-scoped/pytest.log
-          rc=${PIPESTATUS[0]}
-          uv run --frozen --no-build python -m pytest tests/architecture/test_code_metrics.py::TestFileSizeLimits::test_domain_files_under_limit tests/architecture/test_code_metrics.py::TestFunctionComplexity::test_domain_complexity tests/architecture/test_runtime_import_scc.py::test_runtime_import_graph_has_no_unreviewed_sccs tests/architecture/test_domain_purity.py::TestDomainImmutability::test_domain_value_objects_are_frozen tests/architecture/test_domain_purity.py::TestDomainComplexity::test_cyclomatic_complexity_domain_layer tests/architecture/test_removable_complexity_family_ratchets.py::test_removable_complexity_family_budgets_hold_reviewed_baseline tests/architecture/test_code_metrics.py::TestFileSizeLimits::test_infrastructure_files_under_limit tests/architecture/test_code_metrics.py::TestFunctionComplexity::test_infrastructure_complexity tests/architecture/test_domain_normalization_guardrails.py -q --no-cov --tb=short --junitxml=reports/pytest/target-owner-scoped/architecture-junit.xml | tee reports/pytest/target-owner-scoped/architecture.log
-          arch_rc=${PIPESTATUS[0]}
-          uv run --frozen --no-build mypy --strict src/bioetl/application/composite/helpers/target_classification_decisions.py src/bioetl/application/composite/helpers/target_classification_values.py src/bioetl/domain/normalization/target_candidate_policy.py src/bioetl/domain/normalization/target_composite_gold_validation.py src/bioetl/domain/normalization/target_effective_subclass.py src/bioetl/domain/normalization/target_owner_operation.py src/bioetl/domain/normalization/target_owner_projection.py src/bioetl/domain/normalization/target_owner_qualification.py src/bioetl/domain/normalization/target_reviewed_enzyme_subclass.py src/bioetl/domain/normalization/target_subclass_decision.py src/bioetl/domain/normalization/target_subclass_values.py src/bioetl/domain/normalization/target_working_subclass_sync.py src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py src/bioetl/infrastructure/adapters/iuphar/adapter_inputs.py src/bioetl/infrastructure/adapters/iuphar/target_owner_release.py src/bioetl/infrastructure/adapters/iuphar/target_owner_review_authority.py src/bioetl/infrastructure/adapters/iuphar/target_owner_signed_reconciliation.py | tee reports/pytest/target-owner-scoped/mypy.log
-          mypy_rc=${PIPESTATUS[0]}
+          uv run --frozen --no-build python -m pytest "${scoped[@]}" -q --no-cov --junitxml=reports/pytest/core-scoped/6045-junit.xml | tee reports/pytest/core-scoped/6045-pytest.log
+          scoped_exit=${PIPESTATUS[0]}
+          uv run --frozen --no-build python -m pytest "${core[@]}" -q --no-cov --junitxml=reports/pytest/core-scoped/core-junit.xml | tee reports/pytest/core-scoped/core-pytest.log
+          core_exit=${PIPESTATUS[0]}
           set -e
-          printf 'pytest_exit=%s\narchitecture_exit=%s\nmypy_exit=%s\n' "$rc" "$arch_rc" "$mypy_rc" > reports/pytest/target-owner-scoped/exit-status.txt
-          test "$(git rev-parse HEAD)" = 53aa24bb9821ee3e45d59c5f10b98067e557d6ed
+          printf '6045_exit=%s\ncore_exit=%s\n' "$scoped_exit" "$core_exit" > reports/pytest/core-scoped/exit-status.txt
+          test "$(git rev-parse HEAD)" = 2c99867aea512b2c36e6bd426144858055ab4225
           test -z "$(git status --porcelain -- src tests)"
-          sha256sum -c reports/pytest/target-owner-scoped/source-test-files.sha256
-          sha256sum reports/pytest/target-owner-scoped/junit.xml reports/pytest/target-owner-scoped/coverage.xml reports/pytest/target-owner-scoped/architecture-junit.xml reports/pytest/target-owner-scoped/mypy.log > reports/pytest/target-owner-scoped/measurement.sha256
-          test "$rc" -eq 0
-          test "$arch_rc" -eq 0
-          test "$mypy_rc" -eq 0
-      - name: Upload raw evidence
+          sha256sum -c reports/pytest/core-scoped/test-files.sha256
+          test "$scoped_exit" -eq 0
+          test "$core_exit" -eq 0
+      - name: Upload scoped evidence
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: target-owner-architecture-53aa24bb
-          path: reports/pytest/target-owner-scoped/
+          name: core-scoped-2c99867aea51
+          path: reports/pytest/core-scoped/
           if-no-files-found: error
           retention-days: 7
