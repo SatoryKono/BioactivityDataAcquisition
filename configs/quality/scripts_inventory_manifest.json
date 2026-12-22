@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-22T14:27:07.160071+00:00",
+  "generated_at": "2026-12-22T15:00:50.219649+00:00",
   "summary": {
     "total_scripts": 811,
     "status_counts": {
@@ -24479,7 +24479,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 119,
+      "reference_count": 120,
       "references": [
         {
           "path": ".github/workflows/dashboard-render-host.yml",
