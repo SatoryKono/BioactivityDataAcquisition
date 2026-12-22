@@ -1222,7 +1222,13 @@ late_recovery_watch
 
 @pytest.mark.parametrize(
     "scenario",
-    ["health_delayed", "health_flap", "full_health_delayed", "full_health_flap", "catalog_delayed"],
+    [
+        "health_delayed",
+        "health_flap",
+        "full_health_delayed",
+        "full_health_flap",
+        "catalog_delayed",
+    ],
 )
 def test_late_recovery_waits_for_ten_seconds_of_consecutive_health(
     tmp_path: Path, scenario: str
