@@ -1,0 +1,704 @@
+{
+  "schema_version": 1,
+  "table_contract": "4.0.0",
+  "source_sha256": "18ebd722d13b7bee3db3397d356d9f414276e917ec87a8ef8a2cfe37a3b5f6a1",
+  "authority": "local-assertions-only",
+  "local_classes": [
+    {
+      "target_chembl_id": "CHEMBL1075116",
+      "taxon": "9606",
+      "primary_uniprot": "P41134",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL1075116/cluster"
+    },
+    {
+      "target_chembl_id": "CHEMBL1250349",
+      "taxon": "9031",
+      "primary_uniprot": "P01109",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL1250349/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL1250363",
+      "taxon": "9606",
+      "primary_uniprot": "P61244",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL1250363/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL1293191",
+      "taxon": "9606",
+      "primary_uniprot": "P11308",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL1293191/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL1293249",
+      "taxon": "9606",
+      "primary_uniprot": "Q13887",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL1293249/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL1741176",
+      "taxon": "9606",
+      "primary_uniprot": "P17861",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL1741176/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL1741184",
+      "taxon": "9606",
+      "primary_uniprot": "P41970",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL1741184/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL1795166",
+      "taxon": "9606",
+      "primary_uniprot": "Q12772",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL1795166/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL2010625",
+      "taxon": "9606",
+      "primary_uniprot": "Q16198",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL2010625/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL2010626",
+      "taxon": "9606",
+      "primary_uniprot": "P50549",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL2010626/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL2062357",
+      "taxon": "9606",
+      "primary_uniprot": "Q9UH92",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL2062357/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL2146298",
+      "taxon": "6239",
+      "primary_uniprot": "P34707",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL2146298/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL2146304",
+      "taxon": "10090",
+      "primary_uniprot": "P35639",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL2146304/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL2176818",
+      "taxon": "10090",
+      "primary_uniprot": "O08755",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL2176818/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL2362980",
+      "taxon": "9606",
+      "primary_uniprot": "Q06710",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL2362980/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL2380186",
+      "taxon": "9031",
+      "primary_uniprot": "P01103",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL2380186/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL3217392",
+      "taxon": "9606",
+      "primary_uniprot": "Q9UJU2",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL3217392/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL3217402",
+      "taxon": "9606",
+      "primary_uniprot": "P25791",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL3217402/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL3308996",
+      "taxon": "7955",
+      "primary_uniprot": "Q4KMF7",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL3308996/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL3351207",
+      "taxon": "9606",
+      "primary_uniprot": "P35638",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL3351207/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL3407312",
+      "taxon": "9606",
+      "primary_uniprot": "Q13118",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL3407312/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL3407313",
+      "taxon": "9606",
+      "primary_uniprot": "Q13351",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL3407313/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL3616355",
+      "taxon": "9606",
+      "primary_uniprot": "P18146",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL3616355/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL3616358",
+      "taxon": "10090",
+      "primary_uniprot": "P53566",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL3616358/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL3616359",
+      "taxon": "10090",
+      "primary_uniprot": "Q9WTN3",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL3616359/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL3632453",
+      "taxon": "10116",
+      "primary_uniprot": "Q9R1S4",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL3632453/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL3797018",
+      "taxon": "10116",
+      "primary_uniprot": "Q62857",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL3797018/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL3876",
+      "taxon": "9606",
+      "primary_uniprot": "O95644",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL3876/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL4096",
+      "taxon": "9606",
+      "primary_uniprot": "P04637",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4096/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL4105709",
+      "taxon": "9606",
+      "primary_uniprot": "Q06330",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4105709/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL4105802",
+      "taxon": "10090",
+      "primary_uniprot": "P70671",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4105802/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL4105872",
+      "taxon": "10090",
+      "primary_uniprot": "P42582",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4105872/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL4105918",
+      "taxon": "10090",
+      "primary_uniprot": "P01101",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4105918/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL4105991",
+      "taxon": "10116",
+      "primary_uniprot": "O35767",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4105991/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL4164",
+      "taxon": "10090",
+      "primary_uniprot": "P02340",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4164/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL4261",
+      "taxon": "9606",
+      "primary_uniprot": "Q16665",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4261/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL4295651",
+      "taxon": "9606",
+      "primary_uniprot": "O14867",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4295651/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL4295720",
+      "taxon": "9606",
+      "primary_uniprot": "P16989",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4295720/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL4295838",
+      "taxon": "9606",
+      "primary_uniprot": "Q32MZ4",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4295838/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL4296006",
+      "taxon": "9606",
+      "primary_uniprot": "P67809",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4296006/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL4453",
+      "taxon": "9606",
+      "primary_uniprot": "P19419",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4453/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL4523155",
+      "taxon": "10090",
+      "primary_uniprot": "O89091",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4523155/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL4523165",
+      "taxon": "9606",
+      "primary_uniprot": "P04198",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4523165/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL4523184",
+      "taxon": "9606",
+      "primary_uniprot": "P11831",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4523184/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL4523225",
+      "taxon": "10090",
+      "primary_uniprot": "P42232",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4523225/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL4523233",
+      "taxon": "9606",
+      "primary_uniprot": "P49711",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4523233/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL4523293",
+      "taxon": "9606",
+      "primary_uniprot": "Q14653",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4523293/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL4523303",
+      "taxon": "9606",
+      "primary_uniprot": "Q16621",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4523303/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL4523406",
+      "taxon": "9606",
+      "primary_uniprot": "Q8TAX0",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4523406/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL4630818",
+      "taxon": "9606",
+      "primary_uniprot": "P36956",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4630818/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL4630821",
+      "taxon": "9606",
+      "primary_uniprot": "P53539",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4630821/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL4630828",
+      "taxon": "10090",
+      "primary_uniprot": "Q3U1N2",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4630828/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL4662942",
+      "taxon": "9606",
+      "primary_uniprot": "P19544",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4662942/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL4680035",
+      "taxon": "10090",
+      "primary_uniprot": "Q62296",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4680035/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL4739685",
+      "taxon": "9606",
+      "primary_uniprot": "Q13422",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4739685/cluster"
+    },
+    {
+      "target_chembl_id": "CHEMBL4879442",
+      "taxon": "9606",
+      "primary_uniprot": "P54821",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4879442/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL5007",
+      "taxon": "10090",
+      "primary_uniprot": "P47806",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5007/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL5029",
+      "taxon": "9606",
+      "primary_uniprot": "P01100",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5029/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL5069362",
+      "taxon": "9606",
+      "primary_uniprot": "Q9NPC7",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5069362/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL5069364",
+      "taxon": "9606",
+      "primary_uniprot": "Q9BYV9",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5069364/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL5069376",
+      "taxon": "9606",
+      "primary_uniprot": "Q86T24",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5069376/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL5169115",
+      "taxon": "9606",
+      "primary_uniprot": "P10242",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5169115/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL5214854",
+      "taxon": "9606",
+      "primary_uniprot": "Q9H4Q4",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5214854/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL5214863",
+      "taxon": "9606",
+      "primary_uniprot": "Q9NQV6",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5214863/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL5291528",
+      "taxon": "9606",
+      "primary_uniprot": "Q8N143",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5291528/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL5291530",
+      "taxon": "3702",
+      "primary_uniprot": "Q93V99",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5291530/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL5313",
+      "taxon": "10090",
+      "primary_uniprot": "P38532",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5313/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL5461",
+      "taxon": "9606",
+      "primary_uniprot": "P08151",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5461/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL5465301",
+      "taxon": "9606",
+      "primary_uniprot": "Q02962",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5465301/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL5587",
+      "taxon": "9606",
+      "primary_uniprot": "P16220",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5587/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL5724613",
+      "taxon": "9606",
+      "primary_uniprot": "Q15233",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5724613/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL5724774",
+      "taxon": "9606",
+      "primary_uniprot": "Q9UFW8",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5724774/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL5725029",
+      "taxon": "9606",
+      "primary_uniprot": "Q9UPW6",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5725029/cluster"
+    },
+    {
+      "target_chembl_id": "CHEMBL5725109",
+      "taxon": "9606",
+      "primary_uniprot": "Q13485",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5725109/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL5725135",
+      "taxon": "9606",
+      "primary_uniprot": "Q9BQY4",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5725135/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL5725192",
+      "taxon": "9606",
+      "primary_uniprot": "Q12968",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5725192/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL5817",
+      "taxon": "9606",
+      "primary_uniprot": "P51692",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5817/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL5869",
+      "taxon": "9606",
+      "primary_uniprot": "Q00613",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5869/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL6034",
+      "taxon": "10090",
+      "primary_uniprot": "O88942",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL6034/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL6046",
+      "taxon": "10090",
+      "primary_uniprot": "Q61221",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL6046/manual_469"
+    },
+    {
+      "target_chembl_id": "CHEMBL6066334",
+      "taxon": "9606",
+      "primary_uniprot": "Q96QR8",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL6066334/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL6066477",
+      "taxon": "9606",
+      "primary_uniprot": "P20823",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL6066477/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL6066581",
+      "taxon": "9606",
+      "primary_uniprot": "Q99732",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL6066581/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL6067110",
+      "taxon": "9606",
+      "primary_uniprot": "Q92786",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL6067110/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL6067231",
+      "taxon": "9606",
+      "primary_uniprot": "Q03701",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL6067231/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL6067463",
+      "taxon": "9606",
+      "primary_uniprot": "Q9UJQ4",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL6067463/manual_993"
+    },
+    {
+      "target_chembl_id": "CHEMBL6067464",
+      "taxon": "9606",
+      "primary_uniprot": "O94842",
+      "local_class": "Receptor.Nuclear hormone receptor",
+      "origin": "manual_review",
+      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL6067464/manual_993"
+    }
+  ]
+}

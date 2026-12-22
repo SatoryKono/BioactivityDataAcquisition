@@ -10,11 +10,11 @@ from .models import EcNumber, ValidatedInput
 from .policy import EC_SINGULAR
 from .primary_component import project_primary_component
 from .resolution import Resolution
-from .reviewed_classes import ReviewedClass
+from .reviewed_classes import LEGACY_NUCLEAR_CLASS, ReviewedClass, candidate_local_class
 
 ION_CHANNEL = "Ion Channel"
 EXCHANGER_CLASS = "Transporters.SLC superfamily of solute carriers"
-TRANSCRIPTION_FACTOR_CLASS = "Receptor.Nuclear receptor"
+TRANSCRIPTION_FACTOR_CLASS = LEGACY_NUCLEAR_CLASS
 CHANNEL_PRIORITY_RULE = "ion_channel_over_enzyme"
 EC_CLASS_RULE = "ec_effective_class"
 KEYWORD_CLASS_RULE = "name_keyword_effective_class"
@@ -142,6 +142,13 @@ _TRANSCRIPTION_FACTOR_RELATED = re.compile(
     r"substrates?|proteases?|peptidases?|subunits?|polypeptides?|cofactors?|coactivators?|corepressors?)\b",
     re.IGNORECASE,
 )
+
+
+def candidate_local_projection(local: str | None) -> dict[str, str]:
+    """Return the V4 local name without changing the frozen kernel decision."""
+    if local == TRANSCRIPTION_FACTOR_CLASS:
+        return {"local_class": candidate_local_class(local)}
+    return {}
 
 
 def class_review_objection(

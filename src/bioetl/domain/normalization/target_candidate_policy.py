@@ -17,11 +17,15 @@ from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_POLICY_SHA256,
     EFFECTIVE_SUBCLASS_V4_VERSION,
 )
+from bioetl.domain.normalization.target_subclass_reviews import (
+    NUCLEAR_HORMONE,
+    NUCLEAR_RECEPTOR_SUBCLASS,
+    NUCLEAR_WORKING,
+)
 
 # Public SHA-256 of configs/reference/iuphar/candidate-v4/admission-v1.json.
 CANDIDATE_SHA256 = "fe38e3e6e3d69d4f3d8596e19ca791170fe1a42defd609e48c945a1c81c97a9a"  # pragma: allowlist secret
 OWNER_STATUS = "owner_approved"
-NUCLEAR_HORMONE = "Nuclear hormone receptor"
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -142,6 +146,13 @@ def _check_proposal(
 ) -> None:
     if item.label.strip() in {"", "Uncharacterized proteins"}:
         raise ValueError("Missing or terminal subclass cannot be assigned")
+    if item.label in (NUCLEAR_RECEPTOR_SUBCLASS, NUCLEAR_HORMONE):
+        raise ValueError("Invalid nuclear working label")
+    if item.label == NUCLEAR_WORKING and (parent, item.source) != (
+        "Receptor",
+        "official",
+    ):
+        raise ValueError("Nuclear membership requires official receptor evidence")
     allowed = {
         "owner": policy.vocabulary,
         "multi_ec": frozenset({("Enzyme", "Multifunctional")}),

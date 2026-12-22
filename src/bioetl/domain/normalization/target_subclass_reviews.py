@@ -279,11 +279,13 @@ def valid_reviewed_working_subclass(
 
 
 NUCLEAR_RECEPTOR_SUBCLASS = "Nuclear receptor"
+NUCLEAR_HORMONE = "Nuclear hormone receptor"
+NUCLEAR_WORKING = "Nuclear hormone receptors"
 NUCLEAR_RECEPTOR_MEMBERSHIP = {
     "iuphar_class": "Receptor",
     "iuphar_match_status": "matched",
     "target_subclass_status": "official",
-    "target_working_subclass": "Nuclear hormone receptors",
+    "target_working_subclass": NUCLEAR_WORKING,
 }
 
 
@@ -291,6 +293,26 @@ def confirmed_nuclear_receptor(row: Mapping[str, object]) -> bool:
     """Use official classification from a matched provider target."""
     return all(
         row.get(field) == value for field, value in NUCLEAR_RECEPTOR_MEMBERSHIP.items()
+    )
+
+
+def valid_nuclear_membership(row: Mapping[str, object], labels: list[object]) -> bool:
+    """Only a matched receptor supports the singular/plural V4 pair."""
+    working = row.get("target_working_subclass")
+    forbidden = (NUCLEAR_RECEPTOR_SUBCLASS, f"Receptor.{NUCLEAR_RECEPTOR_SUBCLASS}")
+    if row.get("local_class") in forbidden or working in forbidden:
+        return False
+    if any(label in (*forbidden, NUCLEAR_WORKING) for label in labels):
+        return False
+    if NUCLEAR_HORMONE not in labels and working not in (
+        NUCLEAR_HORMONE,
+        NUCLEAR_WORKING,
+    ):
+        return True
+    return (
+        row.get("effective_class") == "Receptor"
+        and labels == [NUCLEAR_HORMONE]
+        and confirmed_nuclear_receptor(row)
     )
 
 

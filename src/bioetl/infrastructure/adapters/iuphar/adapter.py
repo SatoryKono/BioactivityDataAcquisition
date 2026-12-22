@@ -25,7 +25,10 @@ from bioetl.infrastructure.config.target_classification_profile import (
     target_classification_fields_for_version,
 )
 from iuphar_target_class.bioetl_input import allows_preliminary_ec
-from iuphar_target_class.effective_policy import EFFECTIVE_CLASS_REVIEW_RULES_VERSIONS
+from iuphar_target_class.effective_policy import (
+    EFFECTIVE_CLASS_REVIEW_RULES_VERSIONS,
+    candidate_local_projection,
+)
 from iuphar_target_class.models import RunProvenance
 from iuphar_target_class.pipeline import BatchResult, classify_batch
 from iuphar_target_class.reviewed_enzyme_evidence import (
@@ -157,6 +160,10 @@ class IupharTargetClassificationAdapter:
             )
             if self._include_effective_subclass:
                 extra.update(project_effective_class({**result.projection, **extra}))
+            if self._projection_version == EFFECTIVE_SUBCLASS_V4_VERSION:
+                extra.update(
+                    candidate_local_projection(result.projection.get("local_class"))
+                )
             if self._include_ec:
                 parent = row.result.effective_class if row else None
                 add_enzyme_fields(
