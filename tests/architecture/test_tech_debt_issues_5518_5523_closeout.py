@@ -13,11 +13,15 @@
 from __future__ import annotations
 
 import ast
-import json
 from pathlib import Path
 from typing import Any
 
 import pytest
+
+from tests.architecture.quality_artifacts import (
+    load_json_object as _load_json,
+    load_yaml_object as _load_yaml,
+)
 import yaml
 
 pytestmark = pytest.mark.architecture
@@ -48,18 +52,6 @@ PRIVATE_RUN_MANIFEST_HELPER = (
     / "commands"
     / "_run_manifest_output_support.py"
 )
-
-
-def _load_json(path: Path) -> dict[str, Any]:
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    assert isinstance(payload, dict), path
-    return payload
-
-
-def _load_yaml(path: Path) -> dict[str, Any]:
-    payload = yaml.safe_load(path.read_text(encoding="utf-8"))
-    assert isinstance(payload, dict), path
-    return payload
 
 
 def _retained_entrypoint(payload: dict[str, Any], path: str) -> dict[str, Any]:
