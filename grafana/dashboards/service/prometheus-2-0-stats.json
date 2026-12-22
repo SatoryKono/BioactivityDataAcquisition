@@ -1,4 +1,4 @@
-{
+﻿{
   "annotations": {
     "list": [
       {
@@ -53,7 +53,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "DOWN takes priority. MISSING DATA marks an incomplete observation. SLOW means p95 reaches 80% of that job's timeout over 5 minutes. An absent timeout is distinct from a measured zero target count. Targets is the configured pool size. Up counts targets with a successful latest scrape among observed samples. Missing samples can make Up incomplete. Open the target inventory for per-pool counts.",
+      "description": "DOWN takes priority. MISSING DATA marks an incomplete observation. 15133: up and scrape_duration_seconds matched on job+instance; mismatched keys give MISSING DATA, DOWN priority preserved. SLOW means p95 reaches 80% of that job's timeout over 5 minutes. An absent timeout is distinct from a measured zero target count. Targets is the configured pool size. Up counts targets with a successful latest scrape among observed samples. Missing samples can make Up incomplete. Open the target inventory for per-pool counts.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -245,7 +245,7 @@
           "refId": "E"
         }
       ],
-      "title": "Scrape health · 5m",
+      "title": "Scrape health Â· 5m",
       "transformations": [
         {
           "id": "joinByField",
@@ -1963,3 +1963,4 @@
   "version": 5,
   "weekStart": ""
 }
+
