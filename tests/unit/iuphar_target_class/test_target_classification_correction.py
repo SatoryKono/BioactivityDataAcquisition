@@ -236,6 +236,43 @@ def test_unknown_operation_refused() -> None:
     assert verdict.reason == "UNKNOWN_OPERATION"
 
 
+@pytest.mark.parametrize(
+    ("overrides", "expected_reason"),
+    [
+        pytest.param({"profile": "UNKNOWN"}, "UNKNOWN_PROFILE", id="unknown-profile"),
+        pytest.param({"target_id": ""}, "INCOMPLETE_IDENTITY_KEY", id="missing-target"),
+        pytest.param(
+            {"decision_id": ""}, "MISSING_DECISION_BINDING", id="missing-decision"
+        ),
+        pytest.param(
+            {"snapshot_version": ""}, "MISSING_DECISION_BINDING", id="missing-snapshot"
+        ),
+        pytest.param(
+            {"rules_version": ""}, "MISSING_RULES_OR_EVIDENCE", id="missing-rules"
+        ),
+        pytest.param(
+            {"evidence_hash": ""}, "MISSING_RULES_OR_EVIDENCE", id="missing-evidence"
+        ),
+        pytest.param(
+            {"rules_version": "obsolete"}, "STALE_RULES_VERSION", id="stale-rules"
+        ),
+        pytest.param(
+            {"independent_conclusion": None},
+            "MISSING_INDEPENDENT_CONCLUSION",
+            id="missing-independent-conclusion",
+        ),
+    ],
+)
+def test_l3a_refuses_unbound_admission_evidence(
+    overrides: dict[str, object], expected_reason: str
+) -> None:
+    """A signed parent correction still requires complete current evidence binding."""
+    verdict = evaluate_correction(_request(**overrides))
+    assert not verdict.allowed
+    assert verdict.reason == expected_reason
+    assert verdict.effect == "REFUSE"
+
+
 def test_two_subclass_form_change_requires_atomic_parent_op() -> None:
     """Changing parent while altering two subclasses stays one CORRECT_PARENT."""
     verdict = evaluate_correction(
