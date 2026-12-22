@@ -12,12 +12,15 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any
 
 import pytest
-import yaml
+
+from tests.architecture.quality_artifacts import (
+    load_json_object as _load_json,
+    load_yaml_object as _load_yaml,
+)
 
 from tests.helpers.git_index_scan import git_index_paths
 
@@ -70,18 +73,6 @@ IMAGE_REHOME_MAP = {
 SUPERSEDED_IMAGE_PATHS = frozenset(IMAGE_REHOME_MAP.values()) - {
     "grafana/provisioning/datasources-local/grafana-datasource.yml"
 }
-
-
-def _load_json(path: Path) -> dict[str, Any]:
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    assert isinstance(payload, dict)
-    return payload
-
-
-def _load_yaml(path: Path) -> dict[str, Any]:
-    payload = yaml.safe_load(path.read_text(encoding="utf-8"))
-    assert isinstance(payload, dict)
-    return payload
 
 
 def _registry_candidates() -> dict[str, dict[str, Any]]:

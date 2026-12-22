@@ -12,12 +12,15 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any
 
 import pytest
-import yaml
+
+from tests.architecture.quality_artifacts import (
+    load_json_object as _load_json,
+    load_yaml_object as _load_yaml,
+)
 
 from bioetl.application.core.lifecycle.checkpoint_disposition_policy import (
     resolve_missing_compatibility_context_disposition,
@@ -37,18 +40,6 @@ PR_HYGIENE_DOC = ROOT / ".github" / "PULL_REQUEST_HYGIENE.md"
 PR_HYGIENE_WORKFLOW = ROOT / ".github" / "workflows" / "pr-hygiene.yml"
 SCORECARD = ROOT / "configs" / "quality" / "debt_scorecard.yaml"
 EXPECTED_ISSUES = {5553, 5554, 5555, 5556, 5557, 5558}
-
-
-def _load_json(path: Path) -> dict[str, Any]:
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    assert isinstance(payload, dict), path
-    return payload
-
-
-def _load_yaml(path: Path) -> dict[str, Any]:
-    payload = yaml.safe_load(path.read_text(encoding="utf-8"))
-    assert isinstance(payload, dict), path
-    return payload
 
 
 def _assert_lower_hex_digest(value: object, *, length: int) -> None:
