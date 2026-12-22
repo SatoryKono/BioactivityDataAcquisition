@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "2195e3e02d0347778264ca4c58271105a5d668d7",
-  "source_ref": "323c63099169c6ad8f4e15da7e7979e66c01b7b0",
+  "catalog_ref": "ec7999c1852ace915eb77e61a81a61d60d200842",
+  "source_ref": "0fa5757bfbddc6d0f65b8fa9003f5a19e7764301",
   "source_reviews": {
     "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": "Retain the operation-owned bounded executor and context-managed manifest read; enumerate authoritative directories with iterdir, distinguish missing directories from permission failures, and delegate pure ancestry validation.",
     "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_index.py": "Optional derived index: gzip.open owns a scoped read stream; atomic_write delegates atomic publication and GzipFile wraps the existing destination stream with lexical closure. No runtime lifecycle claim.",
