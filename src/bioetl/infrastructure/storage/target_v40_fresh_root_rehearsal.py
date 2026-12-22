@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-import json
 from collections.abc import Mapping
 from hashlib import sha256
 from itertools import combinations
 from pathlib import Path
+
+import orjson
 
 from bioetl.domain.normalization.target_candidate_policy import (
     CANDIDATE_SHA256,
@@ -85,7 +86,7 @@ def _seal_tables(baseline: FreshRootBaseline, marker: str) -> None:
             raise ValueError(f"V40 rehearsal table not ready: {table['path']}")
         files = _tree_hashes(Path(table["path"]))
         table["content_sha256"] = sha256(
-            json.dumps(files, sort_keys=True, separators=(",", ":")).encode()
+            orjson.dumps(files, option=orjson.OPT_SORT_KEYS)
         ).hexdigest()
 
 
