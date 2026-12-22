@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "4a02603547528448bd6ea3acad55b5bbfb920725",
+  "source_ref": "549dd3eddf8e6e508b978fa32cb8c139e9b990e4",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/reference_ids.py": "Resolve canonical target identifier from the literal and qualified ChEMBL keys only when supplied values agree. Pure in-memory identity validation; no acquisition or resource-lifecycle change.",
+    "src/bioetl/domain/normalization/target_composite_gold_validation.py": "Permit the verified exact accession alias while reconstructing scope only from the existing independently bound ChEMBL EC record; retain all owner and EC validation. Pure supplied row data; no acquisition.",
+    "src/bioetl/domain/normalization/target_reviewed_accession_alias.py": "Validate the exact pinned CHEMBL1250371 / component 5229 / taxon 36329 / Q8I6V0-P25805 relation using supplied raw xrefs or compact exact persisted EC evidence, while leaving UniProt unbound groups empty. In-memory JSON, numeric and mapping checks only; no file, network or resource acquisition.",
+    "src/bioetl/domain/normalization/target_subclass_candidate.py": "Delegate the existing literal UniProt link check and the exact reviewed primary/secondary accession exception to the pure validation module; preserve existing candidate and owner scope. No resource acquisition.",
+    "src/bioetl/domain/normalization/target_subclass_reviews.py": "Apply the existing reviewed Ion Channel projection to the strict agreed identifier, including qualified joined rows. No change in the reviewed assignments or external acquisitions."
+  }
+}
