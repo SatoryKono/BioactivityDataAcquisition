@@ -152,7 +152,6 @@ async def handle_control_plane_filter_options(
     """Handle control-plane-backed selector options for Grafana variables."""
     dashboard_snapshot = wants_dashboard_snapshot(query)
     query = {key: value for key, value in query.items() if key != "dashboard_snapshot"}
-    allow_stale = _read_truthy_query_param(query, "allow_stale")
     if _read_truthy_query_param(query, "status_only"):
         await host._send_payload_response(
             writer,
@@ -164,13 +163,14 @@ async def handle_control_plane_filter_options(
         return
     deadline = time.monotonic() + _FILTER_OPTIONS_TIMEOUT_SECONDS
     try:
-        if allow_stale:
+        if _read_truthy_query_param(query, "allow_stale"):
             payload = await host._selector_catalog.options.read(
                 query,
                 lambda: _filter_options_payload(host, query, deadline=deadline),
                 limiter=host._selector_endpoint_limiter,
                 timeout_seconds=_FILTER_OPTIONS_TIMEOUT_SECONDS,
                 queue_timeout_seconds=SELECTOR_ENDPOINT_QUEUE_TIMEOUT_SECONDS,
+                freshness_deadline=deadline if dashboard_snapshot else None,
             )
         else:
             payload = await run_bounded_forensic_operation(

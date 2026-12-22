@@ -103,7 +103,14 @@ for a stale snapshot. Run dates describe execution.
 
 The JSON `catalog` object exposes snapshot identity, age, refresh state and the
 last refresh error. Dashboard options queries opt into `dashboard_snapshot=1`
-along with `allow_stale=1`. Typed source failures expose the original reason
+along with `allow_stale=1`. When an eligible snapshot is stale, these dashboard
+queries share the refresh within the remaining original 20-second request
+deadline. A successful refresh supplies fresh options on that same request.
+If the refresh cannot finish or the source is unavailable, an eligible older
+snapshot may still be served with its stale label and refresh metadata. The
+120-second exclusive expiry and 5-second retry backoff remain unchanged.
+Other opted-in callers can continue receiving stale options immediately.
+Typed source failures expose the original reason
 and HTTP status as data for the availability badge. The options projection
 reports a Grafana variable error when the catalog is unavailable so Grafana
 retains the selection during dependent refreshes. A successful empty snapshot

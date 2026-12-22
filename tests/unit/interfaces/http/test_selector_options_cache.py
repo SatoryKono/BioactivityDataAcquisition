@@ -25,13 +25,16 @@ async def test_snapshot_identity_tracks_scope_and_content():
     assert result["catalog"]["snapshot_id"] != original
 
 
-async def read(cache, loader, query=None, limiter=None, timeout=1):
+async def read(
+    cache, loader, query=None, limiter=None, timeout=1, freshness_deadline=None
+):
     return await cache.read(
         QUERY if query is None else query,
         loader,
         limiter=limiter if limiter is not None else asyncio.Semaphore(4),
         timeout_seconds=timeout,
         queue_timeout_seconds=0.02,
+        freshness_deadline=freshness_deadline,
     )
 
 
@@ -80,6 +83,161 @@ async def test_stale_is_immediate_under_saturation_and_expires(monkeypatch):
         await read(cache, loader, limiter=asyncio.Semaphore(0))
     assert cache.status(QUERY)["state"] == "unavailable"
     assert loader.await_count == 1
+
+
+async def test_dashboard_stale_call_joins_refresh_but_other_opted_in_clients_stay_immediate(
+    monkeypatch,
+):
+    clock = [0.0]
+    monkeypatch.setattr(module, "monotonic", lambda: clock[0])
+    cache = module.SelectorOptionsCache()
+    loader = AsyncMock(return_value=PAYLOAD)
+    await read(cache, loader)
+    clock[0] = module.FRESH_SECONDS + 1
+    started, release = asyncio.Event(), asyncio.Event()
+
+    async def refresh():
+        started.set()
+        await release.wait()
+        return {"items": [{"text": "updated", "value": "chembl_assay"}]}
+
+    loader.side_effect = refresh
+    dashboard = asyncio.create_task(
+        read(cache, loader, freshness_deadline=clock[0] + 1)
+    )
+    await started.wait()
+    legacy = await read(cache, loader)
+    assert legacy["catalog"]["state"] == "stale"
+    assert legacy["items"][0]["text"].endswith("[STALE catalog]")
+    assert not dashboard.done()
+    release.set()
+    result = await dashboard
+    assert loader.await_count == 2
+    assert result["catalog"]["state"] == "fresh"
+    assert result["items"][0]["text"] == "updated"
+
+
+async def test_dashboard_stale_wait_uses_remaining_deadline_and_preserves_inflight_refresh(
+    monkeypatch,
+):
+    clock = [0.0]
+    monkeypatch.setattr(module, "monotonic", lambda: clock[0])
+    cache = module.SelectorOptionsCache()
+    loader = AsyncMock(return_value=PAYLOAD)
+    await read(cache, loader)
+    clock[0] = module.FRESH_SECONDS + 1
+    release = asyncio.Event()
+
+    async def refresh():
+        await release.wait()
+        return PAYLOAD
+
+    loader.side_effect = refresh
+    try:
+        result = await asyncio.wait_for(
+            read(cache, loader, timeout=1, freshness_deadline=clock[0] + 0.02),
+            timeout=0.5,
+        )
+        assert result["catalog"]["state"] == "stale"
+        assert result["catalog"]["refresh_in_progress"] is True
+        assert result["items"][0]["text"].endswith("[STALE catalog]")
+        assert loader.await_count == 2
+    finally:
+        release.set()
+        await asyncio.gather(*cache._tasks.values())
+    assert cache.status(QUERY)["state"] == "fresh"
+
+
+async def test_dashboard_refresh_failure_returns_only_eligible_stale_snapshot(
+    monkeypatch,
+):
+    clock = [0.0]
+    monkeypatch.setattr(module, "monotonic", lambda: clock[0])
+    cache = module.SelectorOptionsCache()
+    loader = AsyncMock(return_value=PAYLOAD)
+    await read(cache, loader)
+    clock[0] = module.FRESH_SECONDS + 1
+    loader.side_effect = OSError("source unreadable")
+    result = await read(cache, loader, freshness_deadline=clock[0] + 1)
+    assert result["catalog"]["state"] == "stale"
+    assert result["catalog"]["last_refresh_error"] == "catalog_refresh_failed"
+    assert result["items"][0]["text"].endswith("[STALE catalog]")
+    clock[0] = module.MAX_AGE_SECONDS
+    with pytest.raises(ForensicEndpointUnavailable) as error:
+        await read(cache, loader, freshness_deadline=clock[0] + 1)
+    assert error.value.reason == "catalog_refresh_failed"
+    assert cache.status(QUERY)["state"] == "unavailable"
+
+
+async def test_dashboard_wait_does_not_serve_snapshot_that_expires_during_refresh(
+    monkeypatch,
+):
+    clock = [0.0]
+    monkeypatch.setattr(module, "monotonic", lambda: clock[0])
+    cache = module.SelectorOptionsCache()
+    loader = AsyncMock(return_value=PAYLOAD)
+    await read(cache, loader)
+    clock[0] = module.MAX_AGE_SECONDS - 1
+    started, release = asyncio.Event(), asyncio.Event()
+
+    async def fail():
+        started.set()
+        await release.wait()
+        raise OSError("source unreadable")
+
+    loader.side_effect = fail
+    pending = asyncio.create_task(read(cache, loader, freshness_deadline=clock[0] + 5))
+    await started.wait()
+    clock[0] = module.MAX_AGE_SECONDS
+    release.set()
+    with pytest.raises(ForensicEndpointUnavailable) as error:
+        await pending
+    assert error.value.reason == "catalog_refresh_failed"
+    assert cache.status(QUERY)["state"] == "unavailable"
+
+
+async def test_dashboard_saturation_preserves_eligible_stale_and_capacity_reason(
+    monkeypatch,
+):
+    clock = [0.0]
+    monkeypatch.setattr(module, "monotonic", lambda: clock[0])
+    cache = module.SelectorOptionsCache()
+    loader = AsyncMock(return_value=PAYLOAD)
+    await read(cache, loader)
+    clock[0] = module.FRESH_SECONDS + 1
+    result = await read(
+        cache, loader, limiter=asyncio.Semaphore(0), freshness_deadline=clock[0] + 1
+    )
+    assert result["catalog"]["state"] == "stale"
+    assert result["catalog"]["last_refresh_error"] == "capacity_exhausted"
+    assert result["items"][0]["text"].endswith("[STALE catalog]")
+    assert loader.await_count == 1
+
+
+async def test_dashboard_cold_wait_does_not_add_queue_timeout(monkeypatch):
+    clock = [0.0]
+    monkeypatch.setattr(module, "monotonic", lambda: clock[0])
+    cache = module.SelectorOptionsCache()
+    release = asyncio.Event()
+
+    async def refresh():
+        await release.wait()
+        return PAYLOAD
+
+    loader = AsyncMock(side_effect=refresh)
+    try:
+        with pytest.raises(ForensicEndpointUnavailable) as error:
+            await asyncio.wait_for(
+                read(cache, loader, timeout=1, freshness_deadline=0.02),
+                timeout=0.5,
+            )
+        assert error.value.status_code == 504
+        assert cache.status(QUERY)["refresh_in_progress"]
+        assert loader.await_count == 1
+    finally:
+        release.set()
+        await asyncio.gather(*cache._tasks.values())
+    assert cache.status(QUERY)["state"] == "fresh"
 
 
 async def test_scope_timezone_policy_isolation_and_no_io_for_ready_options():
