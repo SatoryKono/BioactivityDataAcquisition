@@ -1,4 +1,4 @@
-name: Nightly / Final V40 prospective safety and architecture evidence
+name: Nightly / Target owner architecture v2 exact source evidence
 on:
   workflow_dispatch:
 permissions:
@@ -9,24 +9,24 @@ env:
   PYTHONDONTWRITEBYTECODE: "1"
   PYTHONUNBUFFERED: "1"
 jobs:
-  target-operational-evidence:
+  target-owner-evidence:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 45
     steps:
-      - name: Checkout exact final operational source
+      - name: Checkout exact architecture v2 source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: bde377b235a7f2e7bf599754d365f9c65a7c0fc0
+          ref: 90f673c7f2ae69496ab381520d5f9ddbb56c6d39
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
-      - name: Verify exact source identity
+      - name: Verify source identity
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = bde377b235a7f2e7bf599754d365f9c65a7c0fc0
+          test "$(git rev-parse HEAD)" = 90f673c7f2ae69496ab381520d5f9ddbb56c6d39
           test -z "$(git status --porcelain)"
-          mkdir -p reports/pytest/target-operational-scoped
-          git rev-parse HEAD > reports/pytest/target-operational-scoped/source-sha.txt
+          mkdir -p reports/pytest/target-owner-scoped
+          git rev-parse HEAD > reports/pytest/target-owner-scoped/source-sha.txt
       - name: Set up Python and uv
         uses: SatoryKono/BioactivityDataAcquisition/.github/actions/setup-python-uv@e890a12b5232f1feb50722de6433c7391bc30a7d
         with:
@@ -35,60 +35,63 @@ jobs:
       - name: Verify source inventory digest
         run: |
           set -euo pipefail
-          uv run --frozen --no-build python -c 'from pathlib import Path; from scripts.engineering.qa.report_module_coverage_inventory import compute_source_tree_sha256; print(compute_source_tree_sha256(repo_root=Path.cwd()))' > reports/pytest/target-operational-scoped/source-tree-sha256.txt
-      - name: Prospective synthetic tests, architecture and strict types
+          uv run --frozen --no-build python -c 'from pathlib import Path; from scripts.engineering.qa.report_module_coverage_inventory import compute_source_tree_sha256; print(compute_source_tree_sha256(repo_root=Path.cwd()))' > reports/pytest/target-owner-scoped/source-tree-sha256.txt
+      - name: Scoped functional, architectural and strict type checks
         run: |
           set -euo pipefail
           files=(
-            scripts/ops/target_classification_migration.py
-            src/bioetl/composition/bootstrap/cli/lock.py
-            src/bioetl/composition/bootstrap/cli/noop.py
-            src/bioetl/composition/factories/services/preflight.py
-            src/bioetl/infrastructure/config/pipeline_config_api.py
-            src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py
-            src/bioetl/infrastructure/storage/composite_target_pair_recovery.py
-            src/bioetl/infrastructure/storage/target_classification_guard.py
-            src/bioetl/infrastructure/storage/target_classification_migration_state.py
-            src/bioetl/infrastructure/storage/target_classification_table.py
-            src/bioetl/infrastructure/storage/target_contract_transition.py
-            src/bioetl/infrastructure/storage/target_v37_fresh_root_pins.py
-            src/bioetl/infrastructure/storage/target_v40_operational_admission.py
-            src/bioetl/infrastructure/storage/target_v40_operational_receipt.py
-            src/bioetl/infrastructure/storage/target_v40_qualification.py
-            tests/unit/scripts/ops/test_target_classification_migration.py
-            tests/unit/composition/test_target_classification_admission.py
-            tests/unit/composition/test_target_classification_runtime.py
-            tests/unit/infrastructure/config/test_target_candidate_admission.py
-            tests/unit/infrastructure/storage/test_composite_target_pair_recovery.py
-            tests/unit/infrastructure/storage/test_target_classification_guard.py
-            tests/unit/infrastructure/storage/test_target_v37_fresh_root.py
-            tests/unit/infrastructure/storage/test_target_v40_fresh_root_rehearsal.py
-            tests/unit/infrastructure/storage/test_target_v40_operational_admission.py
-            tests/unit/infrastructure/storage/test_target_v40_qualification.py
+            src/bioetl/application/composite/helpers/target_classification_decisions.py
+            src/bioetl/application/composite/helpers/target_classification_values.py
+            src/bioetl/domain/normalization/target_candidate_policy.py
+            src/bioetl/domain/normalization/target_composite_gold_validation.py
+            src/bioetl/domain/normalization/target_effective_subclass.py
+            src/bioetl/domain/normalization/target_owner_operation.py
+            src/bioetl/domain/normalization/target_owner_projection.py
+            src/bioetl/domain/normalization/target_owner_qualification.py
+            src/bioetl/domain/normalization/target_reviewed_enzyme_subclass.py
+            src/bioetl/domain/normalization/target_subclass_decision.py
+            src/bioetl/domain/normalization/target_subclass_values.py
+            src/bioetl/domain/normalization/target_working_subclass_sync.py
+            src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py
+            src/bioetl/infrastructure/adapters/iuphar/adapter_inputs.py
+            src/bioetl/infrastructure/adapters/iuphar/target_owner_release.py
+            src/bioetl/infrastructure/adapters/iuphar/target_owner_review_authority.py
+            src/bioetl/infrastructure/adapters/iuphar/target_owner_review_records.py
+            src/bioetl/infrastructure/adapters/iuphar/target_owner_signed_cards.py
+            src/bioetl/infrastructure/adapters/iuphar/target_owner_signed_reconciliation.py
+            tests/unit/iuphar_target_class/test_owner_admission_runtime.py
+            tests/unit/iuphar_target_class/test_owner_review_receipts.py
+            tests/unit/iuphar_target_class/test_target_candidate_policy.py
+            tests/contract/test_target_effective_subclass.py
+            tests/contract/test_target_effective_subclass_v40.py
+            tests/contract/test_target_effective_enzyme_subclass.py
+            tests/unit/composition/test_target_composite_candidates.py
+            tests/unit/scripts/ops/test_target_subclass_qualification.py
+            tests/unit/scripts/engineering/ci/test_pr_lane_results_rf115_routes.py
+            tests/unit/iuphar_target_class/_owner_signed_review_fixtures.py
             tests/architecture/test_code_metrics.py
             tests/architecture/test_runtime_import_scc.py
-            tests/architecture/test_type_checking_density.py
-            tests/architecture/test_issue_10551_composition_cap_shrink.py
-            tests/architecture/test_arch_s4_s9_gates.py
+            tests/architecture/test_domain_purity.py
             tests/architecture/test_removable_complexity_family_ratchets.py
+            tests/architecture/test_domain_normalization_guardrails.py
           )
-          out=reports/pytest/target-operational-scoped
+          out=reports/pytest/target-owner-scoped
           git ls-tree HEAD src/bioetl > "$out/git-objects.txt"
           git ls-tree HEAD "${files[@]}" >> "$out/git-objects.txt"
           sha256sum "${files[@]}" > "$out/source-test-files.sha256"
           set +e
-          COVERAGE_FILE="$out/.coverage" uv run --frozen --no-build coverage run --branch --include="*/scripts/ops/target_classification_migration.py,*/src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py,*/src/bioetl/infrastructure/storage/composite_target_pair_recovery.py,*/src/bioetl/infrastructure/storage/target_classification_guard.py,*/src/bioetl/infrastructure/storage/target_classification_migration_state.py,*/src/bioetl/infrastructure/storage/target_classification_table.py,*/src/bioetl/infrastructure/storage/target_contract_transition.py,*/src/bioetl/infrastructure/storage/target_v37_fresh_root_pins.py,*/src/bioetl/infrastructure/storage/target_v40_operational_admission.py,*/src/bioetl/infrastructure/storage/target_v40_operational_receipt.py,*/src/bioetl/infrastructure/storage/target_v40_qualification.py" -m pytest tests/unit/scripts/ops/test_target_classification_migration.py tests/unit/composition/test_target_classification_admission.py tests/unit/composition/test_target_classification_runtime.py tests/unit/infrastructure/config/test_target_candidate_admission.py tests/unit/infrastructure/storage/test_composite_target_pair_recovery.py tests/unit/infrastructure/storage/test_target_classification_guard.py tests/unit/infrastructure/storage/test_target_v37_fresh_root.py tests/unit/infrastructure/storage/test_target_v40_fresh_root_rehearsal.py tests/unit/infrastructure/storage/test_target_v40_operational_admission.py tests/unit/infrastructure/storage/test_target_v40_qualification.py -q --no-cov --tb=short --junitxml="$out/junit.xml" | tee "$out/pytest.log"
+          COVERAGE_FILE="$out/.coverage" uv run --frozen --no-build coverage run --branch --include="*/src/bioetl/domain/normalization/target_owner_operation.py,*/src/bioetl/domain/normalization/target_owner_projection.py,*/src/bioetl/domain/normalization/target_owner_qualification.py,*/src/bioetl/domain/normalization/target_reviewed_enzyme_subclass.py,*/src/bioetl/domain/normalization/target_subclass_values.py,*/src/bioetl/infrastructure/adapters/iuphar/target_owner_release.py,*/src/bioetl/infrastructure/adapters/iuphar/target_owner_review_authority.py,*/src/bioetl/infrastructure/adapters/iuphar/target_owner_review_records.py,*/src/bioetl/infrastructure/adapters/iuphar/target_owner_signed_cards.py,*/src/bioetl/infrastructure/adapters/iuphar/target_owner_signed_reconciliation.py" -m pytest tests/unit/iuphar_target_class/test_owner_admission_runtime.py tests/unit/iuphar_target_class/test_owner_review_receipts.py tests/unit/iuphar_target_class/test_target_candidate_policy.py tests/contract/test_target_effective_subclass.py tests/contract/test_target_effective_subclass_v40.py tests/contract/test_target_effective_enzyme_subclass.py tests/unit/composition/test_target_composite_candidates.py tests/unit/scripts/ops/test_target_subclass_qualification.py tests/unit/scripts/engineering/ci/test_pr_lane_results_rf115_routes.py -q --no-cov --tb=short --junitxml="$out/junit.xml" | tee "$out/pytest.log"
           rc=${PIPESTATUS[0]}
           COVERAGE_FILE="$out/.coverage" uv run --frozen --no-build coverage xml -o "$out/coverage.xml" | tee "$out/coverage.log"
           cov_rc=${PIPESTATUS[0]}
-          uv run --frozen --no-build python -m pytest tests/architecture/test_code_metrics.py::TestFileSizeLimits::test_composition_files_under_limit tests/architecture/test_code_metrics.py::TestFileSizeLimits::test_infrastructure_files_under_limit tests/architecture/test_code_metrics.py::TestFunctionComplexity::test_infrastructure_complexity tests/architecture/test_runtime_import_scc.py::test_runtime_import_graph_has_no_unreviewed_sccs tests/architecture/test_type_checking_density.py::test_type_checking_density_does_not_grow_in_hotspots tests/architecture/test_issue_10551_composition_cap_shrink.py::test_issue_10551_composition_module_count_below_previous_ceiling tests/architecture/test_arch_s4_s9_gates.py::test_s7_package_cohesion_budgets_are_not_exceeded tests/architecture/test_removable_complexity_family_ratchets.py::test_removable_complexity_family_budgets_hold_reviewed_baseline -q --no-cov --tb=short --junitxml="$out/architecture-junit.xml" | tee "$out/architecture.log"
+          uv run --frozen --no-build python -m pytest tests/architecture/test_code_metrics.py::TestFileSizeLimits::test_domain_files_under_limit tests/architecture/test_code_metrics.py::TestFunctionComplexity::test_domain_complexity tests/architecture/test_runtime_import_scc.py::test_runtime_import_graph_has_no_unreviewed_sccs tests/architecture/test_domain_purity.py::TestDomainImmutability::test_domain_value_objects_are_frozen tests/architecture/test_domain_purity.py::TestDomainComplexity::test_cyclomatic_complexity_domain_layer tests/architecture/test_removable_complexity_family_ratchets.py::test_removable_complexity_family_budgets_hold_reviewed_baseline tests/architecture/test_code_metrics.py::TestFileSizeLimits::test_infrastructure_files_under_limit tests/architecture/test_code_metrics.py::TestFunctionComplexity::test_infrastructure_complexity tests/architecture/test_domain_normalization_guardrails.py -q --no-cov --tb=short --junitxml="$out/architecture-junit.xml" | tee "$out/architecture.log"
           arch_rc=${PIPESTATUS[0]}
-          uv run --frozen --no-build mypy --strict scripts/ops/target_classification_migration.py src/bioetl/composition/bootstrap/cli/lock.py src/bioetl/composition/bootstrap/cli/noop.py src/bioetl/composition/factories/services/preflight.py src/bioetl/infrastructure/config/pipeline_config_api.py src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py src/bioetl/infrastructure/storage/composite_target_pair_recovery.py src/bioetl/infrastructure/storage/target_classification_guard.py src/bioetl/infrastructure/storage/target_classification_migration_state.py src/bioetl/infrastructure/storage/target_classification_table.py src/bioetl/infrastructure/storage/target_contract_transition.py src/bioetl/infrastructure/storage/target_v37_fresh_root_pins.py src/bioetl/infrastructure/storage/target_v40_operational_admission.py src/bioetl/infrastructure/storage/target_v40_operational_receipt.py src/bioetl/infrastructure/storage/target_v40_qualification.py | tee "$out/mypy.log"
+          uv run --frozen --no-build mypy --strict src/bioetl/application/composite/helpers/target_classification_decisions.py src/bioetl/application/composite/helpers/target_classification_values.py src/bioetl/domain/normalization/target_candidate_policy.py src/bioetl/domain/normalization/target_composite_gold_validation.py src/bioetl/domain/normalization/target_effective_subclass.py src/bioetl/domain/normalization/target_owner_operation.py src/bioetl/domain/normalization/target_owner_projection.py src/bioetl/domain/normalization/target_owner_qualification.py src/bioetl/domain/normalization/target_reviewed_enzyme_subclass.py src/bioetl/domain/normalization/target_subclass_decision.py src/bioetl/domain/normalization/target_subclass_values.py src/bioetl/domain/normalization/target_working_subclass_sync.py src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py src/bioetl/infrastructure/adapters/iuphar/adapter_inputs.py src/bioetl/infrastructure/adapters/iuphar/target_owner_release.py src/bioetl/infrastructure/adapters/iuphar/target_owner_review_authority.py src/bioetl/infrastructure/adapters/iuphar/target_owner_review_records.py src/bioetl/infrastructure/adapters/iuphar/target_owner_signed_cards.py src/bioetl/infrastructure/adapters/iuphar/target_owner_signed_reconciliation.py | tee "$out/mypy.log"
           mypy_rc=${PIPESTATUS[0]}
           set -e
           printf 'pytest_exit=%s\ncoverage_exit=%s\narchitecture_exit=%s\nmypy_exit=%s\n' "$rc" "$cov_rc" "$arch_rc" "$mypy_rc" > "$out/exit-status.txt"
-          test "$(git rev-parse HEAD)" = bde377b235a7f2e7bf599754d365f9c65a7c0fc0
-          test -z "$(git status --porcelain -- src tests scripts)"
+          test "$(git rev-parse HEAD)" = 90f673c7f2ae69496ab381520d5f9ddbb56c6d39
+          test -z "$(git status --porcelain -- src tests)"
           sha256sum -c "$out/source-test-files.sha256"
           for artifact in junit.xml coverage.xml architecture-junit.xml mypy.log; do
             if [ -f "$out/$artifact" ]; then sha256sum "$out/$artifact"; fi
@@ -97,11 +100,11 @@ jobs:
           test "$cov_rc" -eq 0
           test "$arch_rc" -eq 0
           test "$mypy_rc" -eq 0
-      - name: Upload actual evidence
+      - name: Upload raw evidence
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: target-operational-bde377b2
-          path: reports/pytest/target-operational-scoped/
+          name: target-owner-architecture-v2-90f673c7
+          path: reports/pytest/target-owner-scoped/
           if-no-files-found: error
           retention-days: 7
