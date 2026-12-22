@@ -24,6 +24,9 @@ tests:
   - expr: max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"uniprot_protein",run_type=~"incremental"})
     eval_time: 10m
     exp_samples: []
+  - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"uniprot_protein",run_type=~"incremental"}), 2)
+    eval_time: 10m
+    exp_samples: []
 - name: missing
   interval: 1m
   input_series:
@@ -61,6 +64,11 @@ tests:
     exp_samples:
     - labels: '{}'
       value: 5
+  - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"uniprot_protein",run_type=~"incremental"}), 2)
+    eval_time: 10m
+    exp_samples:
+    - labels: '{}'
+      value: 2
 - name: complete
   interval: 1m
   input_series:
@@ -117,6 +125,11 @@ tests:
     exp_samples:
     - labels: '{}'
       value: 0
+  - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"uniprot_protein",run_type=~"incremental"}), 2)
+    eval_time: 10m
+    exp_samples:
+    - labels: '{}'
+      value: 0
 - name: missing_0
   interval: 1m
   input_series:
@@ -154,6 +167,11 @@ tests:
     - labels: '{}'
       value: 0
   - expr: max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"uniprot_protein",run_type=~"incremental"})
+    eval_time: 10m
+    exp_samples:
+    - labels: '{}'
+      value: 1
+  - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"uniprot_protein",run_type=~"incremental"}), 2)
     eval_time: 10m
     exp_samples:
     - labels: '{}'
@@ -199,6 +217,11 @@ tests:
     exp_samples:
     - labels: '{}'
       value: 1
+  - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"uniprot_protein",run_type=~"incremental"}), 2)
+    eval_time: 10m
+    exp_samples:
+    - labels: '{}'
+      value: 1
 - name: missing_2
   interval: 1m
   input_series:
@@ -236,6 +259,11 @@ tests:
     - labels: '{}'
       value: 0
   - expr: max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"uniprot_protein",run_type=~"incremental"})
+    eval_time: 10m
+    exp_samples:
+    - labels: '{}'
+      value: 1
+  - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"uniprot_protein",run_type=~"incremental"}), 2)
     eval_time: 10m
     exp_samples:
     - labels: '{}'
@@ -281,6 +309,11 @@ tests:
     exp_samples:
     - labels: '{}'
       value: 1
+  - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"uniprot_protein",run_type=~"incremental"}), 2)
+    eval_time: 10m
+    exp_samples:
+    - labels: '{}'
+      value: 1
 - name: missing_4
   interval: 1m
   input_series:
@@ -318,6 +351,11 @@ tests:
     - labels: '{}'
       value: 1
   - expr: max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"uniprot_protein",run_type=~"incremental"})
+    eval_time: 10m
+    exp_samples:
+    - labels: '{}'
+      value: 1
+  - expr: clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~"uniprot_protein",run_type=~"incremental"}), 2)
     eval_time: 10m
     exp_samples:
     - labels: '{}'

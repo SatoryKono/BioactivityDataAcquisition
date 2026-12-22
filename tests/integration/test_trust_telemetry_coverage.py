@@ -30,18 +30,25 @@ def test_promtool_scenarios_cover_the_shipped_panel_queries() -> None:
             encoding="utf-8"
         )
     )
-    panel = next(
-        panel
+    panels = {
+        panel["id"]: panel
         for row in dashboard["panels"]
         for panel in row.get("panels", [])
-        if panel["id"] == 9491
-    )
+    }
     expressions = {
         target["expr"]
         .replace("$pipeline", "uniprot_protein")
         .replace("$run_type", "incremental")
-        for target in panel["targets"]
+        for panel_id in (9491, 907)
+        for target in panels[panel_id]["targets"]
     }
+    # Panel 907 caps the aggregate at CRIT. Keep testing the uncapped
+    # recording rule separately, so missing-family counts cannot regress.
+    recording_rule = (
+        "max(bioetl_control_plane_telemetry_missing_5m"
+        '{pipeline=~"uniprot_protein",run_type=~"incremental"})'
+    )
+    expected_queries = expressions | {recording_rule}
     fixture = yaml.safe_load(
         (
             ROOT / "grafana/prometheus-rules/tests/telemetry_coverage_panel.test.yml"
@@ -49,6 +56,9 @@ def test_promtool_scenarios_cover_the_shipped_panel_queries() -> None:
     )
     for scenario in fixture["tests"]:
         tested = {item["expr"] for item in scenario["promql_expr_test"]}
-        assert tested <= expressions
-        if not scenario["name"].startswith("invalid_timestamp"):
-            assert tested == expressions
+        if scenario["name"].startswith("invalid_timestamp"):
+            assert tested == {
+                expr for expr in expressions if 'family="publication"' in expr
+            }
+        else:
+            assert tested == expected_queries
