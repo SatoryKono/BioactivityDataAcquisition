@@ -10,6 +10,7 @@ from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
     TargetClassificationResult,
 )
+from bioetl.domain.normalization import target_curated_membership as curated
 from bioetl.domain.normalization.target_classification_values import (
     project_effective_class,
 )
@@ -137,6 +138,7 @@ class IupharTargetClassificationAdapter:
         results: dict[str, TargetClassificationResult],
     ) -> None:
         profile = self._profile
+        v4 = self._projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
         rows_by_id = {row.result.input_row_id: row for row in classified.rows}
         release = profile.snapshot.manifest.get("provider_release")
         for item in inputs:
@@ -152,6 +154,7 @@ class IupharTargetClassificationAdapter:
                 profile_sha256=self.profile_sha256,
                 rejected=reason,
                 family_snapshot=profile.snapshot.snapshot,
+                review_rules=curated.RULE if v4 else None,
             )
             if self._include_effective_subclass:
                 extra.update(project_effective_class({**result.projection, **extra}))
@@ -178,9 +181,11 @@ class IupharTargetClassificationAdapter:
                         projection_version=self._projection_version,
                     )
                 )
-            results[item.input_row_id] = replace(
-                result, projection={**result.projection, **extra}
-            )
+            projection = {**result.projection, **extra}
+            if v4:
+                data = {**item.business_data, **projection}
+                projection.update(curated.curated_projection(data))
+            results[item.input_row_id] = replace(result, projection=projection)
 
     def classify_batch(
         self,

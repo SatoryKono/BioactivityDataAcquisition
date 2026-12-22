@@ -9,6 +9,7 @@ from collections.abc import Mapping
 from bioetl.domain.config.target_classification import (
     target_classification_fields_for_version,
 )
+from bioetl.domain.normalization import target_curated_membership as curated
 from bioetl.domain.normalization.reference_ids import normalize_target_taxon_id
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.domain.normalization.target_effective_subclass_scope import (
@@ -239,6 +240,8 @@ def _assignment(row: _Record, evidence: _Record) -> bool:
     source = evidence["source"]
     if row["target_subclass_status"] == "official":
         return _official(row, evidence)
+    if source == curated.SOURCE:
+        return curated.valid_curated(row, evidence)
     if source == "BioETL":
         return _provider_local(row, evidence)
     if source == WORKING_REVIEW_SOURCE:
