@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "8e55c9eec451fb05ddf2a04eac776fce63c45f79",
+  "source_ref": "dcfc0f3bc66faeee8ca67067c7d261e3d54c2cab",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_ec_decision.py": "Separates pure source projection comparisons and existing EC field validation for the domain complexity limit. No resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/_ec_source.py": "Moves primary-component replay binding and its opt-in predicate into the source helper, operating on supplied in-memory values. No resource acquisition or lifetime change.",
+    "src/bioetl/infrastructure/adapters/iuphar/ec_projection.py": "Delegates existing opt-in scope binding to the pure source helper; no additional resource operation.",
+    "src/bioetl/infrastructure/adapters/iuphar/ec_source_replay.py": "Separates comparisons of supplied scalar and component scope values while preserving exact source verification, with no external resource acquisition."
+  }
+}
