@@ -294,6 +294,11 @@ def report_root_marker_is_healthy(
     )
 
 
+PIPELINE_REPORT_SCHEMAS = frozenset(
+    {"pipeline_run_report_v1", "pipeline_run_report_v2"}
+)
+
+
 class IdentityIndexPreview(NamedTuple):
     """Bounded identity peek for run-report index rows."""
 
@@ -303,6 +308,28 @@ class IdentityIndexPreview(NamedTuple):
     workflow_id: str | None
     workflow_run_id: str | None
     run_type: str | None
+
+
+def pipeline_report_identity_check(
+    *,
+    owner: str,
+    run_id: str,
+    identity: dict[str, object] | None,
+    schema_version: str | None,
+) -> str:
+    """Classify a pipeline report against its catalog path before borrowing fields.
+
+    Schema is checked first, matching the exact-report loader. A missing or
+    foreign ``run_id`` / ``pipeline_name`` is an identity mismatch. Callers
+    MUST NOT copy status, time, or workflow from a report that is not ``ok``.
+    """
+    if schema_version not in PIPELINE_REPORT_SCHEMAS:
+        return "unsupported_schema"
+    if not isinstance(identity, dict):
+        return "unreadable"
+    if identity.get("run_id") != run_id or identity.get("pipeline_name") != owner:
+        return "identity_mismatch"
+    return "ok"
 
 
 def _optional_identity_text(value: object) -> str | None:

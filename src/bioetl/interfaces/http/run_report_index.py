@@ -22,6 +22,11 @@ _VERIFY_BIND_HINT = (
     "From the checkout you are viewing run: "
     "python scripts/ops/runtime/docker/verify_report_bind.py --pipeline chembl_assay"
 )
+_UNVERIFIED_REPORT_STATUS = {
+    "identity_mismatch": "REPORT IDENTITY MISMATCH",
+    "unsupported_schema": "UNSUPPORTED REPORT SCHEMA",
+    "unreadable": "REPORT INVALID",
+}
 
 __all__ = [
     "_VERIFY_BIND_HINT",
@@ -104,18 +109,29 @@ def _run_index_item(
     selected = (
         1 if selected_run_id is not None and item.run_id == selected_run_id else 0
     )
+    unverified = (
+        kind == "pipeline"
+        and item.identity_check not in {"", "ok"}
+        and item.identity_check is not None
+    )
+    diagnostic = _UNVERIFIED_REPORT_STATUS.get(item.identity_check)
     paths = {
-        "status": item.status,
-        "processing_status": item.status,
+        "status": diagnostic if unverified and diagnostic else item.status,
+        "processing_status": diagnostic if unverified and diagnostic else item.status,
         # The catalog lists execution outcomes. Saved trust is assessed separately.
         "trust_status": "Not assessed in catalog",
-        "completed_at": item.completed_at,
+        "completed_at": None if unverified else item.completed_at,
         "selected": selected,
         "json_path": str(item.json_path.as_posix()),
         "markdown_path": (
             str(item.markdown_path.as_posix()) if item.markdown_path else None
         ),
     }
+    if kind == "pipeline":
+        paths["identity_check"] = item.identity_check
+        paths["status_source"] = (
+            item.identity_check if unverified else "report_identity"
+        )
     if kind == "workflow":
         if item.schema_version != "workflow_run_report_v1":
             reason = (
@@ -144,10 +160,12 @@ def _run_index_item(
     return {
         "pipeline": item.owner,
         "run_id": item.run_id,
-        "workflow_id": _index_optional_label(item.workflow_id),
-        "workflow_run_id": _index_optional_label(item.workflow_run_id),
-        "started_at": item.started_at,
-        "run_type": item.run_type,
+        "workflow_id": _index_optional_label(None if unverified else item.workflow_id),
+        "workflow_run_id": _index_optional_label(
+            None if unverified else item.workflow_run_id
+        ),
+        "started_at": None if unverified else item.started_at,
+        "run_type": None if unverified else item.run_type,
         **paths,
     }
 
