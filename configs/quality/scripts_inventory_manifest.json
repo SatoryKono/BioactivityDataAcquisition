@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-22T10:33:45.161240+00:00",
+  "generated_at": "2026-12-22T10:51:47.797982+00:00",
   "summary": {
     "total_scripts": 811,
     "status_counts": {
@@ -26327,7 +26327,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 1638,
+          "line": 1640,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._evidence_readability import ("
         },
@@ -26951,7 +26951,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 2156,
+          "line": 2158,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._selected_run_panels import ("
         },
