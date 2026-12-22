@@ -12,14 +12,12 @@ from bioetl.domain.normalization.target_subclass_decision import (
     OFFICIAL_SUBCLASS_CLASSES,
 )
 from bioetl.domain.types import JsonDict
-from iuphar_target_class.family_candidates import resolve_candidate_family
 from iuphar_target_class.gtopdb_2026_3_1 import TYPE_SUBCLASS_PAIRS
-from iuphar_target_class.other_protein_groups import reviewed_other_group
 from iuphar_target_class.pipeline import IndexedSnapshot, RowResult
 from iuphar_target_class.primary_component import project_primary_component
 from iuphar_target_class.receptor_groups import RECEPTOR_RULE, receptor_group
 from iuphar_target_class.subclass_locals import (
-    reviewed_working_membership,
+    local_protein_membership,
     working_channel_membership,
     working_unassigned_transport_membership,
 )
@@ -120,36 +118,6 @@ def _working_transport_membership(
     return label, None, status
 
 
-def _local_protein_membership(
-    business: Mapping[str, object],
-    row: RowResult | None,
-    evidence: JsonDict,
-    status: str,
-    family_snapshot: IndexedSnapshot | None,
-    *,
-    allow_local: bool,
-) -> tuple[str | None, str, str | None] | None:
-    if not allow_local:
-        return None
-    if (
-        row
-        and family_snapshot
-        and status == "unassigned"
-        and evidence.get("release") == "2026.3.1"
-    ):
-        reviewed = reviewed_other_group(
-            business,
-            evidence,
-            resolve_candidate_family(row, family_snapshot),
-            row.result.effective_class,
-        )
-        if reviewed is not None:
-            working, facts = reviewed
-            evidence.update(facts)
-            return working, "local" if working else "unassigned", None
-    return reviewed_working_membership(business, row, evidence, status)
-
-
 def _receptor_subgroup(
     row: RowResult | None,
     evidence: JsonDict,
@@ -188,6 +156,7 @@ def subclass_projection(
     profile_sha256: str,
     rejected: str | None,
     family_snapshot: IndexedSnapshot | None = None,
+    review_rules: str | None = None,
 ) -> dict[str, str | None]:
     """Keep computation scope, direct ID and component provenance visible after export."""
     entity = _id(business.get("target_type"))
@@ -234,8 +203,14 @@ def subclass_projection(
         working, subgroup, status = _working_transport_membership(
             row, evidence, working, status
         )
-    local = _local_protein_membership(
-        business, row, evidence, status, family_snapshot, allow_local=not rejected
+    local = local_protein_membership(
+        business,
+        row,
+        evidence,
+        status,
+        family_snapshot,
+        allow_local=not rejected,
+        review_rules=review_rules,
     )
     if local is not None:
         working, status, subgroup = local

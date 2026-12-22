@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 
+from bioetl.domain.normalization import target_curated_membership as curated
 from bioetl.domain.normalization.target_effective_subclass_scope import (
     L2A_PROFILE,
     L2B_PROFILE,
@@ -171,6 +172,12 @@ def _matches_component(row: _Record, evidence: _Record) -> bool:
 
 
 def _matches_profile(row: _Record, evidence: _Record) -> bool:
+    if evidence.get("source") == curated.SOURCE:
+        return curated.valid_curated(row, evidence) and _matches_inputs(row, evidence)
+    return _standard_profile(row, evidence)
+
+
+def _standard_profile(row: _Record, evidence: _Record) -> bool:
     profile = evidence["profile_sha256"] or row.get(
         "target_class_profile_sha256",
         row.get("chembl.target.target_class_profile_sha256"),
