@@ -354,6 +354,10 @@ TAXONOMY_COMPONENT_ROLE_READBACK_TESTS = (
 )
 IUPHAR_PIPELINE_TEST = "tests/unit/iuphar_target_class/test_pipeline.py"
 IUPHAR_L2D_CANDIDATE_TEST = "tests/unit/iuphar_target_class/test_l2d_candidate.py"
+IUPHAR_L2D_RESEARCH_TEST = "tests/unit/iuphar_target_class/test_l2d_research.py"
+IUPHAR_EC_SOURCE_REPLAY_TEST = (
+    "tests/unit/infrastructure/adapters/iuphar/test_ec_source_replay.py"
+)
 IUPHAR_V37_L2A_TEST = "tests/unit/infrastructure/adapters/iuphar/test_v37_l2a.py"
 IUPHAR_V37_L2B_TEST = "tests/unit/infrastructure/adapters/iuphar/test_v37_l2b.py"
 IUPHAR_INTEGRATION_ACCEPTANCE_TEST = (
@@ -1190,10 +1194,16 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/bioetl/domain/normalization/target_ec_decision.py": (
         _TARGET_EC_INTEGRATION_TEST,
         _TARGET_EC_CONTRACT_TEST,
+        IUPHAR_EC_SOURCE_REPLAY_TEST,
     ),
     "src/bioetl/infrastructure/adapters/iuphar/ec_projection.py": (
         _TARGET_EC_INTEGRATION_TEST,
         _TARGET_EC_CONTRACT_TEST,
+        IUPHAR_EC_SOURCE_REPLAY_TEST,
+    ),
+    "src/bioetl/infrastructure/adapters/iuphar/ec_source_replay.py": (
+        IUPHAR_EC_SOURCE_REPLAY_TEST,
+        "tests/contract/test_target_effective_enzyme_subclass.py",
     ),
     "src/bioetl/domain/contracts/gold/composite_target_v150.py": (
         _TARGET_EC_INTEGRATION_TEST,
@@ -1507,6 +1517,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "configs/reference/iuphar/v37-offline-l2d/profile-offline.template.json": (
         IUPHAR_L2D_CANDIDATE_TEST,
+        IUPHAR_L2D_RESEARCH_TEST,
         IUPHAR_V37_L2A_TEST,
         IUPHAR_V37_L2B_TEST,
     ),
@@ -1588,7 +1599,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         IUPHAR_EXTENDED_INPUT_ISOLATION_TEST,
         IUPHAR_L2D_CANDIDATE_TEST,
     ),
-    "src/iuphar_target_class/l2d_candidate.py": (IUPHAR_L2D_CANDIDATE_TEST,),
+    "src/iuphar_target_class/l2d_candidate.py": (
+        IUPHAR_L2D_CANDIDATE_TEST,
+        IUPHAR_L2D_RESEARCH_TEST,
+    ),
     "src/iuphar_target_class/resolution.py": (
         "tests/unit/iuphar_target_class/test_resolution.py",
     ),
@@ -4256,6 +4270,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     "reports/evidence/14803/": (
         IUPHAR_L2D_CANDIDATE_TEST,
+        IUPHAR_L2D_RESEARCH_TEST,
         "tests/contract/test_taxonomy_profile_binding.py",
     ),
     "reports/evidence/14812/": (

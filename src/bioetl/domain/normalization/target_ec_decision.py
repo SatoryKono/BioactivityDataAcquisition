@@ -283,10 +283,19 @@ def _all_missing(values: list[object]) -> bool:
     return all(_missing(value) for value in values)
 
 
-def valid_ec_decision(row: Mapping[str, object]) -> bool:
+def valid_ec_decision(
+    row: Mapping[str, object], *, source_projection: Mapping[str, str] | None = None
+) -> bool:
     """Validate field agreement, confirmed levels, owner and scoped provenance."""
     fields = ("ec_top_level_categories", "ec_assignment_status", "ec_evidence")
     values = [row.get(key) for key in fields]
+    # The adapter builds this projection from independently pinned provider bytes.
+    # A bound check may never fall back to the historical all-null convention.
+    if source_projection is not None and any(
+        not isinstance(value, str) or source_projection.get(key) != value
+        for key, value in zip(fields, values, strict=True)
+    ):
+        return False
     if _any_missing(values):
         return _all_missing(values)
     try:

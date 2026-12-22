@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2861`
-- Internal import edges (raw): `9879`
+- Scanned modules: `2862`
+- Internal import edges (raw): `9882`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -28,8 +28,8 @@ flowchart LR
     composition -->|348 OK| domain
     composition -->|404 OK| infrastructure
     domain -->|1501 OK| domain
-    infrastructure -->|945 OK| domain
-    infrastructure -->|1945 OK| infrastructure
+    infrastructure -->|946 OK| domain
+    infrastructure -->|1947 OK| infrastructure
     interfaces -->|89 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|105 OK| domain
@@ -47,8 +47,8 @@ flowchart LR
 | `composition`    | `domain`         |     348 | allowed |
 | `composition`    | `infrastructure` |     404 | allowed |
 | `domain`         | `domain`         |    1501 | allowed |
-| `infrastructure` | `domain`         |     945 | allowed |
-| `infrastructure` | `infrastructure` |    1945 | allowed |
+| `infrastructure` | `domain`         |     946 | allowed |
+| `infrastructure` | `infrastructure` |    1947 | allowed |
 | `interfaces`     | `application`    |      89 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     105 | allowed |
@@ -83,9 +83,9 @@ flowchart LR
 | `interfaces.cli`               | `application.services`         |      35 |
 | `interfaces.http`              | `domain.control_plane`         |      33 |
 | `application.core`             | `domain.ports`                 |      32 |
+| `infrastructure.adapters`      | `domain.normalization`         |      32 |
 | `composition.bootstrap`        | `application.composite`        |      31 |
 | `composition.bootstrap`        | `infrastructure.control_plane` |      31 |
-| `infrastructure.adapters`      | `domain.normalization`         |      31 |
 | `infrastructure.storage`       | `domain.medallion`             |      31 |
 | `composition.factories`        | `infrastructure.adapters`      |      30 |
 | `infrastructure.adapters`      | `domain.exceptions`            |      29 |

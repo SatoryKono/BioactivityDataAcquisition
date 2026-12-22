@@ -171,10 +171,40 @@ def ec_projection(
     }
 
 
+def _bound_enzyme_scope(
+    business: Mapping[str, object], catalytic: JsonDict, evidence: JsonDict
+) -> tuple[str, str]:
+    """Recover only primary identity, never a gene, from the untouched input."""
+    taxon = source_id(business.get("taxonomy_id"))
+    primary = project_primary_component(business, taxon=taxon)
+    component = project_primary_component(
+        business, taxon=taxon, include_annotations=False
+    ).features
+    if component is None or primary.reason != "ambiguous_component_gene_symbol":
+        raise ValueError("EC replay lacks an unambiguous primary component")
+    identity = {
+        "target_id": source_id(business.get("target_id")),
+        "taxon": component.taxon,
+        "entity": "SINGLE PROTEIN",
+    }
+    if not identity["target_id"] or any(
+        catalytic.get(k) != v or evidence.get(k) != v for k, v in identity.items()
+    ):
+        raise ValueError("EC replay target scope mismatch")
+    if (component.component_id, component.accession) != (
+        catalytic.get("component_id"),
+        catalytic.get("accession"),
+    ):
+        raise ValueError("EC replay component scope mismatch")
+    return component.component_id, component.accession
+
+
 def enzyme_subclass_projection(
     business: Mapping[str, object],
     parent_class: str | None,
     projection: Mapping[str, str | None],
+    *,
+    verify_ec_identity: bool = False,
 ) -> dict[str, str | None]:
     """Attach a working category and retain both independent sources of evidence."""
     raw_groups = projection.get("ec_top_level_categories")
@@ -217,6 +247,16 @@ def enzyme_subclass_projection(
     if label is None:
         return {}
     evidence = json.loads(base)
+    if (
+        verify_ec_identity
+        and parent_class == "Enzyme"
+        and status == "single_group"
+        and evidence.get("component_id") is None
+        and evidence.get("accession") is None
+    ):
+        evidence["component_id"], evidence["accession"] = _bound_enzyme_scope(
+            business, catalytic, evidence
+        )
     evidence.update(
         source="BioETL reviewed EC",
         release=evidence.get("release") or "validated_sources_v1",
