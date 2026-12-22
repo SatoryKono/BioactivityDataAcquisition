@@ -28,6 +28,7 @@ from bioetl.application.observability.control_plane_evidence import (
     ControlPlaneEvidenceService,
 )
 from bioetl.composition.runtime_builders.config_access import get_settings
+from bioetl.composition.bootstrap.runtime.logger_bootstrap import bootstrap_logger
 from bioetl.composition.observability_runtime import create_run_report_store
 from bioetl.domain.ports import (
     CheckpointPort,
@@ -140,6 +141,11 @@ def _create_control_plane_ports(
     return _RunManifestPorts(
         manifest_port=FileRunManifestStore(
             base_path=output_root / "run_manifest",
+            catalog_index_path=(
+                getattr(settings, "manifest_catalog_index_path", None)
+                or output_root / "_manifest_catalog_index" / "validated.v1.jsonl.gz"
+            ),
+            catalog_logger=bootstrap_logger("manifest_catalog"),
             metrics=metrics,
             replay_object_verifier=ReplayObjectVerifier(
                 config_root=output_root / "effective_config",

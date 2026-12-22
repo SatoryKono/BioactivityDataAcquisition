@@ -326,7 +326,7 @@ jobs:
           IMAGE_REF: bioetl:${{ github.sha }}
         run: |
           set -euo pipefail
-          container_id="$(docker run --detach --rm "${IMAGE_REF}")"
+          container_id="$(docker run --detach "${IMAGE_REF}")"
           cleanup() {
             docker rm --force "${container_id}" >/dev/null 2>&1 || true
           }
@@ -343,7 +343,11 @@ jobs:
             fi
             sleep 2
           done
-          test "${health_status}" = "healthy"
+          if [ "${health_status}" != "healthy" ]; then
+            docker logs "${container_id}"
+            docker inspect "${container_id}" --format '{{json .State}}'
+            exit 1
+          fi
           docker exec "${container_id}" python -c 'import urllib.request; response = urllib.request.urlopen("http://127.0.0.1:8000/health/live", timeout=3); assert response.status == 200; response.read(); print("health_live=ok docker_health=healthy")'
           cleanup
           trap - EXIT

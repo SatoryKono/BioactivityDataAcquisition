@@ -16,7 +16,11 @@ _MAX_BYTES = 16 * 1024 * 1024
 _MAX_ENTRIES = 4096
 
 
-def _signature(info: stat_result) -> tuple[int, ...]:
+type FileStatSignature = tuple[int, ...]
+
+
+def file_stat_signature(info: stat_result) -> FileStatSignature:
+    """Fingerprint identity, content metadata, replacement and permissions."""
     return (
         info.st_dev,
         info.st_ino,
@@ -57,7 +61,7 @@ class FileMetadataIndex:
 
     def _read_current(self, path: Path, key: str) -> str:
         for _ in range(2):
-            before = _signature(path.stat())
+            before = file_stat_signature(path.stat())
             with self._lock:
                 cached = self._entries.get(key)
                 if cached is not None and cached[0] == before:
@@ -65,7 +69,7 @@ class FileMetadataIndex:
                     return cached[1]
                 self._discard(key)
             value = self._project(path.read_text(encoding="utf-8"))
-            if _signature(path.stat()) == before:
+            if file_stat_signature(path.stat()) == before:
                 self._remember(key, before, value)
                 return value
         raise OSError("Catalog file changed during metadata read")

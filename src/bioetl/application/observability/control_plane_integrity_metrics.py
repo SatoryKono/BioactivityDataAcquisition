@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -13,6 +13,7 @@ from bioetl.domain.exceptions import BioETLError
 if TYPE_CHECKING:
     from bioetl.domain.control_plane import RunManifest
     from bioetl.domain.ports import MetricsPort, RunLedgerPort, RunManifestPort
+    from bioetl.domain.types import RunID
 
 MANIFEST_LEDGER_INTEGRITY_METRIC = "bioetl_manifest_ledger_integrity_ratio"
 
@@ -113,13 +114,20 @@ def _entry_identity(entry: RunLedgerEntry) -> tuple[object, ...]:
 def _ledger_matches_manifest(
     manifest: RunManifest,
     ledger_port: RunLedgerPort,
+    history_reader: Callable[[RunID], tuple[RunLedgerEntry, ...] | None] | None = None,
 ) -> bool:
     try:
         entries = tuple(ledger_port.list_entries(manifest.manifest_id))
-        entries_by_run = tuple(ledger_port.list_entries_by_run_id(manifest.run_id))
+        entries_by_run = (
+            history_reader(manifest.run_id)
+            if history_reader is not None
+            else tuple(ledger_port.list_entries_by_run_id(manifest.run_id))
+        )
     except _READ_FAILURES:
         return False
-    return _manifest_ledger_slice_matches(manifest, entries, entries_by_run)
+    return entries_by_run is not None and _manifest_ledger_slice_matches(
+        manifest, entries, entries_by_run
+    )
 
 
 def _manifest_ledger_slice_matches(
@@ -172,15 +180,14 @@ class ControlPlaneIntegrityMetricsService:
 
     def refresh(self) -> tuple[ManifestLedgerIntegritySummary, ...]:
         """Reconcile all persisted manifests and atomically refresh scope ratios."""
-        counts: dict[tuple[str, str], list[int]] = {}
+
+        by_run: dict[RunID, list[RunManifest]] = {}
         for manifest in self.manifest_port.list_all():
-            if not manifest_expects_ledger(manifest):
-                continue
-            scope = (manifest.pipeline_name, manifest.run_type.value)
-            scope_counts = counts.setdefault(scope, [0, 0])
-            scope_counts[
-                0 if _ledger_matches_manifest(manifest, self.ledger_port) else 1
-            ] += 1
+            if manifest_expects_ledger(manifest):
+                by_run.setdefault(manifest.run_id, []).append(manifest)
+        counts: dict[tuple[str, str], list[int]] = {}
+        for run_id, manifests in by_run.items():
+            self._count_run_history(run_id, manifests, counts)
 
         results = tuple(
             ManifestLedgerIntegritySummary(
@@ -202,6 +209,26 @@ class ControlPlaneIntegrityMetricsService:
             )
         self._emitted_scopes = active_scopes
         return results
+
+    def _count_run_history(
+        self,
+        run_id: RunID,
+        manifests: list[RunManifest],
+        counts: dict[tuple[str, str], list[int]],
+    ) -> None:
+        # Read a shared chain once, then release it before the next run. Each
+        # manifest's independently read ledger slice must still match the chain.
+        try:
+            history = tuple(self.ledger_port.list_entries_by_run_id(run_id))
+        except _READ_FAILURES:
+            history = None
+        for manifest in manifests:
+            scope = (manifest.pipeline_name, manifest.run_type.value)
+            scope_counts = counts.setdefault(scope, [0, 0])
+            matches = _ledger_matches_manifest(
+                manifest, self.ledger_port, lambda _run_id: history
+            )
+            scope_counts[0 if matches else 1] += 1
 
     def _set_scope_ratios(
         self,

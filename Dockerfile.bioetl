@@ -118,6 +118,8 @@ COPY --from=builder --chown=999:999 /app/logs /app/logs
 ENV PATH="/app/.venv/bin:/usr/bin"
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
+# The runtime reports mount can be read-only; Docker collects stdout logs.
+ENV BIOETL_LOG_FILE=""
 
 USER 999:999
 
