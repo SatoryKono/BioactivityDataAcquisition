@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from logging import getLogger
-from os import DirEntry, scandir
-from os import name as os_name
 from pathlib import Path
 from stat import S_ISREG
 from threading import Lock
@@ -32,45 +30,39 @@ from bioetl.infrastructure.storage.file_metadata_index import (
 MANIFEST_READ_WORKERS = 8
 
 
-def _entry_signature(entry: DirEntry[str]) -> tuple[str, FileStatSignature] | None:
+def _entry_signature(path: Path) -> tuple[str, FileStatSignature] | None:
     try:
-        # DirEntry.stat() omits inode/device on Windows; use the full path stat.
-        info = Path(entry.path).stat() if os_name == "nt" else entry.stat()
+        info = path.stat()
     except FileNotFoundError:
         return None
-    return (
-        (Path(entry.name).stem, file_stat_signature(info))
-        if S_ISREG(info.st_mode)
-        else None
-    )
+    return (path.stem, file_stat_signature(info)) if S_ISREG(info.st_mode) else None
+
+
+type CatalogPaths = Callable[[], tuple[Iterable[Path], Iterable[Path]]]
 
 
 def _signatures(
-    directory: Path, suffix: str, executor: ThreadPoolExecutor
+    paths: Iterable[Path], executor: ThreadPoolExecutor
 ) -> dict[str, FileStatSignature]:
-    try:
-        with scandir(directory) as scan:
-            entries = [
-                entry
-                for entry in scan
-                if entry.name.endswith(suffix)
-                and not entry.name.endswith(".contract-evidence.json")
-            ]
-    except FileNotFoundError:
-        return {}
     return dict(
-        result
-        for result in executor.map(_entry_signature, entries)
-        if result is not None
+        result for result in executor.map(_entry_signature, paths) if result is not None
     )
 
 
 def _catalog_signature(
-    base_path: Path, executor: ThreadPoolExecutor
+    paths: CatalogPaths, executor: ThreadPoolExecutor
 ) -> CatalogSignature:
+    manifests, indexes = paths()
     return CatalogSignature(
-        manifests=_signatures(base_path, ".json", executor),
-        run_indexes=_signatures(base_path / "_by_run_id", ".txt", executor),
+        manifests=_signatures(
+            (
+                path
+                for path in manifests
+                if not path.name.endswith(".contract-evidence.json")
+            ),
+            executor,
+        ),
+        run_indexes=_signatures(indexes, executor),
     )
 
 
@@ -84,37 +76,37 @@ class RunManifestCatalogReader:
     """
 
     def __init__(self) -> None:
-        self._lock = Lock()
+        self.lock = Lock()
         self._snapshot: CatalogSnapshot | None = None
 
     def read(
         self,
         base_path: Path,
+        paths: CatalogPaths,
         load: Callable[[str, FileStatSignature], RunManifest],
         validate: Callable[[dict[str, RunManifest]], None],
+        executor: ThreadPoolExecutor,
         index_path: Path | None = None,
     ) -> tuple[RunManifest, ...]:
-        with (
-            self._lock,
-            ThreadPoolExecutor(max_workers=MANIFEST_READ_WORKERS) as executor,
-        ):
-            try:
-                return self._read_stable(
-                    base_path, load, validate, executor, index_path
-                )
-            except (OSError, TypeError, ValueError):
-                self._snapshot = None
-                raise
+        """Read under the caller's operation lock and owned executor."""
+        try:
+            return self._read_stable(
+                base_path, paths, load, validate, executor, index_path
+            )
+        except (OSError, TypeError, ValueError):
+            self._snapshot = None
+            raise
 
     def _read_stable(
         self,
         base_path: Path,
+        paths: CatalogPaths,
         load: Callable[[str, FileStatSignature], RunManifest],
         validate: Callable[[dict[str, RunManifest]], None],
         executor: ThreadPoolExecutor,
         index_path: Path | None,
     ) -> tuple[RunManifest, ...]:
-        signature = _catalog_signature(base_path, executor)
+        signature = _catalog_signature(paths, executor)
         if self._snapshot is not None and self._snapshot.signature == signature:
             return self._snapshot.ordered
         previous = self._snapshot
@@ -128,7 +120,7 @@ class RunManifestCatalogReader:
                     signature, previous, load, validate, executor
                 )
             except (OSError, TypeError, ValueError):
-                current = _catalog_signature(base_path, executor)
+                current = _catalog_signature(paths, executor)
                 if signature == current:
                     if not loaded_index:
                         raise
@@ -138,7 +130,7 @@ class RunManifestCatalogReader:
                     loaded_index = False
                 signature = current
                 continue
-            current = _catalog_signature(base_path, executor)
+            current = _catalog_signature(paths, executor)
             if signature == current and len(snapshot.by_file) == len(
                 signature.manifests
             ):

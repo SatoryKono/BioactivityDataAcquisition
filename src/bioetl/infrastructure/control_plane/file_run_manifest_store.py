@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -29,6 +30,7 @@ from bioetl.infrastructure.control_plane._read_metrics import (
     emit_control_plane_read_metrics,
 )
 from bioetl.infrastructure.control_plane._run_manifest_catalog_reader import (
+    MANIFEST_READ_WORKERS,
     RunManifestCatalogReader,
 )
 from bioetl.infrastructure.control_plane._run_manifest_scope_index import (
@@ -54,6 +56,8 @@ from bioetl.infrastructure.storage.file_metadata_index import (
 )
 
 __all__ = ["FileRunManifestStore", "RunManifestStoreCorruptionError"]
+
+_MANIFEST_READ_WORKERS = MANIFEST_READ_WORKERS
 
 
 @lru_cache(maxsize=1024)
@@ -294,12 +298,21 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
         started_at = perf_counter()
         status = "success"
         try:
-            manifests = self._catalog_reader.read(
-                self.base_path,
-                self._read_catalog_manifest_file,
-                self._validate_catalog_history,
-                self.catalog_index_path,
-            )
+            with (
+                self._catalog_reader.lock,
+                ThreadPoolExecutor(max_workers=_MANIFEST_READ_WORKERS) as executor,
+            ):
+                manifests = self._catalog_reader.read(
+                    self.base_path,
+                    lambda: (
+                        self.base_path.glob("*.json"),
+                        (self.base_path / "_by_run_id").glob("*.txt"),
+                    ),
+                    self._read_catalog_manifest_file,
+                    self._validate_catalog_history,
+                    executor,
+                    self.catalog_index_path,
+                )
             if not manifests:
                 status = "miss"
             return manifests
