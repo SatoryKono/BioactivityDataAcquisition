@@ -1,0 +1,378 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "781579ec6e624e126e45663562f4b13a309d6045",
+  "source_ref": "e8ac00182e328f4bffda56ecbf7013a3a8a84374",
+  "source_reviews": {
+    "src/bioetl/composition/bootstrap/cli/lock.py": "Propagate the existing exact replay intent into the physical target guard before workflow writers execute under the existing lock. Operational incremental writes and local qualification replay retain separate physical admission. No new resource acquisition.",
+    "src/bioetl/composition/bootstrap/cli/noop.py": "Carry the actual exact replay flag in the existing pipeline intent. No new resource acquisition.",
+    "src/bioetl/composition/factories/services/preflight.py": "Pass the actual exact replay flag from the preflight to the existing physical target guard; preserve both real writer resolvers and dependency validation. No new acquisition.",
+    "src/bioetl/infrastructure/config/pipeline_config_api.py": "Require exact loaded V40 release profile and validated external operational admission outside the isolated qualification scope. Existing V37 configuration admission and per-call configuration reads retain their ownership; new receipt reads are owned by the operational binder and receipt module.",
+    "src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py": "Validate prior and actually restored Delta snapshots under the merged writer lock with operation-local DeltaTable instances and no global retention. V40 journal reads use strict JSON. Replace the old fixed temporary Path.write_bytes with the existing atomic_write_bytes primitive whose lexical stream/temp lifecycle is explicitly reviewed, preserving the verified journal path and atomic publication; no write through the historical fixed leaf.",
+    "src/bioetl/infrastructure/storage/composite_target_pair_recovery.py": "Validate the physical and authoritative V40 pair before and under the established merged writer lock, verify the historical restore target and actual restore receipt before evidence abandonment, and use the existing recovery helpers and closure. Existing V37 recovery remains, with the same fail-closed verification. No new direct resource acquisition or lock lifetime.",
+    "src/bioetl/infrastructure/storage/target_classification_guard.py": "Keep isolated qualification and exact replay on their existing scoped guard, validate external V40 admission and exact physical table pair for ordinary writers, and re-export the pure contract mapping from its leaf. Delegate storage reads to the existing table reader and new operation-local binder. No direct acquisition change.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_state.py": "Import the same pure physical contract mapping from its new owning leaf, preserving migration authorization and all state transitions. No new acquisition.",
+    "src/bioetl/infrastructure/storage/target_classification_table.py": "Open an explicitly requested historical Delta version using the existing local reader, keeping the current snapshot path, Delta metadata ownership, and deferred projection marker validation. Both handles remain operation-scoped with no process-global retention.",
+    "src/bioetl/infrastructure/storage/target_contract_transition.py": "Move the pure profile-to-contract mapping and unchanged unsupported-profile exception into this physical contract leaf. No resource acquisition.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_pins.py": "Validate the supplied native V40 qualification and rollback evidence against exact release and table identity pins using in-memory records. Retain the existing borrowed Delta key-set readback helper; no new direct acquisition.",
+    "src/bioetl/infrastructure/storage/target_v40_operational_admission.py": "Load and hash the exact approved immutable policy, profile and two config byte streams through bounded Path.read_bytes; verify native supplied evidence and loaded profile. Open operation-local Delta snapshots for the actual four writer identities and retained activation history, require exact initial files and monotonic ordinary versions, and delegate manifest hashing to existing local helpers. Recovery receives the existing evidence store root and pins without constructing or retaining the store. No global handle, real activation, or changed runtime resource lifetime.",
+    "src/bioetl/infrastructure/storage/target_v40_operational_receipt.py": "Read the exact versioned external owner decision receipt and authority evidence files through Path.read_bytes after absolute local path/redirect checks. Each convenience read owns and closes its stream, returns bytes, enforces strict keys and matching hashes/roles. In-memory models validate all exact scope identities and approvals. No network or production activation.",
+    "src/bioetl/infrastructure/storage/target_v40_qualification.py": "Fence isolated V40 recovery and replay evidence paths inside the existing unredirected qualification occurrence. Reuse the same lexical ContextVar scope and path checks; no new resource acquisition."
+  },
+  "line_updates": {
+    "src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py": {
+      "210": 350
+    }
+  },
+  "reference_moves": [
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file",
+      "fields": [
+        "creation_sites"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py",
+        "line": 200,
+        "expression": "tmp_path.write_bytes(canonical_json_bytes(payload))"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py",
+        "line": 322,
+        "scope": "write_journal",
+        "call": "atomic_write_bytes",
+        "expression": "atomic_write_bytes(ctx.journal_path, canonical_json_bytes(payload))"
+      }
+    }
+  ],
+  "shutdown_contract_updates": [
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file",
+      "target": {
+        "file": "src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py",
+        "line": 322,
+        "scope": "write_journal",
+        "call": "atomic_write_bytes",
+        "expression": "atomic_write_bytes(ctx.journal_path, canonical_json_bytes(payload))"
+      },
+      "expected_contract": "Path.write_bytes opens and closes the temporary journal file internally before atomic replace.",
+      "contract": "Canonical atomic_write_bytes delegates lexical exclusive mkstemp creation and os.fdopen stream closure to atomic_write, then publishes by atomic replace and cleans its owned temporary file on error. No fixed journal temporary leaf is opened by this call; no stream is retained."
+    }
+  ],
+  "resource_updates": {
+    "iuphar.bioetl.infrastructure.storage.target_classification_guard.delta": {
+      "creator": [
+        "open_target_table",
+        "verify_restore_target",
+        "verify_restored_pair",
+        "_verify_table",
+        "_verify_activation_snapshot"
+      ],
+      "owner": "Operation-local target table readers, guarded Composite recovery journal and V40 operational admission binder; no global Delta owner.",
+      "call_path": [
+        "target_classification_guard -> bioetl.infrastructure.storage.target_classification_table.open_target_table -> DeltaTable",
+        "recover_composite_target_pair -> verify_restore_target / verify_restored_pair -> historical DeltaTable",
+        "assert_v40_operational_pair -> _verify_table / _verify_activation_snapshot -> DeltaTable"
+      ],
+      "shutdown_contract": "DeltaTable reads and checked operations complete in the operation scope; historical/current table objects are not stored on a global owner. Existing static/runtime qualification status unchanged."
+    },
+    "iuphar.bioetl.infrastructure.storage.target_classification_migration.file": {
+      "creator": [
+        "_lock",
+        "_restore_dependencies",
+        "_save",
+        "promote_target_migration",
+        "rollback_target_migration",
+        "write_journal",
+        "_validate_policy",
+        "_evidence_bytes",
+        "load_v40_operational_receipt",
+        "read_existing_journal"
+      ],
+      "owner": "Operation-local IUPHAR migration journal, Composite pair recovery, V40 admission and receipt readers; canonical atomic helper owns its exclusive temp file lifecycle.",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_classification_migration -> _save -> temporary.write_bytes",
+        "bioetl.infrastructure.storage.target_classification_migration -> _lock -> path.open",
+        "bioetl.infrastructure.storage.target_classification_migration -> promote_target_migration -> (checked['backup'] / _JOURNAL_JSON).read_bytes",
+        "bioetl.infrastructure.storage.target_classification_migration -> rollback_target_migration -> (checked['backup'] / _JOURNAL_JSON).read_bytes",
+        "bioetl.infrastructure.storage.target_classification_migration -> _restore_dependencies -> source.read_bytes",
+        "recover_composite_target_pair -> write_journal -> atomic_write_bytes -> atomic_write",
+        "load_v40_operational_admission -> _validate_policy -> Path.read_bytes",
+        "load_v40_operational_receipt -> _evidence_bytes -> Path.read_bytes"
+      ],
+      "shutdown_contract": "Path reads and existing open operations close their lexical streams; atomic_write_bytes owns and closes the exclusive temporary stream before replace, and removes its temporary file on failure. No globally retained stream."
+    }
+  },
+  "additional_sites": {
+    "iuphar.bioetl.infrastructure.storage.target_classification_guard.delta": [
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py",
+          "line": 203,
+          "scope": "verify_restore_target",
+          "call": "DeltaTable",
+          "expression": "DeltaTable(str(ctx.silver))"
+        },
+        "shutdown": "DeltaTable belongs to this operation-local historical/current read or checked recovery snapshot; its native operation returns without persistent/global retention. Runtime closure remains NOT_RUN_12553."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py",
+          "line": 204,
+          "scope": "verify_restore_target",
+          "call": "DeltaTable",
+          "expression": "DeltaTable(str(ctx.silver), version=version)"
+        },
+        "shutdown": "DeltaTable belongs to this operation-local historical/current read or checked recovery snapshot; its native operation returns without persistent/global retention. Runtime closure remains NOT_RUN_12553."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py",
+          "line": 247,
+          "scope": "verify_restored_pair",
+          "call": "DeltaTable",
+          "expression": "DeltaTable(str(ctx.silver), version=plan.silver_version_before - 1)"
+        },
+        "shutdown": "DeltaTable belongs to this operation-local historical/current read or checked recovery snapshot; its native operation returns without persistent/global retention. Runtime closure remains NOT_RUN_12553."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py",
+          "line": 250,
+          "scope": "verify_restored_pair",
+          "call": "DeltaTable",
+          "expression": "DeltaTable(str(ctx.silver), version=silver_after)"
+        },
+        "shutdown": "DeltaTable belongs to this operation-local historical/current read or checked recovery snapshot; its native operation returns without persistent/global retention. Runtime closure remains NOT_RUN_12553."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py",
+          "line": 251,
+          "scope": "verify_restored_pair",
+          "call": "DeltaTable",
+          "expression": "DeltaTable(str(ctx.gold), version=gold_after)"
+        },
+        "shutdown": "DeltaTable belongs to this operation-local historical/current read or checked recovery snapshot; its native operation returns without persistent/global retention. Runtime closure remains NOT_RUN_12553."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/target_classification_table.py",
+          "line": 56,
+          "scope": "open_target_table",
+          "call": "DeltaTable",
+          "expression": "DeltaTable(str(path), version=version)"
+        },
+        "shutdown": "DeltaTable belongs to this operation-local historical/current read or checked recovery snapshot; its native operation returns without persistent/global retention. Runtime closure remains NOT_RUN_12553."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/target_v40_operational_admission.py",
+          "line": 156,
+          "scope": "_verify_table",
+          "call": "DeltaTable",
+          "expression": "DeltaTable(str(path))"
+        },
+        "shutdown": "DeltaTable belongs to this operation-local historical/current read or checked recovery snapshot; its native operation returns without persistent/global retention. Runtime closure remains NOT_RUN_12553."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/target_v40_operational_admission.py",
+          "line": 206,
+          "scope": "_verify_activation_snapshot",
+          "call": "DeltaTable",
+          "expression": "DeltaTable(str(path), version=pin.delta_version)"
+        },
+        "shutdown": "DeltaTable belongs to this operation-local historical/current read or checked recovery snapshot; its native operation returns without persistent/global retention. Runtime closure remains NOT_RUN_12553."
+      }
+    ],
+    "iuphar.bioetl.infrastructure.storage.target_classification_migration.file": [
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/target_v40_operational_admission.py",
+          "line": 44,
+          "scope": "_validate_policy",
+          "call": "_absolute_path(root / 'candidate-v4/admission-v1.json').read_bytes",
+          "expression": "_absolute_path(root / 'candidate-v4/admission-v1.json').read_bytes()"
+        },
+        "shutdown": "Path.read_bytes owns and closes its local stream before returning exact bytes; no stream is retained by the caller."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/target_v40_operational_admission.py",
+          "line": 59,
+          "scope": "_validate_policy",
+          "call": "profile_manifest.read_bytes",
+          "expression": "profile_manifest.read_bytes()"
+        },
+        "shutdown": "Path.read_bytes owns and closes its local stream before returning exact bytes; no stream is retained by the caller."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/target_v40_operational_admission.py",
+          "line": 62,
+          "scope": "_validate_policy",
+          "call": "_absolute_path(config / 'entities/chembl/target.yaml').read_bytes",
+          "expression": "_absolute_path(config / 'entities/chembl/target.yaml').read_bytes()"
+        },
+        "shutdown": "Path.read_bytes owns and closes its local stream before returning exact bytes; no stream is retained by the caller."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/target_v40_operational_admission.py",
+          "line": 63,
+          "scope": "_validate_policy",
+          "call": "_absolute_path(config / 'composites/target.yaml').read_bytes",
+          "expression": "_absolute_path(config / 'composites/target.yaml').read_bytes()"
+        },
+        "shutdown": "Path.read_bytes owns and closes its local stream before returning exact bytes; no stream is retained by the caller."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/target_v40_operational_receipt.py",
+          "line": 214,
+          "scope": "_evidence_bytes",
+          "call": "path.read_bytes",
+          "expression": "path.read_bytes()"
+        },
+        "shutdown": "Path.read_bytes owns and closes its local stream before returning exact bytes; no stream is retained by the caller."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/target_v40_operational_receipt.py",
+          "line": 424,
+          "scope": "load_v40_operational_receipt",
+          "call": "path.read_bytes",
+          "expression": "path.read_bytes()"
+        },
+        "shutdown": "Path.read_bytes owns and closes its local stream before returning exact bytes; no stream is retained by the caller."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py",
+          "line": 348,
+          "scope": "read_existing_journal",
+          "call": "ctx.journal_path.read_bytes",
+          "expression": "ctx.journal_path.read_bytes()"
+        },
+        "shutdown": "Path.read_bytes owns and closes its local stream before returning exact bytes; no stream is retained by the caller."
+      }
+    ]
+  },
+  "additional_bindings": {
+    "iuphar.bioetl.infrastructure.storage.target_classification_guard.delta": [
+      {
+        "file": "src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py",
+        "line": 203,
+        "scope": "verify_restore_target",
+        "call": "DeltaTable",
+        "expression": "DeltaTable(str(ctx.silver))"
+      },
+      {
+        "file": "src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py",
+        "line": 204,
+        "scope": "verify_restore_target",
+        "call": "DeltaTable",
+        "expression": "DeltaTable(str(ctx.silver), version=version)"
+      },
+      {
+        "file": "src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py",
+        "line": 247,
+        "scope": "verify_restored_pair",
+        "call": "DeltaTable",
+        "expression": "DeltaTable(str(ctx.silver), version=plan.silver_version_before - 1)"
+      },
+      {
+        "file": "src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py",
+        "line": 250,
+        "scope": "verify_restored_pair",
+        "call": "DeltaTable",
+        "expression": "DeltaTable(str(ctx.silver), version=silver_after)"
+      },
+      {
+        "file": "src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py",
+        "line": 251,
+        "scope": "verify_restored_pair",
+        "call": "DeltaTable",
+        "expression": "DeltaTable(str(ctx.gold), version=gold_after)"
+      },
+      {
+        "file": "src/bioetl/infrastructure/storage/target_classification_table.py",
+        "line": 56,
+        "scope": "open_target_table",
+        "call": "DeltaTable",
+        "expression": "DeltaTable(str(path), version=version)"
+      },
+      {
+        "file": "src/bioetl/infrastructure/storage/target_v40_operational_admission.py",
+        "line": 156,
+        "scope": "_verify_table",
+        "call": "DeltaTable",
+        "expression": "DeltaTable(str(path))"
+      },
+      {
+        "file": "src/bioetl/infrastructure/storage/target_v40_operational_admission.py",
+        "line": 206,
+        "scope": "_verify_activation_snapshot",
+        "call": "DeltaTable",
+        "expression": "DeltaTable(str(path), version=pin.delta_version)"
+      }
+    ],
+    "iuphar.bioetl.infrastructure.storage.target_classification_migration.file": [
+      {
+        "file": "src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py",
+        "line": 322,
+        "scope": "write_journal",
+        "call": "atomic_write_bytes",
+        "expression": "atomic_write_bytes(ctx.journal_path, canonical_json_bytes(payload))"
+      },
+      {
+        "file": "src/bioetl/infrastructure/storage/target_v40_operational_admission.py",
+        "line": 44,
+        "scope": "_validate_policy",
+        "call": "_absolute_path(root / 'candidate-v4/admission-v1.json').read_bytes",
+        "expression": "_absolute_path(root / 'candidate-v4/admission-v1.json').read_bytes()"
+      },
+      {
+        "file": "src/bioetl/infrastructure/storage/target_v40_operational_admission.py",
+        "line": 59,
+        "scope": "_validate_policy",
+        "call": "profile_manifest.read_bytes",
+        "expression": "profile_manifest.read_bytes()"
+      },
+      {
+        "file": "src/bioetl/infrastructure/storage/target_v40_operational_admission.py",
+        "line": 62,
+        "scope": "_validate_policy",
+        "call": "_absolute_path(config / 'entities/chembl/target.yaml').read_bytes",
+        "expression": "_absolute_path(config / 'entities/chembl/target.yaml').read_bytes()"
+      },
+      {
+        "file": "src/bioetl/infrastructure/storage/target_v40_operational_admission.py",
+        "line": 63,
+        "scope": "_validate_policy",
+        "call": "_absolute_path(config / 'composites/target.yaml').read_bytes",
+        "expression": "_absolute_path(config / 'composites/target.yaml').read_bytes()"
+      },
+      {
+        "file": "src/bioetl/infrastructure/storage/target_v40_operational_receipt.py",
+        "line": 214,
+        "scope": "_evidence_bytes",
+        "call": "path.read_bytes",
+        "expression": "path.read_bytes()"
+      },
+      {
+        "file": "src/bioetl/infrastructure/storage/target_v40_operational_receipt.py",
+        "line": 424,
+        "scope": "load_v40_operational_receipt",
+        "call": "path.read_bytes",
+        "expression": "path.read_bytes()"
+      },
+      {
+        "file": "src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py",
+        "line": 348,
+        "scope": "read_existing_journal",
+        "call": "ctx.journal_path.read_bytes",
+        "expression": "ctx.journal_path.read_bytes()"
+      }
+    ]
+  }
+}
