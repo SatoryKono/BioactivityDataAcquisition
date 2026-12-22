@@ -590,7 +590,7 @@
   "normalization_profile": {
     "ref": "chembl.target",
     "version": "1.0.0",
-    "hash": "fd5b33c483bfe3eade7b3771c524bcf6266d4b853fb677235221598bec24e2d9"
+    "hash": "405e1c297c896711caeddafdd3082aba47ac4bffffa13a0f87069dbc77ec6dd8"
   },
   "x-bioetl-schema-sha256": "4054febb375e90ad4131db4bc9601349d8abab1cb2c0a8653f24f09243f8cf64",
   "x-bioetl-physical-contract": "3.5.0",
