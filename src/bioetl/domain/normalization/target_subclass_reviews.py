@@ -296,24 +296,28 @@ def confirmed_nuclear_receptor(row: Mapping[str, object]) -> bool:
     )
 
 
+def _invalid_nuclear_spelling(row: Mapping[str, object], labels: list[object]) -> bool:
+    legacy = (NUCLEAR_RECEPTOR_SUBCLASS, f"Receptor.{NUCLEAR_RECEPTOR_SUBCLASS}")
+    scalar = (row.get("local_class"), row.get("target_working_subclass"))
+    return any(value in legacy for value in scalar) or any(
+        label in (*legacy, NUCLEAR_WORKING) for label in labels
+    )
+
+
 def valid_nuclear_membership(row: Mapping[str, object], labels: list[object]) -> bool:
     """Only a matched receptor supports the singular/plural V4 pair."""
     working = row.get("target_working_subclass")
-    forbidden = (NUCLEAR_RECEPTOR_SUBCLASS, f"Receptor.{NUCLEAR_RECEPTOR_SUBCLASS}")
-    if row.get("local_class") in forbidden or working in forbidden:
-        return False
-    if any(label in (*forbidden, NUCLEAR_WORKING) for label in labels):
+    if _invalid_nuclear_spelling(row, labels):
         return False
     if NUCLEAR_HORMONE not in labels and working not in (
         NUCLEAR_HORMONE,
         NUCLEAR_WORKING,
     ):
         return True
-    return (
-        row.get("effective_class") == "Receptor"
-        and labels == [NUCLEAR_HORMONE]
-        and confirmed_nuclear_receptor(row)
-    )
+    return (row.get("effective_class"), labels) == (
+        "Receptor",
+        [NUCLEAR_HORMONE],
+    ) and confirmed_nuclear_receptor(row)
 
 
 def projects_effective_subclass(row: Mapping[str, object]) -> bool:

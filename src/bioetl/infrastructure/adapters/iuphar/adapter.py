@@ -61,10 +61,8 @@ class IupharTargetClassificationAdapter:
         validate_adapter_compatibility(profile, table_contract=table_contract)
         self._profile = profile
         self._include_effective_subclass = table_contract in {"3.7.0", "4.0.0"}
-        self._include_ec = self._include_effective_subclass or table_contract in {
-            "3.5.0",
-            "3.6.0",
-        }
+        ec_only = table_contract in {"3.5.0", "3.6.0"}
+        self._include_ec = ec_only or self._include_effective_subclass
         self._include_subclass = self._include_ec or table_contract == "3.4.0"
         self._include_extended = self._include_subclass or table_contract == "3.3.0"
         self._include_detail = self._include_extended or table_contract == "3.2.0"
@@ -144,11 +142,8 @@ class IupharTargetClassificationAdapter:
         for item in inputs:
             result = results[item.input_row_id]
             row = rows_by_id.get(item.input_row_id)
-            reason = (
-                result.diagnostic_codes[0]
-                if row is None and result.diagnostic_codes
-                else None
-            )
+            codes = result.diagnostic_codes
+            reason = codes[0] if row is None and codes else None
             extra = subclass_projection(
                 item.business_data,
                 row,

@@ -141,11 +141,7 @@ def _held_evidence(items: tuple[SubclassProposal, ...]) -> frozenset[str]:
     return frozenset(item.evidence_hash for item in items if item.verdict != "APPLY")
 
 
-def _check_proposal(
-    policy: CandidatePolicy, parent: str, item: SubclassProposal
-) -> None:
-    if item.label.strip() in {"", "Uncharacterized proteins"}:
-        raise ValueError("Missing or terminal subclass cannot be assigned")
+def _check_nuclear_proposal(parent: str, item: SubclassProposal) -> None:
     if item.label in (NUCLEAR_RECEPTOR_SUBCLASS, NUCLEAR_HORMONE):
         raise ValueError("Invalid nuclear working label")
     if item.label == NUCLEAR_WORKING and (parent, item.source) != (
@@ -153,6 +149,14 @@ def _check_proposal(
         "official",
     ):
         raise ValueError("Nuclear membership requires official receptor evidence")
+
+
+def _check_proposal(
+    policy: CandidatePolicy, parent: str, item: SubclassProposal
+) -> None:
+    if item.label.strip() in {"", "Uncharacterized proteins"}:
+        raise ValueError("Missing or terminal subclass cannot be assigned")
+    _check_nuclear_proposal(parent, item)
     allowed = {
         "owner": policy.vocabulary,
         "multi_ec": frozenset({("Enzyme", "Multifunctional")}),
