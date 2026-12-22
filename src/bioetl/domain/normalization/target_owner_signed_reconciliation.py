@@ -61,6 +61,7 @@ ANSWERS = (
 )
 _FIELDS = ("review_card_id", *NEUTRAL, *ANSWERS)
 _VERDICTS = {"APPROVED", "HOLD", "REJECT", "ABSTAIN"}
+_UTC_OFFSET = "+00:00"
 
 
 def _sha(data: bytes) -> str:
@@ -183,9 +184,11 @@ def _signed_verdicts(
         )
     ):
         raise ValueError("Signed card lacks explicit review verdicts")
-    review_date = datetime.fromisoformat(card["review_date_utc"].replace("Z", "+00:00"))
-    signed = datetime.fromisoformat(card["signed_at"].replace("Z", "+00:00"))
-    frozen = datetime.fromisoformat(signed_at.replace("Z", "+00:00"))
+    review_date = datetime.fromisoformat(
+        card["review_date_utc"].replace("Z", _UTC_OFFSET)
+    )
+    signed = datetime.fromisoformat(card["signed_at"].replace("Z", _UTC_OFFSET))
+    frozen = datetime.fromisoformat(signed_at.replace("Z", _UTC_OFFSET))
     later = (
         signed > frozen if frozen.tzinfo is not None else signed.date() > frozen.date()
     )
@@ -311,13 +314,11 @@ def _reconcile_decision(
     return signed, reconciliation_reason
 
 
-def verify_signed_reconciliation(
-    owner_raw: bytes,
+def _normalized_decisions(
     frozen: Mapping[str, OwnerReview],
     review: Mapping[str, object],
-    artifacts: OwnerReviewArtifacts,
-) -> Mapping[str, tuple[dict[str, str], str]]:
-    """Account for the private case map, signed dispositions and exact normalized roster."""
+) -> dict[str, Mapping[str, object]]:
+    """Verify the unique and complete roster against the certified digest."""
     raw_decisions = review.get("decisions")
     if not isinstance(raw_decisions, list) or not all(
         isinstance(row, dict) and isinstance(row.get("target_id"), str)
@@ -334,6 +335,41 @@ def verify_signed_reconciliation(
         raise ValueError(
             "Normalized decision roster does not match the certified reconciliation"
         )
+    return decisions
+
+
+def _mapped_card(
+    case: Mapping[str, object],
+    cards: Mapping[str, Mapping[str, str]],
+    mapped_cards: set[str],
+    review: Mapping[str, object],
+) -> tuple[str, Mapping[str, str]]:
+    """Bind one fresh coordinator case to its frozen card and formal reviewer."""
+    card_id = case.get("review_card_id")
+    if not isinstance(card_id, str) or card_id in mapped_cards or card_id not in cards:
+        raise ValueError("Unknown or repeated coordinator-mapped review card")
+    card = cards[card_id]
+    if case.get("target_id") != card["target_id"] or case.get(
+        "neutral_tuple_sha256"
+    ) != _sha(_canonical(_neutral(card))):
+        raise ValueError("Coordinator case-to-card identity or fingerprint mismatch")
+    _signed_verdicts(
+        card,
+        str(review["independent_reviewer"]),
+        str(review["review_type"]),
+        str(review["signed_at"]),
+    )
+    return card_id, card
+
+
+def verify_signed_reconciliation(
+    owner_raw: bytes,
+    frozen: Mapping[str, OwnerReview],
+    review: Mapping[str, object],
+    artifacts: OwnerReviewArtifacts,
+) -> Mapping[str, tuple[dict[str, str], str]]:
+    """Account for the private case map, signed dispositions and exact normalized roster."""
+    decisions = _normalized_decisions(frozen, review)
     cards = _signed_cards(artifacts)
     sources = _source_records(owner_raw)
     owners: set[str] = set()
@@ -341,27 +377,8 @@ def verify_signed_reconciliation(
     mapped_cards: set[str] = set()
     signed_verdicts: dict[str, tuple[dict[str, str], str]] = {}
     for case in _case_map(artifacts.case_map):
-        card_id = case.get("review_card_id")
-        if (
-            not isinstance(card_id, str)
-            or card_id in mapped_cards
-            or card_id not in cards
-        ):
-            raise ValueError("Unknown or repeated coordinator-mapped review card")
-        card = cards[card_id]
+        card_id, card = _mapped_card(case, cards, mapped_cards, review)
         target = card["target_id"]
-        if case.get("target_id") != target or case.get("neutral_tuple_sha256") != _sha(
-            _canonical(_neutral(card))
-        ):
-            raise ValueError(
-                "Coordinator case-to-card identity or fingerprint mismatch"
-            )
-        _signed_verdicts(
-            card,
-            str(review["independent_reviewer"]),
-            str(review["review_type"]),
-            str(review["signed_at"]),
-        )
         mapped_cards.add(card_id)
         if case.get("cohort") == "RF-003" and target in frozen and target not in owners:
             prior = frozen[target]

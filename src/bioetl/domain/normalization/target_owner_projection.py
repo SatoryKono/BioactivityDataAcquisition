@@ -42,6 +42,9 @@ from bioetl.domain.normalization.target_working_subclass_sync import (
 )
 
 if TYPE_CHECKING:
+    from bioetl.domain.normalization.target_classification_correction_contract import (
+        CandidateCorrection,
+    )
     from bioetl.domain.normalization.target_owner_release import VerifiedOwnerRelease
     from bioetl.domain.normalization.target_owner_review import OwnerReview
 
@@ -227,7 +230,7 @@ def _authorize_layer(
         <= authority.roles
     ):
         raise ValueError("Owner operation lacks formal review and write authority")
-    req = replace(
+    req: CandidateCorrection = replace(
         prior,
         decision_id=authority.decision_id,
         supersedes=prior.decision_id,
