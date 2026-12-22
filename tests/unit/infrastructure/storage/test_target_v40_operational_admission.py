@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
+from copy import deepcopy
 from dataclasses import asdict, replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -516,6 +517,54 @@ def test_operational_physical_mismatch_fails_closed(admitted, corruption, tmp_pa
         )
 
 
+@pytest.mark.parametrize(
+    ("case", "match"),
+    [
+        ("baseline_root", "baseline source or root pins"),
+        ("baseline_release", "baseline release pins"),
+        ("baseline_partial", "baseline requires four tables"),
+        ("baseline_version", "table identity differs"),
+        ("rollback_phase", "completed qualification-only journal"),
+        ("rollback_legacy_contract", "legacy baseline is missing or invalid"),
+        ("rollback_legacy_partial", "legacy baseline is incomplete"),
+        ("rollback_legacy_cohort", "legacy table cohorts differ"),
+        ("rollback_binding", "active binding does not select"),
+    ],
+)
+def test_native_evidence_cannot_be_authorized_only_by_matching_hashes(
+    admitted, case, match
+):
+    baseline = deepcopy(admitted["baseline"])
+    journal = deepcopy(admitted["rollback_journal"])
+    binding = deepcopy(admitted["rollback_binding"])
+    # Recompute every receipt and approval SHA, proving the native semantic checks
+    # reject even an internally consistent but invalid approved evidence bundle.
+    if case == "baseline_root":
+        baseline["data_root"] = str(admitted["workspace"])
+    elif case == "baseline_release":
+        baseline["release_pins"]["rules_version"] = "different-rules"
+    elif case == "baseline_partial":
+        baseline["tables"].pop()
+    elif case == "baseline_version":
+        baseline["tables"][0]["delta_version"] += 1
+    elif case == "rollback_phase":
+        journal["phase"] = "active"
+    elif case == "rollback_legacy_contract":
+        journal["legacy_baseline"]["standalone_contract"] = "4.0.0"
+    elif case == "rollback_legacy_partial":
+        journal["legacy_baseline"]["tables"].pop()
+    elif case == "rollback_legacy_cohort":
+        journal["legacy_baseline"]["tables"][0]["row_count"] += 1
+    elif case == "rollback_binding":
+        binding["data_root"] = str(admitted["data"])
+    admitted["doc"]["evidence"] = _evidence(
+        admitted["evidence"], admitted["scope"], baseline, journal, binding
+    )
+    _json(admitted["receipt"], admitted["doc"])
+    with pytest.raises(ValueError, match=match):
+        load_v40_operational_admission(admitted["receipt"])
+
+
 def test_padded_owner_identity_cannot_self_certify_independent_review(
     admitted, monkeypatch
 ):
@@ -717,6 +766,60 @@ def test_v40_recovery_rejects_redirected_fixed_temporary_leaf(admitted, tmp_path
     assert sentinel.read_bytes() == b"preserve-original"
     assert not (recovery_root / "journal.json").exists()
     assert DeltaTable(str(silver)).version() == 1
+
+
+def test_v40_partial_pair_recovers_inside_qualification_without_live_admission(
+    admitted,
+):
+    admitted["receipt"].unlink()
+    silver, gold = admitted["pairs"]["composite"]
+    store = admitted["store"]
+    failed, _ = _seal(store, "qualified-failure", silver, gold)
+    _write(silver, "CHEMBL43", failed)
+    store.mark_run_incomplete(
+        run_id="qualified-failure",
+        stage="publish",
+        reason="gold failed",
+        expected_row_ids=(),
+    )
+    recovery_root = admitted["data"] / "output/control/recovery/qualified-failure"
+    kwargs = {
+        "silver_path": silver,
+        "gold_path": gold,
+        "silver_table": "composite/target",
+        "gold_table": "composite/target",
+        "evidence_store": store,
+        "run_id": "qualified-failure",
+        "attempt_id": "attempt-1",
+        "recovery_root": recovery_root,
+        "gold_contract_version": "2.0.0",
+        "v40_profile": admitted["profile"],
+        "v40_evidence_root": admitted["evidence_root"],
+    }
+    with isolated_target_qualification_destinations(
+        workspace=admitted["workspace"],
+        rehearsal_root=admitted["occurrence"],
+        standalone=admitted["pairs"]["chembl"],
+        composite=(silver, gold),
+    ):
+        with pytest.raises(ValueError, match="disjoint paths"):
+            recovery.recover_composite_target_pair(
+                **{**kwargs, "recovery_root": admitted["evidence_root"] / "recovery"}
+            )
+        assert DeltaTable(str(silver)).version() == 1
+        assert (
+            store.inspect_run(run_id="qualified-failure").status == "recovery_required"
+        )
+        result = recovery.recover_composite_target_pair(**kwargs)
+        assert result.silver_version_after == 2
+        assert result.gold_version_after == 0
+        assert recovery.recover_composite_target_pair(**kwargs) == result
+    assert not admitted["receipt"].exists()
+    assert DeltaTable(str(silver)).version() == 2
+    outcome = (
+        admitted["evidence_root"] / "qualified-failure/attempts/attempt-1/outcome.json"
+    )
+    assert json.loads(outcome.read_bytes()) == {"status": "abandoned"}
 
 
 def test_v40_qualification_remains_separate_from_operational_receipt(admitted):
