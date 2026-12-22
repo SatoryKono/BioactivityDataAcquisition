@@ -21,6 +21,9 @@ from bioetl.domain.normalization.target_subclass_reviews import (
     WORKING_REVIEW_SOURCE,
     valid_reviewed_working_subclass,
 )
+from bioetl.domain.normalization.target_working_subclass_sync import (
+    has_unbound_candidate_axis,
+)
 
 type _Record = Mapping[str, object]
 
@@ -37,6 +40,10 @@ _FALLBACK_REASONS = {
 }
 
 
+def _has_parent_or_no_labels(parent: object, labels: object) -> bool:
+    return labels in (None, "[]") or (isinstance(parent, str) and bool(parent.strip()))
+
+
 def matches_unprojected_subclasses(row: _Record) -> bool:
     """Keep the selected source labels unless an explicit projection replaces them."""
     current = row.get("effective_subclasses")
@@ -44,9 +51,7 @@ def matches_unprojected_subclasses(row: _Record) -> bool:
         return False
     parent = row.get("effective_class")
     if parent not in ("Receptor", "Ion Channel", "Other Protein Target"):
-        return current in (None, "[]") or (
-            isinstance(parent, str) and bool(parent.strip())
-        )
+        return _has_parent_or_no_labels(parent, current)
     source = row.get("effective_source")
     official = row.get("iuphar_subclasses", "[]")
     if row.get("target_subclass_status") == "official":
@@ -247,20 +252,10 @@ def _assignment(row: _Record, evidence: _Record) -> bool:
     return _reviewed_assignment(row, evidence)
 
 
-def _unbound_axis(row: _Record, accepted: _Record, prefix: str) -> bool:
-    """V37 cannot bind a role reference or even an empty gating claim."""
-    role = prefix + "component_role_ref"
-    gating = prefix + "gating_mechanism"
-    return (
-        gating in row
-        or gating in accepted
-        or role in accepted
-        or _present(row.get(role))
-    )
-
-
 def _sealed_projection(row: _Record, accepted: Mapping[str, str | None]) -> bool:
-    if _unbound_axis(row, accepted, "") or _unbound_axis(row, accepted, _QUALIFIED):
+    if has_unbound_candidate_axis(row, accepted, "") or has_unbound_candidate_axis(
+        row, accepted, _QUALIFIED
+    ):
         return False
     return _FIELDS.issubset(accepted) and all(
         _matches_field(row, name, value) for name, value in accepted.items()
