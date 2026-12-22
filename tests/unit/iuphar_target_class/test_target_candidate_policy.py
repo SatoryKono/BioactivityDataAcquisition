@@ -9,10 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from bioetl.domain.normalization.target_classification_correction_policy import (
+from bioetl.domain.normalization.target_candidate_policy import (
     select_working_subclass,
-)
-from bioetl.domain.normalization.target_classification_correction_contract import (
     BASELINES,
     CANDIDATE_SHA256,
     CandidatePolicy,
@@ -41,7 +39,8 @@ from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v37_normalization_profile,
     target_v40_normalization_profile,
 )
-from bioetl.infrastructure.audit.gold_v13_audit import candidate_coverage, tier
+from bioetl.infrastructure.audit.gold_v13_audit import tier
+from bioetl.infrastructure.audit.subclass_audit import candidate_coverage
 
 pytestmark = pytest.mark.unit
 _ROOT = Path(__file__).resolve().parents[3]
@@ -113,6 +112,7 @@ def review(policy):
         "target_id": req.target_id,
         "entity_id": req.entity_id,
         "primary_component_id": 1576.0,
+        "component_accessions": json.dumps([req.accession]),
         "taxonomy_id": 9606,
         "target_type": req.entity,
         "component_descriptions": descriptions,
@@ -135,6 +135,24 @@ def review(policy):
         "target_subclass_family_catalog_sha256": EFFECTIVE_SUBCLASS_V4_POLICY_SHA256,
     }
     return req, row
+
+
+def test_compact_composite_gold_keeps_the_bound_identity(policy, review):
+    req, row = review
+    layer = "composite_gold_classification_projection"
+    bound = replace(req, snapshot_version=BASELINES[layer] + ":0")
+    with admitted_working_subclasses(policy, [(bound, row)], layer=layer) as sealed:
+        projected = dict(sealed[req.target_id])
+        for field in (
+            "primary_component_id",
+            "target_components",
+            "component_descriptions",
+            "component_accessions",
+        ):
+            projected.pop(field)
+        assert valid_effective_subclasses(projected, projection_version="1.2.0")
+        projected["chembl.target.primary_component_id"] = 1234
+        assert not valid_effective_subclasses(projected, projection_version="1.2.0")
 
 
 def test_projection_is_scoped_and_rejects_forged_owner_evidence(policy, review):
@@ -167,11 +185,26 @@ def test_projection_is_scoped_and_rejects_forged_owner_evidence(policy, review):
             "effective_subclasses",
             "target_subclass_evidence",
             "chembl.target.effective_class",
+            "component_accessions",
+            "chembl.target.component_accessions",
+            "uniprot.protein.accession",
+            "uniprot.idmapping.uniprot_accession",
             "target_subgroup",
         ):
             assert not valid_effective_subclasses(
                 {**projected, field: "tampered"}, projection_version="1.2.0"
             )
+        for key in (
+            "effective_source",
+            "iuphar_class",
+            "iuphar_subclasses",
+            "target_subgroup",
+            "primary_component_id",
+            "component_accessions",
+        ):
+            missing = dict(projected)
+            del missing[key]
+            assert not valid_effective_subclasses(missing, projection_version="1.2.0")
     assert not valid_effective_subclasses(
         projected, projection_version="1.2.0", accepted=projected
     )
@@ -231,6 +264,11 @@ def test_refuse_unbound_sync(policy, review, changes):
         {"decision_status": "requires_review"},
         {"target_subclass_status": "conflicting"},
         {"target_components": "{}"},
+        {"uniprot.protein.accession": "P99999"},
+        {"uniprot.idmapping.uniprot_accession": "P99999"},
+        {"component_accessions": '["P99999"]'},
+        {"chembl.target.component_accessions": '["P99999"]'},
+        {"chembl.target.target_id": "CHEMBL99"},
         {"target_components": "["},
         {"primary_component_id": None},
         {"ec_assignment_status": "multiple_groups"},

@@ -11,10 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from bioetl.domain.normalization.target_classification_correction_policy import (
+from bioetl.domain.normalization.target_candidate_policy import (
     select_working_subclass,
-)
-from bioetl.domain.normalization.target_classification_correction_contract import (
     BASELINES,
     CandidatePolicy,
 )
@@ -30,9 +28,11 @@ from bioetl.infrastructure.storage.target_classification_guard import (
     assert_composite_target_table_compatibility,
     assert_target_table_compatibility,
 )
+from bioetl.infrastructure.config.target_candidate_admission import (
+    load_candidate_policy,
+)
 from bioetl.infrastructure.storage.target_v40_qualification import (
     isolated_target_qualification_destinations,
-    load_candidate_policy,
 )
 
 pytestmark = pytest.mark.unit

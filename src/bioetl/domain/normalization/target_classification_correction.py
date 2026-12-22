@@ -11,27 +11,29 @@ from __future__ import annotations
 import json
 from collections.abc import Iterable, Iterator, Mapping
 from contextlib import contextmanager
-from contextvars import ContextVar
 from types import MappingProxyType
 
-from bioetl.domain.config.target_classification import (
-    target_classification_fields_for_version,
-)
 from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.target_candidate_correction import (
+    candidate_refusal,
+    evaluate_sync,
+)
+from bioetl.domain.normalization.target_candidate_policy import (
+    OWNER_STATUS,
+    CandidatePolicy,
+)
 from bioetl.domain.normalization.target_classification_correction_contract import (
     AUTHORITY_MATRIX,
     CANDIDATE_RULES_VERSION,
     OFFICIAL_PARENT_MISMATCH,
     OFFICIAL_PARENT_MISMATCH_COUNT,
     OPERATIONS,
-    OWNER_STATUS,
     PARENT_CHANGE_COHORT_SIZE,
     PARENT_CHANGE_IDS_SHA256,
     PROFILES,
     REVIEW_STATUSES,
     RULES_VERSION,
     CandidateCorrection,
-    CandidatePolicy,
     CorrectionRequest,
     CorrectionVerdict,
     Operation,
@@ -46,14 +48,13 @@ from bioetl.domain.normalization.target_classification_correction_policy import 
     admission_gate,
     atomic_parent_refusal,
     authority_refusal,
-    candidate_refusal,
     check_precondition,
     check_supersession,
-    evaluate_sync,
     matrix_row,
 )
-from bioetl.domain.normalization.target_effective_subclass_v4 import (
-    EFFECTIVE_SUBCLASS_V4_POLICY_FIELD,
+from bioetl.domain.normalization.target_working_subclass_sync import (
+    _SEALED,
+    matches_working_sync,
 )
 
 __all__ = [
@@ -150,10 +151,6 @@ def official_fields_unchanged(
 
 
 type Row = Mapping[str, object]
-_FIELDS = target_classification_fields_for_version("4.0.0")
-_SEALED: ContextVar[Mapping[str, Row] | None] = ContextVar(
-    "candidate_sync", default=None
-)
 
 
 def _project(req: WorkingSubclassSync, row: Row) -> Row:
@@ -201,52 +198,8 @@ def admitted_working_subclasses(
         sealed[request.target_id] = _project(request, row)
         seen.add(request.decision_id)
     expected = MappingProxyType(sealed)
-    token = _SEALED.set(expected)
+    token = _SEALED.set((layer, expected))
     try:
         yield expected
     finally:
         _SEALED.reset(token)
-
-
-def matches_working_sync(row: Row) -> bool:
-    """Refuse self-certified evidence, stale aliases and unbound owner labels."""
-    scope = _SEALED.get()
-    expected = scope.get(str(row.get("target_id"))) if scope else None
-    if expected is None:
-        return False
-    required = {
-        "target_class_profile_sha256",
-        "target_working_subclass",
-        "target_subclass_status",
-        "effective_class",
-        "effective_subclasses",
-        "decision_status",
-        "target_subclass_evidence",
-        "effective_subclass_projection_version",
-        EFFECTIVE_SUBCLASS_V4_POLICY_FIELD,
-    }
-    if not required.issubset(row) or row.get("uniprot_accession") not in (
-        None,
-        json.loads(str(expected["target_subclass_evidence"]))["accession"],
-    ):
-        return False
-    return _matches_aliases(row, expected)
-
-
-def _matches_aliases(row: Row, expected: Row) -> bool:
-    fields = (
-        *_FIELDS,
-        "target_id",
-        "entity_id",
-        "target_type",
-        "primary_component_id",
-        "taxonomy_id",
-        "target_components",
-        "component_descriptions",
-    )
-    return all(
-        row[alias] == expected.get(field)
-        for field in fields
-        for alias in (field, "chembl.target." + field)
-        if alias in row
-    )

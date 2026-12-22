@@ -138,15 +138,13 @@ def target_v33_normalization_profile() -> NormalizationProfile:
     return result
 
 
-def _subclass_normalizer(
-    field_name: str, *, candidate: bool = False
-) -> Callable[[object], object]:
+def _subclass_normalizer(field_name: str) -> Callable[[object], object]:
     from bioetl.domain.normalization.target_subclass_decision import (
         normalize_subclass_value,
     )
 
     def normalize(value: object) -> object:
-        return normalize_subclass_value(field_name, value, candidate=candidate)
+        return normalize_subclass_value(field_name, value)
 
     normalize.__name__ = normalize.__qualname__ = f"normalize_{field_name}"
     return normalize
@@ -256,6 +254,16 @@ def target_v37_normalization_profile() -> NormalizationProfile:
     return result
 
 
+def _normalize_v40_status(value: object) -> object:
+    from bioetl.domain.normalization.target_subclass_decision import (
+        normalize_subclass_value,
+    )
+
+    if isinstance(value, str) and value == "owner_approved":
+        return value
+    return normalize_subclass_value("target_subclass_status", value)
+
+
 def target_v40_normalization_profile() -> NormalizationProfile:
     """Include the pinned family catalog alongside the projection marker."""
     profile = target_v37_normalization_profile()
@@ -265,7 +273,7 @@ def target_v40_normalization_profile() -> NormalizationProfile:
         **profile.field_rules,
         status: FieldRule(
             field_name=status,
-            normalizer=_subclass_normalizer(status, candidate=True),
+            normalizer=_normalize_v40_status,
             include_in_hash=True,
         ),
         field: FieldRule(

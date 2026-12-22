@@ -10,6 +10,7 @@ from typing import TypeGuard
 
 from bioetl.domain.normalization import target_subclass_provenance as provenance
 from bioetl.domain.normalization import target_subclass_reviews as subclass_reviews
+from bioetl.domain.normalization import target_working_subclass_sync as sync
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.reference_ids import (
     normalize_target_taxon_id,
@@ -127,9 +128,7 @@ def _has_text(evidence: Mapping[str, object], keys: tuple[str, ...]) -> bool:
     return all(_text(evidence[key]) for key in keys)
 
 
-def normalize_subclass_value(
-    field_name: str, value: object, *, candidate: bool = False
-) -> str | None:
+def normalize_subclass_value(field_name: str, value: object) -> str | None:
     """Validate a nullable field and return deterministic text for storage."""
     if _missing(value):
         return None
@@ -137,12 +136,6 @@ def normalize_subclass_value(
         raise ValueError("target subclass fields require text")
     if field_name == "target_subclass_evidence":
         return _normalize_evidence(value)
-    if (candidate, field_name, value) == (
-        True,
-        "target_subclass_status",
-        "owner_approved",
-    ):
-        return value
     return _normalize_subclass_text(field_name, value)
 
 
@@ -280,9 +273,8 @@ def _persisted_fields_canonical(row: Mapping[str, object]) -> bool:
 
 
 def _all_persisted_fields_missing(row: Mapping[str, object]) -> bool:
-    return all(
-        _missing(row.get(name)) for name in (*_TEXT_FIELDS, "target_subclass_evidence")
-    )
+    fields = (*_TEXT_FIELDS, "target_subclass_evidence")
+    return all(_missing(row.get(name)) for name in fields)
 
 
 def _validate_subclass_decision(row: Mapping[str, object], labels: list[str]) -> bool:
@@ -292,9 +284,8 @@ def _validate_subclass_decision(row: Mapping[str, object], labels: list[str]) ->
     if not isinstance(raw, str):
         return False
     evidence = json.loads(raw)
-    return _matches_row_scope(row, evidence) and _consistent_assignment(
-        row, evidence, labels
-    )
+    scoped = _matches_row_scope(row, evidence)
+    return scoped and _consistent_assignment(row, evidence, labels)
 
 
 def valid_subclass_decision(
@@ -304,23 +295,11 @@ def valid_subclass_decision(
     try:
         labels = _official_labels(row)
         if row.get("target_subclass_status") == "owner_approved":
-            return _matches_owner(row, accepted)
-        if not _persisted_fields_canonical(row):
-            return False
-        if not _validate_subclass_decision(row, labels):
-            return False
-        return provenance.matches_subclass_provenance(row, accepted)
+            return sync.matches_owner(row, accepted)
+        return (
+            _persisted_fields_canonical(row)
+            and _validate_subclass_decision(row, labels)
+            and provenance.matches_subclass_provenance(row, accepted)
+        )
     except (AttributeError, KeyError, TypeError, ValueError):
         return False
-
-
-def _matches_owner(
-    row: Mapping[str, object], accepted: Mapping[str, str | None] | None
-) -> bool:
-    from bioetl.domain.normalization.target_classification_correction import (
-        matches_working_sync,
-    )
-
-    return matches_working_sync(row) and (
-        accepted is None or accepted.items() <= row.items()
-    )

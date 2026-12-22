@@ -23,6 +23,9 @@ from bioetl.infrastructure.config.pipeline_payload_normalization import (
     PipelineConfigReadPayload,
     normalize_pipeline_payload,
 )
+from bioetl.infrastructure.config.target_candidate_admission import (
+    load_candidate_policy,
+)
 from bioetl.infrastructure.config_merge import config_merge
 from bioetl.infrastructure.schemas.pipeline_config import (
     PipelineYamlConfig as PipelineYamlConfig,
@@ -31,7 +34,6 @@ from bioetl.infrastructure.storage.target_classification_guard import (
     isolated_target_v36_source_root,
 )
 from bioetl.infrastructure.storage.target_v40_qualification import (
-    load_candidate_policy,
     target_qualification_active,
 )
 
