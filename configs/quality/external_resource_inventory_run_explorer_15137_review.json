@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "36e4f94bd5b1d875179257d187ae489f7f5ef451",
-  "source_ref": "60bfaa3375e5c350a79dc49252e69e11317224fd",
+  "source_ref": "91292d01c16ee9fbbc5ac1654bcc4baa399935f3",
   "source_reviews": {
     "src/bioetl/interfaces/http/_health_server_observability_routing.py": "Check the default catalog page in the event loop default executor. The request awaits the result, cancellation does not stop a running source check. No new pool or lifetime owner.",
     "src/bioetl/interfaces/http/_run_explorer_snapshot.py": "Check the configured root and source marker on cached reads through the existing report root adapter. Scoped presentation and background refresh retain their existing pool lifetimes. Diagnostic rows preserve the zero launch count."
