@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from abc import ABC
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING, ClassVar, Self
 
 from bioetl.application.core import (
     _filtered_data_source_fetch_support as fetch_support,
@@ -15,11 +15,15 @@ from bioetl.application.core.data_source_mixins import (
 from bioetl.domain.types import JsonDict
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator
+    from collections.abc import AsyncIterator, Callable
 
     from bioetl.application.core._filtered_data_source_support import (
         _FilteredDataSourceState as _FilteredDataSourceStateBase,
     )
+
+    _ColumnFetch = Callable[
+        ["_FilteredDataSourceStateMixin", str, int | None], AsyncIterator[JsonDict]
+    ]
 else:
 
     class _FilteredDataSourceStateBase:
@@ -50,52 +54,17 @@ class _FilteredDataSourceFetchMixin(
 ):
     """Fetch and filtering behavior for FilteredDataSource."""
 
-    def _matches_valid_combination(
-        self,
-        record: JsonDict,  # Any: filter record values vary (str|int|float|list)
-    ) -> bool:  # Any: filter record values vary (str|int|float|list)
-        """Check if record matches one of the valid combinations."""
-        return fetch_support.matches_valid_combination(self, record)
-
-    async def _fetch_multi_column(
-        self,
-        entity_type: str,
-        limit: int | None,
-    ) -> AsyncIterator[
-        JsonDict  # Any: filter record values vary (str|int|float|list)
-    ]:  # Any: filter record values vary (str|int|float|list)
-        """Fetch with multi-column filtering (hybrid approach)."""
-        async for record in fetch_support.fetch_multi_column(self, entity_type, limit):
-            yield record
-
-    async def _fetch_single_column(
-        self,
-        entity_type: str,
-        limit: int | None,
-    ) -> AsyncIterator[
-        JsonDict  # Any: filter record values vary (str|int|float|list)
-    ]:  # Any: filter record values vary (str|int|float|list)
-        """Fetch with single-column filtering."""
-        async for record in fetch_support.fetch_single_column(self, entity_type, limit):
-            yield record
-
-    def _fetch_without_internal_filters(
-        self,
-        entity_type: str,
-        limit: int | None,
-        query: str | None,
-        offset: int | None,
-    ) -> AsyncIterator[
-        JsonDict  # Any: filter record values vary (str|int|float|list)
-    ]:  # Any: filter record values vary (str|int|float|list)
-        """Delegate plain unfiltered fetches to the wrapped adapter."""
-        return fetch_support.fetch_without_internal_filters(
-            self,
-            entity_type=entity_type,
-            limit=limit,
-            query=query,
-            offset=offset,
-        )
+    _matches_valid_combination: ClassVar[
+        Callable[[_FilteredDataSourceStateMixin, JsonDict], bool]
+    ] = fetch_support.matches_valid_combination
+    _fetch_multi_column: ClassVar[_ColumnFetch] = fetch_support.fetch_multi_column
+    _fetch_single_column: ClassVar[_ColumnFetch] = fetch_support.fetch_single_column
+    _fetch_without_internal_filters: ClassVar[
+        Callable[
+            [_FilteredDataSourceStateMixin, str, int | None, str | None, int | None],
+            AsyncIterator[JsonDict],
+        ]
+    ] = fetch_support.fetch_without_internal_filters
 
     def fetch(
         self,

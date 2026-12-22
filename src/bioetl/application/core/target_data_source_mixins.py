@@ -8,7 +8,6 @@ __all__ = [
     "_TargetEntityFetchDelegationMixin",
 ]
 
-from collections.abc import Callable
 from typing import TYPE_CHECKING, Protocol, TypeVar, cast
 
 from bioetl.application.core._target_data_source_fetch_support import (
@@ -27,17 +26,6 @@ if TYPE_CHECKING:
 
 RecordT = TypeVar("RecordT")
 RecordOutT = TypeVar("RecordOutT", covariant=True)
-
-
-def _invoke_target_fetch[RecordT](
-    fetch_target_records: Callable[
-        [int | None, str | None, list[str] | None, str | None, int | None],
-        AsyncIterator[RecordT],
-    ],
-    fetch_args: tuple[int | None, str | None, list[str] | None, str | None, int | None],
-) -> AsyncIterator[RecordT]:
-    """Call a target-record fetcher through a canonical tuple payload."""
-    return fetch_target_records(*fetch_args)
 
 
 class _TargetEntityFetchDelegationMixin(Protocol):
@@ -69,10 +57,7 @@ class _TargetEntityFetchDelegationMixin(Protocol):
         return yield_target_or_delegate_records(
             entity_type=entity_type,
             target_entity_type=self.TARGET_ENTITY_TYPE,
-            target_factory=lambda: _invoke_target_fetch(
-                self._fetch_target_records,
-                target_fetch_args,
-            ),
+            target_factory=lambda: self._fetch_target_records(*target_fetch_args),
             delegate_factory=lambda: yield_wrapped_fetch_records(
                 self._data_source,
                 entity_type,

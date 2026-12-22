@@ -141,10 +141,9 @@ async def persist_dq_quarantine_requests(
         run_id=run_id,
         ingestion_ts=ingestion_ts,
     )
-    reason_counts: dict[tuple[ErrorType, str], int] = {}
-    for _, error_type, _, reason_code in parts:
-        key = (error_type, reason_code)
-        reason_counts[key] = reason_counts.get(key, 0) + 1
+    reason_counts = Counter(
+        (error_type, reason_code) for _, error_type, _, reason_code in parts
+    )
     for (error_type, reason_code), count in reason_counts.items():
         track_quarantine_metrics(
             metrics=ports.metrics,
