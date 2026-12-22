@@ -59,6 +59,23 @@ _SCOPED_WORKERS = 4
 type _Row = dict[str, object]
 
 
+def _matches_source(meta: _Row) -> bool:
+    """Compare the live report root with the source that produced this page."""
+    root = run_report_ops._effective_root(None)
+    if root.as_posix() != meta.get("report_root"):
+        return False
+    health = report_root_readiness_check(root=root)
+    return health.get("layout_status") == meta.get("marker_status") and all(
+        health.get(key) == meta.get(key)
+        for key in (
+            "source_identity_status",
+            "source_identity_actual",
+            "source_identity_expected",
+            "source_identity_state",
+        )
+    )
+
+
 class _ScopedPages:
     """One server's ranked catalog and bounded presentation cache per refresh."""
 
@@ -126,15 +143,10 @@ class _ScopedPages:
         """Read only matching rows, retaining the fleet ordering before limiting."""
         if time.monotonic() >= self._deadline:
             return None
-        root = run_report_ops._effective_root(None)
-        if root.as_posix() != self._meta.get("report_root"):
-            return None
-        health = report_root_readiness_check(root=root)
         if (
-            health.get("layout_status") != "healthy"
-            or health.get("source_identity_status") != "healthy"
-            or health.get("source_identity_actual")
-            != self._meta.get("source_identity_actual")
+            self._meta.get("marker_status") != "healthy"
+            or self._meta.get("source_identity_status") != "healthy"
+            or not _matches_source(self._meta)
         ):
             return None
         return self._page(pipelines, workflows, run_types, limit)
@@ -218,11 +230,15 @@ class RunExplorerSnapshotCache:
             return await asyncio.to_thread(self._scoped.read, *scope, limit)
 
     def materialize(self, *, now: datetime | None = None) -> dict[str, object] | None:
-        """Copy the stored page and measure ages at ``now``."""
+        """Recheck the source off the event loop before copying a cached page."""
         stored = self._stored
         if stored is None or (
             self._deadline is not None and time.monotonic() >= self._deadline
         ):
+            return None
+        if "report_root" in stored and not _matches_source(stored):
+            return None
+        if stored is not self._stored:
             return None
         payload = dict(stored)
         items = payload.get("items")
@@ -327,7 +343,8 @@ def take_default_recent_snapshot(
     items = payload.get("items") if payload is not None else None
     if payload is not None and isinstance(items, list):
         payload["items"] = items[:limit]
-        payload["count"] = min(limit, len(items))
+        if payload.get("count") != 0:  # Diagnostic rows are not launches.
+            payload["count"] = min(limit, len(items))
     return payload
 
 

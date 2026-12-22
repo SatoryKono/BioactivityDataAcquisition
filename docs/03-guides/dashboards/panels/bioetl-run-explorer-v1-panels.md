@@ -26,6 +26,11 @@ menu leaves at least 800 CSS pixels for the panel. Each row offers **Open Overvi
 and **Details**. Scroll the page to reach the last launch. The narrow card puts
 **Open Overview** first and offers **Previous** and **Next** for all twenty runs.
 
+The catalog checks the report root and source identity before reusing a
+snapshot. If either changes, the next request reads the current catalog.
+**SOURCE IDENTITY MISMATCH** applies to both matching and empty results.
+Check the report source before acting on a run.
+
 The Pipeline column and the compact card keep the canonical provider prefix.
 For example, `chembl_publication` and `pubmed_publication` identify distinct
 pipelines. Wrapping is visual. Overview and passport actions keep the original
