@@ -1,5 +1,6 @@
 """Prepare, promote, roll back, or report classification acceptance.
 
+The isolated Target 4.0.0 candidate pairs with Composite Target 2.0.0.
 For --synthetic-rehearsal, the plan must be in one reports/local occurrence.
 Alongside the usual paths, profiles and legacy_include_fields it contains:
 
@@ -41,8 +42,6 @@ from bioetl.composition.bootstrap.cli.metrics import (
     bind_target_rehearsal,
     bind_target_rehearsal_recovery,
     build_target_rehearsal_from_replay,
-)
-from bioetl.composition.bootstrap.cli.metrics import (
     _protect_active_resources,
 )
 from bioetl.infrastructure.storage import (
