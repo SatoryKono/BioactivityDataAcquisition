@@ -10116,7 +10116,7 @@
               "titleSize": 14
             }
           },
-          "description": "TIME RANGE · Shows the latest sampled memory-pressure state at the selected period end by Pipeline and Stage. Mapping: 0=OK, 1=WARN, >=2=CRIT, null=UNKNOWN; Run Type does not affect this panel. Review structured report files and checkpoint/resume pressure before retrying",
+          "description": "TIME RANGE · Shows the latest sampled memory-pressure state at the selected time range end by Pipeline and Stage. Mapping: 0=OK, 1=WARN, >=2=CRIT, null=UNKNOWN; Run Type does not affect this panel. Review structured report files and checkpoint/resume pressure before retrying",
           "targets": [
             {
               "expr": "max((bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) > 0) or (max(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\"} unless (bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0)))",
