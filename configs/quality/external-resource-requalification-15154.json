@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "2195e3e02d0347778264ca4c58271105a5d668d7",
-  "source_ref": "963916c5c8cb4cade46737f4114e90935f6b6f48",
+  "source_ref": "8257e4a8b0bf48f6997f24332ef00a5a52c946d8",
   "source_reviews": {
     "src/bioetl/domain/normalization/target_candidate_correction.py": "Exposes existing identity binding against supplied row data; no new resource or resource lifetime.",
     "src/bioetl/domain/normalization/target_curated_membership.py": "Checks exact component anchors and existing EC evidence against in-memory target data. EC dotted numerals describe catalytic classes and are assembled from EC levels; no network addresses, lookups or resource acquisition.",
