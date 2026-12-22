@@ -734,6 +734,24 @@ elif [ "${PROMETHEUS_STATE}" = "ready" ]; then
 fi
 if [ "${DASHBOARD_PROFILE}" != "full" ]; then
   log_warn "full dashboard profile unavailable (${DASHBOARD_REASON}); attempting static fallback"
+  # The copied models are writable and independent of the canonical sources.
+  # Use only bounded reason identifiers, never raw datasource URLs.
+  if [ -n "${DASHBOARD_STAGING}" ]; then
+    if [ "${OPS_HTTP_STATE}" = "ready" ]; then
+      _fallback_notice="Ops HTTP is ready; full dashboard profile unavailable (${DASHBOARD_REASON})."
+    else
+      _fallback_notice="Ops HTTP datasource is unavailable (${DASHBOARD_REASON}); exact run evidence cannot be queried."
+    fi
+    for _model in "${DASHBOARD_MODEL_TARGET_DIR}/dashboards-prometheus-only/"bioetl-*.json; do
+      if ! sed "s/[*][*]Fallback reason:[*][*] Full dashboard profile unavailable[.]/**Fallback reason:** ${_fallback_notice}/" "${_model}" > "${DASHBOARD_STAGING}/fallback-notice.json" ||
+        ! mv -f "${DASHBOARD_STAGING}/fallback-notice.json" "${_model}"; then
+        DASHBOARD_PROFILE="${DASHBOARD_PROFILE_FAILED}"
+        DASHBOARD_REASON="fallback_notice_failed"
+        write_bootstrap_status
+        exit 1
+      fi
+    done
+  fi
   if ! provision_dashboard_profile "prometheus_only"; then
     DASHBOARD_PROFILE="${DASHBOARD_PROFILE_FAILED}"
     DASHBOARD_REASON="fallback_provider_provision_failed"

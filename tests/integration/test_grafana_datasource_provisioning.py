@@ -621,6 +621,10 @@ def _run_bootstrap_profile(
             encoding="utf-8",
         )
 
+    # Exercise the real static operator notices as well as the synthetic provider.
+    for model in Path("grafana/dashboards-prometheus-only").glob("bioetl-*.json"):
+        shutil.copyfile(model, model_source / "dashboards-prometheus-only" / model.name)
+
     service = model_source / "dashboards-adaptive/service/grafana-metrics.json"
     service.parent.mkdir()
     service.write_text('{"uid":"isFoa0z7k"}', encoding="utf-8")
@@ -1364,3 +1368,33 @@ def test_readme_tracks_snapshot_paths_for_each_grafana_profile() -> None:
     assert "dashboard_profile=full" in readme
     assert "dashboard_profile=prometheus_only" in readme
     assert "BIOETL_GRAFANA_REQUIRE_OPS_HTTP=1" in readme
+
+
+@pytest.mark.parametrize("ops_ready", [False, True])
+def test_static_fallback_notices_identify_the_reason(
+    tmp_path: Path, ops_ready: bool
+) -> None:
+    result, _, _, status_file = _run_bootstrap_profile(
+        tmp_path,
+        runtime_source_id="a" * 64 if ops_ready else "unmanaged",
+        ready=ops_ready,
+        fail_copy="*/provider-full/bioetl.yaml" if ops_ready else None,
+    )
+    assert result.returncode == 0, result.stderr
+    status = json.loads(status_file.read_text(encoding="utf-8"))
+    assert status["dashboard_profile"] == "prometheus_only"
+    assert status["ops_http"] == ("ready" if ops_ready else "deferred")
+    models = list(
+        (tmp_path / "grafana-data" / "dashboards-prometheus-only").glob("bioetl-*.json")
+    )
+    models = [model for model in models if model.name != "bioetl-test.json"]
+    assert len(models) == 5
+    for model in models:
+        payload = json.loads(model.read_text(encoding="utf-8"))
+        panel = payload["panels"][0]
+        content = panel["options"]["content"]
+        assert panel["type"] == "text" and not panel.get("targets")
+        assert status["dashboard_reason"] in content
+        assert (
+            "Ops HTTP is ready" if ops_ready else "Ops HTTP datasource is unavailable"
+        ) in content

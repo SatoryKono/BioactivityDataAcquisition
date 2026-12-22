@@ -916,12 +916,7 @@ def test_shipped_condition_selectors_check_every_operand(panel_id):
         substitute=lambda value: value,
         timeout=1,
     )
-    if panel_id == 4:
-        # The current DQ stat emits a zero only with complete family coverage.
-        # Its empty result must therefore remain UNKNOWN, even when the legacy
-        # condition and status witnesses are available.
-        assert not accepted
-        assert not queried
-    else:
-        assert accepted
-        assert queried == set(sources)
+    # Both current summaries emit numeric zero only with complete family coverage.
+    # An empty result remains unknown when required observations are absent.
+    assert not accepted
+    assert not queried

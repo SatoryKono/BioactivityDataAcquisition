@@ -351,3 +351,34 @@ def test_reused_http_evidence_requires_valid_acyclic_source():
     mirror["targets"] = [{"panelId": 2}]
     with pytest.raises(ValueError, match="cycle"):
         _resolved_evidence_source(mirror, {2: mirror})
+
+
+def test_incident_full_tables_declare_adaptive_evidence_source() -> None:
+    contract = yaml.safe_load(subject.CONTENT_CONTRACT_PATH.read_text(encoding="utf-8"))
+    records, errors = subject._contract_panel_records(contract)
+    assert not errors
+    native, native_errors = subject._load_panel_records(
+        [subject.DASHBOARD_DIR / "bioetl-incident-v1.json"]
+    )
+    adaptive_dir = subject.DASHBOARD_DIR.with_name("dashboards-adaptive")
+    adaptive, adaptive_errors = subject._load_panel_records(
+        [adaptive_dir / "bioetl-incident-v1.json"]
+    )
+    assert not native_errors and not adaptive_errors
+    for panel_id, donor_id in (("22005", 2005), ("22010", 2010)):
+        key = ("bioetl-incident-v1", panel_id)
+        record = records[key]
+        assert record["evidence_source"] == "grafana_builtin"
+        assert record["scope"] == "time_range"
+        assert native[key]["targets"][0]["panelId"] == donor_id
+        override = record["profile_overrides"]["adaptive"]
+        assert override == {
+            "scope": "current",
+            "scope_class": "current",
+            "evidence_source": "prometheus",
+        }
+        view = adaptive[key]["options"]["currentView"]
+        assert view["queries"] and all(
+            query["datasource"]["type"] == "prometheus" for query in view["queries"]
+        )
+        assert view["clockScope"] == "global"

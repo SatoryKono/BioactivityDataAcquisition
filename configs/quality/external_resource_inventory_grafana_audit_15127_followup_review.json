@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "cefb0424f96658d6a8cd2e6bb2db7c3040da57c7",
+  "source_ref": "1da37053fd2217d87415e95c12ec7df6a5883335",
+  "source_reviews": {
+    "src/bioetl/application/services/run_reports/query.py": "Retain generic listings and retention best-effort metadata reads while forwarding an explicit strict flag for the operator catalog. Existing report store operations and lifecycle unchanged; metadata candidate helper relocated to paths.",
+    "src/bioetl/application/services/run_reports/paths.py": "Receive metadata candidate helper using the same caller-owned RunReportStorePort; distinguish vanished file and strict metadata error. No new acquisition or lifecycle.",
+    "src/bioetl/interfaces/http/run_report_ops.py": "Opt the HTTP pipeline report index into strict mtime errors while preserving existing caller-owned report store. No additional acquisition or lifecycle."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {}
+}
