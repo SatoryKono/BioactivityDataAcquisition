@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "a48bcd2e9492c77ad73579fed5992ae9f52d6686",
+  "source_ref": "c566718f690ed654341cb9fffd9f3a83b56b6b70",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_curated_membership.py": "Checks exact component anchors and existing EC evidence against in-memory target data; no external lookups or resource acquisition.",
+    "src/bioetl/domain/normalization/target_effective_subclass.py": "Extends validation for the isolated candidate projection using existing row evidence.",
+    "src/bioetl/domain/normalization/target_effective_subclass_v4.py": "Reexports existing contract constants from the family vocabulary to avoid a circular import; no new resource.",
+    "src/bioetl/domain/normalization/target_family_subclass_catalog.py": "Owns existing candidate projection markers next to the family vocabulary hash.",
+    "src/bioetl/domain/normalization/target_subclass_candidate.py": "Validates supplied candidate facts through the existing in-memory replay path.",
+    "src/bioetl/domain/normalization/target_subclass_provenance.py": "Verifies the exact curated evidence using supplied row and existing component identity facts.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Projects curated membership in memory only on the isolated candidate path. No changed profile lifetime.",
+    "src/bioetl/infrastructure/adapters/iuphar/subclass_projection.py": "Reuses the loaded offline profile to project reviewed memberships; no new reading or external calls."
+  }
+}
