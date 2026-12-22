@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "36e4f94bd5b1d875179257d187ae489f7f5ef451",
-  "source_ref": "1f865a3bd819cdb9fcb8bf47ce22f36749b5a6b2",
+  "source_ref": "6e1581982089b184d2eef9357f2dd3d9706eac61",
   "source_reviews": {
     "src/bioetl/domain/config/target_classification.py": "Defines the Target and Composite version mapping in process. No file or network acquisition.",
     "src/bioetl/domain/normalization/profiles/chembl_target_classification.py": "Selects a scalar normalizer only for the candidate profile. No resource creation.",
@@ -21,7 +21,9 @@
     "src/bioetl/infrastructure/config/target_candidate_admission.py": "Verifies the qualification receipt and Composite pair in memory. One synchronous Path.read_bytes call for the V40 policy closes its stream before parsing, including on read errors.",
     "src/bioetl/infrastructure/storage/composite_target_replay_destinations.py": "Routes replay through the shared version pair. Existing destination scope and lifetime are unchanged.",
     "src/bioetl/infrastructure/storage/target_classification_guard.py": "Uses the common version mapping to validate the write pair. No table acquisition added.",
-    "src/bioetl/infrastructure/storage/target_v40_qualification.py": "Refuses unscoped V4 replay before yielding a destination. Existing scope reset remains unchanged."
+    "src/bioetl/infrastructure/storage/target_v40_qualification.py": "Refuses unscoped V4 replay before yielding a destination. Existing scope reset remains unchanged.",
+    "src/bioetl/interfaces/http/_health_server_observability_routing.py": "Check the default catalog page in the event loop default executor. The request awaits the result, cancellation does not stop a running source check. No new pool or lifetime owner.",
+    "src/bioetl/interfaces/http/_run_explorer_snapshot.py": "Check the configured root and source marker on cached reads through the existing report root adapter. Scoped presentation and background refresh retain their existing pool lifetimes. Diagnostic rows preserve the zero launch count."
   },
   "additional_sites": {
     "config.pipeline_config_api.file": [
@@ -34,6 +36,22 @@
         },
         "shutdown": "Path.read_bytes opens and closes a temporary file inside its context manager on successful and failed reads. No handle escapes candidate admission."
       }
+    ],
+    "asyncio.default-executor": [
+      {
+        "site": {
+          "file": "src/bioetl/interfaces/http/_health_server_observability_routing.py",
+          "scope": "handle_pipeline_run_reports_list",
+          "call": "asyncio.to_thread",
+          "expression": "asyncio.to_thread(take_default_recent_snapshot, cache, view=query.get('view'), limit=limit, pipeline=pipeline, workflow=workflow, run_type=run_type, run_id=selected_run_id, lookup_run_id=lookup_run_id)"
+        },
+        "shutdown": "The request awaits a bounded snapshot lookup and source marker read on the loop-owned default executor. Cancelling the await does not stop a running worker. The event loop owns executor shutdown."
+      }
     ]
+  },
+  "line_updates": {
+    "src/bioetl/interfaces/http/_health_server_observability_routing.py": {
+      "328": 329
+    }
   }
 }
