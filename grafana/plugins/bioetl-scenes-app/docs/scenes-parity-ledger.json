@@ -1,6 +1,120 @@
 {
+  "schema_version": "bioetl-scenes-parity-v1",
   "adr": "ADR-053",
   "authoritative_surface": "grafana/dashboards/*.json",
+  "route_contract_sha256": "a9355b6a18ab07feda4bbfb02556d8f4c1b2d4a682883b079eef8c41bc34977d",
+  "dashboard_sha256": {
+    "bioetl-control-plane-v1": "b143f5df5f412fbf046d423f5bc2e8fc1656a7b17041fc36e5fc28ea950940c7",
+    "bioetl-dq-v2": "93a79fcab566dbce1c8fc90b743176aa115a8726a676421871daf9afe26dc0bf",
+    "bioetl-incident-v1": "4593285f9798959332cd3cd85c9f4b12457d21f56f41044ebc0e9f05f51b9d2c",
+    "bioetl-overview-v2": "4d39628b4d2e0832f02d685b3d40859742bd9ff058f5cd05dd1a617b242849fb",
+    "bioetl-run-explorer-v1": "dd77662178b535e46b2073208ce246dc5a421fb68b604b443c4f3d0d672d653a"
+  },
+  "summary": {
+    "route_count": 6,
+    "dashboard_uid_count": 5,
+    "panel_disposition_count": 129,
+    "route_primary_binding_count": 17,
+    "route_primary_route_count": 6,
+    "expected_route_primary_binding_count": 17,
+    "expected_route_primary_route_count": 6,
+    "missing_route_primary_bindings": [],
+    "unexpected_route_primary_bindings": [],
+    "missing_route_primary_panel_ids": {},
+    "unmapped_dashboard_uids": [],
+    "missing_dashboard_uids": [],
+    "run_id_prometheus_violations": [],
+    "hidden_datasources": [],
+    "write_actions": [],
+    "parity_status": "fail"
+  },
+  "route_primary_bindings": [
+    {
+      "route": "data-trust-recovery",
+      "dashboard_uid": "bioetl-control-plane-v1",
+      "panel_id": 9422
+    },
+    {
+      "route": "data-trust-recovery",
+      "dashboard_uid": "bioetl-control-plane-v1",
+      "panel_id": 9423
+    },
+    {
+      "route": "data-trust-recovery",
+      "dashboard_uid": "bioetl-dq-v2",
+      "panel_id": 9403
+    },
+    {
+      "route": "dependency-health",
+      "dashboard_uid": "bioetl-overview-v2",
+      "panel_id": 9480
+    },
+    {
+      "route": "dependency-health",
+      "dashboard_uid": "bioetl-overview-v2",
+      "panel_id": 9481
+    },
+    {
+      "route": "incident-console",
+      "dashboard_uid": "bioetl-incident-v1",
+      "panel_id": 2005
+    },
+    {
+      "route": "incident-console",
+      "dashboard_uid": "bioetl-incident-v1",
+      "panel_id": 2006
+    },
+    {
+      "route": "incident-console",
+      "dashboard_uid": "bioetl-incident-v1",
+      "panel_id": 2010
+    },
+    {
+      "route": "incident-console",
+      "dashboard_uid": "bioetl-incident-v1",
+      "panel_id": 9400
+    },
+    {
+      "route": "operations-home",
+      "dashboard_uid": "bioetl-overview-v2",
+      "panel_id": 9002
+    },
+    {
+      "route": "operations-home",
+      "dashboard_uid": "bioetl-overview-v2",
+      "panel_id": 9300
+    },
+    {
+      "route": "operations-home",
+      "dashboard_uid": "bioetl-overview-v2",
+      "panel_id": 9604
+    },
+    {
+      "route": "pipeline-flow",
+      "dashboard_uid": "bioetl-incident-v1",
+      "panel_id": 9101
+    },
+    {
+      "route": "pipeline-flow",
+      "dashboard_uid": "bioetl-incident-v1",
+      "panel_id": 9102
+    },
+    {
+      "route": "pipeline-flow",
+      "dashboard_uid": "bioetl-incident-v1",
+      "panel_id": 9105
+    },
+    {
+      "route": "pipeline-flow",
+      "dashboard_uid": "bioetl-incident-v1",
+      "panel_id": 9991
+    },
+    {
+      "route": "run-explorer",
+      "dashboard_uid": "bioetl-run-explorer-v1",
+      "panel_id": 3010
+    }
+  ],
   "context_contract": {
     "allow_list": [
       "workflow",
@@ -16,1183 +130,1181 @@
       "basis",
       "origin"
     ],
-    "preserves_origin": true,
     "preserves_time": true,
+    "preserves_origin": true,
     "round_trip_test": "src/kernel/contracts.test.ts"
   },
-  "dashboard_sha256": {
-    "bioetl-control-plane-v1": "b143f5df5f412fbf046d423f5bc2e8fc1656a7b17041fc36e5fc28ea950940c7",
-    "bioetl-dq-v2": "93a79fcab566dbce1c8fc90b743176aa115a8726a676421871daf9afe26dc0bf",
-    "bioetl-incident-v1": "4593285f9798959332cd3cd85c9f4b12457d21f56f41044ebc0e9f05f51b9d2c",
-    "bioetl-overview-v2": "15c2e2627d3b5103c0a8e833355b880fe9825940f7acda14d7ac4bc2fbfd42e4",
-    "bioetl-run-explorer-v1": "dd77662178b535e46b2073208ce246dc5a421fb68b604b443c4f3d0d672d653a"
+  "visual_upgrade_gates": {
+    "pipeline_stage_swimlane": "disabled_pending_ordered_stage_frame_fixture",
+    "accounting_funnel": "disabled_pending_conservation_frame_fixture",
+    "event_annotations": "disabled_pending_stable_event_source",
+    "heatmap": "disabled_pending_bounded_dimension_fixture",
+    "topology_sankey_waterfall": "forbidden_without_separate_contract"
   },
   "panels": [
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-control-plane-v1",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-control-plane-v1",
       "panel_id": 1000,
       "panel_title": "Navigate Dashboards",
       "route": "data-trust-recovery",
+      "component": "JSON fallback",
+      "disposition": "fallback-only",
       "source": {
-        "datasource_type": null,
         "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
+        "datasource_type": null,
+        "target_count": 0,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-control-plane-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "Context Bar",
       "dashboard_uid": "bioetl-control-plane-v1",
-      "disposition": "route-primary",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-control-plane-v1",
       "panel_id": 9422,
       "panel_title": "Review Exact Replay Readiness",
       "route": "data-trust-recovery",
+      "component": "Context Bar",
+      "disposition": "route-primary",
       "source": {
-        "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
-      }
+        "datasource_type": "datasource",
+        "target_count": 1,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-control-plane-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-control-plane-v1",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-control-plane-v1",
       "panel_id": 9400,
       "panel_title": "Inspect Scope & Evidence",
       "route": "data-trust-recovery",
+      "component": "JSON fallback",
+      "disposition": "fallback-only",
       "source": {
-        "datasource_type": null,
         "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
+        "datasource_type": null,
+        "target_count": 0,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-control-plane-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "Context Bar",
       "dashboard_uid": "bioetl-control-plane-v1",
-      "disposition": "route-primary",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-control-plane-v1",
       "panel_id": 9423,
       "panel_title": "Review Exact Replay Checks",
       "route": "data-trust-recovery",
+      "component": "Context Bar",
+      "disposition": "route-primary",
       "source": {
-        "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
-      }
+        "datasource_type": "datasource",
+        "target_count": 1,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-control-plane-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-control-plane-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-control-plane-v1",
       "panel_id": 9408,
       "panel_title": "Review Replay Evidence",
       "route": "data-trust-recovery",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
+        "datasource_type": "yesoreyeram-infinity-datasource",
+        "target_count": 1,
         "expressions": [
           "/ops/control-plane/identity-evidence?pipeline=${pipeline:csv}&run_type=${run_type:csv}&run_id=${run_id}&view=anchors"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-control-plane-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-control-plane-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-control-plane-v1",
       "panel_id": 9418,
       "panel_title": "Review Selected-Run Trust",
       "route": "data-trust-recovery",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
+        "datasource_type": "yesoreyeram-infinity-datasource",
+        "target_count": 1,
         "expressions": [
           "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-control-plane-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-control-plane-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-control-plane-v1",
       "panel_id": 9414,
       "panel_title": "Review Manifest Validation",
       "route": "data-trust-recovery",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
+        "datasource_type": "yesoreyeram-infinity-datasource",
+        "target_count": 1,
         "expressions": [
           "/ops/control-plane/manifest-validation?pipeline=${pipeline}&run_type=${run_type:csv}&run_id=${run_id}"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-control-plane-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-control-plane-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-control-plane-v1",
       "panel_id": 9415,
       "panel_title": "Review Lineage Validation",
       "route": "data-trust-recovery",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
+        "datasource_type": "yesoreyeram-infinity-datasource",
+        "target_count": 1,
         "expressions": [
           "/ops/control-plane/lineage-validation?pipeline=${pipeline}&run_type=${run_type:csv}&run_id=${run_id}"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-control-plane-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-control-plane-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-control-plane-v1",
       "panel_id": 9416,
       "panel_title": "Review Retention Compliance",
       "route": "data-trust-recovery",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
+        "datasource_type": "yesoreyeram-infinity-datasource",
+        "target_count": 1,
         "expressions": [
           "/ops/control-plane/retention-compliance?pipeline=${pipeline}&run_type=${run_type:csv}&run_id=${run_id}&error_as_row=1"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-control-plane-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-control-plane-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-control-plane-v1",
       "panel_id": 9413,
       "panel_title": "Review Checkpoint Validation",
       "route": "data-trust-recovery",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
+        "datasource_type": "yesoreyeram-infinity-datasource",
+        "target_count": 1,
         "expressions": [
           "/ops/control-plane/checkpoint-validation?pipeline=${pipeline}&run_type=${run_type:csv}&run_id=${run_id}"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-control-plane-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-control-plane-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-control-plane-v1",
       "panel_id": 9406,
       "panel_title": "Compare Checkpoint Anchors",
       "route": "data-trust-recovery",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
+        "datasource_type": "yesoreyeram-infinity-datasource",
+        "target_count": 1,
         "expressions": [
           "/ops/control-plane/identity-evidence?pipeline=${pipeline:csv}&run_type=${run_type:csv}&run_id=${run_id}&view=checkpoint_compare"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-control-plane-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-dq-v2",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-dq-v2",
       "panel_id": 1000,
       "panel_title": "Navigate Dashboards",
       "route": "data-trust-recovery",
+      "component": "JSON fallback",
+      "disposition": "fallback-only",
       "source": {
-        "datasource_type": null,
         "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
+        "datasource_type": null,
+        "target_count": 0,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-dq-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-dq-v2",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-dq-v2",
       "panel_id": 9400,
       "panel_title": "Review Selected Run Context",
       "route": "data-trust-recovery",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
-      }
+        "datasource_type": "datasource",
+        "target_count": 1,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-dq-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-dq-v2",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-dq-v2",
       "panel_id": 9402,
       "panel_title": "Inspect Run Identity",
       "route": "data-trust-recovery",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
-      }
+        "datasource_type": "datasource",
+        "target_count": 1,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-dq-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-dq-v2",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-dq-v2",
       "panel_id": 9406,
       "panel_title": "Review Selected Run Quality",
       "route": "data-trust-recovery",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
+        "datasource_type": "yesoreyeram-infinity-datasource",
+        "target_count": 1,
         "expressions": [
           "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-dq-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "Context Bar",
       "dashboard_uid": "bioetl-dq-v2",
-      "disposition": "route-primary",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-dq-v2",
       "panel_id": 9403,
       "panel_title": "Inspect Processed Records",
       "route": "data-trust-recovery",
+      "component": "Context Bar",
+      "disposition": "route-primary",
       "source": {
-        "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
+        "datasource_type": "yesoreyeram-infinity-datasource",
+        "target_count": 1,
         "expressions": [
           "/ops/observability/processed-records?pipeline=${pipeline:percentencode}&run_type=${run_type:csv}&run_id=${run_id:percentencode}&workflow=${workflow:csv}&require_exact_run=1&view=balance"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-dq-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-dq-v2",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-dq-v2",
       "panel_id": 9460,
       "panel_title": "Inspect Selected Run Stages",
       "route": "data-trust-recovery",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
-      }
+        "datasource_type": "datasource",
+        "target_count": 1,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-dq-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-dq-v2",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-dq-v2",
       "panel_id": 9451,
       "panel_title": "Inspect Selected Run Domains",
       "route": "data-trust-recovery",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
-      }
+        "datasource_type": "datasource",
+        "target_count": 1,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-dq-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-dq-v2",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-dq-v2",
       "panel_id": 9473,
       "panel_title": "Inspect Recorded Losses",
       "route": "data-trust-recovery",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
-      }
+        "datasource_type": "datasource",
+        "target_count": 1,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-dq-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 1000,
       "panel_title": "Navigate Dashboards",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "fallback-only",
       "source": {
-        "datasource_type": null,
         "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
+        "datasource_type": null,
+        "target_count": 0,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9401,
       "panel_title": "Monitor Scope Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "topk(1, bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"})"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "Context Bar",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "route-primary",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9400,
       "panel_title": "Understand Incident Scope",
       "route": "incident-console",
+      "component": "Context Bar",
+      "disposition": "route-primary",
       "source": {
-        "datasource_type": null,
         "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
+        "datasource_type": null,
+        "target_count": 0,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "Context Bar",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "route-primary",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2010,
       "panel_title": "Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
+      "component": "Context Bar",
+      "disposition": "route-primary",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "label_replace(label_replace(label_replace(label_replace(label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(bioetl_incident_ranked_evidence,\"object\",\"$1\",\"object\",\"(.*) / $\"),\"route_pipeline\",\".*\",\"pipeline\",\"unknown\"),\"owner\",\"BioETL Team\",\"reason\",\"infrastructure_failed\"),\"next_step\",\"Open pipeline-failure-critical.md\",\"reason\",\"infrastructure_failed\"),\"owner\",\"See runbook\",\"owner\",\"^$\"),\"next_step\",\"See runbook\",\"next_step\",\"^$\"),\"freshness\",\"Not verified: no event timestamp\",\"\",\"\"),\"route_context\",\"|\",\"route_pipeline\",\"run_type\"),\"action\",\"bioetl-incident-v1/5-incident-workspace?viewPanel=22011\",\"\",\"\"),\"action\",\"bioetl-run-explorer-v1/1-run-explorer?var-pipeline=$1&var-workflow=$$__all&var-run_type=$$__all\",\"route_pipeline\",\"([A-Za-z0-9_][A-Za-z0-9_.-]*)\"),\"action\",\"bioetl-run-explorer-v1/1-run-explorer?var-pipeline=$1&var-workflow=$$__all&var-run_type=$2\",\"route_context\",\"([A-Za-z0-9_][A-Za-z0-9_.-]*)[|]([A-Za-z0-9_][A-Za-z0-9_.-]*)\"),\"incident_scope\",\"GLOBAL\",\"\",\"\")"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "Context Bar",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "route-primary",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2005,
       "panel_title": "Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
+      "component": "Context Bar",
+      "disposition": "route-primary",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 2,
         "expressions": [
           "label_join(label_replace(label_replace(label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace((label_replace(label_join((label_replace(label_join(bioetl_incident_alert_priority{provider!=\"\"},\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\") or (label_replace(label_join((bioetl_incident_alert_priority{provider=\"\"} unless bioetl_incident_alert_priority{provider=\"\",pipeline=\"\",alertname=\"BioETLDockerRuntimeProbeMissing\"}),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\") * on(pipeline) group_left(provider) (group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0) and on(pipeline) (count by(pipeline)(group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0)) == 1))) or (label_replace(label_join((bioetl_incident_alert_priority{provider=\"\"} unless bioetl_incident_alert_priority{provider=\"\",pipeline=\"\",alertname=\"BioETLDockerRuntimeProbeMissing\"}),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\") unless on(pipeline) (group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0) and on(pipeline) (count by(pipeline)(group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0)) == 1))) or label_replace(label_replace(label_join(bioetl_incident_alert_priority{provider=\"\",pipeline=\"\",alertname=\"BioETLDockerRuntimeProbeMissing\"},\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\"),\"provider\",\"N/A — Infrastructure\",\"\",\"\")),\"pipeline_context\",\";\",\"alertname\",\"pipeline\"),\"pipeline\",\"N/A — Docker infrastructure\",\"pipeline_context\",\"BioETLDockerRuntimeProbeMissing;\")),\"pipeline\",\"Not provided\",\"pipeline\",\"^$\"),\"provider\",\"Not provided\",\"provider\",\"^$\"),\"alert_runbook\",\"incident-response\",\"\",\"\"),\"alert_runbook\",\"docker-stability\",\"alertname\",\"BioETLDockerRuntimeProbeMissing\"),\"alert_runbook\",\"pipeline-failure-critical\",\"alertname\",\"BioETLPipelineInfrastructureValidationFailed\"),\"alert_runbook\",\"pipeline-failure-dq\",\"alertname\",\"BioETLDataFreshnessLagCritical\"),\"owner\",\"BioETL Team\",\"alertname\",\"BioETLPipelineInfrastructureValidationFailed|BioETLDataFreshnessLagCritical\"),\"next_step\",\"Open pipeline-failure-critical.md\",\"alertname\",\"BioETLPipelineInfrastructureValidationFailed\"),\"next_step\",\"Open pipeline-failure-dq.md\",\"alertname\",\"BioETLDataFreshnessLagCritical\"),\"scope_object\",\" / \",\"pipeline\",\"provider\",\"run_type\",\"entity\",\"project\",\"stack\"),\"scope_object\",\"$1\",\"scope_object\",\"(.*?)( / )+$\"),\"scope_object\",\"$1 / $2\",\"scope_object\",\"^(.*) /  / (.*)$\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")",
           "((1000 * min by (alert_clock_key) (label_join(label_replace(label_join((ALERTS * ignoring(alertstate) group_left() ALERTS_FOR_STATE),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\"))) and on (alert_clock_key) label_join(label_replace(label_join(bioetl_incident_alert_priority,\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")) or on (alert_clock_key) (group by (alert_clock_key) (label_join(label_replace(label_join(bioetl_incident_alert_priority,\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")) * 0)"
-        ],
-        "target_count": 2
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 8810,
       "panel_title": "Review Observability States",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "fallback-only",
       "source": {
-        "datasource_type": null,
         "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
+        "datasource_type": null,
+        "target_count": 0,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 894,
       "panel_title": "Review Coverage Limits",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "fallback-only",
       "source": {
-        "datasource_type": null,
         "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
+        "datasource_type": null,
+        "target_count": 0,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "Context Bar",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "route-primary",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9102,
       "panel_title": "Monitor Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
+      "component": "Context Bar",
+      "disposition": "route-primary",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 4,
         "expressions": [
           "max(up{job=\"bioetl\"})",
           "label_replace(min(bioetl_rt_stage_ratio{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) or on() vector(-1),\"k\",\"stages\",\"\",\"\") or label_replace(bioetl_runtime_trust_gap_active_10m,\"k\",\"quality\",\"\",\"\")",
           "bioetl_runtime_required_rule_age_seconds",
           "count(bioetl_runtime_stage_evidence_status{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} == 3) or count(bioetl_runtime_stage_evidence_status{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) * 0"
-        ],
-        "target_count": 4
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 907,
       "panel_title": "Monitor Telemetry · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}), 2)"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9491,
       "panel_title": "Inspect Telemetry Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 5,
         "expressions": [
           "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"manifest\"})",
           "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"ledger\"})",
           "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"risk\"})",
           "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"integrity\"})",
           "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"publication\"})"
-        ],
-        "target_count": 5
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 22010,
       "panel_title": "Inspect Global Suspects (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
-      }
+        "datasource_type": "datasource",
+        "target_count": 1,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 22005,
       "panel_title": "Monitor Global Alerts (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
-      }
+        "datasource_type": "datasource",
+        "target_count": 1,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "Context Bar",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "route-primary",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2006,
       "panel_title": "Track ${alert_history_caption}",
       "route": "incident-console",
+      "component": "Context Bar",
+      "disposition": "route-primary",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 2,
         "expressions": [
           "(((label_replace(label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=\"firing\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\")) or (label_replace(label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=\"firing\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\") and on() (label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\") and on(history_key) vector(1)))) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1)) or ((((label_replace(label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=\"pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\")) or (label_replace(label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=\"pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\") and on() (label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\") and on(history_key) vector(1)))) * 2) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1))",
           "(((count(((label_replace(label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=~\"firing|pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\")) or (label_replace(label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=~\"firing|pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\") and on() (label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\") and on(history_key) vector(1))))) > 0) * 0 + 3) or vector(4)) and on() ((bioetl_alert_rules_coverage and (time() - timestamp(bioetl_alert_rules_coverage) < 45))) and on() (label_replace(label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\"),\"valid_scope\",\"1\",\"history_key\",\"(^$|.*;v2)\") and on(valid_scope) label_replace(vector(1),\"valid_scope\",\"1\",\"\",\"\")) or on() ((vector(1) unless on() (label_replace(label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\"),\"valid_scope\",\"1\",\"history_key\",\"(^$|.*;v2)\") and on(valid_scope) label_replace(vector(1),\"valid_scope\",\"1\",\"\",\"\"))) * 0 + 6) or on() vector(5)"
-        ],
-        "target_count": 2
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2007,
       "panel_title": "Assess Impact & Confidence",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "fallback-only",
       "source": {
-        "datasource_type": null,
         "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
+        "datasource_type": null,
+        "target_count": 0,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2002,
       "panel_title": "Inspect Runtime Suspects",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "max by (pipeline, run_type, reason) (bioetl_runtime_current_blocker_reason) > 0"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2003,
       "panel_title": "Inspect Provider Suspects",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "max by (provider, cause) (bioetl_provider_current_cause) > 0"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2004,
       "panel_title": "Inspect DQ Suspects",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "max by (pipeline, reason) (bioetl_dq_current_reason) > 0"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 22011,
       "panel_title": "Inspect Global Signal Measurements · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "(label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(max by (pipeline, run_type, stage) (max_over_time(bioetl_stage_lag_seconds[15m])) >= 300,\"signal\",\"stage_lag\",\"\",\"\"),\"window\",\"15m maximum\",\"\",\"\"),\"threshold\",\">= 300 s (15m maximum)\",\"\",\"\"),\"unit\",\"s\",\"\",\"\"),\"observation_time\",\"Not provided\",\"\",\"\"),\"publication_time\",\"Not provided\",\"\",\"\"),\"freshness\",\"Not verified: observed/published timestamps not provided\",\"\",\"\"),\"scope\",\" / \",\"pipeline\",\"run_type\",\"stage\")) or (label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(max by (pipeline, run_type, stage) (bioetl_stage_backlog_records{stage!=\"validation\"}) > 0,\"signal\",\"stage_backlog\",\"\",\"\"),\"window\",\"instant\",\"\",\"\"),\"threshold\",\"> 0 records (instant)\",\"\",\"\"),\"unit\",\"records\",\"\",\"\"),\"observation_time\",\"Not provided\",\"\",\"\"),\"publication_time\",\"Not provided\",\"\",\"\"),\"freshness\",\"Not verified: observed/published timestamps not provided\",\"\",\"\"),\"scope\",\" / \",\"pipeline\",\"run_type\",\"stage\"))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 22012,
       "panel_title": "Inspect Stage Snapshot Clocks · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "(label_join(label_replace(label_replace((((max by(pipeline,run_type,stage)((bioetl_stage_snapshot_observed_timestamp_seconds > 0) <= time()) and on(pipeline,run_type,stage) group by(pipeline,run_type,stage)((max by(pipeline,run_type,stage)(max_over_time(bioetl_stage_lag_seconds[15m])) >= 300) or (max by(pipeline,run_type,stage)(bioetl_stage_backlog_records{stage!=\"validation\"}) > 0))) or (group by(pipeline,run_type,stage)((max by(pipeline,run_type,stage)(max_over_time(bioetl_stage_lag_seconds[15m])) >= 300) or (max by(pipeline,run_type,stage)(bioetl_stage_backlog_records{stage!=\"validation\"}) > 0)) * NaN)) * 1000),\"clock\",\"Latest stage projection\",\"\",\"\"),\"basis\",\"Application projection; not input-record event time\",\"\",\"\"),\"scope\",\" / \",\"pipeline\",\"run_type\",\"stage\")) or (label_join(label_replace(label_replace((((group by(pipeline,run_type,stage)((max by(pipeline,run_type,stage)(max_over_time(bioetl_stage_lag_seconds[15m])) >= 300) or (max by(pipeline,run_type,stage)(bioetl_stage_backlog_records{stage!=\"validation\"}) > 0)) * on(pipeline,run_type) group_left max by(pipeline,run_type)((push_time_seconds{job=\"bioetl\",pipeline!=\"\",run_type!=\"\"} > 0) <= time())) or (group by(pipeline,run_type,stage)((max by(pipeline,run_type,stage)(max_over_time(bioetl_stage_lag_seconds[15m])) >= 300) or (max by(pipeline,run_type,stage)(bioetl_stage_backlog_records{stage!=\"validation\"}) > 0)) * NaN)) * 1000),\"clock\",\"Gateway publication\",\"\",\"\"),\"basis\",\"Pushgateway job=bioetl; not stage observation time\",\"\",\"\"),\"scope\",\" / \",\"pipeline\",\"run_type\",\"stage\")) or (label_join(label_replace(label_replace(((group by(pipeline,run_type,stage)((max by(pipeline,run_type,stage)(max_over_time(bioetl_stage_lag_seconds[15m])) >= 300) or (max by(pipeline,run_type,stage)(bioetl_stage_backlog_records{stage!=\"validation\"}) > 0)) * NaN) * 1000),\"clock\",\"Input-record event\",\"\",\"\"),\"basis\",\"Not instrumented; no source event clock in these metrics\",\"\",\"\"),\"scope\",\" / \",\"pipeline\",\"run_type\",\"stage\"))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2101,
       "panel_title": "Review Selected Run Verdict",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
+        "datasource_type": "yesoreyeram-infinity-datasource",
+        "target_count": 1,
         "expressions": [
           "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9451,
       "panel_title": "Inspect Selected Run Domains · Data Quality",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
-      }
+        "datasource_type": "datasource",
+        "target_count": 1,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9701,
       "panel_title": "Review Snapshot Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 5,
         "expressions": [
           "label_replace(max by(workflow)(bioetl_workflow_scope_input_status{input=\"workflow\",workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}),\"reason\",\"Reason unavailable\",\"\",\"\")",
           "((((bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()) and on(workflow) group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"})) * 1000) or on(workflow) ((group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on(workflow) (bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time())) * 0 / 0))",
           "((time() - ((bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()) and on(workflow) group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))) or on(workflow) ((group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on(workflow) (bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time())) * 0 / 0))",
           "group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) * 86400",
           "(((time() - ((bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()) and on(workflow) group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))) > bool 86400) or on(workflow) (((group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on(workflow) (bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()))) * 0 + 2))"
-        ],
-        "target_count": 5
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9452,
       "panel_title": "Inspect Selected Run Identity · Run Overview",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "fallback-only",
       "source": {
-        "datasource_type": null,
         "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
+        "datasource_type": null,
+        "target_count": 0,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9460,
       "panel_title": "Inspect Selected Run Stages · Data Quality",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "fallback-only",
       "source": {
-        "datasource_type": null,
         "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
+        "datasource_type": null,
+        "target_count": 0,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 18940,
       "panel_title": "Monitor Pipeline Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "topk(1, bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"})"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "Context Bar",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "route-primary",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9101,
       "panel_title": "Review Runtime Blockers · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
+      "component": "Context Bar",
+      "disposition": "route-primary",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "topk(3, bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} > 0)"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 4,
       "panel_title": "Inspect DQ Alert Conditions",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 2,
         "expressions": [
           "(sum(bioetl_runtime_dq_alert_count{pipeline=~\"$pipeline\"}) > 0) or (sum(bioetl_runtime_dq_alert_count{pipeline=~\"$pipeline\"}) and on() (min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) == 1))",
           "min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) or vector(-1)"
-        ],
-        "target_count": 2
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 5,
       "panel_title": "Inspect Control Plane Alerts",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 2,
         "expressions": [
           "(sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) > 0) or (sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 1))",
           "min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) or vector(-1)"
-        ],
-        "target_count": 2
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9463,
       "panel_title": "Review Total Run Duration",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
-      }
+        "datasource_type": "datasource",
+        "target_count": 1,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 6,
       "panel_title": "Inspect Provider Alerts",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 2,
         "expressions": [
           "(sum(bioetl_runtime_provider_alert_count{provider=~\"$provider\"}) > 0) or (sum(bioetl_runtime_provider_alert_count{provider=~\"$provider\"}) and on() (min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) == 1))",
           "((count(bioetl_provider_hist_observations_30m{provider=~\"$provider\"} == 0) > 0) * 0 + 2) or min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) or vector(-1)"
-        ],
-        "target_count": 2
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 259,
       "panel_title": "Inspect Global Provider Alert Conditions",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "(sum({__name__=~\"bioetl_runtime_alert_condition_provider_adapter_latency_high_30m|bioetl_runtime_alert_condition_provider_rate_limiter_wait_high_30m\"}) > 0) or (sum({__name__=~\"bioetl_runtime_alert_condition_provider_adapter_latency_high_30m|bioetl_runtime_alert_condition_provider_rate_limiter_wait_high_30m\"}) and on() absent((group by(provider) (bioetl_provider_current_status) unless on(provider) (count by(provider) ({__name__=~\"bioetl_runtime_alert_condition_provider_adapter_latency_high_30m|bioetl_runtime_alert_condition_provider_rate_limiter_wait_high_30m\"}) == 2)) or ((count by(provider) ({__name__=~\"bioetl_runtime_alert_condition_provider_adapter_latency_high_30m|bioetl_runtime_alert_condition_provider_rate_limiter_wait_high_30m\"}) == 2) unless on(provider) group by(provider) (bioetl_provider_current_status))) and on() (count(group by(provider) (bioetl_provider_current_status)) > 0)) or ((count(bioetl_provider_hist_observations_30m == 0) > 0) * 0 - 1)"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 908,
       "panel_title": "Review Observed Terminal Counters",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "sum by (terminal_status) (last_over_time(bioetl_control_plane_terminal_events_total{pipeline=~\"$pipeline\"}[$__range]))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 207,
       "panel_title": "Track Phase Duration",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 3,
         "expressions": [
           "(histogram_quantile(0.50, (sum by (le, phase, status) (rate(bioetl_phase_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (phase, status) (sum by (phase, status) (changes(bioetl_phase_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
           "(histogram_quantile(0.95, (sum by (le, phase, status) (rate(bioetl_phase_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (phase, status) (sum by (phase, status) (changes(bioetl_phase_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
           "(histogram_quantile(0.99, (sum by (le, phase, status) (rate(bioetl_phase_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (phase, status) (sum by (phase, status) (changes(bioetl_phase_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0"
-        ],
-        "target_count": 3
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 205,
       "panel_title": "Monitor Failed Runs",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "(sum(increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\",status=\"failed\"}[$__range])) and (count(max_over_time(bioetl_runtime_pipeline_run_type_universe_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])) > 0)) unless count(max_over_time(bioetl_runtime_pipeline_run_type_universe_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]) unless on (pipeline, run_type) (count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\",status=\"failed\"}[$__range]) >= 2)) unless count(count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\",status=\"failed\"}[$__range]) < 2)"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 239,
       "panel_title": "Track Pipeline Duration",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 3,
         "expressions": [
           "(histogram_quantile(0.50, (sum by (le, stage, status, run_type) (rate(bioetl_pipeline_duration_seconds_bucket{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval])) unless on (stage, status, run_type) (sum by (stage, status, run_type) (changes(bioetl_pipeline_duration_seconds_created{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval]) > 0))))) >= 0",
           "(histogram_quantile(0.95, (sum by (le, stage, status, run_type) (rate(bioetl_pipeline_duration_seconds_bucket{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval])) unless on (stage, status, run_type) (sum by (stage, status, run_type) (changes(bioetl_pipeline_duration_seconds_created{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval]) > 0))))) >= 0",
           "(histogram_quantile(0.99, (sum by (le, stage, status, run_type) (rate(bioetl_pipeline_duration_seconds_bucket{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval])) unless on (stage, status, run_type) (sum by (stage, status, run_type) (changes(bioetl_pipeline_duration_seconds_created{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval]) > 0))))) >= 0"
-        ],
-        "target_count": 3
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 230,
       "panel_title": "Monitor Pipeline Alerts",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "(sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) > 0)"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9996,
       "panel_title": "Track Failed Workflow Runs",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "round(sum(increase(bioetl_workflow_runs_total{workflow=~\"$workflow\",status=\"failed\"}[$__range])))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 236,
       "panel_title": "Monitor Groups Without Records",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "(((count(((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (sum by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0)) and on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) > 1))) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) > 1))) > 0)) or ((((count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0) and (count((increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]))) > bool 0)) * 0) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) > 1))) > 0))) unless (count((group by (pipeline, run_type) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})) unless on (pipeline, run_type) ((group by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]))) and on (pipeline, run_type) (group by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]))))) > 0)) unless (count((count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) < 2) or (present_over_time(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) unless bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})) or count((count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) < 2) or (present_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) unless bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9997,
       "panel_title": "Track Failed Workflow Steps",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "round(sum(increase(bioetl_workflow_step_events_total{workflow=~\"$workflow\",step_kind=\"pipeline\",pipeline_context=~\"$pipeline\",run_type_context=~\"$run_type\",status=\"failed\"}[$__range])))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 241,
       "panel_title": "Compare Records by Stage & Run Type",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "sum by(stage, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\",stage!~\"none.*\"}[$__range]))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2542,
       "panel_title": "Review Cross-Domain Handoffs",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "fallback-only",
       "source": {
-        "datasource_type": null,
         "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
+        "datasource_type": null,
+        "target_count": 0,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 240,
       "panel_title": "Track Records by Stage / Interval",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "sum by(stage) (max_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__interval]))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "Context Bar",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "route-primary",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9991,
       "panel_title": "Start Pipeline Triage",
       "route": "pipeline-flow",
+      "component": "Context Bar",
+      "disposition": "route-primary",
       "source": {
-        "datasource_type": null,
         "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
+        "datasource_type": null,
+        "target_count": 0,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 242,
       "panel_title": "Inspect Active Runtime Blocker Detail",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 10,
         "expressions": [
           "topk(20, bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} > 0)",
           "label_replace((bioetl_runtime_alert_condition_pipeline_preflight_failed_15m{pipeline=~\"$pipeline\"} > 0) or (((bioetl_runtime_alert_condition_pipeline_preflight_failed_15m) > 0) and on(pipeline) label_replace(label_replace(vector(1), \"pipeline_raw\", \"$pipeline\", \"\", \"\"), \"pipeline\", \"$1\", \"pipeline_raw\", \"^(?:workflow_)?(.*)$\")), \"blocker\", \"preflight_failed\", \"\", \"\")",
@@ -1204,1360 +1316,1248 @@
           "label_replace((bioetl_runtime_alert_condition_no_terminal_run_30m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} > 0) or (((bioetl_runtime_alert_condition_no_terminal_run_30m{run_type=~\"$run_type\"}) > 0) and on(pipeline) label_replace(label_replace(vector(1), \"pipeline_raw\", \"$pipeline\", \"\", \"\"), \"pipeline\", \"$1\", \"pipeline_raw\", \"^(?:workflow_)?(.*)$\")), \"blocker\", \"no_terminal_run\", \"\", \"\")",
           "label_replace((bioetl_runtime_alert_condition_ingestion_throughput_degraded_15m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} > 0) or (((bioetl_runtime_alert_condition_ingestion_throughput_degraded_15m{run_type=~\"$run_type\"}) > 0) and on(pipeline) label_replace(label_replace(vector(1), \"pipeline_raw\", \"$pipeline\", \"\", \"\"), \"pipeline\", \"$1\", \"pipeline_raw\", \"^(?:workflow_)?(.*)$\")), \"blocker\", \"ingestion_throughput_degraded\", \"\", \"\")",
           "label_replace((bioetl_runtime_alert_condition_record_flow_invariant_violated_15m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} > 0) or (((bioetl_runtime_alert_condition_record_flow_invariant_violated_15m{run_type=~\"$run_type\"}) > 0) and on(pipeline) label_replace(label_replace(vector(1), \"pipeline_raw\", \"$pipeline\", \"\", \"\"), \"pipeline\", \"$1\", \"pipeline_raw\", \"^(?:workflow_)?(.*)$\")), \"blocker\", \"flow_invariant_violated\", \"\", \"\")"
-        ],
-        "target_count": 10
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2460,
       "panel_title": "Review Stage Progress · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "bioetl_runtime_stage_progress_by_scope{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 238,
       "panel_title": "Track Stage Backlog Trend",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "max by(stage) (bioetl_stage_backlog_records{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"})"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2541,
       "panel_title": "Review Runtime Escalation",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "fallback-only",
       "source": {
-        "datasource_type": null,
         "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
+        "datasource_type": null,
+        "target_count": 0,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 237,
       "panel_title": "Monitor Worst Stage Lag",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "max(max_over_time(bioetl_stage_lag_seconds{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[15m]) or ((max_over_time(bioetl_stage_lag_seconds{run_type=~\"$run_type\"}[15m])) and on(pipeline) label_replace(label_replace(vector(1), \"pipeline_raw\", \"$pipeline\", \"\", \"\"), \"pipeline\", \"$1\", \"pipeline_raw\", \"^(?:workflow_)?(.*)$\")))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 16,
       "panel_title": "Monitor Active Blocker Count · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "sum((bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} > 0) or ((max(bioetl_runtime_current_status_trusted{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 0) * 0))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 21,
       "panel_title": "Monitor Memory Pressure",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "max((bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) > 0) or (max(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\"} unless (bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0)))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 256,
       "panel_title": "Review Errors by Stage & Code",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "sum by(stage, error_code) (increase(bioetl_errors_total{pipeline=~\"$pipeline\",stage!~\"none.*\"}[$__range]))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "Context Bar",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "route-primary",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9105,
       "panel_title": "Track Stage Lag",
       "route": "pipeline-flow",
+      "component": "Context Bar",
+      "disposition": "route-primary",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "max by (stage) (bioetl_stage_lag_seconds{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 243,
       "panel_title": "Inspect Stage Expectedness",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 2,
         "expressions": [
           "bioetl_pipeline_stage_expected{pipeline=~\"$pipeline\"}",
           "max by (pipeline, stage) (max_over_time(bioetl_stage_records_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[15m]))"
-        ],
-        "target_count": 2
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 220,
       "panel_title": "Monitor Runtime Error Rate",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) or vector(NaN), \"basis\", \"Live · 30m cumulative\", \"__name__\", \".*\") or label_join(label_replace((bioetl_runtime_terminal_run_error_rate{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} == on() group_left max(bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))) or vector(NaN), \"basis\", \"Latest terminal run\", \"__name__\", \".*\"), \"basis\", \" · \", \"basis\", \"pipeline\", \"run_type\")"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 122,
       "panel_title": "Track Missing Lineage",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "round((sum(increase(bioetl_lineage_refs_missing_total{pipeline=~\"$pipeline\"}[$__range]))))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 137,
       "panel_title": "Track Lineage Failures",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "round((sum(increase(bioetl_lineage_fragments_emitted_total{pipeline=~\"$pipeline\", status=\"failed\"}[$__range]))))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 891,
       "panel_title": "Monitor Replay · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0)"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 892,
       "panel_title": "Track Checkpoint · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "max(bioetl_checkpoint_age_seconds{pipeline=~\"$pipeline\"})"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 1,
       "panel_title": "Track Manifest Failures",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "round((sum(increase(bioetl_control_plane_manifest_writes_total{pipeline=~\"$pipeline\", run_type=~\"$run_type\", status=\"failed\"}[$__range]))))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 3,
       "panel_title": "Track Incompatibilities",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "round((sum(increase(bioetl_checkpoint_compatibility_events_total{pipeline=~\"$pipeline\", disposition=~\".*_incompatible\"}[$__range]))))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 893,
       "panel_title": "Monitor Ledger · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0)"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 104,
       "panel_title": "Track Unreconstructable",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "round((sum(increase(bioetl_replay_reconstructability_events_total{pipeline=~\"$pipeline\", status=\"not_reconstructable\"}[$__range]))))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2,
       "panel_title": "Track Ledger Failures",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "round((sum(increase(bioetl_control_plane_ledger_appends_total{pipeline=~\"$pipeline\", status=\"failed\"}[$__range]))))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 138,
       "panel_title": "Review Missing Lineage by Layer",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "sum by (layer, ref_type) (increase(bioetl_lineage_refs_missing_total{pipeline=~\"$pipeline\"}[$__range]))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 130,
       "panel_title": "Track Replay Blockers",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 2,
         "expressions": [
           "round(sum(increase(bioetl_trb_e{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>0 or (max_over_time(bioetl_trb_i{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]))==1)*0",
           "min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])) or vector(-1)"
-        ],
-        "target_count": 2
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 133,
       "panel_title": "Monitor Ledger (30m)",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "max(bioetl_control_plane_ledger_fail_severity_30m{pipeline=~\"$pipeline\"})"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 121,
       "panel_title": "Track Peak Replay Lag",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "max(max_over_time(bioetl_replay_lag_seconds{pipeline=~\"$pipeline\", run_type=~\"$run_type\"}[$__range]))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 120,
       "panel_title": "Track Replay Drift",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "round((sum(increase(bioetl_replay_drift_events_total{pipeline=~\"$pipeline\", run_type=~\"$run_type\"}[$__range]))))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 134,
       "panel_title": "Track Replay Drift by Type",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "sum by (replay_capability, drift_type, status) (increase(bioetl_replay_drift_events_total{pipeline=~\"$pipeline\", run_type=~\"$run_type\"}[$__rate_interval]))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 132,
       "panel_title": "Monitor Manifest (30m)",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "max(bioetl_control_plane_manifest_fail_severity_30m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 131,
       "panel_title": "Track Observed Manifest Write Increments",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "sum by (status, run_type) (increase(bioetl_control_plane_manifest_writes_total{pipeline=~\"$pipeline\", run_type=~\"$run_type\"}[$__rate_interval]))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 8805,
       "panel_title": "Compare Checkpoint Outcomes",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "sum by (disposition) (increase(bioetl_checkpoint_compatibility_events_total{pipeline=~\"$pipeline\"}[$__rate_interval]))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 112,
       "panel_title": "Compare Lineage Persistence Outcomes",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "sum by (layer, status) (increase(bioetl_lineage_fragments_emitted_total{pipeline=~\"$pipeline\"}[$__rate_interval]))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 135,
       "panel_title": "Track Replay Lag",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "max by (replay_capability, status) (bioetl_replay_lag_seconds{pipeline=~\"$pipeline\", run_type=~\"$run_type\"})"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 8807,
       "panel_title": "Compare Ledger Appends by Type & Status",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "sum by (event_type, status) (increase(bioetl_control_plane_ledger_appends_total{pipeline=~\"$pipeline\"}[$__rate_interval]))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 105,
       "panel_title": "Track Checkpoint Save Latency",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 3,
         "expressions": [
           "(histogram_quantile(0.50, (sum by (le, pipeline, operation) (increase(bioetl_checkpoint_save_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (pipeline, operation) (sum by (pipeline, operation) (changes(bioetl_checkpoint_save_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
           "(histogram_quantile(0.95, (sum by (le, pipeline, operation) (increase(bioetl_checkpoint_save_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (pipeline, operation) (sum by (pipeline, operation) (changes(bioetl_checkpoint_save_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
           "(histogram_quantile(0.99, (sum by (le, pipeline, operation) (increase(bioetl_checkpoint_save_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (pipeline, operation) (sum by (pipeline, operation) (changes(bioetl_checkpoint_save_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0"
-        ],
-        "target_count": 3
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 106,
       "panel_title": "Track Global Checkpoint Admin Latency",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 3,
         "expressions": [
           "(histogram_quantile(0.50, (sum by (le, operation) (increase(bioetl_checkpoint_operator_duration_seconds_bucket[$__rate_interval])) unless on (operation) (sum by (operation) (changes(bioetl_checkpoint_operator_duration_seconds_created[$__rate_interval]) > 0))))) >= 0",
           "(histogram_quantile(0.95, (sum by (le, operation) (increase(bioetl_checkpoint_operator_duration_seconds_bucket[$__rate_interval])) unless on (operation) (sum by (operation) (changes(bioetl_checkpoint_operator_duration_seconds_created[$__rate_interval]) > 0))))) >= 0",
           "(histogram_quantile(0.99, (sum by (le, operation) (increase(bioetl_checkpoint_operator_duration_seconds_bucket[$__rate_interval])) unless on (operation) (sum by (operation) (changes(bioetl_checkpoint_operator_duration_seconds_created[$__rate_interval]) > 0))))) >= 0"
-        ],
-        "target_count": 3
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 7,
       "panel_title": "Inspect Entities Stale Over 24h",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "sum((time() - max by (pipeline, entity) ((bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"} > 0) and (bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"} <= time()))) > bool 86400)"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 8804,
       "panel_title": "Track Global Read Failures",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "round((sum(increase(bioetl_control_plane_reads_total{status=\"failed\"}[$__range]))))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 107,
       "panel_title": "Compare Global Audit Write Outcomes",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "round(sum by (layer, operation, status) (increase(bioetl_audit_write_events_total[$__rate_interval])))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 136,
       "panel_title": "Monitor Global Read Failures (30m)",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "(((sum(increase(bioetl_control_plane_reads_total{status=\"failed\"}[30m]))/sum(increase(bioetl_control_plane_reads_total[30m]))) > bool 0.05) + ((sum(increase(bioetl_control_plane_reads_total{status=\"failed\"}[30m]))/sum(increase(bioetl_control_plane_reads_total[30m]))) > bool 0.10)) and (sum(increase(bioetl_control_plane_reads_total[30m])) > 0) or ((sum(increase(bioetl_control_plane_reads_total[30m])) == 0) * 0 - 1)"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2461,
       "panel_title": "Inspect Snapshot Missing Stage Signals · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "bioetl_runtime_stage_evidence_detail{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 108,
       "panel_title": "Compare Global Audit Query Outcomes",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "round(sum by (layer_filter, status) (increase(bioetl_audit_query_events_total[$__rate_interval])))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 109,
       "panel_title": "Track Global Audit Write Latency",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 3,
         "expressions": [
           "(histogram_quantile(0.50, (sum by (le) (increase(bioetl_audit_write_duration_seconds_bucket[$__rate_interval])) unless on () (sum (changes(bioetl_audit_write_duration_seconds_created[$__rate_interval]) > 0))))) >= 0",
           "(histogram_quantile(0.95, (sum by (le) (increase(bioetl_audit_write_duration_seconds_bucket[$__rate_interval])) unless on () (sum (changes(bioetl_audit_write_duration_seconds_created[$__rate_interval]) > 0))))) >= 0",
           "(histogram_quantile(0.99, (sum by (le) (increase(bioetl_audit_write_duration_seconds_bucket[$__rate_interval])) unless on () (sum (changes(bioetl_audit_write_duration_seconds_created[$__rate_interval]) > 0))))) >= 0"
-        ],
-        "target_count": 3
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2543,
       "panel_title": "Review Global Process Signals",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "fallback-only",
       "source": {
-        "datasource_type": null,
         "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
+        "datasource_type": null,
+        "target_count": 0,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 110,
       "panel_title": "Track Global Audit Query Latency",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 3,
         "expressions": [
           "(histogram_quantile(0.50, (sum by (le) (increase(bioetl_audit_query_duration_seconds_bucket[$__rate_interval])) unless on () (sum (changes(bioetl_audit_query_duration_seconds_created[$__rate_interval]) > 0))))) >= 0",
           "(histogram_quantile(0.95, (sum by (le) (increase(bioetl_audit_query_duration_seconds_bucket[$__rate_interval])) unless on () (sum (changes(bioetl_audit_query_duration_seconds_created[$__rate_interval]) > 0))))) >= 0",
           "(histogram_quantile(0.99, (sum by (le) (increase(bioetl_audit_query_duration_seconds_bucket[$__rate_interval])) unless on () (sum (changes(bioetl_audit_query_duration_seconds_created[$__rate_interval]) > 0))))) >= 0"
-        ],
-        "target_count": 3
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 8806,
       "panel_title": "Compare Global Reads by Store",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "sum by (store, operation, status) (increase(bioetl_control_plane_reads_total[$__rate_interval]))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 209,
       "panel_title": "Track Global Shutdown Starts",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "round(sum by(reason) (increase(bioetl_shutdown_initiated_total[$__rate_interval])))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 101,
       "panel_title": "Track Load Failures",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "round((sum(increase(bioetl_checkpoint_load_events_total{pipeline=~\"$pipeline\", status=\"failed\"}[$__range]))))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 210,
       "panel_title": "Track Global Shutdown Completions",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "round(sum by(reason) (increase(bioetl_shutdown_completed_total[$__rate_interval])))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 102,
       "panel_title": "Track Save Failures",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "round((sum(increase(bioetl_checkpoint_save_events_total{pipeline=~\"$pipeline\", status=\"failed\"}[$__range]))))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 103,
       "panel_title": "Track Global Admin Failures",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "round((sum(increase(bioetl_checkpoint_operator_operations_total{status=\"failed\"}[$__range]))))"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 111,
       "panel_title": "Track Global Read Latency",
       "route": "pipeline-flow",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "(histogram_quantile($read_latency_quantile, (sum by (le, store, operation) (increase(bioetl_control_plane_read_duration_seconds_bucket{status!=\"failed\"}[$__rate_interval])) unless on (store, operation) (sum by (store, operation) (changes(bioetl_control_plane_read_duration_seconds_created{status!=\"failed\"}[$__rate_interval]) > 0))))) >= 0"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-overview-v2",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 1000,
       "panel_title": "Navigate Dashboards",
       "route": "operations-home",
+      "component": "JSON fallback",
+      "disposition": "fallback-only",
       "source": {
-        "datasource_type": null,
         "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
+        "datasource_type": null,
+        "target_count": 0,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-overview-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-overview-v2",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9603,
       "panel_title": "Review Selected Run Status",
       "route": "operations-home",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
-      }
+        "datasource_type": "datasource",
+        "target_count": 1,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-overview-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "Context Bar",
       "dashboard_uid": "bioetl-overview-v2",
-      "disposition": "route-primary",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9604,
       "panel_title": "Inspect Run Details",
       "route": "operations-home",
+      "component": "Context Bar",
+      "disposition": "route-primary",
       "source": {
-        "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
-      }
+        "datasource_type": "datasource",
+        "target_count": 1,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-overview-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-overview-v2",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 99,
       "panel_title": "Review Run Context",
       "route": "operations-home",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
-      }
+        "datasource_type": "datasource",
+        "target_count": 1,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-overview-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "Context Bar",
       "dashboard_uid": "bioetl-overview-v2",
-      "disposition": "route-primary",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9002,
       "panel_title": "Review Run Domains",
       "route": "operations-home",
+      "component": "Context Bar",
+      "disposition": "route-primary",
       "source": {
-        "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
+        "datasource_type": "yesoreyeram-infinity-datasource",
+        "target_count": 1,
         "expressions": [
           "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-overview-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "Context Bar",
       "dashboard_uid": "bioetl-overview-v2",
-      "disposition": "route-primary",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9300,
       "panel_title": "Review Run Identity",
       "route": "operations-home",
+      "component": "Context Bar",
+      "disposition": "route-primary",
       "source": {
-        "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
-      }
+        "datasource_type": "datasource",
+        "target_count": 1,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-overview-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-overview-v2",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9605,
-      "panel_title": "Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Review Fleet Alerts Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "operations-home",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 2,
         "expressions": [
           "(bioetl_fleet_alerts{alertstate=\"firing\"} and (time() - timestamp(bioetl_fleet_alerts) < 45)) or on() label_replace(vector(-1), \"coverage\", \"unverified\", \"\", \"\")",
           "(bioetl_fleet_alerts{alertstate=\"pending\"} and (time() - timestamp(bioetl_fleet_alerts) < 45)) or on() label_replace(vector(-1), \"coverage\", \"unverified\", \"\", \"\")"
-        ],
-        "target_count": 2
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-overview-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-overview-v2",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9606,
-      "panel_title": "Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Track Processing Start Age Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "operations-home",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "(max(time() - max by (pipeline, entity) ((bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"} > 0) and (bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"} <= time()))) / 3600) or vector(-1)"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-overview-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-overview-v2",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 2005,
-      "panel_title": "Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Monitor Global Alert Snapshot Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "operations-home",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
+        "datasource_type": "prometheus",
+        "target_count": 1,
         "expressions": [
           "bioetl_incident_global_alerts"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-overview-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "Context Bar",
       "dashboard_uid": "bioetl-overview-v2",
-      "disposition": "route-primary",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9480,
       "panel_title": "Review Provider Evidence",
       "route": "dependency-health",
+      "component": "Context Bar",
+      "disposition": "route-primary",
       "source": {
-        "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
-      }
+        "datasource_type": "datasource",
+        "target_count": 1,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-overview-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "Context Bar",
       "dashboard_uid": "bioetl-overview-v2",
-      "disposition": "route-primary",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9481,
       "panel_title": "Review Provider Check",
       "route": "dependency-health",
+      "component": "Context Bar",
+      "disposition": "route-primary",
       "source": {
-        "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
-      }
+        "datasource_type": "datasource",
+        "target_count": 1,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-overview-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-overview-v2",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9460,
       "panel_title": "Review Selected Run Stages",
       "route": "operations-home",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
-      }
+        "datasource_type": "datasource",
+        "target_count": 1,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-overview-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-overview-v2",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9482,
       "panel_title": "Review Contract Exclusions",
       "route": "operations-home",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
-      }
+        "datasource_type": "datasource",
+        "target_count": 1,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-overview-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-overview-v2",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9483,
       "panel_title": "Review FK Comparison Scope",
       "route": "operations-home",
+      "component": "JSON fallback",
+      "disposition": "advanced-evidence",
       "source": {
-        "datasource_type": "datasource",
         "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
-      }
+        "datasource_type": "datasource",
+        "target_count": 1,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-overview-v2"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-run-explorer-v1",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-run-explorer-v1",
       "panel_id": 1000,
       "panel_title": "Navigate Dashboards",
       "route": "run-explorer",
+      "component": "JSON fallback",
+      "disposition": "fallback-only",
       "source": {
-        "datasource_type": null,
         "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
+        "datasource_type": null,
+        "target_count": 0,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-run-explorer-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
       "dashboard_uid": "bioetl-run-explorer-v1",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-run-explorer-v1",
       "panel_id": 1,
       "panel_title": "Understand Run Scope",
       "route": "run-explorer",
+      "component": "JSON fallback",
+      "disposition": "fallback-only",
       "source": {
-        "datasource_type": null,
         "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
+        "datasource_type": null,
+        "target_count": 0,
+        "expressions": []
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-run-explorer-v1"
     },
     {
-      "basis": "preserved-from-json",
-      "component": "Context Bar",
       "dashboard_uid": "bioetl-run-explorer-v1",
-      "disposition": "route-primary",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-run-explorer-v1",
       "panel_id": 3010,
       "panel_title": "Inspect Recent Runs (last 20) · independent of time range",
       "route": "run-explorer",
+      "component": "Context Bar",
+      "disposition": "route-primary",
       "source": {
-        "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
+        "datasource_type": "yesoreyeram-infinity-datasource",
+        "target_count": 1,
         "expressions": [
           "/ops/observability/pipeline-run-reports?pipeline=${pipeline:percentencode}&limit=20&run_id=${run_id:percentencode}&view=recent&workflow=${workflow:percentencode}&run_type=${run_type:csv}&lookup_run_id=${lookup_run_id:percentencode}"
-        ],
-        "target_count": 1
-      }
+        ]
+      },
+      "basis": "preserved-from-json",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-run-explorer-v1"
     }
-  ],
-  "route_contract_sha256": "a9355b6a18ab07feda4bbfb02556d8f4c1b2d4a682883b079eef8c41bc34977d",
-  "route_primary_bindings": [
-    {
-      "dashboard_uid": "bioetl-control-plane-v1",
-      "panel_id": 9422,
-      "route": "data-trust-recovery"
-    },
-    {
-      "dashboard_uid": "bioetl-control-plane-v1",
-      "panel_id": 9423,
-      "route": "data-trust-recovery"
-    },
-    {
-      "dashboard_uid": "bioetl-dq-v2",
-      "panel_id": 9403,
-      "route": "data-trust-recovery"
-    },
-    {
-      "dashboard_uid": "bioetl-overview-v2",
-      "panel_id": 9480,
-      "route": "dependency-health"
-    },
-    {
-      "dashboard_uid": "bioetl-overview-v2",
-      "panel_id": 9481,
-      "route": "dependency-health"
-    },
-    {
-      "dashboard_uid": "bioetl-incident-v1",
-      "panel_id": 2005,
-      "route": "incident-console"
-    },
-    {
-      "dashboard_uid": "bioetl-incident-v1",
-      "panel_id": 2006,
-      "route": "incident-console"
-    },
-    {
-      "dashboard_uid": "bioetl-incident-v1",
-      "panel_id": 2010,
-      "route": "incident-console"
-    },
-    {
-      "dashboard_uid": "bioetl-incident-v1",
-      "panel_id": 9400,
-      "route": "incident-console"
-    },
-    {
-      "dashboard_uid": "bioetl-overview-v2",
-      "panel_id": 9002,
-      "route": "operations-home"
-    },
-    {
-      "dashboard_uid": "bioetl-overview-v2",
-      "panel_id": 9300,
-      "route": "operations-home"
-    },
-    {
-      "dashboard_uid": "bioetl-overview-v2",
-      "panel_id": 9604,
-      "route": "operations-home"
-    },
-    {
-      "dashboard_uid": "bioetl-incident-v1",
-      "panel_id": 9101,
-      "route": "pipeline-flow"
-    },
-    {
-      "dashboard_uid": "bioetl-incident-v1",
-      "panel_id": 9102,
-      "route": "pipeline-flow"
-    },
-    {
-      "dashboard_uid": "bioetl-incident-v1",
-      "panel_id": 9105,
-      "route": "pipeline-flow"
-    },
-    {
-      "dashboard_uid": "bioetl-incident-v1",
-      "panel_id": 9991,
-      "route": "pipeline-flow"
-    },
-    {
-      "dashboard_uid": "bioetl-run-explorer-v1",
-      "panel_id": 3010,
-      "route": "run-explorer"
-    }
-  ],
-  "schema_version": "bioetl-scenes-parity-v1",
-  "summary": {
-    "dashboard_uid_count": 5,
-    "expected_route_primary_binding_count": 17,
-    "expected_route_primary_route_count": 6,
-    "hidden_datasources": [],
-    "missing_dashboard_uids": [],
-    "missing_route_primary_bindings": [],
-    "missing_route_primary_panel_ids": {},
-    "panel_disposition_count": 129,
-    "parity_status": "pass",
-    "route_count": 6,
-    "route_primary_binding_count": 17,
-    "route_primary_route_count": 6,
-    "run_id_prometheus_violations": [],
-    "unexpected_route_primary_bindings": [],
-    "unmapped_dashboard_uids": [],
-    "write_actions": []
-  },
-  "visual_upgrade_gates": {
-    "accounting_funnel": "disabled_pending_conservation_frame_fixture",
-    "event_annotations": "disabled_pending_stable_event_source",
-    "heatmap": "disabled_pending_bounded_dimension_fixture",
-    "pipeline_stage_swimlane": "disabled_pending_ordered_stage_frame_fixture",
-    "topology_sankey_waterfall": "forbidden_without_separate_contract"
-  }
+  ]
 }
