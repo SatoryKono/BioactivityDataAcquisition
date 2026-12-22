@@ -92,3 +92,23 @@ def test_candidate_15158_requalification_route() -> None:
         in report["selected"]
     )
     assert not report["covers_full_suite"]
+
+
+def test_candidate_cascade_15153_15156_routes() -> None:
+    for path, test in (
+        ("reports/evidence/15153/README.md", "test_cascade_candidate.py"),
+        ("reports/evidence/15154/cohort-140.csv", "test_curated_candidate.py"),
+        ("reports/evidence/15155/step7-1694.csv", "test_candidate_cascade_runtime.py"),
+        (
+            "reports/evidence/15156/gold-remaining-21.csv",
+            "test_candidate_cascade_runtime.py",
+        ),
+        (
+            "src/iuphar_target_class/candidate_protein_class.py",
+            "test_candidate_cascade_runtime.py",
+        ),
+    ):
+        assert (ROOT / path).is_file()
+        report = build_shadow_compare([path], repo_root=ROOT)
+        assert "tests/unit/iuphar_target_class/" + test in report["selected"]
+        assert not report["covers_full_suite"]

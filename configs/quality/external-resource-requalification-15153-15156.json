@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "2195e3e02d0347778264ca4c58271105a5d668d7",
+  "source_ref": "59a84000583a7f2e71f8200832838698bafa392c",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/candidate_cascade_features.py": "Projects already joined Polars frames and source digests in memory; no additional provider or resource acquisition.",
+    "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Extends sealed in-memory decision replay with candidate projection version and original input evidence; no external resource lifetime.",
+    "src/bioetl/application/composite/helpers/target_classification_features.py": "Projects supplied joined frame and input digest fields in memory.",
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Uses supplied classification session and immutable decision snapshots; no new external handles.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Selects candidate-only input loader. Existing evidence store keeps its existing ownership; the loader owns its short-lived input reads.",
+    "src/bioetl/domain/normalization/target_candidate_correction.py": "Exposes existing identity binding against supplied row data; no new resource or resource lifetime.",
+    "src/bioetl/domain/normalization/target_cascade_contract.py": "Defines version and digest constants and pure candidate scope predicates.",
+    "src/bioetl/domain/normalization/target_cascade_validation.py": "Validates projection and pinned in-memory evidence values without file or network acquisition.",
+    "src/bioetl/domain/normalization/target_curated_membership.py": "Checks exact component anchors and existing EC evidence against in-memory target data. EC dotted numerals describe catalytic classes and are assembled from EC levels; no network addresses, lookups or resource acquisition.",
+    "src/bioetl/domain/normalization/target_effective_subclass.py": "Extends validation for the isolated candidate projection using existing row evidence.",
+    "src/bioetl/domain/normalization/target_effective_subclass_v4.py": "Reexports existing contract constants from the family vocabulary to avoid a circular import; no new resource.",
+    "src/bioetl/domain/normalization/target_family_subclass_catalog.py": "Owns existing candidate projection markers next to the family vocabulary hash.",
+    "src/bioetl/domain/normalization/target_owner_review.py": "Parses caller-supplied release bytes in memory, verifies public content hash, validates identity and delegates admitted scalar changes to the existing correction context. No external resource acquisition.",
+    "src/bioetl/domain/normalization/target_subclass_candidate.py": "Validates supplied candidate facts through the existing in-memory replay path.",
+    "src/bioetl/domain/normalization/target_subclass_provenance.py": "Verifies the exact curated evidence using supplied row and existing component identity facts.",
+    "src/bioetl/domain/normalization/target_working_subclass_sync.py": "Shares the pure candidate role/gating-axis refusal logic with the existing sealed-row checks; no change to ContextVar scope or external resource lifetimes.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Projects curated membership in memory only on the isolated candidate path. No changed profile lifetime.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter_inputs.py": "Builds candidate classification input from supplied joined fields and source digests; no I/O.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter_subclass_fields.py": "Projects supplied prior and candidate fields in memory without additional source acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py": "Loads three immutable candidate reference files synchronously, checks pinned digests and uses their bytes in process. Path.read_bytes closes each temporary stream on success and failure. Existing load_candidate_policy owns its own file read.",
+    "src/bioetl/infrastructure/adapters/iuphar/subclass_projection.py": "Reuses the loaded offline profile to project reviewed memberships; no new reading or external calls."
+  },
+  "additional_sites": {
+    "config.pipeline_config_api.file": [
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py",
+          "scope": "load_candidate_cascade",
+          "call": "(candidate / 'cascade-v1.jsonl').read_bytes",
+          "expression": "(candidate / 'cascade-v1.jsonl').read_bytes()"
+        },
+        "shutdown": "Path.read_bytes opens and closes a temporary file on success or failure. Only immutable bytes escape."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py",
+          "scope": "load_candidate_cascade",
+          "call": "(candidate / 'owner-decisions-v1.jsonl').read_bytes",
+          "expression": "(candidate / 'owner-decisions-v1.jsonl').read_bytes()"
+        },
+        "shutdown": "Path.read_bytes opens and closes a temporary file on success or failure. Only immutable bytes escape."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py",
+          "scope": "load_candidate_cascade",
+          "call": "(candidate / 'chembl-protein-class-v1.json').read_bytes",
+          "expression": "(candidate / 'chembl-protein-class-v1.json').read_bytes()"
+        },
+        "shutdown": "Path.read_bytes opens and closes a temporary file on success or failure. Only immutable bytes escape."
+      }
+    ]
+  }
+}

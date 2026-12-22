@@ -3201,6 +3201,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external-resource-requalification-pr15162.json",
             "configs/quality/external-resource-requalification-pr15171.json",
             "configs/quality/external-resource-requalification-15158.json",
+            "configs/quality/external-resource-requalification-15153-15156.json",
             "configs/quality/external_resource_inventory_issue14566_review.json",
             "configs/quality/external_resource_inventory_issue14387_review.json",
             "configs/quality/external_resource_inventory_issue14479_review.json",
@@ -4426,6 +4427,28 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     "reports/evidence/15061/": (
         "tests/unit/iuphar_target_class/test_subclass_class_15061.py",
+    ),
+    "reports/evidence/15153/": (
+        "tests/unit/iuphar_target_class/test_cascade_candidate.py",
+        "tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py",
+    ),
+    "reports/evidence/15154/": (
+        "tests/unit/iuphar_target_class/test_curated_candidate.py",
+    ),
+    "reports/evidence/15155/": (
+        "tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py",
+    ),
+    "reports/evidence/15156/": (
+        "tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py",
+    ),
+    "src/iuphar_target_class/cascade_catalog.py": (
+        "tests/unit/iuphar_target_class/test_cascade_candidate.py",
+    ),
+    "src/iuphar_target_class/cascade_fallback.py": (
+        "tests/unit/iuphar_target_class/test_cascade_candidate.py",
+    ),
+    "src/iuphar_target_class/candidate_protein_class.py": (
+        "tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py",
     ),
     "reports/evidence/15157/nuclear-review.csv": (
         "tests/unit/iuphar_target_class/test_nuclear_candidate.py",
