@@ -18,18 +18,21 @@ from bioetl.domain.normalization.target_effective_subclass_scope import (
     row_component_id,
 )
 from bioetl.domain.normalization.target_family_subclass_catalog import (
+    EFFECTIVE_SUBCLASS_V4_POLICY_FIELD as EFFECTIVE_SUBCLASS_V4_POLICY_FIELD,
+)
+from bioetl.domain.normalization.target_family_subclass_catalog import (
+    EFFECTIVE_SUBCLASS_V4_POLICY_SHA256 as EFFECTIVE_SUBCLASS_V4_POLICY_SHA256,
+)
+from bioetl.domain.normalization.target_family_subclass_catalog import (
+    EFFECTIVE_SUBCLASS_V4_VERSION as EFFECTIVE_SUBCLASS_V4_VERSION,
+)
+from bioetl.domain.normalization.target_family_subclass_catalog import (
     FAMILY_SUBCLASS_BY_ID,
     FAMILY_SUBCLASS_RELEASE,
     FAMILY_SUBCLASS_SNAPSHOT,
     FAMILY_SUBCLASS_SOURCE_SHA256,
     OTHER_PROTEIN,
 )
-
-EFFECTIVE_SUBCLASS_V4_VERSION = "1.2.0"
-EFFECTIVE_SUBCLASS_V4_POLICY_FIELD = "target_subclass_family_catalog_sha256"
-# The policy revision is in the version marker. This second physical identifier
-# pins the family vocabulary and identifies an empty V4 Delta table.
-EFFECTIVE_SUBCLASS_V4_POLICY_SHA256 = FAMILY_SUBCLASS_SOURCE_SHA256
 
 EC_LABELS = frozenset(EC_ENZYME_SUBCLASS_LABELS)
 TRANSPORTER_BRANCHES = {

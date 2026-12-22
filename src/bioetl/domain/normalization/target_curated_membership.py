@@ -12,12 +12,10 @@ from bioetl.domain.normalization.target_effective_subclass_scope import (
     row_accessions,
     row_component_id,
 )
-from bioetl.domain.normalization.target_effective_subclass_v4 import (
+from bioetl.domain.normalization.target_family_subclass_catalog import (
     EFFECTIVE_SUBCLASS_V4_POLICY_FIELD,
     EFFECTIVE_SUBCLASS_V4_POLICY_SHA256,
     EFFECTIVE_SUBCLASS_V4_VERSION,
-)
-from bioetl.domain.normalization.target_family_subclass_catalog import (
     FAMILY_SUBCLASS_RELEASE,
     FAMILY_SUBCLASS_SNAPSHOT,
 )
