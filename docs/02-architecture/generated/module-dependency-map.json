@@ -1,12 +1,12 @@
 {
   "summary": {
-    "scanned_modules": 2863,
-    "total_internal_imports": 9894,
+    "scanned_modules": 2864,
+    "total_internal_imports": 9893,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "f59eac7786853d72195800295fe0f57c05beb30cd9216a1b45b34805f71f5d50"
+    "source_fingerprint": "0e16741229794e6f5bd3192b14b88f4b4540d6d57b07dbb3838147271b2ca4e7"
   },
   "layer_edges": [
     {
@@ -30,7 +30,7 @@
     {
       "source": "composition",
       "target": "composition",
-      "imports": 705,
+      "imports": 706,
       "allowed": true
     },
     {
@@ -48,19 +48,19 @@
     {
       "source": "domain",
       "target": "domain",
-      "imports": 1515,
+      "imports": 1504,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "domain",
-      "imports": 946,
+      "imports": 948,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 1945,
+      "imports": 1952,
       "allowed": true
     },
     {
@@ -180,13 +180,13 @@
       "imports": 39
     },
     {
-      "source": "composition.factories",
-      "target": "domain.ports",
-      "imports": 37
-    },
-    {
       "source": "infrastructure.control_plane",
       "target": "domain.control_plane",
+      "imports": 39
+    },
+    {
+      "source": "composition.factories",
+      "target": "domain.ports",
       "imports": 37
     },
     {
@@ -215,11 +215,6 @@
       "imports": 32
     },
     {
-      "source": "infrastructure.adapters",
-      "target": "domain.normalization",
-      "imports": 32
-    },
-    {
       "source": "composition.bootstrap",
       "target": "application.composite",
       "imports": 31
@@ -227,6 +222,11 @@
     {
       "source": "composition.bootstrap",
       "target": "infrastructure.control_plane",
+      "imports": 31
+    },
+    {
+      "source": "infrastructure.adapters",
+      "target": "domain.normalization",
       "imports": 31
     },
     {

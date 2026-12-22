@@ -61,6 +61,22 @@ them does not reread manifests, ledger entries, or report identities. Concurrent
 requests for the same query share one refresh. Scope, timezone and selection
 policy are isolated by the cache key.
 
+The health listener maintains a derived manifest-catalog index. Local
+listeners default to `output/control/_manifest_catalog_index/validated.v1.jsonl.gz`
+under the data root. Docker Compose sets `BIOETL_MANIFEST_CATALOG_INDEX_PATH` to
+`/app/logs/manifest-catalog-index/validated.v1.jsonl.gz` in the existing writable
+host state mount, keeping the data and report mounts read-only. Initial
+construction reads and validates the complete manifest history
+and run-id pointers. A new process can reuse the checksummed index only after
+comparing the current file metadata and revalidating run-id/ancestry ownership.
+Changed manifests are read from source; additions, removals, corruption and
+concurrent publication invalidate or rebuild the projection. The index is
+separate from the original manifest and ledger files, may be removed and
+reconstructed, and is an I/O optimization rather than authentication of
+intentionally modified files. Integrity refreshes share validated manifest
+reads and read each run-level ledger history once per refresh. The existing
+selector availability policy and request deadlines are unchanged.
+
 The filter-options API marks older eligible snapshots by appending
 `[STALE catalog]` to each option's text. Grafana projects each HTTP-backed
 selector's options and status from the same response. The navigation badge
