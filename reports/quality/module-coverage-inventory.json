@@ -1,7 +1,7 @@
 {
-  "additive_coverage_xml_path": "reports/quality/target-v40-rollback-coverage-20261222.xml",
-  "additive_coverage_xml_sha256": "f7feb2553f12060c18340f65e1b88f8d9a6023eca92d6a905b7a291a57b97738",
-  "additive_measured_module_count": 1,
+  "additive_coverage_xml_path": "reports/quality/target-classification-coverage-20261222.xml",
+  "additive_coverage_xml_sha256": "babe55fecc4c13acacedecce328426f3ff7f79fa2f791f8843af250692080c11",
+  "additive_measured_module_count": 4,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
   "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
@@ -57393,7 +57393,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "4172a77587d1e8e53f61929f7d8db07a3a35a7254d57da3181f8c49e6c975cab",
+  "source_tree_sha256": "49fc53e04332397349aeeb4178e6f624c2c24d1827db9d5e415cc486e7a5641f",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {

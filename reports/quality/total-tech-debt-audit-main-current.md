@@ -10,7 +10,7 @@ Audited branch: main
 
 Audited commit SHA: `9c4625cfc2587f014e066feed5c84093640c9914`
 
-Evidence surface SHA-256: `ce342ed6244123883162dec74d4232ee3799957cfb4e7d2e4819fff622705211`
+Evidence surface SHA-256: `0b8e5a8604bb8ba60010d0564040cbc4971b3ee4a79e54a3480aa60db77838db`
 
 ## Current evidence summary
 
@@ -24,7 +24,7 @@ This is a metadata rebind, not a new repository-wide audit. The audited SHA
 and audit date above remain historical. Earlier conflicting headline values
 are retained in Git history, not presented as current conclusions here.
 
-Current result: debt-governance gates failing (partial static snapshot: `debt_scorecard_budget_no_growth` not evaluated without `--changed-from-ref`). The current architecture score `10.00`
+Current result: debt-governance gates passing (partial static snapshot: `debt_scorecard_budget_no_growth` not evaluated without `--changed-from-ref`). The current architecture score `10.00`
 is reported in the generated summary below. The audited SHA, date, and historical
 score `9.47` remain part of the original audit.
 
@@ -36,17 +36,17 @@ reported separately in the issue closeout evidence.
 
 <!-- current-audit-headlines:start -->
 
-Debt-governance gates: **46 pass / 1 fail**
+Debt-governance gates: **47 pass / 0 fail**
 
 Debt-governance snapshot caveat (partial): **1** gate(s) not evaluated without `--changed-from-ref` (`debt_scorecard_budget_no_growth`)
 
 Architecture quality integral score: **10.0** (`excellent`)
 
-source_module_count: **2868**
+source_module_count: **2869**
 
 fully_covered: **2586**
 
-partially_covered: **281**
+partially_covered: **282**
 
 no_executable_lines: **1**
 
@@ -56,7 +56,7 @@ unmeasured: **0**
 
 coverage_xml_missing: **0**
 
-= 2868 == source_module_count
+= 2869 == source_module_count
 
 Contract coverage matrix schema: **contract-coverage-matrix-v3**
 
@@ -74,7 +74,7 @@ Registry: configs/quality/technical_debt_audit_registry.yaml
 {
   "audit_id": "total-tech-debt-main-2026-08-20-r1",
   "audited_commit_sha": "9c4625cfc2587f014e066feed5c84093640c9914",
-  "evidence_surface_sha256": "ce342ed6244123883162dec74d4232ee3799957cfb4e7d2e4819fff622705211",
+  "evidence_surface_sha256": "0b8e5a8604bb8ba60010d0564040cbc4971b3ee4a79e54a3480aa60db77838db",
   "metrics": {
     "architecture_integral_score": 10.0,
     "architecture_interpretation": "excellent",
@@ -82,8 +82,8 @@ Registry: configs/quality/technical_debt_audit_registry.yaml
     "contract_coverage_schema": "contract-coverage-matrix-v3",
     "coverage_xml_missing_module_count": 0,
     "debt_gate_count": 47,
-    "debt_gate_fail_count": 1,
-    "debt_gate_pass_count": 46,
+    "debt_gate_fail_count": 0,
+    "debt_gate_pass_count": 47,
     "debt_gate_unevaluated_count": 1,
     "debt_gate_unevaluated_names": [
       "debt_scorecard_budget_no_growth"
@@ -93,8 +93,8 @@ Registry: configs/quality/technical_debt_audit_registry.yaml
     "fully_covered_module_count": 2586,
     "layer_violation_count": 0,
     "no_executable_lines_module_count": 1,
-    "partially_covered_module_count": 281,
-    "source_module_count": 2868,
+    "partially_covered_module_count": 282,
+    "source_module_count": 2869,
     "sunset_compat_count": 0,
     "transition_compat_count": 0,
     "twin_pair_count": 0,

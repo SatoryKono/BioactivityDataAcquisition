@@ -13,6 +13,7 @@
     {
       "adoption": {
         "equivalent_stack_commit": "374c48031fd0b5c449408440b89bd6309cac2b20",
+        "historical_tracked_junit_commit": "54abd90e431004d9a748370a553949178ddc27e1",
         "same_15_test_node_ids_as_prior_local_junit": true,
         "scope": "Actual full two-file targeted test revalidation on identical source tree and targeted test blobs; no full-suite or coverage claim.",
         "source_git_tree_and_test_blobs_identical": true,
@@ -53,10 +54,54 @@
       "source_and_test_commit": "deac733737d474653360b4e499edc7209ec394db",
       "source_git_tree": "5a9b2a7a967d89490e9f2b36e414a755db3bfc74",
       "source_tree_sha256": "4172a77587d1e8e53f61929f7d8db07a3a35a7254d57da3181f8c49e6c975cab"
+    },
+    {
+      "adoption": {
+        "equivalent_stack_commit": "54abd90e431004d9a748370a553949178ddc27e1",
+        "same_15_test_node_ids_as_prior_local_junit": true,
+        "scope": "Actual full two-file targeted test revalidation on identical source tree and targeted test blobs; no full-suite or coverage claim.",
+        "source_git_tree_and_test_blobs_identical": true,
+        "tracked_junit_path": "reports/quality/low-coverage-6045-revalidation.xml",
+        "tracked_junit_sha256": "f4fa0726f69c6df2664c6a66b7e1cd3dbfb0beda1e3154f688b9646fd3d31dcf"
+      },
+      "execution": {
+        "command": "uv run --frozen --no-build python -m pytest tests/unit/infrastructure/quarantine/test_filtered_reads_timeseries.py tests/unit/interfaces/http/test_control_plane_selector_filters.py -q --no-cov --junitxml=reports/pytest/6045-scoped/junit.xml",
+        "elapsed_seconds": 1.695,
+        "errors": 0,
+        "exit_code": 0,
+        "failures": 0,
+        "passed": 15,
+        "platform": "ubuntu-latest",
+        "python": "3.12",
+        "skipped": 0,
+        "test_files": [
+          {
+            "git_blob": "5240079af6173ba568bb952381b32278ac71b11e",
+            "normalized_source_sha256": "296c1f847e25e3299cdfdd89fc4278c49e834843587b4bda3e766cceb62e9a68",
+            "path": "tests/unit/infrastructure/quarantine/test_filtered_reads_timeseries.py"
+          },
+          {
+            "git_blob": "54c6a260991f024efd74288cf3898c71bbe6d29c",
+            "normalized_source_sha256": "f32e71dec8f3412bd9815415ca008673d928027bf3c6302d63d56f8c1d6b58a1",
+            "path": "tests/unit/interfaces/http/test_control_plane_selector_filters.py"
+          }
+        ]
+      },
+      "github_run": {
+        "conclusion": "success",
+        "harness_commit": "42804957bb7a76e223d0dcd89a7d78f769706870",
+        "run_id": 51141879566,
+        "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/actions/runs/51141879566"
+      },
+      "junit_sha256": "f4fa0726f69c6df2664c6a66b7e1cd3dbfb0beda1e3154f688b9646fd3d31dcf",
+      "schema_version": 1,
+      "source_and_test_commit": "98378460b7c1274bf297ea8135c409ab14476b42",
+      "source_git_tree": "4f1dcc8e9e6ab41902842de3fd3fdd54fc517c30",
+      "source_tree_sha256": "49fc53e04332397349aeeb4178e6f624c2c24d1827db9d5e415cc486e7a5641f"
     }
   ],
   "issue": 6045,
-  "module_coverage_inventory_source_tree_sha256": "4172a77587d1e8e53f61929f7d8db07a3a35a7254d57da3181f8c49e6c975cab",
+  "module_coverage_inventory_source_tree_sha256": "49fc53e04332397349aeeb4178e6f624c2c24d1827db9d5e415cc486e7a5641f",
   "reviewed_on": "2026-07-20",
   "schema_version": "low-coverage-targeted-tests-6045-v1",
   "source_binding_refresh": {

@@ -48,7 +48,11 @@
     "junit_sha256": "e74b5a48d126da3d36417326e27d724f5322e54bcf7fe8a8de321fc6db072dd5"
   },
   "coverage_xml_path": "reports/quality/target-v40-rollback-coverage-20261222.xml",
-  "published_equivalent_source_and_test_commit": "afd891e90ad1d7b06fcdc7c3a9d6d8989cb11997",
-  "published_equivalence": "Measured module and owner test blobs match this rollback-source candidate exactly. The actual execution is the published deac source in run 51137571641; latest transitive/full suite remains separate.",
-  "acceptance": "Additive adoption of the one measured module after four previously recorded direct measurements, with all other accepted rows preserved."
+  "published_equivalent_source_and_test_commit": "54abd90e431004d9a748370a553949178ddc27e1",
+  "published_equivalence": "All directly measured source module and executed test blobs remain identical on the rebased source and test commit. Original execution and XML receipts are preserved; latest transitive/full-suite verification remains separate.",
+  "acceptance": "Additive adoption of the one measured module after four previously recorded direct measurements, with all other accepted rows preserved.",
+  "prior_published_equivalent_source_and_test_commits": [
+    "afd891e90ad1d7b06fcdc7c3a9d6d8989cb11997"
+  ],
+  "current_main_binding": "The exact 92.86% V40 row is already accepted in main 98378460b7c1274bf297ea8135c409ab14476b42 from this same raw run. Preserve that row unchanged and retain the actual raw XML and receipt in the repository."
 }
