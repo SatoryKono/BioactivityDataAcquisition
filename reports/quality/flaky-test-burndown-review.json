@@ -41,7 +41,7 @@
   ],
   "source_fingerprints": {
     "curated_inventory_sha256": "0d698b73cd22ee00bb4afbb96cb166c3f7c7a6da809fe5e05931b3f3dc3dad04",
-    "test_governance_source_tree_sha256": "617958c4825615662b7cac83ac244ee597996b78ee77dad8989ed6a695cd6033"
+    "test_governance_source_tree_sha256": "03a1585e178bf6166f5a3e1c99b217435683bfac78f50db3937be9e52c779976"
   },
   "summary": {
     "by_alert_level": {
@@ -75,9 +75,9 @@
       "quarantined": 0
     },
     "test_governance_budget_violation_count": 0,
-    "test_governance_source_tree_sha256": "617958c4825615662b7cac83ac244ee597996b78ee77dad8989ed6a695cd6033",
+    "test_governance_source_tree_sha256": "03a1585e178bf6166f5a3e1c99b217435683bfac78f50db3937be9e52c779976",
     "total_flaky": 0,
-    "total_test_files": 3752,
-    "total_tests_analyzed": 37836
+    "total_test_files": 3754,
+    "total_tests_analyzed": 37852
   }
 }

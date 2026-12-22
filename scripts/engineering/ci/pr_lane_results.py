@@ -3803,6 +3803,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "configs/quality/scripts_lifecycle_registry.json": (
         "tests/architecture/test_scripts_lifecycle_registry.py",
     ),
+    "reports/quality/scripts-lifecycle-static-review-20261222.json": (
+        "tests/architecture/test_scripts_lifecycle_registry.py",
+        "tests/architecture/test_scripts_lifecycle_fast_guard.py",
+        "tests/unit/scripts/repo/test_check_scripts_inventory_lifecycle.py",
+    ),
     "configs/quality/technical_debt_audit_registry.yaml": (
         "tests/unit/scripts/engineering/qa/test_technical_debt_audit_registry.py",
     ),

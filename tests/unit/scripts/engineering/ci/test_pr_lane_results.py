@@ -1474,6 +1474,11 @@ def test_shadow_compare_routes_quality_move_governance_inputs() -> None:
             "tests/unit/scripts/ci/test_test_telemetry_provenance.py",
             "tests/architecture/test_external_resource_inventory_catalog.py",
         },
+        "reports/quality/scripts-lifecycle-static-review-20261222.json": {
+            "tests/architecture/test_scripts_lifecycle_registry.py",
+            "tests/architecture/test_scripts_lifecycle_fast_guard.py",
+            "tests/unit/scripts/repo/test_check_scripts_inventory_lifecycle.py",
+        },
         "docker-compose.monitoring.yml": {
             "tests/architecture/test_docker_runtime_contracts.py",
             "tests/integration/test_grafana_datasource_provisioning.py",
