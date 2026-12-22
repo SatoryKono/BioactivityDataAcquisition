@@ -20,6 +20,20 @@ def quality_artifact_path(*parts: str) -> Path:
     return QUALITY_ROOT.joinpath(*parts)
 
 
+def load_json_object(path: Path) -> dict[str, Any]:
+    """Read a committed JSON artifact and require an object root."""
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    assert isinstance(payload, dict), path
+    return payload
+
+
+def load_yaml_object(path: Path) -> dict[str, Any]:
+    """Read a committed YAML policy and require an object root."""
+    payload = yaml.safe_load(path.read_text(encoding="utf-8"))
+    assert isinstance(payload, dict), path
+    return payload
+
+
 def load_source_tree_manifest() -> dict[str, Any]:
     """Load the unified source-tree manifest."""
     payload = json.loads(
