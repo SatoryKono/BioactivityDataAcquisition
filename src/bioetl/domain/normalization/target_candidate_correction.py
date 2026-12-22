@@ -69,6 +69,12 @@ def _consistent_aliases(row: Row) -> bool:
     )
 
 
+def validate_binding(req: CandidateCorrection, row: Row) -> None:
+    """Validate the six ChEMBL bindings, including component form and aliases."""
+    if not _identity_matches(req, row):
+        raise ValueError("Owner registry identity mismatch")
+
+
 def _identity_matches(req: CandidateCorrection, row: Row) -> bool:
     components = json.loads(str(row["target_components"]))
     descriptions = row["component_descriptions"]
