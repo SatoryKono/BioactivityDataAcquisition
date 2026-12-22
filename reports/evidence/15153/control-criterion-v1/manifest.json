@@ -1,0 +1,418 @@
+{
+  "state": "PROPOSED_REPLACEMENT_PENDING_USER_APPROVAL",
+  "historical_27": "MISSING_AUTHENTICATED_SOURCE",
+  "source_gap_sha256": "348e8532cae075e6341e42876042bdb8d090563a9bc8854df2907d9e0d8fa0f5",
+  "semantic_reconstruction_sha256": "84d8b55bddf1aee3da2736f14efc03f6e85637ccc212b4f6782b9cdcec678dce",
+  "source_pins": {
+    "historical_control_silver": {
+      "delta_id": "eff1f50c-8415-4e63-a44a-13f23697d590",
+      "version": 0,
+      "rows": 1000,
+      "sorted_ids_sha256_lf": "d52a275a088e28cfbaca191c71d0fdb2f366c8a8f60a5d775d980cec152bc42d",
+      "physical_files": [
+        {
+          "path": "D:/github/BioactivityDataAcquisition/data/campaigns/chembl-target-1000-20261214T062439Z-verified/output/silver/chembl/target/target_type=SINGLE%20PROTEIN/part-00000-00ab89c9-631b-41a0-8d59-fb590d1b4e56-c000.snappy.parquet",
+          "sha256": "29c8fb950b45e9f89147598bc542a75a2504d0b2cdfc3bef69206097291660f9"
+        }
+      ]
+    },
+    "15101_full_silver": {
+      "delta_id": "459c236d-0274-4fc3-9287-a092625ae9be",
+      "version": 0,
+      "rows": 10714,
+      "sorted_ids_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "physical_files": [
+        {
+          "path": "D:/github/BioactivityDataAcquisition/data/campaigns/target-classification-15101/output/silver/chembl/target/target_type=SINGLE%20PROTEIN/part-00001-3a37bbd0-67a9-481a-b377-88338cd5cd1f-c000.snappy.parquet",
+          "sha256": "cd609fdaaaeb5bc40c4d3c651c17061991b277691d088dc62e483836f02cdebe"
+        }
+      ]
+    },
+    "historical_control_gold": {
+      "delta_id": "1dac40ee-3f58-4740-a277-9fc34bfd13a4",
+      "version": 0,
+      "rows": 922,
+      "sorted_ids_sha256_lf": "e3edb3e5fb894fb5e415d9a1fbc7683768004bda0c585077b91ed204104f50cb",
+      "physical_files": [
+        {
+          "path": "D:/github/BioactivityDataAcquisition/data/campaigns/chembl-target-1000-20261214T062439Z-verified/output/gold/chembl/target/part-00000-3d3f0c3d-b8a4-4fe0-bab3-8871b2bb04c1-c000.snappy.parquet",
+          "sha256": "5af58e711e1701343091e8012e1c78292d3a55ee9e9cd75b45fa9fad739eae00"
+        }
+      ]
+    },
+    "15101_full_gold": {
+      "delta_id": "c7398de6-1602-4a86-a1df-894efa019ce7",
+      "version": 0,
+      "rows": 9142,
+      "sorted_ids_sha256_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "physical_files": [
+        {
+          "path": "D:/github/BioactivityDataAcquisition/data/campaigns/target-classification-15101/output/gold/chembl/target/part-00001-afaa6ba6-4c67-462b-a10b-39f18b98730c-c000.snappy.parquet",
+          "sha256": "c95a830f2a6dce8362167181ff047637167901cece189014b1a8fdf6b08bb4ec"
+        }
+      ]
+    }
+  },
+  "passport_sha256_lf": "3534d7150a9d2973d0641bf30109f40c8f090e44092dc24f5eb0679f37cc27ed",
+  "owner_979_sha256_lf": "f2ac082aecc470344e11dec4d7bc8966b8b998ef2fbadf73ad02a362f7aeb76e",
+  "cascade_catalog_sha256_lf": "e59c34801986cfad0a7fd7d09da7a23293e2a8deae5b55b63c55aec3b600aff9",
+  "rf004_309_ids_sha256_lf": "b7fc5f5c6a6046d1fd95d0347aea6f703417a44e3493dcc739c42a940f87955d",
+  "overlap_71_ids_sha256_lf": "bc7eb2923e50378f5f70db5e42118d32a24f0ab6697937355cfe3022857c8821",
+  "slc_controls": [
+    "CHEMBL2865",
+    "CHEMBL3313",
+    "CHEMBL3770",
+    "CHEMBL4271"
+  ],
+  "per_id_sha256": "c3d3ffd7cde7c27352c072889b88daf751aff39bbaedaa8cc13d8b16fd29598d",
+  "cohorts": {
+    "historical_control_silver": {
+      "n": 1000,
+      "keys_sha256_lf": "d52a275a088e28cfbaca191c71d0fdb2f366c8a8f60a5d775d980cec152bc42d",
+      "owner_overlap": 35,
+      "rf002_overlap_71_present": 1,
+      "rf004_309_present": 38,
+      "categories": {
+        "ADR066_ACTIVITY_ONLY": {
+          "count": 21,
+          "ids_sha256_lf": "a25b3e5950ba46fc82e70094ddf39a207e425939ae8b3cce48a711f978cf5431",
+          "owner_overlap": 11,
+          "owner_ids_sha256_lf": "35d9575098d29dea9442f541cab20853f36bb484cdf92b1b58742961ad5c8b20"
+        },
+        "BROAD_TO_SPECIFIC_CANDIDATE": {
+          "count": 9,
+          "ids_sha256_lf": "36f45f7fce1c450646ed84942e6c9a262136137bbbcfb5224f1f4da6aeb60f84",
+          "owner_overlap": 0,
+          "owner_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "LITERAL_SYNCHRONIZED": {
+          "count": 836,
+          "ids_sha256_lf": "4a8da98486462522bae3e7cbe08740044a3b5fd3b95c4359d3f3ad023c33509f",
+          "owner_overlap": 2,
+          "owner_ids_sha256_lf": "ec8dce64420177444328cff0cd00b65aadf6cf4d257adb21673c4be9942e6d9e"
+        },
+        "MISSING_SCALAR_GENERIC_OR_EMPTY": {
+          "count": 75,
+          "ids_sha256_lf": "6a0cb2e6cc8b3f94192f817404a595ebc5cc8f27f9409b4a82543ef15fab4441",
+          "owner_overlap": 18,
+          "owner_ids_sha256_lf": "dd9af7d2f7537e874afa0cd713905e603641bf8ee73ba059e550d444f1bf7357"
+        },
+        "MISSING_SCALAR_SPECIFIC": {
+          "count": 2,
+          "ids_sha256_lf": "8e3fcc008529599e908e46aa084212ed1fbcf71b9d046f1c40271651744312a3",
+          "owner_overlap": 0,
+          "owner_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "NULL_PARENT_AND_SUBCLASS": {
+          "count": 26,
+          "ids_sha256_lf": "126fc4c8fe3e36f9fe73c4c211b17c64abc0f0e1c578dd51c80b3a46e634d4b8",
+          "owner_overlap": 4,
+          "owner_ids_sha256_lf": "a46c36ba65da2ea889060ef207be48f8ccc55734b7bf676c97bafb4ddf4d0568"
+        },
+        "PARENT_OR_UNADMITTED_LABEL_CONFLICT": {
+          "count": 6,
+          "ids_sha256_lf": "8ea6b9d88c44159b3fad72113146fe689a9c36b581cf40f5f600c0250c3e5a29",
+          "owner_overlap": 0,
+          "owner_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "RF001_NUCLEAR_EQUIVALENCE": {
+          "count": 25,
+          "ids_sha256_lf": "786cff4d532668aecaf00581a778a2553c61aa14f06a7d9523e3ac7cbfbea7bc",
+          "owner_overlap": 0,
+          "owner_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    "15101_full_silver": {
+      "n": 10714,
+      "keys_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "owner_overlap": 979,
+      "rf002_overlap_71_present": 71,
+      "rf004_309_present": 309,
+      "categories": {
+        "ADR066_ACTIVITY_ONLY": {
+          "count": 113,
+          "ids_sha256_lf": "84b880ce5337834f270832e1051b4b7fd09c2e09193a4942b07f2ea650f74b59",
+          "owner_overlap": 31,
+          "owner_ids_sha256_lf": "b1af7c61952417cae75006b46b4d6fc8ff7673ce4fa2d6510198d1af92a27f8c"
+        },
+        "BROAD_TO_SPECIFIC_CANDIDATE": {
+          "count": 265,
+          "ids_sha256_lf": "5f57830984ddb5dbfb6b4b2eac8a059739c79859f3967819fa31f963955c3c47",
+          "owner_overlap": 24,
+          "owner_ids_sha256_lf": "b997872331795e381f583b4aa1a963314b89eb2c7f8b74527d1ae98fbe141c44"
+        },
+        "DIFFERENT_SPECIFIC_LABEL_HOLD": {
+          "count": 2,
+          "ids_sha256_lf": "23334eb6bb98cae9a21c9dc6260756564210c0200fcf29b003dcc9f2c0a91b6a",
+          "owner_overlap": 0,
+          "owner_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "LITERAL_SYNCHRONIZED": {
+          "count": 6622,
+          "ids_sha256_lf": "f3d2ccdcad761fb0834110e6e38bc7c6cc8ecf5a587525528893dcaf932f4680",
+          "owner_overlap": 137,
+          "owner_ids_sha256_lf": "073739dd0648519b8f2b887bc709a78c19b28821607903b8aa9f99d26ec16e40"
+        },
+        "MISSING_SCALAR_GENERIC_OR_EMPTY": {
+          "count": 30,
+          "ids_sha256_lf": "554c64536283b13a8a4b77f267c8da694beeeccd8a86458135291b3c31de9c79",
+          "owner_overlap": 0,
+          "owner_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "MISSING_SCALAR_SPECIFIC": {
+          "count": 3088,
+          "ids_sha256_lf": "5b53ef79255c5888c8b4331a9d0601e6cde6fa7b9c1bb7c66b13f57a48fb93d3",
+          "owner_overlap": 776,
+          "owner_ids_sha256_lf": "d3fabd98577ff713a6ee9a260904647c92f7f2b0f4660afdda98526e51680bb2"
+        },
+        "NULL_PARENT_AND_SUBCLASS": {
+          "count": 422,
+          "ids_sha256_lf": "49c7098d40d759fb8031376f36221aba055c548236e3f2c25df43aa7ef96a653",
+          "owner_overlap": 0,
+          "owner_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "PARENT_OR_UNADMITTED_LABEL_CONFLICT": {
+          "count": 76,
+          "ids_sha256_lf": "7bbbaf6c9d849872ff6918d48c2c91831d8deda475bf0efc361b32b137d9fadc",
+          "owner_overlap": 11,
+          "owner_ids_sha256_lf": "4d09e82b53301c5a33931c473b336f5788f7498b8cd2e7a4f4c3beee920cbf5b"
+        },
+        "RF001_NUCLEAR_EQUIVALENCE": {
+          "count": 96,
+          "ids_sha256_lf": "649a81eb466d90c5bd35c67d56ee0f4a936cea8d75c8970032323f6388dd4ae6",
+          "owner_overlap": 0,
+          "owner_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    "15101_control_subset_silver": {
+      "n": 1000,
+      "keys_sha256_lf": "d52a275a088e28cfbaca191c71d0fdb2f366c8a8f60a5d775d980cec152bc42d",
+      "owner_overlap": 35,
+      "rf002_overlap_71_present": 1,
+      "rf004_309_present": 38,
+      "categories": {
+        "ADR066_ACTIVITY_ONLY": {
+          "count": 13,
+          "ids_sha256_lf": "fb354c1c23286cba0a5d1dc45cf7699f5ab3919d32d15f6c1b4fdb3cafbd9157",
+          "owner_overlap": 3,
+          "owner_ids_sha256_lf": "fc6e772c74a0bd37d303b43a7566fc5764c50fa35474ca046567feadcdce416f"
+        },
+        "BROAD_TO_SPECIFIC_CANDIDATE": {
+          "count": 30,
+          "ids_sha256_lf": "834b21079d4d28788aba2ce422b5aa12beff0b5cfaac76fc62c98c570ca660c6",
+          "owner_overlap": 1,
+          "owner_ids_sha256_lf": "0de037d17a51db592cfde7704d2baf4742b7396c11bf1ed81c9987e5a6ff3e42"
+        },
+        "DIFFERENT_SPECIFIC_LABEL_HOLD": {
+          "count": 2,
+          "ids_sha256_lf": "23334eb6bb98cae9a21c9dc6260756564210c0200fcf29b003dcc9f2c0a91b6a",
+          "owner_overlap": 0,
+          "owner_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "LITERAL_SYNCHRONIZED": {
+          "count": 822,
+          "ids_sha256_lf": "a2ed7583264d2c20f7e44602311f25071b39437dda1044f7e51281b0a272c099",
+          "owner_overlap": 8,
+          "owner_ids_sha256_lf": "37c49254c36515d1ee28479502051f6421f648f2531f535dc670a8a397760d61"
+        },
+        "MISSING_SCALAR_GENERIC_OR_EMPTY": {
+          "count": 1,
+          "ids_sha256_lf": "183d4401742e99f3a1922edb7a59d51f374766bc74a46ea5fc8deaf7a3751b21",
+          "owner_overlap": 0,
+          "owner_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "MISSING_SCALAR_SPECIFIC": {
+          "count": 89,
+          "ids_sha256_lf": "840b6fc3e182286c827cf77fe8cf9b10133e2c77a9a42cf92ba1cbb53d25393c",
+          "owner_overlap": 22,
+          "owner_ids_sha256_lf": "3e5409a8382ead19d99efbc53c9bb5414fecaa3e652f5a8b413d78332e2fc9f4"
+        },
+        "NULL_PARENT_AND_SUBCLASS": {
+          "count": 11,
+          "ids_sha256_lf": "f91eb35c9b9f34088ca47ad530ca18412862f7866f8c1ffd79fff44fe9be29eb",
+          "owner_overlap": 0,
+          "owner_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "PARENT_OR_UNADMITTED_LABEL_CONFLICT": {
+          "count": 7,
+          "ids_sha256_lf": "cf31605335bb5353e3c9646cac0800c00def7288eaf0e0374ace52fa9177e15f",
+          "owner_overlap": 1,
+          "owner_ids_sha256_lf": "1adf8fce02b3eec6283a32657cc809a9ab2a23c6a24bb1e8f397056d2add36d0"
+        },
+        "RF001_NUCLEAR_EQUIVALENCE": {
+          "count": 25,
+          "ids_sha256_lf": "786cff4d532668aecaf00581a778a2553c61aa14f06a7d9523e3ac7cbfbea7bc",
+          "owner_overlap": 0,
+          "owner_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    "historical_control_gold": {
+      "n": 922,
+      "keys_sha256_lf": "e3edb3e5fb894fb5e415d9a1fbc7683768004bda0c585077b91ed204104f50cb",
+      "owner_overlap": 35,
+      "rf002_overlap_71_present": 1,
+      "rf004_309_present": 38,
+      "categories": {
+        "ADR066_ACTIVITY_ONLY": {
+          "count": 12,
+          "ids_sha256_lf": "147851f2afecd7303a2a7ab23c4263a79b0c5086fb02eeb013bbe37dd2e15b2f",
+          "owner_overlap": 11,
+          "owner_ids_sha256_lf": "35d9575098d29dea9442f541cab20853f36bb484cdf92b1b58742961ad5c8b20"
+        },
+        "BROAD_TO_SPECIFIC_CANDIDATE": {
+          "count": 9,
+          "ids_sha256_lf": "36f45f7fce1c450646ed84942e6c9a262136137bbbcfb5224f1f4da6aeb60f84",
+          "owner_overlap": 0,
+          "owner_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "LITERAL_SYNCHRONIZED": {
+          "count": 779,
+          "ids_sha256_lf": "b9d9263ef23ce83f35fb672d41532c9cb51089481413a6d9d6a3e229c8cd52c5",
+          "owner_overlap": 2,
+          "owner_ids_sha256_lf": "ec8dce64420177444328cff0cd00b65aadf6cf4d257adb21673c4be9942e6d9e"
+        },
+        "MISSING_SCALAR_GENERIC_OR_EMPTY": {
+          "count": 75,
+          "ids_sha256_lf": "6a0cb2e6cc8b3f94192f817404a595ebc5cc8f27f9409b4a82543ef15fab4441",
+          "owner_overlap": 18,
+          "owner_ids_sha256_lf": "dd9af7d2f7537e874afa0cd713905e603641bf8ee73ba059e550d444f1bf7357"
+        },
+        "MISSING_SCALAR_SPECIFIC": {
+          "count": 2,
+          "ids_sha256_lf": "8e3fcc008529599e908e46aa084212ed1fbcf71b9d046f1c40271651744312a3",
+          "owner_overlap": 0,
+          "owner_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "NULL_PARENT_AND_SUBCLASS": {
+          "count": 14,
+          "ids_sha256_lf": "fa2298bf0e7393c847d01ac83931c031b910a0075f528221ac624c163af2de7e",
+          "owner_overlap": 4,
+          "owner_ids_sha256_lf": "a46c36ba65da2ea889060ef207be48f8ccc55734b7bf676c97bafb4ddf4d0568"
+        },
+        "PARENT_OR_UNADMITTED_LABEL_CONFLICT": {
+          "count": 6,
+          "ids_sha256_lf": "8ea6b9d88c44159b3fad72113146fe689a9c36b581cf40f5f600c0250c3e5a29",
+          "owner_overlap": 0,
+          "owner_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "RF001_NUCLEAR_EQUIVALENCE": {
+          "count": 25,
+          "ids_sha256_lf": "786cff4d532668aecaf00581a778a2553c61aa14f06a7d9523e3ac7cbfbea7bc",
+          "owner_overlap": 0,
+          "owner_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    "15101_full_gold": {
+      "n": 9142,
+      "keys_sha256_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "owner_overlap": 979,
+      "rf002_overlap_71_present": 71,
+      "rf004_309_present": 309,
+      "categories": {
+        "ADR066_ACTIVITY_ONLY": {
+          "count": 32,
+          "ids_sha256_lf": "d9dd21693727e0c7e4f696f63e683d61854b708d12cd619a4f571b9c886e91a0",
+          "owner_overlap": 31,
+          "owner_ids_sha256_lf": "b1af7c61952417cae75006b46b4d6fc8ff7673ce4fa2d6510198d1af92a27f8c"
+        },
+        "BROAD_TO_SPECIFIC_CANDIDATE": {
+          "count": 265,
+          "ids_sha256_lf": "5f57830984ddb5dbfb6b4b2eac8a059739c79859f3967819fa31f963955c3c47",
+          "owner_overlap": 24,
+          "owner_ids_sha256_lf": "b997872331795e381f583b4aa1a963314b89eb2c7f8b74527d1ae98fbe141c44"
+        },
+        "DIFFERENT_SPECIFIC_LABEL_HOLD": {
+          "count": 2,
+          "ids_sha256_lf": "23334eb6bb98cae9a21c9dc6260756564210c0200fcf29b003dcc9f2c0a91b6a",
+          "owner_overlap": 0,
+          "owner_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "LITERAL_SYNCHRONIZED": {
+          "count": 5562,
+          "ids_sha256_lf": "9e9708a5b9405079d6695df180c65f191249512e05da775a66344cb1994d5e47",
+          "owner_overlap": 137,
+          "owner_ids_sha256_lf": "073739dd0648519b8f2b887bc709a78c19b28821607903b8aa9f99d26ec16e40"
+        },
+        "MISSING_SCALAR_SPECIFIC": {
+          "count": 3088,
+          "ids_sha256_lf": "5b53ef79255c5888c8b4331a9d0601e6cde6fa7b9c1bb7c66b13f57a48fb93d3",
+          "owner_overlap": 776,
+          "owner_ids_sha256_lf": "d3fabd98577ff713a6ee9a260904647c92f7f2b0f4660afdda98526e51680bb2"
+        },
+        "NULL_PARENT_AND_SUBCLASS": {
+          "count": 21,
+          "ids_sha256_lf": "3ed130dce33113f11c76fca90a71fd6fdca8f6f42c921cd6c77c690f62e6d5d4",
+          "owner_overlap": 0,
+          "owner_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "PARENT_OR_UNADMITTED_LABEL_CONFLICT": {
+          "count": 76,
+          "ids_sha256_lf": "7bbbaf6c9d849872ff6918d48c2c91831d8deda475bf0efc361b32b137d9fadc",
+          "owner_overlap": 11,
+          "owner_ids_sha256_lf": "4d09e82b53301c5a33931c473b336f5788f7498b8cd2e7a4f4c3beee920cbf5b"
+        },
+        "RF001_NUCLEAR_EQUIVALENCE": {
+          "count": 96,
+          "ids_sha256_lf": "649a81eb466d90c5bd35c67d56ee0f4a936cea8d75c8970032323f6388dd4ae6",
+          "owner_overlap": 0,
+          "owner_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    "15101_control_subset_gold": {
+      "n": 922,
+      "keys_sha256_lf": "e3edb3e5fb894fb5e415d9a1fbc7683768004bda0c585077b91ed204104f50cb",
+      "owner_overlap": 35,
+      "rf002_overlap_71_present": 1,
+      "rf004_309_present": 38,
+      "categories": {
+        "ADR066_ACTIVITY_ONLY": {
+          "count": 4,
+          "ids_sha256_lf": "cb1499d47ab5eaab8a42098a77e56ad464b679ca43d3bb8acb2f4524dbd77242",
+          "owner_overlap": 3,
+          "owner_ids_sha256_lf": "fc6e772c74a0bd37d303b43a7566fc5764c50fa35474ca046567feadcdce416f"
+        },
+        "BROAD_TO_SPECIFIC_CANDIDATE": {
+          "count": 30,
+          "ids_sha256_lf": "834b21079d4d28788aba2ce422b5aa12beff0b5cfaac76fc62c98c570ca660c6",
+          "owner_overlap": 1,
+          "owner_ids_sha256_lf": "0de037d17a51db592cfde7704d2baf4742b7396c11bf1ed81c9987e5a6ff3e42"
+        },
+        "DIFFERENT_SPECIFIC_LABEL_HOLD": {
+          "count": 2,
+          "ids_sha256_lf": "23334eb6bb98cae9a21c9dc6260756564210c0200fcf29b003dcc9f2c0a91b6a",
+          "owner_overlap": 0,
+          "owner_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "LITERAL_SYNCHRONIZED": {
+          "count": 765,
+          "ids_sha256_lf": "a55804deb463b732af4739ad8ec679ba922ea3d0b146ff6a9d4295d07d9fc1c6",
+          "owner_overlap": 8,
+          "owner_ids_sha256_lf": "37c49254c36515d1ee28479502051f6421f648f2531f535dc670a8a397760d61"
+        },
+        "MISSING_SCALAR_SPECIFIC": {
+          "count": 89,
+          "ids_sha256_lf": "840b6fc3e182286c827cf77fe8cf9b10133e2c77a9a42cf92ba1cbb53d25393c",
+          "owner_overlap": 22,
+          "owner_ids_sha256_lf": "3e5409a8382ead19d99efbc53c9bb5414fecaa3e652f5a8b413d78332e2fc9f4"
+        },
+        "PARENT_OR_UNADMITTED_LABEL_CONFLICT": {
+          "count": 7,
+          "ids_sha256_lf": "cf31605335bb5353e3c9646cac0800c00def7288eaf0e0374ace52fa9177e15f",
+          "owner_overlap": 1,
+          "owner_ids_sha256_lf": "1adf8fce02b3eec6283a32657cc809a9ab2a23c6a24bb1e8f397056d2add36d0"
+        },
+        "RF001_NUCLEAR_EQUIVALENCE": {
+          "count": 25,
+          "ids_sha256_lf": "786cff4d532668aecaf00581a778a2553c61aa14f06a7d9523e3ac7cbfbea7bc",
+          "owner_overlap": 0,
+          "owner_ids_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    }
+  }
+}
