@@ -5,7 +5,7 @@
 - Kind: `workflow`
 - Typed identity: `workflow:uniprot_support_pack`
 - Schema: `1.0.0`
-- Source revision: `sha256:de43ec9cf3c2c967f4fd0ee40f2900c0e9a9b85a7bbcb1b4148b07abc294c88c`
+- Source revision: `sha256:e86a7c5ccd3922a9de57805093f19ba541e4ce71d47f0042a372d3ce6c43c819`
 
 ## Evidence
 
@@ -81,7 +81,7 @@
   "provenance": {
     "projector_version": "1.0.0",
     "semantic_content_hash": "sha256:3047b05777e58b59403e1da784676283d545918b137d1b32a857513a3dcf10df",
-    "source_revision": "sha256:de43ec9cf3c2c967f4fd0ee40f2900c0e9a9b85a7bbcb1b4148b07abc294c88c"
+    "source_revision": "sha256:e86a7c5ccd3922a9de57805093f19ba541e4ce71d47f0042a372d3ce6c43c819"
   },
   "source_references": [
     {

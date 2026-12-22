@@ -1,6 +1,6 @@
 {
   "additive_coverage_xml_path": "reports/local/target-15152-1c/modules.xml",
-  "additive_coverage_xml_sha256": "a16c92fed52daeee038d2925f1a59c107654dc5b330dc41368daf4df91936d2e",
+  "additive_coverage_xml_sha256": "a61398c7b9a539d43ded542305277e9bf96f9a730be67f89ffefa5cf7d80976f",
   "additive_measured_module_count": 4,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
@@ -22231,12 +22231,12 @@
     {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
-      "covered_lines": 14,
-      "executable_lines": 14,
+      "covered_lines": 22,
+      "executable_lines": 22,
       "missing_lines": 0,
       "module": "bioetl.infrastructure.config.target_candidate_admission",
       "path": "src/bioetl/infrastructure/config/target_candidate_admission.py",
-      "source_lines": 28
+      "source_lines": 48
     },
     {
       "coverage_percent": 93.88,
@@ -50863,12 +50863,12 @@
     {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
-      "covered_lines": 14,
-      "executable_lines": 14,
+      "covered_lines": 22,
+      "executable_lines": 22,
       "missing_lines": 0,
       "module": "bioetl.infrastructure.config.target_candidate_admission",
       "path": "src/bioetl/infrastructure/config/target_candidate_admission.py",
-      "source_lines": 28
+      "source_lines": 48
     },
     {
       "coverage_percent": 93.88,
@@ -57273,7 +57273,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "88cdd972c79036de2e568f19c3b161958b9a4245e410bd9f0a862ce0fe9d4cf8",
+  "source_tree_sha256": "54539f5ef8f38727e0392097e5b40b17a4ff1a2341184b8e6557b16b75eba520",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {

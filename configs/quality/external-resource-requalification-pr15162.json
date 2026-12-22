@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "401a32ff0857fc149f5b72b42e44e63ff8036fab",
-  "source_ref": "d6d4b65226386dea39e5f4226c1ecf62137b6b03",
+  "catalog_ref": "36e4f94bd5b1d875179257d187ae489f7f5ef451",
+  "source_ref": "f870c261dbafa9476dba93b267782f7641b68cb7",
   "source_reviews": {
     "src/bioetl/domain/config/target_classification.py": "Defines the Target and Composite version mapping in process. No file or network acquisition.",
     "src/bioetl/domain/normalization/profiles/chembl_target_classification.py": "Selects a scalar normalizer only for the candidate profile. No resource creation.",
@@ -17,8 +17,8 @@
     "src/bioetl/infrastructure/audit/gold_v13_audit.py": "Changes only the specificity predicate for the audit. Existing Delta read and cleanup paths stay intact.",
     "src/bioetl/infrastructure/audit/subclass_audit.py": "Counts unresolved, confirmed and heuristic assignments from supplied rows. Does not open a snapshot.",
     "src/bioetl/infrastructure/config/_composite_runtime_policy.py": "Validates the paired version using the shared domain mapping without additional I/O.",
-    "src/bioetl/infrastructure/config/pipeline_config_api.py": "Calls the candidate admission loader for an isolated Target 4.0 write only. Existing operational and YAML byte reads retain their lifetimes.",
-    "src/bioetl/infrastructure/config/target_candidate_admission.py": "Loads the versioned candidate reference with one synchronous Path.read_bytes call. The internal stream closes before parsing, including on read errors.",
+    "src/bioetl/infrastructure/config/pipeline_config_api.py": "Delegates qualification checks for isolated writes to the candidate admission module. Existing operational and YAML byte reads retain their lifetimes.",
+    "src/bioetl/infrastructure/config/target_candidate_admission.py": "Verifies the qualification receipt and Composite pair in memory. One synchronous Path.read_bytes call for the V40 policy closes its stream before parsing, including on read errors.",
     "src/bioetl/infrastructure/storage/composite_target_replay_destinations.py": "Routes replay through the shared version pair. Existing destination scope and lifetime are unchanged.",
     "src/bioetl/infrastructure/storage/target_classification_guard.py": "Uses the common version mapping to validate the write pair. No table acquisition added.",
     "src/bioetl/infrastructure/storage/target_v40_qualification.py": "Refuses unscoped V4 replay before yielding a destination. Existing scope reset remains unchanged."

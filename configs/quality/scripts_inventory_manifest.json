@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-22T10:51:47.797982+00:00",
+  "generated_at": "2026-12-22T11:03:29.050333+00:00",
   "summary": {
     "total_scripts": 811,
     "status_counts": {
@@ -12023,7 +12023,7 @@
       "references": [
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 1368,
+          "line": 1372,
           "source_group": "ci",
           "text": "uv run --with packaging==26.3 --no-sync --frozen --no-build python -m scripts.engineering.ci.pr_lane_results build \\"
         },
@@ -14568,7 +14568,7 @@
       "references": [
         {
           "path": "pyproject.toml",
-          "line": 383,
+          "line": 395,
           "source_group": "build",
           "text": "# (type-checking.yml / run_mypy.* / Zed Type check / zed_mypy.py); memory"
         },
@@ -22895,7 +22895,7 @@
         },
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 1052,
+          "line": 1056,
           "source_group": "ci",
           "text": "run: uv run --frozen --no-build python -m scripts.engineering.repo.check_github_actions_runtime_policy --osv-json osv-results.json"
         },
@@ -31974,7 +31974,7 @@
         },
         {
           "path": "pyproject.toml",
-          "line": 177,
+          "line": 180,
           "source_group": "build",
           "text": "# JSON Schema validation (scripts/validate_pipeline_configs.py)"
         },
