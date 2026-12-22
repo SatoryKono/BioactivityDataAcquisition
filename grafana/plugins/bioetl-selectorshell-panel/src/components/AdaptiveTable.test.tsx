@@ -537,6 +537,33 @@ it('does not count a valid-empty sentinel as a launch or offer actions for a mis
   expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
 });
 
+it('reports a source identity mismatch on an empty catalog', () => {
+  const panel = props();
+  panel.data.series[0] = {
+    length: 1,
+    fields: [
+      { name: 'catalog_label', type: 'string' as FieldType, config: { displayName: 'Pipeline' }, values: ['VALID EMPTY'] },
+      { name: 'index_label', type: 'string' as FieldType, config: { displayName: 'Overview' }, values: ['SOURCE IDENTITY MISMATCH'] },
+    ],
+  };
+  render(<AdaptiveTable {...panel} />);
+  expect(screen.getByRole('status')).toHaveTextContent('SOURCE IDENTITY MISMATCH · No matching launches');
+  expect(screen.queryByRole('link')).not.toBeInTheDocument();
+});
+
+it('retains a matching launch and displays an independent source identity warning', () => {
+  const panel = props();
+  panel.data.series[0].fields.push({
+    name: 'report_label',
+    type: 'string' as FieldType,
+    config: {},
+    values: Array(panel.data.series[0].length).fill('SOURCE IDENTITY MISMATCH · Open report'),
+  });
+  render(<AdaptiveTable {...panel} />);
+  expect(screen.getByRole('status')).toHaveTextContent('SOURCE IDENTITY MISMATCH');
+  expect(screen.getByRole('table')).toBeInTheDocument();
+});
+
 describe.each([[662, 600], [1280, 1050], [1920, 1550]])('catalog refresh status at viewport %i', (screenWidth, width) => {
   const at = '2026-12-21T12:00:00+00:00';
 

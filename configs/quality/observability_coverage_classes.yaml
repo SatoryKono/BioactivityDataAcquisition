@@ -34,6 +34,8 @@ metric_coverage_classes:
   bioetl_control_plane_telemetry_gap: required_current
   bioetl_control_plane_telemetry_missing_5m: required_current
   bioetl_control_plane_terminal_events_total: event_optional
+  bioetl_cp_alert_scoped: required_when_active
+  bioetl_cp_alert_shared: required_when_active
   bioetl_cpl: required_current
   bioetl_cpr: required_current
   bioetl_cpt: required_current
@@ -90,6 +92,7 @@ metric_coverage_classes:
   bioetl_provider_current_cause: required_current
   bioetl_provider_current_status: required_current
   bioetl_provider_current_status_info: required_current
+  bioetl_provider_hist_observations_30m: required_when_active
   bioetl_provider_health_check_provider_universe_15m: event_optional
   bioetl_provider_health_observed_timestamp_seconds: required_current
   bioetl_provider_health_status: required_current

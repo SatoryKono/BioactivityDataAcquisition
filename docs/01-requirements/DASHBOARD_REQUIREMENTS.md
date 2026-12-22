@@ -124,7 +124,7 @@ size option.
 `REQ-DASH-001` / `DASH-DENSITY-001`:
 
 - Apply the effective source definition from §2 to every operator group in
-  each profile (currently 19 canonical and 19 Adaptive). The full inventory
+  each profile (currently 13 canonical and 13 Adaptive operator groups, excluding service row 42). The full inventory
   also includes the two provisioned service dashboards per profile, which
   contribute 29 of the 141 data-bearing panels and no operator groups.
 - Every additional panel group MUST contain at least one data-bearing panel.
