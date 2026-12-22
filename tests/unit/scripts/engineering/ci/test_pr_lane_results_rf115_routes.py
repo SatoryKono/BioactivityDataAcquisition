@@ -83,6 +83,22 @@ def test_candidate_15157_route() -> None:
         assert not report["covers_full_suite"]
 
 
+def test_candidate_15154_routes() -> None:
+    evidence = "reports/evidence/15154/cohort-140.csv"
+    requalification = "configs/quality/external-resource-requalification-15154.json"
+    physical = "reports/evidence/15154/physical-workflow-1-rf002.json"
+    assert (ROOT / physical).is_file()
+    report = build_shadow_compare([evidence, requalification, physical], repo_root=ROOT)
+    assert (
+        "tests/unit/iuphar_target_class/test_curated_candidate.py" in report["selected"]
+    )
+    assert (
+        "tests/architecture/test_external_resource_inventory_catalog.py"
+        in report["selected"]
+    )
+    assert not report["covers_full_suite"]
+
+
 def test_candidate_15153_routes() -> None:
     paths = [
         "reports/evidence/15153/README.md",
