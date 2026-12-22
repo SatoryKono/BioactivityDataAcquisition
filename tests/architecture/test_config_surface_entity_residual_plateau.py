@@ -136,6 +136,8 @@ def test_config_surface_duplication_audit_matches_live_backlog() -> None:
         "configs/quality/external_resource_inventory_pr*_review.json",
         "configs/quality/external_resource_inventory_security_aud005_main_merge_review.json",
         "configs/quality/external_resource_inventory_security_aud006_review.json",
+        "configs/quality/external-resource-requalification-pr15162.json",
+        "configs/quality/external_resource_inventory_run_explorer_15137_review.json",
     ]
     assert scope["excluded_shared_contract_blocks"] == [
         {
@@ -178,7 +180,7 @@ def test_config_surface_duplication_audit_matches_live_backlog() -> None:
 def test_security_review_evidence_does_not_hide_authored_config_duplicates(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Exclude four known receipts while retaining similarly named config debt."""
+    """Exclude known receipts while retaining similarly named authored config debt."""
     quality = tmp_path / "configs" / "quality"
     quality.mkdir(parents=True)
     evidence_names = {
@@ -186,6 +188,8 @@ def test_security_review_evidence_does_not_hide_authored_config_duplicates(
         "external_resource_inventory_security_aud004_review.json",
         "external_resource_inventory_security_aud005_main_merge_review.json",
         "external_resource_inventory_security_aud006_review.json",
+        "external-resource-requalification-pr15162.json",
+        "external_resource_inventory_run_explorer_15137_review.json",
     }
     authored_names = {
         "external_resource_inventory_security_aud003_runtime_review.json",
@@ -193,6 +197,8 @@ def test_security_review_evidence_does_not_hide_authored_config_duplicates(
         "external_resource_inventory_security_aud099_review.json",
         "external_resource_inventory_security_aud005_runtime_review.json",
         "external_resource_inventory_security_aud007_review.json",
+        "external-resource-requalification-pr15162-runtime.json",
+        "external_resource_inventory_run_explorer_15137_runtime_review.json",
     }
     payload = json.dumps({"source_reviews": {"setting": "retained-config-" * 30}})
     for name in evidence_names | authored_names:
@@ -206,7 +212,7 @@ def test_security_review_evidence_does_not_hide_authored_config_duplicates(
 
     audit = backlog_report._build_duplication_audit()
 
-    assert audit["scope"]["files_scanned"] == 5
+    assert audit["scope"]["files_scanned"] == 7
     assert audit["summary"]["duplicate_cluster_count"] == 1
     assert {
         Path(occurrence["path"]).name

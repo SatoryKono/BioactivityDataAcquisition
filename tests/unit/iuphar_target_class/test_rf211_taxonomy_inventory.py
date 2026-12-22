@@ -242,6 +242,7 @@ def _check_accepted_axes(adr: str, appendix: str) -> None:
 
 
 def test_accepted_adr_and_correspondence_cover_the_same_ten_axes() -> None:
+    assert len({item["axis"] for item in AXES}) == 10
     _check_accepted_axes(
         _ADR.read_text(encoding="utf-8"), _TABLE.read_text(encoding="utf-8")
     )

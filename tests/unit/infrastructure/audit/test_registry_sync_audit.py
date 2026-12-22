@@ -11,6 +11,8 @@ from bioetl.infrastructure.audit.registry_sync_audit import (
     verify_registry,
 )
 
+pytestmark = pytest.mark.unit
+
 
 def test_blocked_when_missing() -> None:
     r = verify_registry()

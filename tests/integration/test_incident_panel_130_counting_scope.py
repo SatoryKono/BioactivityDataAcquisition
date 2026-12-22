@@ -9,6 +9,8 @@ import yaml
 
 from tests.integration._grafana_test_support import get_dashboard_panels, load_dashboard
 
+pytestmark = pytest.mark.integration
+
 CONTROL_PLANE_RULES = Path(
     "grafana/prometheus-rules/bioetl_control_plane_current_status.yml"
 )
@@ -40,7 +42,7 @@ def _trust_replay_blocker_rules() -> list[dict]:
     return rules
 
 
-def test_trust_replay_blocker_pipeline_scoped_families_avoid_run_type_fanout() -> None:
+def test_incident_panel_130_trust_blocker_rules_preserve_counting_scope() -> None:
     """Pipeline-only Trust sources count once; no group_left fan-out."""
     for rule in _trust_replay_blocker_rules():
         family = str(rule.get("labels", {}).get("family"))
