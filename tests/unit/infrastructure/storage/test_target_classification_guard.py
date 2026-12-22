@@ -39,8 +39,21 @@ from bioetl.infrastructure.storage.target_classification_guard import (
     get_target_table_profile,
 )
 from bioetl.infrastructure.storage.target_classification_table import open_target_table
+from bioetl.infrastructure.storage.target_contract_transition import (
+    contract_version_for_profile as shared_contract_version_for_profile,
+)
 
 pytestmark = pytest.mark.unit
+
+
+@pytest.mark.parametrize(
+    ("profile", "contract"), [("V30", "3.0.0"), ("V37", "3.7.0"), ("V40", "4.0.0")]
+)
+def test_profile_contract_remains_shared_with_migration_leaf(profile, contract):
+    assert contract_version_for_profile is shared_contract_version_for_profile
+    assert shared_contract_version_for_profile(profile) == contract
+    with pytest.raises(ValueError, match="unsupported target table profile"):
+        shared_contract_version_for_profile("V41")
 
 
 def _table(path: Path, fields: tuple[str, ...] = ()) -> None:

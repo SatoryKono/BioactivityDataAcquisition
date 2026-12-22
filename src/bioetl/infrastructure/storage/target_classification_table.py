@@ -39,7 +39,9 @@ class _OpenedTargetTable:
             self.validate_projection_version()
 
 
-def open_target_table(path: Path) -> _OpenedTargetTable | None:
+def open_target_table(
+    path: Path, *, version: int | None = None
+) -> _OpenedTargetTable | None:
     """Read the schema and defer the projection-value check until needed."""
     if not path.exists() or (path.is_dir() and not any(path.iterdir())):
         return None
@@ -50,7 +52,11 @@ def open_target_table(path: Path) -> _OpenedTargetTable | None:
     from deltalake.exceptions import DeltaError
 
     try:
-        table = DeltaTable(str(path))
+        table = (
+            DeltaTable(str(path), version=version)
+            if version is not None
+            else DeltaTable(str(path))
+        )
     except DeltaError as error:
         raise ValueError(f"unreadable Delta target directory: {error}") from error
 
