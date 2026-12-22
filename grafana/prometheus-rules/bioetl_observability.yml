@@ -1553,8 +1553,12 @@ groups:
             "confidence", "UNVERIFIED", "", ""), "object", " / ", "pipeline", "provider"),
             "route_pipeline", "$1", "pipeline", "(.+)"),
             "action_scope", "var-provider=$$__all&viewPanel=9104", "provider", "unknown")
-      # Overview 9605. Count distinct alert groups on one scraped Prometheus.
-      # A partial scrape can prove the presence of an alert, never its absence.
+      # Overview 9605 and Incident 2006. Count distinct alert groups on one
+      # scraped Prometheus. A partial scrape can prove the presence of an alert,
+      # never its absence. Last evaluation timestamp also moves on failure, so
+      # success is tied to that evaluation: the failure counter must match the
+      # scrape before it. The 90s lookback covers the 75s freshness bound plus
+      # one 15s scrape, and a preceding counter sample is required.
       - record: bioetl_alert_rules_coverage
         expr: >-
           (
@@ -1568,7 +1572,31 @@ groups:
                     } >= 0) < 75
                   )
                   and on (job, instance, rule_group)
-                    (increase(prometheus_rule_evaluation_failures_total{job="prometheus"}[1m]) == 0)
+                    (
+                      last_over_time(
+                        (
+                          (
+                            prometheus_rule_evaluation_failures_total{job="prometheus"}
+                            == bool
+                            prometheus_rule_evaluation_failures_total{job="prometheus"} offset 15s
+                          )
+                          and on (job, instance, rule_group)
+                          (
+                            timestamp(prometheus_rule_evaluation_failures_total{job="prometheus"})
+                            >=
+                            prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus"}
+                          )
+                          and on (job, instance, rule_group)
+                          (
+                            timestamp(prometheus_rule_evaluation_failures_total{job="prometheus"} offset 15s)
+                            <
+                            prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus"}
+                          )
+                        )[90s:15s]
+                      ) == 1
+                    )
+                  and on (job, instance, rule_group)
+                    (count_over_time(prometheus_rule_evaluation_failures_total{job="prometheus"}[90s]) >= 2)
                   and on (job, instance, rule_group)
                     (time() - timestamp(prometheus_rule_evaluation_failures_total{job="prometheus"}) < 45),
                   "alert_group", "$1", "rule_group", ".*;([^;]+)"

@@ -1261,7 +1261,14 @@ def test_terminal_exposure_uses_exact_age_and_record_floor(
 
 @pytest.mark.parametrize(
     "age,counter_age,verified",
-    [(-60, 0, False), (0, 44, True), (74, 44, True), (75, 44, False), (0, 45, False)],
+    [
+        (-60, 0, False),
+        (0, 0, True),
+        (0, 44, False),
+        (74, 44, True),
+        (75, 44, False),
+        (0, 45, False),
+    ],
 )
 def test_alert_rule_coverage_uses_exact_freshness_boundaries(
     tmp_path, age, counter_age, verified
@@ -1283,6 +1290,8 @@ def test_alert_rule_coverage_uses_exact_freshness_boundaries(
         if rule.get("record") == "bioetl_alert_rules_coverage"
     )
     assert len(alert_groups) == 7
+    # A counter that stopped before the latest evaluation cannot confirm that
+    # evaluation succeeded, even when the counter sample is younger than 45s.
     inputs = [{"series": 'up{job="prometheus",instance="local"}', "values": "1+0x120"}]
     for index, group in enumerate(alert_groups):
         labels = f'job="prometheus",instance="local",rule_group="rules.yml;{group}"'
@@ -1321,6 +1330,260 @@ def test_alert_rule_coverage_uses_exact_freshness_boundaries(
                             else [],
                         }
                     ],
+                }
+            ],
+        },
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+_ALERT_GROUPS = (
+    "bioetl",
+    "bioetl_monitoring_stack_observability",
+    "bioetl_optional_docker_runtime_stability",
+    "bioetl_pipeline_runtime_observability",
+    "bioetl_control_plane_traceability_observability",
+    "bioetl_dq_observability",
+    "bioetl_provider_health_observability",
+)
+_KNOWN_ALERT = (
+    'ALERTS{alertstate="firing",alertname="BioETLKnown",pipeline="example",'
+    'provider="chembl",instance="host.docker.internal:8000",job="bioetl",'
+    'severity="critical"}'
+)
+_HISTORY_KEY = (
+    "BioETLKnown;example;chembl;host.docker.internal:8000;bioetl;critical" + ";" * 23
+)
+
+
+def _coverage_gap_inputs(include_alert):
+    inputs = [
+        {
+            "series": 'up{job="prometheus",instance="localhost:9090"}',
+            "values": "1+0x15",
+        }
+    ]
+    healthy_eval = "0 0 30 30 60 60 90 90 120 120 150 150 180 180 210 210"
+    for group in _ALERT_GROUPS:
+        labels = (
+            'job="prometheus",instance="localhost:9090",'
+            f'rule_group="/etc/prometheus/rules/bioetl.yml;{group}"'
+        )
+        failed = group == "bioetl"
+        inputs.extend(
+            [
+                {
+                    "series": (
+                        "prometheus_rule_group_last_evaluation_timestamp_seconds"
+                        f"{{{labels}}}"
+                    ),
+                    "values": (
+                        "0 0 30 30 60 60 90 90 117 117 117 117 117 117 210 210"
+                        if failed
+                        else healthy_eval
+                    ),
+                },
+                {
+                    "series": f"prometheus_rule_evaluation_failures_total{{{labels}}}",
+                    "values": (
+                        "0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1" if failed else "0+0x15"
+                    ),
+                },
+            ]
+        )
+    if include_alert:
+        inputs.append({"series": _KNOWN_ALERT, "values": "1+0x15"})
+    return inputs
+
+
+def _panel_expr(profile, dashboard, panel_id, ref_id):
+    model = json.loads(Path("grafana", profile, dashboard).read_bytes())
+    panel = next(
+        item for item in _walk_panels(model["panels"]) if item["id"] == panel_id
+    )
+    targets = panel.get("targets") or []
+    if not targets:
+        targets = panel["options"]["currentView"]["queries"]
+    expr = next(target["expr"] for target in targets if target.get("refId") == ref_id)
+    return expr.replace("${alert_history:doublequote}", json.dumps(_HISTORY_KEY))
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+@pytest.mark.parametrize("include_alert", [False, True])
+def test_alert_absence_stays_unverified_after_failed_evaluation(
+    tmp_path, profile, include_alert
+):
+    firing = _panel_expr(profile, "bioetl-overview-v2.json", 9605, "A")
+    pending = _panel_expr(profile, "bioetl-overview-v2.json", 9605, "B")
+    history = _panel_expr(profile, "bioetl-incident-v1.json", 2006, "B")
+    visible = _panel_expr(profile, "bioetl-incident-v1.json", 2006, "A")
+    coverage = (
+        "max(bioetl_alert_rules_coverage and "
+        "(time() - timestamp(bioetl_alert_rules_coverage) < 45)) or vector(0)"
+    )
+    paused_firing = (
+        [
+            {
+                "labels": 'bioetl_fleet_alerts{alertstate="firing",coverage="INCOMPLETE"}',
+                "value": 1,
+            }
+        ]
+        if include_alert
+        else [{"labels": '{coverage="unverified"}', "value": -1}]
+    )
+    paused_pending = [{"labels": '{coverage="unverified"}', "value": -1}]
+    checks = [
+        {
+            "expr": (
+                "increase(prometheus_rule_evaluation_failures_total"
+                '{rule_group=~".*;bioetl"}[1m])'
+            ),
+            "eval_time": "175s",
+            "exp_samples": [
+                {
+                    "labels": (
+                        '{instance="localhost:9090",job="prometheus",'
+                        'rule_group="/etc/prometheus/rules/bioetl.yml;bioetl"}'
+                    ),
+                    "value": 0,
+                }
+            ],
+        },
+        {
+            "expr": (
+                "time() - prometheus_rule_group_last_evaluation_timestamp_seconds"
+                '{rule_group=~".*;bioetl"}'
+            ),
+            "eval_time": "175s",
+            "exp_samples": [
+                {
+                    "labels": (
+                        '{instance="localhost:9090",job="prometheus",'
+                        'rule_group="/etc/prometheus/rules/bioetl.yml;bioetl"}'
+                    ),
+                    "value": 58,
+                }
+            ],
+        },
+        {
+            "expr": coverage,
+            "eval_time": "175s",
+            "exp_samples": [{"labels": "{}", "value": 0}],
+        },
+        {"expr": firing, "eval_time": "175s", "exp_samples": paused_firing},
+        {"expr": pending, "eval_time": "175s", "exp_samples": paused_pending},
+        {"expr": firing, "eval_time": "180s", "exp_samples": paused_firing},
+        {"expr": pending, "eval_time": "180s", "exp_samples": paused_pending},
+        {
+            "expr": history,
+            "eval_time": "175s",
+            "exp_samples": [{"labels": "{}", "value": 5}],
+        },
+        {
+            "expr": coverage,
+            "eval_time": "180s",
+            "exp_samples": [{"labels": "{}", "value": 0}],
+        },
+        {
+            "expr": history,
+            "eval_time": "180s",
+            "exp_samples": [{"labels": "{}", "value": 5}],
+        },
+        {
+            "expr": coverage,
+            "eval_time": "225s",
+            "exp_samples": [{"labels": "{}", "value": 7}],
+        },
+        {
+            "expr": history,
+            "eval_time": "225s",
+            "exp_samples": [{"labels": "{}", "value": 3 if include_alert else 4}],
+        },
+    ]
+    if include_alert:
+        checks.append(
+            {
+                "expr": visible,
+                "eval_time": "180s",
+                "exp_samples": [
+                    {
+                        "labels": (
+                            'ALERTS{alertname="BioETLKnown",alertstate="firing",'
+                            'history_key="' + _HISTORY_KEY + '",'
+                            'instance="host.docker.internal:8000",job="bioetl",'
+                            'pipeline="example",provider="chembl",severity="critical"}'
+                        ),
+                        "value": 1,
+                    }
+                ],
+            }
+        )
+    else:
+        checks.extend(
+            [
+                {
+                    "expr": firing,
+                    "eval_time": "225s",
+                    "exp_samples": [
+                        {
+                            "labels": 'bioetl_fleet_alerts{alertstate="firing",coverage="verified"}',
+                            "value": 0,
+                        }
+                    ],
+                },
+                {
+                    "expr": pending,
+                    "eval_time": "225s",
+                    "exp_samples": [
+                        {
+                            "labels": 'bioetl_fleet_alerts{alertstate="pending",coverage="verified"}',
+                            "value": 0,
+                        }
+                    ],
+                },
+            ]
+        )
+    groups = yaml.safe_load(
+        Path("grafana/prometheus-rules/bioetl_observability.yml").read_bytes()
+    )["groups"]
+    recording = next(
+        group
+        for group in groups
+        if group["name"] == "bioetl_runtime_dashboard_recording"
+    )
+    rule_file = tmp_path / "coverage-rules.yml"
+    rule_file.write_text(
+        yaml.safe_dump(
+            {
+                "groups": [
+                    {
+                        "name": recording["name"],
+                        "interval": recording["interval"],
+                        "rules": [
+                            rule
+                            for rule in recording["rules"]
+                            if rule.get("record")
+                            in {
+                                "bioetl_alert_rules_coverage",
+                                "bioetl_fleet_alerts",
+                            }
+                        ],
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    result = _evaluate(
+        tmp_path,
+        {
+            "rule_files": [str(rule_file)],
+            "evaluation_interval": "30s",
+            "tests": [
+                {
+                    "interval": "15s",
+                    "input_series": _coverage_gap_inputs(include_alert),
+                    "promql_expr_test": checks,
                 }
             ],
         },

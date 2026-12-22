@@ -4018,6 +4018,96 @@ tests:
           - labels: '{}'
             value: 2
 
+  - name: incident-alert-history-gap
+    interval: 15s
+    input_series:
+      - series: 'up{job="prometheus",instance="localhost:9090"}'
+        values: '1+0x17'
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="localhost:9090",rule_group="/etc/prometheus/rules/bioetl.yml;bioetl"}'
+        values: '0 0 30 30 60 60 90 90 117 117 117 117 117 117 210 210 240 240'
+      - series: 'prometheus_rule_evaluation_failures_total{job="prometheus",instance="localhost:9090",rule_group="/etc/prometheus/rules/bioetl.yml;bioetl"}'
+        values: '0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1'
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="localhost:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_monitoring_stack_observability"}'
+        values: '0 0 30 30 60 60 90 90 120 120 150 150 180 180 210 210 240 240'
+      - series: 'prometheus_rule_evaluation_failures_total{job="prometheus",instance="localhost:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_monitoring_stack_observability"}'
+        values: '0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0'
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="localhost:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_optional_docker_runtime_stability"}'
+        values: '0 0 30 30 60 60 90 90 120 120 150 150 180 180 210 210 240 240'
+      - series: 'prometheus_rule_evaluation_failures_total{job="prometheus",instance="localhost:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_optional_docker_runtime_stability"}'
+        values: '0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0'
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="localhost:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_pipeline_runtime_observability"}'
+        values: '0 0 30 30 60 60 90 90 120 120 150 150 180 180 210 210 240 240'
+      - series: 'prometheus_rule_evaluation_failures_total{job="prometheus",instance="localhost:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_pipeline_runtime_observability"}'
+        values: '0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0'
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="localhost:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_control_plane_traceability_observability"}'
+        values: '0 0 30 30 60 60 90 90 120 120 150 150 180 180 210 210 240 240'
+      - series: 'prometheus_rule_evaluation_failures_total{job="prometheus",instance="localhost:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_control_plane_traceability_observability"}'
+        values: '0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0'
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="localhost:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_dq_observability"}'
+        values: '0 0 30 30 60 60 90 90 120 120 150 150 180 180 210 210 240 240'
+      - series: 'prometheus_rule_evaluation_failures_total{job="prometheus",instance="localhost:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_dq_observability"}'
+        values: '0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0'
+      - series: 'prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="localhost:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_provider_health_observability"}'
+        values: '0 0 30 30 60 60 90 90 120 120 150 150 180 180 210 210 240 240'
+      - series: 'prometheus_rule_evaluation_failures_total{job="prometheus",instance="localhost:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_provider_health_observability"}'
+        values: '0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0'
+      - series: 'ALERTS{alertstate="firing",alertname="BioETLKnown",pipeline="example",provider="chembl",instance="host.docker.internal:8000",job="bioetl",severity="critical"}'
+        values: '1+0x17'
+    promql_expr_test:
+      # Error already present in the first in-window sample, evaluations paused.
+      # Age stays inside 75s and increase[1m] is 0, but absence stays unverified.
+      - expr: 'increase(prometheus_rule_evaluation_failures_total{rule_group=~".*;bioetl"}[1m])'
+        eval_time: 175s
+        exp_samples:
+          - labels: '{instance="localhost:9090",job="prometheus",rule_group="/etc/prometheus/rules/bioetl.yml;bioetl"}'
+            value: 0
+      - expr: 'time() - prometheus_rule_group_last_evaluation_timestamp_seconds{rule_group=~".*;bioetl"}'
+        eval_time: 175s
+        exp_samples:
+          - labels: '{instance="localhost:9090",job="prometheus",rule_group="/etc/prometheus/rules/bioetl.yml;bioetl"}'
+            value: 58
+      - expr: 'bioetl_alert_rules_coverage'
+        eval_time: 175s
+        exp_samples: []
+      - expr: 'count(bioetl_fleet_alerts{coverage="verified"})'
+        eval_time: 175s
+        exp_samples: []
+      - expr: 'bioetl_fleet_alerts{alertstate="firing",coverage="INCOMPLETE"} >= bool 1'
+        eval_time: 175s
+        exp_samples:
+          - labels: '{alertstate="firing",coverage="INCOMPLETE"}'
+            value: 1
+      - expr: '(((count(((label_join((ALERTS{alertname=~"BioETL.*",alertstate=~"firing|pending"} and (time() - timestamp(ALERTS) < 75)),"history_key",";","alertname","pipeline","provider","instance","job","severity") and on(history_key) label_replace(vector(1),"history_key","","","")) or (label_join((ALERTS{alertname=~"BioETL.*",alertstate=~"firing|pending"} and (time() - timestamp(ALERTS) < 75)),"history_key",";","alertname","pipeline","provider","instance","job","severity") and on() (label_replace(vector(1),"history_key","","","") and on(history_key) vector(1))))) > 0) * 0 + 3) or vector(4)) and on() ((bioetl_alert_rules_coverage and (time() - timestamp(bioetl_alert_rules_coverage) < 45))) or on() vector(5)'
+        eval_time: 175s
+        exp_samples:
+          - labels: '{}'
+            value: 5
+      # 180s is a recording tick inside the pause. Age is 63s and increase[1m] is 0.
+      - expr: 'increase(prometheus_rule_evaluation_failures_total{rule_group=~".*;bioetl"}[1m])'
+        eval_time: 180s
+        exp_samples:
+          - labels: '{instance="localhost:9090",job="prometheus",rule_group="/etc/prometheus/rules/bioetl.yml;bioetl"}'
+            value: 0
+      - expr: 'bioetl_alert_rules_coverage'
+        eval_time: 180s
+        exp_samples: []
+      - expr: '(((count(((label_join((ALERTS{alertname=~"BioETL.*",alertstate=~"firing|pending"} and (time() - timestamp(ALERTS) < 75)),"history_key",";","alertname","pipeline","provider","instance","job","severity") and on(history_key) label_replace(vector(1),"history_key","","","")) or (label_join((ALERTS{alertname=~"BioETL.*",alertstate=~"firing|pending"} and (time() - timestamp(ALERTS) < 75)),"history_key",";","alertname","pipeline","provider","instance","job","severity") and on() (label_replace(vector(1),"history_key","","","") and on(history_key) vector(1))))) > 0) * 0 + 3) or vector(4)) and on() ((bioetl_alert_rules_coverage and (time() - timestamp(bioetl_alert_rules_coverage) < 45))) or on() vector(5)'
+        eval_time: 180s
+        exp_samples:
+          - labels: '{}'
+            value: 5
+      # The test file records rules every 1m, so recovery is checked at the next tick.
+      - expr: 'bioetl_alert_rules_coverage'
+        eval_time: 240s
+        exp_samples:
+          - labels: '{__name__="bioetl_alert_rules_coverage",instance="localhost:9090",job="prometheus"}'
+            value: 7
+      - expr: '(((count(((label_join((ALERTS{alertname=~"BioETL.*",alertstate=~"firing|pending"} and (time() - timestamp(ALERTS) < 75)),"history_key",";","alertname","pipeline","provider","instance","job","severity") and on(history_key) label_replace(vector(1),"history_key","","","")) or (label_join((ALERTS{alertname=~"BioETL.*",alertstate=~"firing|pending"} and (time() - timestamp(ALERTS) < 75)),"history_key",";","alertname","pipeline","provider","instance","job","severity") and on() (label_replace(vector(1),"history_key","","","") and on(history_key) vector(1))))) > 0) * 0 + 3) or vector(4)) and on() ((bioetl_alert_rules_coverage and (time() - timestamp(bioetl_alert_rules_coverage) < 45))) or on() vector(5)'
+        eval_time: 240s
+        exp_samples:
+          - labels: '{}'
+            value: 3
+
   # Independently calculated service-dashboard results over the 5m fixture window.
   - name: service-dashboard-http-5xx-share
     interval: 1m
