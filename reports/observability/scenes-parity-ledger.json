@@ -22,10 +22,10 @@
   },
   "dashboard_sha256": {
     "bioetl-control-plane-v1": "b143f5df5f412fbf046d423f5bc2e8fc1656a7b17041fc36e5fc28ea950940c7",
-    "bioetl-dq-v2": "93a79fcab566dbce1c8fc90b743176aa115a8726a676421871daf9afe26dc0bf",
-    "bioetl-incident-v1": "4593285f9798959332cd3cd85c9f4b12457d21f56f41044ebc0e9f05f51b9d2c",
-    "bioetl-overview-v2": "15c2e2627d3b5103c0a8e833355b880fe9825940f7acda14d7ac4bc2fbfd42e4",
-    "bioetl-run-explorer-v1": "dd77662178b535e46b2073208ce246dc5a421fb68b604b443c4f3d0d672d653a"
+    "bioetl-dq-v2": "14ba4f78e538c57ca96dd970bd6cff3a93681b27fa733c80dac987899db4e717",
+    "bioetl-incident-v1": "74e35341daa8f10e345cab068d36d8d0d51f0cf0bb11d0412ba35c6ac1ffd42f",
+    "bioetl-overview-v2": "4d39628b4d2e0832f02d685b3d40859742bd9ff058f5cd05dd1a617b242849fb",
+    "bioetl-run-explorer-v1": "edff407eef35f3c2d7f441aa58d3c6e218069bbaa5a057530ea13b94371d3f57"
   },
   "panels": [
     {
@@ -394,7 +394,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9401,
-      "panel_title": "Monitor Scope Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Monitor Scope Status Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
@@ -430,7 +430,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2010,
-      "panel_title": "Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Inspect Ranked Suspects Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
       "source": {
         "datasource_type": "prometheus",
@@ -449,14 +449,14 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2005,
-      "panel_title": "Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Monitor Global Alerts Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "label_join(label_replace(label_replace(label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace((label_replace(label_join((label_replace(label_join(bioetl_incident_alert_priority{provider!=\"\"},\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\") or (label_replace(label_join((bioetl_incident_alert_priority{provider=\"\"} unless bioetl_incident_alert_priority{provider=\"\",pipeline=\"\",alertname=\"BioETLDockerRuntimeProbeMissing\"}),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\") * on(pipeline) group_left(provider) (group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0) and on(pipeline) (count by(pipeline)(group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0)) == 1))) or (label_replace(label_join((bioetl_incident_alert_priority{provider=\"\"} unless bioetl_incident_alert_priority{provider=\"\",pipeline=\"\",alertname=\"BioETLDockerRuntimeProbeMissing\"}),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\") unless on(pipeline) (group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0) and on(pipeline) (count by(pipeline)(group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0)) == 1))) or label_replace(label_replace(label_join(bioetl_incident_alert_priority{provider=\"\",pipeline=\"\",alertname=\"BioETLDockerRuntimeProbeMissing\"},\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\"),\"provider\",\"N/A — Infrastructure\",\"\",\"\")),\"pipeline_context\",\";\",\"alertname\",\"pipeline\"),\"pipeline\",\"N/A — Docker infrastructure\",\"pipeline_context\",\"BioETLDockerRuntimeProbeMissing;\")),\"pipeline\",\"Not provided\",\"pipeline\",\"^$\"),\"provider\",\"Not provided\",\"provider\",\"^$\"),\"alert_runbook\",\"incident-response\",\"\",\"\"),\"alert_runbook\",\"docker-stability\",\"alertname\",\"BioETLDockerRuntimeProbeMissing\"),\"alert_runbook\",\"pipeline-failure-critical\",\"alertname\",\"BioETLPipelineInfrastructureValidationFailed\"),\"alert_runbook\",\"pipeline-failure-dq\",\"alertname\",\"BioETLDataFreshnessLagCritical\"),\"owner\",\"BioETL Team\",\"alertname\",\"BioETLPipelineInfrastructureValidationFailed|BioETLDataFreshnessLagCritical\"),\"next_step\",\"Open pipeline-failure-critical.md\",\"alertname\",\"BioETLPipelineInfrastructureValidationFailed\"),\"next_step\",\"Open pipeline-failure-dq.md\",\"alertname\",\"BioETLDataFreshnessLagCritical\"),\"scope_object\",\" / \",\"pipeline\",\"provider\",\"run_type\",\"entity\",\"project\",\"stack\"),\"scope_object\",\"$1\",\"scope_object\",\"(.*?)( / )+$\"),\"scope_object\",\"$1 / $2\",\"scope_object\",\"^(.*) /  / (.*)$\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")",
-          "((1000 * min by (alert_clock_key) (label_join(label_replace(label_join((ALERTS * ignoring(alertstate) group_left() ALERTS_FOR_STATE),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\"))) and on (alert_clock_key) label_join(label_replace(label_join(bioetl_incident_alert_priority,\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")) or on (alert_clock_key) (group by (alert_clock_key) (label_join(label_replace(label_join(bioetl_incident_alert_priority,\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")) * 0)"
+          "label_join(label_replace(label_replace(label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace((label_replace(label_join((label_join(bioetl_incident_alert_priority{provider!=\"\"},\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\") or (label_join((bioetl_incident_alert_priority{provider=\"\"} unless bioetl_incident_alert_priority{provider=\"\",pipeline=\"\",alertname=\"BioETLDockerRuntimeProbeMissing\"}),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\") * on(pipeline) group_left(provider) (group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0) and on(pipeline) (count by(pipeline)(group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0)) == 1))) or (label_join((bioetl_incident_alert_priority{provider=\"\"} unless bioetl_incident_alert_priority{provider=\"\",pipeline=\"\",alertname=\"BioETLDockerRuntimeProbeMissing\"}),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\") unless on(pipeline) (group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0) and on(pipeline) (count by(pipeline)(group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0)) == 1))) or label_replace(label_join(bioetl_incident_alert_priority{provider=\"\",pipeline=\"\",alertname=\"BioETLDockerRuntimeProbeMissing\"},\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\"),\"provider\",\"N/A â€” Infrastructure\",\"\",\"\")),\"pipeline_context\",\";\",\"alertname\",\"pipeline\"),\"pipeline\",\"N/A â€” Docker infrastructure\",\"pipeline_context\",\"BioETLDockerRuntimeProbeMissing;\")),\"pipeline\",\"Not provided\",\"pipeline\",\"^$\"),\"provider\",\"Not provided\",\"provider\",\"^$\"),\"alert_runbook\",\"incident-response\",\"\",\"\"),\"alert_runbook\",\"docker-stability\",\"alertname\",\"BioETLDockerRuntimeProbeMissing\"),\"alert_runbook\",\"pipeline-failure-critical\",\"alertname\",\"BioETLPipelineInfrastructureValidationFailed\"),\"alert_runbook\",\"pipeline-failure-dq\",\"alertname\",\"BioETLDataFreshnessLagCritical\"),\"owner\",\"BioETL Team\",\"alertname\",\"BioETLPipelineInfrastructureValidationFailed|BioETLDataFreshnessLagCritical\"),\"next_step\",\"Open pipeline-failure-critical.md\",\"alertname\",\"BioETLPipelineInfrastructureValidationFailed\"),\"next_step\",\"Open pipeline-failure-dq.md\",\"alertname\",\"BioETLDataFreshnessLagCritical\"),\"scope_object\",\" / \",\"pipeline\",\"provider\",\"run_type\",\"entity\"),\"scope_object\",\"$1\",\"scope_object\",\"(.*?)( / )+$\"),\"scope_object\",\"$1 / $2\",\"scope_object\",\"^(.*) /  / (.*)$\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")",
+          "((1000 * min by (alert_clock_key) (label_join(label_join((ALERTS * ignoring(alertstate) group_left() ALERTS_FOR_STATE),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\"))) and on (alert_clock_key) label_join(label_join(bioetl_incident_alert_priority,\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")) or on (alert_clock_key) (group by (alert_clock_key) (label_join(label_join(bioetl_incident_alert_priority,\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")) * 0)"
         ],
         "target_count": 2
       }
@@ -503,7 +503,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9102,
-      "panel_title": "Monitor Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Monitor Coverage Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
@@ -511,10 +511,9 @@
         "expressions": [
           "max(up{job=\"bioetl\"})",
           "label_replace(min(bioetl_rt_stage_ratio{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) or on() vector(-1),\"k\",\"stages\",\"\",\"\") or label_replace(bioetl_runtime_trust_gap_active_10m,\"k\",\"quality\",\"\",\"\")",
-          "bioetl_runtime_required_rule_age_seconds",
-          "count(bioetl_runtime_stage_evidence_status{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} == 3) or count(bioetl_runtime_stage_evidence_status{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) * 0"
+          "bioetl_runtime_required_rule_age_seconds"
         ],
-        "target_count": 4
+        "target_count": 3
       }
     },
     {
@@ -525,7 +524,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 907,
-      "panel_title": "Monitor Telemetry · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Monitor Telemetry Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
@@ -544,7 +543,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9491,
-      "panel_title": "Inspect Telemetry Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Inspect Telemetry Coverage Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
@@ -567,7 +566,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 22010,
-      "panel_title": "Inspect Global Suspects (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Inspect Global Suspects (Full) Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": "datasource",
@@ -584,7 +583,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 22005,
-      "panel_title": "Monitor Global Alerts (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Monitor Global Alerts (Full) Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": "datasource",
@@ -607,8 +606,8 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "(((label_replace(label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=\"firing\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\")) or (label_replace(label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=\"firing\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\") and on() (label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\") and on(history_key) vector(1)))) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1)) or ((((label_replace(label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=\"pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\")) or (label_replace(label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=\"pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\") and on() (label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\") and on(history_key) vector(1)))) * 2) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1))",
-          "(((count(((label_replace(label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=~\"firing|pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\")) or (label_replace(label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=~\"firing|pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\",\"project\",\"stack\"),\"history_key\",\"$1;v2\",\"history_key\",\"(.*)\") and on() (label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\") and on(history_key) vector(1))))) > 0) * 0 + 3) or vector(4)) and on() ((bioetl_alert_rules_coverage and (time() - timestamp(bioetl_alert_rules_coverage) < 45))) and on() (label_replace(label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\"),\"valid_scope\",\"1\",\"history_key\",\"(^$|.*;v2)\") and on(valid_scope) label_replace(vector(1),\"valid_scope\",\"1\",\"\",\"\")) or on() ((vector(1) unless on() (label_replace(label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\"),\"valid_scope\",\"1\",\"history_key\",\"(^$|.*;v2)\") and on(valid_scope) label_replace(vector(1),\"valid_scope\",\"1\",\"\",\"\"))) * 0 + 6) or on() vector(5)"
+          "(((label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=\"firing\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\")) or (label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=\"firing\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\") and on() (label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\") and on(history_key) vector(1)))) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1)) or ((((label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=\"pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\")) or (label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=\"pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\") and on() (label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\") and on(history_key) vector(1)))) * 2) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1))",
+          "(((count(((label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=~\"firing|pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\")) or (label_join((ALERTS{alertname=~\"BioETL.*\",alertstate=~\"firing|pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\",\"run_type\",\"entity\",\"stage\",\"invariant\",\"event_type\",\"operation\",\"replay_capability\",\"strict_requirement\",\"status\",\"drift_type\",\"layer\",\"ref_type\",\"store\",\"metric\",\"anomaly_type\",\"table\",\"adapter\",\"rule_group\",\"workflow\",\"reason\",\"service\",\"container\",\"name\") and on() (label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\") and on(history_key) vector(1))))) > 0) * 0 + 3) or vector(4)) and on() ((bioetl_alert_rules_coverage and (time() - timestamp(bioetl_alert_rules_coverage) < 45))) or on() vector(5)"
         ],
         "target_count": 2
       }
@@ -638,15 +637,16 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2002,
-      "panel_title": "Inspect Runtime Suspects",
+      "panel_title": "Inspect Runtime Suspects — first 10 of N (see 22010 for full list)",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "max by (pipeline, run_type, reason) (bioetl_runtime_current_blocker_reason) > 0"
+          "topk(10, max by (pipeline, run_type, reason) (bioetl_runtime_current_blocker_reason) > 0)",
+          "count(max by (pipeline, run_type, reason) (bioetl_runtime_current_blocker_reason) > 0)"
         ],
-        "target_count": 1
+        "target_count": 2
       }
     },
     {
@@ -657,15 +657,16 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2003,
-      "panel_title": "Inspect Provider Suspects",
+      "panel_title": "Inspect Provider Suspects — first 10 of N",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "max by (provider, cause) (bioetl_provider_current_cause) > 0"
+          "topk(10, max by (provider, cause) (bioetl_provider_current_cause) > 0)",
+          "count(max by (provider, cause) (bioetl_provider_current_cause) > 0)"
         ],
-        "target_count": 1
+        "target_count": 2
       }
     },
     {
@@ -676,15 +677,16 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2004,
-      "panel_title": "Inspect DQ Suspects",
+      "panel_title": "Inspect DQ Suspects — first 10 of N",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "max by (pipeline, reason) (bioetl_dq_current_reason) > 0"
+          "topk(10, max by (pipeline, reason) (bioetl_dq_current_reason) > 0)",
+          "count(max by (pipeline, reason) (bioetl_dq_current_reason) > 0)"
         ],
-        "target_count": 1
+        "target_count": 2
       }
     },
     {
@@ -695,7 +697,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 22011,
-      "panel_title": "Inspect Global Signal Measurements · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Inspect Global Signal Measurements Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
@@ -714,7 +716,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 22012,
-      "panel_title": "Inspect Stage Snapshot Clocks · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Inspect Stage Snapshot Clocks Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
@@ -752,7 +754,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9451,
-      "panel_title": "Inspect Selected Run Domains · Data Quality",
+      "panel_title": "Inspect Selected Run Domains Â· Data Quality",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": "datasource",
@@ -769,7 +771,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9701,
-      "panel_title": "Review Snapshot Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Review Snapshot Workflow Evidence Â· ${workflow_evidence_freshness} Â· threshold 24h Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
@@ -792,7 +794,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9452,
-      "panel_title": "Inspect Selected Run Identity · Run Overview",
+      "panel_title": "Inspect Selected Run Identity Â· Run Overview",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": null,
@@ -809,7 +811,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9460,
-      "panel_title": "Inspect Selected Run Stages · Data Quality",
+      "panel_title": "Inspect Selected Run Stages Â· Data Quality",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": null,
@@ -826,7 +828,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 18940,
-      "panel_title": "Monitor Pipeline Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Monitor Pipeline Status Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
@@ -845,7 +847,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9101,
-      "panel_title": "Review Runtime Blockers · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Review Runtime Blockers Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
@@ -890,7 +892,7 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "(sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) > 0) or (sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 1))",
+          "(sum(bioetl_runtime_control_plane_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > 0) or (sum(bioetl_runtime_control_plane_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 1))",
           "min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) or vector(-1)"
         ],
         "target_count": 2
@@ -928,7 +930,7 @@
         "datasource_uid": "prometheus",
         "expressions": [
           "(sum(bioetl_runtime_provider_alert_count{provider=~\"$provider\"}) > 0) or (sum(bioetl_runtime_provider_alert_count{provider=~\"$provider\"}) and on() (min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) == 1))",
-          "((count(bioetl_provider_hist_observations_30m{provider=~\"$provider\"} == 0) > 0) * 0 + 2) or min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) or vector(-1)"
+          "min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) or vector(-1)"
         ],
         "target_count": 2
       }
@@ -947,7 +949,7 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "(sum({__name__=~\"bioetl_runtime_alert_condition_provider_adapter_latency_high_30m|bioetl_runtime_alert_condition_provider_rate_limiter_wait_high_30m\"}) > 0) or (sum({__name__=~\"bioetl_runtime_alert_condition_provider_adapter_latency_high_30m|bioetl_runtime_alert_condition_provider_rate_limiter_wait_high_30m\"}) and on() absent((group by(provider) (bioetl_provider_current_status) unless on(provider) (count by(provider) ({__name__=~\"bioetl_runtime_alert_condition_provider_adapter_latency_high_30m|bioetl_runtime_alert_condition_provider_rate_limiter_wait_high_30m\"}) == 2)) or ((count by(provider) ({__name__=~\"bioetl_runtime_alert_condition_provider_adapter_latency_high_30m|bioetl_runtime_alert_condition_provider_rate_limiter_wait_high_30m\"}) == 2) unless on(provider) group by(provider) (bioetl_provider_current_status))) and on() (count(group by(provider) (bioetl_provider_current_status)) > 0)) or ((count(bioetl_provider_hist_observations_30m == 0) > 0) * 0 - 1)"
+          "sum({__name__=~\"bioetl_runtime_alert_condition_provider_adapter_latency_high_30m|bioetl_runtime_alert_condition_provider_rate_limiter_wait_high_30m\"}) and on() (count(bioetl_provider_current_status) > bool 0)"
         ],
         "target_count": 1
       }
@@ -1216,7 +1218,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2460,
-      "panel_title": "Review Stage Progress · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Review Stage Progress Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
@@ -1290,7 +1292,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 16,
-      "panel_title": "Monitor Active Blocker Count · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Monitor Active Blocker Count Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
@@ -1392,7 +1394,7 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) or vector(NaN), \"basis\", \"Live · 30m cumulative\", \"__name__\", \".*\") or label_join(label_replace((bioetl_runtime_terminal_run_error_rate{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} == on() group_left max(bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))) or vector(NaN), \"basis\", \"Latest terminal run\", \"__name__\", \".*\"), \"basis\", \" · \", \"basis\", \"pipeline\", \"run_type\")"
+          "label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) or vector(NaN), \"basis\", \"Live Â· 30m cumulative\", \"__name__\", \".*\") or label_join(label_replace((bioetl_runtime_terminal_run_error_rate{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} == on() group_left max(bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))) or vector(NaN), \"basis\", \"Latest terminal run\", \"__name__\", \".*\"), \"basis\", \" Â· \", \"basis\", \"pipeline\", \"run_type\")"
         ],
         "target_count": 1
       }
@@ -1443,13 +1445,13 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 891,
-      "panel_title": "Monitor Replay · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Monitor Replay Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0)"
+          "(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0) or (max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless (max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0))"
         ],
         "target_count": 1
       }
@@ -1462,7 +1464,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 892,
-      "panel_title": "Track Checkpoint · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Track Checkpoint Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
@@ -1519,13 +1521,13 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 893,
-      "panel_title": "Monitor Ledger · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Monitor Ledger Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0)"
+          "(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0) or (max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless (max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0))"
         ],
         "target_count": 1
       }
@@ -1910,7 +1912,7 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "(((sum(increase(bioetl_control_plane_reads_total{status=\"failed\"}[30m]))/sum(increase(bioetl_control_plane_reads_total[30m]))) > bool 0.05) + ((sum(increase(bioetl_control_plane_reads_total{status=\"failed\"}[30m]))/sum(increase(bioetl_control_plane_reads_total[30m]))) > bool 0.10)) and (sum(increase(bioetl_control_plane_reads_total[30m])) > 0) or ((sum(increase(bioetl_control_plane_reads_total[30m])) == 0) * 0 - 1)"
+          "((((sum(increase(bioetl_control_plane_reads_total{status=\"failed\"}[30m]))) / clamp_min((sum(increase(bioetl_control_plane_reads_total[30m]))), 1)) > bool 0.05) + (((sum(increase(bioetl_control_plane_reads_total{status=\"failed\"}[30m]))) / clamp_min((sum(increase(bioetl_control_plane_reads_total[30m]))), 1)) > bool 0.10))"
         ],
         "target_count": 1
       }
@@ -1923,7 +1925,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2461,
-      "panel_title": "Inspect Snapshot Missing Stage Signals · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Inspect Snapshot Missing Stage Signals Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "pipeline-flow",
       "source": {
         "datasource_type": "prometheus",
@@ -2257,7 +2259,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9605,
-      "panel_title": "Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Review Fleet Alerts Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "operations-home",
       "source": {
         "datasource_type": "prometheus",
@@ -2277,7 +2279,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9606,
-      "panel_title": "Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Track Processing Start Age Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "operations-home",
       "source": {
         "datasource_type": "prometheus",
@@ -2296,7 +2298,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 2005,
-      "panel_title": "Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "panel_title": "Monitor Global Alert Snapshot Â· Period End Â· ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "operations-home",
       "source": {
         "datasource_type": "prometheus",
