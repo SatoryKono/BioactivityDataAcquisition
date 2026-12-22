@@ -318,3 +318,11 @@ b07a3cf4d9be870a98f507b2a7f0b4794157c3ee:configs/quality/external_resource_inven
 # Retain the two historical fingerprints without exempting the catalog or rule.
 c3cd95adc14a2cbd43e9a4fe5067f5abd3a4b976:configs/reference/iuphar/candidate-v4/cascade-v1.jsonl:generic-api-key:400
 c3cd95adc14a2cbd43e9a4fe5067f5abd3a4b976:configs/reference/iuphar/candidate-v4/cascade-v1.jsonl:generic-api-key:401
+
+# PR #15175: sorted public ChEMBL target ID cohort SHA-256, bound to #15101.
+# These exact historical matches are the Silver/Gold cohort hashes repeated in
+# candidate and legacy physical receipts; no other file or rule is exempted.
+2f01a86d1cbb3b214208537513c71c86e001eb5b:reports/evidence/15154/physical-workflow-1-provenance.json:generic-api-key:49
+2f01a86d1cbb3b214208537513c71c86e001eb5b:reports/evidence/15154/physical-workflow-1-provenance.json:generic-api-key:57
+2f01a86d1cbb3b214208537513c71c86e001eb5b:reports/evidence/15154/physical-workflow-1-provenance.json:generic-api-key:67
+2f01a86d1cbb3b214208537513c71c86e001eb5b:reports/evidence/15154/physical-workflow-1-provenance.json:generic-api-key:73
