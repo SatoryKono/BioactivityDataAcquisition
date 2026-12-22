@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "56e682671937acd68ed3fe48e11913cc44f11a97",
-  "source_ref": "c53b201035be98d62941e3508a6160f21b1c1e16",
+  "catalog_ref": "7dfc9d784621e8a0b39b6abdf3f5f5f21b80cc2c",
+  "source_ref": "d94595dc1f5dbd63e49f34b5efa266d0a49cbd21",
   "source_reviews": {
     "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": "Register overlapping readers with an operation-local Future and separate short registration lock. The single elected leader retains the existing catalog operation lock, lexical executor scope (twelve bounded workers), authoritative source/index validation and context-managed read-only file handles. Waiters join the success or exception; a later generation validates source anew. No new external handles.",
     "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_reader.py": "Raise the existing bounded worker constant from eight to twelve. Reader still borrows the store-owned executor, does not allocate resources, and validates source membership, metadata and ancestry before publishing a snapshot.",
@@ -20,9 +20,9 @@
       "179": 186,
       "183": 190,
       "192": 199,
-      "347": 371,
-      "411": 435,
-      "443": 467,
+      "347": 372,
+      "411": 436,
+      "443": 468,
       "308": 323,
       "313": 330,
       "314": 331
