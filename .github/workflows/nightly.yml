@@ -35,6 +35,7 @@ jobs:
           uv run --frozen --no-build python -m scripts.engineering.ci.run_pytest_resilient \
             --target tests \
             --reports-dir reports/pytest/full-main-validation \
+            --receipt-dir reports/pytest/receipts \
             --receipt-run-id "${{ github.run_id }}" \
             --receipt-attempt "${{ github.run_attempt }}" \
             --receipt-expected-sha "$EXPECTED_CHECKOUT_SHA" \
