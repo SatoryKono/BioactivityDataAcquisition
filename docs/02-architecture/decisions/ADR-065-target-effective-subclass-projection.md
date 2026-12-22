@@ -1,4 +1,4 @@
-Version: 1.1.0
+Version: 1.2.0
 Status: Accepted
 Class: internal-published
 Owner: BioETL Team
@@ -57,7 +57,11 @@ Run both contract pairs on separate storage roots and preserve versioned
 read-only access to the old pair for at least two releases. Record the source
 revision, release, profile and catalog fingerprints, all four Delta identities,
 versions, and exports. Confirm the parity checks, more than 90% consumer
-adoption and seven days without critical DQ alerts before production cutover.
+adoption and at least 24 continuous hours without critical DQ alerts before
+production cutover, under the scoped Target exception accepted by the owner
+on 2026-12-22 in [ADR-036](ADR-036-gold-contract-versioning-policy.md).
+Record the actual observation interval; all other migration and rollback
+requirements remain applicable.
 
 Rehearse switching and restoring all four standalone and Composite Silver and
 Gold pointers with the matching configuration. Restore the previous deployment

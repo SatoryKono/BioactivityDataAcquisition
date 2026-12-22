@@ -2,7 +2,7 @@
 
 Quick overview of ADR status and distribution.
 
-**Last Updated**: 2026-12-20 14:17:31
+**Last Updated**: 2026-12-22 18:24:45
 
 ## 📈 Status Distribution
 
@@ -42,11 +42,11 @@ Quick overview of ADR status and distribution.
 
 Last 5 updated ADRs:
 
+- **ADR-036**: Gold Contract Versioning Policy (2026-12-22)
 - **ADR-068**: Multidimensional taxonomy for pharmacological targets (2026-12-20)
 - **ADR-067**: Controlled correction of target class and subclass (2026-12-18)
 - **ADR-066**: Enzyme working subclass for multiple EC classes (2026-12-13)
 - **ADR-065**: Target effective subclass projection 1.2 (2026-12-10)
-- **ADR-058**: Layered Port Registries (2026-12-04)
 
 ## 🎯 Health Metrics
 

@@ -1,6 +1,6 @@
 ______________________________________________________________________
 
-Version: 1.0.0
+Version: 1.1.0
 Status: Accepted
 Class: published
 Owner: BioETL Team
@@ -8,7 +8,7 @@ Reviewers:
 
 - BioETL Team
 
-Last verified: '2026-09-25'
+Last verified: '2026-12-22'
 
 ______________________________________________________________________
 
@@ -57,6 +57,20 @@ Schema audits (2026-02-17) выявили множественные потен�
 - Минимум **2 релиза** параллельного обслуживания `vN` и `vN+1`
 - Legacy aliases через compatibility layer (read-only)
 - Cutover только после: adoption > 90%, parity checks pass, 0 critical DQ alerts (7 дней)
+
+#### Исключение для миграции Target, решение владельца от 2026-12-22
+
+Только для перехода Target `3.7.0` → `4.0.0` и Composite Target `1.7.0` →
+`2.0.0` ([#15151](https://github.com/SatoryKono/BioactivityDataAcquisition/issues/15151),
+[#15159](https://github.com/SatoryKono/BioactivityDataAcquisition/issues/15159))
+допустим период не менее 24 непрерывных часов (одних суток) с нулём
+критических предупреждений DQ. Начало и конец интервала подтверждаются
+фактическим журналом наблюдений кандидата. Остальные требования, включая
+минимум два релиза параллельного обслуживания, adoption > 90%, parity checks,
+критерии отката и отдельное решение владельца о cutover, сохраняются. Для
+других breaking changes действует общий семидневный период. См.
+[ADR-065](ADR-065-target-effective-subclass-projection.md) и
+[план миграции Target](notes/TC-RF-007-target-contract-migration.md).
 
 ### Rollback criteria
 

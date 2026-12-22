@@ -8,6 +8,9 @@ from typing import Final, cast
 
 import polars as pl
 
+from bioetl.application.composite.helpers.candidate_cascade_features import (
+    retain_candidate_features,
+)
 from bioetl.application.composite.helpers.target_classification_bundle import (
     feature_bundle,
 )
@@ -107,6 +110,7 @@ def project_row(
     seen: set[str],
     capture_input: Callable[[str, JsonDict], None] | None = None,
     target_ec_policy: str | None = None,
+    candidate_relations: Mapping[str, list[dict[str, object]]] | None = None,
 ) -> dict[str, str | None]:
     """Project one joined row and classify it when a target id is present."""
     features = feature_bundle(
@@ -119,6 +123,10 @@ def project_row(
     retain_target_ec_scope(
         row, business, classification_fields, session.matching_policy_version
     )
+    if candidate_relations is not None:
+        retain_candidate_features(
+            row, business, source_hashes_index, candidate_relations
+        )
     absent = cast(tuple[str, ...], features["absent"])
     output = empty_output(str(features["completeness"]), absent)
     output.update(dict.fromkeys(classification_fields))

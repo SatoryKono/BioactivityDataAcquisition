@@ -39,6 +39,7 @@ from bioetl.composition.runtime_builders.config_access import (
 from bioetl.domain.composite import CompositeConfig
 from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.adapters import iuphar
+from bioetl.infrastructure.adapters.iuphar import candidate_cascade as candidate_loader
 from bioetl.infrastructure.adapters.iuphar import (
     reviewed_enzyme_sources as enzyme_sources,
 )
@@ -155,6 +156,7 @@ def build_target_classification_session(
     require_new_admission: bool = True,
     reviewed_enzyme_sources: Mapping[str, bytes] | None = None,
 ) -> classification.TargetClassificationRunState | None:
+    """Assemble the admitted classification adapter and its run-bound evidence store."""
     profile = load_target_runtime_profile(
         config, require_new_admission=require_new_admission
     )
@@ -186,6 +188,7 @@ def build_target_classification_session(
         table_contract=table_contract,
         joined_ec_sources=joined_ec_sources,
         reviewed_enzyme_evidence=proof,
+        candidate_cascade=candidate_loader.load_for_contract(table_contract, profile),
     )
     versions = {
         "normalization_version": profile.normalization_version,
@@ -204,7 +207,9 @@ def build_target_classification_session(
         classifier=classifier,
         evidence=store,
         mode=mode,
-        candidate_reference=None,
+        candidate_reference=classifier.verify_candidate_decision
+        if table_contract == "4.0.0"
+        else None,
         occurrence_id_factory=lambda: create_runtime_occurrence_id(
             "target_classification_attempt"
         ),

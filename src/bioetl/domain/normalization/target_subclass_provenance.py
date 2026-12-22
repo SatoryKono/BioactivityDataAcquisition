@@ -5,7 +5,9 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 
-from bioetl.domain.normalization import target_curated_membership as curated
+from bioetl.domain.normalization.target_cascade_validation import (
+    candidate_source_assignment,
+)
 from bioetl.domain.normalization.target_effective_subclass_scope import (
     L2A_PROFILE,
     L2B_PROFILE,
@@ -172,8 +174,9 @@ def _matches_component(row: _Record, evidence: _Record) -> bool:
 
 
 def _matches_profile(row: _Record, evidence: _Record) -> bool:
-    if evidence.get("source") == curated.SOURCE:
-        return curated.valid_curated(row, evidence) and _matches_inputs(row, evidence)
+    candidate = candidate_source_assignment(row, evidence)
+    if candidate is not None:
+        return candidate and _matches_inputs(row, evidence)
     return _standard_profile(row, evidence)
 
 
