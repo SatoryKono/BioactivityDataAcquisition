@@ -14,7 +14,9 @@ from bioetl.application.core.filtered_data_source_mixins import (
     _FilteredDataSourceLifecycleMixin,
 )
 from bioetl.application.services.checkpoint.checkpoint_models import (
-    FilteredResumeState,
+    FilteredResumeState as FilteredResumeState,
+)
+from bioetl.application.services.checkpoint.checkpoint_models import (
     filtered_checkpoint_digest,
 )
 from bioetl.domain.ports import FilterableDataSourcePort
