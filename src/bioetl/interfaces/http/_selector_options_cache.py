@@ -104,8 +104,9 @@ class SelectorOptionsCache:
         limiter: asyncio.Semaphore,
         timeout_seconds: float,
         queue_timeout_seconds: float,
+        freshness_deadline: float | None = None,
     ) -> dict[str, object]:
-        """Serve usable options immediately; cold callers share one bounded wait."""
+        """Share refreshes; opt-in dashboard callers wait for fresh options first."""
         if self._closed:
             raise ForensicEndpointUnavailable(reason="shutting_down", status_code=503)
         key = selector_options_key(query)
@@ -128,10 +129,10 @@ class SelectorOptionsCache:
                     queue_timeout_seconds,
                 )
             )
-        if state == "stale":
+        if state == "stale" and freshness_deadline is None:
             return self._response(query, entry)
         await self._wait_for_refresh(
-            query, entry, timeout_seconds, queue_timeout_seconds
+            query, entry, timeout_seconds + queue_timeout_seconds, freshness_deadline
         )
         return self._response(query, entry)
 
@@ -139,17 +140,22 @@ class SelectorOptionsCache:
         self,
         query: Mapping[str, str],
         entry: _Entry,
-        timeout_seconds: float,
-        queue_timeout_seconds: float,
+        wait_seconds: float,
+        freshness_deadline: float | None,
     ) -> None:
-        """Share the cold refresh deadline and preserve its recorded failure."""
+        """Share the refresh within the caller's wait and preserve its failure."""
         task = self._tasks.get(selector_options_key(query))
         if task is not None:
+            if freshness_deadline is not None:
+                wait_seconds = max(0.0, freshness_deadline - monotonic())
             try:
-                await asyncio.wait_for(
-                    asyncio.shield(task), timeout_seconds + queue_timeout_seconds
-                )
+                await asyncio.wait_for(asyncio.shield(task), wait_seconds)
             except TimeoutError as exc:
+                if (
+                    freshness_deadline is not None
+                    and self.status(query)["state"] != "unavailable"
+                ):
+                    return
                 raise ForensicEndpointUnavailable(
                     reason="deadline_exceeded", status_code=504
                 ) from exc
