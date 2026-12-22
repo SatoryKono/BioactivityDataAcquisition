@@ -326,3 +326,10 @@ c3cd95adc14a2cbd43e9a4fe5067f5abd3a4b976:configs/reference/iuphar/candidate-v4/c
 2f01a86d1cbb3b214208537513c71c86e001eb5b:reports/evidence/15154/physical-workflow-1-provenance.json:generic-api-key:57
 2f01a86d1cbb3b214208537513c71c86e001eb5b:reports/evidence/15154/physical-workflow-1-provenance.json:generic-api-key:67
 2f01a86d1cbb3b214208537513c71c86e001eb5b:reports/evidence/15154/physical-workflow-1-provenance.json:generic-api-key:73
+
+# PR #15193: exact public Git blob identity and historical ChEMBL key-set hashes.
+# The inventory OID was verified against its immutable reviewed source commit.
+# Both physical cohort digests equal the published #15101 passport values.
+bec8f29cfb4e8d720d7c55e13e0a178ed107841d:configs/quality/external_resource_inventory.json:generic-api-key:3287
+f2aab98d24daa1c154d5638a2bb23d15a86d9357:reports/evidence/15156/rf005-physical-cohort-summary.json:generic-api-key:12
+f2aab98d24daa1c154d5638a2bb23d15a86d9357:reports/evidence/15156/rf005-physical-cohort-summary.json:generic-api-key:18
