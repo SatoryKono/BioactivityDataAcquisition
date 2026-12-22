@@ -19,7 +19,11 @@ from bioetl.domain.normalization.target_composite_gold_validation import (
 )
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.domain.normalization.target_effective_subclass import (
+    project_effective_subclass,
     valid_effective_subclasses,
+)
+from bioetl.domain.normalization.target_effective_subclass_v4 import (
+    EFFECTIVE_SUBCLASS_V4_VERSION,
 )
 from bioetl.domain.normalization.target_reviewed_accession_alias import (
     reviewed_projected_accession_alias,
@@ -283,3 +287,37 @@ def test_candidate_replay_accepts_the_alias_without_altering_projection(joined_r
     assert valid_effective_subclasses(complete, accepted=accepted)
     complete["chembl.target.target_xref_uniprot_ids"] = "P25805"
     assert not valid_effective_subclasses(complete, accepted=accepted)
+
+
+def test_v40_reprojects_only_the_exact_reviewed_joined_and_compact_alias(
+    joined_row, compact_row
+):
+    """The V4 projection may reuse the same verified component, never donor credit."""
+    version = EFFECTIVE_SUBCLASS_V4_VERSION
+    projection = project_effective_subclass(joined_row, projection_version=version)
+    assert projection["effective_subclasses"] == '["Hydrolase"]'
+    joined = {**joined_row, **projection}
+    compact = {**compact_row, **projection}
+    assert valid_effective_subclasses(joined, projection_version=version)
+    assert valid_projected_effective_subclasses(compact, projection_version=version)
+    assert not valid_effective_subclasses(
+        {**joined, "chembl.target.target_xref_uniprot_ids": "P25805"},
+        projection_version=version,
+    )
+    for row, validator in (
+        (joined, valid_effective_subclasses),
+        (compact, valid_projected_effective_subclasses),
+    ):
+        ec = json.loads(row["ec_evidence"])
+        evidence = json.loads(row["target_subclass_evidence"])
+        assert ec["sources"][1]["component_bound"] is False
+        assert ec["sources"][1]["groups"] == []
+        ec["sources"][1].update(component_bound=True, groups=[3])
+        evidence["ec_sources"] = ec["sources"]
+        changed = {
+            **row,
+            "ec_evidence": serialize_json_canonical(ec),
+            "target_subclass_evidence": serialize_json_canonical(evidence),
+        }
+        assert not reviewed_projected_accession_alias(changed)
+        assert not validator(changed, projection_version=version)
