@@ -736,6 +736,39 @@ def test_build_backend_changes_use_full_suite_route(
     assert dependencies.pytest_configuration_changed(tmp_path, "base", "head")
 
 
+@pytest.mark.parametrize("unclassified_strategy", [False, True])
+def test_uv_package_index_and_source_changes_require_full_suite(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    unclassified_strategy: bool,
+) -> None:
+    before: dict = {"tool": {"uv": {}}}
+    uv = {
+        "index": [
+            {
+                "name": "security-archive",
+                "url": "https://example.invalid/wheels/index.html",
+                "format": "flat",
+                "explicit": True,
+            }
+        ],
+        "sources": {"pillow": {"index": "security-archive"}},
+    }
+    if unclassified_strategy:
+        uv["index-strategy"] = "unsafe-best-match"
+    after = {"tool": {"uv": uv}}
+    monkeypatch.setattr(
+        dependencies,
+        "_read_revision",
+        lambda _root, revision, _name: before if revision == "base" else after,
+    )
+    if unclassified_strategy:
+        with pytest.raises(ValueError, match="tool.uv.index-strategy"):
+            dependencies.pytest_configuration_changed(tmp_path, "base", "head")
+    else:
+        assert dependencies.pytest_configuration_changed(tmp_path, "base", "head")
+
+
 def test_test_only_dependency_selects_its_consumers(tmp_path: Path) -> None:
     _consumer(tmp_path, "tests/unit/test_snapshot.py", "syrupy")
     (tmp_path / "uv.lock").write_text("version = 1\n", encoding="utf-8")

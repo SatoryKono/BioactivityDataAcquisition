@@ -27,6 +27,9 @@ FULL_SUITE_CONFIGURATION_PREFIXES = (
     "tool.pytest.ini_options",
     "tool.pytest-asyncio",
     "build-system",
+    # Package source and index configuration can change the resolved environment.
+    "tool.uv.index",
+    "tool.uv.sources",
 )
 NARROW_CONFIGURATION_PREFIXES = (
     "tool.setuptools.packages.find.exclude",
@@ -155,12 +158,23 @@ def pytest_configuration_changed(root: Path, base: str, head: str) -> bool:
         *FULL_SUITE_CONFIGURATION_PREFIXES,
         *NARROW_CONFIGURATION_PREFIXES,
     )
-    unknown = [path for path in paths if not path.startswith(classified_prefixes)]
+    unknown = [
+        path
+        for path in paths
+        if not any(
+            path == prefix or path.startswith(f"{prefix}.")
+            for prefix in classified_prefixes
+        )
+    ]
     if unknown:
         raise ValueError(
             "Unconfirmed Python manifest configuration route: " + ", ".join(unknown)
         )
-    return any(path.startswith(FULL_SUITE_CONFIGURATION_PREFIXES) for path in paths)
+    return any(
+        path == prefix or path.startswith(f"{prefix}.")
+        for path in paths
+        for prefix in FULL_SUITE_CONFIGURATION_PREFIXES
+    )
 
 
 def _configuration(document: dict[str, Any]) -> dict[str, Any]:
