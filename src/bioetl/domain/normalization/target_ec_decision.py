@@ -291,11 +291,25 @@ def valid_ec_decision(
     values = [row.get(key) for key in fields]
     # The adapter builds this projection from independently pinned provider bytes.
     # A bound check may never fall back to the historical all-null convention.
-    if source_projection is not None and any(
-        not isinstance(value, str) or source_projection.get(key) != value
-        for key, value in zip(fields, values, strict=True)
+    if source_projection is not None and not _source_projection_matches(
+        fields, values, source_projection
     ):
         return False
+    return _validate_stored_ec_values(row, fields, values)
+
+
+def _source_projection_matches(
+    fields: tuple[str, ...], values: list[object], source_projection: Mapping[str, str]
+) -> bool:
+    return all(
+        isinstance(value, str) and source_projection.get(key) == value
+        for key, value in zip(fields, values, strict=True)
+    )
+
+
+def _validate_stored_ec_values(
+    row: Mapping[str, object], fields: tuple[str, ...], values: list[object]
+) -> bool:
     if _any_missing(values):
         return _all_missing(values)
     try:

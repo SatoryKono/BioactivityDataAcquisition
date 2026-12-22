@@ -14,6 +14,7 @@ from bioetl.domain.normalization.target_effective_enzyme_subclass import (
 )
 from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.adapters.iuphar._ec_source import (
+    bind_enzyme_scope_for_replay,
     source_component,
     source_component_codes,
     source_id,
@@ -171,34 +172,6 @@ def ec_projection(
     }
 
 
-def _bound_enzyme_scope(
-    business: Mapping[str, object], catalytic: JsonDict, evidence: JsonDict
-) -> tuple[str, str]:
-    """Recover only primary identity, never a gene, from the untouched input."""
-    taxon = source_id(business.get("taxonomy_id"))
-    primary = project_primary_component(business, taxon=taxon)
-    component = project_primary_component(
-        business, taxon=taxon, include_annotations=False
-    ).features
-    if component is None or primary.reason != "ambiguous_component_gene_symbol":
-        raise ValueError("EC replay lacks an unambiguous primary component")
-    identity = {
-        "target_id": source_id(business.get("target_id")),
-        "taxon": component.taxon,
-        "entity": "SINGLE PROTEIN",
-    }
-    if not identity["target_id"] or any(
-        catalytic.get(k) != v or evidence.get(k) != v for k, v in identity.items()
-    ):
-        raise ValueError("EC replay target scope mismatch")
-    if (component.component_id, component.accession) != (
-        catalytic.get("component_id"),
-        catalytic.get("accession"),
-    ):
-        raise ValueError("EC replay component scope mismatch")
-    return component.component_id, component.accession
-
-
 def enzyme_subclass_projection(
     business: Mapping[str, object],
     parent_class: str | None,
@@ -247,15 +220,9 @@ def enzyme_subclass_projection(
     if label is None:
         return {}
     evidence = json.loads(base)
-    if (
-        verify_ec_identity
-        and parent_class == "Enzyme"
-        and status == "single_group"
-        and evidence.get("component_id") is None
-        and evidence.get("accession") is None
-    ):
-        evidence["component_id"], evidence["accession"] = _bound_enzyme_scope(
-            business, catalytic, evidence
+    if verify_ec_identity:
+        bind_enzyme_scope_for_replay(
+            business, catalytic, evidence, parent_class=parent_class, status=status
         )
     evidence.update(
         source="BioETL reviewed EC",

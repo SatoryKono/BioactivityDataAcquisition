@@ -1186,6 +1186,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/bioetl/infrastructure/adapters/iuphar/_ec_source.py": (
         _TARGET_EC_INTEGRATION_TEST,
         _TARGET_EC_CONTRACT_TEST,
+        IUPHAR_EC_SOURCE_REPLAY_TEST,
     ),
     "src/bioetl/domain/normalization/target_ec_tokens.py": (
         _TARGET_EC_INTEGRATION_TEST,

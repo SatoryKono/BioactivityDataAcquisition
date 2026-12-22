@@ -71,13 +71,22 @@ def _read_source(document: bytes, reference: ChemblECReference) -> dict[str, obj
     }
 
 
-def _matches_scope(row: Mapping[str, object], source: Mapping[str, object]) -> bool:
-    for key in ("target_id", "taxonomy_id", "target_type", "primary_component_id"):
-        if key in ("target_id", "taxonomy_id") and key not in row:
-            return False
-        for name in (key, "chembl.target." + key):
-            if name in row and source_id(row[name]) != source_id(source[key]):
-                return False
+def _matches_scalar_scope(
+    row: Mapping[str, object], source: Mapping[str, object]
+) -> bool:
+    if "target_id" not in row or "taxonomy_id" not in row:
+        return False
+    return all(
+        source_id(row[name]) == source_id(source[key])
+        for key in ("target_id", "taxonomy_id", "target_type", "primary_component_id")
+        for name in (key, "chembl.target." + key)
+        if name in row
+    )
+
+
+def _matches_component_scope(
+    row: Mapping[str, object], source: Mapping[str, object]
+) -> bool:
     for key in ("component_accessions", "component_descriptions"):
         for name in (key, "chembl.target." + key):
             if name in row:
@@ -86,6 +95,14 @@ def _matches_scope(row: Mapping[str, object], source: Mapping[str, object]) -> b
                     key
                 ]:
                     return False
+    return True
+
+
+def _matches_scope(row: Mapping[str, object], source: Mapping[str, object]) -> bool:
+    if not _matches_scalar_scope(row, source) or not _matches_component_scope(
+        row, source
+    ):
+        return False
     if "uniprot_accession" in row:
         return [row["uniprot_accession"]] == source["component_accessions"]
     return "primary_component_id" in row and "component_accessions" in row

@@ -6,7 +6,7 @@
 ## Summary
 
 - Scanned modules: `2862`
-- Internal import edges (raw): `9882`
+- Internal import edges (raw): `9883`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -28,7 +28,7 @@ flowchart LR
     composition -->|348 OK| domain
     composition -->|404 OK| infrastructure
     domain -->|1501 OK| domain
-    infrastructure -->|946 OK| domain
+    infrastructure -->|947 OK| domain
     infrastructure -->|1947 OK| infrastructure
     interfaces -->|89 OK| application
     interfaces -->|64 OK| composition
@@ -47,7 +47,7 @@ flowchart LR
 | `composition`    | `domain`         |     348 | allowed |
 | `composition`    | `infrastructure` |     404 | allowed |
 | `domain`         | `domain`         |    1501 | allowed |
-| `infrastructure` | `domain`         |     946 | allowed |
+| `infrastructure` | `domain`         |     947 | allowed |
 | `infrastructure` | `infrastructure` |    1947 | allowed |
 | `interfaces`     | `application`    |      89 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
@@ -59,7 +59,7 @@ flowchart LR
 | From Group                     | To Group                       | Imports |
 | ------------------------------ | ------------------------------ | ------: |
 | `application.services`         | `domain.control_plane`         |     160 |
-| `infrastructure.adapters`      | `domain.types`                 |     133 |
+| `infrastructure.adapters`      | `domain.types`                 |     134 |
 | `application.composite`        | `domain.composite`             |     129 |
 | `application.core`             | `domain.types`                 |     109 |
 | `infrastructure.storage`       | `domain.types`                 |      98 |
