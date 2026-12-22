@@ -3,73 +3,34 @@ title: Pipeline State Machine
 version: 1.0.0
 status: active
 author: BioETL Team
-last_verified: 2026-07-24
+last_verified: 2026-12-22
 adr_references:
   - ADR-015: Pipeline Services Lifecycle
   - ADR-010: Local-Only Deployment
   - ADR-040: Diagram Governance
 description: |
-  State machine diagram showing pipeline state transitions including initial → running → success/failure,
-  retry states, circuit breaker states, and cleanup states.
-  Covers pipeline lifecycle state management.
+  Conceptual pipeline runner lifecycle including lock acquisition, terminal reporting and cleanup.
 ---
 
 %% @version 1.0.0
-%% @date 2026-07-24
+%% @date 2026-12-22
 %% @type state
 %% @level system
-%% @nodes   7
+%% @nodes   6
+%% Verified against: application/core/runner.py; runner_execution_flow.py
 stateDiagram-v2
-    [*] --> Initial: Pipeline created
-    
-    Initial --> Running: Start execution
-    
-    Running --> Success: All steps succeed
-    Running --> Failed: Step or workflow failure
-    Running --> Retry: Transient error
-    
-    Retry --> Running: Retry successful
-    Retry --> Failed: Max retries exceeded
-    Retry --> CircuitBreaker: Circuit breaker triggered
-    
-    CircuitBreaker --> Failed: Circuit breaker open
-    CircuitBreaker --> Running: Circuit breaker closed
-    
-    Failed --> Cleanup: Start cleanup
-    Success --> Cleanup: Start cleanup
-    
-    Cleanup --> [*]: Pipeline terminated
-    
-    note right of Initial
-        Pipeline created but not started
-    end note
-    
+    [*] --> Starting: Run requested
+    Starting --> Running: Services entered and lock acquired
+    Starting --> Failed: Setup or lock failure
+    Starting --> Shutdown: Shutdown requested
+    Running --> Success: Managed lifecycle completes
+    Running --> Failed: Propagated failure
+    Running --> Shutdown: Cancellation or lock loss
+    Success --> Cleanup: Terminal reporting
+    Failed --> Cleanup: Terminal reporting
+    Shutdown --> Cleanup: Terminal reporting
+    Cleanup --> [*]: Final telemetry and resource cleanup
     note right of Running
-        Active execution state
-        At least one step in progress
-    end note
-    
-    note right of Success
-        All selected steps completed successfully
-        Terminal state
-    end note
-    
-    note right of Failed
-        Pipeline stopped due to failure
-        Terminal state
-    end note
-    
-    note right of Retry
-        Transient error detected
-        Retry with backoff
-    end note
-    
-    note right of CircuitBreaker
-        Circuit breaker activated
-        Prevents cascading failures
-    end note
-    
-    note right of Cleanup
-        Resource cleanup and shutdown
-        Lock release, connection close
+        Request-level retries occur within execution
+        Lock scope exits before terminal reporting
     end note
