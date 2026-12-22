@@ -37,10 +37,6 @@ _FALLBACK_REASONS = {
 }
 
 
-def _has_parent_or_no_labels(parent: object, labels: object) -> bool:
-    return labels in (None, "[]") or (isinstance(parent, str) and bool(parent.strip()))
-
-
 def matches_unprojected_subclasses(row: _Record) -> bool:
     """Keep the selected source labels unless an explicit projection replaces them."""
     current = row.get("effective_subclasses")
@@ -48,7 +44,9 @@ def matches_unprojected_subclasses(row: _Record) -> bool:
         return False
     parent = row.get("effective_class")
     if parent not in ("Receptor", "Ion Channel", "Other Protein Target"):
-        return _has_parent_or_no_labels(parent, current)
+        return current in (None, "[]") or (
+            isinstance(parent, str) and bool(parent.strip())
+        )
     source = row.get("effective_source")
     official = row.get("iuphar_subclasses", "[]")
     if row.get("target_subclass_status") == "official":

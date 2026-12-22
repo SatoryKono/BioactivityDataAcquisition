@@ -81,3 +81,17 @@ def test_candidate_15157_route() -> None:
             in report["selected"]
         )
         assert not report["covers_full_suite"]
+
+
+def test_candidate_15154_routes() -> None:
+    evidence = "reports/evidence/15154/cohort-140.csv"
+    requalification = "configs/quality/external-resource-requalification-15154.json"
+    report = build_shadow_compare([evidence, requalification], repo_root=ROOT)
+    assert (
+        "tests/unit/iuphar_target_class/test_curated_candidate.py" in report["selected"]
+    )
+    assert (
+        "tests/architecture/test_external_resource_inventory_catalog.py"
+        in report["selected"]
+    )
+    assert not report["covers_full_suite"]

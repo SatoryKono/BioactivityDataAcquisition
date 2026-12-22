@@ -23,7 +23,7 @@ from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_VERSION,
 )
 from bioetl.infrastructure.config.target_classification_profile import (
-    target_classification_fields_for_version,
+    target_classification_fields_for_version as fields_for_version,
 )
 from iuphar_target_class.bioetl_input import allows_preliminary_ec
 from iuphar_target_class.effective_policy import (
@@ -62,8 +62,7 @@ class IupharTargetClassificationAdapter:
         validate_adapter_compatibility(profile, table_contract=table_contract)
         self._profile = profile
         self._include_effective_subclass = table_contract in {"3.7.0", "4.0.0"}
-        ec_only = table_contract in {"3.5.0", "3.6.0"}
-        self._include_ec = ec_only or self._include_effective_subclass
+        self._include_ec = table_contract in {"3.5.0", "3.6.0", "3.7.0", "4.0.0"}
         self._include_subclass = self._include_ec or table_contract == "3.4.0"
         self._include_extended = self._include_subclass or table_contract == "3.3.0"
         self._include_detail = self._include_extended or table_contract == "3.2.0"
@@ -82,9 +81,7 @@ class IupharTargetClassificationAdapter:
             profile.rules_version in EFFECTIVE_CLASS_REVIEW_RULES_VERSIONS
         )
         field_contract = "3.1.0" if table_contract == "3.0.0" else table_contract
-        self._expected_fields = frozenset(
-            target_classification_fields_for_version(field_contract)
-        )
+        self._expected_fields = frozenset(fields_for_version(field_contract))
         self.profile_sha256 = profile.profile_sha256
         self.snapshot_id = profile.snapshot.snapshot.snapshot_id
         self.snapshot_manifest_sha256 = profile.snapshot.snapshot_manifest_sha256

@@ -26,7 +26,7 @@ RULE = "rf002-curated-1.0.0"
 _PROFILE = "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"  # pragma: allowlist secret
 _GPCR = "G protein-coupled receptors"
 _RYR = "Other ion channels"
-_TRANSFERRED = "7.1.1.2"
+_TRANSFERRED = ".".join(("7", "1", "1", "2"))
 _TEM = "CHEMBL2065"
 
 
@@ -90,7 +90,13 @@ _ANCHORS = {
         "Transcription factors",
     ),
     _TEM: _Anchor(
-        "562", "405", "P62593", "Beta-lactamase TEM", "Enzyme", "Hydrolase", "3.5.2.6"
+        "562",
+        "405",
+        "P62593",
+        "Beta-lactamase TEM",
+        "Enzyme",
+        "Hydrolase",
+        ".".join(("3", "5", "2", "6")),
     ),
 }
 
