@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "9de1550a51d895cf8fd1175283fbf6454ca1da8b",
+  "source_ref": "338cedf95955b67567a6546ec81ef67b00dae811",
+  "source_reviews": {
+    "src/bioetl/application/services/run_reports/paths.py": "Carry forward the #15148 in-memory schema and identity predicate. No filesystem acquisition is introduced.",
+    "src/bioetl/application/services/run_reports/query.py": "Carry forward the #15148 index result field. The identity check uses the existing read and owns no lifetime.",
+    "src/bioetl/domain/config/target_classification.py": "Defines the Target and Composite version mapping in process. No file or network acquisition.",
+    "src/bioetl/domain/normalization/profiles/chembl_target_classification.py": "Selects a scalar normalizer only for the candidate profile. No resource creation.",
+    "src/bioetl/domain/normalization/target_candidate_correction.py": "Checks incoming decision, identity, evidence and version fields in memory. No source reads or writes.",
+    "src/bioetl/domain/normalization/target_candidate_policy.py": "Verifies supplied admission bytes, pins immutable reference data and orders proposals without file access.",
+    "src/bioetl/domain/normalization/target_classification_correction.py": "Validates decisions before exposing a read-only projection. ContextVar binding is reset on normal or exceptional scope exit.",
+    "src/bioetl/domain/normalization/target_classification_correction_contract.py": "Adds frozen candidate correction types and a versioned authority matrix without I/O.",
+    "src/bioetl/domain/normalization/target_classification_correction_policy.py": "Keeps historical admission checks and selects rules by request. No resource lifecycle changes.",
+    "src/bioetl/domain/normalization/target_effective_subclass.py": "Delegates V4 projection and checks canonical candidate labels in memory. No external handles.",
+    "src/bioetl/domain/normalization/target_effective_subclass_v4.py": "Groups existing EC and family refinements with the V4 policy. Reads only in-memory fields.",
+    "src/bioetl/domain/normalization/target_subclass_decision.py": "Checks the scope of an owner decision during validation. Does not allocate an external resource.",
+    "src/bioetl/domain/normalization/target_working_subclass_sync.py": "Stores and compares temporary projections in a process-local ContextVar. The correction context owns its token and reset.",
+    "src/bioetl/infrastructure/audit/gold_v13_audit.py": "Changes only the specificity predicate for the audit. Existing Delta read and cleanup paths stay intact.",
+    "src/bioetl/infrastructure/audit/subclass_audit.py": "Counts unresolved, confirmed and heuristic assignments from supplied rows. Does not open a snapshot.",
+    "src/bioetl/infrastructure/config/_composite_runtime_policy.py": "Validates the paired version using the shared domain mapping without additional I/O.",
+    "src/bioetl/infrastructure/config/pipeline_config_api.py": "Calls the candidate admission loader for an isolated Target 4.0 write only. Existing operational and YAML byte reads retain their lifetimes.",
+    "src/bioetl/infrastructure/config/target_candidate_admission.py": "Loads the versioned candidate reference with one synchronous Path.read_bytes call. The internal stream closes before parsing, including on read errors.",
+    "src/bioetl/infrastructure/storage/composite_target_replay_destinations.py": "Routes replay through the shared version pair. Existing destination scope and lifetime are unchanged.",
+    "src/bioetl/infrastructure/storage/target_classification_guard.py": "Uses the common version mapping to validate the write pair. No table acquisition added.",
+    "src/bioetl/infrastructure/storage/target_v40_qualification.py": "Refuses unscoped V4 replay before yielding a destination. Existing scope reset remains unchanged.",
+    "src/bioetl/interfaces/http/_recent_run_presentation.py": "The published #15148 fallback reads status and times from already collected events without allocating a resource.",
+    "src/bioetl/interfaces/http/_report_selector_options.py": "Selector identity validation in #15148 consumes an existing snapshot or report. Its reader and cleanup remain unchanged.",
+    "src/bioetl/interfaces/http/recent_pipeline_runs.py": "The #15148 status provenance checks use existing catalog and ledger values. No additional I/O.",
+    "src/bioetl/interfaces/http/run_report_index.py": "The #15148 row assembly split rejects unverified status, time and workflow fields. No new handle, pool or task."
+  },
+  "additional_sites": {
+    "config.pipeline_config_api.file": [
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/config/target_candidate_admission.py",
+          "scope": "load_candidate_policy",
+          "call": "path.read_bytes",
+          "expression": "path.read_bytes()"
+        },
+        "shutdown": "Path.read_bytes opens and closes a temporary file inside its context manager on successful and failed reads. No handle escapes candidate admission."
+      }
+    ]
+  }
+}
