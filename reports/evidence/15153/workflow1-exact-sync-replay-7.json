@@ -1,0 +1,233 @@
+{
+  "state": "IN_MEMORY_REPLAY_PHYSICAL_SOURCE_ONLY",
+  "source_runtime_commit": "59a84000583a7f2e71f8200832838698bafa392c",
+  "fixed_source_commit": "e3fca1a8d862582b384ba87d3f8663263a96eb64",
+  "prior_disposition_sha256": "9da98b7c0659c477409c0ea7b0f5f171f5f7d1f4a8d643177f19e63d51ec398b",
+  "results": [
+    {
+      "layer": "silver",
+      "delta_id": "e980a2b0-052f-45ff-8d40-dff8b593336c",
+      "version": 22,
+      "target_id": "CHEMBL2108",
+      "before_effective_subclasses": "[]",
+      "after_effective_subclasses": "[\"Cyclins\"]",
+      "working_subclass": "Cyclins",
+      "effective_class": "Other Protein Target",
+      "target_subclass_evidence_sha256": "55386326a6ff393349a162f2ef2f931527f4e00252a7f1767c48f7fc8dbeb9d0",
+      "changed_fields": [
+        "effective_subclasses"
+      ],
+      "old_rejected_by_new_validator": true,
+      "new_projection_accepted": true
+    },
+    {
+      "layer": "silver",
+      "delta_id": "e980a2b0-052f-45ff-8d40-dff8b593336c",
+      "version": 22,
+      "target_id": "CHEMBL2120",
+      "before_effective_subclasses": "[]",
+      "after_effective_subclasses": "[\"Growth factors\"]",
+      "working_subclass": "Growth factors",
+      "effective_class": "Other Protein Target",
+      "target_subclass_evidence_sha256": "b23cc28106159d79bf89631e9b3bbfd2e5a570a8e6de17e2ecf1d97e51425870",
+      "changed_fields": [
+        "effective_subclasses"
+      ],
+      "old_rejected_by_new_validator": true,
+      "new_projection_accepted": true
+    },
+    {
+      "layer": "silver",
+      "delta_id": "e980a2b0-052f-45ff-8d40-dff8b593336c",
+      "version": 22,
+      "target_id": "CHEMBL2139",
+      "before_effective_subclasses": "[]",
+      "after_effective_subclasses": "[\"Growth factor-binding proteins\"]",
+      "working_subclass": "Growth factor-binding proteins",
+      "effective_class": "Other Protein Target",
+      "target_subclass_evidence_sha256": "98cde2db66689aedb6d7fb54bba04714e909c6a560e0fdfdcda376accc531be1",
+      "changed_fields": [
+        "effective_subclasses"
+      ],
+      "old_rejected_by_new_validator": true,
+      "new_projection_accepted": true
+    },
+    {
+      "layer": "silver",
+      "delta_id": "e980a2b0-052f-45ff-8d40-dff8b593336c",
+      "version": 22,
+      "target_id": "CHEMBL2157",
+      "before_effective_subclasses": "[]",
+      "after_effective_subclasses": "[\"Chemokines\"]",
+      "working_subclass": "Chemokines",
+      "effective_class": "Other Protein Target",
+      "target_subclass_evidence_sha256": "7e93fb6095e1de59a15442208e67ff7f0bc7ad9511bfec352eb2f9f9a76b5034",
+      "changed_fields": [
+        "effective_subclasses"
+      ],
+      "old_rejected_by_new_validator": true,
+      "new_projection_accepted": true
+    },
+    {
+      "layer": "silver",
+      "delta_id": "e980a2b0-052f-45ff-8d40-dff8b593336c",
+      "version": 22,
+      "target_id": "CHEMBL2165",
+      "before_effective_subclasses": "[]",
+      "after_effective_subclasses": "[\"Cyclins\"]",
+      "working_subclass": "Cyclins",
+      "effective_class": "Other Protein Target",
+      "target_subclass_evidence_sha256": "005520e68b92aa0ffc183da09c187be55ac3c5f15fe42f09f9d7bbc6ef08560e",
+      "changed_fields": [
+        "effective_subclasses"
+      ],
+      "old_rejected_by_new_validator": true,
+      "new_projection_accepted": true
+    },
+    {
+      "layer": "silver",
+      "delta_id": "e980a2b0-052f-45ff-8d40-dff8b593336c",
+      "version": 22,
+      "target_id": "CHEMBL2582",
+      "before_effective_subclasses": "[]",
+      "after_effective_subclasses": "[\"Cyclins\"]",
+      "working_subclass": "Cyclins",
+      "effective_class": "Other Protein Target",
+      "target_subclass_evidence_sha256": "26a5a50e29bbfa648c15ebdbad6739fa6f13ad7feec64df721ad2335d6e40ace",
+      "changed_fields": [
+        "effective_subclasses"
+      ],
+      "old_rejected_by_new_validator": true,
+      "new_projection_accepted": true
+    },
+    {
+      "layer": "silver",
+      "delta_id": "e980a2b0-052f-45ff-8d40-dff8b593336c",
+      "version": 22,
+      "target_id": "CHEMBL3041",
+      "before_effective_subclasses": "[]",
+      "after_effective_subclasses": "[\"G protein-coupled receptors\"]",
+      "working_subclass": "G protein-coupled receptors",
+      "effective_class": "Receptor",
+      "target_subclass_evidence_sha256": "766bfb15607ceb88d0f1dfb9465c69ee746d36d841c67f2847a6d66903531d0b",
+      "changed_fields": [
+        "effective_subclasses"
+      ],
+      "old_rejected_by_new_validator": true,
+      "new_projection_accepted": true
+    },
+    {
+      "layer": "gold",
+      "delta_id": "1ec9441c-1567-4cce-abc5-048d9c1ea00f",
+      "version": 11,
+      "target_id": "CHEMBL2108",
+      "before_effective_subclasses": "[]",
+      "after_effective_subclasses": "[\"Cyclins\"]",
+      "working_subclass": "Cyclins",
+      "effective_class": "Other Protein Target",
+      "target_subclass_evidence_sha256": "55386326a6ff393349a162f2ef2f931527f4e00252a7f1767c48f7fc8dbeb9d0",
+      "changed_fields": [
+        "effective_subclasses"
+      ],
+      "old_rejected_by_new_validator": true,
+      "new_projection_accepted": true
+    },
+    {
+      "layer": "gold",
+      "delta_id": "1ec9441c-1567-4cce-abc5-048d9c1ea00f",
+      "version": 11,
+      "target_id": "CHEMBL2120",
+      "before_effective_subclasses": "[]",
+      "after_effective_subclasses": "[\"Growth factors\"]",
+      "working_subclass": "Growth factors",
+      "effective_class": "Other Protein Target",
+      "target_subclass_evidence_sha256": "b23cc28106159d79bf89631e9b3bbfd2e5a570a8e6de17e2ecf1d97e51425870",
+      "changed_fields": [
+        "effective_subclasses"
+      ],
+      "old_rejected_by_new_validator": true,
+      "new_projection_accepted": true
+    },
+    {
+      "layer": "gold",
+      "delta_id": "1ec9441c-1567-4cce-abc5-048d9c1ea00f",
+      "version": 11,
+      "target_id": "CHEMBL2139",
+      "before_effective_subclasses": "[]",
+      "after_effective_subclasses": "[\"Growth factor-binding proteins\"]",
+      "working_subclass": "Growth factor-binding proteins",
+      "effective_class": "Other Protein Target",
+      "target_subclass_evidence_sha256": "98cde2db66689aedb6d7fb54bba04714e909c6a560e0fdfdcda376accc531be1",
+      "changed_fields": [
+        "effective_subclasses"
+      ],
+      "old_rejected_by_new_validator": true,
+      "new_projection_accepted": true
+    },
+    {
+      "layer": "gold",
+      "delta_id": "1ec9441c-1567-4cce-abc5-048d9c1ea00f",
+      "version": 11,
+      "target_id": "CHEMBL2157",
+      "before_effective_subclasses": "[]",
+      "after_effective_subclasses": "[\"Chemokines\"]",
+      "working_subclass": "Chemokines",
+      "effective_class": "Other Protein Target",
+      "target_subclass_evidence_sha256": "7e93fb6095e1de59a15442208e67ff7f0bc7ad9511bfec352eb2f9f9a76b5034",
+      "changed_fields": [
+        "effective_subclasses"
+      ],
+      "old_rejected_by_new_validator": true,
+      "new_projection_accepted": true
+    },
+    {
+      "layer": "gold",
+      "delta_id": "1ec9441c-1567-4cce-abc5-048d9c1ea00f",
+      "version": 11,
+      "target_id": "CHEMBL2165",
+      "before_effective_subclasses": "[]",
+      "after_effective_subclasses": "[\"Cyclins\"]",
+      "working_subclass": "Cyclins",
+      "effective_class": "Other Protein Target",
+      "target_subclass_evidence_sha256": "005520e68b92aa0ffc183da09c187be55ac3c5f15fe42f09f9d7bbc6ef08560e",
+      "changed_fields": [
+        "effective_subclasses"
+      ],
+      "old_rejected_by_new_validator": true,
+      "new_projection_accepted": true
+    },
+    {
+      "layer": "gold",
+      "delta_id": "1ec9441c-1567-4cce-abc5-048d9c1ea00f",
+      "version": 11,
+      "target_id": "CHEMBL2582",
+      "before_effective_subclasses": "[]",
+      "after_effective_subclasses": "[\"Cyclins\"]",
+      "working_subclass": "Cyclins",
+      "effective_class": "Other Protein Target",
+      "target_subclass_evidence_sha256": "26a5a50e29bbfa648c15ebdbad6739fa6f13ad7feec64df721ad2335d6e40ace",
+      "changed_fields": [
+        "effective_subclasses"
+      ],
+      "old_rejected_by_new_validator": true,
+      "new_projection_accepted": true
+    },
+    {
+      "layer": "gold",
+      "delta_id": "1ec9441c-1567-4cce-abc5-048d9c1ea00f",
+      "version": 11,
+      "target_id": "CHEMBL3041",
+      "before_effective_subclasses": "[]",
+      "after_effective_subclasses": "[\"G protein-coupled receptors\"]",
+      "working_subclass": "G protein-coupled receptors",
+      "effective_class": "Receptor",
+      "target_subclass_evidence_sha256": "766bfb15607ceb88d0f1dfb9465c69ee746d36d841c67f2847a6d66903531d0b",
+      "changed_fields": [
+        "effective_subclasses"
+      ],
+      "old_rejected_by_new_validator": true,
+      "new_projection_accepted": true
+    }
+  ],
+  "physical_mutation": false
+}

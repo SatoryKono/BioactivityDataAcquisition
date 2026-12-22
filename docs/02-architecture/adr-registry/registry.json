@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-20T14:17:31+00:00",
+  "generated": "2026-12-22T18:24:45+00:00",
   "total_adrs": 68,
   "adrs": [
     {
@@ -653,7 +653,7 @@
       "category": "Data Quality",
       "owner": "BioETL Team",
       "decision_date": "2026-02-18",
-      "last_reviewed": "2026-09-25",
+      "last_reviewed": "2026-12-22",
       "context": "Schema audits (2026-02-17) выявили множественные потенциальные breaking changes в Gold контрактах:\n- Переименование PK (`tissue-chembl-id` → `tissue-id`)\n- Удаление legacy полей (journal aliases, g...",
       "decision": "Принять семантическое версионирование для Gold контрактов: `major.minor`.\n### Классификация изменений\n| Тип изменения                  | Version bump    | Примеры                          |\n| -----...",
       "consequences": "### Positive\n- Управляемые breaking changes с документированными migration paths\n- Снижение риска silent breakage для downstream consumers\n- Формализованные rollback criteria и dual-service policy\n...",

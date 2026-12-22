@@ -12,17 +12,16 @@ from types import MappingProxyType
 from typing import Any, NamedTuple
 
 from bioetl.domain.normalization.target_candidate_policy import CandidatePolicy
-from bioetl.domain.normalization.target_effective_subclass import (
-    EFFECTIVE_SUBCLASS_LABELS,
-)
-from bioetl.domain.normalization.target_family_subclass_catalog import (
-    LOCAL_OTHER_PROTEIN_LABELS,
+from bioetl.domain.normalization.target_cascade_contract import (
+    CASCADE_CATALOG_SHA256,
+    CASCADE_MODES,
+    CASCADE_PARENTS,
 )
 
 type Row = Mapping[str, object]
 type Pairs = tuple[tuple[str, str], ...]
 type Donors = Mapping[str, Pairs]
-CATALOG_SHA256 = "e59c34801986cfad0a7fd7d09da7a23293e2a8deae5b55b63c55aec3b600aff9"  # pragma: allowlist secret
+CATALOG_SHA256 = CASCADE_CATALOG_SHA256
 
 
 class Hit(NamedTuple):
@@ -34,40 +33,9 @@ class Hit(NamedTuple):
 
 
 def _vocabulary(policy: CandidatePolicy) -> Mapping[str, str]:
-    labels = {
-        "Enzyme": set(EFFECTIVE_SUBCLASS_LABELS["Enzyme"]) | {"Kinase"},
-        "Transporter": set(EFFECTIVE_SUBCLASS_LABELS["Transporter"]),
-        "Ion Channel": {
-            "Voltage-gated ion channels",
-            "Ligand-gated ion channels",
-            "Other ion channels",
-        },
-        "Receptor": {"G protein-coupled receptors", "Catalytic receptors"},
-        "Other Protein Target": set(LOCAL_OTHER_PROTEIN_LABELS)
-        | {
-            "Claudins",
-            "Fatty acid-binding proteins",
-            "Synuclein proteins",
-            "Growth factors",
-        },
-    }
-    for parent, label in policy.vocabulary:
-        labels[parent].add(label)
-    result = {
-        label: k
-        for k, v in labels.items()
-        for label in v
-        if not label.startswith("Unresolved ")
-    }
-    for invalid in (
-        "Other Transporter",
-        "Nuclear receptor",
-        "Nuclear hormone receptor",
-        "Nuclear hormone receptors",
-        "Uncharacterized proteins",
-    ):
-        result.pop(invalid, None)
-    return MappingProxyType(result)
+    if dict(policy.modes) != dict(CASCADE_MODES):
+        raise ValueError("Frozen parent mode is outside the cascade vocabulary")
+    return CASCADE_PARENTS
 
 
 def _index(

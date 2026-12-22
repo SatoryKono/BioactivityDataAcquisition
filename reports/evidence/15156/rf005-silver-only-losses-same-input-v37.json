@@ -1,0 +1,56 @@
+{
+  "legacy_delta_id": "29a1cf85-1c3c-42f3-ace8-488291984ea8",
+  "legacy_delta_version": 22,
+  "rows": [
+    {
+      "target_id": "CHEMBL1641338",
+      "effective_class": null,
+      "target_working_subclass": null,
+      "iuphar_match_status": "source_unavailable",
+      "decision_status": "requires_review",
+      "primary_component_id": 5263.0,
+      "component_accessions": "[\"Q48435\"]",
+      "taxonomy_id": 573
+    },
+    {
+      "target_id": "CHEMBL3885665",
+      "effective_class": null,
+      "target_working_subclass": null,
+      "iuphar_match_status": "source_unavailable",
+      "decision_status": "requires_review",
+      "primary_component_id": 8759.0,
+      "component_accessions": "[\"Q53TY8\"]",
+      "taxonomy_id": 562
+    },
+    {
+      "target_id": "CHEMBL4008",
+      "effective_class": null,
+      "target_working_subclass": null,
+      "iuphar_match_status": "source_unavailable",
+      "decision_status": "requires_review",
+      "primary_component_id": 2327.0,
+      "component_accessions": "[\"Q6QCL9\"]",
+      "taxonomy_id": 10335
+    },
+    {
+      "target_id": "CHEMBL4295568",
+      "effective_class": null,
+      "target_working_subclass": null,
+      "iuphar_match_status": "source_unavailable",
+      "decision_status": "requires_review",
+      "primary_component_id": 17989.0,
+      "component_accessions": "[\"P0A0H2\"]",
+      "taxonomy_id": 158879
+    },
+    {
+      "target_id": "CHEMBL5012",
+      "effective_class": null,
+      "target_working_subclass": null,
+      "iuphar_match_status": "source_unavailable",
+      "decision_status": "requires_review",
+      "primary_component_id": 3324.0,
+      "component_accessions": "[\"Q8RT60\"]",
+      "taxonomy_id": 571
+    }
+  ]
+}
