@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from bioetl.composition.runtime_builders import config_access
+from bioetl.composition.bootstrap.assembly import target_candidate
 from bioetl.domain.composite.enriched_target_features import (
     composite_classification_fields_for_version,
 )
@@ -43,7 +43,7 @@ def candidate():
     )
 
 
-def test_candidate_config_access_is_v4_only(monkeypatch, tmp_path, candidate):
+def test_candidate_runtime_loader_is_v4_only(monkeypatch, tmp_path, candidate):
     profile = load_review_profile()
     root_calls = []
     loader_calls = []
@@ -56,13 +56,13 @@ def test_candidate_config_access_is_v4_only(monkeypatch, tmp_path, candidate):
         loader_calls.append((root, bound_profile))
         return candidate
 
-    monkeypatch.setattr(config_access, "resolve_configs_root", configs_root)
+    monkeypatch.setattr(target_candidate, "resolve_configs_root", configs_root)
     monkeypatch.setattr(
-        config_access.candidate_cascade, "load_candidate_cascade", load_candidate
+        target_candidate.candidate_cascade, "load_candidate_cascade", load_candidate
     )
-    assert config_access.load_target_candidate_cascade("3.7.0", profile) is None
+    assert target_candidate.load_candidate("3.7.0", profile) is None
     assert root_calls == loader_calls == []
-    assert config_access.load_target_candidate_cascade("4.0.0", profile) is candidate
+    assert target_candidate.load_candidate("4.0.0", profile) is candidate
     assert root_calls == [tmp_path]
     assert loader_calls == [(tmp_path / "reference/iuphar", profile)]
 

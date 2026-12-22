@@ -18,6 +18,7 @@ from bioetl.application.services.target_runtime.scope import (
     bind_target_classification_dependency,
     get_target_classification_dependency,
 )
+from bioetl.composition.bootstrap.assembly import target_candidate
 from bioetl.composition.bootstrap.assembly.storage import (
     hydrate_target_runtime_config,
     load_target_runtime_profile,
@@ -34,7 +35,6 @@ from bioetl.composition.runtime_builders.config_access import (
     build_target_dependency_binding,
     get_settings,
     load_pipeline_config,
-    load_target_candidate_cascade,
     validate_target_write_admission,
 )
 from bioetl.domain.composite import CompositeConfig
@@ -188,7 +188,7 @@ def build_target_classification_session(
         table_contract=table_contract,
         joined_ec_sources=joined_ec_sources,
         reviewed_enzyme_evidence=proof,
-        candidate_cascade=load_target_candidate_cascade(table_contract, profile),
+        candidate_cascade=target_candidate.load_candidate(table_contract, profile),
     )
     versions = {
         "normalization_version": profile.normalization_version,

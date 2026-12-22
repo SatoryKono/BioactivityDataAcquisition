@@ -5,11 +5,11 @@
 
 ## Summary
 
-- Scanned modules: `2871`
-- Internal import edges (raw): `9937`
+- Scanned modules: `2872`
+- Internal import edges (raw): `9940`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
-- Cross-layer module-group edges (total): `331`
+- Cross-layer module-group edges (total): `330`
 - Cross-layer module-group edges (top 55): `55`
 
 ## Layer Dependency Graph
@@ -24,9 +24,9 @@ flowchart LR
     application -->|1757 OK| application
     application -->|1221 OK| domain
     composition -->|280 OK| application
-    composition -->|706 OK| composition
+    composition -->|708 OK| composition
     composition -->|348 OK| domain
-    composition -->|405 OK| infrastructure
+    composition -->|406 OK| infrastructure
     domain -->|1524 OK| domain
     infrastructure -->|958 OK| domain
     infrastructure -->|1959 OK| infrastructure
@@ -43,9 +43,9 @@ flowchart LR
 | `application`    | `application`    |    1757 | allowed |
 | `application`    | `domain`         |    1221 | allowed |
 | `composition`    | `application`    |     280 | allowed |
-| `composition`    | `composition`    |     706 | allowed |
+| `composition`    | `composition`    |     708 | allowed |
 | `composition`    | `domain`         |     348 | allowed |
-| `composition`    | `infrastructure` |     405 | allowed |
+| `composition`    | `infrastructure` |     406 | allowed |
 | `domain`         | `domain`         |    1524 | allowed |
 | `infrastructure` | `domain`         |     958 | allowed |
 | `infrastructure` | `infrastructure` |    1959 | allowed |
