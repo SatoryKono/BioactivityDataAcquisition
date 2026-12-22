@@ -1,4 +1,4 @@
-name: Nightly / Full pytest validation at reviewed main
+name: Nightly / Full pytest validation at reviewed candidate
 on:
   workflow_dispatch:
 permissions:
@@ -13,15 +13,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - name: Checkout the merged source under test
+      - name: Checkout the exact reviewed PR source under test
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 31e113eda5877e877c86bb6310f8290382a4b397
+          ref: 8a6a8d5c1c05242d83f726bb3bffd309fd6dbadc
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
       - name: Validate exact checkout
-        run: test "$(git rev-parse HEAD)" = "31e113eda5877e877c86bb6310f8290382a4b397"
+        run: test "$(git rev-parse HEAD)" = "8a6a8d5c1c05242d83f726bb3bffd309fd6dbadc"
       - name: Set up Python + uv
         uses: SatoryKono/BioactivityDataAcquisition/.github/actions/setup-python-uv@e890a12b5232f1feb50722de6433c7391bc30a7d
         with:
@@ -29,7 +29,7 @@ jobs:
           uv-extras: "dev"
       - name: Standard full pytest (architecture covered by required lane)
         env:
-          EXPECTED_CHECKOUT_SHA: "31e113eda5877e877c86bb6310f8290382a4b397"
+          EXPECTED_CHECKOUT_SHA: "8a6a8d5c1c05242d83f726bb3bffd309fd6dbadc"
         run: |
           set -euo pipefail
           uv run --frozen --no-build python -m scripts.engineering.ci.run_pytest_resilient \
@@ -49,7 +49,7 @@ jobs:
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: full-main-pytest-31e113eda587
+          name: full-main-pytest-8a6a8d5c1c05
           path: |
             reports/pytest/full-main-validation/
             reports/pytest/receipts/
