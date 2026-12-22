@@ -669,12 +669,30 @@ def test_runtime_telemetry_gap_checks_scrape_and_rule_health() -> None:
     # Pushgateway compatibility: check for actual BioETL metrics presence instead of scrape status
     assert "absent_over_time(bioetl_pipeline_runs_total[10m])" in rule_expr
     assert "prometheus_rule_evaluation_failures_total" in rule_expr
-    assert "prometheus_rule_group_last_evaluation_timestamp_seconds" in rule_expr
-    assert "absent(" in rule_expr
+    assert "count(bioetl_runtime_required_rule_age_seconds > 120)" in rule_expr
+    assert "bioetl_runtime_required_rule_age_seconds >= 0" in rule_expr
     assert "bioetl_observability[.]yml;bioetl_runtime_dashboard_recording$" in rule_expr
-    assert "bioetl_runtime_dashboard_recording" in rule_expr, (
-        "Telemetry gap must check the runtime dashboard recording group"
+    age_expr = next(
+        rule.get("expr", "")
+        for group in rules.get("groups", [])
+        for rule in group.get("rules", [])
+        if rule.get("record") == "bioetl_runtime_required_rule_age_seconds"
     )
+    assert "prometheus_rule_group_last_evaluation_timestamp_seconds" in age_expr
+    assert 'job="prometheus"' in age_expr
+    assert "<= time()" in age_expr
+    assert "== 7" in age_expr
+    assert "== 1" in age_expr
+    for group_name in (
+        "bioetl_runtime_dashboard_recording",
+        "bioetl_monitoring_stack_observability",
+        "bioetl_optional_docker_runtime_stability",
+        "bioetl_pipeline_runtime_observability",
+        "bioetl_control_plane_traceability_observability",
+        "bioetl_dq_observability",
+        "bioetl_provider_health_observability",
+    ):
+        assert group_name in age_expr
 
 
 def test_runtime_domain_thresholds_match_alert_rule_policy() -> None:

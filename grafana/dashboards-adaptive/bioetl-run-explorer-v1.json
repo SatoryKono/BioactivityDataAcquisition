@@ -1107,6 +1107,18 @@
                       "IDENTITY_UNHEALTHY": {
                         "text": "identity_unhealthy",
                         "color": "red"
+                      },
+                      "REPORT IDENTITY MISMATCH": {
+                        "text": "REPORT IDENTITY MISMATCH",
+                        "color": "red"
+                      },
+                      "UNSUPPORTED REPORT SCHEMA": {
+                        "text": "UNSUPPORTED REPORT SCHEMA",
+                        "color": "red"
+                      },
+                      "REPORT INVALID": {
+                        "text": "REPORT INVALID",
+                        "color": "red"
                       }
                     }
                   }
@@ -1694,6 +1706,38 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "identity_check"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom.viz",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "status_source"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom.viz",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "workflow_passport_url"
             },
             "properties": [
@@ -1886,6 +1930,18 @@
                       "IDENTITY_UNHEALTHY": {
                         "text": "IDENTITY_UNHEALTHY",
                         "color": "red"
+                      },
+                      "REPORT IDENTITY MISMATCH": {
+                        "text": "REPORT IDENTITY MISMATCH",
+                        "color": "red"
+                      },
+                      "UNSUPPORTED REPORT SCHEMA": {
+                        "text": "UNSUPPORTED REPORT SCHEMA",
+                        "color": "red"
+                      },
+                      "REPORT INVALID": {
+                        "text": "REPORT INVALID",
+                        "color": "red"
                       }
                     }
                   }
@@ -2042,6 +2098,8 @@
                 "started_at_iso",
                 "report_url",
                 "report_label",
+                "identity_check",
+                "status_source",
                 "workflow_passport_url",
                 "workflow_passport_path",
                 "pipeline_passport_url",
@@ -2073,12 +2131,14 @@
               "started_at_iso": 14,
               "report_url": 15,
               "report_label": 16,
-              "workflow_passport_url": 17,
-              "workflow_passport_path": 18,
-              "pipeline_passport_url": 19,
-              "pipeline_passport_path": 20,
-              "catalog_label": 21,
-              "index_label": 22
+              "identity_check": 17,
+              "status_source": 18,
+              "workflow_passport_url": 19,
+              "workflow_passport_path": 20,
+              "pipeline_passport_url": 21,
+              "pipeline_passport_path": 22,
+              "catalog_label": 23,
+              "index_label": 24
             },
             "renameByName": {
               "workflow_id": "Workflow",

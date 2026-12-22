@@ -7,6 +7,9 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 
+from bioetl.application.services.run_reports.paths import (
+    pipeline_report_identity_check,
+)
 from bioetl.application.services.run_reports.query import (
     ReportIndexEntry,
     list_pipeline_reports,
@@ -45,7 +48,10 @@ def _entry_matches_catalog(
 
 def _checked_identity(entry: ReportIndexEntry, root: Path) -> dict[str, object]:
     report = (
-        {"identity": entry.identity_snapshot}
+        {
+            "identity": entry.identity_snapshot,
+            "schema_version": entry.schema_version,
+        }
         if entry.identity_snapshot is not None
         and entry.schema_version in {"pipeline_run_report_v1", "pipeline_run_report_v2"}
         else load_pipeline_run_report_payload(
@@ -57,10 +63,16 @@ def _checked_identity(entry: ReportIndexEntry, root: Path) -> dict[str, object]:
     identity = report.get("identity")
     if not isinstance(identity, dict):
         raise ValueError("Persisted selector report has no identity")
-    if (
-        identity.get("run_id") != entry.run_id
-        or identity.get("pipeline_name") != entry.owner
-    ):
+    schema = report.get("schema_version")
+    checked = pipeline_report_identity_check(
+        owner=entry.owner,
+        run_id=entry.run_id,
+        identity=identity,
+        schema_version=schema if isinstance(schema, str) else None,
+    )
+    if checked == "unsupported_schema":
+        raise ValueError("Persisted selector report is unreadable or unsupported")
+    if checked != "ok":
         raise ValueError("Persisted selector report identity does not match its path")
     return identity
 

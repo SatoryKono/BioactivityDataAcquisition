@@ -6574,49 +6574,28 @@
     {
       "schema_version": 1,
       "verification_mode": "live_github",
-      "retrieved_at_utc": "2026-12-22T07:07:09Z",
+      "retrieved_at_utc": "2026-12-22T07:10:00Z",
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/15123",
       "reviewed_source_commits": [
         "2d1d6d39baa137d653260dec70854ec902c97486",
+        "76227ec2d923c2267dfa48266a9d5365f5dab297",
+        "fc7d9d5143770a2c4120261f0981c6b5b51c93c4",
+        "6a763f00c3a833dd652c05632d773814c2124f3d",
         "e36b2ea89c4ef7852a7fa47ddbd6e77d4b125001"
       ],
       "trust_statement": "GitHub merge verified with matching PR and squash trees and reviewed source ancestry.",
       "github_pull_request": {
-        "base": {
-          "repo": {
-            "full_name": "SatoryKono/BioactivityDataAcquisition"
-          }
-        },
+        "number": 15123,
         "head": {
           "sha": "e36b2ea89c4ef7852a7fa47ddbd6e77d4b125001"
         },
-        "merge_commit_sha": "5038045e12fb810f83e6519f2f98e0a0f96046bb",
-        "merged": true,
-        "number": 15123
-      }
-    },
-    {
-      "schema_version": 1,
-      "verification_mode": "live_github",
-      "retrieved_at_utc": "2026-12-22T07:08:31Z",
-      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/15150",
-      "reviewed_source_commits": [
-        "bc0b4d4152632f4d3c70bd9e816115b3ea066887",
-        "1da37053fd2217d87415e95c12ec7df6a5883335"
-      ],
-      "trust_statement": "Reviewed source commit is pinned. Publication remains pending until the live GitHub mapping and Git trees are verified.",
-      "github_pull_request": {
         "base": {
           "repo": {
             "full_name": "SatoryKono/BioactivityDataAcquisition"
           }
         },
-        "head": {
-          "sha": "bc0b4d4152632f4d3c70bd9e816115b3ea066887"
-        },
-        "merge_commit_sha": "80e854f5ddd87ad71e09d644b8e1a3bd6ec52138",
-        "merged": false,
-        "number": 15150
+        "merge_commit_sha": "5038045e12fb810f83e6519f2f98e0a0f96046bb",
+        "merged": true
       }
     }
   ],

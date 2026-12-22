@@ -119,6 +119,7 @@ def test_pr13166_inventory_review_snapshots_keep_bounded_owners(path: str) -> No
         "configs/quality/external_resource_inventory_issue14584_sync14610_review.json",
         "configs/quality/external_resource_inventory_issue14584_sync14642_review.json",
         "configs/quality/external_resource_inventory_issue14585_review.json",
+        "configs/quality/external_resource_inventory_issue15128_review.json",
     ],
 )
 def test_review_receipts_route_only_to_inventory_owners(path: str) -> None:
