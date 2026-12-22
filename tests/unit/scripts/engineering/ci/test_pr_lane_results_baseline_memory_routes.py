@@ -91,6 +91,7 @@ def test_expanded_graph_generator_selects_its_generator_and_importer_tests() -> 
     [
         RESOURCE_REVIEW,
         "configs/quality/external_resource_inventory_issue14025_rehearsal_review.json",
+        "configs/quality/external_resource_inventory_run_explorer_15137_review.json",
     ],
 )
 def test_baseline_resource_review_executes_both_qualification_checks(path: str) -> None:
