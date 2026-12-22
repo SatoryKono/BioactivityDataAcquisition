@@ -294,6 +294,11 @@ def report_root_marker_is_healthy(
     )
 
 
+PIPELINE_REPORT_SCHEMAS = frozenset(
+    {"pipeline_run_report_v1", "pipeline_run_report_v2"}
+)
+
+
 class IdentityIndexPreview(NamedTuple):
     """Bounded identity peek for run-report index rows."""
 
@@ -303,6 +308,46 @@ class IdentityIndexPreview(NamedTuple):
     workflow_id: str | None
     workflow_run_id: str | None
     run_type: str | None
+
+
+def pipeline_report_identity_check(
+    *,
+    owner: str,
+    run_id: str,
+    identity: dict[str, object] | None,
+    schema_version: str | None,
+) -> str:
+    """Classify a pipeline report against its catalog path before borrowing fields.
+
+    Schema is checked first, matching the exact-report loader. A missing or
+    foreign ``run_id`` / ``pipeline_name`` is an identity mismatch. Callers
+    MUST NOT copy status, time, or workflow from a report that is not ``ok``.
+    """
+    if schema_version not in PIPELINE_REPORT_SCHEMAS:
+        return "unsupported_schema"
+    if not isinstance(identity, dict):
+        return "unreadable"
+    if identity.get("run_id") != run_id or identity.get("pipeline_name") != owner:
+        return "identity_mismatch"
+    return "ok"
+
+
+def pipeline_index_identity_check(
+    kind: str,
+    owner: str,
+    run_id: str,
+    identity: dict[str, object] | None,
+    schema_version: str | None,
+) -> str:
+    """Record the pipeline path check; other report kinds stay unverified-ok."""
+    if kind != "pipeline":
+        return "ok"
+    return pipeline_report_identity_check(
+        owner=owner,
+        run_id=run_id,
+        identity=identity,
+        schema_version=schema_version,
+    )
 
 
 def _optional_identity_text(value: object) -> str | None:
@@ -341,29 +386,3 @@ def read_identity_snapshot(
     )
     schema = payload.get("schema_version")
     return preview, identity, schema if isinstance(schema, str) else None
-
-
-def mtime_report_candidate(
-    run_dir: Path,
-    report_name: str,
-    lookup_run_id: str | None,
-    store: RunReportStorePort,
-    *,
-    strict_mtime: bool = False,
-) -> tuple[float, Path] | None:
-    """Check a single directory and obtain its report ordering key."""
-    if run_dir.name.startswith(".") or (
-        lookup_run_id is not None and run_dir.name != lookup_run_id
-    ):
-        return None
-    json_path = run_dir / report_name
-    if not store.is_dir(str(run_dir)) or not store.is_file(str(json_path)):
-        return None
-    try:
-        return store.mtime(str(json_path)), json_path
-    except FileNotFoundError:
-        return None
-    except OSError as exc:
-        if strict_mtime:
-            raise RuntimeError("Run report index metadata could not be read") from exc
-        return None

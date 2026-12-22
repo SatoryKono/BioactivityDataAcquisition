@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "3891a504fd5ae90d4c0b9af35a2e23a40bf1d790",
+  "source_ref": "3891a504fd5ae90d4c0b9af35a2e23a40bf1d790",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/run_report_index.py": "Issue #15128 splits catalog row assembly so an unverified pipeline report still cannot lend status, time, or workflow. Index assembly acquires no new file handle, pool, or task."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {}
+}

@@ -54,6 +54,9 @@ _COLORS = {
     "TREE_MISSING": "red",
     "LAYOUT_UNHEALTHY": "red",
     "IDENTITY_UNHEALTHY": "red",
+    "REPORT IDENTITY MISMATCH": "red",
+    "UNSUPPORTED REPORT SCHEMA": "red",
+    "REPORT INVALID": "red",
 }
 _RUN_ID_LABEL = "Run ID"
 _STARTED_LABEL = "Started (browser time)"
@@ -320,6 +323,8 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
         "started_at_iso",
         "report_url",
         "report_label",
+        "identity_check",
+        "status_source",
         "workflow_passport_url",
         "workflow_passport_path",
         "pipeline_passport_url",
@@ -483,7 +488,15 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
                                 "options": {
                                     s: {
                                         "text": s
-                                        if s in {"OK", "N/A", "ERROR"}
+                                        if s
+                                        in {
+                                            "OK",
+                                            "N/A",
+                                            "ERROR",
+                                            "REPORT IDENTITY MISMATCH",
+                                            "UNSUPPORTED REPORT SCHEMA",
+                                            "REPORT INVALID",
+                                        }
                                         else s.lower(),
                                         "color": c,
                                     }

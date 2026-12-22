@@ -27,6 +27,7 @@ from bioetl.interfaces.http._recent_run_presentation import (
 from bioetl.interfaces.http._recent_run_presentation import (
     TERMINAL_STATUSES,
     apply_recent_presentation,
+    apply_unverified_report_status,
     run_timestamp,
     workflow_scope,
 )
@@ -81,8 +82,12 @@ def _catalog_row(record: SelectorRecord) -> dict[str, object]:
         "started_at": record.started_at.isoformat(),
         "started_at_source": record.started_at_source,
         "completed_at": record.completed_at.isoformat() if terminal else None,
+        "completed_at_source": record.completed_at_source if terminal else None,
         "status": processing_status,
         "processing_status": processing_status,
+        "status_source": (
+            record.completed_at_source if terminal else record.started_at_source
+        ),
         "trust_status": "UNKNOWN",
         "report_state": REPORT_MISSING,
         "selected": 0,
@@ -126,21 +131,6 @@ def _merge_record(row: dict[str, object], record: SelectorRecord) -> dict[str, o
     if not row:
         return catalog
     merged = {**catalog, **row, "report_state": "AVAILABLE"}
-    if row.get("report_identity_error"):
-        # A corrupt preview cannot supply outcome or timing. Preserve the
-        # independent ledger decision, with its provenance visible in Overview.
-        merged.update(
-            {
-                **catalog,
-                "json_path": row["json_path"],
-                "markdown_path": row["markdown_path"],
-            }
-        )
-        if record.terminal_event_type is not None:
-            merged["processing_status"] = f"{catalog['status']} · ledger"
-        else:
-            merged["processing_status"] = row["report_identity_error"]
-        return merged
     # The launch manifest owns selector identity. Older report previews may
     # contain presentation placeholders instead of the original scope.
     conflicts = []
@@ -157,6 +147,7 @@ def _merge_record(row: dict[str, object], record: SelectorRecord) -> dict[str, o
     ):
         merged["started_at"] = catalog["started_at"]
         merged["started_at_source"] = catalog["started_at_source"]
+    apply_unverified_report_status(merged, row, catalog, record.terminal_event_type)
     return merged
 
 
@@ -258,7 +249,9 @@ def list_recent_pipeline_runs(
         (str(item["pipeline"]), str(item["run_id"])): {
             **item,
             "report_state": "AVAILABLE",
-            "started_at_source": "report_identity",
+            "started_at_source": "report_identity"
+            if item.get("identity_check") in {None, "", "ok"}
+            else None,
         }
         for item in _report_rows(payload)
     }
@@ -372,6 +365,8 @@ def _report_link(
 
 
 def _has_terminal_identity(row: dict[str, object]) -> bool:
+    if row.get("identity_check") not in {None, "", "ok"}:
+        return False
     return (
         run_timestamp(row.get("started_at")) != datetime.min.replace(tzinfo=UTC)
         and row.get("status") in TERMINAL_STATUSES
@@ -389,16 +384,20 @@ def _present_page(
     """Enrich only the bounded page after filtering and ranking all identities."""
     for item in items:
         item.update(_report_link(item, root))
-        report_state = item.get("report_state")
-        if report_state in {
-            "REPORT IDENTITY MISMATCH",
-            "UNSUPPORTED REPORT SCHEMA",
-        } and not item.get("report_identity_error"):
-            item.update(
-                status="unknown",
-                processing_status=report_state,
-                report_identity_error=report_state,
-            )
+        report_state = str(item.get("report_state", ""))
+        identity_error = {
+            "REPORT IDENTITY MISMATCH": "identity_mismatch",
+            "UNSUPPORTED REPORT SCHEMA": "unsupported_schema",
+        }.get(report_state)
+        if identity_error:
+            item["identity_check"] = identity_error
+            if item.get("status_source") != "run_ledger_terminal_event":
+                item.update(
+                    status=report_state,
+                    processing_status=report_state,
+                    status_source=identity_error,
+                    completed_at=None,
+                )
         if item.get("scope_conflicts"):
             item["report_label"] = f"SCOPE CONFLICT · {item['report_label']}"
         apply_recent_presentation(item, root, manifest_port, resolver)

@@ -55,7 +55,11 @@ def row_matches_scope(
     lookup_run_id: str,
 ) -> bool:
     candidates = row.get("workflow_candidates")
-    if lookup_run_id and row.get("report_identity_error") and candidates is None:
+    if (
+        lookup_run_id
+        and row.get("identity_check") not in {None, "", "ok"}
+        and candidates is None
+    ):
         return row["run_id"] == lookup_run_id
     workflow_matches = isinstance(candidates, list) and any(
         candidate in workflows for candidate in candidates

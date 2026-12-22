@@ -1662,9 +1662,9 @@ def test_audit_catalog_and_quality_projections_preserve_diagnostic_reasons(profi
         return queries[0]["root_selector"]
 
     run_expr = projection(runs)
-    assert "report_identity_error ? processing_status : status" in run_expr
-    assert 'source_identity_status = "unhealthy"' in run_expr
     assert "SOURCE IDENTITY MISMATCH" in run_expr
+    assert 'source_identity_status = "unhealthy"' in run_expr
+    assert "REFRESH FAILED · Last success" in run_expr
     dq_expr = projection(dq)
     for reason, label in (
         ("selector_context_mismatch", "SELECTOR CONFLICT"),

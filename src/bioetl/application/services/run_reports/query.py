@@ -10,11 +10,14 @@ from pathlib import Path
 from typing import Any
 from uuid import UUID
 
+from bioetl.application.services.run_reports._report_candidate_paths import (
+    mtime_report_candidate,
+)
 from bioetl.application.services.run_reports._report_diff_support import (
     diff_pipeline_reports as diff_pipeline_reports,
 )
 from bioetl.application.services.run_reports.paths import (
-    mtime_report_candidate,
+    pipeline_index_identity_check,
     read_identity_snapshot,
     resolve_report_root,
 )
@@ -40,6 +43,7 @@ class ReportIndexEntry:
     run_type: str | None = None
     identity_snapshot: dict[str, object] | None = None
     schema_version: str | None = None
+    identity_check: str = "ok"
 
 
 def _root(root: Path | None) -> Path:
@@ -298,6 +302,9 @@ def _build_report_index_entry(
 ) -> ReportIndexEntry:
     """Hydrate one ranked report candidate."""
     meta, identity, schema = read_identity_snapshot(json_path, store=store)
+    identity_check = pipeline_index_identity_check(
+        kind, owner_name, run_dir.name, identity, schema
+    )
     md_path = run_dir / f"{kind}-run-report.md"
     return ReportIndexEntry(
         kind=kind,
@@ -316,6 +323,7 @@ def _build_report_index_entry(
         run_type=meta.run_type if kind == "pipeline" else None,
         identity_snapshot=identity,
         schema_version=schema,
+        identity_check=identity_check,
     )
 
 

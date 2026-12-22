@@ -27,6 +27,7 @@ endpoints:
     # report_format (md/json artifact token, null when absent), and report_label.
     # Open report prefers an existing Markdown file, falling back to JSON.
     # REPORT MISSING links to the exact lookup with explicit 404 feedback.
+    # Overview keeps success only from a path-checked report or an independent ledger event.
     # Run ID has Select this run plus an action titled with report_label and the full run_id.
   identity_table:
     path: /ops/control-plane/identity-table

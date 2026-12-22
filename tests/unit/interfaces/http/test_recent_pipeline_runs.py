@@ -859,9 +859,10 @@ def test_recent_report_refuses_unverified_artifact_outcomes(
     path.write_text(json.dumps(original), encoding="utf-8")
 
     row = _list(tmp_path, lookup_run_id=run_id, pipeline=pipeline)["items"][0]
-    assert row["status"] == "unknown"
+    assert row["status"] == label
     assert row["processing_status"] == label
-    assert row["report_identity_error"] == label
+    assert row["identity_check"] in {"identity_mismatch", "unsupported_schema"}
+    assert row["status_source"] == row["identity_check"]
     assert row["report_state"] == label
     assert row["started_at"] is None
 
@@ -924,6 +925,7 @@ def test_corrupt_report_preserves_the_independent_terminal_ledger_outcome(tmp_pa
     ]
     row = _list(tmp_path, manifest_port=catalog, ledger_port=ledger)["items"][0]
     assert row["status"] == "failed"
-    assert row["processing_status"] == "failed · ledger"
+    assert row["processing_status"] == "failed"
+    assert row["status_source"] == "run_ledger_terminal_event"
     assert row["report_state"] == "REPORT IDENTITY MISMATCH"
     assert row["completed_at"] == (NOW + timedelta(hours=1)).isoformat()

@@ -1107,6 +1107,18 @@
                       "IDENTITY_UNHEALTHY": {
                         "text": "identity_unhealthy",
                         "color": "red"
+                      },
+                      "REPORT IDENTITY MISMATCH": {
+                        "text": "REPORT IDENTITY MISMATCH",
+                        "color": "red"
+                      },
+                      "UNSUPPORTED REPORT SCHEMA": {
+                        "text": "UNSUPPORTED REPORT SCHEMA",
+                        "color": "red"
+                      },
+                      "REPORT INVALID": {
+                        "text": "REPORT INVALID",
+                        "color": "red"
                       }
                     }
                   }
@@ -1694,6 +1706,38 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "identity_check"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom.viz",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "status_source"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "custom.hideFrom.viz",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "workflow_passport_url"
             },
             "properties": [
@@ -1886,6 +1930,18 @@
                       "IDENTITY_UNHEALTHY": {
                         "text": "IDENTITY_UNHEALTHY",
                         "color": "red"
+                      },
+                      "REPORT IDENTITY MISMATCH": {
+                        "text": "REPORT IDENTITY MISMATCH",
+                        "color": "red"
+                      },
+                      "UNSUPPORTED REPORT SCHEMA": {
+                        "text": "UNSUPPORTED REPORT SCHEMA",
+                        "color": "red"
+                      },
+                      "REPORT INVALID": {
+                        "text": "REPORT INVALID",
+                        "color": "red"
                       }
                     }
                   }
@@ -1994,7 +2050,7 @@
           "format": "table",
           "parser": "backend",
           "refId": "A",
-          "root_selector": "index_state in [\"tree_missing\", \"layout_unhealthy\", \"identity_unhealthy\"] ? [{\"index_label\": $uppercase(index_state)}] : index_state = \"stale\" and $count(items) = 0 ? [{\"catalog_label\": \"STALE · REFRESH FAILED\", \"index_label\": (source_identity_status = \"unhealthy\" ? \"SOURCE IDENTITY MISMATCH · REFRESH FAILED · \" : \"\") & \"Last success \" & snapshot_last_success_at}] : index_state = \"valid_empty\" and $exists(items) and $count(items) = 0 ? [{\"catalog_label\": \"VALID EMPTY\", \"index_label\": source_identity_status = \"unhealthy\" ? \"SOURCE IDENTITY MISMATCH\" : \"\"}] : items.(($type(run_id) = \"string\" and $contains($string(run_id), /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/) and $type(pipeline) = \"string\" and $trim(pipeline) != \"\") ? ( $validPassport := $type(pipeline_passport_url) = \"string\" and $contains($string(pipeline_passport_url), /^https:\\/\\/github\\.com\\/SatoryKono\\/BioactivityDataAcquisition\\/blob\\/main\\/docs\\/04-reference\\/passports\\/pipelines\\/[A-Za-z0-9_-]+\\.md$/); $validWorkflowPassport := $type(workflow_passport_url) = \"string\" and $contains($string(workflow_passport_url), /^https:\\/\\/github\\.com\\/SatoryKono\\/BioactivityDataAcquisition\\/blob\\/main\\/docs\\/04-reference\\/passports\\/workflows\\/[A-Za-z0-9_-]+\\.md$/); $label := ($$.source_identity_status = \"unhealthy\" ? \"SOURCE IDENTITY MISMATCH · \" : \"\") & ($$.index_state = \"stale\" ? \"STALE · \" & pipeline : pipeline); $merge([$, {\"status\": report_identity_error ? processing_status : status, \"started_at_iso\": started_at, \"workflow_id\": workflow_id != \"\" ? workflow_id : \"N/A\", \"run_label\": $substring(run_id,0,8) & \"…\", \"workflow_passport_path\": $validWorkflowPassport ? $substringAfter(workflow_passport_url, \"https://github.com/SatoryKono/BioactivityDataAcquisition/\") : \"\", \"workflow_passport_url\": $validWorkflowPassport ? workflow_passport_url : \"\", \"pipeline_passport_path\": $validPassport ? $substringAfter(pipeline_passport_url, \"https://github.com/SatoryKono/BioactivityDataAcquisition/\") : \"\", \"pipeline_passport_url\": $validPassport ? pipeline_passport_url : \"\"}, $validPassport ? {\"pipeline_label\": $label} : {\"catalog_label\": $label}, $$.index_state = \"stale\" ? {\"report_label\": \"REFRESH FAILED · Last success \" & $$.snapshot_last_success_at & \" · \" & report_label} : {}, $$.source_identity_status = \"unhealthy\" ? {\"report_label\": \"SOURCE IDENTITY MISMATCH · \" & ($$.index_state = \"stale\" ? \"REFRESH FAILED · Last success \" & $$.snapshot_last_success_at & \" · \" : \"\") & report_label} : {}]) ) : {\"index_label\":\"IDENTITY_UNHEALTHY\"})",
+          "root_selector": "index_state in [\"tree_missing\", \"layout_unhealthy\", \"identity_unhealthy\"] ? [{\"index_label\": $uppercase(index_state)}] : index_state = \"stale\" and $count(items) = 0 ? [{\"catalog_label\": \"STALE · REFRESH FAILED\", \"index_label\": (source_identity_status = \"unhealthy\" ? \"SOURCE IDENTITY MISMATCH · REFRESH FAILED · \" : \"\") & \"Last success \" & snapshot_last_success_at}] : index_state = \"valid_empty\" and $exists(items) and $count(items) = 0 ? [{\"catalog_label\": \"VALID EMPTY\", \"index_label\": source_identity_status = \"unhealthy\" ? \"SOURCE IDENTITY MISMATCH\" : \"\"}] : items.(($type(run_id) = \"string\" and $contains($string(run_id), /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/) and $type(pipeline) = \"string\" and $trim(pipeline) != \"\") ? ( $validPassport := $type(pipeline_passport_url) = \"string\" and $contains($string(pipeline_passport_url), /^https:\\/\\/github\\.com\\/SatoryKono\\/BioactivityDataAcquisition\\/blob\\/main\\/docs\\/04-reference\\/passports\\/pipelines\\/[A-Za-z0-9_-]+\\.md$/); $validWorkflowPassport := $type(workflow_passport_url) = \"string\" and $contains($string(workflow_passport_url), /^https:\\/\\/github\\.com\\/SatoryKono\\/BioactivityDataAcquisition\\/blob\\/main\\/docs\\/04-reference\\/passports\\/workflows\\/[A-Za-z0-9_-]+\\.md$/); $label := ($$.source_identity_status = \"unhealthy\" ? \"SOURCE IDENTITY MISMATCH · \" : \"\") & ($$.index_state = \"stale\" ? \"STALE · \" & pipeline : pipeline); $merge([$, {\"started_at_iso\": started_at, \"workflow_id\": workflow_id != \"\" ? workflow_id : \"N/A\", \"run_label\": $substring(run_id,0,8) & \"…\", \"workflow_passport_path\": $validWorkflowPassport ? $substringAfter(workflow_passport_url, \"https://github.com/SatoryKono/BioactivityDataAcquisition/\") : \"\", \"workflow_passport_url\": $validWorkflowPassport ? workflow_passport_url : \"\", \"pipeline_passport_path\": $validPassport ? $substringAfter(pipeline_passport_url, \"https://github.com/SatoryKono/BioactivityDataAcquisition/\") : \"\", \"pipeline_passport_url\": $validPassport ? pipeline_passport_url : \"\"}, $validPassport ? {\"pipeline_label\": $label} : {\"catalog_label\": $label}, $$.index_state = \"stale\" ? {\"report_label\": \"REFRESH FAILED · Last success \" & $$.snapshot_last_success_at & \" · \" & report_label} : {}, $$.source_identity_status = \"unhealthy\" ? {\"report_label\": \"SOURCE IDENTITY MISMATCH · \" & ($$.index_state = \"stale\" ? \"REFRESH FAILED · Last success \" & $$.snapshot_last_success_at & \" · \" : \"\") & report_label} : {}]) ) : {\"index_label\":\"IDENTITY_UNHEALTHY\"})",
           "source": "url",
           "type": "json",
           "url": "/ops/observability/pipeline-run-reports?pipeline=${pipeline:percentencode}&limit=20&run_id=${run_id:percentencode}&view=recent&workflow=${workflow:percentencode}&run_type=${run_type:csv}&lookup_run_id=${lookup_run_id:percentencode}",
@@ -2042,6 +2098,8 @@
                 "started_at_iso",
                 "report_url",
                 "report_label",
+                "identity_check",
+                "status_source",
                 "workflow_passport_url",
                 "workflow_passport_path",
                 "pipeline_passport_url",
@@ -2073,12 +2131,14 @@
               "started_at_iso": 14,
               "report_url": 15,
               "report_label": 16,
-              "workflow_passport_url": 17,
-              "workflow_passport_path": 18,
-              "pipeline_passport_url": 19,
-              "pipeline_passport_path": 20,
-              "catalog_label": 21,
-              "index_label": 22
+              "identity_check": 17,
+              "status_source": 18,
+              "workflow_passport_url": 19,
+              "workflow_passport_path": 20,
+              "pipeline_passport_url": 21,
+              "pipeline_passport_path": 22,
+              "catalog_label": 23,
+              "index_label": 24
             },
             "renameByName": {
               "workflow_id": "Workflow",
