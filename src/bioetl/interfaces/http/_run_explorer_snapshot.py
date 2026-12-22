@@ -21,11 +21,11 @@ from bioetl.application.services.evidence_location.resolver import (
 )
 from bioetl.domain.ports import RunLedgerPort, RunManifestPort, RunReportStorePort
 from bioetl.interfaces.http import run_report_ops
+from bioetl.interfaces.http._control_plane_selector_filters import row_matches_scope
 from bioetl.interfaces.http._selected_run_unavailable import bind_runtime_source_id
 from bioetl.interfaces.http.recent_pipeline_runs import (
     RECENT_TIMING_FIELDS,
     _present_page,
-    _row_matches_scope,
     _scope,
     list_recent_pipeline_runs,
     refresh_recent_timing,
@@ -156,7 +156,7 @@ class _ScopedPages:
             row = self._rows[index]
             if pipelines and row["pipeline"] not in pipelines:
                 continue
-            if not _row_matches_scope(
+            if not row_matches_scope(
                 row, workflows=workflows, run_types=run_types, lookup_run_id=""
             ):
                 continue

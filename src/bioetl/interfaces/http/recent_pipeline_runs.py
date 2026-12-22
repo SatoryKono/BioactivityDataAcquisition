@@ -14,6 +14,7 @@ from bioetl.application.services.evidence_location.resolver import (
 from bioetl.domain.control_plane import RunManifest
 from bioetl.domain.ports import RunManifestPort, RunReportStorePort
 from bioetl.domain.types import RunID
+from bioetl.interfaces.http._control_plane_selector_filters import row_matches_scope
 from bioetl.interfaces.http._control_plane_selector_records import (
     RunLedgerLookup,
     SelectorRecord,
@@ -217,26 +218,6 @@ def _merge_catalog_rows(
         raise RuntimeError("Recent launch catalog could not be read") from exc
 
 
-def _row_matches_scope(
-    row: dict[str, object],
-    *,
-    workflows: tuple[str, ...],
-    run_types: tuple[str, ...],
-    lookup_run_id: str,
-) -> bool:
-    candidates = row.get("workflow_candidates")
-    if lookup_run_id and row.get("report_identity_error") and candidates is None:
-        return row["run_id"] == lookup_run_id
-    workflow_matches = isinstance(candidates, list) and any(
-        candidate in workflows for candidate in candidates
-    )
-    if workflows and row.get("workflow_id") not in workflows and not workflow_matches:
-        return False
-    if run_types and row.get("run_type") not in run_types:
-        return False
-    return not lookup_run_id or row["run_id"] == lookup_run_id
-
-
 def list_recent_pipeline_runs(
     *,
     pipeline: str | None,
@@ -297,7 +278,7 @@ def list_recent_pipeline_runs(
     items = [
         row
         for row in rows.values()
-        if _row_matches_scope(
+        if row_matches_scope(
             row,
             workflows=workflows,
             run_types=run_types,

@@ -141,6 +141,10 @@ def _run_index_item(
                 ),
             }
         return {"workflow": item.owner, "workflow_run_id": item.run_id, **paths}
+    return _pipeline_index_item(item, paths)
+
+
+def _pipeline_index_item(item: ReportIndexEntry, paths: JsonDict) -> JsonDict:
     identity_error: str | None = None
     if item.schema_version not in {"pipeline_run_report_v1", "pipeline_run_report_v2"}:
         identity_error = "UNSUPPORTED REPORT SCHEMA"
