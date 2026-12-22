@@ -2915,9 +2915,10 @@ dashboards:
         title: Monitor Global Alerts (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}
         role: forensic_table
         tier: 3
-        scope: time_range
-        scope_class: time_range
-        evidence_source: grafana_builtin
+        scope: current
+        scope_class: current
+        evidence_source: prometheus
+        # 15146: Adaptive 22005 queries Prometheus directly (current); Native 2005 is donor via grafana_builtin/time_range
         empty_state_class: unsupported
         state_model:
         - VALID_EMPTY
@@ -2940,9 +2941,10 @@ dashboards:
         title: Inspect Global Suspects (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}
         role: forensic_table
         tier: 3
-        scope: time_range
-        scope_class: time_range
-        evidence_source: grafana_builtin
+        scope: current
+        scope_class: current
+        evidence_source: prometheus
+        # 15146: Adaptive 22010 queries Prometheus directly (current); Native 2010 is donor
         empty_state_class: unsupported
         state_model:
         - VALID_EMPTY

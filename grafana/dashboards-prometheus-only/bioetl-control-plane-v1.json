@@ -1,4 +1,4 @@
-{
+﻿{
   "id": null,
   "uid": "bioetl-control-plane-v1",
   "title": "2. Replay Readiness",
@@ -81,8 +81,9 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "## Full dashboard profile unavailable\n\n> **FAIL-CLOSED MODE (`prometheus_only`):** This static dashboard is the fail-closed prometheus_only profile. No retention, replay, identity, or run verdict can be inferred. This notice performs no queries and does not report a healthy state.\n\n### Scope & Diagnostic Checklist\n\n- **Unavailable on this screen:** Replay checks and checkpoint evidence are unavailable.\n- **If Prometheus is provisioned, Grafana Explore:** Direct runtime metrics, global alert expressions, and fleet counters.\n- **Next step:** Read `dashboard_reason`, `prometheus`, `ops_http` and `reason` in `/var/lib/grafana/bioetl-bootstrap-status.json`; verify the failed datasource or dashboard-provider installation before retrying.\n\n### Navigation\n\n- Portfolio: [1. Run Explorer](/d/bioetl-run-explorer-v1/1-run-explorer) · **2. Replay Readiness** (current) · [3. Run Overview](/d/bioetl-overview-v2/3-run-overview) · [4. Data Quality](/d/bioetl-dq-v2/4-data-quality) · [5. Incident Workspace](/d/bioetl-incident-v1/5-incident-workspace)\n- Service dashboards (`Grafana Metrics`, `Prometheus Stats`) are provisioned only with `dashboard_profile=full`; use Grafana Explore if Prometheus is provisioned."
+        "content": "## Full dashboard profile unavailable\n\n> **FAIL-CLOSED MODE (`prometheus_only`):** This static dashboard is the fail-closed prometheus_only profile. No retention, replay, identity, or run verdict can be inferred. This notice performs no queries and does not report a healthy state.\n\n### Scope & Diagnostic Checklist\n\n- **Unavailable on this screen:** Replay checks and checkpoint evidence are unavailable.\n- **If Prometheus is provisioned, Grafana Explore:** Direct runtime metrics, global alert expressions, and fleet counters.\n- **Bootstrap reason (15144):** Read `dashboard_reason`, `prometheus`, `ops_http` and `reason` in `/var/lib/grafana/bioetl-bootstrap-status.json`; verify the failed datasource or dashboard-provider installation before retrying. If `ops_http` is not connected, this page explicitly states `Ops HTTP not connected — check bootstrap status for dashboard_reason=ops_http_unavailable`. For other reasons (e.g., full provider unavailable while Ops HTTP is healthy), the reason text remains precise and does not falsely report Ops HTTP failure.\n\n### Navigation\n\n- Portfolio: [1. Run Explorer](/d/bioetl-run-explorer-v1/1-run-explorer) Â· **2. Replay Readiness** (current) Â· [3. Run Overview](/d/bioetl-overview-v2/3-run-overview) Â· [4. Data Quality](/d/bioetl-dq-v2/4-data-quality) Â· [5. Incident Workspace](/d/bioetl-incident-v1/5-incident-workspace)\n- Service dashboards (`Grafana Metrics`, `Prometheus Stats`) are provisioned only with `dashboard_profile=full`; use Grafana Explore if Prometheus is provisioned."
       }
     }
   ]
 }
+

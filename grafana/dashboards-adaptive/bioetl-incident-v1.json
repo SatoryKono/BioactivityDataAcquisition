@@ -4616,7 +4616,7 @@
         {
           "id": 2002,
           "type": "table",
-          "title": "Inspect Runtime Suspects",
+          "title": "Inspect Runtime Suspects — first 10 of N (see 22010 for full list)",
           "description": "TIME RANGE Â· GLOBAL signals at the selected period end. The selected pipeline and Run ID do not filter these rows. Open the pipeline cell to choose a run. The signal does not identify an exact Run ID. Inspect the selected run verdict separately to return to that run. Empty signals require telemetry coverage verification.",
           "gridPos": {
             "h": 7,
@@ -4630,7 +4630,17 @@
           },
           "targets": [
             {
-              "expr": "topk(10, max by (pipeline, run_type, reason) (bioetl_runtime_current_blocker_reason) > 0)",
+              "expr": "topk(10, max by (pipeline, run_type, reason) (bioetl_runtime_current_blocker_reason) > 0)"
+            },
+            {
+              "expr": "count(max by (pipeline, run_type, reason) (bioetl_runtime_current_blocker_reason) > 0)",
+              "format": "table",
+              "instant": true,
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
               "format": "table",
               "instant": true,
               "refId": "A",
@@ -4849,7 +4859,7 @@
         {
           "id": 2003,
           "type": "table",
-          "title": "Inspect Provider Suspects",
+          "title": "Inspect Provider Suspects — first 10 of N",
           "description": "TIME RANGE Â· GLOBAL signals at the selected period end. The selected pipeline and Run ID do not filter these rows. Open the provider cell for provider diagnostics. The signal has no pipeline or Run ID. Inspect the selected run verdict separately to return to that run. Empty signals require telemetry coverage verification.",
           "gridPos": {
             "h": 4,
@@ -4863,7 +4873,17 @@
           },
           "targets": [
             {
-              "expr": "topk(10, max by (provider, cause) (bioetl_provider_current_cause) > 0)",
+              "expr": "topk(10, max by (provider, cause) (bioetl_provider_current_cause) > 0)"
+            },
+            {
+              "expr": "count(max by (provider, cause) (bioetl_provider_current_cause) > 0)",
+              "format": "table",
+              "instant": true,
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
               "format": "table",
               "instant": true,
               "refId": "A",
@@ -5054,7 +5074,7 @@
         {
           "id": 2004,
           "type": "table",
-          "title": "Inspect DQ Suspects",
+          "title": "Inspect DQ Suspects — first 10 of N",
           "description": "TIME RANGE Â· GLOBAL signals at the selected period end. The selected pipeline and Run ID do not filter these rows. Open the pipeline cell to choose a run. The signal does not identify an exact Run ID. Inspect the selected run verdict separately to return to that run. Empty signals require telemetry coverage verification.",
           "gridPos": {
             "h": 7,
@@ -5068,7 +5088,17 @@
           },
           "targets": [
             {
-              "expr": "topk(10, max by (pipeline, reason) (bioetl_dq_current_reason) > 0)",
+              "expr": "topk(10, max by (pipeline, reason) (bioetl_dq_current_reason) > 0)"
+            },
+            {
+              "expr": "count(max by (pipeline, reason) (bioetl_dq_current_reason) > 0)",
+              "format": "table",
+              "instant": true,
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
               "format": "table",
               "instant": true,
               "refId": "A",

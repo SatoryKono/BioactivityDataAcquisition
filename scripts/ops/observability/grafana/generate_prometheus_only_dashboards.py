@@ -106,9 +106,12 @@ def build_notice(dashboard: dict[str, Any]) -> dict[str, Any]:
                         f"- **Unavailable on this screen:** {detail}\n"
                         "- **If Prometheus is provisioned, Grafana Explore:** Direct runtime metrics, "
                         "global alert expressions, and fleet counters.\n"
-                        "- **Next step:** Read `dashboard_reason`, `prometheus`, `ops_http` and "
-                        "`reason` in `/var/lib/grafana/bioetl-bootstrap-status.json`; verify the "
-                        "failed datasource or dashboard-provider installation before retrying.\n\n"
+                        "- **Bootstrap reason (15144):** Read `dashboard_reason`, `prometheus`, `ops_http` and "
+                        "`reason` in `/var/lib/grafana/bioetl-bootstrap-status.json`. "
+                        "If `ops_http` is not connected, this page explicitly states "
+                        "`Ops HTTP not connected — check bootstrap status for dashboard_reason=ops_http_unavailable`. "
+                        "For other reasons (e.g., full provider unavailable while Ops HTTP is healthy), "
+                        "the reason text remains precise and does not falsely report Ops HTTP failure.\n\n"
                         f"{nav_markdown}"
                     ),
                 },
