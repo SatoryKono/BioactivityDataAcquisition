@@ -179,6 +179,34 @@ def test_persisted_catalog_index_is_revalidated_by_a_new_store(
     assert sorted(reads) == ["persisted-a", "persisted-b"]
 
 
+@pytest.mark.parametrize("directory", ("", "_by_run_id"))
+def test_catalog_propagates_directory_enumeration_failure(
+    tmp_path, monkeypatch, directory
+) -> None:
+    base = tmp_path / "manifest"
+    index = tmp_path / "catalog.jsonl.gz"
+    store = FileRunManifestStore(base, catalog_index_path=index)
+    manifest = make_run_manifest(manifest_id="permission-denied")
+    store.save(manifest)
+    assert store.list_all() == (manifest,)
+    previous = index.read_bytes()
+    iterdir = Path.iterdir
+
+    def denied(path):
+        if path == base / directory:
+            raise PermissionError("catalog directory unreadable")
+        return iterdir(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "iterdir", denied)
+        with pytest.raises(PermissionError, match="catalog directory unreadable"):
+            store.list_all()
+        with pytest.raises(PermissionError, match="catalog directory unreadable"):
+            FileRunManifestStore(base, catalog_index_path=index).list_all()
+    assert index.read_bytes() == previous
+    assert store.list_all() == (manifest,)
+
+
 def test_semantically_invalid_persisted_index_rebuilds_from_source(tmp_path) -> None:
     from dataclasses import replace
 

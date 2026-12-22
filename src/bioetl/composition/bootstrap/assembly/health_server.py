@@ -141,8 +141,7 @@ def _create_control_plane_ports(
         manifest_port=FileRunManifestStore(
             base_path=output_root / "run_manifest",
             catalog_index_path=output_root
-            / "run_manifest"
-            / "_catalog_index"
+            / "_manifest_catalog_index"
             / "validated.v1.jsonl.gz",
             metrics=metrics,
             replay_object_verifier=ReplayObjectVerifier(
