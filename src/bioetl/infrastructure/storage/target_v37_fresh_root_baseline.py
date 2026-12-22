@@ -158,7 +158,12 @@ def _config_digest(root: Path) -> str:
     return digest.hexdigest()
 
 
-def _candidate_profile(config_root: Path) -> tuple[str, ReleasePins]:
+def _candidate_profile(
+    config_root: Path,
+    *,
+    standalone_contract: str = STANDALONE_CONTRACT,
+    composite_contract: str = COMPOSITE_GOLD_CONTRACT,
+) -> tuple[str, ReleasePins]:
     classification = load_pipeline_config_uncached(
         "chembl_target", configs_root=config_root
     ).target_classification
@@ -174,11 +179,12 @@ def _candidate_profile(config_root: Path) -> tuple[str, ReleasePins]:
     )
     if (
         classification.mode != "enrich"
-        or classification.table_contract != STANDALONE_CONTRACT
-        or composite.gold_contract_version != COMPOSITE_GOLD_CONTRACT
+        or classification.table_contract != standalone_contract
+        or composite.gold_contract_version != composite_contract
     ):
         raise ValueError(
-            "candidate configuration must select enrich and contracts 3.7.0 / 1.7.0"
+            "candidate configuration must select enrich and contracts "
+            f"{standalone_contract} / {composite_contract}"
         )
     profile = resolve_repo_relative_path(
         classification.snapshot_manifest or "", dependency_root=config_root.parent
@@ -197,7 +203,10 @@ def _candidate_profile(config_root: Path) -> tuple[str, ReleasePins]:
         raise ValueError("cannot parse candidate IUPHAR profile") from exc
     if not isinstance(document, dict):
         raise ValueError("candidate IUPHAR profile must be a JSON object")
-    return digest, release_pins_from_document(document, digest)
+    pins = release_pins_from_document(document, digest)
+    pins["table_contract"] = standalone_contract
+    pins["composite_contract"] = composite_contract
+    return digest, pins
 
 
 def _inspect_destinations(

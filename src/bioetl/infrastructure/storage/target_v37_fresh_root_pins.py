@@ -126,6 +126,7 @@ def readback_matches_baseline(
         "marker",
         "path_sha256",
         "key_set_sha256",
+        "content_sha256",
     )
     for before, after in zip(expected["tables"], current["tables"], strict=True):
         for field in fields:

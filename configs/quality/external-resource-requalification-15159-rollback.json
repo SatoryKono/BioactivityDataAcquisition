@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "49ee3076a2e086ccc5c974cda2699cef3b7e4f45",
+  "source_ref": "561ba986755fe9cf59e7c14c6530a31688f9eea7",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": "Parameterizes the configuration contract pair for the isolated V40 readback while preserving existing file, Delta and configuration read expressions and ownership.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": "Adds a locally fenced rehearsal artifact and uses existing scoped journal read, atomic JSON publication, verified root checks and rollback operations. No new managed resource acquisition.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_pins.py": "Extends the existing readback comparison to the optional content hash for V40 rehearsal; no new I/O.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_types.py": "Adds isolated rehearsal artifact and typed hash/authority fields without creating resources.",
+    "src/bioetl/infrastructure/storage/target_v40_fresh_root_rehearsal.py": "Delegates local path fencing, configuration/profile readback and content hashing to existing storage helpers. Uses the domain's explicit canonical stdlib profile for stable JSON SHA-256 without an optional codec dependency. Seals the supplied verified qualification roots and validates the published local pointer; no additional directly acquired resource. Runtime remains NOT_RUN_12553."
+  }
+}
