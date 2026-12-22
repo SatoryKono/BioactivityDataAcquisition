@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "90ebe416bfa02ce5d7e48a67435432db7dbd2174",
+  "source_ref": "bc0b4d4152632f4d3c70bd9e816115b3ea066887",
+  "source_reviews": {
+    "src/bioetl/application/services/run_reports/query.py": "Distinguish disappearance of a candidate from permission and other filesystem metadata faults. Existing mtime port acquisition remains unchanged.",
+    "src/bioetl/interfaces/http/_control_plane_selector_filters.py": "Move recent row matching to the shared selector filtering module and honor manifest workflow candidates without synthesizing lineage. Pure predicate; no resource acquisition.",
+    "src/bioetl/interfaces/http/_run_explorer_snapshot.py": "Reuse recent-row scope predicate in the cached page. Existing asyncio.to_thread snapshot refresh is unchanged in expression and ownership.",
+    "src/bioetl/interfaces/http/recent_pipeline_runs.py": "Reject report-derived outcomes on invalid identity or schema; preserve independent ledger evidence; delegate row scope predicate to shared selector filters. Existing report and manifest I/O calls retain ownership and lifecycle.",
+    "src/bioetl/interfaces/http/run_report_index.py": "Validate pipeline identity and schema before exposing the outcome and extract a pure presentation helper. Existing report index I/O remains unchanged."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {}
+}

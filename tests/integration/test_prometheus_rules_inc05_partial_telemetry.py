@@ -83,10 +83,17 @@ def test_inc05_recording_aliases_exist() -> None:
     records = _record_map()
     assert records["bioetl_cpr"] == "clamp_max(bioetl_replay_safety_blockers_15m, 2)"
     assert records["bioetl_cpl"] == "clamp_max(bioetl_manifest_ledger_failures_15m, 2)"
-    assert records["bioetl_cpt"] == (
-        "(bioetl_control_plane_telemetry_missing_5m > bool 0) "
-        "or bioetl_control_plane_run_type_universe"
-    )
+    coverage = records["bioetl_cpt"]
+    assert "bioetl_control_plane_telemetry_missing_5m" in coverage
+    for counter in (
+        "bioetl_control_plane_manifest_writes_total",
+        "bioetl_control_plane_ledger_appends_total",
+        "bioetl_replay_duplicate_overwrite_risk_total",
+    ):
+        assert f"count_over_time({counter}" in coverage
+    assert ">= 2" in coverage
+    assert 'risk_type=~"duplicate|overwrite"' in coverage
+    assert "bioetl_control_plane_run_type_universe" in coverage
 
 
 @pytest.mark.parametrize("panel_id", [891, 893])

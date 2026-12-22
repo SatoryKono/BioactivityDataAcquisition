@@ -80,7 +80,7 @@ from scripts.engineering.qa.dashboard_data_bearing import (
 pytestmark = pytest.mark.integration
 
 
-@pytest.mark.parametrize("panel_id, query_count", [(9102, 3), (9491, 5)])
+@pytest.mark.parametrize("panel_id, query_count", [(9102, 4), (9491, 5)])
 def test_incident_coverage_reduction_survives_current_profile_projection(
     panel_id: int, query_count: int
 ) -> None:
