@@ -3659,6 +3659,13 @@ python -m scripts.ops rf100-cache-readiness evaluate-inventory `
 
 ### L3A. Правила исправления классов и подклассов (TC-RF-203, #14651)
 
+Для кандидата `4.0.0` / `2.0.0` этап 1A #15152 закрепляет
+[порядок миграции](../../02-architecture/decisions/notes/TC-RF-007-target-contract-migration.md).
+При подготовке решений используйте снимки #15101. Для неизвестного класса
+сохраняйте `NULL` и регистрируйте причину. Операция `SYNC_WORKING_SUBCLASS`
+потребует новой версии правил и отдельного допуска. В действующей матрице
+ниже она недоступна.
+
 Принято [ADR-067](../../02-architecture/decisions/ADR-067-controlled-target-class-correction.md).
 Исполняемая матрица —
 `bioetl.domain.normalization.target_classification_correction`
