@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 from collections import Counter
 from pathlib import Path
@@ -192,3 +193,58 @@ def test_all_309_nonliteral_residual_pairs(resolver):
             )
             == r["relationship"]
         )
+
+
+def test_approved_control_criterion_has_authentic_compact_registers() -> None:
+    root = Path("reports/evidence/15153/control-criterion-v1")
+    publication = json.loads((root / "publication-manifest.json").read_bytes())
+    assert publication["criterion_status"] == "OWNER_APPROVED_2026-12-22"
+    assert publication["qualification_status"] == "PENDING"
+    assert (
+        publication["original_aud017_status"]
+        == "MISSING_AUTHENTICATED_ORIGINAL_CONTROL_27"
+    )
+    for name, digest in publication["published_files"].items():
+        raw = (root / name).read_bytes().replace(b"\r\n", b"\n")
+        assert hashlib.sha256(raw).hexdigest() == digest
+    proposal = (root / "acceptance-proposal-manifest.json").read_bytes()
+    assert (
+        hashlib.sha256(proposal.replace(b"\r\n", b"\n")).hexdigest()
+        == publication["proposal_manifest_sha256"]
+    )
+    parent = json.loads((root / "parent-compatibility-manifest.json").read_bytes())
+    cohorts = {}
+    for scope, count, conflicts, owner_count in (
+        ("control", 27, 25, 1),
+        ("full", 383, 381, 43),
+    ):
+        name = f"{scope}-incompatible-or-unadmitted-{count}.csv"
+        with (root / name).open(encoding="utf8", newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        keys = {row["target_id"] for row in rows}
+        assert len(keys) == len(rows) == count
+        assert (
+            sum(row["known_label_parent_conflict"] == "True" for row in rows)
+            == conflicts
+        )
+        assert sum(row["owner_979"] == "True" for row in rows) == owner_count
+        assert all(
+            row["incompatible_or_unadmitted_relationship"] == "True" for row in rows
+        )
+        digest = hashlib.sha256(
+            "".join(key + "\n" for key in sorted(keys)).encode()
+        ).hexdigest()
+        for layer in ("silver", "gold"):
+            cohort = (
+                "15101_control_subset_" + layer
+                if scope == "control"
+                else "15101_full_" + layer
+            )
+            assert (
+                parent["categories"][cohort]["incompatible_or_unadmitted_relationship"][
+                    "ids_sha256_lf"
+                ]
+                == digest
+            )
+        cohorts[scope] = keys
+    assert cohorts["control"] <= cohorts["full"]
