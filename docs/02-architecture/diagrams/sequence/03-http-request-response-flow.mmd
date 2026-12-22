@@ -43,12 +43,12 @@ sequenceDiagram
             API-->>Transport: HTTP response when available
             Transport-->>Circuit: Response or transport error
             Circuit-->>Client: Guarded outcome
-            Note over Client,Circuit: HTTP 429 and 5xx count as circuit failures; ordinary 4xx do not
+            Note over Client,Circuit: HTTP 429 and 5xx count as circuit failures, while ordinary 4xx do not
             Note over Client: Default retry statuses 429, 500, 502, 503, 504
             alt Retryable failure and budget remains
                 Client->>Client: Await bounded retry delay or Retry-After
             else Terminal result
-                Note over Client: Stop attempts; return or propagate original or exhausted error
+                Note over Client: Stop attempts and return or propagate original or exhausted error
             end
         end
     end

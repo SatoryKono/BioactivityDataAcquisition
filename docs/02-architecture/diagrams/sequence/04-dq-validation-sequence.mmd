@@ -47,7 +47,7 @@ sequenceDiagram
     else Fail
         Note over Runner: Propagate failure
     end
-    Note over Store,Runner: Write admitted Silver, then eligible Gold; record storage outcomes
+    Note over Store,Runner: Write admitted Silver, then eligible Gold and record storage outcomes
     Runner->>DQ: Evaluate aggregate error rate
     alt Hard threshold reached
         DQ-->>Runner: DataQualityThresholdError

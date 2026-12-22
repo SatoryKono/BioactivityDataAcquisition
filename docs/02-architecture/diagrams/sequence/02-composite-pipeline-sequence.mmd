@@ -42,7 +42,7 @@ sequenceDiagram
             Runner->>FSM: DEPENDENCIES_RUNNING
             Runner->>Dep: Execute ordered dependency chain
             Dep-->>Runner: Dependency results
-            Note over Runner,Dep: Required failure blocks downstream; optional failures can degrade
+            Note over Runner,Dep: Required failure blocks downstream and optional failures can degrade
             Runner->>FSM: DEPENDENCIES_COMPLETED when phase succeeds
         end
         opt Required prerequisites succeeded
