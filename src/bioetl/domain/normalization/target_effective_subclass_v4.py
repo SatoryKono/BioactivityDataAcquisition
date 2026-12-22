@@ -4,10 +4,15 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import NamedTuple
 
-from bioetl.domain.normalization._reference_id_support import _parse_json_array
+from bioetl.domain.normalization._reference_id_support import (
+    _parse_json_array,
+    _parse_json_object,
+)
+from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.target_cascade_contract import CASCADE_PARENTS
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     EC_ENZYME_SUBCLASS_LABELS,
@@ -33,6 +38,7 @@ from bioetl.domain.normalization.target_family_subclass_catalog import (
     FAMILY_SUBCLASS_SOURCE_SHA256,
     OTHER_PROTEIN,
 )
+from bioetl.domain.normalization.target_subclass_reviews import WORKING_REVIEW_SOURCE
 
 EC_LABELS = frozenset(EC_ENZYME_SUBCLASS_LABELS)
 TRANSPORTER_BRANCHES = {
@@ -272,3 +278,28 @@ def refine_subclass(
     ) and (ec := ec_multifunctional(row, working)):
         return ec
     return _candidate_family_decision(row, working)
+
+
+def project_reviewed_local_membership(
+    row: Mapping[str, object], *, validate: Callable[[Mapping[str, object]], bool]
+) -> dict[str, str]:
+    """Sync a verified local working membership with its effective array in V40."""
+    if row.get("target_subclass_status") != "local":
+        return {}
+    evidence = _parse_json_object(row.get("target_subclass_evidence")) or {}
+    working = row.get("target_working_subclass")
+    labels = _parse_json_array(row.get("effective_subclasses") or "[]")
+    canonical_parent = CASCADE_PARENTS.get(str(working))
+    if not all(
+        (
+            evidence.get("source")
+            in ("BioETL reviewed protein group", WORKING_REVIEW_SOURCE),
+            isinstance(working, str),
+            canonical_parent is not None,
+            canonical_parent == row.get("effective_class"),
+            labels in ([], [working]),
+            validate(row),
+        )
+    ):
+        return {}
+    return {"effective_subclasses": serialize_json_canonical([working])}

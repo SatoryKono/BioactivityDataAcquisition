@@ -15,6 +15,7 @@ from bioetl.domain.mapping.protein_class_target_type import (
 import bioetl.infrastructure.config.publication_type_classification_loader as publication_type_classification_loader
 import bioetl.infrastructure.config.protein_class_target_type_loader as protein_class_target_type_loader
 from bioetl.composition.runtime_builders import _config_access_loaders
+from bioetl.infrastructure.adapters.iuphar import candidate_cascade
 from bioetl.domain.mapping import protein_class_target_type
 from bioetl.domain.mapping import publication_type_classification
 import bioetl.infrastructure.config.config_root as _config_root
@@ -37,6 +38,7 @@ __all__ = [
     "load_pipeline_config",
     "load_settings",
     "load_source_config",
+    "load_target_candidate_cascade",
     "resolve_configs_root",
     "validate_target_write_admission",
 ]
@@ -150,6 +152,17 @@ def build_target_dependency_binding(
             }
         )
     return binding
+
+
+def load_target_candidate_cascade(
+    table_contract: str, profile: LoadedIupharProfile
+) -> candidate_cascade.CandidateCascade | None:
+    """Load qualification-only inputs via the active configuration root for V4."""
+    if table_contract != "4.0.0":
+        return None
+    return candidate_cascade.load_candidate_cascade(
+        resolve_configs_root() / "reference/iuphar", profile
+    )
 
 
 def validate_target_write_admission(

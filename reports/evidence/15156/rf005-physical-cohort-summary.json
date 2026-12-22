@@ -1,0 +1,172 @@
+{
+  "state": "EARLIER_STANDALONE_DIAGNOSTIC_ONLY",
+  "runtime_source_commit": "59a84000583a7f2e71f8200832838698bafa392c",
+  "runtime_source_publication": "codex/target-15153-integration",
+  "passport_sha256": "3534d7150a9d2973d0641bf30109f40c8f090e44092dc24f5eb0679f37cc27ed",
+  "physical_readback_sha256": "c50b4a29e2ba8852c8767c735773d43f1f34a54ebd2d7c6a57201edef51bb94f",
+  "physical_tables": {
+    "silver": {
+      "delta_id": "e980a2b0-052f-45ff-8d40-dff8b593336c",
+      "version": 22,
+      "rows": 10714,
+      "keys_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4"
+    },
+    "gold": {
+      "delta_id": "1ec9441c-1567-4cce-abc5-048d9c1ea00f",
+      "version": 11,
+      "rows": 9142,
+      "keys_sha256_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"
+    }
+  },
+  "separate_metrics": {
+    "silver": {
+      "full": {
+        "rows": 10714,
+        "both": 8943,
+        "class_only": 636,
+        "working_only": 0,
+        "both_null": 1135,
+        "tiers": {
+          "specific": 8630,
+          "generic": 272,
+          "empty": 1646,
+          "unresolved": 166
+        }
+      },
+      "historical_control_ids": {
+        "rows": 1000,
+        "both": 962,
+        "class_only": 17,
+        "working_only": 0,
+        "both_null": 21,
+        "tiers": {
+          "specific": 930,
+          "generic": 27,
+          "empty": 42,
+          "unresolved": 1
+        }
+      }
+    },
+    "gold": {
+      "full": {
+        "rows": 9142,
+        "both": 7777,
+        "class_only": 636,
+        "working_only": 0,
+        "both_null": 729,
+        "tiers": {
+          "specific": 7464,
+          "empty": 1240,
+          "generic": 272,
+          "unresolved": 166
+        }
+      },
+      "historical_control_ids": {
+        "rows": 922,
+        "both": 895,
+        "class_only": 17,
+        "working_only": 0,
+        "both_null": 10,
+        "tiers": {
+          "specific": 863,
+          "generic": 27,
+          "empty": 31,
+          "unresolved": 1
+        }
+      }
+    }
+  },
+  "cohorts": {
+    "gold_remaining": {
+      "baseline_path": "reports/evidence/15156/gold-remaining-21.csv",
+      "baseline_sha256": "2fa568a4bd4cbda878ce9844e97fd52b6520e16bf3db6209f0412fdea3cac0bc",
+      "cohort_ids_sha256_lf": "3ed130dce33113f11c76fca90a71fd6fdca8f6f42c921cd6c77c690f62e6d5d4",
+      "physical_csv": "rf005-physical-gold-21.csv",
+      "physical_csv_sha256": "97d6d10a7de377f2f1144495640fe0fd726b79aed6e5b586d3e7584aeb149132",
+      "rows": 21,
+      "counts": {
+        "both_null": 21,
+        "tier:empty": 21,
+        "terminal:UNKNOWN_PARENT": 21
+      }
+    },
+    "silver_only": {
+      "baseline_path": "reports/evidence/15156/silver-only-1572.csv",
+      "baseline_sha256": "b6ab27956da2f670e299e63124c17ac4c4e7f835aff1c7526e926404f30b5a12",
+      "cohort_ids_sha256_lf": "c5b807139d44c453a213bc21f33f4e5b06ab430a1c3989df02f643919e96cea6",
+      "physical_csv": "rf005-physical-silver-1572.csv",
+      "physical_csv_sha256": "3e3bc90fba1f3c8cb4b49d8ae2153036f5594b535fe33e4e6d9f27e1af5d310b",
+      "rows": 1572,
+      "counts": {
+        "both": 1166,
+        "tier:specific": 1166,
+        "terminal:not_applied": 1166,
+        "both_null": 406,
+        "tier:empty": 406,
+        "terminal:UNKNOWN_PARENT": 403,
+        "lost_historical_working": 5,
+        "filled_historical_working": 30,
+        "terminal:INCOMPLETE_IDENTITY_KEY": 3
+      }
+    }
+  },
+  "incomplete_identity_controls": {
+    "CHEMBL5500294": {
+      "target_id": "CHEMBL5500294",
+      "primary_component_id": null,
+      "component_accessions": null,
+      "taxonomy_id": 1717,
+      "effective_class": null,
+      "effective_subclasses": "[]",
+      "target_working_subclass": null,
+      "decision_status": "unresolved",
+      "target_subclass_status": "unassigned",
+      "terminal": {
+        "decision": "preserve_nullable",
+        "reason": "INCOMPLETE_IDENTITY_KEY"
+      }
+    },
+    "CHEMBL5500295": {
+      "target_id": "CHEMBL5500295",
+      "primary_component_id": null,
+      "component_accessions": null,
+      "taxonomy_id": 1513,
+      "effective_class": null,
+      "effective_subclasses": "[]",
+      "target_working_subclass": null,
+      "decision_status": "unresolved",
+      "target_subclass_status": "unassigned",
+      "terminal": {
+        "decision": "preserve_nullable",
+        "reason": "INCOMPLETE_IDENTITY_KEY"
+      }
+    },
+    "CHEMBL3390824": {
+      "target_id": "CHEMBL3390824",
+      "primary_component_id": 9735.0,
+      "component_accessions": "[\"B8NUK6\",\"Q9P8R0\",\"G4WW85\"]",
+      "taxonomy_id": 5052,
+      "effective_class": null,
+      "effective_subclasses": "[]",
+      "target_working_subclass": null,
+      "decision_status": "unresolved",
+      "target_subclass_status": "unassigned",
+      "terminal": {
+        "decision": "preserve_nullable",
+        "reason": "INCOMPLETE_IDENTITY_KEY"
+      }
+    }
+  },
+  "original_rf005_505": {
+    "historical_claim": {
+      "rows": 505,
+      "class_filled": 484,
+      "both_filled": 3,
+      "remaining": 21
+    },
+    "authenticated_original_full_id_manifest": false,
+    "authenticated_residual_ids": 21,
+    "source_gap": "The #15101 passport lists remaining_ids only; it does not publish the original 505-ID population. Existing RF005a and RF005c populations have different denominators. The 505 criterion is unverified in full."
+  },
+  "qualification": "DIAGNOSTIC_ONLY; no claim of composite coverage, closure or cutover"
+}

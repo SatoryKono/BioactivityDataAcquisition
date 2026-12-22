@@ -1,0 +1,193 @@
+"""Build the isolated V40 cascade from explicitly pinned candidate inputs."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+
+from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.target_cascade_contract import (
+    CASCADE_CATALOG_SHA256,
+    CASCADE_EVIDENCE_FIELD,
+    CASCADE_RULE,
+    CASCADE_SOURCE,
+    PROTEIN_CLASS_SHA256,
+)
+from bioetl.domain.normalization.target_owner_review import OwnerReview, owner_reviews
+from bioetl.infrastructure.config.target_candidate_admission import (
+    load_candidate_policy,
+)
+from iuphar_target_class.candidate_protein_class import (
+    ProteinClassCatalog,
+    ProteinClassHit,
+)
+from iuphar_target_class.cascade_catalog import Catalog, Hit
+from iuphar_target_class.cascade_fallback import (
+    Protein,
+    Resolver,
+    component_scope,
+    evidence_digest,
+)
+
+from .snapshot_models import LoadedIupharProfile
+
+
+@dataclass(frozen=True, slots=True)
+class CandidateCascade:
+    """Qualification-only candidate resolver with the frozen owner holds."""
+
+    resolver: Resolver
+    reviews: Mapping[str, OwnerReview]
+    protein_classes: ProteinClassCatalog | None = None
+
+    @staticmethod
+    def _terminal(prior: dict[str, object], reason: str) -> dict[str, str | None]:
+        """ADR-068 terminal audit leaves the unknown value nullable."""
+        evidence = {
+            **prior,
+            "candidate_step8": {"reason": reason, "decision": "preserve_nullable"},
+        }
+        return {"target_subclass_evidence": serialize_json_canonical(evidence)}
+
+    def project(
+        self, row: Mapping[str, object], *, composite: bool
+    ) -> dict[str, str | None]:
+        """Project an admitted cascade hit or an explicit nullable terminal reason."""
+        raw = row.get("target_subclass_evidence")
+        if row.get("target_working_subclass") is not None or not isinstance(raw, str):
+            return {}
+        prior = json.loads(raw)
+        if not isinstance(prior, dict):
+            return {}
+        review = self.reviews.get(str(row.get("target_id")))
+        if review is not None and review.blocked_evidence:
+            # No independent review packet is admitted for this immutable release.
+            # Preserve the exact reason and forbid every cascade step, including mode.
+            prior["owner_review_hold"] = {
+                "reason": review.reason,
+                "decision_id": review.request.decision_id,
+                "blocked_evidence": sorted(review.blocked_evidence),
+            }
+            return self._terminal(prior, "OWNER_REVIEW_HOLD")
+        scope = component_scope(row)
+        if scope is None:
+            return self._terminal(
+                prior,
+                "OUT_OF_SCOPE"
+                if row.get("target_type") != "SINGLE PROTEIN"
+                else "INCOMPLETE_IDENTITY_KEY",
+            )
+        if row.get("target_subclass_status") != "unassigned":
+            return self._terminal(prior, "SUBCLASS_REVIEW_REQUIRED")
+        return self._project_subclass(row, prior, scope, composite=composite)
+
+    def _project_subclass(
+        self,
+        row: Mapping[str, object],
+        prior: dict[str, object],
+        scope: Mapping[str, str],
+        *,
+        composite: bool,
+    ) -> dict[str, str | None]:
+        """Select and serialize a hit only after owner and identity guards pass."""
+        class_hit = (
+            self.protein_classes.resolve(row, scope)
+            if composite and self.protein_classes is not None
+            else None
+        )
+        details: dict[str, object] = {}
+        hit: Hit | None
+        parent_projection: dict[str, str] = {}
+        if class_hit is not None:
+            classification = self._class_hit(row, class_hit)
+            if classification is None:
+                return self._terminal(prior, "PARENT_REVIEW_REQUIRED")
+            hit, details, parent_projection = classification
+        else:
+            hit = self.resolver.resolve(
+                row,
+                composite=composite,
+                protein=Protein.from_joined(row) if composite else None,
+            )
+        if hit is None:
+            reason = (
+                "UNKNOWN_PARENT"
+                if row.get("effective_class") is None
+                else "NO_ADMITTED_SUBCLASS_EVIDENCE"
+            )
+            return self._terminal(prior, reason)
+        evidence = {
+            **prior,
+            **scope,
+            "source": CASCADE_SOURCE,
+            "scope": "target",
+            "entity": "SINGLE PROTEIN",
+            "rule_version": CASCADE_RULE,
+            "reason": f"candidate_step_{hit.step}",
+            "admission": "qualification_only",
+            CASCADE_EVIDENCE_FIELD: {
+                **details,
+                "step": hit.step,
+                "basis": hit.basis,
+                "catalog_sha256": CASCADE_CATALOG_SHA256,
+                "evidence_hash": evidence_digest({**row, **parent_projection}, hit),
+            },
+            "prior_subclass_evidence": prior,
+        }
+        return {
+            **parent_projection,
+            "effective_subclasses": serialize_json_canonical([hit.label]),
+            "target_working_subclass": hit.label,
+            "target_subgroup": None,
+            "target_subclass_status": "fallback" if hit.step == 7 else "local",
+            "target_subclass_evidence": serialize_json_canonical(evidence),
+        }
+
+    @staticmethod
+    def _class_hit(
+        row: Mapping[str, object], class_hit: ProteinClassHit
+    ) -> tuple[Hit, dict[str, object], dict[str, str]] | None:
+        """Validate a source-bound class hit without replacing an incompatible parent."""
+        hit = Hit(
+            class_hit.label,
+            0,
+            f"ChEMBL_37:{class_hit.class_id}:{class_hit.level}:{class_hit.source_hash}",
+        )
+        details: dict[str, object] = {
+            "protein_class_id": class_hit.class_id,
+            "protein_class_level": class_hit.level,
+            "protein_class_catalog_sha256": PROTEIN_CLASS_SHA256,
+        }
+        parent_projection: dict[str, str] = {}
+        if row.get("effective_class") is None and row.get("iuphar_class") is None:
+            parent_projection.update(
+                effective_class=class_hit.parent,
+                effective_source="local_rule",
+                local_class=class_hit.parent,
+                local_status="supported",
+                local_rule_ids=serialize_json_canonical([CASCADE_RULE]),
+                local_subclasses=serialize_json_canonical([hit.label]),
+            )
+        elif row.get("effective_class") != class_hit.parent:
+            return None
+        return hit, details, parent_projection
+
+
+def load_candidate_cascade(
+    root: Path, profile: LoadedIupharProfile
+) -> CandidateCascade:
+    """Load the hash-pinned candidate catalog, owner holds and ChEMBL lineage."""
+    policy = load_candidate_policy(root, profile)
+    candidate = root / "candidate-v4"
+    catalog = Catalog.load((candidate / "cascade-v1.jsonl").read_bytes(), policy)
+    reviews = owner_reviews(
+        (candidate / "owner-decisions-v1.jsonl").read_bytes(),
+        policy,
+        layer="target_gold",
+    )
+    protein_classes = ProteinClassCatalog.load(
+        (candidate / "chembl-protein-class-v1.json").read_bytes()
+    )
+    return CandidateCascade(Resolver(catalog, policy), reviews, protein_classes)

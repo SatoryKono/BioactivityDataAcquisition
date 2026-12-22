@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "378d07c6d444f04f5622c64bcb5aead23f30fde7",
+  "source_ref": "1e41b732b0b0c71ab5586c4e7b1024833b8c2a09",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/candidate_cascade_features.py": "Projects already joined Polars frames and source digests in memory; no additional provider or resource acquisition.",
+    "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Extends sealed in-memory decision replay with candidate projection version and original input evidence; no external resource lifetime.",
+    "src/bioetl/application/composite/helpers/target_classification_features.py": "Projects supplied joined frame and input digest fields in memory.",
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Uses supplied classification session and immutable decision snapshots; no new external handles.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Selects candidate-only input loader. Existing evidence store keeps its existing ownership; the loader owns its short-lived input reads.",
+    "src/bioetl/domain/normalization/target_cascade_contract.py": "Defines version and digest constants and pure candidate scope predicates.",
+    "src/bioetl/domain/normalization/target_cascade_validation.py": "Validates projection and pinned in-memory evidence values without file or network acquisition.",
+    "src/bioetl/domain/normalization/target_effective_subclass.py": "Validates isolated cascade/curated decisions and V40 exact reviewed local scalar-array synchronization using supplied row values and existing provenance checker; no resource acquisition.",
+    "src/bioetl/domain/normalization/target_effective_subclass_v4.py": "Synchronizes V40 exact reviewed local memberships only after same-parent, empty-or-same array and source validity checks; pure in-memory operation.",
+    "src/bioetl/domain/normalization/target_subclass_candidate.py": "Validates supplied candidate facts through the existing in-memory replay path.",
+    "src/bioetl/domain/normalization/target_subclass_provenance.py": "Verifies the exact curated evidence using supplied row and existing component identity facts.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Assembles pure subclass projection and candidate prewrite replay from trusted inputs; external candidate input loader reviewed separately.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter_inputs.py": "Builds candidate classification input from supplied joined fields and source digests; no I/O.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter_subclass_fields.py": "Projects supplied prior and candidate fields in memory without additional source acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py": "Loads three immutable candidate reference files synchronously, checks pinned digests and uses their bytes in process. Path.read_bytes closes each temporary stream on success and failure. Existing load_candidate_policy owns its own file read."
+  },
+  "additional_sites": {
+    "config.pipeline_config_api.file": [
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py",
+          "scope": "load_candidate_cascade",
+          "call": "(candidate / 'cascade-v1.jsonl').read_bytes",
+          "expression": "(candidate / 'cascade-v1.jsonl').read_bytes()"
+        },
+        "shutdown": "Path.read_bytes opens and closes a temporary file on success or failure. Only immutable bytes escape."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py",
+          "scope": "load_candidate_cascade",
+          "call": "(candidate / 'owner-decisions-v1.jsonl').read_bytes",
+          "expression": "(candidate / 'owner-decisions-v1.jsonl').read_bytes()"
+        },
+        "shutdown": "Path.read_bytes opens and closes a temporary file on success or failure. Only immutable bytes escape."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py",
+          "scope": "load_candidate_cascade",
+          "call": "(candidate / 'chembl-protein-class-v1.json').read_bytes",
+          "expression": "(candidate / 'chembl-protein-class-v1.json').read_bytes()"
+        },
+        "shutdown": "Path.read_bytes opens and closes a temporary file on success or failure. Only immutable bytes escape."
+      }
+    ]
+  }
+}
