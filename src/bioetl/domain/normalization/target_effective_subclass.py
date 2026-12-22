@@ -28,6 +28,7 @@ from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_POLICY_FIELD,
     EFFECTIVE_SUBCLASS_V4_POLICY_SHA256,
     EFFECTIVE_SUBCLASS_V4_VERSION,
+    project_reviewed_local_membership,
     refine_subclass,
 )
 from bioetl.domain.normalization.target_effective_subclass_v4 import (
@@ -233,8 +234,13 @@ def project_effective_subclass(
     """Keep provenance and the working decision alongside one effective label."""
     output = _projection_markers(projection_version)
     if not projects_effective_subclass(row):
-        if projection_version == EFFECTIVE_SUBCLASS_VERSION:
-            output.update(families.project_other_family(row))
+        output.update(
+            families.project_other_family(row)
+            if projection_version == EFFECTIVE_SUBCLASS_VERSION
+            else project_reviewed_local_membership(
+                row, validate=valid_subclass_decision
+            )
+        )
         return output
     evidence = _object(row.get("target_subclass_evidence"))
     label, subgroup, effective = _decision_evidence(

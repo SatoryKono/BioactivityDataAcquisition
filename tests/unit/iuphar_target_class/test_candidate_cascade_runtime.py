@@ -7,7 +7,17 @@ from pathlib import Path
 
 import pytest
 
+from bioetl.domain.composite.enriched_target_features import (
+    composite_classification_fields_for_version,
+)
+from bioetl.domain.normalization.target_composite_gold_validation import (
+    valid_projected_effective_subclasses,
+)
+from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_cascade_contract import CASCADE_EVIDENCE_FIELD
+from bioetl.domain.normalization.target_effective_subclass import (
+    valid_effective_subclasses,
+)
 from bioetl.domain.normalization.target_cascade_validation import (
     valid_cascade_projection,
 )
@@ -170,3 +180,94 @@ def test_all_10_rf112_holds_precede_every_candidate_layer(candidate):
                 review.blocked_evidence
             )
             assert evidence["candidate_step8"]["decision"] == "preserve_nullable"
+
+
+_REVIEWED_GROUPS = {
+    "CHEMBL2108": "Cyclins",
+    "CHEMBL2165": "Cyclins",
+    "CHEMBL2582": "Cyclins",
+    "CHEMBL2120": "Growth factors",
+    "CHEMBL2139": "Growth factor-binding proteins",
+    "CHEMBL2157": "Chemokines",
+    "CHEMBL3041": "G protein-coupled receptors",
+}
+
+
+@pytest.fixture(scope="module")
+def reviewed_group_inputs():
+    groups = json.loads(
+        Path(
+            "tests/integration/composite/other_protein_group_controls.json"
+        ).read_bytes()
+    )
+    working = json.loads(
+        Path(
+            "tests/fixtures/iuphar/target-classification-rf002/curated-v4.json"
+        ).read_bytes()
+    )["records"]
+    return {**groups, "CHEMBL3041": working["CHEMBL3041"]}
+
+
+@pytest.mark.parametrize("joined", [False, True])
+@pytest.mark.parametrize("key,label", _REVIEWED_GROUPS.items())
+def test_exact_reviewed_membership_synchronizes_array_only_in_v40(
+    candidate, reviewed_group_inputs, key, label, joined
+):
+    raw = reviewed_group_inputs[key]
+    profile = load_review_profile()
+    legacy = IupharTargetClassificationAdapter(
+        profile, table_contract="3.7.0", joined_ec_sources=joined
+    )
+    adapter = IupharTargetClassificationAdapter(
+        profile,
+        table_contract="4.0.0",
+        candidate_cascade=candidate,
+        joined_ec_sources=joined,
+    )
+    original = legacy.classify_record(
+        raw,
+        input_row_id=key,
+        run_id="rf004-sync",
+        run_started_at="2026-12-22T00:00:00Z",
+    ).projection
+    projection = adapter.classify_record(
+        raw,
+        input_row_id=key,
+        run_id="rf004-sync",
+        run_started_at="2026-12-22T00:00:00Z",
+    ).projection
+    row = {**raw, **projection}
+    assert all(
+        projection[field] == value
+        for field, value in original.items()
+        if field.startswith("iuphar_") or field == "decision_status"
+    )
+    assert original["effective_subclasses"] == "[]"
+    assert projection["target_working_subclass"] == label
+    assert json.loads(projection["effective_subclasses"]) == [label]
+    assert valid_effective_subclasses(row, projection_version="1.2.0")
+    compact_fields = set(composite_classification_fields_for_version("2.0.0"))
+    compact_fields.update(("target_id", "entity_id", "taxonomy_id"))
+    compact = {field: value for field, value in row.items() if field in compact_fields}
+    assert valid_projected_effective_subclasses(compact, projection_version="1.2.0")
+    evidence = json.loads(projection["target_subclass_evidence"])
+    assert CASCADE_EVIDENCE_FIELD not in evidence
+    forged = serialize_json_canonical({**evidence, "source": "unreviewed"})
+    assert not valid_effective_subclasses(
+        {**row, "target_subclass_evidence": forged}, projection_version="1.2.0"
+    )
+    assert not valid_effective_subclasses(
+        {**row, "effective_subclasses": "[]"}, projection_version="1.2.0"
+    )
+    assert not valid_effective_subclasses(
+        {**row, "component_accessions": '["Q12345"]'}, projection_version="1.2.0"
+    )
+    assert not valid_effective_subclasses(
+        {**row, "effective_class": "Ion Channel"}, projection_version="1.2.0"
+    )
+    assert not valid_effective_subclasses(
+        {**row, "effective_class": None}, projection_version="1.2.0"
+    )
+    assert not valid_effective_subclasses(
+        {**row, "effective_subclasses": '["Hydrolase"]'}, projection_version="1.2.0"
+    )
