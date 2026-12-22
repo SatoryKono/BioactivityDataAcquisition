@@ -20179,6 +20179,16 @@
       "source_lines": 234
     },
     {
+      "coverage_percent": null,
+      "coverage_status": "unmeasured",
+      "covered_lines": null,
+      "executable_lines": null,
+      "missing_lines": null,
+      "module": "bioetl.infrastructure.adapters.iuphar.ec_source_replay",
+      "path": "src/bioetl/infrastructure/adapters/iuphar/ec_source_replay.py",
+      "source_lines": 155
+    },
+    {
       "coverage_percent": 94.59,
       "coverage_status": "partially_covered",
       "covered_lines": 35,
@@ -48851,6 +48861,16 @@
       "source_lines": 234
     },
     {
+      "coverage_percent": null,
+      "coverage_status": "unmeasured",
+      "covered_lines": null,
+      "executable_lines": null,
+      "missing_lines": null,
+      "module": "bioetl.infrastructure.adapters.iuphar.ec_source_replay",
+      "path": "src/bioetl/infrastructure/adapters/iuphar/ec_source_replay.py",
+      "source_lines": 155
+    },
+    {
       "coverage_percent": 94.59,
       "coverage_status": "partially_covered",
       "covered_lines": 35,
@@ -57353,7 +57373,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "19da8515e12f4c80aa61f17b1843f72ecb46fc7e2d7001b4eb5a679dbfbf7863",
+  "source_tree_sha256": "440cc954b260d7ea152bf1e475e8410a5804d81a15b369f14867d546aeb344be",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
@@ -57508,14 +57528,14 @@
         "unmeasured_module_count": 0
       }
     },
-    "source_module_count": 2867,
+    "source_module_count": 2868,
     "status_counts": {
       "coverage_xml_missing": 0,
       "fully_covered": 2586,
       "no_executable_lines": 1,
       "partially_covered": 278,
       "uncovered": 2,
-      "unmeasured": 0
+      "unmeasured": 1
     },
     "uncovered_module_count": 2,
     "uncovered_modules": [
@@ -57530,7 +57550,13 @@
         "reason": "coverage_xml_reports_zero_executed_lines"
       }
     ],
-    "unmeasured_module_count": 0,
-    "unmeasured_modules": []
+    "unmeasured_module_count": 1,
+    "unmeasured_modules": [
+      {
+        "module": "bioetl.infrastructure.adapters.iuphar.ec_source_replay",
+        "path": "src/bioetl/infrastructure/adapters/iuphar/ec_source_replay.py",
+        "reason": "coverage_xml_has_no_class_entry"
+      }
+    ]
   }
 }
