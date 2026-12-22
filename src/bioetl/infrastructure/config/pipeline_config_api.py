@@ -22,6 +22,9 @@ from bioetl.infrastructure.config.pipeline_payload_normalization import (
     PipelineConfigReadPayload,
     normalize_pipeline_payload,
 )
+from bioetl.infrastructure.config.target_candidate_admission import (
+    validate_qualification_admission,
+)
 from bioetl.infrastructure.config_merge import config_merge
 from bioetl.infrastructure.schemas.pipeline_config import (
     PipelineYamlConfig as PipelineYamlConfig,
@@ -340,19 +343,18 @@ def validate_target_write_admission(
     if table_contract in {"3.7.0", "4.0.0"} and target_qualification_active(
         table_contract=table_contract, composite=composite is not None
     ):
-        if profile.acceptance_sha256 is None:
-            raise ValueError(
-                "Target qualification requires a verified IUPHAR profile receipt"
-            )
-        if (
-            composite is not None
-            and composite_contract
-            != {"3.7.0": "1.7.0", "4.0.0": "2.0.0"}[table_contract]
-        ):
-            raise ValueError(
-                "Composite contract differs from the qualification contract"
-            )
+        validate_qualification_admission(
+            profile,
+            root=path.parent,
+            table_contract=table_contract,
+            composite=composite is not None,
+            composite_contract=composite_contract,
+        )
         return
+    if table_contract == "4.0.0":
+        raise ValueError(
+            "V40 requires isolated qualification, no operational admission"
+        )
     if composite is None:
         pipeline = "chembl_target"
         table = f"{config.provider}.{config.entity_type}"

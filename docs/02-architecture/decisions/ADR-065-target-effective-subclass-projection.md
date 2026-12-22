@@ -1,4 +1,4 @@
-Version: 1.0.0
+Version: 1.1.0
 Status: Accepted
 Class: internal-published
 Owner: BioETL Team
@@ -27,6 +27,29 @@ even when both have zero rows.
   confirmed generic Other Protein membership.
 - Keep the parent class and independent catalyst status and evidence. Qualify
   the four provider scalar columns through the extended reference profile.
+
+## Кандидат #15152, этап 1A от 2026-12-22
+
+Для #15151 используем пару `4.0.0` (Target) и `2.0.0` (Composite Target).
+Вариант A сохраняет [ADR-068](ADR-068-multidimensional-target-taxonomy.md).
+Если доказательств класса нет, `effective_class` и `target_working_subclass`
+остаются `NULL`. При известном классе и недоказанном рабочем подклассе
+сохраняем класс и исходный массив. Рабочий подкласс остаётся `NULL`.
+Шаг 8 в #15156 регистрирует причину и ID. Он не присваивает
+`Other Protein Target`, `Uncharacterized proteins` или статус `fallback`
+из-за отсутствия данных. Реальные назначения `Other Protein Target`
+по подтверждённым основаниям сохраняются.
+
+Пара `3.8.0` / `1.8.0` отклонена по ADR-036. Помимо изменения правил
+проекции Enzyme и Transporter, кандидат расширяет закрытый набор статусов
+рабочего подкласса значением `owner_approved`. Потребитель `3.7.0` может
+отвергнуть такую строку даже при неизменных типах колонок. Состояние
+`decision_status` источника остаётся независимым от допуска рабочего подкласса.
+
+Для кандидата действуют [дополнение к ADR-067](ADR-067-controlled-target-class-correction.md)
+и [порядок миграции](notes/TC-RF-007-target-contract-migration.md).
+Выбор версии не активирует профиль. Действующая пара, допуск и маршруты
+повторного воспроизведения сохраняются до отдельного решения по #15159.
 
 ## Migration and rollback
 

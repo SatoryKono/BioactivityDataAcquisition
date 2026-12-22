@@ -1,4 +1,4 @@
-Version: 1.0.0
+Version: 1.1.0
 Status: Accepted
 Class: internal-published
 Owner: SatoryKono / BioETL Team
@@ -55,6 +55,49 @@ evidence hash, independent conclusion (required for corrections) and the role
 approvals above. Parent change and dependent subclasses are one atomic
 operation. On incompatibility keep the previous decision and record
 `CONFLICT_HOLD`.
+
+### Синхронизация рабочего подкласса в кандидате #15152
+
+Дополнение от 2026-12-22 действует только для пары `4.0.0` / `2.0.0`
+из [ADR-065](ADR-065-target-effective-subclass-projection.md). В этапе 1B
+операция требует отдельной версии правил и допуска. Исполняемая матрица
+`tc-rf-203-correction-1.0.0` продолжает отклонять её как `UNKNOWN_OPERATION`.
+
+| Профиль | Операция | Обязательные роли | Условие | Отказ |
+| --- | --- | --- | --- | --- |
+| L3A | `SYNC_WORKING_SUBCLASS` | `scientific_reviewer`, `independent_reviewer`, `write_admission` | Скаляр меняется с `NULL` на единственную подтверждённую метку при неизменных классе и массиве | Отказ без записи при нарушении условий, `CONFLICT_HOLD` при конфликте |
+
+При заполненном классе `FILL_MISSING` неприменима. При неизменном массиве
+`CORRECT_SUBCLASS` по-прежнему возвращает `REFUSE_NO_SUBCLASS_CHANGE`.
+Проверка `REFINE_FAMILY` не связывает прежнее значение скаляра с новым.
+Профиль L2D остаётся ограничен заполнением пустого назначения.
+
+1. Для каждого процесса и слоя берём `previous_class` из `effective_class`,
+   `previous_subclasses` из декодированного `effective_subclasses` и
+   `previous_working_subclass` из `target_working_subclass` одной строки
+   [снимка #15101](notes/TC-RF-007-target-contract-migration.md).
+   Сверяем идентификатор и версию таблицы, профиль и отпечаток снимка.
+   При расхождении с состоянием перед применением отклоняем решение.
+1. Помимо общих привязок выше, проверяем шесть полей реестра #15158
+   (`target_id`, `entity_id`, `component_id`, `taxon`, `accession`,
+   `form_sha256`), исходный статус, оба значения скаляра, версию правил
+   и хеш профиля кандидата. Требуем положительное независимое заключение,
+   допуск записи и вердикт `APPLY`. Проверки `supersedes` действуют полностью.
+1. Родитель задан, совпадает с одобренным и совместим с меткой по каталогу.
+   Исходный массив содержит ровно одну непустую метку, равную `approved_label`
+   и `proposed_working_subclass`. Проверяем размер до нормализации.
+   Условие `previous_working_subclass IS NULL` исключает как повторную запись,
+   так и замену другого скаляра. Догадки, псевдонимы и выбор одного из
+   нескольких элементов запрещены.
+1. При допуске заполняем `target_working_subclass` и фиксируем
+   `target_subclass_status = owner_approved` с основанием решения.
+   Сохраняем `effective_class`, `effective_subclasses`, происхождение класса,
+   `iuphar_*` и исходный `decision_status`. Проверяем совместимость
+   `target_subgroup` с новым скаляром и очищаем устаревшую подгруппу.
+1. Неразрешённый конфликт, сомнение в идентичности, `HOLD` или `REJECT`
+   сохраняют прежнее состояние. Фиксируем причину и идентификатор основания.
+   Последующие шаги каскада не могут повторить отклонённое решение.
+   Для пересмотра нужны независимые доказательства и новый допуск.
 
 ### Official IUPHAR fields and the 28-mismatch category
 

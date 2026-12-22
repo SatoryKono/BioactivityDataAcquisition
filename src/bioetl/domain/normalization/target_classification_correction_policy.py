@@ -6,6 +6,7 @@ from collections.abc import Mapping
 
 from bioetl.domain.normalization.target_classification_correction_contract import (
     AUTHORITY_MATRIX,
+    CANDIDATE_RULES_VERSION,
     CORRECTIONS,
     OPERATIONS,
     PROFILES,
@@ -19,7 +20,9 @@ from bioetl.domain.normalization.target_classification_correction_contract impor
 )
 
 
-def admission_gate(request: CorrectionRequest) -> CorrectionVerdict | None:
+def admission_gate(
+    request: CorrectionRequest, *, candidate: bool = False
+) -> CorrectionVerdict | None:
     """Refuse unknown profiles, L2D non-fill operations and review statuses."""
     unknown = _unknown_profile_or_operation(request)
     if unknown is not None:
@@ -29,7 +32,7 @@ def admission_gate(request: CorrectionRequest) -> CorrectionVerdict | None:
         return l2d_refusal
     if request.review_status in REVIEW_STATUSES:
         return CorrectionVerdict(False, f"REVIEW_{request.review_status}", "REFUSE")
-    return structural_refusal(request)
+    return structural_refusal(request, candidate=candidate)
 
 
 def authority_refusal(
@@ -54,13 +57,16 @@ def atomic_parent_refusal(
     return CorrectionVerdict(False, "INCOMPATIBLE_SUBCLASS_SET", "CONFLICT_HOLD")
 
 
-def structural_refusal(request: CorrectionRequest) -> CorrectionVerdict | None:
+def structural_refusal(
+    request: CorrectionRequest, *, candidate: bool = False
+) -> CorrectionVerdict | None:
     """Refuse incomplete identity, binding, rules or independent conclusion."""
-    for check in (_identity_binding, _rules_binding, _independent_binding):
-        verdict = check(request)
-        if verdict is not None:
-            return verdict
-    return None
+    version = CANDIDATE_RULES_VERSION if candidate else RULES_VERSION
+    return (
+        _identity_binding(request)
+        or _rules_binding(request, version)
+        or _independent_binding(request)
+    )
 
 
 def matrix_row(
@@ -123,12 +129,14 @@ def _identity_binding(request: CorrectionRequest) -> CorrectionVerdict | None:
     return None
 
 
-def _rules_binding(request: CorrectionRequest) -> CorrectionVerdict | None:
+def _rules_binding(
+    request: CorrectionRequest, version: str
+) -> CorrectionVerdict | None:
     if not request.rules_version:
         return CorrectionVerdict(False, "MISSING_RULES_OR_EVIDENCE", "REFUSE")
     if not request.evidence_hash:
         return CorrectionVerdict(False, "MISSING_RULES_OR_EVIDENCE", "REFUSE")
-    if request.rules_version != RULES_VERSION:
+    if request.rules_version != version:
         return CorrectionVerdict(False, "STALE_RULES_VERSION", "REFUSE")
     return None
 

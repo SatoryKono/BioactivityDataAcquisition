@@ -89,6 +89,8 @@ def isolated_target_qualification_replay_destinations(
     """Rebind only the verified replay outputs inside the qualification root."""
     binding = _binding.get()
     if binding is None:
+        if table_contract == "4.0.0":
+            raise ValueError("V40 replay requires an isolated qualification root")
         yield
         return
     _verify_contract(binding, table_contract)
@@ -134,6 +136,8 @@ def assert_target_qualification_pair(
     """Enforce the bound physical sinks whenever the local context is active."""
     binding = _binding.get()
     if binding is None:
+        if table_contract == "4.0.0":
+            raise ValueError("V40 writer requires an isolated qualification root")
         return
     _verify_contract(binding, table_contract)
     _verify_paths(binding)

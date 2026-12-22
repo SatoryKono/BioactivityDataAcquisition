@@ -1,0 +1,120 @@
+{
+  "artifact": "bioetl_target_candidate",
+  "authority": "qualification-only",
+  "composite_contract": "2.0.0",
+  "correction_rules": "tc-rf-203-correction-1.1.0",
+  "donor_modes": {
+    "Enzyme": {
+      "donors_sha256": "a531b1f87b0a7214db5c1ac500958d601b4b4b39e980e077b37c96494c5dc621",
+      "label": "Hydrolase",
+      "n": 3755,
+      "pool": "gold",
+      "votes": 1443
+    },
+    "Ion Channel": {
+      "donors_sha256": "f95fd5b775cf9b6db3d3f995ac8883795bcfcae40ce8963bb0752b291e461cad",
+      "label": "Voltage-gated ion channels",
+      "n": 344,
+      "pool": "gold",
+      "votes": 189
+    },
+    "Other Protein Target": {
+      "donors_sha256": "e7c9e5090695f6cb28d48b1522718cae5745166ed5a6bafd3b69520fb97c8802",
+      "label": "RNA-binding proteins (RBPs)",
+      "n": 1093,
+      "pool": "steps_1_6",
+      "votes": 277
+    },
+    "Receptor": {
+      "donors_sha256": "5d34a7fef56261c0b607ef0a6058b60311ae08cee911334854035522c022bd38",
+      "label": "G protein-coupled receptors",
+      "n": 1058,
+      "pool": "gold",
+      "votes": 710
+    },
+    "Transporter": {
+      "donors_sha256": "13e1ef58221d5ce0dd73c19385c15c0753be9a377b992d5ab87f8e7fd0f683c6",
+      "label": "SLC",
+      "n": 368,
+      "pool": "gold",
+      "votes": 292
+    }
+  },
+  "family_catalog_sha256": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3",
+  "inputs": {
+    "14782/decisions-979.csv": "2af71ed6a4c0eee0921660d4ef927ac1d2bf48021c15aee90bc26409305098e4",
+    "15051/assignments.csv": "dbbad0b5edf86c65a98a997e2ff78792b45b4c1dc46e5f09d51dbbbed27b5402",
+    "15101/passport.json": "3534d7150a9d2973d0641bf30109f40c8f090e44092dc24f5eb0679f37cc27ed",
+    "15101/regression.csv": "48b981b4f9c282adce72a9bc0cc76023733d89ba9b0e5713c1ace190aa0e4363"
+  },
+  "owner_vocabulary": {
+    "Enzyme": [
+      "Hydrolase",
+      "Isomerase",
+      "Ligase",
+      "Lyase",
+      "Multifunctional",
+      "Oxidoreductase",
+      "Regulatory enzyme subunit",
+      "Transferase",
+      "Translocase"
+    ],
+    "Ion Channel": [
+      "Voltage-gated ion channels"
+    ],
+    "Other Protein Target": [
+      "14-3-3 proteins",
+      "Acylated lysine reader proteins",
+      "Annexins",
+      "Ataxin proteins",
+      "B-cell lymphoma 2 (Bcl-2) protein family",
+      "BTB (POZ) domain containing TFs",
+      "Basic helix-loop-helix (BHLH) TFs",
+      "Basic leucine zipper domain TFs",
+      "Butyrophilin and butyrophilin-like proteins",
+      "CD33-related SIGLECs",
+      "Chemokines",
+      "Cyclins",
+      "Cytokines",
+      "Cytolytic pore-forming proteins",
+      "Forkhead box TFs",
+      "Gasdermins (GSDM)",
+      "Growth factor-binding proteins",
+      "Heat shock proteins",
+      "High Mobility Group (HMG) proteins",
+      "Homeobox TFs",
+      "Hypoxia-inducible factors",
+      "Inhibitors of apoptosis (IAP) protein family",
+      "Intermediate filament proteins",
+      "Methyllysine reader proteins",
+      "N6-methyladenosine readers",
+      "NF-kappa B TF proteins",
+      "RNA-binding proteins (RBPs)",
+      "Rho GEFs",
+      "Ribosomal proteins",
+      "S100 proteins",
+      "SIGLECs (conserved)",
+      "STAT transcription factors",
+      "T-box transcription factors",
+      "TEAD (transcriptional enhanced associate domain) transcription factors",
+      "Transthyretin",
+      "Tubulins",
+      "Zinc finger TFs"
+    ],
+    "Receptor": [
+      "G protein-coupled receptors"
+    ],
+    "Transporter": [
+      "SLC",
+      "V-type ATPases"
+    ]
+  },
+  "projection_version": "1.2.0",
+  "schema_version": 1,
+  "source": {
+    "acceptance_sha256": "438cc2bf299ab81830193e1892bf37c67b603e12c21670ce01bd6fd0a4f26f29",
+    "profile_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+    "snapshot_manifest_sha256": "2dcfde4b7790845383781b79e540b52ede0abf01def04a53cf952fd2c7bc0f1e"
+  },
+  "table_contract": "4.0.0"
+}

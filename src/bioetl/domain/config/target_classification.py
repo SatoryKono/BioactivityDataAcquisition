@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Literal
 
 TargetClassificationMode = Literal["off", "shadow", "enrich"]
@@ -24,6 +25,14 @@ TargetTableContract = Literal[
 _TARGET_CLASSIFICATION_MODES = frozenset({"off", "shadow", "enrich"})
 _TARGET_TABLE_CONTRACTS = frozenset(
     {"3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0", "3.5.0", "3.6.0", "3.7.0", "4.0.0"}
+)
+
+# Physical pairs supported by the isolated migration and replay writers.
+TARGET_GOLD_PAIRS = MappingProxyType(
+    {"3.6.0": "1.6.0", "3.7.0": "1.7.0", "4.0.0": "2.0.0"}
+)
+TARGET_BY_COMPOSITE = MappingProxyType(
+    {gold: target for target, gold in TARGET_GOLD_PAIRS.items()}
 )
 
 # RF-001 baseline identity for the additive V31 column set and profile rules.
@@ -272,6 +281,7 @@ class TargetClassificationConfig:
 __all__ = [
     "FIELD_LAYER_BY_NAME",
     "RF001_SEMANTICS_CONTRACT",
+    "TARGET_BY_COMPOSITE",
     "TARGET_CLASSIFICATION_DETAIL_FIELDS",
     "TARGET_CLASSIFICATION_FIELDS",
     "TARGET_CLASSIFICATION_V33_FIELDS",
@@ -280,6 +290,7 @@ __all__ = [
     "TARGET_CLASSIFICATION_V36_FIELDS",
     "TARGET_CLASSIFICATION_V37_FIELDS",
     "TARGET_CLASSIFICATION_V40_FIELDS",
+    "TARGET_GOLD_PAIRS",
     "TargetClassificationConfig",
     "TargetClassificationMode",
     "TargetTableContract",

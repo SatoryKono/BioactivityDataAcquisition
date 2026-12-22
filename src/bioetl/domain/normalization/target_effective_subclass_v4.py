@@ -13,6 +13,10 @@ from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     EC_ENZYME_SUBCLASS_LABELS,
     MULTIFUNCTIONAL_ENZYME_SUBCLASS,
 )
+from bioetl.domain.normalization.target_effective_subclass_scope import (
+    row_accessions,
+    row_component_id,
+)
 from bioetl.domain.normalization.target_family_subclass_catalog import (
     FAMILY_SUBCLASS_BY_ID,
     FAMILY_SUBCLASS_RELEASE,
@@ -220,3 +224,48 @@ def family_subclass(
             "source_release": FAMILY_SUBCLASS_RELEASE,
         },
     )
+
+
+class BaseDecision(NamedTuple):
+    """Working decision before the V4 family and EC refinements."""
+
+    label: str
+    kind: str
+    reason: str
+    references: tuple[str, ...] = ()
+    subgroup: str | None = None
+    component_role: str | None = None
+
+
+def _candidate_family_decision(
+    row: Mapping[str, object], working: Mapping[str, object]
+) -> V4Subclass | None:
+    if row.get("effective_class") not in {"Enzyme", "Transporter"}:
+        return None
+    scope = (row_accessions(row), row_component_id(row))
+    if scope != ([working.get("accession")], working.get("component_id")):
+        return None
+    return family_subclass(scoped_family_subclasses(row, working))
+
+
+def _enzyme_review_prevents_override(base: BaseDecision) -> bool:
+    return base.kind == "role" or (
+        base.reason == "reviewed_component_reactions"
+        and base.label == MULTIFUNCTIONAL_ENZYME_SUBCLASS
+    )
+
+
+def refine_subclass(
+    row: Mapping[str, object], working: Mapping[str, object], base: BaseDecision
+) -> V4Subclass | None:
+    """Refine the working label only with scoped V4 evidence."""
+    if _enzyme_review_prevents_override(base):
+        return None
+    # A scoped review can establish that two reported EC groups describe one
+    # transferred reaction.
+    if (
+        row.get("effective_class") == "Enzyme"
+        and base.reason != "reviewed_component_reactions"
+    ) and (ec := ec_multifunctional(row, working)):
+        return ec
+    return _candidate_family_decision(row, working)

@@ -115,13 +115,20 @@ def _labels(raw: str) -> set[str]:
     return set(labels)
 
 
+def _specific(label: str) -> bool:
+    return label not in {
+        "Other protein targets",
+        "Uncharacterized proteins",
+    } and not label.startswith("Unresolved ")
+
+
 def tier(row: Row) -> str:
-    labels = _labels(row["effective_subclasses"])
+    """Classify the effective array independently of scalar coverage."""
+    raw = row["effective_subclasses"]
+    labels = set() if raw is None else _labels(raw)
     if not labels:
         return "empty"
-    if any(
-        v != "Other protein targets" and not v.startswith("Unresolved ") for v in labels
-    ):
+    if any(_specific(label) for label in labels):
         return "specific"
     return "generic" if labels == {"Other protein targets"} else "unresolved"
 

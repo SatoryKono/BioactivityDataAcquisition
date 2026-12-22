@@ -278,6 +278,9 @@ regexes = [
     '''^(?:\n)?[ \t]*"src/bioetl/infrastructure/config/composite_config_api\.py"[ \t]*:[ \t]*"6d65cc866bd46eb809c1a3e0e70b56fc93e8a9c7",?[ \t]*\r?$''',
     '''^(?:\n)?[ \t]*"src/bioetl/infrastructure/config/pipeline_config_api\.py"[ \t]*:[ \t]*"f65bd2246b2930e0c646b7fd72ee145e35b805da",?[ \t]*\r?$''',
     '''^(?:\n)?[ \t]*"src/bioetl/infrastructure/config/pipeline_config_api\.py"[ \t]*:[ \t]*"06b0272da91a5ce07b96fb3f05d0c66764d6e546",?[ \t]*\r?$''',
+    '''^(?:\n)?[ \t]*"src/bioetl/infrastructure/config/pipeline_config_api\.py"[ \t]*:[ \t]*"7a1ed925626c6c1fbc862a2a6f73a190ce9a9081",?[ \t]*\r?$''',
+    '''^(?:\n)?[ \t]*"src/bioetl/infrastructure/config/pipeline_config_api\.py"[ \t]*:[ \t]*"83ebaf7e8027d0410e6264ab1577f53e559c494b",?[ \t]*\r?$''',
+    '''^(?:\n)?[ \t]*"src/bioetl/infrastructure/config/pipeline_config_api\.py"[ \t]*:[ \t]*"5b20341d07ae5f0711260951cf931804ec178b55",?[ \t]*\r?$''',
     '''^(?:\n)?[ \t]*"src/bioetl/infrastructure/config/settings_api\.py"[ \t]*:[ \t]*"118542eea9bd4c70db73d0bedba86bec8fb17048",?[ \t]*\r?$''',
     '''^(?:\n)?[ \t]*"src/bioetl/infrastructure/config/settings_api\.py"[ \t]*:[ \t]*"0ccc69a464adf3d42863fc26dcc505d4b8019e8d",?[ \t]*\r?$''',
     # #14173: current inventory source_files OID for settings_api.py (not a credential).

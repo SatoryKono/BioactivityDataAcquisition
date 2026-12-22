@@ -10,6 +10,7 @@ from typing import TypeGuard
 
 from bioetl.domain.normalization import target_subclass_provenance as provenance
 from bioetl.domain.normalization import target_subclass_reviews as subclass_reviews
+from bioetl.domain.normalization import target_working_subclass_sync as sync
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.reference_ids import (
     normalize_target_taxon_id,
@@ -272,9 +273,8 @@ def _persisted_fields_canonical(row: Mapping[str, object]) -> bool:
 
 
 def _all_persisted_fields_missing(row: Mapping[str, object]) -> bool:
-    return all(
-        _missing(row.get(name)) for name in (*_TEXT_FIELDS, "target_subclass_evidence")
-    )
+    fields = (*_TEXT_FIELDS, "target_subclass_evidence")
+    return all(_missing(row.get(name)) for name in fields)
 
 
 def _validate_subclass_decision(row: Mapping[str, object], labels: list[str]) -> bool:
@@ -284,9 +284,8 @@ def _validate_subclass_decision(row: Mapping[str, object], labels: list[str]) ->
     if not isinstance(raw, str):
         return False
     evidence = json.loads(raw)
-    return _matches_row_scope(row, evidence) and _consistent_assignment(
-        row, evidence, labels
-    )
+    scoped = _matches_row_scope(row, evidence)
+    return scoped and _consistent_assignment(row, evidence, labels)
 
 
 def valid_subclass_decision(
@@ -295,10 +294,12 @@ def valid_subclass_decision(
     """Check official vocabulary, nullable groups and evidence as a single decision."""
     try:
         labels = _official_labels(row)
-        if not _persisted_fields_canonical(row):
-            return False
-        if not _validate_subclass_decision(row, labels):
-            return False
-        return provenance.matches_subclass_provenance(row, accepted)
+        if row.get("target_subclass_status") == "owner_approved":
+            return sync.matches_owner(row, accepted)
+        return (
+            _persisted_fields_canonical(row)
+            and _validate_subclass_decision(row, labels)
+            and provenance.matches_subclass_provenance(row, accepted)
+        )
     except (AttributeError, KeyError, TypeError, ValueError):
         return False

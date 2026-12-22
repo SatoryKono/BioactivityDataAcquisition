@@ -1,5 +1,6 @@
 """Prepare, promote, roll back, or report classification acceptance.
 
+The isolated Target 4.0.0 candidate pairs with Composite Target 2.0.0.
 For --synthetic-rehearsal, the plan must be in one reports/local occurrence.
 Alongside the usual paths, profiles and legacy_include_fields it contains:
 
@@ -41,13 +42,12 @@ from bioetl.composition.bootstrap.cli.metrics import (
     bind_target_rehearsal,
     bind_target_rehearsal_recovery,
     build_target_rehearsal_from_replay,
-)
-from bioetl.composition.bootstrap.cli.metrics import (
     _protect_active_resources,
 )
 from bioetl.infrastructure.storage import (
     target_synthetic_rehearsal_binding as target_synthetic_rehearsal_binding,
 )
+from bioetl.domain.config.target_classification import TARGET_GOLD_PAIRS
 from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.settings_api import Settings, get_settings
 from bioetl.infrastructure.storage.target_candidates import (
@@ -1088,7 +1088,7 @@ def _validate_rehearsal_cli_options(
 
 _TARGET = Path("entities/chembl/target.yaml")
 _COMPOSITE = Path("composites/target.yaml")
-_GOLD_VERSIONS = {"3.6.0": "1.6.0", "3.7.0": "1.7.0", "4.0.0": "2.0.0"}
+_GOLD_VERSIONS = TARGET_GOLD_PAIRS
 
 
 def _qualification_table_contract(kind: str, configs: Path) -> str:

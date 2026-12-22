@@ -14,6 +14,7 @@ Operation = Literal[
     "REFINE_FAMILY",
     "ANNOTATE_ROLE",
     "ANNOTATE_ACTIVITY",
+    "SYNC_WORKING_SUBCLASS",
 ]
 ReviewStatus = Literal["HOLD", "REJECT"]
 Role = Literal[
@@ -42,6 +43,10 @@ OFFICIAL_PARENT_MISMATCH_COUNT: Final = 28
 _PARENT_IDS_DIGEST = "a98316035a89501b9cc5c970030d7db7c10315986c958509540a928ea5fb86e9"  # pragma: allowlist secret
 PARENT_CHANGE_IDS_SHA256: Final = _PARENT_IDS_DIGEST
 RULES_VERSION: Final = "tc-rf-203-correction-1.0.0"
+CANDIDATE_RULES_VERSION: Final = "tc-rf-203-correction-1.1.0"
+SYNC_ROLES: Final[frozenset[Role]] = frozenset(
+    {"scientific_reviewer", "independent_reviewer", "write_admission"}
+)
 CORRECTIONS: Final[frozenset[Operation]] = frozenset(
     {"CORRECT_PARENT", "CORRECT_SUBCLASS", "REFINE_FAMILY"}
 )
@@ -139,6 +144,27 @@ class CorrectionRequest:
     mutate_official_fields: bool = False
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class CandidateCorrection(CorrectionRequest):
+    """Bind an approved candidate operation to its full component and snapshot."""
+
+    entity_id: str
+    form_sha256: str
+    candidate_sha256: str
+    baseline_sha256: str
+    previous_working_subclass: str | None
+    previous_status: str
+    previous_decision_status: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class WorkingSubclassSync(CandidateCorrection):
+    """Additional bindings for the candidate-only L3A scalar projection."""
+
+    proposed_working_subclass: str
+    approved_label: str
+
+
 @dataclass(frozen=True, slots=True)
 class CorrectionVerdict:
     """Deterministic apply-or-refuse outcome for one correction request."""
@@ -159,10 +185,26 @@ def normalize_subclasses(
 
 def matrix_rows_for(
     profile: Profile,
+    *,
+    rules_version: str = RULES_VERSION,
 ) -> tuple[tuple[Operation, frozenset[Role], str, str], ...]:
     """Return the authority rows that apply to one profile."""
+    if rules_version not in {RULES_VERSION, CANDIDATE_RULES_VERSION}:
+        raise ValueError("Unknown correction rules version")
+    matrix = AUTHORITY_MATRIX
+    if rules_version == CANDIDATE_RULES_VERSION:
+        matrix = (
+            *matrix,
+            (
+                "L3A",
+                "SYNC_WORKING_SUBCLASS",
+                SYNC_ROLES,
+                "unchanged_parent_and_singleton",
+                "REFUSE_WORKING_SYNC",
+            ),
+        )
     return tuple(
         (operation, roles, precondition, refusal)
-        for row_profile, operation, roles, precondition, refusal in AUTHORITY_MATRIX
+        for row_profile, operation, roles, precondition, refusal in matrix
         if row_profile == profile
     )

@@ -128,8 +128,22 @@ def test_prepare_rejects_candidate_outside_workspace(plan, monkeypatch, candidat
         )
 
 
+def _link_directory(link: Path, target: Path) -> None:
+    """Exercise a real directory redirect even without Windows symlink privilege."""
+    try:
+        link.symlink_to(target, target_is_directory=True)
+    except OSError as exc:
+        if getattr(exc, "winerror", None) != 1314:
+            raise
+        import _winapi
+
+        _winapi.CreateJunction(str(target), str(link))
+        assert link.is_junction()
+    assert link.resolve(strict=True) == target.resolve(strict=True)
+
+
 def test_prepare_rejects_symlink_escape(plan, monkeypatch):
-    (plan.parent / "link").symlink_to(plan.parent.parent, target_is_directory=True)
+    _link_directory(plan.parent / "link", plan.parent.parent)
     monkeypatch.setattr(
         cli, "prepare_target_migration", lambda *a, **kw: pytest.fail("called prepare")
     )
@@ -586,7 +600,7 @@ def test_synthetic_evidence_cannot_leave_occurrence(synthetic_plan, field):
 def test_synthetic_refuses_symlinked_evidence(synthetic_plan):
     plan, document = synthetic_plan
     link = plan.parent / "link"
-    link.symlink_to(plan.parent.parent, target_is_directory=True)
+    _link_directory(link, plan.parent.parent)
     document["rehearsal_evidence"]["input_manifest"] = str(link / "input.json")
     _write_plan(plan, document)
     with pytest.raises(ValueError, match="symlink"):
