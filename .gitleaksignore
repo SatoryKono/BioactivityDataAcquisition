@@ -312,3 +312,10 @@ b07a3cf4d9be870a98f507b2a7f0b4794157c3ee:configs/quality/external_resource_inven
 # PR #15037: ChEMBL target ID in the L2D replay test, not a credential.
 # Exact historical fingerprint only; the current comparison no longer uses this shape.
 27ae11e68e51ce46fd584c0848a277d61b7eba68:tests/unit/iuphar_target_class/test_l2d_candidate.py:generic-api-key:160
+
+# PR #15162. Verified source_files Git blob IDs for pipeline_config_api.py.
+19fa179fbe5eb2c36bf3375c2c0e1d93a0314bb8:configs/quality/external_resource_inventory.json:generic-api-key:4373
+319758fb9d81daeddd692efbebf6e457c8ed6740:configs/quality/external_resource_inventory.json:generic-api-key:4373
+434600f8b3ca10a14e67f0d2b22e966155c635b2:configs/quality/external_resource_inventory.json:generic-api-key:4373
+662d201b35f055f316772b0c029301364ca3c6ad:configs/quality/external_resource_inventory.json:generic-api-key:4373
+e24f217d04a307a01404ed2a7f41e140bc9851d6:configs/quality/external_resource_inventory.json:generic-api-key:4372
