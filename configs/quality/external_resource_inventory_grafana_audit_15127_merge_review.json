@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "catalog_ref": "0423482465431d756a091ca3db4f468164e652d6",
-  "source_ref": "131574a152a4985f8bb187d2845930101decefcf",
+  "source_ref": "4e756ef50c2a7cd2830e59ae34c11fe9c11d4f29",
   "source_reviews": {
-    "src/bioetl/application/services/run_reports/_report_candidate_paths.py": "Report candidate metadata lookup through the existing caller-owned RunReportStorePort; distinguish a vanished file from other metadata errors in strict mode. No new resource acquisition.",
+    "src/bioetl/application/services/run_reports/_report_candidate_paths.py": "Report candidate metadata lookup through the existing caller-owned RunReportStorePort; distinguish a vanished file from other metadata errors in strict mode. No new resource acquisition. Future annotations match the repository policy.",
     "src/bioetl/application/services/run_reports/paths.py": "Adopt accepted canonical pipeline identity preview/snapshot and use the same caller-owned report store. Metadata helper moved to _report_candidate_paths for size limit.",
     "src/bioetl/application/services/run_reports/query.py": "Delegate candidate lookup to the moved metadata helper with the explicit strict flag; preserve the accepted identity snapshot and validation. No new resource acquisition.",
     "src/bioetl/interfaces/http/_control_plane_selector_filters.py": "Share workflow scope predicate across current and cached results; manifest candidates determine matched scope without inventing lineage. Pure filtering.",

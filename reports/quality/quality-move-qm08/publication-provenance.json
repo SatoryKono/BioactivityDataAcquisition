@@ -6606,7 +6606,8 @@
       "reviewed_source_commits": [
         "bc0b4d4152632f4d3c70bd9e816115b3ea066887",
         "1da37053fd2217d87415e95c12ec7df6a5883335",
-        "131574a152a4985f8bb187d2845930101decefcf"
+        "131574a152a4985f8bb187d2845930101decefcf",
+        "4e756ef50c2a7cd2830e59ae34c11fe9c11d4f29"
       ],
       "trust_statement": "Reviewed source commit is pinned. Publication remains pending until the live GitHub mapping and Git trees are verified.",
       "github_pull_request": {
