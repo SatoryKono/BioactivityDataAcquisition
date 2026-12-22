@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "31e113eda5877e877c86bb6310f8290382a4b397",
-  "source_ref": "e7ab16cb15c6bd125fed6b974a5bcd27ce2a3bba",
+  "source_ref": "e768ab315b3e2dd0afa4f9d79a7c2905e2a1acc1",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/candidate_cascade_features.py": "Projects supplied joined Polars frames and binds exact release, identity and source digest in memory. Splits independent source evidence binding without provider or file acquisition.",
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Validate sealed classification and owner projection with the exact Composite Silver layer before hashing and mutation. Existing in-memory snapshots and aliases; no new resource acquisition.",
@@ -40,11 +40,12 @@
     "src/bioetl/domain/normalization/target_candidate_correction.py": "Reuse the same strict ASCII integral identity conversion in the sealed writer and correction validator. Supplied mappings only; no I/O.",
     "src/bioetl/domain/normalization/target_composite_gold_validation.py": "Validate an externally sealed owner projection against its exact physical-layer reference. Other projected EC validation is unchanged; no resource acquisition.",
     "src/bioetl/domain/normalization/target_owner_projection.py": "Own isolated ContextVar admission and per-layer immutable projected values. The lexical context resets on every exit; one local threading lock protects concurrent in-memory seals and dispositions. No filesystem, network, thread or executor acquisition.",
-    "src/bioetl/domain/normalization/target_owner_release.py": "Verify caller-supplied receipt bytes, independent source pins, distinct roles and separate owner-authorized write IDs. No reading, requesting or fabricating scientific receipts. All source and gate verification remains pure in-memory.",
+    "src/bioetl/domain/normalization/target_owner_release.py": "Validate caller-supplied receipt bytes with strict duplicate-key JSON parsing, exact independent source pins, formal human role and coordinator evidence, and separate owner-authorized write IDs. No filesystem, network, reviewer communication or fabricated scientific evidence.",
     "src/bioetl/domain/normalization/target_owner_review.py": "Expose the independently gated owner projection alongside the unchanged immutable v1 registry reader. Reads supplied bytes only; no new I/O.",
     "src/bioetl/domain/normalization/target_subclass_decision.py": "Require a layer-specific sealed owner decision for owner status or explicit activity annotation; other rows retain existing provenance validation. Pure in-memory validation.",
     "src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py": "Propagate the known physical layer into the existing Pandera callback; no new resource acquisition or schema column.",
-    "src/bioetl/domain/schemas/chembl/target.py": "Bind existing Target V40 Silver validator to the actual physical owner layer; no I/O."
+    "src/bioetl/domain/schemas/chembl/target.py": "Bind existing Target V40 Silver validator to the actual physical owner layer; no I/O.",
+    "src/bioetl/domain/normalization/target_owner_review_authority.py": "Verify caller-supplied blinded archive bytes, signed result bytes, role/access-log and coordinator authority evidence SHA-256 and canonical records. ZIP format inspection uses an in-memory BytesIO and reads no private contents. CSV/JSON fields, distinct reviewer/coordinator and signed freeze chronology are checked in memory; no external resources or signature authentication claimed."
   },
   "additional_sites": {
     "config.pipeline_config_api.file": [
