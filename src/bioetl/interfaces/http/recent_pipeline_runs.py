@@ -74,6 +74,7 @@ def _catalog_row(record: SelectorRecord) -> dict[str, object]:
         "provider": record.manifest.provider,
         "run_id": record.run_id,
         "workflow_id": _workflow_name(record),
+        "workflow_candidates": list(record.workflow_candidates),
         "workflow_run_id": _workflow_run_id(record),
         "run_type": record.run_type,
         "started_at": record.started_at.isoformat(),
@@ -124,6 +125,21 @@ def _merge_record(row: dict[str, object], record: SelectorRecord) -> dict[str, o
     if not row:
         return catalog
     merged = {**catalog, **row, "report_state": "AVAILABLE"}
+    if row.get("report_identity_error"):
+        # A corrupt preview cannot supply outcome or timing. Preserve the
+        # independent ledger decision, with its provenance visible in Overview.
+        merged.update(
+            {
+                **catalog,
+                "json_path": row["json_path"],
+                "markdown_path": row["markdown_path"],
+            }
+        )
+        if record.terminal_event_type is not None:
+            merged["processing_status"] = f"{catalog['status']} · ledger"
+        else:
+            merged["processing_status"] = row["report_identity_error"]
+        return merged
     # The launch manifest owns selector identity. Older report previews may
     # contain presentation placeholders instead of the original scope.
     conflicts = []
@@ -208,7 +224,13 @@ def _row_matches_scope(
     run_types: tuple[str, ...],
     lookup_run_id: str,
 ) -> bool:
-    if workflows and row.get("workflow_id") not in workflows:
+    candidates = row.get("workflow_candidates")
+    if lookup_run_id and row.get("report_identity_error") and candidates is None:
+        return row["run_id"] == lookup_run_id
+    workflow_matches = isinstance(candidates, list) and any(
+        candidate in workflows for candidate in candidates
+    )
+    if workflows and row.get("workflow_id") not in workflows and not workflow_matches:
         return False
     if run_types and row.get("run_type") not in run_types:
         return False
@@ -386,6 +408,16 @@ def _present_page(
     """Enrich only the bounded page after filtering and ranking all identities."""
     for item in items:
         item.update(_report_link(item, root))
+        report_state = item.get("report_state")
+        if report_state in {
+            "REPORT IDENTITY MISMATCH",
+            "UNSUPPORTED REPORT SCHEMA",
+        } and not item.get("report_identity_error"):
+            item.update(
+                status="unknown",
+                processing_status=report_state,
+                report_identity_error=report_state,
+            )
         if item.get("scope_conflicts"):
             item["report_label"] = f"SCOPE CONFLICT · {item['report_label']}"
         apply_recent_presentation(item, root, manifest_port, resolver)

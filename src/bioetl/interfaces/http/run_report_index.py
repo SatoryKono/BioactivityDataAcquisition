@@ -141,6 +141,28 @@ def _run_index_item(
                 ),
             }
         return {"workflow": item.owner, "workflow_run_id": item.run_id, **paths}
+    identity_error: str | None = None
+    if item.schema_version not in {"pipeline_run_report_v1", "pipeline_run_report_v2"}:
+        identity_error = "UNSUPPORTED REPORT SCHEMA"
+    elif item.identity_snapshot is None or (
+        item.identity_snapshot.get("pipeline_name") != item.owner
+        or item.identity_snapshot.get("run_id") != item.run_id
+    ):
+        identity_error = "REPORT IDENTITY MISMATCH"
+    if identity_error is not None:
+        return {
+            **paths,
+            "pipeline": item.owner,
+            "run_id": item.run_id,
+            "workflow_id": "—",
+            "workflow_run_id": "—",
+            "started_at": None,
+            "completed_at": None,
+            "run_type": None,
+            "status": "unknown",
+            "processing_status": identity_error,
+            "report_identity_error": identity_error,
+        }
     return {
         "pipeline": item.owner,
         "run_id": item.run_id,

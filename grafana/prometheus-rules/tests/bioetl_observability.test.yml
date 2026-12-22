@@ -3970,9 +3970,7 @@ tests:
       # independently of those alerts. Isolated query tests assert exact totals.
       - expr: 'count(bioetl_fleet_alerts{coverage="verified"})'
         eval_time: 1m
-        exp_samples:
-          - labels: '{}'
-            value: 2
+        exp_samples: []
       - expr: 'bioetl_fleet_alerts{coverage="verified"}'
         eval_time: 2m
         exp_samples: []
@@ -4195,21 +4193,7 @@ tests:
       - series: scrape_timeout_seconds{job="grafana",instance="first"}
         values: 10x6
     promql_expr_test:
-      - expr: ((min by (job) (up) == 0) * 0 + 4) or ((((sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))
-          > 0) unless ((count by (job) (up) >= sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)")))
-          and (count by (job) (scrape_duration_seconds) >= sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)")))
-          and (max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
-          + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
-          and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
-          and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))))) or (count by (job) (up) unless
-          sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))))
-          * 0 + 3) or ((max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m])) >= (0.8 * (max by (job) (scrape_timeout_seconds
-          > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
-          + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
-          and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
-          and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))))) * 0 + 2) or ((sum by (job)
-          (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)")) == 0)
-          * 0 + 1) or ((min by (job) (up) == 1) * 0 + 0)
+      - expr: '((min by (job) (up) == 0) * 0 + 4) or ((((sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)")) > 0) unless ((count by (job) (group by (job, instance) (up)) == sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))) and (count by (job) (group by (job, instance) (scrape_duration_seconds)) == sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))) and (count by (job) (group by (job, instance) (up) and on (job, instance) group by (job, instance) (scrape_duration_seconds)) == sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))) and (max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)")) + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))))) or (count by (job) (up) unless sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)")))) * 0 + 3) or ((max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m])) >= (0.8 * (max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)")) + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))))) * 0 + 2) or ((sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)")) == 0) * 0 + 1) or ((min by (job) (up) == 1) * 0 + 0)'
         eval_time: 5m
         exp_samples:
           - labels: '{job="grafana"}'
@@ -4958,3 +4942,568 @@ tests:
         exp_samples:
           - labels: '{}'
             value: 0
+
+  - name: audit-15127-independent-resets
+    interval: 30s
+    input_series:
+    - series: bioetl_replay_duplicate_overwrite_risk_total{pipeline="reset_one",run_type="backfill",risk_type="duplicate"}
+      values: 100+0x5 0+0x5
+    - series: bioetl_replay_duplicate_overwrite_risk_total{pipeline="reset_one",run_type="backfill",risk_type="overwrite"}
+      values: 100+0x11
+    - series: bioetl_replay_duplicate_overwrite_risk_total{pipeline="reset_both",run_type="backfill",risk_type="duplicate"}
+      values: 100+0x5 0+0x5
+    - series: bioetl_replay_duplicate_overwrite_risk_total{pipeline="reset_both",run_type="backfill",risk_type="overwrite"}
+      values: 100+0x5 0+0x5
+    - series: bioetl_replay_duplicate_overwrite_risk_total{pipeline="no_reset",run_type="backfill",risk_type="duplicate"}
+      values: 100+0x11
+    - series: bioetl_replay_duplicate_overwrite_risk_total{pipeline="no_reset",run_type="backfill",risk_type="overwrite"}
+      values: 100+0x11
+    - series: bioetl_replay_duplicate_overwrite_risk_total{pipeline="reset_event",run_type="backfill",risk_type="duplicate"}
+      values: 100+0x5 0+0x5
+    - series: bioetl_replay_duplicate_overwrite_risk_total{pipeline="reset_event",run_type="backfill",risk_type="overwrite"}
+      values: 100+0x5 101+0x5
+    promql_expr_test:
+    - expr: round(sum by(pipeline) (increase(bioetl_trb_e{family="duplicate_overwrite_risk"}[5m])))
+      eval_time: 5m
+      exp_samples:
+      - labels: '{pipeline="reset_one"}'
+        value: 0
+      - labels: '{pipeline="reset_both"}'
+        value: 0
+      - labels: '{pipeline="no_reset"}'
+        value: 0
+      - labels: '{pipeline="reset_event"}'
+        value: 1
+  - name: audit-15127-single-sample-is-not-measured
+    interval: 30s
+    input_series:
+    - series: bioetl_control_plane_manifest_writes_total{pipeline="audit",run_type="backfill",status="failed"}
+      values: _ _ 1 1 1
+    - series: bioetl_control_plane_ledger_appends_total{pipeline="audit",status="failed"}
+      values: _ _ 1 1 1
+    - series: bioetl_replay_duplicate_overwrite_risk_total{pipeline="audit",run_type="backfill",risk_type="duplicate"}
+      values: _ _ 0 0 0
+    - series: bioetl_replay_duplicate_overwrite_risk_total{pipeline="audit",run_type="backfill",risk_type="overwrite"}
+      values: _ _ 0 0 0
+    - series: bioetl_manifest_ledger_integrity_ratio{pipeline="audit",run_type="backfill",integrity_type="consistent"}
+      values: 1+0x4
+    - series: bioetl_manifest_ledger_integrity_ratio{pipeline="audit",run_type="backfill",integrity_type="inconsistent"}
+      values: 0+0x4
+    - series: push_time_seconds{pipeline="audit",run_type="backfill",job="bioetl"}
+      values: 1+0x4
+    promql_expr_test:
+    - expr: bioetl_cpt{pipeline="audit",run_type="backfill"}
+      eval_time: 1m
+      exp_samples:
+      - labels: '{__name__="bioetl_cpt",pipeline="audit",run_type="backfill"}'
+        value: 1
+    - expr: bioetl_cpt{pipeline="audit",run_type="backfill"}
+      eval_time: 2m
+      exp_samples:
+      - labels: '{__name__="bioetl_cpt",pipeline="audit",run_type="backfill"}'
+        value: 0
+  - name: audit-15127-old-required-group
+    interval: 30s
+    input_series:
+    - series: bioetl_pipeline_runs_total{pipeline="audit",run_type="backfill",status="success"}
+      values: 0+0x12
+    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="audit:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_runtime_dashboard_recording"}
+      values: 0+0x10 330 360
+    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="audit:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_monitoring_stack_observability"}
+      values: 0+30x12
+    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="audit:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_optional_docker_runtime_stability"}
+      values: 0+30x12
+    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="audit:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_pipeline_runtime_observability"}
+      values: 0+30x12
+    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="audit:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_control_plane_traceability_observability"}
+      values: 0+30x12
+    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="audit:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_dq_observability"}
+      values: 0+30x12
+    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="audit:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_provider_health_observability"}
+      values: 0+30x12
+    promql_expr_test:
+    - expr: bioetl_runtime_required_rule_age_seconds
+      eval_time: 5m
+      exp_samples:
+      - labels: '{__name__="bioetl_runtime_required_rule_age_seconds"}'
+        value: 300
+    - expr: bioetl_runtime_trust_gap_active_10m
+      eval_time: 5m
+      exp_samples:
+      - labels: '{__name__="bioetl_runtime_trust_gap_active_10m"}'
+        value: 1
+    - expr: bioetl_runtime_required_rule_age_seconds
+      eval_time: 6m
+      exp_samples:
+      - labels: '{__name__="bioetl_runtime_required_rule_age_seconds"}'
+        value: 0
+  - name: audit-15127-alert-coverage-failure-before-old-window
+    interval: 15s
+    input_series:
+    - series: up{job="prometheus",instance="audit:9090"}
+      values: 1+0x20
+    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="audit:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl"}
+      values: 0+15x7 122+0x4 195+15x7
+    - series: prometheus_rule_evaluation_failures_total{job="prometheus",instance="audit:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl"}
+      values: 0+0x7 1+0x12
+    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="audit:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_monitoring_stack_observability"}
+      values: 0+15x20
+    - series: prometheus_rule_evaluation_failures_total{job="prometheus",instance="audit:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_monitoring_stack_observability"}
+      values: 0+0x20
+    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="audit:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_optional_docker_runtime_stability"}
+      values: 0+15x20
+    - series: prometheus_rule_evaluation_failures_total{job="prometheus",instance="audit:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_optional_docker_runtime_stability"}
+      values: 0+0x20
+    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="audit:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_pipeline_runtime_observability"}
+      values: 0+15x20
+    - series: prometheus_rule_evaluation_failures_total{job="prometheus",instance="audit:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_pipeline_runtime_observability"}
+      values: 0+0x20
+    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="audit:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_control_plane_traceability_observability"}
+      values: 0+15x20
+    - series: prometheus_rule_evaluation_failures_total{job="prometheus",instance="audit:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_control_plane_traceability_observability"}
+      values: 0+0x20
+    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="audit:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_dq_observability"}
+      values: 0+15x20
+    - series: prometheus_rule_evaluation_failures_total{job="prometheus",instance="audit:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_dq_observability"}
+      values: 0+0x20
+    - series: prometheus_rule_group_last_evaluation_timestamp_seconds{job="prometheus",instance="audit:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_provider_health_observability"}
+      values: 0+15x20
+    - series: prometheus_rule_evaluation_failures_total{job="prometheus",instance="audit:9090",rule_group="/etc/prometheus/rules/bioetl_observability.yml;bioetl_provider_health_observability"}
+      values: 0+0x20
+    promql_expr_test:
+    - expr: bioetl_alert_rules_coverage
+      eval_time: 3m
+      exp_samples: []
+    - expr: count(bioetl_alert_rules_coverage)
+      eval_time: 5m
+      exp_samples:
+      - labels: '{}'
+        value: 1
+  - name: audit-15127-histogram-zero-observations
+    interval: 30s
+    input_series:
+    - series: bioetl_adapter_request_duration_seconds_bucket{provider="idle",le="1"}
+      values: 0+0x8
+    - series: bioetl_adapter_request_duration_seconds_bucket{provider="idle",le="10"}
+      values: 0+0x8
+    - series: bioetl_adapter_request_duration_seconds_bucket{provider="idle",le="+Inf"}
+      values: 0+0x8
+    - series: bioetl_adapter_request_duration_seconds_bucket{provider="measured",le="1"}
+      values: 0+1x8
+    - series: bioetl_adapter_request_duration_seconds_bucket{provider="measured",le="10"}
+      values: 0+1x8
+    - series: bioetl_adapter_request_duration_seconds_bucket{provider="measured",le="+Inf"}
+      values: 0+1x8
+    - series: bioetl_adapter_request_duration_seconds_bucket{provider="slow",le="1"}
+      values: 0+0x8
+    - series: bioetl_adapter_request_duration_seconds_bucket{provider="slow",le="10"}
+      values: 0+1x8
+    - series: bioetl_adapter_request_duration_seconds_bucket{provider="slow",le="+Inf"}
+      values: 0+1x8
+    - series: bioetl_rate_limiter_wait_seconds_bucket{provider="idle",le="1"}
+      values: 0+0x8
+    - series: bioetl_rate_limiter_wait_seconds_bucket{provider="idle",le="10"}
+      values: 0+0x8
+    - series: bioetl_rate_limiter_wait_seconds_bucket{provider="idle",le="+Inf"}
+      values: 0+0x8
+    - series: bioetl_rate_limiter_wait_seconds_bucket{provider="measured",le="1"}
+      values: 0+1x8
+    - series: bioetl_rate_limiter_wait_seconds_bucket{provider="measured",le="10"}
+      values: 0+1x8
+    - series: bioetl_rate_limiter_wait_seconds_bucket{provider="measured",le="+Inf"}
+      values: 0+1x8
+    - series: bioetl_rate_limiter_wait_seconds_bucket{provider="slow",le="1"}
+      values: 0+0x8
+    - series: bioetl_rate_limiter_wait_seconds_bucket{provider="slow",le="10"}
+      values: 0+1x8
+    - series: bioetl_rate_limiter_wait_seconds_bucket{provider="slow",le="+Inf"}
+      values: 0+1x8
+    promql_expr_test:
+    - expr: bioetl_runtime_alert_condition_provider_adapter_latency_high_30m
+      eval_time: 4m
+      exp_samples:
+      - labels: '{__name__="bioetl_runtime_alert_condition_provider_adapter_latency_high_30m",provider="measured"}'
+        value: 0
+      - labels: '{__name__="bioetl_runtime_alert_condition_provider_adapter_latency_high_30m",provider="slow"}'
+        value: 1
+    - expr: bioetl_runtime_alert_condition_provider_rate_limiter_wait_high_30m
+      eval_time: 4m
+      exp_samples:
+      - labels: '{__name__="bioetl_runtime_alert_condition_provider_rate_limiter_wait_high_30m",provider="measured"}'
+        value: 0
+      - labels: '{__name__="bioetl_runtime_alert_condition_provider_rate_limiter_wait_high_30m",provider="slow"}'
+        value: 1
+  - name: audit-15127-idle-is-not-zero-failure-rate
+    interval: 30s
+    input_series:
+    - series: bioetl_control_plane_manifest_writes_total{pipeline="idle",run_type="backfill",status="failed"}
+      values: 0+0x8
+    - series: bioetl_control_plane_ledger_appends_total{pipeline="idle",status="failed"}
+      values: 0+0x8
+    - series: bioetl_control_plane_manifest_writes_total{pipeline="idle",run_type="backfill",status="success"}
+      values: 0+0x8
+    - series: bioetl_control_plane_ledger_appends_total{pipeline="idle",status="success"}
+      values: 0+0x8
+    - series: bioetl_control_plane_manifest_writes_total{pipeline="measured",run_type="backfill",status="failed"}
+      values: 0+0x8
+    - series: bioetl_control_plane_ledger_appends_total{pipeline="measured",status="failed"}
+      values: 0+0x8
+    - series: bioetl_control_plane_manifest_writes_total{pipeline="measured",run_type="backfill",status="success"}
+      values: 0+10x8
+    - series: bioetl_control_plane_ledger_appends_total{pipeline="measured",status="success"}
+      values: 0+10x8
+    - series: bioetl_control_plane_manifest_writes_total{pipeline="warn",run_type="backfill",status="failed"}
+      values: 0+1x8
+    - series: bioetl_control_plane_ledger_appends_total{pipeline="warn",status="failed"}
+      values: 0+1x8
+    - series: bioetl_control_plane_manifest_writes_total{pipeline="warn",run_type="backfill",status="success"}
+      values: 0+19x8
+    - series: bioetl_control_plane_ledger_appends_total{pipeline="warn",status="success"}
+      values: 0+19x8
+    - series: bioetl_control_plane_manifest_writes_total{pipeline="crit",run_type="backfill",status="failed"}
+      values: 0+2x8
+    - series: bioetl_control_plane_ledger_appends_total{pipeline="crit",status="failed"}
+      values: 0+2x8
+    - series: bioetl_control_plane_manifest_writes_total{pipeline="crit",run_type="backfill",status="success"}
+      values: 0+8x8
+    - series: bioetl_control_plane_ledger_appends_total{pipeline="crit",status="success"}
+      values: 0+8x8
+    promql_expr_test:
+    - expr: bioetl_control_plane_manifest_fail_severity_30m
+      eval_time: 4m
+      exp_samples:
+      - labels: '{__name__="bioetl_control_plane_manifest_fail_severity_30m",pipeline="idle",run_type="backfill"}'
+        value: -1
+      - labels: '{__name__="bioetl_control_plane_manifest_fail_severity_30m",pipeline="measured",run_type="backfill"}'
+        value: 0
+      - labels: '{__name__="bioetl_control_plane_manifest_fail_severity_30m",pipeline="warn",run_type="backfill"}'
+        value: 1
+      - labels: '{__name__="bioetl_control_plane_manifest_fail_severity_30m",pipeline="crit",run_type="backfill"}'
+        value: 2
+    - expr: bioetl_control_plane_ledger_fail_severity_30m
+      eval_time: 4m
+      exp_samples:
+      - labels: '{__name__="bioetl_control_plane_ledger_fail_severity_30m",pipeline="idle"}'
+        value: -1
+      - labels: '{__name__="bioetl_control_plane_ledger_fail_severity_30m",pipeline="measured"}'
+        value: 0
+      - labels: '{__name__="bioetl_control_plane_ledger_fail_severity_30m",pipeline="warn"}'
+        value: 1
+      - labels: '{__name__="bioetl_control_plane_ledger_fail_severity_30m",pipeline="crit"}'
+        value: 2
+  - name: audit-15127-pipeline-wide-condition-once
+    interval: 30s
+    input_series:
+    - series: bioetl_pipeline_runs_total{pipeline="audit",run_type="backfill",status="success"}
+      values: 0+0x8
+    - series: bioetl_pipeline_runs_total{pipeline="audit",run_type="incremental",status="success"}
+      values: 0+0x8
+    - series: bioetl_control_plane_ledger_appends_total{pipeline="audit",status="failed"}
+      values: 0+1x8
+    promql_expr_test:
+    - expr: bioetl_cp_alert_shared{pipeline="audit"}
+      eval_time: 4m
+      exp_samples:
+      - labels: '{__name__="bioetl_cp_alert_shared",pipeline="audit"}'
+        value: 1
+  - name: audit-15127-docker-scope-keys
+    interval: 30s
+    input_series:
+    - series: ALERTS{alertname="BioETLAuditFixture",alertstate="firing",severity="warning",job="docker",instance="audit",project="bioetl-main",stack="main"}
+      values: 1+0x8
+    - series: ALERTS{alertname="BioETLAuditFixture",alertstate="firing",severity="warning",job="docker",instance="audit",project="bioetl-monitoring",stack="monitoring"}
+      values: 1+0x8
+    promql_expr_test:
+    - expr: count(group by(history_key)(bioetl_incident_alert_priority{alertname="BioETLAuditFixture"}))
+      eval_time: 4m
+      exp_samples:
+      - labels: '{}'
+        value: 2
+  - name: audit-15127-scrape-target-identity
+    interval: 30s
+    input_series:
+    - series: prometheus_target_scrape_pool_targets{job="prometheus",scrape_job="up"}
+      values: 1+0x10
+    - series: up{job="up",instance="a"}
+      values: 1+0x10
+    - series: scrape_duration_seconds{job="up",instance="a"}
+      values: 0.5+0x10
+    - series: scrape_timeout_seconds{job="up",instance="a"}
+      values: 10+0x10
+    - series: prometheus_target_scrape_pool_targets{job="prometheus",scrape_job="slow"}
+      values: 1+0x10
+    - series: up{job="slow",instance="a"}
+      values: 1+0x10
+    - series: scrape_duration_seconds{job="slow",instance="a"}
+      values: 9+0x10
+    - series: scrape_timeout_seconds{job="slow",instance="a"}
+      values: 10+0x10
+    - series: prometheus_target_scrape_pool_targets{job="prometheus",scrape_job="down"}
+      values: 1+0x10
+    - series: up{job="down",instance="a"}
+      values: 0+0x10
+    - series: scrape_duration_seconds{job="down",instance="a"}
+      values: 0.5+0x10
+    - series: scrape_timeout_seconds{job="down",instance="a"}
+      values: 10+0x10
+    - series: prometheus_target_scrape_pool_targets{job="prometheus",scrape_job="partial"}
+      values: 2+0x10
+    - series: up{job="partial",instance="a"}
+      values: 1+0x10
+    - series: scrape_duration_seconds{job="partial",instance="a"}
+      values: 0.5+0x10
+    - series: scrape_timeout_seconds{job="partial",instance="a"}
+      values: 10+0x10
+    - series: prometheus_target_scrape_pool_targets{job="prometheus",scrape_job="disjoint_fast"}
+      values: 1+0x10
+    - series: up{job="disjoint_fast",instance="a"}
+      values: 1+0x10
+    - series: scrape_duration_seconds{job="disjoint_fast",instance="b"}
+      values: 0.5+0x10
+    - series: scrape_timeout_seconds{job="disjoint_fast",instance="a"}
+      values: 10+0x10
+    - series: prometheus_target_scrape_pool_targets{job="prometheus",scrape_job="disjoint_slow"}
+      values: 1+0x10
+    - series: up{job="disjoint_slow",instance="a"}
+      values: 1+0x10
+    - series: scrape_duration_seconds{job="disjoint_slow",instance="b"}
+      values: 9+0x10
+    - series: scrape_timeout_seconds{job="disjoint_slow",instance="a"}
+      values: 10+0x10
+    promql_expr_test:
+    - expr: ((min by (job) (up) == 0) * 0 + 4) or ((((sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))
+        > 0) unless ((count by (job) (group by (job, instance) (up)) == sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)")))
+        and (count by (job) (group by (job, instance) (scrape_duration_seconds)) == sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)")))
+        and (count by (job) (group by (job, instance) (up) and on (job, instance) group by (job, instance) (scrape_duration_seconds))
+        == sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)")))
+        and (max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))))) or (count by (job) (up) unless sum
+        by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)")))) *
+        0 + 3) or ((max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m])) >= (0.8 * (max by (job) (scrape_timeout_seconds
+        > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)"))
+        + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857)
+        and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 1796815537.6714857) and
+        on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))))) * 0 + 2) or ((sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))
+        == 0) * 0 + 1) or ((min by (job) (up) == 1) * 0 + 0)
+      eval_time: 5m
+      exp_samples:
+      - labels: '{job="up"}'
+        value: 0
+      - labels: '{job="slow"}'
+        value: 2
+      - labels: '{job="down"}'
+        value: 4
+      - labels: '{job="partial"}'
+        value: 3
+      - labels: '{job="disjoint_fast"}'
+        value: 3
+      - labels: '{job="disjoint_slow"}'
+        value: 3
+
+  - name: audit-15127-unknown-stage-catalog
+    interval: 30s
+    input_series:
+    - series: bioetl_pipeline_runs_total{pipeline="known",run_type="backfill",status="success"}
+      values: 1+0x10
+    - series: bioetl_pipeline_runs_total{pipeline="missing",run_type="backfill",status="success"}
+      values: 1+0x10
+    - series: bioetl_pipeline_stage_expected{pipeline="known",stage="bronze"}
+      values: 1+0x10
+    - series: bioetl_stage_lag_seconds{pipeline="known",run_type="backfill",stage="ingestion"}
+      values: 0+0x10
+    - series: bioetl_stage_backlog_records{pipeline="known",run_type="backfill",stage="ingestion"}
+      values: 0+0x10
+    promql_expr_test:
+    - expr: count(bioetl_runtime_stage_evidence_status{pipeline=~".*",run_type=~".*"} == 3) or count(bioetl_runtime_stage_evidence_status{pipeline=~".*",run_type=~".*"})
+        * 0
+      eval_time: 5m
+      exp_samples:
+      - labels: '{}'
+        value: 1
+    - expr: bioetl_runtime_stage_evidence_status{pipeline="missing"}
+      eval_time: 5m
+      exp_samples:
+      - labels: '{__name__="bioetl_runtime_stage_evidence_status",pipeline="missing",run_type="backfill"}'
+        value: 3
+    - expr: min(bioetl_runtime_stage_evidence_present_ratio)
+      eval_time: 5m
+      exp_samples:
+      - labels: '{}'
+        value: 1
+  - name: audit-15127-sum-of-individual-stage-peaks
+    interval: 30s
+    input_series:
+    - series: bioetl_records_processed_total{pipeline="audit",run_type="backfill",stage="bronze"}
+      values: 100 100 0 0 0
+    - series: bioetl_records_processed_total{pipeline="audit",run_type="incremental",stage="bronze"}
+      values: 0 0 100 100 100
+    promql_expr_test:
+    - expr: sum by(stage) (max_over_time(bioetl_records_processed_total{pipeline=~".*",run_type=~".*"}[2m]))
+      eval_time: 2m
+      exp_samples:
+      - labels: '{stage="bronze"}'
+        value: 200
+  - name: audit-15127-all-suspect-keys-retained
+    interval: 30s
+    input_series:
+    - series: bioetl_runtime_current_blocker_reason{pipeline="audit_00",run_type="backfill",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_provider_current_cause{provider="audit_00",cause="fixture"}
+      values: 1+0x2
+    - series: bioetl_dq_current_reason{pipeline="audit_00",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_runtime_current_blocker_reason{pipeline="audit_01",run_type="backfill",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_provider_current_cause{provider="audit_01",cause="fixture"}
+      values: 1+0x2
+    - series: bioetl_dq_current_reason{pipeline="audit_01",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_runtime_current_blocker_reason{pipeline="audit_02",run_type="backfill",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_provider_current_cause{provider="audit_02",cause="fixture"}
+      values: 1+0x2
+    - series: bioetl_dq_current_reason{pipeline="audit_02",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_runtime_current_blocker_reason{pipeline="audit_03",run_type="backfill",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_provider_current_cause{provider="audit_03",cause="fixture"}
+      values: 1+0x2
+    - series: bioetl_dq_current_reason{pipeline="audit_03",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_runtime_current_blocker_reason{pipeline="audit_04",run_type="backfill",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_provider_current_cause{provider="audit_04",cause="fixture"}
+      values: 1+0x2
+    - series: bioetl_dq_current_reason{pipeline="audit_04",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_runtime_current_blocker_reason{pipeline="audit_05",run_type="backfill",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_provider_current_cause{provider="audit_05",cause="fixture"}
+      values: 1+0x2
+    - series: bioetl_dq_current_reason{pipeline="audit_05",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_runtime_current_blocker_reason{pipeline="audit_06",run_type="backfill",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_provider_current_cause{provider="audit_06",cause="fixture"}
+      values: 1+0x2
+    - series: bioetl_dq_current_reason{pipeline="audit_06",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_runtime_current_blocker_reason{pipeline="audit_07",run_type="backfill",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_provider_current_cause{provider="audit_07",cause="fixture"}
+      values: 1+0x2
+    - series: bioetl_dq_current_reason{pipeline="audit_07",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_runtime_current_blocker_reason{pipeline="audit_08",run_type="backfill",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_provider_current_cause{provider="audit_08",cause="fixture"}
+      values: 1+0x2
+    - series: bioetl_dq_current_reason{pipeline="audit_08",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_runtime_current_blocker_reason{pipeline="audit_09",run_type="backfill",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_provider_current_cause{provider="audit_09",cause="fixture"}
+      values: 1+0x2
+    - series: bioetl_dq_current_reason{pipeline="audit_09",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_runtime_current_blocker_reason{pipeline="audit_10",run_type="backfill",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_provider_current_cause{provider="audit_10",cause="fixture"}
+      values: 1+0x2
+    - series: bioetl_dq_current_reason{pipeline="audit_10",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_runtime_current_blocker_reason{pipeline="audit_11",run_type="backfill",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_provider_current_cause{provider="audit_11",cause="fixture"}
+      values: 1+0x2
+    - series: bioetl_dq_current_reason{pipeline="audit_11",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_runtime_current_blocker_reason{pipeline="audit_12",run_type="backfill",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_provider_current_cause{provider="audit_12",cause="fixture"}
+      values: 1+0x2
+    - series: bioetl_dq_current_reason{pipeline="audit_12",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_runtime_current_blocker_reason{pipeline="audit_13",run_type="backfill",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_provider_current_cause{provider="audit_13",cause="fixture"}
+      values: 1+0x2
+    - series: bioetl_dq_current_reason{pipeline="audit_13",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_runtime_current_blocker_reason{pipeline="audit_14",run_type="backfill",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_provider_current_cause{provider="audit_14",cause="fixture"}
+      values: 1+0x2
+    - series: bioetl_dq_current_reason{pipeline="audit_14",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_runtime_current_blocker_reason{pipeline="audit_15",run_type="backfill",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_provider_current_cause{provider="audit_15",cause="fixture"}
+      values: 1+0x2
+    - series: bioetl_dq_current_reason{pipeline="audit_15",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_runtime_current_blocker_reason{pipeline="audit_16",run_type="backfill",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_provider_current_cause{provider="audit_16",cause="fixture"}
+      values: 1+0x2
+    - series: bioetl_dq_current_reason{pipeline="audit_16",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_runtime_current_blocker_reason{pipeline="audit_17",run_type="backfill",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_provider_current_cause{provider="audit_17",cause="fixture"}
+      values: 1+0x2
+    - series: bioetl_dq_current_reason{pipeline="audit_17",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_runtime_current_blocker_reason{pipeline="audit_18",run_type="backfill",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_provider_current_cause{provider="audit_18",cause="fixture"}
+      values: 1+0x2
+    - series: bioetl_dq_current_reason{pipeline="audit_18",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_runtime_current_blocker_reason{pipeline="audit_19",run_type="backfill",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_provider_current_cause{provider="audit_19",cause="fixture"}
+      values: 1+0x2
+    - series: bioetl_dq_current_reason{pipeline="audit_19",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_runtime_current_blocker_reason{pipeline="audit_20",run_type="backfill",reason="fixture"}
+      values: 1+0x2
+    - series: bioetl_provider_current_cause{provider="audit_20",cause="fixture"}
+      values: 1+0x2
+    - series: bioetl_dq_current_reason{pipeline="audit_20",reason="fixture"}
+      values: 1+0x2
+    promql_expr_test:
+    - expr: count(max by (pipeline, run_type, reason) (bioetl_runtime_current_blocker_reason) > 0)
+      eval_time: 1m
+      exp_samples:
+      - labels: '{}'
+        value: 21
+    - expr: count(max by (provider, cause) (bioetl_provider_current_cause) > 0)
+      eval_time: 1m
+      exp_samples:
+      - labels: '{}'
+        value: 21
+    - expr: count(max by (pipeline, reason) (bioetl_dq_current_reason) > 0)
+      eval_time: 1m
+      exp_samples:
+      - labels: '{}'
+        value: 21
+  - name: audit-15127-obsolete-alert-history-link
+    interval: 30s
+    input_series: []
+    promql_expr_test:
+    - expr: (((count(((label_replace(label_join((ALERTS{alertname=~"BioETL.*",alertstate=~"firing|pending"} and (time() - timestamp(ALERTS)
+        < 75)),"history_key",";","alertname","pipeline","provider","instance","job","severity","run_type","entity","stage","invariant","event_type","operation","replay_capability","strict_requirement","status","drift_type","layer","ref_type","store","metric","anomaly_type","table","adapter","rule_group","workflow","reason","service","container","name","project","stack"),"history_key","$1;v2","history_key","(.*)")
+        and on(history_key) label_replace(vector(1),"history_key","obsolete;docker;scope","","")) or (label_replace(label_join((ALERTS{alertname=~"BioETL.*",alertstate=~"firing|pending"}
+        and (time() - timestamp(ALERTS) < 75)),"history_key",";","alertname","pipeline","provider","instance","job","severity","run_type","entity","stage","invariant","event_type","operation","replay_capability","strict_requirement","status","drift_type","layer","ref_type","store","metric","anomaly_type","table","adapter","rule_group","workflow","reason","service","container","name","project","stack"),"history_key","$1;v2","history_key","(.*)")
+        and on() (label_replace(vector(1),"history_key","obsolete;docker;scope","","") and on(history_key) vector(1))))) > 0)
+        * 0 + 3) or vector(4)) and on() ((bioetl_alert_rules_coverage and (time() - timestamp(bioetl_alert_rules_coverage) <
+        45))) and on() (label_replace(label_replace(vector(1),"history_key","obsolete;docker;scope","",""),"valid_scope","1","history_key","(^$|.*;v2)")
+        and on(valid_scope) label_replace(vector(1),"valid_scope","1","","")) or on() ((vector(1) unless on() (label_replace(label_replace(vector(1),"history_key","obsolete;docker;scope","",""),"valid_scope","1","history_key","(^$|.*;v2)")
+        and on(valid_scope) label_replace(vector(1),"valid_scope","1","",""))) * 0 + 6) or on() vector(5)
+      eval_time: 1m
+      exp_samples:
+      - labels: '{}'
+        value: 6

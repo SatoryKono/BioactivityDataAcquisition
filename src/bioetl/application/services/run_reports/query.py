@@ -273,8 +273,10 @@ def _mtime_report_candidate(
         return None
     try:
         return store.mtime(str(json_path)), json_path
-    except OSError:
+    except FileNotFoundError:
         return None
+    except OSError as exc:
+        raise RuntimeError("Run report index metadata could not be read") from exc
 
 
 def _canonical_report_run_id(run_id: str | None) -> str | None:

@@ -25,6 +25,7 @@ from bioetl.interfaces.http._selected_run_unavailable import bind_runtime_source
 from bioetl.interfaces.http.recent_pipeline_runs import (
     RECENT_TIMING_FIELDS,
     _present_page,
+    _row_matches_scope,
     _scope,
     list_recent_pipeline_runs,
     refresh_recent_timing,
@@ -155,9 +156,9 @@ class _ScopedPages:
             row = self._rows[index]
             if pipelines and row["pipeline"] not in pipelines:
                 continue
-            if workflows and row.get("workflow_id") not in workflows:
-                continue
-            if run_types and row.get("run_type") not in run_types:
+            if not _row_matches_scope(
+                row, workflows=workflows, run_types=run_types, lookup_run_id=""
+            ):
                 continue
             page.append(index)
             if len(page) == limit:

@@ -836,3 +836,94 @@ def test_recent_page_breaks_equal_start_ties_before_limit(tmp_path):
         assert [row["run_id"] for row in page] == ordered[:20]
     outside = _list(tmp_path, limit=20, lookup_run_id=ordered[-1])["items"]
     assert [row["run_id"] for row in outside] == [ordered[-1]]
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "label"),
+    [
+        ("run_id", str(UUID(int=99)), "REPORT IDENTITY MISMATCH"),
+        ("pipeline_name", "chembl_target", "REPORT IDENTITY MISMATCH"),
+        ("schema_version", "unsupported", "UNSUPPORTED REPORT SCHEMA"),
+    ],
+)
+def test_recent_report_refuses_unverified_artifact_outcomes(
+    tmp_path, field, value, label
+):
+    pipeline = "chembl_assay"
+    run_id = _report(tmp_path, pipeline, 1, started=NOW.isoformat(), mtime=1)
+    path = tmp_path / "pipeline" / pipeline / run_id / "pipeline-run-report.json"
+    original = json.loads(path.read_text(encoding="utf-8"))
+    assert _list(tmp_path, lookup_run_id=run_id)["items"][0]["status"] == "success"
+    target = original if field == "schema_version" else original["identity"]
+    target[field] = value
+    path.write_text(json.dumps(original), encoding="utf-8")
+
+    row = _list(tmp_path, lookup_run_id=run_id, pipeline=pipeline)["items"][0]
+    assert row["status"] == "unknown"
+    assert row["processing_status"] == label
+    assert row["report_identity_error"] == label
+    assert row["report_state"] == label
+    assert row["started_at"] is None
+
+
+def test_exact_run_without_workflow_parent_matches_selector_alias(tmp_path):
+    from dataclasses import replace
+
+    (tmp_path / "pipeline").mkdir()
+    manifest = replace(_manifest(2), launch_context={}, workflow_name=None)
+    catalog = Mock()
+    catalog.list_all.return_value = (manifest,)
+    for lookup in (None, str(manifest.run_id)):
+        rows = _list(
+            tmp_path,
+            manifest_port=catalog,
+            workflow=manifest.pipeline_name,
+            pipeline=manifest.pipeline_name,
+            run_type="backfill",
+            lookup_run_id=lookup,
+        )["items"]
+        assert len(rows) == 1
+        assert rows[0]["run_id"] == str(manifest.run_id)
+        assert rows[0]["workflow_id"] == "—"
+
+
+def test_stat_refusal_is_a_catalog_failure_not_an_empty_result(tmp_path):
+    run_id = _report(tmp_path, "chembl_assay", 1, started=NOW.isoformat(), mtime=1)
+    store = Mock(wraps=create_run_report_store())
+    store.mtime.side_effect = PermissionError("stat denied")
+    with pytest.raises(
+        RuntimeError, match="Run report index metadata could not be read"
+    ):
+        _list(tmp_path, lookup_run_id=run_id, store=store)
+    store.mtime.side_effect = FileNotFoundError("run removed")
+    assert (
+        _list(tmp_path, lookup_run_id=run_id, store=store)["index_state"]
+        == "valid_empty"
+    )
+
+
+def test_corrupt_report_preserves_the_independent_terminal_ledger_outcome(tmp_path):
+    manifest = _manifest(1)
+    pipeline = manifest.pipeline_name
+    run_id = _report(tmp_path, pipeline, 1, started=NOW.isoformat(), mtime=1)
+    path = tmp_path / "pipeline" / pipeline / run_id / "pipeline-run-report.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["identity"]["run_id"] = str(UUID(int=99))
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    catalog, ledger = Mock(), Mock()
+    catalog.list_all.return_value = (manifest,)
+    ledger.list_entries_by_run_id.return_value = [
+        RunLedgerEntry(
+            entry_id="failed",
+            manifest_id=manifest.manifest_id,
+            run_id=manifest.run_id,
+            event_type="run_failed",
+            occurred_at=NOW + timedelta(hours=1),
+            status="failed",
+        )
+    ]
+    row = _list(tmp_path, manifest_port=catalog, ledger_port=ledger)["items"][0]
+    assert row["status"] == "failed"
+    assert row["processing_status"] == "failed · ledger"
+    assert row["report_state"] == "REPORT IDENTITY MISMATCH"
+    assert row["completed_at"] == (NOW + timedelta(hours=1)).isoformat()

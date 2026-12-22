@@ -448,6 +448,18 @@ function fullRunIdentity(fields: Field[], row: number): string | undefined {
 function staleCatalogNotice(frame: DataFrame): string | undefined {
   const catalog = frame.fields.find((field) => field.name === 'catalog_label')
     ?? frame.fields.find((field) => label(field) === 'Pipeline');
+  const sourceMismatch = 'SOURCE IDENTITY MISMATCH';
+  const sourceNotice = frame.fields.find((field) => field.name === 'report_label')?.values.find(
+    (value) => typeof value === 'string' && value.startsWith(sourceMismatch),
+  );
+  const indexLabel = frame.fields.find((field) => field.name === 'index_label')?.values[0];
+  if (typeof sourceNotice === 'string') {
+    const refreshFailure = sourceNotice.split(' · ').slice(1, 3);
+    return refreshFailure[0] === 'REFRESH FAILED' ? `${sourceMismatch} · ${refreshFailure.join(' · ')}` : sourceMismatch;
+  }
+  if (typeof indexLabel === 'string' && indexLabel.startsWith(sourceMismatch)) {
+    return catalog?.values[0] === 'STALE · REFRESH FAILED' ? indexLabel : `${sourceMismatch} · No matching launches`;
+  }
   const emptyStale = catalog?.values[0] === 'STALE · REFRESH FAILED';
   if (emptyStale) {
     const index = frame.fields.find((field) => field.name === 'index_label')
