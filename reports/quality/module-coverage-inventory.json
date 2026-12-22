@@ -1,7 +1,7 @@
 {
-  "additive_coverage_xml_path": "reports/local/target-15153-sync-fix/coverage-target-candidate-loader.xml",
-  "additive_coverage_xml_sha256": "af16db8fa79ff3200a5a03e7dce619c850dfd8a0e9d161f130e25c8012f97500",
-  "additive_measured_module_count": 2,
+  "additive_coverage_xml_path": "reports/local/target-15153-sync-fix/coverage-target-candidate-embedded-loader.xml",
+  "additive_coverage_xml_sha256": "61402777fedec8f9b9ba4c3309d45870fe6430717f8fe12eebc38fb07b301b04",
+  "additive_measured_module_count": 1,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
   "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
@@ -8777,16 +8777,6 @@
       "module": "bioetl.composition.bootstrap.assembly.storage",
       "path": "src/bioetl/composition/bootstrap/assembly/storage.py",
       "source_lines": 298
-    },
-    {
-      "coverage_percent": 100.0,
-      "coverage_status": "fully_covered",
-      "covered_lines": 8,
-      "executable_lines": 8,
-      "missing_lines": 0,
-      "module": "bioetl.composition.bootstrap.assembly.target_candidate",
-      "path": "src/bioetl/composition/bootstrap/assembly/target_candidate.py",
-      "source_lines": 18
     },
     {
       "coverage_percent": 93.27,
@@ -37521,16 +37511,6 @@
       "source_lines": 298
     },
     {
-      "coverage_percent": 100.0,
-      "coverage_status": "fully_covered",
-      "covered_lines": 8,
-      "executable_lines": 8,
-      "missing_lines": 0,
-      "module": "bioetl.composition.bootstrap.assembly.target_candidate",
-      "path": "src/bioetl/composition/bootstrap/assembly/target_candidate.py",
-      "source_lines": 18
-    },
-    {
       "coverage_percent": 93.27,
       "coverage_status": "partially_covered",
       "covered_lines": 97,
@@ -57493,7 +57473,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "3fa84881874b4d00b7a46bfb9a1c2a679d31915b755d59e8eaa0d73959148236",
+  "source_tree_sha256": "6c128d2f2a1bb7fab475c603fc7ddb59fd49bca917234a3047b148ceb3b543d5",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
@@ -57648,10 +57628,10 @@
         "unmeasured_module_count": 0
       }
     },
-    "source_module_count": 2874,
+    "source_module_count": 2873,
     "status_counts": {
       "coverage_xml_missing": 0,
-      "fully_covered": 2589,
+      "fully_covered": 2588,
       "no_executable_lines": 1,
       "partially_covered": 284,
       "uncovered": 0,
