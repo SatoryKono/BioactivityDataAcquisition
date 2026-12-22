@@ -169,7 +169,7 @@ class Catalog:
             {
                 v
                 for v in numbers
-                if re.fullmatch(r"[1-7](?:\.(?:[0-9]+|n[0-9]+|-)){3}", v)
+                if re.fullmatch(r"[1-7](?:\.(?:\d+|n\d+|-)){3}", v, flags=re.ASCII)
             }
         )
         if not codes:

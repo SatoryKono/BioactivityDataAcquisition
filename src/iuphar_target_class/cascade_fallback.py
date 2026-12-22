@@ -210,6 +210,23 @@ class Resolver:
         entry = protein if composite else None
         if entry and accessions != [entry.accession]:
             return None
+        direct = self._resolve_direct(row, entry, composite, blocked, independent)
+        if direct is not None:
+            return direct
+        label, _ = select_working_subclass(
+            self.policy, parent, (), composite=composite, blocked_evidence=blocked
+        )
+        return Hit(label, 7, "frozen_parent_mode") if label else None
+
+    def _resolve_direct(
+        self,
+        row: Row,
+        entry: Protein | None,
+        composite: bool,
+        blocked: frozenset[str],
+        independent: frozenset[str],
+    ) -> Hit | None:
+        parent = str(row["effective_class"])
         for hit in _hits(self.catalog, row, entry):
             if hit is None or self.catalog.parents.get(hit.label) != parent:
                 continue
@@ -226,7 +243,4 @@ class Resolver:
             )
             if (label, reason) == (hit.label, f"step_{hit.step}"):
                 return hit
-        label, _ = select_working_subclass(
-            self.policy, parent, (), composite=composite, blocked_evidence=blocked
-        )
-        return Hit(label, 7, "frozen_parent_mode") if label else None
+        return None

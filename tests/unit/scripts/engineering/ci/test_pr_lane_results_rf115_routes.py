@@ -81,3 +81,21 @@ def test_candidate_15157_route() -> None:
             in report["selected"]
         )
         assert not report["covers_full_suite"]
+
+
+def test_candidate_15153_routes() -> None:
+    paths = [
+        "reports/evidence/15153/README.md",
+        "reports/evidence/15153/rf004-baseline-audit.csv",
+        "reports/evidence/15153/step7-standalone-guarded.csv",
+        "src/iuphar_target_class/cascade_catalog.py",
+        "src/iuphar_target_class/cascade_fallback.py",
+    ]
+    for path in paths:
+        assert (ROOT / path).is_file()
+        report = build_shadow_compare([path], repo_root=ROOT)
+        assert (
+            "tests/unit/iuphar_target_class/test_cascade_candidate.py"
+            in report["selected"]
+        )
+        assert not report["covers_full_suite"]
