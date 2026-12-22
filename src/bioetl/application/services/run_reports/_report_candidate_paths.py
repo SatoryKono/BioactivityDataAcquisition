@@ -1,5 +1,7 @@
 """Report candidate metadata lookup through the caller-owned store."""
 
+from __future__ import annotations
+
 from pathlib import Path
 
 from bioetl.domain.ports import RunReportStorePort
