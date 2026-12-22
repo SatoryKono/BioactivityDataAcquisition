@@ -15,7 +15,11 @@ from bioetl.domain.normalization.target_cascade_contract import (
     CASCADE_SOURCE,
     PROTEIN_CLASS_SHA256,
 )
-from bioetl.domain.normalization.target_owner_review import OwnerReview, owner_reviews
+from bioetl.domain.normalization.target_owner_review import (
+    OwnerReview,
+    owner_reviews,
+    project_owner,
+)
 from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.target_candidate_admission import (
     load_candidate_policy,
@@ -42,6 +46,7 @@ class CandidateCascade:
     resolver: Resolver
     reviews: Mapping[str, OwnerReview]
     protein_classes: ProteinClassCatalog | None = None
+    composite_reviews: Mapping[str, OwnerReview] | None = None
 
     @staticmethod
     def _terminal(prior: dict[str, object], reason: str) -> dict[str, str | None]:
@@ -51,6 +56,23 @@ class CandidateCascade:
             "candidate_step8": {"reason": reason, "decision": "preserve_nullable"},
         }
         return {"target_subclass_evidence": serialize_json_canonical(evidence)}
+
+    def _review_for(
+        self, row: Mapping[str, object], *, composite: bool
+    ) -> OwnerReview | None:
+        reviews = (
+            self.reviews
+            if not composite or self.composite_reviews is None
+            else self.composite_reviews
+        )
+        return reviews.get(str(row.get("target_id")))
+
+    def project_owner(
+        self, row: Mapping[str, object], *, composite: bool
+    ) -> dict[str, str | None] | None:
+        """Apply an externally admitted operation before independent fallbacks."""
+        review = self._review_for(row, composite=composite)
+        return project_owner(review, row, self.resolver.policy, composite=composite)
 
     def project(
         self, row: Mapping[str, object], *, composite: bool
@@ -62,7 +84,7 @@ class CandidateCascade:
         prior = json.loads(raw)
         if not isinstance(prior, dict):
             return {}
-        review = self.reviews.get(str(row.get("target_id")))
+        review = self._review_for(row, composite=composite)
         if review is not None and review.blocked_evidence:
             # No independent review packet is admitted for this immutable release.
             # Preserve the exact reason and forbid every cascade step, including mode.
@@ -183,15 +205,17 @@ def load_candidate_cascade(
     policy = load_candidate_policy(root, profile)
     candidate = root / "candidate-v4"
     catalog = Catalog.load((candidate / "cascade-v1.jsonl").read_bytes(), policy)
-    reviews = owner_reviews(
-        (candidate / "owner-decisions-v1.jsonl").read_bytes(),
-        policy,
-        layer="target_gold",
+    owner_raw = (candidate / "owner-decisions-v1.jsonl").read_bytes()
+    reviews = owner_reviews(owner_raw, policy, layer="target_silver")
+    joined_reviews = owner_reviews(
+        owner_raw, policy, layer="composite_silver_classification_projection"
     )
     protein_classes = ProteinClassCatalog.load(
         (candidate / "chembl-protein-class-v1.json").read_bytes()
     )
-    return CandidateCascade(Resolver(catalog, policy), reviews, protein_classes)
+    return CandidateCascade(
+        Resolver(catalog, policy), reviews, protein_classes, joined_reviews
+    )
 
 
 def load_for_contract(

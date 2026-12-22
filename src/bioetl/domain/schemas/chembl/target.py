@@ -295,4 +295,5 @@ TargetSchemaV40 = build_target_effective_subclass_model(
     "TargetSchemaV40",
     __name__,
     projection_version=EFFECTIVE_SUBCLASS_V4_VERSION,
+    owner_layer="target_silver",
 )

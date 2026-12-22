@@ -81,6 +81,7 @@ ChEMBLTargetGoldSchemaV40 = cast(
         "ChEMBLTargetGoldSchemaV40",
         __name__,
         projection_version=EFFECTIVE_SUBCLASS_V4_VERSION,
+        owner_layer="target_gold",
     ),
 )
 

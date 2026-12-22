@@ -27,12 +27,16 @@ import json
 import os
 import re
 import sys
+from contextlib import AbstractContextManager, nullcontext
 from datetime import date
 from pathlib import Path
 
 import yaml
 from pydantic_settings import SettingsConfigDict
-from typing import Any, TypedDict
+from typing import TYPE_CHECKING, Any, TypedDict
+
+if TYPE_CHECKING:
+    from bioetl.domain.normalization.target_owner_projection import OwnerQualification
 
 from bioetl.composition.bootstrap.assembly.target_classification_identity import (
     build_composite_runtime_policy,
@@ -1209,12 +1213,97 @@ def _qualification_command(
     return command
 
 
+def _owner_receipt_path(root: Path, name: str) -> Path:
+    """Read only the explicitly prepared owner receipt inside the fresh attempt."""
+    path = root / "owner-review-v2" / name
+    if not path.is_file() or any(
+        part.is_symlink() or part.is_junction() for part in (path, *path.parents)
+    ):
+        raise ValueError("Owner receipt must be a regular local qualification file")
+    return path
+
+
+def _owner_qualification_context(
+    root: Path, configs: Path, physical: str, pins: tuple[str, str] | None
+) -> AbstractContextManager[OwnerQualification | None]:
+    """Bind the separate formal review and write gate before any runtime writes."""
+    if pins is None:
+        return nullcontext()
+    if physical != "4.0.0":
+        raise ValueError("Owner admission is available only in isolated Target 4.0.0")
+    from bioetl.domain.normalization.target_candidate_policy import CandidatePolicy
+    from bioetl.domain.normalization.target_owner_projection import owner_qualification
+    from bioetl.domain.normalization.target_owner_release import verify_owner_release
+
+    candidate = configs / "reference/iuphar/candidate-v4"
+    policy = CandidatePolicy((candidate / "admission-v1.json").read_bytes())
+    review_pin, write_pin = pins
+    authorized = verify_owner_release(
+        (candidate / "owner-decisions-v1.jsonl").read_bytes(),
+        policy,
+        review_raw=_owner_receipt_path(root, "independent-review.json").read_bytes(),
+        review_sha256=review_pin,
+        write_raw=_owner_receipt_path(root, "write-admission.json").read_bytes(),
+        write_sha256=write_pin,
+    )
+    return owner_qualification(authorized)
+
+
+def _write_owner_qualification_audit(
+    root: Path,
+    scope: OwnerQualification,
+    pins: tuple[str, str],
+    exit_code: int,
+    kind: str,
+) -> None:
+    """Record actual per-layer dispositions after the isolated invocation."""
+    layers = ["target_silver", "target_gold"]
+    if kind == "composite":
+        layers.extend(
+            (
+                "composite_silver_classification_projection",
+                "composite_gold_classification_projection",
+            )
+        )
+    dispositions = {
+        layer: {
+            key: scope.dispositions.get(layer, {}).get(key, "NOT_OBSERVED")
+            for key in scope.authorizations
+        }
+        for layer in layers
+    }
+    with (root / "owner-admission-audit.json").open("x", encoding="utf-8") as stream:
+        json.dump(
+            {
+                "schema": "bioetl_owner_qualification_audit_v1",
+                "review_release_sha256": pins[0],
+                "write_admission_sha256": pins[1],
+                "exit_code": exit_code,
+                "production_cutover": False,
+                "physical_readback": "NOT_RUN",
+                "dispositions": dispositions,
+            },
+            stream,
+            indent=2,
+            sort_keys=True,
+        )
+        stream.write("\n")
+
+
 def _run_subclass_qualification(
-    kind: str, root: Path, bronze_date: date, *, full_cohort: bool = False
+    kind: str,
+    root: Path,
+    bronze_date: date,
+    *,
+    full_cohort: bool = False,
+    owner_pins: tuple[str, str] | None = None,
 ) -> int:
     layout, destinations = _qualification_layout(root)
     _validate_qualification_root(root, layout, destinations)
     physical = _qualification_table_contract(kind, layout["configs"])
+    owner_context = _owner_qualification_context(
+        root, layout["configs"], physical, owner_pins
+    )
     command = _qualification_command(
         kind, physical, bronze_date, full_cohort=full_cohort
     )
@@ -1248,8 +1337,13 @@ def _run_subclass_qualification(
             composite=composite,
             table_contract=physical,
         )
-    with qualification:
-        return int(cli.main(args=command, standalone_mode=False) or 0)
+    with qualification, owner_context as owner_scope:
+        exit_code = int(cli.main(args=command, standalone_mode=False) or 0)
+        if owner_scope is not None and owner_pins is not None:
+            _write_owner_qualification_audit(
+                root, owner_scope, owner_pins, exit_code, kind
+            )
+        return exit_code
 
 
 def _qualify_subclasses(argv: list[str]) -> int:
@@ -1265,10 +1359,29 @@ def _qualify_subclasses(argv: list[str]) -> int:
         action="store_true",
         help="Process the full selected local Bronze cache for Target 3.7.0 or 4.0.0",
     )
+    parser.add_argument(
+        "--owner-review-sha256",
+        help="Separately approved formal independent-review receipt SHA-256",
+    )
+    parser.add_argument(
+        "--owner-write-admission-sha256",
+        help="Separately owner-approved qualification write-admission receipt SHA-256",
+    )
     args = parser.parse_args(argv)
+    pins = None
+    if args.owner_review_sha256 or args.owner_write_admission_sha256:
+        if not args.owner_review_sha256 or not args.owner_write_admission_sha256:
+            parser.error(
+                "Owner qualification requires both independently approved receipt pins"
+            )
+        pins = (args.owner_review_sha256, args.owner_write_admission_sha256)
     try:
         return _run_subclass_qualification(
-            args.kind, args.attempt_root, args.bronze_date, full_cohort=args.full_cohort
+            args.kind,
+            args.attempt_root,
+            args.bronze_date,
+            full_cohort=args.full_cohort,
+            owner_pins=pins,
         )
     except (OSError, ValueError) as exc:
         parser.error(str(exc))

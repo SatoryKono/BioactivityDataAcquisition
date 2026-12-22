@@ -48,6 +48,12 @@ from bioetl.domain.normalization.target_subclass_reviews import (
     TRANSPORTER_ROLE_REVIEWS,
     SubclassReview,
 )
+from bioetl.domain.normalization.target_working_subclass_sync import (
+    owner_evidence as owner_evidence,
+)
+from bioetl.domain.normalization.target_working_subclass_sync import (
+    owner_source_row as owner_source_row,
+)
 
 type _Record = Mapping[str, object]
 
@@ -273,6 +279,7 @@ def valid_effective_subclasses(
     *,
     projection_version: str = EFFECTIVE_SUBCLASS_VERSION,
     accepted: Mapping[str, str | None] | None = None,
+    owner_layer: str | None = None,
 ) -> bool:
     """Validate both the admitted source decision and version-specific projection."""
     try:
@@ -281,7 +288,7 @@ def valid_effective_subclasses(
             and not _valid_candidate_labels(row)
         ):
             return False
-        if not valid_subclass_decision(row, accepted=accepted):
+        if not valid_subclass_decision(row, accepted=accepted, owner_layer=owner_layer):
             return False
         return _matches_projection(row, projection_version)
     except (KeyError, ValueError, TypeError):
@@ -289,7 +296,7 @@ def valid_effective_subclasses(
 
 
 def _matches_projection(row: _Record, projection_version: str) -> bool:
-    if row.get("target_subclass_status") == OWNER_STATUS:
+    if row.get("target_subclass_status") == OWNER_STATUS or owner_evidence(row):
         return projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
     candidate = candidate_projection_match(row, projection_version)
     if candidate is not None:

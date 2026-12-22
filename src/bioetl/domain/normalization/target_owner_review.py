@@ -21,6 +21,9 @@ from bioetl.domain.normalization.target_classification_correction import (
     WorkingSubclassSync,
     admitted_working_subclasses,
 )
+from bioetl.domain.normalization.target_owner_projection import (
+    project_owner as project_owner,
+)
 
 type Row = Mapping[str, object]
 _SYNC = "SYNC_WORKING_SUBCLASS"

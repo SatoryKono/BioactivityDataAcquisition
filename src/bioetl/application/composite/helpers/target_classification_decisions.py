@@ -196,7 +196,10 @@ class TargetDecisionSnapshot:
             accepted = self._rows[target]
             # Candidate validation covers all persisted fields, aliases and EC.
             if not valid_effective_subclasses(
-                row, accepted=accepted, projection_version=self._projection_version
+                row,
+                accepted=accepted,
+                projection_version=self._projection_version,
+                owner_layer="composite_silver_classification_projection",
             ):
                 raise ValueError("invalid candidate target decision before hashing")
 
@@ -239,7 +242,11 @@ def seal_decisions(
     ):
         raise ValueError("invalid effective Enzyme subclass before merged Silver write")
     if validate_effective_subclass and not all(
-        valid_effective_subclasses(row, projection_version=projection_version)
+        valid_effective_subclasses(
+            row,
+            projection_version=projection_version,
+            owner_layer="composite_silver_classification_projection",
+        )
         for row in sealed.iter_rows(named=True)
     ):
         raise ValueError("invalid effective target subclass before merged Silver write")

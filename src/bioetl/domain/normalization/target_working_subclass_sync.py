@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from collections.abc import Mapping
 from contextvars import ContextVar
 
@@ -21,6 +22,18 @@ _FIELDS = target_classification_fields_for_version("4.0.0")
 _SEALED: ContextVar[tuple[str, Mapping[str, Row]] | None] = ContextVar(
     "candidate_sync", default=None
 )
+_QUALIFIED: ContextVar[Mapping[str, Mapping[str, Row]] | None] = ContextVar(
+    "qualified_owner_projections", default=None
+)
+
+
+def candidate_numeric_identity(value: object) -> str:
+    """Canonicalize integral component and taxon IDs across input/storage types."""
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    if not re.fullmatch(r"[1-9]\d*", str(value), flags=re.ASCII):
+        raise ValueError("invalid component or taxonomy")
+    return str(value)
 
 
 def consistent_accessions(row: Row, accession: str) -> bool:
@@ -40,16 +53,60 @@ def consistent_accessions(row: Row, accession: str) -> bool:
     )
 
 
-def matches_working_sync(row: Row) -> bool:
+def owner_seal_fields(row: Row) -> dict[str, object]:
+    """Retain only classification and identity fields needed at the write boundary."""
+    fields = (
+        *_FIELDS,
+        "target_id",
+        "entity_id",
+        "target_type",
+        "taxonomy_id",
+        "primary_component_id",
+        "target_components",
+        "component_descriptions",
+        "component_accessions",
+        "uniprot_accession",
+    )
+    return {key: row[key] for key in fields if key in row}
+
+
+def owner_source_row(row: Row) -> Row:
+    """Bind the deterministic ChEMBL entity key before metadata materialization."""
+    if "entity_id" not in row and isinstance(row.get("target_id"), str):
+        return {**row, "entity_id": f"chembl:{row['target_id']}"}
+    return row
+
+
+def owner_evidence(row: Row) -> bool:
+    """Identify a versioned owner decision or annotation requiring sealed replay."""
+    raw = row.get("target_subclass_evidence")
+    if not isinstance(raw, str):
+        return False
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        return False
+    return isinstance(data, dict) and "owner_admission" in data
+
+
+def matches_working_sync(row: Row, *, layer: str | None = None) -> bool:
     """Refuse self-certified evidence, stale aliases and unbound owner labels."""
     scope = _SEALED.get()
-    if scope is None:
+    if scope is not None:
+        original_layer, projections = scope
+        if layer is not None and layer != original_layer:
+            return False
+        expected = projections.get(str(row.get("target_id")))
+        return expected is not None and _matches_sealed_fields(
+            row, expected, original_layer
+        )
+    qualified = _QUALIFIED.get()
+    # Actual write/DQ paths identify their physical layer. Generic readers must
+    # restore a layer-specific qualification context before accepting evidence.
+    if qualified is None or layer is None:
         return False
-    layer, projections = scope
-    expected = projections.get(str(row.get("target_id")))
-    if expected is None:
-        return False
-    return _matches_sealed_fields(row, expected, layer)
+    expected = qualified.get(layer, {}).get(str(row.get("target_id")))
+    return expected is not None and _matches_sealed_fields(row, expected, layer)
 
 
 def has_unbound_candidate_axis(row: Row, accepted: Row, prefix: str) -> bool:
@@ -93,7 +150,9 @@ def _matches_sealed_fields(row: Row, expected: Row, layer: str) -> bool:
     required.update(set(fields).intersection(expected))
     accession = json.loads(str(expected["target_subclass_evidence"]))["accession"]
     return (
-        required.issubset(row)
+        not has_unbound_candidate_axis(row, expected, "")
+        and not has_unbound_candidate_axis(row, expected, "chembl.target.")
+        and required.issubset(row)
         and consistent_accessions(row, accession)
         and _matches_aliases(row, expected)
     )
@@ -111,17 +170,31 @@ def _matches_aliases(row: Row, expected: Row) -> bool:
         "component_descriptions",
     )
     return all(
-        row[alias] == expected.get(field)
+        _same_sealed_field(field, row[alias], expected.get(field))
         for field in fields
         for alias in (field, "chembl.target." + field)
         if alias in row
     )
 
 
+def _same_sealed_field(field: str, actual: object, expected: object) -> bool:
+    if field in {"taxonomy_id", "primary_component_id"}:
+        try:
+            return candidate_numeric_identity(actual) == candidate_numeric_identity(
+                expected
+            )
+        except ValueError:
+            return False
+    return actual == expected
+
+
 def matches_owner(
-    row: Mapping[str, object], accepted: Mapping[str, str | None] | None
+    row: Mapping[str, object],
+    accepted: Mapping[str, str | None] | None,
+    *,
+    layer: str | None = None,
 ) -> bool:
     """Require a matching active projection and, where supplied, source receipt."""
-    return matches_working_sync(row) and (
+    return matches_working_sync(row, layer=layer) and (
         accepted is None or accepted.items() <= row.items()
     )

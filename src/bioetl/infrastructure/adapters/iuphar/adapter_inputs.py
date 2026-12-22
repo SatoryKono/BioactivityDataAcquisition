@@ -9,6 +9,8 @@ from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationResult,
 )
 from bioetl.domain.normalization.target_effective_subclass import (
+    owner_evidence,
+    owner_source_row,
     valid_effective_subclasses,
 )
 from iuphar_target_class.bioetl_input import (
@@ -61,8 +63,15 @@ def verify_candidate_projection(
     )
     expected = classify(source)
     row = {**item.business_data, **result.projection}
+    if owner_evidence(row):
+        row = owner_source_row(row)
     if not valid_effective_subclasses(
-        row, accepted=expected.projection, projection_version=projection_version
+        row,
+        accepted=expected.projection,
+        projection_version=projection_version,
+        owner_layer="composite_silver_classification_projection"
+        if joined
+        else "target_silver",
     ):
         raise ValueError("invalid candidate target decision before write")
 

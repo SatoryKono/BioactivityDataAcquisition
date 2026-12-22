@@ -289,13 +289,18 @@ def _validate_subclass_decision(row: Mapping[str, object], labels: list[str]) ->
 
 
 def valid_subclass_decision(
-    row: Mapping[str, object], *, accepted: Mapping[str, str | None] | None = None
+    row: Mapping[str, object],
+    *,
+    accepted: Mapping[str, str | None] | None = None,
+    owner_layer: str | None = None,
 ) -> bool:
     """Check official vocabulary, nullable groups and evidence as a single decision."""
     try:
         labels = _official_labels(row)
-        if row.get("target_subclass_status") == "owner_approved":
-            return sync.matches_owner(row, accepted)
+        if row.get("target_subclass_status") == "owner_approved" or sync.owner_evidence(
+            row
+        ):
+            return sync.matches_owner(row, accepted, layer=owner_layer)
         return (
             _persisted_fields_canonical(row)
             and _validate_subclass_decision(row, labels)

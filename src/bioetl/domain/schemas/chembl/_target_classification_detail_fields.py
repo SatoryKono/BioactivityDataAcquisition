@@ -140,6 +140,7 @@ def build_target_effective_subclass_model(
     *,
     gold_contract_version: str | None = None,
     projection_version: str | None = None,
+    owner_layer: str | None = None,
 ) -> type[pa.DataFrameModel]:
     """Require a complete versioned effective Enzyme and Transporter decision."""
     from bioetl.domain.normalization.target_composite_gold_validation import (
@@ -166,7 +167,10 @@ def build_target_effective_subclass_model(
     @pa.dataframe_check
     def effective_subclass(_cls: type, frame: pd.DataFrame) -> pd.Series:
         return _check_target_rows(
-            frame, lambda row: validate(row, projection_version=version)
+            frame,
+            lambda row: validate(
+                row, projection_version=version, owner_layer=owner_layer
+            ),
         )
 
     descriptions = {EFFECTIVE_SUBCLASS_MARKER: Series[str]}
