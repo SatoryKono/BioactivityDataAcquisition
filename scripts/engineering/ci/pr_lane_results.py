@@ -4450,6 +4450,9 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/15157/nuclear-review.csv": (
         "tests/unit/iuphar_target_class/test_nuclear_candidate.py",
     ),
+    "reports/evidence/15156/replacement-criterion-v1/": (
+        "tests/unit/iuphar_target_class/test_rf005_criterion_15156.py",
+    ),
     "reports/evidence/15153/": (
         "tests/unit/iuphar_target_class/test_cascade_candidate.py",
     ),

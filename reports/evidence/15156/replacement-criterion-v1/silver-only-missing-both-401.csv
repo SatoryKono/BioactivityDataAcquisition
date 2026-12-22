@@ -1,0 +1,402 @@
+cohort,target_id,pref_name,taxonomy_id,component_id,component_accessions,effective_class,target_working_subclass,decision_status,component_missing,relation_rows,mapped_class,mapped_label,disposition
+silver_only,CHEMBL1075024,Enoyl-(Acyl-carrier-protein) reductase,1313,4039.0,"[""Q9FBC5""]",,,unresolved,False,1,Enzyme,Oxidoreductase,MAPPED_CANDIDATE
+silver_only,CHEMBL1075062,Thymidine kinase,10325,4161.0,"[""A3RLP8""]",,,unresolved,False,1,Enzyme,Transferase,MAPPED_CANDIDATE
+silver_only,CHEMBL1075074,ATP synthase subunit a,83333,4220.0,"[""P0AB98""]",,,unresolved,False,1,Transporter,F-type ATPases,MAPPED_CANDIDATE
+silver_only,CHEMBL1075077,Translation initiation factor IF-3,83333,4223.0,"[""P0A707""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1075091,Core antigen,10407,4237.0,"[""Q03732""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1075128,N1L,10245,4067.0,"[""Q49PX0""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1075159,Beta-lactamase,470,4241.0,"[""Q8RLA6""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL1075205,HTH-type transcriptional regulator ExsA,208964,4403.0,"[""P26993""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1075206,Cell division protein FtsZ,208964,4404.0,"[""P47204""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1075207,Transcriptional activator protein LasR,208964,4405.0,"[""P25084""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1075209,Heme oxygenase,287,4407.0,"[""O69002""]",,,unresolved,False,1,Enzyme,Oxidoreductase,MAPPED_CANDIDATE
+silver_only,CHEMBL1075213,PhzR,287,4411.0,"[""Q9RMS5""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1075259,Alpha-hemolysin,1280,4566.0,"[""P09616""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1075313,Hemagglutinin,211044,3911.0,"[""P03452""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1163105,Multidrug resistance protein CDR2,237561,5493.0,"[""P78595""]",,,unresolved,False,1,Transporter,ABC,MAPPED_CANDIDATE
+silver_only,CHEMBL1163109,Multidrug resistance protein CDR1,5476,5497.0,"[""P43071""]",,,unresolved,False,1,Transporter,ABC,MAPPED_CANDIDATE
+silver_only,CHEMBL1250353,Phosphate system positive regulatory protein PHO81,559292,5178.0,"[""P17442""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1250368,Enoyl-acyl carrier reductase,5811,5226.0,"[""Q6UCJ9""]",,,unresolved,False,1,Enzyme,Oxidoreductase,MAPPED_CANDIDATE
+silver_only,CHEMBL1250370,"Protease, putative",36329,5228.0,"[""Q8I1Y2""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1255122,Metallo-beta-lactamase VIM-11,287,4804.0,"[""C7DTR7""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL1255133,Penicillin-binding protein 2B,170187,4813.0,"[""P0A3M5""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1255136,Heat shock protein SSA2,237561,4816.0,"[""P46587""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1255138,Penicillin-binding protein 2X,171101,5342.0,"[""P59676""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1255151,AmpC,562,4820.0,"[""Q83TT7""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL1287593,Penicillin-binding protein 4,93062,5290.0,"[""A0A0H2WY27""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL1287594,Cell division inhibitor SulA,83333,5291.0,"[""P0AFZ5""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1287597,Metallo-beta-lactamase,155892,5294.0,"[""Q8KKG1""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL1287598,THIN-B proetin,29581,5295.0,"[""Q9AEF9""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1293228,Streptokinase A,301447,5144.0,"[""P10520""]",,,unresolved,False,1,Enzyme,Kinase,MAPPED_CANDIDATE
+silver_only,CHEMBL1293251,ATP-dependent molecular chaperone HSP82,294748,4926.0,"[""C4YTQ8""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1293269,NS3,3052230,4972.0,"[""A3EZJ3""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL1293272,Chaperone protein dnaK,562,4974.0,"[""C3TRK2""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1293280,Lytic switch protein BZLF1,10377,5004.0,"[""P03206""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1293282,Protein Rev,11706,5006.0,"[""P04618""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1293283,Protein Rev,11705,5007.0,"[""P05866""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1293284,Protein GrpE,83333,5008.0,"[""P09372""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1293303,Nonstructural protein 1,382835,5154.0,"[""Q194T2""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1293305,Genome polyprotein,3052230,5155.0,"[""Q2Q167""]",,,unresolved,False,5,,,UNKNOWN_PARENT
+silver_only,CHEMBL1293307,3C-like protease,11120,5137.0,"[""Q3Y5H1""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1293311,Envelope glycoprotein gp160,11676,5186.0,"[""Q6QLK5""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1293315,Acetyl-CoA acetyltransferase/HMG-CoA reductase,1351,5190.0,"[""Q9FD70""]",,,requires_review,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1641346,Putative uncharacterized protein atpE,1772,5271.0,"[""Q5TIX5""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1667672,"D,D-carboxypeptidase",1352,5413.0,"[""Q7BI95""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1667687,Calmodulin,559292,5278.0,"[""P06787""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1681612,QacEdelta1 SMR family efflux pump,470,4940.0,"[""Q2FD83""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1681613,Multidrug resistance protein MdtK,83333,4941.0,"[""P37340""]",,,unresolved,False,1,Transporter,ABC,MAPPED_CANDIDATE
+silver_only,CHEMBL1681614,Multidrug efflux pump subunit AcrB,83333,4942.0,"[""P31224""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1681616,Accessory gene regulator protein A,1280,4944.0,"[""P0A0I7""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1681630,Reverse transcriptase,11709,5201.0,"[""Q06347""]",,,requires_review,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1697660,Snq2p,643680,4871.0,"[""C8Z4T0""]",,,unresolved,False,2,,,UNKNOWN_PARENT
+silver_only,CHEMBL1697661,Cysteine protease falcipain-3,5833,4872.0,"[""Q9NAW4""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL1697664,Nicotinamidase/pyrazinamidase,1772,4875.0,"[""Q9ZHK8""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1741163,ORF 73,37296,5209.0,"[""O40947""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1741172,Large ribosomal subunit protein eL19A,559292,5526.0,"[""P0CX82""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1741178,General amino acid permease AGP1,559292,5328.0,"[""P25376""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1741180,Mitochondrial import inner membrane translocase subunit TIM23,559292,5330.0,"[""P32897""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1741194,Mitochondrial import inner membrane translocase subunit TIM10,559292,5384.0,"[""P87108""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1741198,Ribosome maturation protein SDO1,559292,5528.0,"[""Q07953""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1741204,Chaperone protein DnaK,273123,5393.0,"[""Q66ET0""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1744487,Regulatory protein BlaR1,1402,5029.0,"[""P12287""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1764934,Hemagglutinin-neuraminidase,12730,5325.0,"[""Q06992""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1772929,HTH-type transcriptional regulator EthR,1773,4867.0,"[""P9WMC1""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1777,Cytochrome b,5833,67.0,"[""Q02768""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1795084,V-type proton ATPase subunit c',559292,5048.0,"[""P32842""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL1795086,HSP90,36329,5050.0,"[""Q8IL32""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1795089,Latent membrane protein 1,10377,5053.0,"[""P03230""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1795092,"HSP40, subfamily A, putative",36329,5056.0,"[""Q8IL88""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1795101,Peptide deformylase,562,4889.0,"[""Q9JN24""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1795154,"Beta 1,3 N-acetylglucosaminyltransferase",487,5641.0,"[""Q8KHG4""]",,,unresolved,False,1,Enzyme,Transferase,MAPPED_CANDIDATE
+silver_only,CHEMBL1795156,"Hydrolase, alpha/beta hydrolase fold family",1773,5643.0,"[""O69638""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL1795164,CviR transcriptional regulator,536,5565.0,"[""D3W065""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1923,Histidine-rich protein PFHRP-II,5833,239.0,"[""P05227""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1928,Large envelope protein,489449,247.0,"[""P31873""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1932894,Matrix protein 2,11320,5721.0,"[""P06821""]",,,unresolved,False,1,Ion Channel,Other ion channels,MAPPED_CANDIDATE
+silver_only,CHEMBL1932897,Hemagglutinin,387139,5736.0,"[""P03437""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1938206,Precursor of the S-layer proteins,272563,5694.0,"[""Q183M8""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL1938227,Met repressor,562,5779.0,"[""C3SIU2""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2007621,Benomyl/methotrexate resistance protein,5476,5792.0,"[""P28873""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2007623,PglD,197,5794.0,"[""O86157""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2010633,Protein E6,333760,5822.0,"[""P03126""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2011,Fatty acid synthase,1773,341.0,"[""P95029""]",,,unresolved,False,1,Enzyme,Transferase,MAPPED_CANDIDATE
+silver_only,CHEMBL2013,Dihydropteroate synthetase,5833,343.0,"[""Q25704""]",,,unresolved,False,1,Enzyme,Transferase,MAPPED_CANDIDATE
+silver_only,CHEMBL2037,"Beta-1,3-glucan synthase",5476,374.0,"[""O13383""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2052,Matrix protein 2,381517,392.0,"[""P0DOF8""]",,,unresolved,False,1,Ion Channel,Other ion channels,MAPPED_CANDIDATE
+silver_only,CHEMBL2146310,Aberrant vpr protein,11676,6777.0,"[""Q77YF9""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2146314,Transcription factor SKN7,559292,6781.0,"[""P38889""]",,,requires_review,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2146316,Putative uncharacterized protein,5691,6783.0,"[""Q57TT1""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2163179,HTH-type transcriptional regulator EthR,246196,6858.0,"[""A0R666""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2321620,AcrB protein,548,7241.0,"[""Q9AEG1""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2331056,HTH-type transcriptional regulator MgrA,1280,7288.0,"[""P0C1S0""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2346485,Streptokinase,1314,7306.0,"[""P96471""]",,,unresolved,False,1,Enzyme,Kinase,MAPPED_CANDIDATE
+silver_only,CHEMBL2362987,Transmembrane glycoprotein gp41,12721,7333.0,"[""O40239""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2363090,Small ribosomal subunit protein bS18,83333,7434.0,"[""P0A7T7""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2363119,Large ribosomal subunit protein bL28,83333,7463.0,"[""P0A7M2""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2363121,Large ribosomal subunit protein uL2,83333,7465.0,"[""P60422""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2364,Hepatitis C virus NS4A protein,3052230,706.0,"[""D2K2A8""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2364165,Fusion glycoprotein F0,11250,7808.0,"[""Q89535""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2364670,Beta-lactamase TEM,2,405.0,"[""P62593""]",,,requires_review,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL2366448,Hemagglutinin,11320,8003.0,"[""K7N5L2""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2366489,Bifunctional dihydrofolate reductase-thymidylate synthase,5807,8044.0,"[""Q27552""]",,,unresolved,False,2,,,UNKNOWN_PARENT
+silver_only,CHEMBL2366504,Structural capsid protein,11676,8059.0,"[""Q76129""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2366505,Integrase,11676,8060.0,"[""Q76353""]",,,unresolved,False,2,,,UNKNOWN_PARENT
+silver_only,CHEMBL2366516,Reverse transcriptase,11676,8071.0,"[""Q9WKE8""]",,,requires_review,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2366517,Protease,11676,8072.0,"[""Q9YQ12""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL2396504,Envelope glycoprotein gp160,11691,8166.0,"[""P19550""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2417349,Cell division protein FtsZ,1423,8198.0,"[""A5Z1V5""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL2424500,Transcriptional regulator MvfR,652611,8205.0,"[""A0A072ZLE6""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL243,Human immunodeficiency virus type 1 protease,11676,314.0,"[""Q72874""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL247,Human immunodeficiency virus type 1 reverse transcriptase,11676,375.0,"[""Q72547""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL2549,Penicillin-binding protein 4,1280,888.0,"[""P72355""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL2857,Human rhinovirus A protease,169066,1187.0,"[""Q4U254""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL3112386,HTH-type quorum-sensing regulator RhlR,208964,8320.0,"[""P54292""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3186,Beta tubulin,5661,1510.0,"[""Q25270""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3217389,Aac(6')-Ii protein,1352,8491.0,"[""Q47764""]",,,unresolved,False,1,Enzyme,Transferase,MAPPED_CANDIDATE
+silver_only,CHEMBL3232681,Nucleoprotein,31631,8513.0,"[""P33469""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3286069,Trypanothione synthetase,5702,8614.0,"[""Q86MC2""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3307224,Nonstructural protein 5A,3052230,8669.0,"[""Q5L478""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3308953,General amino-acid permease GAP1,559292,8856.0,"[""P19145""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3308955,"Succinate dehydrogenase [ubiquinone] cytochrome b small subunit, mitochondrial",559292,8857.0,"[""P37298""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3308969,AMP-binding enzyme family protein,632,8874.0,"[""Q56950""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3308980,Putative glycosyltransferase,244320,8675.0,"[""B1B4J9""]",,,unresolved,False,1,Enzyme,Transferase,MAPPED_CANDIDATE
+silver_only,CHEMBL3308989,ATP synthase subunit c,2334,8733.0,"[""P00845""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3308992,Pyruvate-flavodoxin oxidoreductase,192222,8743.0,"[""Q0P8E1""]",,,unresolved,False,1,Enzyme,Oxidoreductase,MAPPED_CANDIDATE
+silver_only,CHEMBL3309006,Acyl carrier protein,83333,8771.0,"[""P0A6A8""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3309007,Antitoxin YefM,83333,8779.0,"[""P69346""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3309010,Cell division protein FtsA,83333,8772.0,"[""P0ABH0""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3309011,Cell division protein FtsX,83333,8791.0,"[""P0AC30""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3309012,Cell shape-determining protein MreC,83333,8794.0,"[""P16926""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3309017,Iron-sulfur cluster insertion protein ErpA,83333,8773.0,"[""P0ACC3""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3309018,Major curlin subunit,83333,8778.0,"[""P28307""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3309022,Long-chain fatty acid transport protein,83333,8793.0,"[""P10384""]",,,unresolved,False,1,Ion Channel,Ligand-gated ion channels,MAPPED_CANDIDATE
+silver_only,CHEMBL3309023,Outer membrane protein TolC,83333,8786.0,"[""P02930""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3309024,Outer-membrane lipoprotein carrier protein,83333,8770.0,"[""P61316""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3309025,Intermembrane phospholipid transport system binding protein MlaB,83333,8784.0,"[""P64602""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3309029,Transcriptional regulatory protein BaeR,83333,8775.0,"[""P69228""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3309030,tRNA threonylcarbamoyladenosine biosynthesis protein TsaE,83333,8781.0,"[""P0AF67""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3309033,Uncharacterized protein YdfB,83333,8782.0,"[""P29009""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3309034,Protein YdfW,83333,8765.0,"[""P76164""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3309035,Uncharacterized protein YdiL,83333,8776.0,"[""P76196""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3309037,Chaperone protein PapD,562,8757.0,"[""P15319""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3309061,"Alpha 1,4 galactosyltransferase",487,8823.0,"[""Q8KHJ3""]",,,unresolved,False,1,Enzyme,Transferase,MAPPED_CANDIDATE
+silver_only,CHEMBL3313836,Toxin ParE,562,9638.0,"[""Q79EC5""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3317339,Polymerase basic protein 2,211044,9646.0,"[""P03428""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3327,Dihydrofolate reductase,237895,8044.0,"[""Q27552""]",,,unresolved,False,2,,,UNKNOWN_PARENT
+silver_only,CHEMBL3341585,"Salicylate synthetase, Irp9",630,9683.0,"[""Q9X9I8""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3351196,PA-I galactophilic lectin,208964,9709.0,"[""Q05097""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3390824,Lanosterol 14-alpha demethylase,5052,9735.0,"[""B8NUK6"",""Q9P8R0"",""G4WW85""]",,,unresolved,True,1,,,INCOMPLETE_IDENTITY_KEY
+silver_only,CHEMBL3434,Protein RecA,83333,1756.0,"[""P0A7G6""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3463,Human immunodeficiency virus type 2 integrase,11709,1784.0,"[""P89582""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL3471,Human immunodeficiency virus type 1 integrase,11676,1792.0,"[""Q7ZJM1""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL3488,Falcipain 2B,5833,1809.0,"[""Q3HTL5""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL3512,Penicillin-binding protein 2a,1280,1833.0,"[""Q53707""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL3520,Envelope glycoprotein gp160,11706,1841.0,"[""P04578""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3536,ATP-dependent molecular chaperone HSP82,559292,1857.0,"[""P02829""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3556,Human immunodeficiency virus type 1 Gag protein,11676,1877.0,"[""Q77YG1""]",,,unresolved,False,2,,,UNKNOWN_PARENT
+silver_only,CHEMBL3559638,Plasmepsin V,5855,9899.0,"[""A0A0H4FQ60""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL3559640,Hemagglutinin,382835,9901.0,"[""B4URE7""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3559645,Thiol:disulfide interchange protein DsbA,83333,9906.0,"[""P0AEG4""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3559647,Apical membrane antigen 1,36329,9908.0,"[""Q7KQK5""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3559676,GP41,11676,9915.0,"[""Q76270""]",,,requires_review,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3559678,Genome polyprotein,11060,9917.0,"[""Q91H74""]",,,unresolved,False,5,,,UNKNOWN_PARENT
+silver_only,CHEMBL3562169,Beta sliding clamp,83333,9942.0,"[""P0A988""]",,,unresolved,False,1,Enzyme,Transferase,MAPPED_CANDIDATE
+silver_only,CHEMBL3562172,Major capsid protein L1,333760,9945.0,"[""P03101""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3562173,Major capsid protein L1,10598,9946.0,"[""P26535""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3562174,Major capsid protein L1,333761,9947.0,"[""P06794""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3580503,Heat shock protein 90 homolog,237561,9972.0,"[""P46598""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3596081,Fluoroquinolone resistance protein,1280,10012.0,"[""A0A0C5K5S3""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3596082,Microcin C7 self-immunity protein MccF,562,10013.0,"[""Q47511""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3693,Farnesyl pyrophosphate synthase,5661,2008.0,"[""Q0GKD7""]",,,unresolved,False,1,Enzyme,Transferase,MAPPED_CANDIDATE
+silver_only,CHEMBL3706556,Nucleoprotein,381518,10143.0,"[""P15682""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3706557,Methicillin resistance mecR1 protein,1280,10144.0,"[""P0A0B1""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3763007,Cereblon isoform 4,55518,16926.0,"[""A4TVL0""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3800,Human immunodeficiency virus 1 nucleocapsid,11676,2118.0,"[""Q76059""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3825,Penicillin-binding protein 2,1280,2143.0,"[""Q53729""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL3826861,Inosine-adenosine-guanosine-nucleoside hydrolase,5702,17015.0,"[""O15727""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL3832957,Metallo beta-lactamase,287,17084.0,"[""Q6TUJ4""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL3833484,VP1 capsid protein,169066,17107.0,"[""Q7T664""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3852,Human immunodeficiency virus type 1 REV,11676,2169.0,"[""Q77Y21""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3856166,Fusion glycoprotein F0,11259,17125.0,"[""P03420""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3856167,Glycoprotein,11295,17126.0,"[""P03524""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3856168,Clumping factor A,426430,17127.0,"[""Q53653""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3879849,Yersiniabactin biosynthetic protein,632,17157.0,"[""A0A2S9PH42""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3879863,LPS-assembly protein LptD,208964,17171.0,"[""Q9I5U2""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3926,Carbonic anhydrase,187420,2246.0,"[""Q50565""]",,,unresolved,False,1,Enzyme,Lyase,MAPPED_CANDIDATE
+silver_only,CHEMBL3939,Thioesterase GrsT homolog tycF,1393,2258.0,"[""O30412""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL3954,Cell division protein ZipA,83333,2273.0,"[""P77173""]",,,unresolved,False,2,,,UNKNOWN_PARENT
+silver_only,CHEMBL3988501,Low calcium response locus protein V,287,17388.0,"[""O30527""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3988502,Glycoprotein,11294,17389.0,"[""O92284""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3988503,Envelope glycoprotein B,10360,17390.0,"[""P06473""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3988504,Envelope glycoprotein H,10360,17391.0,"[""P12824""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3988506,E protein,11082,17392.0,"[""Q0PJA6""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3988584,Dihydrolipoyllysine-residue acetyltransferase component of pyruvate dehydrogenase complex,83332,17399.0,"[""P9WIS7""]",,,requires_review,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3988607,Plasmepsin 4,5833,17422.0,"[""Q17SB2""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL3988622,Biliverdin-producing heme oxygenase,487,17431.0,"[""Q9AH50""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL3999,Cell division protein FtsZ,83333,2318.0,"[""P0A9A6""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4011,Protein Tat,11706,2330.0,"[""P04608""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4090,Protein kinase Pfmrk,5833,2409.0,"[""P90584""]",,,unresolved,False,1,Enzyme,Kinase,MAPPED_CANDIDATE
+silver_only,CHEMBL4105701,ATP synthase subunit c,83331,17555.0,"[""P9WPS0""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4105710,Probable esterase LipO,83332,17564.0,"[""O06832""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL4105717,Protein M2-1,11259,17571.0,"[""P04545""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4105718,Phosphoprotein,11259,17572.0,"[""P03421""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4105720,Heme ligase,36329,17574.0,"[""Q8IL04""]",,,requires_review,False,1,Enzyme,Lyase,MAPPED_CANDIDATE
+silver_only,CHEMBL4105793,Nucleoprotein,11259,17645.0,"[""P03418""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4105829,Envelope glycoprotein,128952,17681.0,"[""Q05320""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4105902,Trans-sialidase,5693,17754.0,"[""Q26964""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL4105927,Envelope protein,11676,17779.0,"[""Q78116""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4105947,Signal transduction protein TRAP,158878,17799.0,"[""Q7A2Q4""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4105979,Probable lipase/esterase LipG,83332,17831.0,"[""P96935""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL4188,Rhodesain,31286,2507.0,"[""Q95PM0""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL4199,ATP-dependent molecular chaperone HSC82,559292,2518.0,"[""P15108""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4206,Proteasome Macropain subunit,559292,2525.0,"[""P22141""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL4213,Cell division protein FtsZ,1773,2532.0,"[""P9WN95""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4214,Avian myoblastosis virus polyprotein II,11866,2533.0,"[""Q86831""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4218,Tegument protein VP16,10299,2537.0,"[""P06492""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4269,Penicillin-binding protein 3,1280,2588.0,"[""Q5D1F0""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL4295530,Multidrug efflux pump LfrA,246196,17952.0,"[""A0R5K5""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4295546,Penicillin-binding protein 1B,470,17968.0,"[""G1C7A4""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL4295547,Protease,1070539,17969.0,"[""G1FEK8""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4295553,Nonstructural polyprotein,1175308,17975.0,"[""I1U3K2""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4295565,Glycoprotein,11285,17986.0,"[""P03522""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4295571,Maltose/maltodextrin-binding periplasmic protein,83333,17992.0,"[""P0AEX9""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4295583,Cathepsin B-like protease,5664,18004.0,"[""P90627""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL4295596,Multidrug export protein MepA,93061,18017.0,"[""Q2G140""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4295608,Mediator of RNA polymerase II transcription subunit 15,284593,18029.0,"[""Q6FRS9""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4295618,Enoyl-(Acyl-carrier-protein) reductase II,208435,18039.0,"[""Q8E1K8""]",,,unresolved,False,1,Enzyme,Oxidoreductase,MAPPED_CANDIDATE
+silver_only,CHEMBL4295623,Exoenzyme S,287,18044.0,"[""Q93SQ1""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4295629,Nonstructural protein 5,12637,18050.0,"[""V5TFZ2""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4295634,Tyrosinase,1404,18055.0,"[""B2ZB02""]",,,unresolved,False,1,Enzyme,Oxidoreductase,MAPPED_CANDIDATE
+silver_only,CHEMBL4295635,Metallo-beta-lactamase AIM-1,287,18056.0,"[""B5DCA0""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL4295862,Cathepsin L,5811,18281.0,"[""Q6DMN0""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL4295919,LgtC,487,18338.0,"[""Q93EK7""]",,,unresolved,False,1,Enzyme,Transferase,MAPPED_CANDIDATE
+silver_only,CHEMBL4295920,Apical membrane antigen 1,5833,18339.0,"[""Q94661""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4296289,Polymerase 3D,500046,18500.0,"[""B2G369""]",,,requires_review,False,1,Enzyme,Transferase,MAPPED_CANDIDATE
+silver_only,CHEMBL4296298,Genome polyprotein,3052230,18509.0,"[""K7XJL6""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4296304,Integrase,11676,18515.0,"[""T1QYY3""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4296306,Heat-shock protein,5833,18517.0,"[""Q25869""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4296307,Cytochrome b,237561,18518.0,"[""P0C8L0""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4296313,NS3 protease,3052230,18524.0,"[""C1KIQ2""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL4296316,Histone H3K27 methylase,10506,18527.0,"[""O41094""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4296319,DNA topoisomerase type IB small subunit,981087,18530.0,"[""E9B7X3""]",,,unresolved,False,1,Enzyme,Isomerase,MAPPED_CANDIDATE
+silver_only,CHEMBL4296322,Penicillin-binding protein 2B,171101,18533.0,"[""P0A3M6""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4296323,Bifunctional dihydrofolate reductase-thymidylate synthase,36329,18534.0,"[""Q8I1R6""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4296325,NS3 protease,31647,18536.0,"[""Q0ZMF1""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL4296327,Protease,11908,18538.0,"[""Q82134""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL4296761,Bifunctional dihydrofolate reductase-thymidylate synthase,237895,18544.0,"[""A0A0S4TER9""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4313,Aminoglycoside acetyltransferase,53345,2630.0,"[""Q70E71""]",,,unresolved,False,1,Enzyme,Transferase,MAPPED_CANDIDATE
+silver_only,CHEMBL4510,Cysteine protease falcipain-3,5833,2827.0,"[""Q9NBA7""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL4523102,Cytochrome P450,1773,18600.0,"[""A0A0T9WNE5""]",,,unresolved,False,1,Enzyme,Oxidoreductase,MAPPED_CANDIDATE
+silver_only,CHEMBL4523164,Non-structural protein 1,211044,18662.0,"[""P03496""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4523168,Regulatory protein SdiA,83333,18666.0,"[""P07026""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4523189,Outer membrane porin F,208964,18687.0,"[""P13794""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4523368,Prolyl 4-hydroxylase,10506,18872.0,"[""Q84406""]",,,unresolved,False,1,Enzyme,Oxidoreductase,MAPPED_CANDIDATE
+silver_only,CHEMBL4523938,Fucose-binding lectin PA-IIL,208964,19241.0,"[""Q9HYN5""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4523939,Sortase A,1309,19242.0,"[""Q8CM62""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL4523940,Virion infectivity factor,11698,19243.0,"[""P12504""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4523941,Nitroreductase,1390,19244.0,"[""Q8VSR5""]",,,unresolved,False,1,Enzyme,Oxidoreductase,MAPPED_CANDIDATE
+silver_only,CHEMBL4523943,Alkaline phosphatase synthesis transcriptional regulatory protein,1280,19246.0,"[""W8TVM3""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4523944,Reverse transcriptase,11801,19247.0,"[""Q83371""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4523946,Matrix protein P17,11676,19249.0,"[""Q97730""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4523947,Flavodoxin,85962,19250.0,"[""O25776""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4523952,NS5,64320,19255.0,"[""A0A143MHK7""]",,,unresolved,False,1,Enzyme,Transferase,MAPPED_CANDIDATE
+silver_only,CHEMBL4523954,Nonstructural protein 3,64320,19257.0,"[""A0A024AXB9""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4523956,Putative nitroreductase,342451,19259.0,"[""Q4A0P1""]",,,unresolved,False,1,Enzyme,Oxidoreductase,MAPPED_CANDIDATE
+silver_only,CHEMBL4540,Phosphotyrosine-protein phosphatase PTPB,1773,2857.0,"[""P96830""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL4609,Protein Tat,11679,2926.0,"[""P04326""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4630866,Protein E7,333760,19480.0,"[""P03129""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4630868,Protein E6,333761,19482.0,"[""P06463""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4630870,DNA repair protein RecN,562,19484.0,"[""P05824""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4630873,Exportin-1,4932,19487.0,"[""P30822""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4630874,ATP-dependent Clp protease ATP-binding subunit ClpC1,1773,19488.0,"[""P9WPC9""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4656,Regulatory protein E2,333760,2974.0,"[""P03120""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4662923,"Ubiquitin-activating enzyme e1, putative",981087,19577.0,"[""E9BSI1""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4662930,Proteasome subunit beta,5693,19584.0,"[""O96673""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4662936,Spike glycoprotein,2697049,19589.0,"[""P0DTC2""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4665581,Cleavage and polyadenylation specificity factor subunit,630700,19600.0,"[""A0A3L6L9G6""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4665583,Elongation factor G,1280,19602.0,"[""P68790""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4751,Cysteine protease,5661,3067.0,"[""Q95WR6""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL4752,Farnesyl diphosphate synthase,5693,3068.0,"[""Q8WS26""]",,,unresolved,False,1,Enzyme,Transferase,MAPPED_CANDIDATE
+silver_only,CHEMBL4802005,Protein E7,333761,19726.0,"[""P06788""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4802007,Spike glycoprotein,694009,19728.0,"[""P59594""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4837,Type 1 fimbrin D-mannose specific adhesin,83333,3153.0,"[""P08191""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4904,Proteasome component C5,559292,4796.0,"[""P23724""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL4918,Hemagglutinin,132504,3231.0,"[""P03438""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL4968,Beta-ketoacyl-ACP-synthase III,5833,3280.0,"[""O77078""]",,,unresolved,False,1,Enzyme,Transferase,MAPPED_CANDIDATE
+silver_only,CHEMBL5013,CmeA,197,3325.0,"[""Q8RTE5""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5040,Carboxypeptidase G2,208964,3351.0,"[""Q9I056""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5057,Envelope glycoprotein gp160,11678,5405.0,"[""P03375""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5074,Human immunodeficiency virus type 2 pol protein,11709,3383.0,"[""P88142""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5096,Cell division protein FtsZ,1280,3403.0,"[""P0A031""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5114,Quinolone resistance protein NorA,1280,3419.0,"[""P0A0J7""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5117,Pneumolysin,170187,3422.0,"[""P0C2J9""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5126,Trans-sialidase,5693,3431.0,"[""Q26966""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5169223,Nucleoprotein,2697049,20267.0,"[""P0DTC9""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5169227,Carbon storage regulator,562,20271.0,"[""P69913""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5169230,Trehalose-binding lipoprotein LpqY,1773,20274.0,"[""P9WGU9""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5186,Heat shock protein SSA1,559292,3488.0,"[""P10591""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5193,Heat shock 70 kDa protein,5833,3495.0,"[""P11144""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5291531,Septum site-determining protein MinD,224308,20339.0,"[""Q01464""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5291611,23S rRNA methylase leader peptide,562,20419.0,"[""P10739""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5291953,Conserved protein,83332,20422.0,"[""O53728""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5297,Protease,11908,3594.0,"[""Q82323""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5303308,General stress protein,818,20430.0,"[""Q8A7U5""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5303309,"Lipolytic enzyme, G-D-S-L family",818,20431.0,"[""Q8A0C5""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5303311,Lipase,818,20433.0,"[""Q8A3J3""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5303315,Nitroreductase-like protein,818,20437.0,"[""Q8AB93""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5303316,Nitroreductase,818,20438.0,"[""Q8A911""]",,,unresolved,False,1,Enzyme,Oxidoreductase,MAPPED_CANDIDATE
+silver_only,CHEMBL5303317,Lipoprotein,818,20439.0,"[""Q8A343""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5303318,"Lipolytic enzyme, G-D-S-L family",818,20440.0,"[""Q8A0E6""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5303321,Sialic acid-specific 9-O-acetylesterase,818,20443.0,"[""Q8A0D0""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5303325,Endoglucanase E (EGE),818,20447.0,"[""Q8AAL9""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5303326,NADH dehydrogenase/NAD(P)H nitroreductase,818,20448.0,"[""Q8A8L9""]",,,unresolved,False,1,Enzyme,Oxidoreductase,MAPPED_CANDIDATE
+silver_only,CHEMBL5303327,Xylanase,818,20449.0,"[""Q8A8H5""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5303328,Sialic acid-specific acetylesterase,818,20450.0,"[""Q8A331""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5303331,Acetyl esterase (Acetylxylosidase),818,20453.0,"[""Q8ABF8""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5303332,Acylhydrolase,818,20454.0,"[""Q8AA96""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5303333,Regulatory protein,818,20455.0,"[""Q8A576""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5303334,Acyltransferase,818,20456.0,"[""Q8A575""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5303336,3-oxo-5-alpha-steroid 4-dehydrogenase,818,20458.0,"[""Q8A618""]",,,unresolved,False,1,Enzyme,Oxidoreductase,MAPPED_CANDIDATE
+silver_only,CHEMBL5305023,Aminopeptidase,1416333,20512.0,"[""V5BWE3""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5305041,Large envelope protein,10407,20514.0,"[""Q9QAB7""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5308,Plasmid efflux fluoroquinolone,562,3605.0,"[""A5H8A5""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5308521,Surface antigen (HBsAg),10407,20521.0,"[""Q81158""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5316241,"Alpha-1,2-mannosidase (BT_3990)",226186,17280.0,"[""Q8A0N1""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5316242,"Alpha-1,2-mannosidase (BT_2199)",226186,17281.0,"[""Q8A5N9""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5316243,"Alpha-1,2-mannosidase (BT_2629)",226186,17285.0,"[""Q8A4H0""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5316244,"Alpha-1,2-mannosidase (BT_3991)",226186,17290.0,"[""Q8A0N0""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5316245,"Alpha-1,2-mannosidase (BT_2111)",226186,17298.0,"[""Q8A5X5""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5316246,"Alpha-1,2-mannosidase, putative (BT_3773)",226186,17301.0,"[""Q8A193""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5316247,Glycoside hydrolase family 92 (BT_3962),226186,17283.0,"[""Q8A0Q9""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5316248,"Alpha-1,2-mannosidase (BT_1769)",226186,17292.0,"[""Q8A6V7""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5316249,Glycoside hydrolase family 92 (BT_3963),226186,17289.0,"[""Q8A0Q8""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5316250,"Alpha-1,2-mannosidase (BT_2948)",226186,17291.0,"[""Q8A3K6""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5316251,"Alpha-1,2-mannosidase family protein (BT_1032)",226186,17293.0,"[""Q8A8Y5""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5316252,"Alpha-1,2-mannosidase family protein (BT_4093)",226186,17294.0,"[""Q8A0C8""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5316253,"Alpha-1,2-mannosidase (BT_3858)",226186,17295.0,"[""Q8A113""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5316254,"Alpha-1,2-mannosidase, putative (BT_3130)",226186,17300.0,"[""Q8A325""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5316255,"Alpha-1,2-mannosidase, putative (BT_4073)",226186,17302.0,"[""Q8A0E8""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5316256,"Alpha-1,2-mannosidase (BT_3527)",226186,17282.0,"[""Q8A1Y1""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5316257,"Alpha-1,2-mannosidase (BT_3784)",226186,17284.0,"[""Q8A182""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5316258,"Alpha-1,2-mannosidase (BT_1878)",226186,17287.0,"[""Q8A6K3""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5316259,"Alpha-1,2-mannosidase (BT_3965)",226186,17297.0,"[""Q8A0Q6""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5316260,"Alpha-1,2-mannosidase (BT_4092)",226186,17286.0,"[""Q8A0C9""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5316261,"Alpha-1,2-mannosidase (BT_3994)",226186,17288.0,"[""Q8A0M7""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5316262,"Alpha-1,2-mannosidase (BT_3530)",226186,17299.0,"[""Q8A1X8""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5336,Multidrug resistance protein 1,237561,3632.0,"[""Q5ABU7""]",,,unresolved,False,1,Transporter,ABC,MAPPED_CANDIDATE
+silver_only,CHEMBL5340,Diphtheria toxin,1717,3636.0,"[""Q5PY51""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5351,Transcriptional activator protein LuxR,668,3647.0,"[""P12746""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5352,Protective antigen,1392,3648.0,"[""P13423""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5362,Sortase A,1280,3658.0,"[""Q9S446""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5439,Beta-lactamase,79880,3733.0,"[""A8RR46""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5465372,Trehalose monomycolate exporter MmpL3,1772,22907.0,"[""A0QP27""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5478,Na(+)/H(+) antiporter NhaA,83333,3770.0,"[""P13738""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5498503,Factor H binding protein,487,22952.0,"[""Q9JXV4""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5500285,Hemagglutinin,518987,22960.0,"[""P03460""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5500286,Neisseria adhesin A,487,22961.0,"[""P0DV44""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5500289,Nucleoprotein,128952,22964.0,"[""P18272""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5500290,Envelope glycoprotein E,341980,22965.0,"[""Q9J3M8""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5500291,Neisserial heparin binding antigen,487,22966.0,"[""Q9JPP1""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5500294,Diphtheria toxoid,1717,,,,,unresolved,True,1,,,INCOMPLETE_IDENTITY_KEY
+silver_only,CHEMBL5500295,Tetanus toxoid,1513,,,,,unresolved,True,1,,,INCOMPLETE_IDENTITY_KEY
+silver_only,CHEMBL5502,Modulator of drug activity A,83334,3794.0,"[""Q8X6S1""]",,,unresolved,False,1,Enzyme,Oxidoreductase,MAPPED_CANDIDATE
+silver_only,CHEMBL5540,Penicillin-binding protein 1B,287,3831.0,"[""Q9X6W0""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5690,Cell division protein FtsZ,224308,4012.0,"[""P17865""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5705861,NS3,11082,22973.0,"[""K4FQI5""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5705862,NS3 protease,11053,22975.0,"[""A0A0K0TQ28""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5705863,NS3 protease,11069,22976.0,"[""A0A0B5JFF1""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5705864,NS3 protease,11070,22977.0,"[""A0A0K0TQ36""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5724583,Alpha trans-inducing protein,10298,22983.0,"[""A0A5J6DW59""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5795,Arylamine N-acetyltransferase,208964,4208.0,"[""Q9HUY3""]",,,unresolved,False,1,Enzyme,Transferase,MAPPED_CANDIDATE
+silver_only,CHEMBL5821,"Tetracycline resistance protein, class B",562,4265.0,"[""P02980""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5822,Regulatory protein E2,10583,4266.0,"[""P03118""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5824,Gag polyprotein,79685,4268.0,"[""P03373""]",,,unresolved,False,2,,,UNKNOWN_PARENT
+silver_only,CHEMBL5825,Envelope glycoprotein gp70,11760,4269.0,"[""P03374""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5826,Envelope glycoprotein gp160,11686,4270.0,"[""P03377""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5827,Envelope glycoprotein gp160,11742,4271.0,"[""P03379""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5828,Envelope glycoprotein,11907,4272.0,"[""P03380""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5830,Regulatory protein E2,10580,4274.0,"[""P04015""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5831,Farnesyl diphosphate synthase,5811,4275.0,"[""Q197X6""]",,,unresolved,False,1,Enzyme,Transferase,MAPPED_CANDIDATE
+silver_only,CHEMBL5832,Cathepsin B-like cysteine protease,5691,4276.0,"[""Q6R7Z5""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL5833,"Farnesyl synthetase, putative",5693,4277.0,"[""Q964Q8""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL5865,Transcriptional activator protein TraR,358,4325.0,"[""P33905""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL6047,Glycoprotein G,3052225,4581.0,"[""Q9IH62""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL6051,Mitogen-activated protein kinase 1,5811,4585.0,"[""Q5SC61""]",,,unresolved,False,2,,,UNKNOWN_PARENT
+silver_only,CHEMBL6064,DNA-binding transcriptional activator DevR/DosR,1773,4598.0,"[""P9WMF9""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL6066150,Cell division protein FtsZ,373153,23354.0,"[""A0A0H2ZNE0""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL6066153,Non-structural protein 4b,3052230,23357.0,"[""F5B4I0""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL6066584,Protein Nef,11676,23733.0,"[""P03406""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL6072,Malate dehydrogenase,5833,4606.0,"[""Q6VVP7""]",,,unresolved,False,1,Enzyme,Oxidoreductase,MAPPED_CANDIDATE
+silver_only,CHEMBL6073,Aquaglyceroporin,5833,4607.0,"[""Q8II36""]",,,unresolved,False,1,Ion Channel,Other ion channels,MAPPED_CANDIDATE
+silver_only,CHEMBL6074,Deoxyhypusine synthase,5833,4608.0,"[""Q9GSW0""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL6102,Hsp70 nucleotide exchange factor FES1,559292,4653.0,"[""P38260""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL6106,V-type proton ATPase subunit B,559292,4657.0,"[""P16140""]",,,unresolved,False,1,Transporter,V-type ATPases,MAPPED_CANDIDATE
+silver_only,CHEMBL6134,IAG-nucleoside hydrolase,5699,4699.0,"[""Q9GPQ4""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE
+silver_only,CHEMBL6180,Envelope glycoprotein gp160,362651,4759.0,"[""P35961""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL6181,Envelope glycoprotein gp160,11676,4760.0,"[""Q72502""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL6187,MecA,1280,4766.0,"[""Q7DHH4""]",,,unresolved,False,1,Enzyme,Transferase,MAPPED_CANDIDATE
+silver_only,CHEMBL6188,Penicillin-binding protein 2x,170187,4767.0,"[""P14677""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL6195685,Matrix protein VP40,378809,27868.0,"[""Q1PDC8""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL6195686,Envelope glycoprotein,33727,27869.0,"[""P35253""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL6196142,Phenazine biosynthesis protein PhzB 2,287,27957.0,"[""Q02L47""]",,,unresolved,False,1,,,UNKNOWN_PARENT
+silver_only,CHEMBL6198,Aspartic protease PM4,5855,4777.0,"[""O60989""]",,,unresolved,False,1,Enzyme,Hydrolase,MAPPED_CANDIDATE

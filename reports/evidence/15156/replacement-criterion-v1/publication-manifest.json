@@ -1,0 +1,13 @@
+{
+  "state": "OWNER_APPROVED_REPLACEMENT_CRITERION",
+  "approved_proposal_sha256": "c657d5d3878d4496236aa57cee28058c17e86add906a506ecdd83ce189b2eac7",
+  "owner_approved_replacement": true,
+  "source_copies": {
+    "reports/evidence/15156/gold-remaining-21.csv": "reports/evidence/15156/replacement-criterion-v1/source-copies/gold-remaining-21.csv",
+    "reports/evidence/15156/silver-only-1572.csv": "reports/evidence/15156/replacement-criterion-v1/source-copies/silver-only-1572.csv",
+    "reports/evidence/15156/rf005-physical-silver-1572.csv": "reports/evidence/15156/replacement-criterion-v1/source-copies/rf005-physical-silver-1572.csv",
+    "reports/evidence/15156/rf005-physical-gold-21.csv": "reports/evidence/15156/replacement-criterion-v1/source-copies/rf005-physical-gold-21.csv"
+  },
+  "runtime_qualification_established": false,
+  "production_cutover": false
+}
