@@ -1018,6 +1018,63 @@ def test_exact_context_explains_pipeline_scope(pipeline, reason, expected):
     assert context["run_id"] == "run-a"
 
 
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+@pytest.mark.parametrize(
+    ("uid", "donor_id"), [("bioetl-overview-v2", 9002), ("bioetl-dq-v2", 9406)]
+)
+@pytest.mark.parametrize(
+    ("requested_pipeline", "payload_pipeline", "expected"),
+    [
+        (
+            "chembl_target_component",
+            "chembl_target_component",
+            "EXPLICIT · Run identity mismatch — check Pipeline or choose All",
+        ),
+        (
+            "%24__all",
+            "chembl_target",
+            "EXPLICIT · Run identity mismatch — inspect evidence",
+        ),
+        (
+            ".%2A",
+            ".*",
+            "EXPLICIT · Run identity mismatch — inspect evidence",
+        ),
+    ],
+)
+def test_exact_context_explains_identity_refusal(
+    profile, uid, donor_id, requested_pipeline, payload_pipeline, expected
+):
+    from bioetl.interfaces.http._selected_run_unavailable import unavailable_status
+
+    # The actual exact-run refusal echoes the requested scope and identity.
+    # The context must disclose the integrity refusal even when they match.
+    payload = unavailable_status(
+        payload_pipeline, "run-a", "ERROR", "identity_mismatch"
+    )
+    payload["status_cache"] = {
+        "state": "unavailable",
+        "revoked_reason": "identity_mismatch",
+        "age_seconds": None,
+    }
+    dashboard = json.loads(Path(f"grafana/{profile}/{uid}.json").read_text())
+    donor = next(p for p in dashboard["panels"] if p["id"] == donor_id)
+    expression = (
+        donor["targets"][0]["root_selector"]
+        .replace("${run_id:percentencode}", "run-a")
+        .replace("${pipeline:percentencode}", requested_pipeline)
+    )
+    context = next(
+        row
+        for row in evaluate_donor(payload, expression)
+        if row["_bioetl_frame"] == "selection_context"
+    )
+    assert context["context"] == expected
+    assert context["run_id"] == "run-a"
+    assert context["verdict"] == "ERROR"
+    assert context["execution_state"] == "UNKNOWN"
+
+
 def test_parent_workflow_status_links_only_to_a_recorded_report():
     payload = donor_payload(None, None)
     parent_report = "/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/workflow-run-report?workflow=core&workflow_run_id=parent-id"
