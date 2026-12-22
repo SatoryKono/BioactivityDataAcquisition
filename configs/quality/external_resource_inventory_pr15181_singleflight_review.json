@@ -1,33 +1,42 @@
 {
   "schema_version": 1,
-  "catalog_ref": "7dfc9d784621e8a0b39b6abdf3f5f5f21b80cc2c",
-  "source_ref": "d94595dc1f5dbd63e49f34b5efa266d0a49cbd21",
+  "catalog_ref": "2195e3e02d0347778264ca4c58271105a5d668d7",
+  "source_ref": "2610d2f05e35b170aa2d42fca7ce6bc2ba9b8ba9",
   "source_reviews": {
-    "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": "Register overlapping readers with an operation-local Future and separate short registration lock. The single elected leader retains the existing catalog operation lock, lexical executor scope (twelve bounded workers), authoritative source/index validation and context-managed read-only file handles. Waiters join the success or exception; a later generation validates source anew. No new external handles.",
-    "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_reader.py": "Raise the existing bounded worker constant from eight to twelve. Reader still borrows the store-owned executor, does not allocate resources, and validates source membership, metadata and ancestry before publishing a snapshot.",
+    "src/bioetl/domain/normalization/target_candidate_correction.py": "Merged PR #15176 source matches the reviewed head. Exposes existing identity binding against supplied row data; no new resource or resource lifetime.",
+    "src/bioetl/domain/normalization/target_owner_review.py": "Merged PR #15176 source matches the reviewed head. Parses caller-supplied release bytes in memory, verifies the public content hash and delegates admitted changes to existing correction logic. No external resource acquisition.",
+    "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": "Retain the operation-owned bounded executor and context-managed manifest read; enumerate authoritative directories with iterdir, distinguish missing directories from permission failures, and delegate pure ancestry validation. Register overlapping readers with an operation-local Future and separate short registration lock. The single elected leader retains the existing catalog operation lock, lexical executor scope (twelve bounded workers), authoritative source/index validation and context-managed read-only file handles. Waiters join the success or exception; a later generation validates source anew. No new external handles.",
+    "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_index.py": "Optional derived index: gzip.open owns a scoped read stream; atomic_write delegates atomic publication and GzipFile wraps the existing destination stream with lexical closure. No runtime lifecycle claim.",
+    "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_reader.py": "Store-local lock and validated metadata snapshots coalesce repeat reads. Directory enumeration and executor belong to FileRunManifestStore.list_all; propagate non-missing directory failures. Optional index failures use an injected LoggerPort, preserving the successful source-read outcome. No additional external handles acquired. Raise the existing bounded worker constant from eight to twelve. Reader still borrows the store-owned executor, does not allocate resources, and validates source membership, metadata and ancestry before publishing a snapshot.",
+    "src/bioetl/infrastructure/storage/file_metadata_index.py": "Expose the existing file-stat fingerprint for catalog validation; existing path.read_text context ownership unchanged.",
+    "src/bioetl/composition/bootstrap/assembly/health_server.py": "Pass a distinct optional derived index location and structured logger to the existing file-backed store factory, with fallback for legacy settings objects. Logger bootstrap delegates to the existing composition owner; no new persistent handle or transfer. Docker selects the existing writable state mount.",
+    "src/bioetl/application/observability/control_plane_integrity_metrics.py": "Group history reads by run within one metrics refresh, preserving independent manifest slice verification. Delegates to existing ledger ports; no new resource acquisition.",
+    "src/bioetl/infrastructure/config/_base.py": "Add typed optional index location and normalize blank values using the existing settings validator. No file acquisition, no additional runtime lifetime.",
     "src/bioetl/interfaces/http/_health_server_routing_support.py": "Bound asynchronous initial manifest index preparation separately from the unchanged 20-second endpoint/options deadline. Existing server-owned prewarm task calls shared catalog and bounded options methods, retries within the startup budget, and exposes preparation state without filesystem probes on the cheap ready route. Moved the existing options callback into the preparation helper without adding a new external task acquisition.",
     "src/bioetl/interfaces/http/_selector_catalog.py": "Add process-local startup preparation state and measured duration; the existing task, executor, and cache ownership are unchanged."
   },
-  "expression_updates": {},
+  "expression_updates": {
+    "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": {
+      "self.base_path.glob('*.json')": "self.base_path.iterdir()"
+    }
+  },
   "segment_updates": {
     "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": {
-      "ThreadPoolExecutor(max_workers=_MANIFEST_READ_WORKERS) as executor,": "ThreadPoolExecutor("
+      "with ThreadPoolExecutor(max_workers=_MANIFEST_READ_WORKERS) as executor:": "ThreadPoolExecutor(",
+      "for path in self.base_path.glob(\"*.json\")": "lambda: self.base_path.iterdir(),"
     }
   },
   "line_updates": {
     "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": {
-      "152": 153,
-      "179": 186,
-      "183": 190,
-      "192": 199,
-      "347": 372,
-      "411": 436,
-      "443": 468,
-      "308": 323,
-      "313": 330,
-      "314": 331
+      "141": 153,
+      "160": 186,
+      "164": 190,
+      "173": 199,
+      "407": 436,
+      "439": 468,
+      "290": 330,
+      "293": 323
     },
-    "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_reader.py": {},
     "src/bioetl/interfaces/http/_health_server_routing_support.py": {
       "56": 57,
       "74": 76,
@@ -58,7 +67,149 @@
       "166": 168
     }
   },
+  "additional_sites": {
+    "infrastructure.control_plane.file_run_manifest_store.directory-enumeration": [
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py",
+          "scope": "FileRunManifestStore.list_all",
+          "call": "(self.base_path / '_by_run_id').iterdir",
+          "expression": "(self.base_path / '_by_run_id').iterdir()"
+        },
+        "shutdown": "Path.iterdir owns transient directory traversal; enumeration completes inside the existing operation lock and executor context; non-missing directory failures propagate."
+      }
+    ]
+  },
+  "new_resources": [
+    {
+      "identity": "infrastructure.control_plane.file_run_manifest_store.catalog-manifest-read",
+      "type": "file",
+      "creator": [
+        "FileRunManifestStore._read_catalog_manifest_file"
+      ],
+      "owner": "FileRunManifestStore._read_catalog_manifest_file",
+      "closer": "Lexical Path.open context closes the read-only manifest stream before return or error; catalog revalidates source signatures before publication.",
+      "shutdown_contract": "Lexical Path.open context closes the read-only manifest stream before return or error; catalog revalidates source signatures before publication.",
+      "production_entrypoint": "health/run/workflow -> FileRunManifestStore.list_all -> validated catalog reader",
+      "call_path": [
+        "health/run/workflow -> FileRunManifestStore.list_all -> validated catalog reader -> FileRunManifestStore._read_catalog_manifest_file -> (self.base_path / f'{manifest_id}.json').open"
+      ],
+      "lifetime": "one synchronous catalog operation",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "scenarios": {
+        "normal": {
+          "applicability": "source or index read succeeds",
+          "expected": "The context closes the stream before returning.",
+          "observation": "Observe open and closed stream.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "read or validation raises",
+          "expected": "The scope closes any entered stream; the error is propagated or the derived index is discarded.",
+          "observation": "Inject read/parse failure and observe closure.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "outer request cancelled",
+          "expected": "Cancellation does not interrupt a worker-owned synchronous read.",
+          "observation": "Observe worker completion and closure.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "outer deadline expires",
+          "expected": "The deadline does not establish stream closure until synchronous work finishes.",
+          "observation": "Observe completion and closure after timeout.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "catalog changes and read is retried",
+          "expected": "Each entered stream closes before the retry.",
+          "observation": "Observe handles across attempts.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py",
+          "scope": "FileRunManifestStore._read_catalog_manifest_file",
+          "call": "(self.base_path / f'{manifest_id}.json').open"
+        }
+      ]
+    },
+    {
+      "identity": "infrastructure.control_plane._run_manifest_catalog_index.persisted-index-read",
+      "type": "file",
+      "creator": [
+        "load_catalog_index"
+      ],
+      "owner": "load_catalog_index",
+      "closer": "Lexical gzip.open context owns and closes the compressed input stream. Derived index checksum and source metadata are revalidated; unreadable index falls back to source.",
+      "shutdown_contract": "Lexical gzip.open context owns and closes the compressed input stream. Derived index checksum and source metadata are revalidated; unreadable index falls back to source.",
+      "production_entrypoint": "health -> FileRunManifestStore.list_all -> optional validated catalog index",
+      "call_path": [
+        "health -> FileRunManifestStore.list_all -> optional validated catalog index -> load_catalog_index -> gzip.open"
+      ],
+      "lifetime": "one synchronous catalog operation",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "scenarios": {
+        "normal": {
+          "applicability": "source or index read succeeds",
+          "expected": "The context closes the stream before returning.",
+          "observation": "Observe open and closed stream.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "read or validation raises",
+          "expected": "The scope closes any entered stream; the error is propagated or the derived index is discarded.",
+          "observation": "Inject read/parse failure and observe closure.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "outer request cancelled",
+          "expected": "Cancellation does not interrupt a worker-owned synchronous read.",
+          "observation": "Observe worker completion and closure.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "outer deadline expires",
+          "expected": "The deadline does not establish stream closure until synchronous work finishes.",
+          "observation": "Observe completion and closure after timeout.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "catalog changes and read is retried",
+          "expected": "Each entered stream closes before the retry.",
+          "observation": "Observe handles across attempts.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/control_plane/_run_manifest_catalog_index.py",
+          "scope": "load_catalog_index",
+          "call": "gzip.open"
+        }
+      ]
+    }
+  ],
   "reference_moves": [
+    {
+      "identity": "infrastructure.control_plane.file_run_manifest_store.directory-enumeration",
+      "fields": [
+        "creation_sites"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py",
+        "line": 290,
+        "expression": "self.base_path.glob('*.json')"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py",
+        "scope": "FileRunManifestStore.list_all",
+        "call": "self.base_path.iterdir",
+        "expression": "self.base_path.iterdir()"
+      }
+    },
     {
       "identity": "asyncio.default-executor",
       "fields": [
@@ -163,6 +314,12 @@
     }
   ],
   "resource_updates": {
+    "infrastructure.control_plane.file_run_manifest_store.directory-enumeration": {
+      "call_path": [
+        "run/workflow/maintenance/report/health -> control-plane store builders",
+        "FileRunManifestStore.list_all -> self.base_path.iterdir and run-id directory iterdir"
+      ]
+    },
     "asyncio.default-executor": {
       "call_path": [
         "bioetl run / run-all / debug / run-composite / workflow",
