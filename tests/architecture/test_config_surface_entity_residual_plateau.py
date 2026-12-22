@@ -138,6 +138,8 @@ def test_config_surface_duplication_audit_matches_live_backlog() -> None:
         "configs/quality/external_resource_inventory_security_aud006_review.json",
         "configs/quality/external-resource-requalification-pr15162.json",
         "configs/quality/external_resource_inventory_run_explorer_15137_review.json",
+        "configs/quality/external_resource_inventory_15174_catalog_review.json",
+        "configs/quality/external_resource_inventory_15174_main_review.json",
     ]
     assert scope["excluded_shared_contract_blocks"] == [
         {
@@ -190,6 +192,8 @@ def test_security_review_evidence_does_not_hide_authored_config_duplicates(
         "external_resource_inventory_security_aud006_review.json",
         "external-resource-requalification-pr15162.json",
         "external_resource_inventory_run_explorer_15137_review.json",
+        "external_resource_inventory_15174_catalog_review.json",
+        "external_resource_inventory_15174_main_review.json",
     }
     authored_names = {
         "external_resource_inventory_security_aud003_runtime_review.json",
@@ -199,6 +203,8 @@ def test_security_review_evidence_does_not_hide_authored_config_duplicates(
         "external_resource_inventory_security_aud007_review.json",
         "external-resource-requalification-pr15162-runtime.json",
         "external_resource_inventory_run_explorer_15137_runtime_review.json",
+        "external_resource_inventory_15174_catalog_runtime_review.json",
+        "external_resource_inventory_15174_main_runtime_review.json",
     }
     payload = json.dumps({"source_reviews": {"setting": "retained-config-" * 30}})
     for name in evidence_names | authored_names:
@@ -212,7 +218,7 @@ def test_security_review_evidence_does_not_hide_authored_config_duplicates(
 
     audit = backlog_report._build_duplication_audit()
 
-    assert audit["scope"]["files_scanned"] == 7
+    assert audit["scope"]["files_scanned"] == 9
     assert audit["summary"]["duplicate_cluster_count"] == 1
     assert {
         Path(occurrence["path"]).name
