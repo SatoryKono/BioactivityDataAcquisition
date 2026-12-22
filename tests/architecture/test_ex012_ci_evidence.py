@@ -6,6 +6,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+import shutil
 
 import pytest
 import yaml
@@ -14,6 +15,16 @@ pytestmark = pytest.mark.architecture
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/pr-required.yml"
 SCOPE = "needs.classify-changes.outputs['ex012-impact'] == 'required'"
+
+
+def _bash() -> str:
+    """Execute the Actions shell on the same host as the temporary Git repo."""
+    if os.name == "nt":
+        git = shutil.which("git")
+        git_bash = Path(git).resolve().parents[1] / "bin/bash.exe" if git else None
+        assert git_bash is not None and git_bash.is_file(), "Git Bash is required"
+        return str(git_bash)
+    return "bash"
 
 
 def _jobs() -> dict:
@@ -164,7 +175,7 @@ def test_impact_decision_uses_actual_git_diff(
     )
     output = tmp_path / "output"
     run = subprocess.run(
-        ["bash", "-c", step["run"]],
+        [_bash(), "-c", step["run"]],
         cwd=tmp_path,
         env={
             **os.environ,
@@ -180,7 +191,7 @@ def test_impact_decision_uses_actual_git_diff(
     assert output.read_text(encoding="utf-8") == f"decision={decision}\n"
 
     invalid = subprocess.run(
-        ["bash", "-c", step["run"]],
+        [_bash(), "-c", step["run"]],
         cwd=tmp_path,
         env={
             **os.environ,
@@ -214,16 +225,16 @@ def test_checkout_binding_rejects_wrong_head_or_dirty_sources(
     )
     fake_git = tmp_path / "git"
     fake_git.write_text(
-        "#!/bin/sh\ncase \"$1 $2\" in\n'rev-parse HEAD') echo a;;\n'diff --quiet') exit \"$FAKE_DIRTY\";;\n'diff --cached') exit 0;;\n*) exit 2;;\nesac\n",
+        "#!/bin/sh\nprintf 'called\\n' >> git-invoked\ncase \"$1 $2\" in\n'rev-parse HEAD') echo a;;\n'diff --quiet') exit \"$FAKE_DIRTY\";;\n'diff --cached') exit 0;;\n*) exit 2;;\nesac\n",
         encoding="utf-8",
     )
     fake_git.chmod(0o755)
     output = tmp_path / "output"
     run = subprocess.run(
-        ["bash", "-c", step["run"]],
+        [_bash(), "-c", 'export PATH="$(pwd):$PATH"\n' + step["run"]],
+        cwd=tmp_path,
         env={
             **os.environ,
-            "PATH": str(tmp_path) + os.pathsep + os.environ["PATH"],
             "PR_HEAD": pr_head,
             "CLASSIFIED_HEAD": classified,
             "FAKE_DIRTY": dirty,
@@ -233,6 +244,7 @@ def test_checkout_binding_rejects_wrong_head_or_dirty_sources(
         text=True,
         check=False,
     )
-    assert (run.returncode == 0) is accepted
+    assert (tmp_path / "git-invoked").is_file(), run.stderr
+    assert (run.returncode == 0) is accepted, run.stdout + run.stderr
     if accepted:
         assert output.read_text(encoding="utf-8") == "tested_sha=a\n"

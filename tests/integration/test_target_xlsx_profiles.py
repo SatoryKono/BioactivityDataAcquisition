@@ -21,6 +21,8 @@ from bioetl.infrastructure.observability.noop_logger import NoOpLogger
 from bioetl.infrastructure.storage.delta_reader import DeltaReader
 from bioetl.interfaces.cli.commands import export as export_module
 
+pytestmark = pytest.mark.integration
+
 _COMPACT = (
     "target_id entity_id pref_name target_type organism taxonomy_id organism_class "
     "species_group_flag primary_component_id component_ids component_accessions "

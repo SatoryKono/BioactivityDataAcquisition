@@ -261,7 +261,10 @@ def test_xdist_workers_share_the_controller_redaction_key(tmp_path: Path) -> Non
         "    assert password == 'swordfish'\n",
         encoding="utf-8",
     )
+    config_file = tmp_path / "pytest.ini"
+    config_file.write_text("[pytest]\naddopts =\n", encoding="utf-8")
     child_env = _drop_inherited_xdist(os.environ.copy())
+    child_env.pop("PYTEST_ADDOPTS", None)
     child_env.pop("EXPECTED_CHECKOUT_SHA", None)
     child_env.pop("BIOETL_JOURNAL_REDACTION_KEY", None)
     child_env["BIOETL_JOURNAL_INVOCATION_ID"] = "inv-xdist"
@@ -275,6 +278,9 @@ def test_xdist_workers_share_the_controller_redaction_key(tmp_path: Path) -> Non
             sys.executable,
             "-m",
             "pytest",
+            "-c",
+            str(config_file),
+            f"--basetemp={tmp_path / 'child-temp'}",
             str(test_file),
             "--noconftest",
             "-p",

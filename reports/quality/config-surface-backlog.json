@@ -531,6 +531,16 @@
       },
       {
         "block_path": "supplemental_targets",
+        "fingerprint": "ef9211c6550f",
+        "paths": [
+          "configs/reference/iuphar/v37-offline-0025-enzyme/reviewed-inputs.json",
+          "configs/reference/iuphar/v37-offline-0025/reviewed-inputs.json",
+          "configs/reference/iuphar/v37-offline-005/reviewed-inputs.json",
+          "configs/reference/iuphar/v37-offline/reviewed-inputs.json"
+        ]
+      },
+      {
+        "block_path": "supplemental_targets",
         "fingerprint": "eff77d314cfb",
         "paths": [
           "configs/reference/iuphar/2026.3.1/reviewed-inputs.json",
@@ -566,7 +576,9 @@
         "configs/quality/external_resource_inventory_security_aud004_review.json",
         "configs/quality/external_resource_inventory_pr*_review.json",
         "configs/quality/external_resource_inventory_security_aud005_main_merge_review.json",
-        "configs/quality/external_resource_inventory_security_aud006_review.json"
+        "configs/quality/external_resource_inventory_security_aud006_review.json",
+        "configs/quality/external-resource-requalification-pr15162.json",
+        "configs/quality/external_resource_inventory_run_explorer_15137_review.json"
       ],
       "excluded_shared_contract_blocks": [
         {
@@ -586,7 +598,7 @@
         ".yml",
         ".json"
       ],
-      "files_scanned": 427,
+      "files_scanned": 483,
       "ignored_by_jscpd_patterns": [
         "**/configs/**",
         "**/*.yaml",
@@ -637,5 +649,5 @@
     "composite_runtime family is at zero inconsistent keys as of Stream B plateau.",
     "Residual entity drift is limited to intentional entity-specific filters, metadata policy blocks, schema field-alias surfaces, and pipeline overrides."
   ],
-  "snapshot_date": "2026-12-16"
+  "snapshot_date": "2026-12-22"
 }

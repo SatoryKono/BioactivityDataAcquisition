@@ -716,7 +716,11 @@ def test_disk_error_does_not_replace_the_test_result(tmp_path: Path) -> None:
     journal = blocked / "journal"
     test_file = tmp_path / "test_disk.py"
     test_file.write_text("def test_fail():\n    assert False\n", encoding="utf-8")
+    config_file = tmp_path / "pytest.ini"
+    config_file.write_text("[pytest]\naddopts =\n", encoding="utf-8")
     child_env = _drop_inherited_xdist(os.environ.copy())
+    child_env.pop("PYTEST_ADDOPTS", None)
+    child_env.pop("EXPECTED_CHECKOUT_SHA", None)
     child_env["PYTHONPATH"] = str(_ROOT)
     child_env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
     child_env["BIOETL_JOURNAL_INVOCATION_ID"] = "inv-disk"
@@ -726,6 +730,9 @@ def test_disk_error_does_not_replace_the_test_result(tmp_path: Path) -> None:
             sys.executable,
             "-m",
             "pytest",
+            "-c",
+            str(config_file),
+            f"--basetemp={tmp_path / 'child-temp'}",
             str(test_file),
             "--noconftest",
             "-p",
