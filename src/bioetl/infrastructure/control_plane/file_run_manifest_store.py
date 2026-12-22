@@ -30,7 +30,9 @@ from bioetl.infrastructure.control_plane._read_metrics import (
     emit_control_plane_read_metrics,
 )
 from bioetl.infrastructure.control_plane._run_manifest_catalog_reader import (
-    MANIFEST_READ_WORKERS,
+    MANIFEST_READ_WORKERS as _MANIFEST_READ_WORKERS,
+)
+from bioetl.infrastructure.control_plane._run_manifest_catalog_reader import (
     RunManifestCatalogReader,
     validate_catalog_history,
 )
@@ -57,8 +59,6 @@ from bioetl.infrastructure.storage.file_metadata_index import (
 )
 
 __all__ = ["FileRunManifestStore", "RunManifestStoreCorruptionError"]
-
-_MANIFEST_READ_WORKERS = MANIFEST_READ_WORKERS
 
 
 @lru_cache(maxsize=1024)
@@ -111,7 +111,7 @@ class RunManifestStoreCorruptionError(ValueError):
 
 
 if TYPE_CHECKING:
-    from bioetl.domain.ports import MetricsPort
+    from bioetl.domain.ports import LoggerPort, MetricsPort
 
 
 def _load_latest_scope_manifest(
@@ -156,12 +156,13 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
     metrics: MetricsPort | None = None
     replay_object_verifier: ReplayObjectVerifier | None = None
     catalog_index_path: Path | None = None
+    catalog_logger: LoggerPort | None = None
     _catalog_reader: RunManifestCatalogReader = field(
         init=False, repr=False, compare=False
     )
 
     def __post_init__(self) -> None:
-        self._catalog_reader = RunManifestCatalogReader(self.metrics)
+        self._catalog_reader = RunManifestCatalogReader(self.catalog_logger)
 
     def verify_replay_objects(self, manifest: RunManifest) -> dict[str, bool]:
         """Check saved objects against this manifest at read time."""
@@ -343,7 +344,6 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
     def _read_catalog_manifest_file(
         self, manifest_id: str, expected: FileStatSignature
     ) -> RunManifest:
-        """Read the enumerated file once; the catalog reader revalidates all paths."""
         with (self.base_path / f"{manifest_id}.json").open(encoding="utf-8") as source:
             actual = file_stat_signature(fstat(source.fileno()))
             # Windows reports handle and path creation time at different precision.
@@ -362,7 +362,6 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
         return _decode_manifest(raw)
 
     def _load_manifest(self, manifest_id: str) -> RunManifest | None:
-        """Load one manifest payload without emitting public lookup metrics."""
         manifest = self._read_manifest_file(manifest_id)
         if manifest is None:
             return None
@@ -392,7 +391,6 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
             )
 
     def _load_manifest_id_for_run_id(self, run_id: RunID) -> str | None:
-        """Return the indexed manifest identifier for one run when present."""
         run_index_path = self.base_path / "_by_run_id" / f"{run_id}.txt"
         try:
             manifest_id = catalog_text_index.read(run_index_path).strip()

@@ -7,15 +7,11 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from stat import S_ISREG
 from threading import Lock
-from time import perf_counter
 from typing import TYPE_CHECKING
 from zlib import error as ZlibError
 
 from bioetl.domain.control_plane import RunManifest
 from bioetl.domain.types import RunID
-from bioetl.infrastructure.control_plane._read_metrics import (
-    emit_control_plane_read_metrics,
-)
 from bioetl.infrastructure.control_plane._run_manifest_catalog_index import (
     MAX_RETAINED_SOURCE_BYTES,
     CatalogSignature,
@@ -30,7 +26,7 @@ from bioetl.infrastructure.storage.file_metadata_index import (
 )
 
 if TYPE_CHECKING:
-    from bioetl.domain.ports import MetricsPort
+    from bioetl.domain.ports import LoggerPort
 
 # Overlap independent reads across the bind mount; a single reader owns the
 # catalog even when several dashboard routes request it concurrently.
@@ -55,7 +51,7 @@ def _signatures(
         entries = [
             path
             for path in paths()
-            if path.name.endswith(suffix)
+            if path.match(f"*{suffix}")
             and not path.name.endswith(".contract-evidence.json")
         ]
     except FileNotFoundError:
@@ -114,10 +110,10 @@ class RunManifestCatalogReader:
     before reuse by a new process.
     """
 
-    def __init__(self, metrics: MetricsPort | None = None) -> None:
+    def __init__(self, logger: LoggerPort | None = None) -> None:
         self.lock = Lock()
         self._snapshot: CatalogSnapshot | None = None
-        self._metrics = metrics
+        self._logger = logger
 
     def read(
         self,
@@ -195,33 +191,24 @@ class RunManifestCatalogReader:
             self._save_index(index_path, base_path, snapshot)
 
     def _load_index(self, path: Path, base_path: Path) -> CatalogSnapshot | None:
-        started_at = perf_counter()
         try:
             return load_catalog_index(path, base_path)
         except FileNotFoundError:
             return None
         except (OSError, EOFError, TypeError, ValueError, KeyError, ZlibError):
-            self._record_index_failure("catalog_index_load", started_at)
+            if self._logger is not None:
+                self._logger.warning("manifest_catalog_index_unreadable")
             return None
 
     def _save_index(
         self, path: Path, base_path: Path, snapshot: CatalogSnapshot
     ) -> None:
-        started_at = perf_counter()
         try:
             save_catalog_index(path, base_path, snapshot)
         except (AtomicWriteError, OSError, TypeError, ValueError):
             # A derived index is optional, never a prerequisite for reading source data.
-            self._record_index_failure("catalog_index_save", started_at)
-
-    def _record_index_failure(self, operation: str, started_at: float) -> None:
-        emit_control_plane_read_metrics(
-            self._metrics,
-            store="manifest",
-            operation=operation,
-            status="failed",
-            duration_seconds=perf_counter() - started_at,
-        )
+            if self._logger is not None:
+                self._logger.warning("manifest_catalog_index_unwritable")
 
     @staticmethod
     def _load_snapshot(
