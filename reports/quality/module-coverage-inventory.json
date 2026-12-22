@@ -1,7 +1,7 @@
 {
-  "additive_coverage_xml_path": "reports/local/target-15152-1c/modules.xml",
-  "additive_coverage_xml_sha256": "a61398c7b9a539d43ded542305277e9bf96f9a730be67f89ffefa5cf7d80976f",
-  "additive_measured_module_count": 4,
+  "additive_coverage_xml_path": "reports/local/target-15157/modules.xml",
+  "additive_coverage_xml_sha256": "e2b1affe8f325ed51964cdda781f5eaa29ff78f4e3ba3f40e6a4490196e7b3fa",
+  "additive_measured_module_count": 0,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
   "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
@@ -15599,14 +15599,14 @@
       "source_lines": 247
     },
     {
-      "coverage_percent": 94.79,
+      "coverage_percent": 95.0,
       "coverage_status": "partially_covered",
-      "covered_lines": 91,
-      "executable_lines": 96,
+      "covered_lines": 95,
+      "executable_lines": 100,
       "missing_lines": 5,
       "module": "bioetl.domain.normalization.target_candidate_policy",
       "path": "src/bioetl/domain/normalization/target_candidate_policy.py",
-      "source_lines": 186
+      "source_lines": 197
     },
     {
       "coverage_percent": null,
@@ -44231,14 +44231,14 @@
       "source_lines": 247
     },
     {
-      "coverage_percent": 94.79,
+      "coverage_percent": 95.0,
       "coverage_status": "partially_covered",
-      "covered_lines": 91,
-      "executable_lines": 96,
+      "covered_lines": 95,
+      "executable_lines": 100,
       "missing_lines": 5,
       "module": "bioetl.domain.normalization.target_candidate_policy",
       "path": "src/bioetl/domain/normalization/target_candidate_policy.py",
-      "source_lines": 186
+      "source_lines": 197
     },
     {
       "coverage_percent": null,
@@ -57273,7 +57273,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "6cf660a625f1ca8f55db0d2363d0d39643c8359f0b38e2dabb9c648b79f2dbb5",
+  "source_tree_sha256": "f47ce5642b3ee84e2a456d9be6a9f72444da5fc115205514f81e8912d9b14dc7",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {

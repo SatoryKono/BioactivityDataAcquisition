@@ -67,3 +67,17 @@ def test_subclass_class_assignment_routes_to_ledger_tests() -> None:
         report = build_shadow_compare([path], repo_root=ROOT)
         assert set(report["selected"]) == {test_path}
         assert not report["covers_full_suite"]
+
+
+def test_candidate_15157_route() -> None:
+    for path in (
+        "reports/evidence/15157/nuclear-review.csv",
+        "tests/unit/iuphar_target_class/_nuclear_replay_15157.py",
+    ):
+        assert (ROOT / path).is_file()
+        report = build_shadow_compare([path], repo_root=ROOT)
+        assert (
+            "tests/unit/iuphar_target_class/test_nuclear_candidate.py"
+            in report["selected"]
+        )
+        assert not report["covers_full_suite"]

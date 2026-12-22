@@ -25,7 +25,10 @@ from bioetl.infrastructure.config.target_classification_profile import (
     target_classification_fields_for_version,
 )
 from iuphar_target_class.bioetl_input import allows_preliminary_ec
-from iuphar_target_class.effective_policy import EFFECTIVE_CLASS_REVIEW_RULES_VERSIONS
+from iuphar_target_class.effective_policy import (
+    EFFECTIVE_CLASS_REVIEW_RULES_VERSIONS,
+    candidate_local_projection,
+)
 from iuphar_target_class.models import RunProvenance
 from iuphar_target_class.pipeline import BatchResult, classify_batch
 from iuphar_target_class.reviewed_enzyme_evidence import (
@@ -58,10 +61,8 @@ class IupharTargetClassificationAdapter:
         validate_adapter_compatibility(profile, table_contract=table_contract)
         self._profile = profile
         self._include_effective_subclass = table_contract in {"3.7.0", "4.0.0"}
-        self._include_ec = self._include_effective_subclass or table_contract in {
-            "3.5.0",
-            "3.6.0",
-        }
+        ec_only = table_contract in {"3.5.0", "3.6.0"}
+        self._include_ec = ec_only or self._include_effective_subclass
         self._include_subclass = self._include_ec or table_contract == "3.4.0"
         self._include_extended = self._include_subclass or table_contract == "3.3.0"
         self._include_detail = self._include_extended or table_contract == "3.2.0"
@@ -141,11 +142,8 @@ class IupharTargetClassificationAdapter:
         for item in inputs:
             result = results[item.input_row_id]
             row = rows_by_id.get(item.input_row_id)
-            reason = (
-                result.diagnostic_codes[0]
-                if row is None and result.diagnostic_codes
-                else None
-            )
+            codes = result.diagnostic_codes
+            reason = codes[0] if row is None and codes else None
             extra = subclass_projection(
                 item.business_data,
                 row,
@@ -157,6 +155,10 @@ class IupharTargetClassificationAdapter:
             )
             if self._include_effective_subclass:
                 extra.update(project_effective_class({**result.projection, **extra}))
+            if self._projection_version == EFFECTIVE_SUBCLASS_V4_VERSION:
+                extra.update(
+                    candidate_local_projection(result.projection.get("local_class"))
+                )
             if self._include_ec:
                 parent = row.result.effective_class if row else None
                 add_enzyme_fields(

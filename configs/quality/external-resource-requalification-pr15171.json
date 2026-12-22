@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "e0915a79a0612d798f7412305a001eb36eb060c1",
+  "source_ref": "a5dc6e56f5cbd559a6d832619092c4f4e6244e72",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_candidate_policy.py": "Checks canonical V4 spellings and potential votes in memory. No resource or lifetime change.",
+    "src/bioetl/domain/normalization/target_effective_subclass.py": "Delegates V4 label comparison to a pure function. Reuses the already parsed list.",
+    "src/bioetl/domain/normalization/target_subclass_reviews.py": "Reuses the canonical label constant for matched membership. No I/O or change to reviewer resources.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Projects an existing local assertion in memory only for V4. No change to the offline profile or its lifetime."
+  }
+}

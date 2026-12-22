@@ -8,8 +8,8 @@ from collections.abc import Mapping
 from bioetl.domain.normalization import target_family_subclass_catalog as families
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_candidate_policy import (
-    NUCLEAR_HORMONE,
     OWNER_STATUS,
+    valid_nuclear_membership,
 )
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     EC_ENZYME_SUBCLASS_LABELS,
@@ -40,6 +40,7 @@ from bioetl.domain.normalization.target_subclass_decision import (
 )
 from bioetl.domain.normalization.target_subclass_reviews import (
     ENZYME_REVIEWS,
+    NUCLEAR_HORMONE,
     TRANSPORTER_ROLE_REVIEWS,
     SubclassReview,
 )
@@ -251,11 +252,13 @@ def _valid_candidate_labels(row: _Record) -> bool:
     raw = row.get("effective_subclasses")
     labels = [] if raw is None else json.loads(str(raw))
     working = row.get("target_working_subclass")
-    if not isinstance(labels, list) or "Uncharacterized proteins" in labels:
+    if not isinstance(labels, list):
+        return False
+    if not valid_nuclear_membership(row, labels):
         return False
     if not row.get("effective_class"):
         return (labels, working) == ([], None)
-    return working != "Uncharacterized proteins"
+    return "Uncharacterized proteins" not in (*labels, working)
 
 
 def valid_effective_subclasses(

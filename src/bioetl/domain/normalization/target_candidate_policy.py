@@ -17,11 +17,16 @@ from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_POLICY_SHA256,
     EFFECTIVE_SUBCLASS_V4_VERSION,
 )
+from bioetl.domain.normalization.target_subclass_reviews import (
+    NUCLEAR_HORMONE,
+    NUCLEAR_RECEPTOR_SUBCLASS,
+    NUCLEAR_WORKING,
+    confirmed_nuclear_receptor,
+)
 
 # Public SHA-256 of configs/reference/iuphar/candidate-v4/admission-v1.json.
 CANDIDATE_SHA256 = "fe38e3e6e3d69d4f3d8596e19ca791170fe1a42defd609e48c945a1c81c97a9a"  # pragma: allowlist secret
 OWNER_STATUS = "owner_approved"
-NUCLEAR_HORMONE = "Nuclear hormone receptor"
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -137,11 +142,46 @@ def _held_evidence(items: tuple[SubclassProposal, ...]) -> frozenset[str]:
     return frozenset(item.evidence_hash for item in items if item.verdict != "APPLY")
 
 
+def _invalid_nuclear_spelling(row: Mapping[str, object], labels: list[object]) -> bool:
+    legacy = (NUCLEAR_RECEPTOR_SUBCLASS, f"Receptor.{NUCLEAR_RECEPTOR_SUBCLASS}")
+    scalar = (row.get("local_class"), row.get("target_working_subclass"))
+    return any(value in legacy for value in scalar) or any(
+        label in (*legacy, NUCLEAR_WORKING) for label in labels
+    )
+
+
+def valid_nuclear_membership(row: Mapping[str, object], labels: list[object]) -> bool:
+    """Only a matched receptor supports the singular/plural V4 pair."""
+    working = row.get("target_working_subclass")
+    if _invalid_nuclear_spelling(row, labels):
+        return False
+    if NUCLEAR_HORMONE not in labels and working not in (
+        NUCLEAR_HORMONE,
+        NUCLEAR_WORKING,
+    ):
+        return True
+    return (row.get("effective_class"), labels) == (
+        "Receptor",
+        [NUCLEAR_HORMONE],
+    ) and confirmed_nuclear_receptor(row)
+
+
+def _check_nuclear_proposal(parent: str, item: SubclassProposal) -> None:
+    if item.label in (NUCLEAR_RECEPTOR_SUBCLASS, NUCLEAR_HORMONE):
+        raise ValueError("Invalid nuclear working label")
+    if item.label == NUCLEAR_WORKING and (parent, item.source) != (
+        "Receptor",
+        "official",
+    ):
+        raise ValueError("Nuclear membership requires official receptor evidence")
+
+
 def _check_proposal(
     policy: CandidatePolicy, parent: str, item: SubclassProposal
 ) -> None:
     if item.label.strip() in {"", "Uncharacterized proteins"}:
         raise ValueError("Missing or terminal subclass cannot be assigned")
+    _check_nuclear_proposal(parent, item)
     allowed = {
         "owner": policy.vocabulary,
         "multi_ec": frozenset({("Enzyme", "Multifunctional")}),
