@@ -790,6 +790,7 @@ def test_runner_keeps_test_failure_distinct_from_journal_status(tmp_path: Path) 
     )
     reports = tmp_path / "reports"
     journal = tmp_path / "journal"
+    isolated_addopts = "-q --tb=line --noconftest -o addopts="
     result = subprocess.run(
         [
             sys.executable,
@@ -801,7 +802,9 @@ def test_runner_keeps_test_failure_distinct_from_journal_status(tmp_path: Path) 
             "--journal-dir",
             str(journal),
             "--parallel-addopts",
-            "-q --tb=line --noconftest -o addopts=",
+            isolated_addopts,
+            "--fallback-addopts",
+            isolated_addopts,
             "--skip-serial-pass",
             "--parallel-timeout-seconds",
             "60",

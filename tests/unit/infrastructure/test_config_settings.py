@@ -94,6 +94,13 @@ class TestPipelineSettings:
 
         assert settings.dashboard_data_root is None
 
+    def test_manifest_catalog_index_path_environment_value(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("BIOETL_MANIFEST_CATALOG_INDEX_PATH", "")
+        assert Settings(_env_file=None).manifest_catalog_index_path is None
+        path = tmp_path / "index.jsonl.gz"
+        monkeypatch.setenv("BIOETL_MANIFEST_CATALOG_INDEX_PATH", str(path))
+        assert Settings(_env_file=None).manifest_catalog_index_path == path
+
     def test_pipeline_settings__custom_values__695415ca(self) -> None:
         """Test custom pipeline settings."""
         settings = PipelineSettings(
