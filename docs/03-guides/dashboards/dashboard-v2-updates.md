@@ -4,7 +4,7 @@ Version: 1.0.0
 Status: active
 Class: published
 Owner: BioETL Team
-Last verified: '2026-12-21'
+Last verified: '2026-12-23'
 
 ______________________________________________________________________
 ## Static design-audit remediation and theme-token parity, 2026-12-21
@@ -433,7 +433,7 @@ row, and CLI `bioetl quarantine inspect` respectively.
 
 ## Current shipped baseline
 
-- All **7** shipped dashboards use `refresh: 60s` and typically
+- All **7** shipped dashboards use `refresh: 1m` and typically
   `time.from=now-12h` (see live JSON for exact time defaults).
 - Shared context shell on all 7: `$workflow`, `$pipeline`, `$run_type`,
   `$run_id`.
