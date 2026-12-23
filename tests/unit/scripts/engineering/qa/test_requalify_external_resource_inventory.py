@@ -228,6 +228,73 @@ def test_shutdown_move_preserves_mixed_contract_and_refreshes_labels(
     assert record["closer"] == f"context exits at {SOURCE}:4; delegated close"
 
 
+@pytest.mark.parametrize(
+    "case",
+    ["valid", "wrong_contract", "wrong_site", "duplicate", "blank", "broad_selector"],
+)
+def test_shutdown_contract_update_requires_exact_old_contract_and_creation_site(
+    candidate: tuple, case: str
+) -> None:
+    root, review, _ = candidate
+    snapshot = producer._snapshot(root, review["source_ref"])
+    record = {
+        "creation_sites": [
+            {"file": SOURCE, "line": 4, "expression": "open('fixture')"}
+        ],
+        "shutdown_by_site": [
+            {
+                "file": SOURCE,
+                "line": 4,
+                "closer": "close",
+                "contract": "prior verified rule",
+            },
+            {"file": SOURCE, "line": 7, "closer": "delegate", "contract": "other rule"},
+        ],
+        "closer": "close; delegate",
+    }
+    update = {
+        "identity": "filesystem",
+        "target": {
+            "file": SOURCE,
+            "line": 4,
+            "scope": "read_file",
+            "call": "open",
+            "expression": "open('fixture')",
+        },
+        "expected_contract": "prior verified rule",
+        "contract": "reviewed current lexical closure",
+    }
+    invalid = deepcopy(update)
+    if case == "wrong_contract":
+        invalid["expected_contract"] = "stale rule"
+    elif case == "wrong_site":
+        invalid["target"]["line"] = 7
+    elif case == "blank":
+        invalid["contract"] = " "
+    elif case == "broad_selector":
+        invalid["target"].pop("expression")
+    updates = [update] if case == "valid" else [update, invalid]
+    reviewed = {**review, "shutdown_contract_updates": updates}
+    producer._validate_review_schema(reviewed)
+    before = deepcopy(record)
+    if case == "valid":
+        producer._apply_reviewed_shutdown_contract_updates(
+            {"filesystem": record}, reviewed, snapshot
+        )
+        expected = deepcopy(before)
+        expected["shutdown_by_site"][0]["contract"] = update["contract"]
+        assert record == expected
+    else:
+        with pytest.raises(
+            ValueError,
+            match="reviewed acquisition|exact acquisition selector|unchanged prior contract",
+        ):
+            producer._apply_reviewed_shutdown_contract_updates(
+                {"filesystem": record}, reviewed, snapshot
+            )
+        assert record == before
+
+
 @pytest.mark.parametrize("order", ["forward", "reverse", "duplicate", "convergent"])
 def test_batch_shutdown_moves_and_closer_labels_use_original_coordinates(
     candidate: tuple, order: str

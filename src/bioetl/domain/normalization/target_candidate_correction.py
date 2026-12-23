@@ -37,18 +37,11 @@ from bioetl.domain.normalization.target_family_subclass_catalog import (
     FAMILY_SUBCLASS_SNAPSHOT,
 )
 from bioetl.domain.normalization.target_working_subclass_sync import (
+    candidate_numeric_identity,
     consistent_accessions,
 )
 
 type Row = Mapping[str, object]
-
-
-def _identifier(value: object) -> str:
-    if isinstance(value, float) and value.is_integer():
-        value = int(value)
-    if not re.fullmatch(r"[1-9]\d*", str(value), flags=re.ASCII):
-        raise ValueError("invalid component or taxonomy")
-    return str(value)
 
 
 def _consistent_aliases(row: Row) -> bool:
@@ -87,9 +80,9 @@ def _identity_matches(req: CandidateCorrection, row: Row) -> bool:
             row["target_id"] == req.target_id,
             row["entity_id"] == req.entity_id == "chembl:" + req.target_id,
             row["target_type"] == req.entity == "SINGLE PROTEIN",
-            _identifier(row["primary_component_id"]) == req.component_id,
-            _identifier(components["component_id"]) == req.component_id,
-            _identifier(row["taxonomy_id"]) == req.taxon,
+            candidate_numeric_identity(row["primary_component_id"]) == req.component_id,
+            candidate_numeric_identity(components["component_id"]) == req.component_id,
+            candidate_numeric_identity(row["taxonomy_id"]) == req.taxon,
             components["accession"] == req.accession,
             consistent_accessions(row, req.accession),
             _consistent_aliases(row),
@@ -148,9 +141,10 @@ def _bind_review(req: CandidateCorrection, policy: CandidatePolicy, layer: str) 
     )
 
 
-def _check_candidate_source(
+def validate_candidate_source(
     req: CandidateCorrection, row: Row, policy: CandidatePolicy
 ) -> None:
+    """Verify the isolated V40 profile and exact target-level evidence scope."""
     markers = {
         "effective_subclass_projection_version": EFFECTIVE_SUBCLASS_V4_VERSION,
         EFFECTIVE_SUBCLASS_V4_POLICY_FIELD: EFFECTIVE_SUBCLASS_V4_POLICY_SHA256,
@@ -211,7 +205,7 @@ def _check_before(
 ) -> CorrectionVerdict | None:
     if not _identity_matches(req, row):
         return CorrectionVerdict(False, "IDENTITY_MISMATCH", "REFUSE")
-    _check_candidate_source(req, row, policy)
+    validate_candidate_source(req, row, policy)
     if not _matches_before(req, row):
         return CorrectionVerdict(False, "STALE_ASSIGNMENT", "CONFLICT_HOLD")
     if _overwrites_multi_ec(req, row):

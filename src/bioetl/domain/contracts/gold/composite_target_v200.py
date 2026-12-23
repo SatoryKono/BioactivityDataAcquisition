@@ -16,4 +16,5 @@ CompositeTargetGoldSchemaV200 = build_target_effective_subclass_model(
     __name__,
     gold_contract_version="2.0.0",
     projection_version=EFFECTIVE_SUBCLASS_V4_VERSION,
+    owner_layer="composite_gold_classification_projection",
 )

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "2b9957316e305f80ce5359f8eb665023195ae01b",
+  "source_ref": "5eec49d49cbe037d857149b92cdd581ea52ceb57",
+  "source_reviews": {
+    "src/bioetl/infrastructure/serialization/encoders.py": "Adds a caller-supplied object-pairs hook to the existing stdlib in-memory JSON decoder. The existing parser retains duplicate-pair validation and resource lifetimes are unchanged.",
+    "src/bioetl/infrastructure/storage/composite_target_pair_recovery.py": "Extracts the existing contract/name preflight into a pure guard and the existing locked recovery workflow into a helper. The current pair-lock acquisition, rollback and journal order, sealed-evidence guard, verification, closeout and result identity are preserved. No resource acquisition or lifecycle change.",
+    "src/bioetl/infrastructure/storage/target_v40_operational_receipt.py": "Routes existing pure JSON decoding through the stdlib encoder with the same object-pairs hook and canonical hashing through compact sorted ensure-ASCII output, and replaces the local UTC clock call with the existing system-clock seam. The two existing lexical Path.read_bytes operations, validation, evidence hashes and ownership remain intact; only their source lines relocate."
+  },
+  "line_updates": {
+    "src/bioetl/infrastructure/storage/target_v40_operational_receipt.py": {
+      "214": 217,
+      "424": 427
+    }
+  }
+}

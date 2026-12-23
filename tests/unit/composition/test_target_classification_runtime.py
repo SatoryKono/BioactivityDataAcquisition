@@ -651,6 +651,7 @@ def test_historical_target_preflight_uses_actual_writer_paths(
         mode="off",
         destructive=False,
         table_contract="3.0.0",
+        require_isolated=True,
     )
     silver._resolve_table_path.assert_called_once_with("chembl.target")
     gold._resolve_table_path.assert_called_once_with("chembl.target")

@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.reference_ids import agreed_target_id
 from bioetl.domain.normalization.target_cascade_contract import (
     CASCADE_CATALOG_SHA256,
     CASCADE_EVIDENCE_FIELD,
@@ -15,7 +16,11 @@ from bioetl.domain.normalization.target_cascade_contract import (
     CASCADE_SOURCE,
     PROTEIN_CLASS_SHA256,
 )
-from bioetl.domain.normalization.target_owner_review import OwnerReview, owner_reviews
+from bioetl.domain.normalization.target_owner_review import (
+    OwnerReview,
+    owner_reviews,
+    project_owner,
+)
 from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.target_candidate_admission import (
     load_candidate_policy,
@@ -42,6 +47,7 @@ class CandidateCascade:
     resolver: Resolver
     reviews: Mapping[str, OwnerReview]
     protein_classes: ProteinClassCatalog | None = None
+    composite_reviews: Mapping[str, OwnerReview] | None = None
 
     @staticmethod
     def _terminal(prior: dict[str, object], reason: str) -> dict[str, str | None]:
@@ -52,17 +58,36 @@ class CandidateCascade:
         }
         return {"target_subclass_evidence": serialize_json_canonical(evidence)}
 
+    def _review_for(
+        self, row: Mapping[str, object], *, composite: bool
+    ) -> OwnerReview | None:
+        reviews = (
+            self.reviews
+            if not composite or self.composite_reviews is None
+            else self.composite_reviews
+        )
+        return reviews.get(str(row.get("target_id")))
+
+    def project_owner(
+        self, row: Mapping[str, object], *, composite: bool
+    ) -> dict[str, str | None] | None:
+        """Apply an externally admitted operation before independent fallbacks."""
+        review = self._review_for(row, composite=composite)
+        return project_owner(review, row, self.resolver.policy, composite=composite)
+
     def project(
         self, row: Mapping[str, object], *, composite: bool
     ) -> dict[str, str | None]:
         """Project an admitted cascade hit or an explicit nullable terminal reason."""
+        review = self._review_for(row, composite=composite)
+        if row.get("target_working_subclass") is not None:
+            return self._preserve_existing_hold(row, review)
         raw = row.get("target_subclass_evidence")
-        if row.get("target_working_subclass") is not None or not isinstance(raw, str):
+        if not isinstance(raw, str):
             return {}
         prior = json.loads(raw)
         if not isinstance(prior, dict):
             return {}
-        review = self.reviews.get(str(row.get("target_id")))
         if review is not None and review.blocked_evidence:
             # No independent review packet is admitted for this immutable release.
             # Preserve the exact reason and forbid every cascade step, including mode.
@@ -83,6 +108,25 @@ class CandidateCascade:
         if row.get("target_subclass_status") != "unassigned":
             return self._terminal(prior, "SUBCLASS_REVIEW_REQUIRED")
         return self._project_subclass(row, prior, scope, composite=composite)
+
+    @staticmethod
+    def _preserve_existing_hold(
+        row: Mapping[str, object],
+        review: OwnerReview | None,
+    ) -> dict[str, str | None]:
+        """Record the refusal without replacing or authorizing the populated value."""
+        if review is None or not review.blocked_evidence:
+            return {}
+        if agreed_target_id(row) != review.request.target_id:
+            raise ValueError("Conflicting owner hold target identity")
+        raw = row.get("target_subclass_evidence")
+        if not isinstance(raw, str):
+            raise ValueError("Missing original subclass evidence for owner hold")
+        prior = json.loads(raw)
+        if not isinstance(prior, dict):
+            raise ValueError("Invalid original subclass evidence for owner hold")
+        prior["owner_review_hold"] = review.existing_hold_audit()
+        return {"target_subclass_evidence": serialize_json_canonical(prior)}
 
     def _project_subclass(
         self,
@@ -183,15 +227,17 @@ def load_candidate_cascade(
     policy = load_candidate_policy(root, profile)
     candidate = root / "candidate-v4"
     catalog = Catalog.load((candidate / "cascade-v1.jsonl").read_bytes(), policy)
-    reviews = owner_reviews(
-        (candidate / "owner-decisions-v1.jsonl").read_bytes(),
-        policy,
-        layer="target_gold",
+    owner_raw = (candidate / "owner-decisions-v1.jsonl").read_bytes()
+    reviews = owner_reviews(owner_raw, policy, layer="target_silver")
+    joined_reviews = owner_reviews(
+        owner_raw, policy, layer="composite_silver_classification_projection"
     )
     protein_classes = ProteinClassCatalog.load(
         (candidate / "chembl-protein-class-v1.json").read_bytes()
     )
-    return CandidateCascade(Resolver(catalog, policy), reviews, protein_classes)
+    return CandidateCascade(
+        Resolver(catalog, policy), reviews, protein_classes, joined_reviews
+    )
 
 
 def load_for_contract(

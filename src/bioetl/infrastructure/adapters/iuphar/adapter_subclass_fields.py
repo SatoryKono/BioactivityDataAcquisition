@@ -114,6 +114,10 @@ class SubclassProjection:
         self, business: Mapping[str, object], projection: Mapping[str, object]
     ) -> dict[str, str | None]:
         row = {**business, **projection}
+        if self.candidate_cascade is not None:
+            owner = self.candidate_cascade.project_owner(row, composite=self.composite)
+            if owner is not None:
+                return owner
         output = curated.curated_projection(row)
         if self.candidate_cascade is not None:
             output.update(

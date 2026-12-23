@@ -1,0 +1,95 @@
+"""Scope independently authorized decisions and physical projection seals."""
+
+from __future__ import annotations
+
+from _thread import LockType
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
+from contextvars import ContextVar
+from copy import deepcopy
+from dataclasses import dataclass, field
+from threading import Lock
+from types import MappingProxyType
+
+from bioetl.domain.normalization.target_working_subclass_sync import (
+    _QUALIFIED,
+    owner_seal_fields,
+)
+
+type Row = Mapping[str, object]
+
+
+@dataclass(frozen=True, slots=True)
+class OwnerAuthorization:
+    """A review decision and write gate bound to immutable release bytes."""
+
+    decision_id: str
+    verdict: str
+    evidence_sha256: str
+    review_sha256: str
+    write_sha256: str
+    roles: frozenset[str]
+    formal_verdict: str = "APPROVED"
+    reason: str = ""
+    reason_source_field: str = ""
+    supersedes: str = ""
+    source_evidence_sha256: str = ""
+    historical_reason: str = ""
+    signed_verdicts: Mapping[str, str] = field(default_factory=dict)
+    reconciliation_reason: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class OwnerQualification:
+    """Bind one admitted release to guarded replay and per-layer audit records."""
+
+    authorizations: Mapping[str, OwnerAuthorization]
+    sealed: dict[str, dict[str, Row]] = field(default_factory=dict)
+    dispositions: dict[str, dict[str, dict[str, object]]] = field(default_factory=dict)
+    _lock: LockType = field(default_factory=Lock, repr=False)
+
+    def record(
+        self, layers: tuple[str, str], target: str, disposition: dict[str, object]
+    ) -> None:
+        """Retain the signed rationale and actual outcome for every visited ID."""
+        with self._lock:
+            for layer in layers:
+                records = self.dispositions.setdefault(layer, {})
+                if records.get(target, disposition) != disposition:
+                    raise ValueError(
+                        "Owner disposition changed during qualification replay"
+                    )
+                records[target] = deepcopy(disposition)
+
+    def seal(self, layers: tuple[str, str], target: str, row: Row) -> None:
+        """Register exactly one immutable projection per target and physical layer."""
+        projection = owner_seal_fields(row)
+        with self._lock:
+            for layer in layers:
+                rows = self.sealed.setdefault(layer, {})
+                expected = rows.get(target)
+                if expected is not None and expected != projection:
+                    raise ValueError(
+                        "Owner projection changed during qualification replay"
+                    )
+                rows[target] = MappingProxyType(deepcopy(projection))
+
+
+_ACTIVE: ContextVar[OwnerQualification | None] = ContextVar(
+    "owner_qualification", default=None
+)
+
+
+@contextmanager
+def _owner_qualification_rows(
+    authorizations: Mapping[str, OwnerAuthorization],
+) -> Iterator[OwnerQualification]:
+    """Bind verified release rows for the full replay, validation and write scope."""
+    scope = OwnerQualification(MappingProxyType(dict(authorizations)))
+    token = _ACTIVE.set(scope)
+    sealed_token = _QUALIFIED.set(scope.sealed)
+    try:
+        yield scope
+    finally:
+        _QUALIFIED.reset(sealed_token)
+        _ACTIVE.reset(token)

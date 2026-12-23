@@ -10,6 +10,7 @@ from itertools import combinations
 from pathlib import Path
 
 from bioetl.infrastructure.storage.target_deployment_binding import (
+    _unredirected_absolute,
     validate_rehearsal_paths,
 )
 
@@ -150,6 +151,32 @@ def assert_target_qualification_pair(
         raise ValueError(
             "Target qualification writer destinations differ from the bound pair"
         )
+
+
+def assert_v40_qualification_recovery_paths(evidence: Path, recovery: Path) -> None:
+    """Fence a partial-pair recovery inside the same isolated occurrence."""
+    binding = _binding.get()
+    if binding is None or binding.table_contract != "4.0.0":
+        raise ValueError("V40 qualification recovery requires an isolated occurrence")
+    _verify_paths(binding)
+    paths = (
+        *binding.standalone,
+        *(binding.composite or ()),
+        *(binding.replay_composite or ()),
+        evidence,
+        recovery,
+    )
+    _unredirected_absolute(evidence)
+    _unredirected_absolute(recovery)
+    if any(
+        a.is_relative_to(b) or b.is_relative_to(a) for a, b in combinations(paths, 2)
+    ):
+        raise ValueError("V40 qualification recovery requires disjoint paths")
+    validate_rehearsal_paths(
+        {str(index): path for index, path in enumerate(paths)},
+        workspace=binding.workspace,
+        rehearsal_root=binding.root,
+    )
 
 
 def _verify_contract(binding: _Qualification, table_contract: str) -> None:

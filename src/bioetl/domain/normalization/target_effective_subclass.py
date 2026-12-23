@@ -9,7 +9,7 @@ from bioetl.domain.normalization import target_family_subclass_catalog as famili
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_candidate_policy import (
     OWNER_STATUS,
-    valid_nuclear_membership,
+    valid_candidate_labels,
 )
 from bioetl.domain.normalization.target_cascade_validation import (
     candidate_projection_match,
@@ -34,6 +34,9 @@ from bioetl.domain.normalization.target_effective_subclass_v4 import (
 from bioetl.domain.normalization.target_effective_subclass_v4 import (
     BaseDecision as _Decision,
 )
+from bioetl.domain.normalization.target_reviewed_enzyme_subclass import (
+    reviewed_enzyme_decision,
+)
 from bioetl.domain.normalization.target_subclass_decision import (
     NUCLEAR_RECEPTOR_SUBCLASS,
     confirmed_nuclear_receptor,
@@ -46,7 +49,10 @@ from bioetl.domain.normalization.target_subclass_reviews import (
     ENZYME_REVIEWS,
     NUCLEAR_HORMONE,
     TRANSPORTER_ROLE_REVIEWS,
-    SubclassReview,
+)
+from bioetl.domain.normalization.target_working_subclass_sync import (
+    owner_evidence,
+    owner_validation_input,
 )
 
 type _Record = Mapping[str, object]
@@ -80,47 +86,11 @@ def _object(value: object) -> dict[str, object]:
     return parsed
 
 
-def _same_reported_form(review: SubclassReview, ec: _Record) -> bool:
-    codes = ec.get("component_codes")
-    return (
-        ec.get("component_form") == review.form
-        and isinstance(codes, list)
-        and sorted(codes) == sorted(review.codes)
-        and _reported_groups_match(review.reaction_levels, ec.get("sources"))
-    )
-
-
-def _reported_groups_match(
-    reaction_levels: tuple[tuple[int, ...], ...], sources: object
-) -> bool:
-    if not isinstance(sources, list):
-        return False
-    groups = {levels[0] for levels in reaction_levels}
-    return all(set(source["groups"]).issubset(groups) for source in sources)
-
-
-def _reviewed_enzyme_decision(
-    review: SubclassReview, status: str, ec: _Record
-) -> _Decision | None:
-    if not review.reaction_levels:
-        if status in {"unassigned", "insufficient_evidence"}:
-            return _Decision(
-                review.label, "role", "reviewed_component_role", review.references
-            )
-    elif status in {"multiple_groups", "conflicting_sources"} and _same_reported_form(
-        review, ec
-    ):
-        return _Decision(
-            review.label, "catalytic", "reviewed_component_reactions", review.references
-        )
-    return None
-
-
 def _enzyme_decision(row: _Record, evidence: _Record) -> _Decision:
     ec = _object(row.get("ec_evidence"))
     status = str(row["ec_assignment_status"])
     if (review := scoped_subclass_review(row, evidence, ENZYME_REVIEWS)) and (
-        decision := _reviewed_enzyme_decision(review, status, ec)
+        decision := reviewed_enzyme_decision(review, status, ec)
     ):
         return decision
     groups = json.loads(str(row["ec_top_level_categories"]))
@@ -257,39 +227,49 @@ def project_effective_subclass(
     return output
 
 
-def _valid_candidate_labels(row: _Record) -> bool:
-    raw = row.get("effective_subclasses")
-    labels = [] if raw is None else json.loads(str(raw))
-    working = row.get("target_working_subclass")
-    if not isinstance(labels, list) or not valid_nuclear_membership(row, labels):
-        return False
-    if not row.get("effective_class"):
-        return (labels, working) == ([], None)
-    return "Uncharacterized proteins" not in (*labels, working)
-
-
 def valid_effective_subclasses(
     row: _Record,
     *,
     projection_version: str = EFFECTIVE_SUBCLASS_VERSION,
     accepted: Mapping[str, str | None] | None = None,
+    owner_layer: str | None = None,
 ) -> bool:
     """Validate both the admitted source decision and version-specific projection."""
     try:
-        if (
-            projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
-            and not _valid_candidate_labels(row)
-        ):
+        original = owner_validation_input(
+            row,
+            accepted,
+            layer=owner_layer,
+            allow_unchanged=projection_version == EFFECTIVE_SUBCLASS_V4_VERSION,
+        )
+        if original is None:
             return False
-        if not valid_subclass_decision(row, accepted=accepted):
-            return False
-        return _matches_projection(row, projection_version)
+        row, accepted = original
+        return _valid_versioned_projection(
+            row, accepted, projection_version, owner_layer
+        )
     except (KeyError, ValueError, TypeError):
         return False
 
 
+def _valid_versioned_projection(
+    row: _Record,
+    accepted: Mapping[str, str | None] | None,
+    projection_version: str,
+    owner_layer: str | None,
+) -> bool:
+    if (
+        projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
+        and not valid_candidate_labels(row)
+    ):
+        return False
+    return valid_subclass_decision(
+        row, accepted=accepted, owner_layer=owner_layer
+    ) and _matches_projection(row, projection_version)
+
+
 def _matches_projection(row: _Record, projection_version: str) -> bool:
-    if row.get("target_subclass_status") == OWNER_STATUS:
+    if row.get("target_subclass_status") == OWNER_STATUS or owner_evidence(row):
         return projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
     candidate = candidate_projection_match(row, projection_version)
     if candidate is not None:

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "a98ff81d4de9226491f5167667777e3a435d238d",
+  "source_ref": "bf5ed96bdaf91de90606e45fb2b1234132bd6479",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_curated_membership.py": "Recognize only the three exact frozen registry hold audit marker hashes and compare the unchanged canonical underlying curated evidence and all existing assignment checks. Pure mapping and canonical JSON validation; no external acquisition or lifecycle change.",
+    "src/bioetl/domain/normalization/target_owner_review.py": "Construct a populated-scalar hold audit using the existing validated immutable registry decision, reason, rejected evidence digest, identity disposition and release hash. Supplied fields only; no new I/O or an approval capability.",
+    "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py": "Preserve an already computed subclass while recording the exact immutable owner refusal before ending the cascade; keep the existing nullable hold branch and formal qualification behavior. Existing in-memory registry and supplied identity/evidence only; no new resource acquisition."
+  }
+}

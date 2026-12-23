@@ -19,12 +19,22 @@ from bioetl.domain.composite.enriched_target_features import (
 from bioetl.domain.composite.enriched_target_features import (
     text_value as text_value,
 )
+from bioetl.domain.composite.target_classification_hash import TARGET_ID_COLUMNS
 from bioetl.domain.types import JsonDict
 
 _KEYWORD_ID: Final = re.compile(r"^(?:KW-\d+|\d+)$")
 _SHA256: Final = re.compile(r"^[0-9a-f]{64}$")
 _HIERARCHY_PARTS: Final = ("id", "name", "desc")
 _HIERARCHY_LEVELS: Final = (1, 2, 3, 4, 5)
+
+
+def agreed_target(row: Mapping[str, object]) -> str:
+    """Require all supplied target identifier aliases to agree."""
+    values = [row[key] for key in TARGET_ID_COLUMNS if row.get(key) is not None]
+    target = text_value(values[0]) if values else None
+    if not target or any(value != target for value in values):
+        raise ValueError("missing or inconsistent candidate target identity")
+    return target
 
 
 def put_value(business: JsonDict, key: str, value: object) -> None:

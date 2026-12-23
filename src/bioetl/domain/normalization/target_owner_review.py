@@ -21,6 +21,9 @@ from bioetl.domain.normalization.target_classification_correction import (
     WorkingSubclassSync,
     admitted_working_subclasses,
 )
+from bioetl.domain.normalization.target_owner_projection import (
+    project_owner as project_owner,
+)
 
 type Row = Mapping[str, object]
 _SYNC = "SYNC_WORKING_SUBCLASS"
@@ -51,6 +54,20 @@ class OwnerReview:
         if not self.blocked_evidence:
             return True
         return digest in independent and digest not in self.blocked_evidence
+
+    def existing_hold_audit(self) -> dict[str, object]:
+        """Record the frozen refusal without authorizing the existing assignment."""
+        if not self.blocked_evidence:
+            raise ValueError("An admitted review cannot produce a frozen hold audit")
+        return {
+            "reason": self.reason,
+            "decision_id": self.request.decision_id,
+            "blocked_evidence": sorted(self.blocked_evidence),
+            "review_status": self.request.review_status,
+            "identity_status": self.identity_status,
+            "registry_sha256": OWNER_REVIEW_SHA256,
+            "disposition": "PRESERVE_EXISTING",
+        }
 
     def check_original(self, original: Row) -> None:
         """Tie the review to the target-layer partner of a compact snapshot."""

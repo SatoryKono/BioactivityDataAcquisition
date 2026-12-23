@@ -117,8 +117,15 @@ def test_candidate_15153_routes() -> None:
         assert not report["covers_full_suite"]
 
 
-def test_candidate_15158_requalification_route() -> None:
-    path = "configs/quality/external-resource-requalification-15158.json"
+@pytest.mark.parametrize(
+    "path",
+    (
+        "configs/quality/external-resource-requalification-15158.json",
+        "configs/quality/external-resource-requalification-15158-owner-admission.json",
+        "configs/quality/external-resource-requalification-15158-populated-hold-audit.json",
+    ),
+)
+def test_candidate_15158_requalification_route(path: str) -> None:
     assert (ROOT / path).is_file()
     report = build_shadow_compare([path], repo_root=ROOT)
     assert (
@@ -126,6 +133,27 @@ def test_candidate_15158_requalification_route() -> None:
         in report["selected"]
     )
     assert not report["covers_full_suite"]
+
+
+@pytest.mark.parametrize(
+    "path",
+    (
+        "configs/quality/external-resource-requalification-15159-v40-operational.json",
+        "configs/quality/external-resource-requalification-15159-v37-joined-identity.json",
+    ),
+)
+def test_operational_v40_and_joined_identity_requalification_routes(path: str) -> None:
+    assert (ROOT / path).is_file()
+    report = build_shadow_compare([path], repo_root=ROOT)
+    assert {
+        "tests/architecture/test_external_resource_inventory_catalog.py",
+        "tests/unit/scripts/engineering/qa/test_requalify_external_resource_inventory.py",
+    } <= set(report["selected"])
+    assert not report["covers_full_suite"]
+    with pytest.raises(ValueError, match="unmapped paths"):
+        build_shadow_compare(
+            [path.replace(".json", "-unreviewed.json")], repo_root=ROOT
+        )
 
 
 def test_candidate_cascade_15153_15156_routes() -> None:

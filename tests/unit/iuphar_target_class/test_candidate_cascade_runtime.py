@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -14,8 +15,11 @@ from bioetl.domain.composite.enriched_target_features import (
 from bioetl.domain.normalization.target_composite_gold_validation import (
     valid_projected_effective_subclasses,
 )
-from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.json import serialize_json_canonical, stable_json_hash
 from bioetl.domain.normalization.target_cascade_contract import CASCADE_EVIDENCE_FIELD
+from bioetl.domain.normalization.target_curated_membership import (
+    _CURATED_OWNER_HOLD_AUDITS,
+)
 from bioetl.domain.normalization.target_effective_subclass import (
     valid_effective_subclasses,
 )
@@ -203,6 +207,176 @@ def test_all_10_rf112_holds_precede_every_candidate_layer(candidate):
                 review.blocked_evidence
             )
             assert evidence["candidate_step8"]["decision"] == "preserve_nullable"
+
+
+@pytest.mark.parametrize("composite", [False, True])
+def test_populated_rf112_holds_preserve_the_existing_scalar(candidate, composite):
+    # The four previously populated RF112 controls from the first full V40 readback.
+    populated = {
+        "CHEMBL1641353": "Multifunctional",
+        "CHEMBL2364674": "Transferase",
+        "CHEMBL2364679": "Oxidoreductase",
+        "CHEMBL5635": "Multifunctional",
+    }
+    blocked = {
+        key: review
+        for key, review in candidate.reviews.items()
+        if review.identity_status != "MATCHED_RF112"
+    }
+    assert len(blocked) == 10 and populated.keys() <= blocked.keys()
+    for key, review in blocked.items():
+        row = {
+            **_input(candidate),
+            "target_id": key,
+            "effective_class": review.request.previous_class,
+            "target_working_subclass": populated.get(key),
+        }
+        before = dict(row)
+        projection = candidate.project(row, composite=composite)
+        assert set(projection) == {"target_subclass_evidence"}
+        assert row == before
+        evidence = json.loads(projection["target_subclass_evidence"])
+        marker = evidence["owner_review_hold"]
+        assert marker["decision_id"] == review.request.decision_id
+        assert marker["reason"] == review.reason
+        assert marker["blocked_evidence"] == sorted(review.blocked_evidence)
+        if key in populated:
+            assert marker == review.existing_hold_audit()
+            assert "candidate_step8" not in evidence
+            assert "owner_admission" not in evidence
+            del evidence["owner_review_hold"]
+            assert evidence == json.loads(row["target_subclass_evidence"])
+        else:
+            assert evidence["candidate_step8"]["decision"] == "preserve_nullable"
+
+
+@pytest.mark.parametrize(
+    "key,label,operation",
+    [
+        ("CHEMBL1075104", "Multifunctional", "ANNOTATE_ACTIVITY"),
+        ("CHEMBL1075127", "Other protein targets", "CORRECT_SUBCLASS"),
+        ("CHEMBL2176775", "Enzymes", "REFINE_FAMILY"),
+        ("CHEMBL2111", "Translocase", "SYNC_WORKING_SUBCLASS"),
+    ],
+)
+def test_owner_hold_never_replaces_existing_assignment(
+    candidate, key, label, operation
+):
+    review = candidate.reviews[key]
+    assert review.request.operation == operation
+    row = {
+        **_input(candidate),
+        "target_id": key,
+        "effective_class": review.request.previous_class,
+        "target_working_subclass": label,
+    }
+    expected = {
+        **json.loads(row["target_subclass_evidence"]),
+        "owner_review_hold": review.existing_hold_audit(),
+    }
+    for composite in (False, True):
+        projected = candidate.project(row, composite=composite)
+        assert projected == {
+            "target_subclass_evidence": serialize_json_canonical(expected)
+        }
+        assert candidate.project({**row, **projected}, composite=composite) == projected
+        assert not review.allows_evidence(
+            review.request.evidence_hash, independent=review.blocked_evidence
+        )
+    with pytest.raises(ValueError, match="Conflicting owner hold target identity"):
+        candidate.project(
+            {**row, "chembl.target.target_id": "CHEMBL99999"}, composite=True
+        )
+    with pytest.raises(ValueError, match="Missing original subclass evidence"):
+        candidate.project({**row, "target_subclass_evidence": None}, composite=False)
+    with pytest.raises(ValueError, match="Invalid original subclass evidence"):
+        candidate.project({**row, "target_subclass_evidence": "[]"}, composite=True)
+    admitted = replace(review, request=replace(review.request, review_status="APPLY"))
+    with pytest.raises(ValueError, match="admitted review cannot produce"):
+        admitted.existing_hold_audit()
+
+
+def test_curated_hold_audit_pins_match_the_immutable_registry(candidate):
+    assert _CURATED_OWNER_HOLD_AUDITS == {
+        key: stable_json_hash(candidate.reviews[key].existing_hold_audit())
+        for key in ("CHEMBL2111", "CHEMBL227", "CHEMBL3039")
+    }
+
+
+@pytest.mark.parametrize("key", ["CHEMBL2111", "CHEMBL227", "CHEMBL3039"])
+@pytest.mark.parametrize("joined", [False, True])
+def test_curated_populated_hold_validates_original_assignment(candidate, key, joined):
+    inputs = json.loads(
+        Path(
+            "tests/fixtures/iuphar/target-classification-rf002/curated-v4.json"
+        ).read_bytes()
+    )["records"]
+    raw = inputs[key]
+    profile = load_review_profile()
+    base_adapter = IupharTargetClassificationAdapter(
+        profile, table_contract="4.0.0", joined_ec_sources=joined
+    )
+    adapter = IupharTargetClassificationAdapter(
+        profile,
+        table_contract="4.0.0",
+        joined_ec_sources=joined,
+        candidate_cascade=candidate,
+    )
+    metadata = {
+        "input_row_id": key,
+        "run_id": "curated-hold",
+        "run_started_at": "2026-12-22T00:00:00Z",
+    }
+    original = base_adapter.classify_record(raw, **metadata).projection
+    marked = adapter.classify_record(raw, **metadata).projection
+    assert {field for field in original if marked[field] != original[field]} == {
+        "target_subclass_evidence"
+    }
+    assert original["target_working_subclass"] is not None
+    evidence = json.loads(marked["target_subclass_evidence"])
+    marker = evidence.pop("owner_review_hold")
+    assert marker == candidate.reviews[key].existing_hold_audit()
+    assert evidence == json.loads(original["target_subclass_evidence"])
+    row = {**raw, **marked}
+    assert valid_effective_subclasses(row, projection_version="1.2.0")
+    compact_fields = set(composite_classification_fields_for_version("2.0.0"))
+    compact_fields.update(("target_id", "entity_id", "taxonomy_id"))
+    compact = {field: value for field, value in row.items() if field in compact_fields}
+    assert valid_projected_effective_subclasses(compact, projection_version="1.2.0")
+    noncanonical = json.dumps({**evidence, "owner_review_hold": marker})
+    assert noncanonical != marked["target_subclass_evidence"]
+    assert not valid_effective_subclasses(
+        {**row, "target_subclass_evidence": noncanonical}, projection_version="1.2.0"
+    )
+    assert not valid_projected_effective_subclasses(
+        {**compact, "target_subclass_evidence": noncanonical},
+        projection_version="1.2.0",
+    )
+    for forged in (
+        {**marker, "reason": "different"},
+        {**marker, "blocked_evidence": ["0" * 64]},
+        {**marker, "extra": True},
+        candidate.reviews[
+            "CHEMBL2111" if key != "CHEMBL2111" else "CHEMBL227"
+        ].existing_hold_audit(),
+    ):
+        tampered = serialize_json_canonical({**evidence, "owner_review_hold": forged})
+        assert not valid_effective_subclasses(
+            {**row, "target_subclass_evidence": tampered}, projection_version="1.2.0"
+        )
+        assert not valid_projected_effective_subclasses(
+            {**compact, "target_subclass_evidence": tampered},
+            projection_version="1.2.0",
+        )
+    tampered_source = serialize_json_canonical(
+        {**evidence, "source": "unreviewed", "owner_review_hold": marker}
+    )
+    assert not valid_effective_subclasses(
+        {**row, "target_subclass_evidence": tampered_source}, projection_version="1.2.0"
+    )
+    assert not valid_projected_effective_subclasses(
+        {**compact, "target_working_subclass": "incorrect"}, projection_version="1.2.0"
+    )
 
 
 _REVIEWED_GROUPS = {

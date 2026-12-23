@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
@@ -10,6 +10,10 @@ from bioetl.domain.entities.target_classification_boundary import (
 )
 from bioetl.domain.normalization.target_effective_subclass import (
     valid_effective_subclasses,
+)
+from bioetl.domain.normalization.target_working_subclass_sync import (
+    owner_evidence,
+    owner_source_row,
 )
 from iuphar_target_class.bioetl_input import (
     input_contract_for_policy as _input_contract,
@@ -60,9 +64,16 @@ def verify_candidate_projection(
         item, result, expected_fields=expected_fields, joined=joined
     )
     expected = classify(source)
-    row = {**item.business_data, **result.projection}
+    row: Mapping[str, object] = {**item.business_data, **result.projection}
+    if owner_evidence(row):
+        row = owner_source_row(row)
     if not valid_effective_subclasses(
-        row, accepted=expected.projection, projection_version=projection_version
+        row,
+        accepted=expected.projection,
+        projection_version=projection_version,
+        owner_layer="composite_silver_classification_projection"
+        if joined
+        else "target_silver",
     ):
         raise ValueError("invalid candidate target decision before write")
 

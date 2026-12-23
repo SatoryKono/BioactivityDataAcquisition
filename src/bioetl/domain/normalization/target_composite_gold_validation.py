@@ -14,6 +14,16 @@ from bioetl.domain.normalization.target_effective_subclass import (
     EFFECTIVE_SUBCLASS_VERSION,
     valid_effective_subclasses,
 )
+from bioetl.domain.normalization.target_effective_subclass_v4 import (
+    EFFECTIVE_SUBCLASS_V4_VERSION,
+)
+from bioetl.domain.normalization.target_reviewed_accession_alias import (
+    reviewed_projected_accession_alias,
+)
+from bioetl.domain.normalization.target_working_subclass_sync import (
+    owner_evidence,
+    owner_validation_input,
+)
 
 
 def _has_bound_observation(evidence: Mapping[str, object]) -> bool:
@@ -32,7 +42,10 @@ def _matches_projected_target(
     return (
         bool(row.get("target_id"))
         and row.get("target_id") == evidence.get("target_id")
-        and row.get("uniprot_accession") in (None, evidence.get("accession"))
+        and (
+            row.get("uniprot_accession") in (None, evidence.get("accession"))
+            or reviewed_projected_accession_alias(row)
+        )
     )
 
 
@@ -61,9 +74,30 @@ def _projected_component_fields(row: Mapping[str, object]) -> dict[str, object]:
 
 
 def valid_projected_effective_subclasses(
-    row: Mapping[str, object], *, projection_version: str = EFFECTIVE_SUBCLASS_VERSION
+    row: Mapping[str, object],
+    *,
+    projection_version: str = EFFECTIVE_SUBCLASS_VERSION,
+    owner_layer: str | None = None,
 ) -> bool:
     """Recover the component scope from the independently bound EC observation."""
+    try:
+        original = owner_validation_input(
+            row,
+            None,
+            layer=owner_layer,
+            allow_unchanged=projection_version == EFFECTIVE_SUBCLASS_V4_VERSION,
+        )
+        if original is None:
+            return False
+        row, _ = original
+        if owner_evidence(row):
+            return valid_effective_subclasses(
+                row, projection_version=projection_version, owner_layer=owner_layer
+            )
+    except (TypeError, ValueError):
+        return False
     if row.get("effective_class") in {"Enzyme", "Transporter", "Ion Channel"}:
         row = {**row, **_projected_component_fields(row)}
-    return valid_effective_subclasses(row, projection_version=projection_version)
+    return valid_effective_subclasses(
+        row, projection_version=projection_version, owner_layer=owner_layer
+    )
