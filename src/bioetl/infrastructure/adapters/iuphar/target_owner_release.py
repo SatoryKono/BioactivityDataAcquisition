@@ -18,17 +18,19 @@ from bioetl.domain.normalization.target_owner_qualification import (
     _owner_qualification_rows,
 )
 from bioetl.domain.normalization.target_owner_review import (
-    OwnerReview,
     owner_reviews,
 )
 from bioetl.infrastructure.adapters.iuphar.target_owner_ai_authority import (
     AI_REVIEW_SCHEMA,
-    AI_REVIEWER_KIND,
     OwnerAIReviewArtifacts,
     verify_ai_authority,
 )
 from bioetl.infrastructure.adapters.iuphar.target_owner_ai_reconciliation import (
     verify_ai_reconciliation,
+)
+from bioetl.infrastructure.adapters.iuphar.target_owner_release_admission import (
+    _authorization,
+    _verify_write_eligibility,
 )
 from bioetl.infrastructure.adapters.iuphar.target_owner_review_authority import (
     OwnerReviewArtifacts,
@@ -39,7 +41,6 @@ from bioetl.infrastructure.adapters.iuphar.target_owner_review_records import (
     REVIEW_PACKAGE_SHA256 as REVIEW_PACKAGE_SHA256,
 )
 from bioetl.infrastructure.adapters.iuphar.target_owner_review_records import (
-    ReviewDecision,
     _digest,
     _review_rows,
     _verify_review_header,
@@ -89,33 +90,7 @@ def _verified_rows(
         raise ValueError("Owner review schema and evidence authority kind differ")
     write = _read(write_raw, write_sha256)
     admitted = _write_decisions(write, review_sha256, owner, independent)
-    if isinstance(artifacts, OwnerAIReviewArtifacts):
-        run = strict_json(artifacts.ai_run_receipt)
-        if (
-            not isinstance(run, dict)
-            or str(write["write_admission_actor"]).casefold()
-            == str(run["primary_csv_reviewer"]).casefold()
-        ):
-            raise ValueError("AI reviewer cannot self-authorize the write gate")
-    eligible = {
-        row.decision_id
-        for key, row in records.items()
-        if row.verdict == "APPROVED"
-        and frozen[key].identity_status == "MATCHED_RF112"
-        and not _no_op(frozen[key])
-    }
-    if isinstance(artifacts, OwnerAIReviewArtifacts):
-        attestation = strict_json(artifacts.coordinator_attestation)
-        if not isinstance(attestation, dict) or attestation.get(
-            "identity_eligible_non_noop"
-        ) != len(eligible):
-            raise ValueError(
-                "AI concrete release attestation differs from the actual eligible roster"
-            )
-    if not admitted <= eligible:
-        raise ValueError(
-            "Write gate authorizes an unreviewed, ineligible or no-op target"
-        )
+    _verify_write_eligibility(write, admitted, records, frozen, artifacts)
     return MappingProxyType(
         {
             key: _authorization(
@@ -192,55 +167,3 @@ def owner_qualification(release: VerifiedOwnerRelease) -> Iterator[OwnerQualific
         )
     with _owner_qualification_rows(release.authorizations) as scope:
         yield scope
-
-
-def _no_op(review: OwnerReview) -> bool:
-    return review.request.operation == "ANNOTATE_ACTIVITY" and review.activity is None
-
-
-def _authorization(
-    row: ReviewDecision,
-    prior: OwnerReview,
-    admitted: frozenset[str],
-    review_sha256: str,
-    write_sha256: str,
-    adjudication: tuple[dict[str, str], str],
-    *,
-    ai_review: bool = False,
-) -> OwnerAuthorization:
-    if row.decision_id in admitted:
-        verdict = "APPLY"
-    elif row.verdict == "REJECT":
-        verdict = "REJECT"
-    elif row.verdict == "APPROVED" and _no_op(prior):
-        verdict = "NO_OP_MULTIFUNCTIONAL"
-    elif row.verdict == "APPROVED":
-        verdict = (
-            "APPROVED_NO_WRITE_GATE"
-            if prior.identity_status == "MATCHED_RF112"
-            else "IDENTITY_HOLD"
-        )
-    else:
-        verdict = "HOLD"
-    return OwnerAuthorization(
-        row.decision_id,
-        verdict,
-        row.evidence_sha256,
-        review_sha256,
-        write_sha256,
-        frozenset(
-            {"owner", "scientific_reviewer", "independent_reviewer", "write_admission"}
-        )
-        if verdict == "APPLY"
-        else frozenset(),
-        formal_verdict=row.verdict,
-        reason=row.reason,
-        reason_source_field=row.reason_source_field,
-        supersedes=prior.request.decision_id,
-        source_evidence_sha256=prior.request.evidence_hash,
-        historical_reason=prior.historical_reason,
-        signed_verdicts=MappingProxyType({} if ai_review else adjudication[0]),
-        reconciliation_reason=adjudication[1],
-        reviewer_kind=AI_REVIEWER_KIND if ai_review else "human-formal-independent",
-        ai_scientific_verdicts=MappingProxyType(adjudication[0] if ai_review else {}),
-    )

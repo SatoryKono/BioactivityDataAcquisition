@@ -1,12 +1,12 @@
 {
   "summary": {
-    "scanned_modules": 2885,
-    "total_internal_imports": 10021,
+    "scanned_modules": 2893,
+    "total_internal_imports": 10059,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "3c52986058bd33777c0bfacadb8a1bc35de629b30107dfcd10f69c434d163efa"
+    "source_fingerprint": "9eb808e2afe5d6943397b856fca65269e11dea2e3f8e15d9fcbbf63f103ecb85"
   },
   "layer_edges": [
     {
@@ -54,13 +54,13 @@
     {
       "source": "infrastructure",
       "target": "domain",
-      "imports": 973,
+      "imports": 977,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 1995,
+      "imports": 2029,
       "allowed": true
     },
     {
@@ -152,7 +152,7 @@
     {
       "source": "infrastructure.adapters",
       "target": "domain.normalization",
-      "imports": 46
+      "imports": 49
     },
     {
       "source": "infrastructure.storage",
@@ -240,13 +240,13 @@
       "imports": 30
     },
     {
-      "source": "infrastructure.adapters",
-      "target": "domain.exceptions",
-      "imports": 29
-    },
-    {
       "source": "infrastructure.storage",
       "target": "domain.normalization",
+      "imports": 30
+    },
+    {
+      "source": "infrastructure.adapters",
+      "target": "domain.exceptions",
       "imports": 29
     },
     {
