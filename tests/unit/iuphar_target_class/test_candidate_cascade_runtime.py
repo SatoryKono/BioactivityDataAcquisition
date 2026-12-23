@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -286,6 +287,13 @@ def test_owner_hold_never_replaces_existing_assignment(
         candidate.project(
             {**row, "chembl.target.target_id": "CHEMBL99999"}, composite=True
         )
+    with pytest.raises(ValueError, match="Missing original subclass evidence"):
+        candidate.project({**row, "target_subclass_evidence": None}, composite=False)
+    with pytest.raises(ValueError, match="Invalid original subclass evidence"):
+        candidate.project({**row, "target_subclass_evidence": "[]"}, composite=True)
+    admitted = replace(review, request=replace(review.request, review_status="APPLY"))
+    with pytest.raises(ValueError, match="admitted review cannot produce"):
+        admitted.existing_hold_audit()
 
 
 def test_curated_hold_audit_pins_match_the_immutable_registry(candidate):
@@ -335,6 +343,15 @@ def test_curated_populated_hold_validates_original_assignment(candidate, key, jo
     compact_fields.update(("target_id", "entity_id", "taxonomy_id"))
     compact = {field: value for field, value in row.items() if field in compact_fields}
     assert valid_projected_effective_subclasses(compact, projection_version="1.2.0")
+    noncanonical = json.dumps({**evidence, "owner_review_hold": marker})
+    assert noncanonical != marked["target_subclass_evidence"]
+    assert not valid_effective_subclasses(
+        {**row, "target_subclass_evidence": noncanonical}, projection_version="1.2.0"
+    )
+    assert not valid_projected_effective_subclasses(
+        {**compact, "target_subclass_evidence": noncanonical},
+        projection_version="1.2.0",
+    )
     for forged in (
         {**marker, "reason": "different"},
         {**marker, "blocked_evidence": ["0" * 64]},
