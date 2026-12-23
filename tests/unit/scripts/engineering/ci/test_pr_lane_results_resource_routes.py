@@ -80,6 +80,7 @@ def test_security_inventory_reviews_route_to_source_qualification_tests(audit):
         "configs/quality/external-resource-requalification-15159-v40-silver-canonical-identity.json",
         "configs/quality/external-resource-requalification-15159-v40-silver-rf117.json",
         "configs/quality/external-resource-requalification-15159-v40-silver-main-sync.json",
+        "configs/quality/external-resource-requalification-15210-xenon.json",
         "configs/quality/external-resource-requalification-15199-rf117-final.json",
         "configs/quality/external_resource_inventory_issue14566_review.json",
     ],

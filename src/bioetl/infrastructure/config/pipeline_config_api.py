@@ -17,14 +17,12 @@ from bioetl.infrastructure.config.entity_filter_metadata_registry import (
     apply_shared_filter_metadata,
 )
 from bioetl.infrastructure.config.filter_config_loader import FilterConfigLoader
-from bioetl.infrastructure.config.operational_admission import (
-    validate_operational_admission,
-)
 from bioetl.infrastructure.config.pipeline_payload_normalization import (
     PipelineConfigReadPayload,
     normalize_pipeline_payload,
 )
 from bioetl.infrastructure.config.target_candidate_admission import (
+    validate_operational_admission,
     validate_qualification_admission,
 )
 from bioetl.infrastructure.config_merge import config_merge
