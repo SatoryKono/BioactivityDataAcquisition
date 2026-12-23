@@ -37,8 +37,8 @@ def main() -> None:
         rows = inventory(source, profile)
         if (
             len({r[1] for r in rows}) != 7
-            or len(rows) != 172
-            or len({(r[1], r[2]) for r in rows}) != 172
+            or len(rows) != 171
+            or len({(r[1], r[2]) for r in rows}) != 171
         ):
             raise ValueError(
                 f"Review {profile} dashboard inventory before replacing destinations"

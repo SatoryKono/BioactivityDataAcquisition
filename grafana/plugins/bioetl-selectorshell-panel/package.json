@@ -84,7 +84,7 @@
     "i18next-pseudo": {
       "i18next": "26.7.2"
     },
-    "postcss-selector-parser": "7.1.6",
+    "postcss-selector-parser": "7.1.8",
     "react-router-dom-v5-compat": "$react-router-dom-v5-compat",
     "braces": "$braces",
     "@istanbuljs/load-nyc-config": {

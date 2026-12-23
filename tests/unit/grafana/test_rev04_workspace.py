@@ -36,7 +36,7 @@ def test_native_destinations() -> None:
                     actual.add((label, uid, key, kind, row, link))
     with (SITE / "routes.csv").open(encoding="utf-8", newline="") as stream:
         rows = list(csv.reader(stream))[1:]
-    assert len(rows) == len(actual) == 344
+    assert len(rows) == len(actual) == 342
     assert set(map(tuple, rows)) == actual
 
 

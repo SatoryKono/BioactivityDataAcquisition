@@ -2,9 +2,6 @@
 
 from copy import deepcopy
 
-from scripts.ops.observability.grafana._incident_explanations import (
-    preserve_evidence_rows,
-)
 from scripts.ops.observability.grafana._overview_global_alerts import (
     build_fleet_alert_card,
 )
@@ -829,16 +826,4 @@ def apply_overview_evidence_clocks(payload, panels):
     payload["panels"] = [
         p for p in payload["panels"] if p["id"] not in {9605, 9606}
     ] + [health, age]
-    alerts = panels[2005]
-    alerts["targets"][0]["expr"] = "bioetl_incident_global_alerts"
-    preserve_evidence_rows(alerts)
-    for transform in alerts["transformations"]:
-        if transform["id"] == "organize":
-            transform["options"].setdefault("excludeByName", {}).update(
-                alert_runbook=True, pipeline_context=True, owner=True, next_step=True
-            )
-    alerts["description"] = alerts["description"].replace(
-        "Summary shows up to two highest-priority alerts; open Incident Workspace or Browse Global Alerts for all rows.",
-        "All returned alerts remain available through pagination; the visible row count includes every alert.",
-    )
     payload["panels"].sort(key=lambda p: (p["gridPos"]["y"], p["gridPos"]["x"]))

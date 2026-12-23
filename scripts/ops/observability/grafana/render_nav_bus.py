@@ -450,7 +450,6 @@ _OVERVIEW_ANSWER_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
     9300: (0, 16, 24, 6),
     9605: (0, 22, 12, 5),
     9606: (12, 22, 12, 5),
-    2005: (0, 27, 24, 7),
     9480: (0, 34, 15, 6),
     9481: (15, 34, 9, 6),
     9460: (0, 40, 15, 6),
@@ -2326,13 +2325,12 @@ _OVERVIEW_BELOW_FOLD_ROW_SPECS: tuple[dict[str, Any], ...] = (
         "y": 22,
         "title": "Monitor Fleet & Global Alerts",
         "description": (
-            "Expand for fleet alert counts, run processing state, and the global "
-            "alert table across the portfolio."
+            "Expand for fleet alert counts and run processing state. "
+            "The complete global alert list stays on Incident Workspace."
         ),
         "children": (
             (9605, 0, 23, 12, 4),
             (9606, 12, 23, 12, 4),
-            (2005, 0, 27, 24, 7),
         ),
     },
     {

@@ -1344,7 +1344,6 @@ ______________________________________________________________________
 | 9510 | Monitor Fleet & Global Alerts | Row | Общие показатели Prometheus. |
 | 9605 | Review Fleet Alerts · Period End / Review Fleet Alerts · Global Now | Stat / SelectorShell | Общие FIRING и PENDING, независимые от Run ID и остальных селекторов. |
 | 9606 | Track Processing Start Age · Period End / Track Processing Start Age | Stat / SelectorShell | Возраст старейшего наблюдаемого начала успешной обработки для выбранного Pipeline. |
-| 2005 | Monitor Global Alert Snapshot · Period End / Monitor Global Alert State | Table / SelectorShell | Глобальный список тревог по всем pipeline. |
 | 9520 | Review Provider Evidence & Checks | Row | Сохранённые проверки поставщиков выбранного запуска. |
 | 9480 | Review Provider Evidence | Table | Сведения обо всех сохранённых проверках поставщиков из 9002. |
 | 9481 | Review Provider Check | Table | Сводка сохранённой проверки первого поставщика из 9002. |
@@ -1358,8 +1357,9 @@ ______________________________________________________________________
 первого поставщика. NOT PROBED обозначает сохранённый факт отсутствия вызова
 API, UNKNOWN — недостаточные данные.
 
-В Native общие панели 9605, 9606 и 2005 вычисляются на конце выбранного
-интервала (Period End). В Adaptive управляемые CURRENT-компоненты используют
+В Native общие панели 9605 и 9606 вычисляются на конце выбранного
+интервала (Period End). Полный список тревог остаётся на Incident Workspace.
+В Adaptive управляемые CURRENT-компоненты используют
 собственные часы и обновляются каждые 30 секунд независимо от интервала
 дашборда. Общая конфигурация refresh остаётся 1 минута. Пробелы покрытия и
 частичные ответы не подтверждают отсутствие тревог.

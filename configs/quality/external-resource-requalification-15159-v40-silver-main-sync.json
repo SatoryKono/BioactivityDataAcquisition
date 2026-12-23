@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "13e8b64effd6c1f1eb8b7b3a6dd09ba2e460ff4b",
+  "source_ref": "13e8b64effd6c1f1eb8b7b3a6dd09ba2e460ff4b",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "For V40 with a candidate reference, restores the verified exact canonical target ID before sealed decision restore and revalidates the accepted snapshot after Silver materialization before hashing. All operations are in-memory and existing sealed commit/replay ordering is preserved. No acquisition or lifecycle changes.",
+    "src/bioetl/application/composite/helpers/target_classification_values.py": "Adds in-memory validation of exact agreeing ChEMBL aliases, positive canonical identifier and uniqueness, then materializes the canonical target_id column before persistence. No acquisition or lifecycle changes.",
+    "src/bioetl/composition/bootstrap/assembly/storage.py": "V40-only Silver materializer now calls the pure canonical target identity helper; earlier contracts retain the existing conditional alias copy. All 44 existing provenance references retain the identical six source expressions relocated by five lines; acquisition AST census, creator, owner, cleanup and shutdown contracts unchanged."
+  },
+  "line_updates": {
+    "src/bioetl/composition/bootstrap/assembly/storage.py": {
+      "140": 145,
+      "164": 169,
+      "206": 211,
+      "215": 220,
+      "218": 223,
+      "237": 242
+    }
+  }
+}
