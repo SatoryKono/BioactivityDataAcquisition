@@ -49,6 +49,7 @@ def _require_base_release(base: object) -> None:
     if (cls.__module__, cls.__name__) != _BASE_RELEASE_TYPE:
         raise ValueError("RF113 reserve requires its verified original AI release")
 
+
 _RESERVE_V1 = ScopeReceiptContract(
     "reserve",
     RESERVE_FILES,
