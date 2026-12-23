@@ -7,6 +7,7 @@ import json
 import shutil
 from copy import deepcopy
 from dataclasses import asdict, replace
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -43,6 +44,9 @@ from bioetl.infrastructure.config.pipeline_config_api import (
 )
 from bioetl.infrastructure.storage import composite_target_pair_recovery as recovery
 from bioetl.infrastructure.storage import target_v37_fresh_root as fresh
+from bioetl.infrastructure.storage import (
+    target_v40_operational_receipt as receipt_codec,
+)
 from bioetl.infrastructure.storage.target_classification_guard import (
     assert_composite_target_table_compatibility,
     assert_target_table_compatibility,
@@ -513,6 +517,25 @@ def test_invalid_operational_receipt_fails_closed(admitted, corruption):
         assert_target_table_compatibility(
             silver_path=silver, gold_path=gold, mode="enrich", table_contract="4.0.0"
         )
+
+
+def test_receipt_codec_preserves_scope_identity_and_rejects_nested_duplicates(
+    admitted, monkeypatch
+):
+    scope = admitted["scope"].model_copy(update={"release_id": "выпуск-β"})
+    original_bytes = json.dumps(
+        scope.model_dump(mode="json"), sort_keys=True, separators=(",", ":")
+    ).encode()
+    assert v40_scope_sha256(scope) == hashlib.sha256(original_bytes).hexdigest()
+    with pytest.raises(ValueError, match="duplicate V40 operational admission field"):
+        receipt_codec._strict_json(b'{"scope":{"release_id":"a","release_id":"b"}}')
+
+    now = datetime(2025, 1, 1, tzinfo=UTC)
+    monkeypatch.setattr(receipt_codec, "current_utc_time", lambda: now)
+    assert receipt_codec._record_time("2025-01-01T00:00:00Z") == now
+    for value in ("2025-01-01T00:00:01Z", "2024-12-31T23:00:00+01:00"):
+        with pytest.raises(ValueError, match="observed UTC instant"):
+            receipt_codec._record_time(value)
 
 
 @pytest.mark.parametrize(
