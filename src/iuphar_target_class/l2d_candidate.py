@@ -45,6 +45,9 @@ _SUMMARY_14812 = "reports/evidence/14812/summary.json"
 _ELIGIBILITY_14812 = "reports/evidence/14812/eligibility.csv"
 _READBACK_14813 = "reports/evidence/14813/readback.csv"
 _RUNBOOK = "docs/05-operations/runbooks/iuphar-target-classification.md"
+# Exact reviewed RF-109 input from ac43efccb54b76da58b7a2f7235087217227e6d4
+# (Git blob d05f0e037559df6f40f0e701fbdee62f4d289255).
+_RUNBOOK_ARCHIVE = "reports/evidence/14804/inputs/runbook-rf109-rechecked.txt"
 _SNAPSHOT_MODELS = "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py"
 _RUNBOOK_14803 = "cc04323acb59d92db98ca28ba2da6536a46755a390ef137dd8612456183e8e2d"  # pragma: allowlist secret
 _RUNBOOK_CURRENT = "231a8ffe56131bde5763ac57606f1af72ee9f074cb6b6f1f1dbd5e43f953f15e"  # pragma: allowlist secret
@@ -200,9 +203,22 @@ def confined_path(root: Path, relative: str, *, inside: Path) -> Path:
     return path
 
 
+def _pinned_input_path(root: Path, relative: str) -> Path:
+    """Resolve the accepted research runbook independently of live guidance."""
+    stored = _RUNBOOK_ARCHIVE if relative == _RUNBOOK else relative
+    return confined_path(root, stored, inside=Path())
+
+
+def _current_input_digest(root: Path, relative: str) -> str:
+    path = (
+        _pinned_input_path(root, relative) if relative == _RUNBOOK else root / relative
+    )
+    return digest(path)
+
+
 def read_pinned(root: Path, relative: str, expected: str) -> bytes:
     """Read a pinned file after checksum verification."""
-    path = confined_path(root, relative, inside=Path())
+    path = _pinned_input_path(root, relative)
     payload = path.read_bytes()
     if sha256(payload).hexdigest() != expected:
         raise ValueError(f"checksum mismatch: {relative}")
@@ -211,7 +227,7 @@ def read_pinned(root: Path, relative: str, expected: str) -> bytes:
 
 def refuse_hash_swap(root: Path, relative: str, claimed: str) -> None:
     """Refuse a substituted digest even when the claimed bytes are recomputed."""
-    actual = digest(root / relative)
+    actual = _current_input_digest(root, relative)
     if claimed != actual or claimed != _INPUTS.get(relative, actual):
         raise ValueError("hash substitution refused")
 
@@ -298,7 +314,7 @@ def recheck_14803_blobs(root: Path) -> list[dict[str, str]]:
     )
     rows: list[dict[str, str]] = []
     for relative, expected in sorted(manifest["repo_blob_sha256"].items()):
-        actual = digest(root / relative)
+        actual = _current_input_digest(root, relative)
         if actual == expected:
             status, reason = "MATCH", "PIN_14803"
         elif (
