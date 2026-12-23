@@ -175,6 +175,22 @@ ${lightThemeTokens}
           background: var(--bioetl-scope-bg);
           border-radius: 0 4px 4px 0;
         }
+        /* Grafana strips the authored line-height from the incident scope banner.
+           At 900x768 the remaining 25px line box clips panel 9400. */
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-9400"]
+          [data-testid="TextPanel-converted-content"],
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-9400"]
+          [data-testid="TextPanel-converted-content"] * {
+          line-height: 19px !important;
+        }
+        /* Native 200% wraps the Started timestamp. The default 22px line box
+           exceeds the 39px row cap that keeps twenty catalog rows visible. */
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-3010"]
+          [role="gridcell"],
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-3010"]
+          [role="gridcell"] * {
+          line-height: 19px !important;
+        }
         html.bioetl-compact-dashboard .bioetl-nav .bioetl-nav-row {
           flex: 1 1 390px;
           max-width: 520px;

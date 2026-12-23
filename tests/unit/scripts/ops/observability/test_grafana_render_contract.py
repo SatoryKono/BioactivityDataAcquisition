@@ -663,7 +663,7 @@ def test_operator_header_matrix_covers_320_base_combinations() -> None:
 
 
 @pytest.mark.parametrize("matrix", ["rf005", "operator-header-v3"])
-def test_matrix_selects_native_tab_zoom_only_for_operator_header(
+def test_matrix_selects_native_tab_zoom_for_release_matrices(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, matrix: str
 ) -> None:
     monkeypatch.delenv("GRAFANA_NATIVE_BROWSER_ZOOM", raising=False)
@@ -688,7 +688,7 @@ def test_matrix_selects_native_tab_zoom_only_for_operator_header(
         profile_root=tmp_path,
         dashboard_profile="native",
     )
-    assert observed == ["1" if matrix == "operator-header-v3" else None]
+    assert observed == ["1"]
 
 
 def test_render_contract_rejects_missing_typography_evidence() -> None:

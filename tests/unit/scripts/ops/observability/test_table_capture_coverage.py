@@ -914,6 +914,12 @@ const page={locator:selector=>selector==='[data-viz-panel-key]'?{evaluateAll:asy
         ),
         ("12.5", "12.5 s", "VERIFIED_UNIT_FORMAT", "unit"),
         (
+            "1798029611406",
+            "2026-12-23 12:40 UTC+00:00",
+            "VERIFIED_UNIT_FORMAT",
+            "time",
+        ),
+        (
             "<table><tr><td><strong>Trust</strong><br>SELECT RUN</td></tr></table>",
             "TrustSELECT RUN",
             "VERIFIED_MARKUP_TEXT",
@@ -953,7 +959,9 @@ const page={getByRole:role=>role==='dialog'?dialog:{waitFor:async()=>{},click:as
   screenshot:async()=>Buffer.from('test')};
 const valueMappings=[{type:'value',raw:'Provider: run_preflight_provider_observation',
   display:'Provider: saved preflight observation'}];
-const fieldFormats=[{unit:'s',decimals:null}];
+const fieldFormats=process.argv[5]==='time'
+  ? [{unit:'time:YYYY-MM-DD HH:mm [UTC]Z',decimals:null}]
+  : [{unit:'s',decimals:null}];
 captureInspectedValues(page,root,[{text:displayed,clipped:true,role:'gridcell'}],
  {dir:process.argv[2],index:1,outputDir:process.argv[2],pngEvidence:()=>({}),timeout:100,
   noValue:'value',valueMappings,fieldFormats})
@@ -973,6 +981,7 @@ captureInspectedValues(page,root,[{text:displayed,clipped:true,role:'gridcell'}]
             str(tmp_path),
             raw,
             displayed,
+            mapping_type or "",
         ],
         check=True,
         capture_output=True,
@@ -993,13 +1002,47 @@ captureInspectedValues(page,root,[{text:displayed,clipped:true,role:'gridcell'}]
                 "display": displayed,
                 "type": "value",
             }
-        elif mapping_type == "unit":
+        elif mapping_type in {"unit", "time"}:
             assert value["mapping"] == {
                 "raw": raw,
                 "display": displayed,
                 "type": "unit",
-                "unit": "s",
+                "unit": "s" if mapping_type == "unit" else "time:YYYY-MM-DD HH:mm [UTC]Z",
             }
+
+
+def test_inspector_time_unit_rejects_a_different_clock() -> None:
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is unavailable")
+    program = r"""
+const {inspectMatchesCell}=require(process.argv[1]);
+const formats=[{unit:'time:YYYY-MM-DD HH:mm [UTC]Z',decimals:null},{unit:'time:YYYY-MM-DD HH:mm',decimals:null}];
+const matched=inspectMatchesCell('1798029611406','2026-12-23 12:40 UTC+00:00',{fieldFormats:formats});
+const minute=inspectMatchesCell('1798029611406','2026-12-23 12:40',{fieldFormats:formats});
+const wrong=inspectMatchesCell('1798029611406','2026-12-23 12:41 UTC+00:00',{fieldFormats:formats});
+console.log(JSON.stringify({matched, minute, wrong}));
+"""
+    result = subprocess.run(
+        [
+            node,
+            "-e",
+            program,
+            str(
+                Path(
+                    "scripts/ops/observability/grafana/capture_table_pages.cjs"
+                ).resolve()
+            ),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    evidence = json.loads(result.stdout)
+    assert evidence["matched"]["status"] == "VERIFIED_UNIT_FORMAT"
+    assert evidence["minute"]["status"] == "VERIFIED_UNIT_FORMAT"
+    assert evidence["wrong"] is None
 
 
 def test_inspect_runs_before_scroll_restore_and_rejects_unmounted(

@@ -949,6 +949,15 @@ def _substitute_dashboard_tokens(
         "${field:csv}": "",
         "${quarantine_run_id}": quarantine_run_id,
         "${quarantine_run_id:queryparam}": quote(quarantine_run_id, safe=""),
+        # Dashboard defaults: empty alert-history scope and empty exact-run lookup.
+        # Grafana interpolates an empty textbox as "" for :doublequote.
+        "${alert_history}": "",
+        "${alert_history:doublequote}": '""',
+        "${alert_history:queryparam}": "",
+        "${alert_history:percentencode}": "",
+        "${lookup_run_id}": "",
+        "${lookup_run_id:percentencode}": "",
+        "${lookup_run_id:queryparam}": "",
         "${payload_hash}": "",
         "${__from:date:iso}": quote(start_iso, safe=""),
         "${__to:date:iso}": quote(end_iso, safe=""),

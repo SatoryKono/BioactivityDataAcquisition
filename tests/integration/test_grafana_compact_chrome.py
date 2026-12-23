@@ -408,3 +408,6 @@ def test_scope_banner_defines_adaptive_light_and_dark_css_tokens() -> None:
     assert "--bioetl-scope-bg: rgba(148, 163, 184, 0.08);" in source
     assert "var(--bioetl-scope-border)" in source
     assert "var(--bioetl-scope-bg)" in source
+    assert 'panel-9400"]' in source
+    assert "line-height: 19px !important;" in source
+    assert 'panel-3010"]' in source

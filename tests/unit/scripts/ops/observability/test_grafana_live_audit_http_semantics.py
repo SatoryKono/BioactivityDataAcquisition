@@ -18,6 +18,23 @@ def test_selected_run_http_aliases_are_resolved() -> None:
     assert rendered == "?pipeline=chembl_assay&run_id=abc&workflow=All"
 
 
+def test_empty_alert_history_and_lookup_tokens_match_grafana_defaults() -> None:
+    config = audit_subject._parse_args(
+        ["--pipeline", "chembl_target", "--run-id", "abc"]
+    )
+    rendered = audit_subject._substitute_dashboard_tokens(
+        'label_replace(vector(1),"history_key",${alert_history:doublequote},"","")'
+        "&lookup_run_id=${lookup_run_id:percentencode}"
+        "&alert_history=${alert_history:queryparam}",
+        config,
+        prometheus=True,
+    )
+    assert rendered == (
+        'label_replace(vector(1),"history_key","","","")'
+        "&lookup_run_id=&alert_history="
+    )
+
+
 @pytest.mark.parametrize(
     "error_key", ("verdict", "run_verdict", "replay_readiness_now")
 )

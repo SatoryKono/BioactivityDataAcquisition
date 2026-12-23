@@ -232,12 +232,43 @@ function matchRegexMapping(observed, displayed, mapping) {
   };
 }
 
+function pad2(value) {
+  return String(value).padStart(2, '0');
+}
+
+function formatGrafanaTime(epochMs, pattern) {
+  // Only the shipped operator clocks. Unknown Grafana date tokens stay unmatched.
+  if (pattern !== 'YYYY-MM-DD HH:mm' && pattern !== 'YYYY-MM-DD HH:mm [UTC]Z') {
+    return null;
+  }
+  if (!Number.isInteger(epochMs) || epochMs < 100000000000) return null;
+  const date = new Date(epochMs);
+  if (Number.isNaN(date.getTime())) return null;
+  const stamp = [
+    date.getUTCFullYear(),
+    pad2(date.getUTCMonth() + 1),
+    pad2(date.getUTCDate()),
+  ].join('-') + ' ' + pad2(date.getUTCHours()) + ':' + pad2(date.getUTCMinutes());
+  if (pattern === 'YYYY-MM-DD HH:mm') return stamp;
+  // Grafana's Z token renders the UTC offset, which the audit timezone keeps at +00:00.
+  return `${stamp} UTC+00:00`;
+}
+
+function timeDisplayCandidates(raw, unit) {
+  if (!unit || !unit.startsWith('time:')) return [];
+  const formatted = formatGrafanaTime(raw, unit.slice('time:'.length));
+  return formatted ? [formatted] : [];
+}
+
 function matchUnitFormat(observed, displayed, fieldFormats) {
   const raw = Number(String(observed).trim());
   if (!Number.isFinite(raw)) return null;
   const text = String(displayed).trim();
   for (const fmt of fieldFormats || []) {
-    if (unitDisplayCandidates(raw, fmt).includes(text)) {
+    if (
+      timeDisplayCandidates(raw, fmt.unit).includes(text) ||
+      unitDisplayCandidates(raw, fmt).includes(text)
+    ) {
       return {
         status: 'VERIFIED_UNIT_FORMAT',
         mapping: {raw: observed, display: displayed, type: 'unit', unit: fmt.unit},

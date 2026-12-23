@@ -437,6 +437,13 @@ def test_iso_millisecond_comparison_is_exact(epoch, iso):
     )
 
 
+def test_grafana_full_kiosk_rewrite_matches_requested_scope() -> None:
+    assert provenance.query_values_match("kiosk", ["true"], ["1"])
+    assert provenance.query_values_match("kiosk", ["1"], ["true"])
+    assert not provenance.query_values_match("kiosk", ["tv"], ["1"])
+    assert not provenance.query_values_match("theme", ["true"], ["1"])
+
+
 @pytest.mark.parametrize(
     "mutation,expected_error",
     [

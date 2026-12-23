@@ -374,8 +374,8 @@ def _render_one_profile(
             f"{output_dir.name}-{dashboard_profile}-{profile.name}",
         ]
     )
-    if args.matrix == "operator-header-v3":
-        render_args.append("--native-browser-zoom")
+    # RF-005 and operator-header both need chrome.tabs zoom proof for WCAG assess.
+    render_args.append("--native-browser-zoom")
     for variable in args.variable:
         render_args.extend(["--var", variable])
     code = rerender.main(render_args)
