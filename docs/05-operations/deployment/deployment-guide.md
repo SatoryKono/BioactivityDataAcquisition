@@ -8,7 +8,7 @@ Reviewers:
 
 - BioETL Team
 
-Last verified: '2026-12-23'
+Last verified: '2026-09-25'
 
 ______________________________________________________________________
 
@@ -215,7 +215,7 @@ ______________________________________________________________________
 
 ## Step 5: Monitoring manifest
 
-`k8s-monitoring.yaml` is UNSUPPORTED. This procedure does not pass it to `kubectl apply`. ADR-010 remains Local-Only. The unsupported manifest still names `grafana/grafana:12.0.0`; that is not the shipped pin. Compose uses Grafana `13.2.3` managed image `satorykono/bioetl-grafana-router7-canvas@sha256:23447d1dec5d1f9fda446c0b8adc290ddbd225953f3be2ef57aba05c9a1e2108`. Inspect an existing cluster only when it was created outside this guide:
+`k8s-monitoring.yaml` is UNSUPPORTED. This procedure does not pass it to `kubectl apply`. ADR-010 remains Local-Only. Inspect an existing cluster only when it was created outside this guide:
 
 ```bash
 kubectl get deployments prometheus grafana
