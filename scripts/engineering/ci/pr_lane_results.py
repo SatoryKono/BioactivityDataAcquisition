@@ -39,6 +39,9 @@ _TARGET_CLASSIFICATION_RUNTIME_TEST = (
     "tests/unit/composition/test_target_classification_runtime.py"
 )
 _TARGET_EFFECTIVE_SUBCLASS_TEST = "tests/contract/test_target_effective_subclass.py"
+_TARGET_RF117_CHANNEL_PRIORITY_TEST = (
+    "tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py"
+)
 _TARGET_EC_CONTRACT_TEST = "tests/contract/test_target_ec_axis.py"
 _RF211_TAXONOMY_INVENTORY_TEST = (
     "tests/unit/iuphar_target_class/test_rf211_taxonomy_inventory.py"
@@ -1266,10 +1269,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "src/bioetl/infrastructure/adapters/iuphar/channel_priority_projection.py",
             "tests/fixtures/iuphar/target-classification-rf117/channel-priority-four.json",
         ),
-        ("tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py",),
+        (_TARGET_RF117_CHANNEL_PRIORITY_TEST,),
     ),
     "src/bioetl/domain/normalization/target_reviewed_accession_alias.py": (
-        "tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py",
+        _TARGET_RF117_CHANNEL_PRIORITY_TEST,
         "tests/unit/application/composite/test_target_classification_bundle_13524.py",
     ),
     "src/bioetl/domain/normalization/target_cascade_validation.py": (
@@ -1833,7 +1836,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         IUPHAR_EXTENDED_CONTRACT_TEST,
         CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
         COMPOSITE_TARGET_VERSIONED_BOOTSTRAP_TEST,
-        "tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py",
+        _TARGET_RF117_CHANNEL_PRIORITY_TEST,
     ),
     "configs/contracts/composite/target.yaml": (
         CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
