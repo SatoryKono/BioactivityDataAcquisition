@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
-from dataclasses import dataclass, fields
+from dataclasses import dataclass
 from types import MappingProxyType
 from typing import TYPE_CHECKING, cast
 
@@ -17,6 +17,7 @@ from bioetl.domain.normalization.target_classification_correction_contract impor
     CandidateCorrection,
     WorkingSubclassSync,
 )
+from bioetl.domain.normalization.target_owner_operation import _AdmittedCandidateFields
 from bioetl.domain.normalization.target_owner_scope import ScopeAuthorization
 from bioetl.infrastructure.adapters.iuphar.target_owner_scope_decisions import _derive
 from bioetl.infrastructure.adapters.iuphar.target_owner_scope_decisions import (
@@ -148,42 +149,50 @@ def _authorization(
         str(row["subclass"]),
     )
     prior = cast(str | None, row["supersedes"])
-    request = CandidateCorrection(
-        decision_id=decision_id,
-        profile="L3A",
-        operation=operation,
-        target_id=str(row[_TARGET_ID]),
-        component_id=str(identity["component_id"]),
-        taxon=str(identity["taxon"]),
-        accession=str(identity["accession"]),
-        entity=str(identity["target_type"]),
-        snapshot_version=str(row["before_state_sha256"]),
-        previous_class=cast(str | None, state["effective_class"]),
-        previous_subclasses=frozenset(json.loads(str(state["effective_subclasses"]))),
-        proposed_class=str(row["parent"]),
-        proposed_subclasses=frozenset({label}),
-        supersedes=prior,
-        rules_version=CANDIDATE_RULES_VERSION,
-        evidence_hash=str(row["independent_evidence_sha256"]),
-        independent_conclusion="APPROVED",
-        approvals=_ROLES,
-        iuphar_class=cast(str | None, state["iuphar_class"]),
-        review_status="APPLY",
-        known_decision_ids=frozenset({prior}) if prior is not None else frozenset(),
-        entity_id=str(identity["entity_id"]),
-        form_sha256=str(identity["native_form_sha256"]),
-        candidate_sha256=CANDIDATE_SHA256,
-        baseline_sha256=policy.baseline_sha256,
-        previous_working_subclass=None,
-        previous_status=str(state["target_subclass_status"]),
-        previous_decision_status=str(state["decision_status"]),
-    )
+    request_fields: _AdmittedCandidateFields = {
+        "decision_id": decision_id,
+        "profile": "L3A",
+        "operation": operation,
+        "target_id": str(row[_TARGET_ID]),
+        "component_id": str(identity["component_id"]),
+        "taxon": str(identity["taxon"]),
+        "accession": str(identity["accession"]),
+        "entity": str(identity["target_type"]),
+        "snapshot_version": str(row["before_state_sha256"]),
+        "previous_class": cast(str | None, state["effective_class"]),
+        "previous_subclasses": frozenset(
+            json.loads(str(state["effective_subclasses"]))
+        ),
+        "proposed_class": str(row["parent"]),
+        "proposed_subclasses": frozenset({label}),
+        "supersedes": prior,
+        "rules_version": CANDIDATE_RULES_VERSION,
+        "evidence_hash": str(row["independent_evidence_sha256"]),
+        "independent_conclusion": "APPROVED",
+        "approvals": _ROLES,
+        "iuphar_class": cast(str | None, state["iuphar_class"]),
+        "review_status": "APPLY",
+        "category": None,
+        "known_decision_ids": frozenset({prior}) if prior is not None else frozenset(),
+        "supersession_edges": None,
+        "mutate_official_fields": False,
+        "entity_id": str(identity["entity_id"]),
+        "form_sha256": str(identity["native_form_sha256"]),
+        "candidate_sha256": CANDIDATE_SHA256,
+        "baseline_sha256": policy.baseline_sha256,
+        "previous_working_subclass": None,
+        "previous_status": str(state["target_subclass_status"]),
+        "previous_decision_status": str(state["decision_status"]),
+    }
+    request: CandidateCorrection
     if operation == "SYNC_WORKING_SUBCLASS":
         request = WorkingSubclassSync(
-            **{field.name: getattr(request, field.name) for field in fields(request)},
+            **request_fields,
             proposed_working_subclass=label,
             approved_label=label,
         )
+    else:
+        request = CandidateCorrection(**request_fields)
     if decision_id in approved:
         status = "APPLY"
     elif _prior_no_go(state):

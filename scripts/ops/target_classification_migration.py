@@ -28,6 +28,7 @@ import json
 import os
 import re
 import sys
+from collections.abc import Callable
 from contextlib import AbstractContextManager, nullcontext
 from datetime import date
 from pathlib import Path
@@ -37,6 +38,12 @@ from pydantic_settings import SettingsConfigDict
 from typing import TYPE_CHECKING, Any, TypedDict
 
 if TYPE_CHECKING:
+    from bioetl.infrastructure.adapters.iuphar.target_owner_ai_authority import (
+        OwnerAIReviewArtifacts,
+    )
+    from bioetl.infrastructure.adapters.iuphar.target_owner_review_authority import (
+        OwnerReviewArtifacts,
+    )
     from bioetl.domain.normalization.target_owner_qualification import (
         OwnerQualification,
     )
@@ -1245,6 +1252,49 @@ def _owner_blinded_cards(raw: bytes) -> bytes:
         raise ValueError("Invalid blinded reviewer ZIP") from exc
 
 
+def _read_owner_review_artifacts(
+    read: Callable[[str], bytes], reviewer_kind: str, review_pin: str
+) -> tuple[bytes, OwnerReviewArtifacts | OwnerAIReviewArtifacts]:
+    """Read and bind the explicit independent authority and its immutable source packet."""
+    from bioetl.infrastructure.adapters.iuphar.target_owner_ai_authority import (
+        OwnerAIReviewArtifacts,
+        read_ai_review_artifacts,
+    )
+    from bioetl.infrastructure.adapters.iuphar.target_owner_review_authority import (
+        OwnerReviewArtifacts,
+        strict_json,
+    )
+
+    ai_review = reviewer_kind == "ai-source-bound-independent"
+    review_raw = read("independent-review.json")
+    if hashlib.sha256(review_raw).hexdigest() != review_pin:
+        raise ValueError("Owner review SHA-256 differs from the approved receipt")
+    review = strict_json(review_raw)
+    blinded = read("blinded-intake.zip")
+    if not isinstance(review, dict) or hashlib.sha256(
+        blinded
+    ).hexdigest() != review.get("blinded_archive_sha256"):
+        raise ValueError("Blinded archive SHA-256 differs from the approved review")
+    if review.get("reviewer_kind") != reviewer_kind:
+        raise ValueError(
+            "Owner receipt does not match the explicit review authority kind"
+        )
+    artifacts: OwnerReviewArtifacts | OwnerAIReviewArtifacts
+    if ai_review:
+        artifacts = read_ai_review_artifacts(read)
+    else:
+        artifacts = OwnerReviewArtifacts(
+            blinded_archive=blinded,
+            blinded_cards_csv=_owner_blinded_cards(blinded),
+            signed_result=read("signed-result.csv"),
+            signed_statement=read("signed-statement.bin"),
+            case_map=read("private-case-map.json"),
+            access_log=read("access-log.bin"),
+            authority_evidence=read("authority-evidence.json"),
+        )
+    return review_raw, artifacts
+
+
 def _owner_qualification_context(
     root: Path,
     configs: Path,
@@ -1272,17 +1322,9 @@ def _owner_qualification_context(
     if physical != "4.0.0":
         raise ValueError("Owner admission is available only in isolated Target 4.0.0")
     from bioetl.domain.normalization.target_candidate_policy import CandidatePolicy
-    from bioetl.infrastructure.adapters.iuphar.target_owner_ai_authority import (
-        OwnerAIReviewArtifacts,
-        read_ai_review_artifacts,
-    )
     from bioetl.infrastructure.adapters.iuphar.target_owner_release import (
         owner_qualification,
         verify_owner_release,
-    )
-    from bioetl.infrastructure.adapters.iuphar.target_owner_review_authority import (
-        OwnerReviewArtifacts,
-        strict_json,
     )
 
     candidate = configs / "reference/iuphar/candidate-v4"
@@ -1294,32 +1336,9 @@ def _owner_qualification_context(
     def read(name: str) -> bytes:
         return _owner_receipt_path(root, name, folder=folder).read_bytes()
 
-    review_raw = read("independent-review.json")
-    if hashlib.sha256(review_raw).hexdigest() != review_pin:
-        raise ValueError("Owner review SHA-256 differs from the approved receipt")
-    review = strict_json(review_raw)
-    blinded = read("blinded-intake.zip")
-    if not isinstance(review, dict) or hashlib.sha256(
-        blinded
-    ).hexdigest() != review.get("blinded_archive_sha256"):
-        raise ValueError("Blinded archive SHA-256 differs from the approved review")
-    if review.get("reviewer_kind") != reviewer_kind:
-        raise ValueError(
-            "Owner receipt does not match the explicit review authority kind"
-        )
-    artifacts: OwnerReviewArtifacts | OwnerAIReviewArtifacts
-    if ai_review:
-        artifacts = read_ai_review_artifacts(read)
-    else:
-        artifacts = OwnerReviewArtifacts(
-            blinded_archive=blinded,
-            blinded_cards_csv=_owner_blinded_cards(blinded),
-            signed_result=read("signed-result.csv"),
-            signed_statement=read("signed-statement.bin"),
-            case_map=read("private-case-map.json"),
-            access_log=read("access-log.bin"),
-            authority_evidence=read("authority-evidence.json"),
-        )
+    review_raw, artifacts = _read_owner_review_artifacts(
+        read, reviewer_kind, review_pin
+    )
     owner_raw = (candidate / "owner-decisions-v1.jsonl").read_bytes()
     authorized = verify_owner_release(
         owner_raw,
