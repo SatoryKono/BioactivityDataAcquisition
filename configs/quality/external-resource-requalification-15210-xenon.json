@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "6a9208348b2d5a4b0983703fdf7661262f40dc12",
+  "source_ref": "f346432909a5751d29d9a4d07e9d6a83a7bc0327",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/chembl/fetch_adapter_mixin.py": "Extracted the existing filtered-offset fetch into a helper to lower cyclomatic complexity. Acquisition, paging, and adapter ownership are unchanged.",
+    "src/bioetl/infrastructure/audit/gold_v13_audit.py": "Split conflict verification and the audit matrix into helpers. The existing operation-local DeltaTable snapshot read stays in _snapshot with the same version and table identity checks.",
+    "src/bioetl/infrastructure/audit/missing_parents_audit.py": "Extracted the case builder used by the missing-parent audit. No new file, network, or Delta acquisition.",
+    "src/bioetl/infrastructure/audit/registry_sync_audit.py": "Split registry comparison, route collection, and pair application into helpers. No new external resource acquisition or lifetime change.",
+    "src/bioetl/infrastructure/audit/subclass_audit.py": "Extracted candidate coverage assembly. The audit still operates on supplied in-memory rows.",
+    "src/bioetl/infrastructure/config/_composite_runtime_policy.py": "Split gold-contract binding into a helper. Policy construction remains in-memory.",
+    "src/bioetl/infrastructure/config/dq_contract_config_loader.py": "Split prepared-descriptor checks out of DQ load. The existing contract-file open stays in _load_contract_payload with the same path, encoding, and context-manager close.",
+    "src/bioetl/infrastructure/config/pipeline_config_api.py": "Moved the operational-admission readers out of this module so the infrastructure file-size gate holds. YAML reads stay in _load_yaml_mapping; validate_target_write_admission now delegates the existing admission record read.",
+    "src/bioetl/infrastructure/config/target_candidate_admission.py": "Keeps the existing qualification-policy Path.read_bytes and now also owns the operational-admission Path.read_bytes, unique-field JSON parse, authority check, and writer-pin match. Both reads remain operation-scoped; Path.read_bytes still closes its stream before returning bytes or raising.",
+    "src/bioetl/infrastructure/export/xlsx_value_codec.py": "Extracted XLSX row restoration helpers. No new workbook or filesystem acquisition."
+  },
+  "reference_moves": [
+    {
+      "identity": "iuphar.operational-admission.file",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/config/pipeline_config_api.py",
+        "line": 402,
+        "expression": "path.read_bytes()"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/config/target_candidate_admission.py",
+        "scope": "_read_operational_admission",
+        "call": "path.read_bytes",
+        "expression": "path.read_bytes()"
+      }
+    }
+  ],
+  "resource_updates": {
+    "iuphar.operational-admission.file": {
+      "creator": [
+        "_read_operational_admission"
+      ],
+      "owner": "bioetl.infrastructure.config.target_candidate_admission._read_operational_admission",
+      "call_path": [
+        "config_access.validate_target_write_admission -> pipeline_config_api.validate_target_write_admission -> target_candidate_admission.validate_operational_admission -> _read_operational_admission -> path.read_bytes"
+      ]
+    }
+  }
+}
