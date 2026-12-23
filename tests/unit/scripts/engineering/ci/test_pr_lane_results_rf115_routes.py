@@ -156,6 +156,38 @@ def test_operational_v40_and_joined_identity_requalification_routes(path: str) -
         )
 
 
+@pytest.mark.parametrize(
+    "path",
+    (
+        "src/bioetl/application/composite/helpers/candidate_cascade_features.py",
+        "src/bioetl/domain/contracts/gold/composite_target_v200.py",
+        "src/bioetl/domain/normalization/target_channel_priority.py",
+        "src/bioetl/domain/normalization/target_reviewed_accession_alias.py",
+        "src/bioetl/infrastructure/adapters/iuphar/adapter_subclass_fields.py",
+        "src/bioetl/infrastructure/adapters/iuphar/channel_priority_projection.py",
+        "tests/fixtures/iuphar/target-classification-rf117/channel-priority-four.json",
+    ),
+)
+def test_rf117_channel_priority_route(path: str) -> None:
+    assert (ROOT / path).is_file()
+    report = build_shadow_compare([path], repo_root=ROOT)
+    assert (
+        "tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py"
+        in report["selected"]
+    )
+    assert not report["covers_full_suite"]
+
+
+def test_rf117_near_name_fixture_refuses_unreviewed_evidence() -> None:
+    with pytest.raises(ValueError, match="unmapped paths"):
+        build_shadow_compare(
+            [
+                "tests/fixtures/iuphar/target-classification-rf117/channel-priority-unreviewed.json"
+            ],
+            repo_root=ROOT,
+        )
+
+
 def test_candidate_cascade_15153_15156_routes() -> None:
     for path, test in (
         ("reports/evidence/15153/README.md", "test_cascade_candidate.py"),

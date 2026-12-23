@@ -1257,6 +1257,18 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             _TARGET_EC_INTEGRATION_TEST,
         ),
     ),
+    **dict.fromkeys(
+        (
+            "src/bioetl/application/composite/helpers/candidate_cascade_features.py",
+            "src/bioetl/domain/contracts/gold/composite_target_v200.py",
+            "src/bioetl/domain/normalization/target_channel_priority.py",
+            "src/bioetl/domain/normalization/target_reviewed_accession_alias.py",
+            "src/bioetl/infrastructure/adapters/iuphar/adapter_subclass_fields.py",
+            "src/bioetl/infrastructure/adapters/iuphar/channel_priority_projection.py",
+            "tests/fixtures/iuphar/target-classification-rf117/channel-priority-four.json",
+        ),
+        ("tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py",),
+    ),
     "src/bioetl/domain/normalization/target_subclass_decision.py": (
         COMPOSITE_TARGET_POST_JOIN_TEST,
     ),
