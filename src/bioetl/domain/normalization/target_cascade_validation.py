@@ -7,7 +7,10 @@ import re
 from collections.abc import Mapping
 
 from bioetl.domain.normalization import target_curated_membership as curated
-from bioetl.domain.normalization.reference_ids import normalize_target_taxon_id
+from bioetl.domain.normalization.reference_ids import (
+    agreed_target_id,
+    normalize_target_taxon_id,
+)
 from bioetl.domain.normalization.target_cascade_contract import (
     CASCADE_CATALOG_SHA256,
     CASCADE_EVIDENCE_FIELD,
@@ -29,13 +32,16 @@ type Row = Mapping[str, object]
 
 
 def _valid_evidence_scope(row: Row, evidence: Row) -> bool:
+    target = agreed_target_id(row)
+    if target is None:
+        return False
     required = {
         "source": CASCADE_SOURCE,
         "rule_version": CASCADE_RULE,
         "admission": "qualification_only",
         "entity": "SINGLE PROTEIN",
         "scope": "target",
-        "target_id": row.get("target_id"),
+        "target_id": target,
         "provider_target_id": row.get("iuphar_target_id"),
         "profile_sha256": row.get("target_class_profile_sha256"),
     }
