@@ -13,6 +13,7 @@ from bioetl.domain.entities.target_classification_boundary import (
 )
 from bioetl.infrastructure.control_plane.evidence_location_publish import (
     publish_bytes_if_absent,
+    read_existing_bytes,
 )
 
 from .snapshot_loader import OUTPUT_NAMES
@@ -66,9 +67,16 @@ def segment(value: str) -> str:
 
 def write_same(path: Path, payload: bytes) -> None:
     """Publish immutable bytes or verify an identical earlier publication."""
-    if not publish_bytes_if_absent(path, payload, trusted_base=path.parent):
-        if path.read_bytes() != payload:
-            raise ValueError("conflicting immutable classification artifact")
+    existing = read_existing_bytes(path, trusted_base=path.parent)
+    if existing is None:
+        if publish_bytes_if_absent(path, payload, trusted_base=path.parent):
+            return
+        # A competing writer may have published since the initial read.
+        existing = read_existing_bytes(path, trusted_base=path.parent)
+        if existing is None:
+            raise FileNotFoundError(path)
+    if existing != payload:
+        raise ValueError("conflicting immutable classification artifact")
 
 
 def row_root(run_root: Path, result: TargetClassificationResult, batch_id: str) -> Path:

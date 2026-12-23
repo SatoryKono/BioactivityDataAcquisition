@@ -4,14 +4,19 @@ from __future__ import annotations
 
 import json
 import multiprocessing
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import datetime, UTC
 from itertools import count
+from threading import Barrier
 from types import SimpleNamespace
 
 import pytest
 
 from bioetl.domain import ports
+from bioetl.domain.control_plane.run_evidence_location import (
+    EvidenceLocationInvalidError,
+)
 from bioetl.domain.types.merged_transaction import MergedTransactionTargets
 from bioetl.domain.ports import (
     TargetClassificationEvidencePort,
@@ -26,11 +31,93 @@ from bioetl.infrastructure.adapters.iuphar import (
     LocalTargetClassificationEvidenceStore,
     load_profile,
 )
+from bioetl.infrastructure.adapters.iuphar import _evidence_row_io
 from iuphar_target_class.stage0.io import canonical_json_bytes
 from tests.helpers.iuphar_snapshot import synthetic_snapshot_bundle
 
 pytestmark = pytest.mark.unit
 _attempt_ids = count()
+
+
+@pytest.mark.parametrize("payload", [b"", b"verified evidence"])
+def test_immutable_evidence_republishes_equal_bytes_without_exclusive_create(
+    tmp_path, monkeypatch, payload
+):
+    target = tmp_path / "new-row" / "artifact.json"
+    _evidence_row_io.write_same(target, payload)
+
+    def unexpected_create(*_args, **_kwargs):
+        pytest.fail("existing evidence reached exclusive publication")
+
+    monkeypatch.setattr(_evidence_row_io, "publish_bytes_if_absent", unexpected_create)
+    _evidence_row_io.write_same(target, payload)
+    with pytest.raises(
+        ValueError, match="conflicting immutable classification artifact"
+    ):
+        _evidence_row_io.write_same(target, b"different evidence")
+    assert target.read_bytes() == payload
+    assert list(target.parent.iterdir()) == [target]
+
+
+@pytest.mark.parametrize(
+    ("payloads", "successful_writers"),
+    [((b"same", b"same"), 2), ((b"left", b"right"), 1)],
+)
+def test_immutable_evidence_handles_competing_exclusive_publications(
+    tmp_path, monkeypatch, payloads, successful_writers
+):
+    target = tmp_path / "artifact.json"
+    barrier = Barrier(2)
+    original_read = _evidence_row_io.read_existing_bytes
+
+    def synchronize_absent_read(path, *, trusted_base):
+        existing = original_read(path, trusted_base=trusted_base)
+        if existing is None:
+            barrier.wait(timeout=15)
+        return existing
+
+    def publish(payload):
+        try:
+            _evidence_row_io.write_same(target, payload)
+        except ValueError as error:
+            assert str(error) == "conflicting immutable classification artifact"
+            return False
+        return True
+
+    monkeypatch.setattr(
+        _evidence_row_io, "read_existing_bytes", synchronize_absent_read
+    )
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(publish, payloads))
+    assert sum(results) == successful_writers
+    assert target.read_bytes() in payloads
+    assert list(tmp_path.iterdir()) == [target]
+
+
+def test_immutable_evidence_refuses_disappeared_race_winner(tmp_path, monkeypatch):
+    target = tmp_path / "artifact.json"
+    monkeypatch.setattr(
+        _evidence_row_io, "publish_bytes_if_absent", lambda *_a, **_kw: False
+    )
+    with pytest.raises(FileNotFoundError):
+        _evidence_row_io.write_same(target, b"verified evidence")
+    assert not target.exists()
+
+
+def test_equal_evidence_at_redirected_path_is_rejected(tmp_path):
+    outside = tmp_path / "outside.json"
+    outside.write_bytes(b"verified evidence")
+    confined = tmp_path / "confined"
+    confined.mkdir()
+    target = confined / "artifact.json"
+    try:
+        target.symlink_to(outside)
+    except OSError:
+        pytest.skip("symlink privileges unavailable")
+    with pytest.raises(EvidenceLocationInvalidError, match="symlink|escape"):
+        _evidence_row_io.write_same(target, b"verified evidence")
+    assert outside.read_bytes() == b"verified evidence"
+    assert target.is_symlink()
 
 
 def _attempt_id():
@@ -900,7 +987,7 @@ def test_attempt_enumeration_rejects_incomplete_record(classification_boundary):
 
 
 def test_durable_intent_restart_recovery_and_pin_mismatch(
-    classification_boundary, targets
+    classification_boundary, targets, monkeypatch
 ):
     classifier, store, result, _, root = classification_boundary
     store.begin_attempt(run_id="run-a", attempt_id="attempt-1")
@@ -939,9 +1026,27 @@ def test_durable_intent_restart_recovery_and_pin_mismatch(
     assert restarted.recover_run(run_id="run-a", attempt_id="attempt-1") == (
         result.input_row_id,
     )
-    assert restarted.recover_run(run_id="run-a", attempt_id="attempt-1") == (
-        result.input_row_id,
-    )
+    batches = root / "run-a" / "batches"
+    published = {
+        path.relative_to(batches): path.read_bytes()
+        for path in batches.rglob("*")
+        if path.is_file()
+    }
+    assert len(published) == 7  # Six outputs and the row manifest.
+
+    def unexpected_create(*_args, **_kwargs):
+        pytest.fail("idempotent recovery reached exclusive publication")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(_evidence_row_io, "publish_bytes_if_absent", unexpected_create)
+        assert restarted.recover_run(run_id="run-a", attempt_id="attempt-1") == (
+            result.input_row_id,
+        )
+    assert {
+        path.relative_to(batches): path.read_bytes()
+        for path in batches.rglob("*")
+        if path.is_file()
+    } == published
     reference = restarted.finalize_run(
         run_id="run-a", expected_row_ids=(result.input_row_id,)
     )
