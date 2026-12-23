@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_candidate_policy import BASELINES
 from bioetl.domain.normalization.target_classification_correction import (
     CandidateCorrection,
@@ -458,6 +459,35 @@ def test_actual_adapter_owner_activity_replays_and_validates_before_write(
         reason_source_field="scope_reason",
     )
     item = TargetClassificationInput(row_id, business)
+    # No formal packet is active. The ordinary Multifunctional assignment stays
+    # valid and gets only the historical evidence-only refusal marker.
+    unadmitted = adapter.classify_record(
+        business, input_row_id=row_id, run_id=run_id, run_started_at=started
+    )
+    assert {key for key in base if base[key] != unadmitted.projection[key]} == {
+        "target_subclass_evidence"
+    }
+    unadmitted_evidence = json.loads(unadmitted.projection["target_subclass_evidence"])
+    assert unadmitted_evidence.pop("owner_review_hold") == owner.existing_hold_audit()
+    assert unadmitted_evidence == json.loads(base["target_subclass_evidence"])
+    assert valid_effective_subclasses(
+        {**business, **unadmitted.projection, "entity_id": f"chembl:{row_id}"},
+        projection_version=EFFECTIVE_SUBCLASS_V4_VERSION,
+    )
+    adapter.verify_candidate_decision(item, unadmitted, run_id, started)
+    fabricated = {
+        **unadmitted_evidence,
+        "owner_review_hold": {**owner.existing_hold_audit(), "reason": "fabricated"},
+    }
+    changed = TargetClassificationResult(
+        row_id,
+        {
+            **unadmitted.projection,
+            "target_subclass_evidence": serialize_json_canonical(fabricated),
+        },
+    )
+    with pytest.raises(ValueError, match="invalid candidate target decision"):
+        adapter.verify_candidate_decision(item, changed, run_id, started)
     with _owner_qualification_rows({row_id: auth}):
         result = adapter.classify_record(
             business, input_row_id=row_id, run_id=run_id, run_started_at=started
