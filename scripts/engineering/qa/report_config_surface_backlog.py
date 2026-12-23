@@ -43,6 +43,8 @@ REVIEW_EVIDENCE_DUPLICATION_PATTERNS = (
     "configs/quality/external_resource_inventory_run_explorer_15137_review.json",
     "configs/quality/external_resource_inventory_15174_catalog_review.json",
     "configs/quality/external_resource_inventory_15174_main_review.json",
+    "configs/quality/external_resource_inventory_15174_browser_freshness_review.json",
+    "configs/quality/external-resource-requalification-15153-15156.json",
 )
 # Fingerprints of these source records and proof payloads recur across sealed
 # versions. Other fields in the same IUPHAR documents still count as authored.

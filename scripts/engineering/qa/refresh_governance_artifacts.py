@@ -683,7 +683,7 @@ def _rewrite_current_audit_report(
     )
     summary = build_current_audit_semantic_summary(ROOT, current)
     report = re.sub(
-        r"(?m)^Current result: debt-governance gates passing(?: \([^)\n]+\))?\. The current architecture score `[^`]+`",
+        r"(?m)^Current result: debt-governance gates (?:passing|failing)(?: \([^)\n]+\))?\. The current architecture score `[^`]+`",
         lambda _: _current_result_narrative_line(summary),
         report,
         count=1,

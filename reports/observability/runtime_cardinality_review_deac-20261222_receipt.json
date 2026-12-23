@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "review_source_revision": "deac733737d474653360b4e499edc7209ec394db",
+  "execution_started_utc": "2026-12-22T18:35:07.9203769Z",
+  "execution_finished_utc": "2026-12-22T18:35:52.7391858Z",
+  "exit_code": 0,
+  "mode": "live_review",
+  "status": "passed",
+  "source_worktree_dirty": false,
+  "local_cardinality_fallback_allowed": false,
+  "live_observed_series": {
+    "bioetl_checkpoint_load_events_total": 110,
+    "bioetl_checkpoint_saved_at_seconds": 26,
+    "bioetl_health_check_latency_seconds": 0,
+    "bioetl_pipeline_runs_total": 72
+  },
+  "approved_thresholds": {
+    "bioetl_checkpoint_load_events_total": 500,
+    "bioetl_checkpoint_saved_at_seconds": 500,
+    "bioetl_health_check_latency_seconds": 500,
+    "bioetl_pipeline_runs_total": 500
+  },
+  "query_errors": {},
+  "degraded_reasons": [],
+  "static_threshold_violations": [],
+  "local_threshold_violations": [],
+  "live_threshold_violations": [],
+  "deployed_identity_before": {
+    "bioetl": "8ede5190184ce2247c2615073120d6aac984b50c84664fd234a51a4e687b6470 sha256:f139d98aafd0fc5d1d0279eb70037b7141e2cba6e08739d743d3eb047c66a6de bioetl:audit-15127-61f9ec44203",
+    "prometheus": "86ba411505c1775c51d0dbf88434a55fc60560f1beb117eeb0e548ce9fa2d284 sha256:3c42b892cf723fa54d2f262c37a0e1f80aa8c8ddb1da7b9b0df9455a35a7f893 prom/prometheus:v3.13.1@sha256:3c42b892cf723fa54d2f262c37a0e1f80aa8c8ddb1da7b9b0df9455a35a7f893",
+    "grafana": "1d08340d65ce620c7897a8657986d08ea20bc4a00f689fc42ab739c3cb598699 sha256:23447d1dec5d1f9fda446c0b8adc290ddbd225953f3be2ef57aba05c9a1e2108 satorykono/bioetl-grafana-router7-canvas@sha256:23447d1dec5d1f9fda446c0b8adc290ddbd225953f3be2ef57aba05c9a1e2108"
+  },
+  "deployed_identity_after": {
+    "bioetl": "8ede5190184ce2247c2615073120d6aac984b50c84664fd234a51a4e687b6470 sha256:f139d98aafd0fc5d1d0279eb70037b7141e2cba6e08739d743d3eb047c66a6de bioetl:audit-15127-61f9ec44203",
+    "prometheus": "86ba411505c1775c51d0dbf88434a55fc60560f1beb117eeb0e548ce9fa2d284 sha256:3c42b892cf723fa54d2f262c37a0e1f80aa8c8ddb1da7b9b0df9455a35a7f893 prom/prometheus:v3.13.1@sha256:3c42b892cf723fa54d2f262c37a0e1f80aa8c8ddb1da7b9b0df9455a35a7f893",
+    "grafana": "1d08340d65ce620c7897a8657986d08ea20bc4a00f689fc42ab739c3cb598699 sha256:23447d1dec5d1f9fda446c0b8adc290ddbd225953f3be2ef57aba05c9a1e2108 satorykono/bioetl-grafana-router7-canvas@sha256:23447d1dec5d1f9fda446c0b8adc290ddbd225953f3be2ef57aba05c9a1e2108"
+  },
+  "adopted_owner_artifacts": {
+    "runtime_cardinality_review.json": {
+      "raw_generated_sha256": "e84e530f5c79ac6341e0f22401d095cbe09e3440d6930099f1b7d233a57cab0e",
+      "tracked_sha256": "2fbc86a79b37ebe9ecbfdd9d1248010c76b7c40da63d8acff143275dfe5bf177"
+    },
+    "runtime_cardinality_inventory.json": {
+      "raw_generated_sha256": "0d6f263da191237056e0f8915e0694bc04465c4030d5e8219399787a3f9f5634",
+      "tracked_sha256": "bad172986f2a3da14d0ace3420d61e7d35a7dfbf5e2a434f86acfd0f6e47d2eb"
+    }
+  },
+  "previous_tracked_artifacts": {
+    "runtime_cardinality_review.json": {
+      "sha256": "cf289065246184dfd7765afbd965d1905153be6886fdfd8509f18d1dbf9fc8c3",
+      "generated_at": "2026-11-28T17:23:15Z",
+      "status": "passed",
+      "source_revision": "4a5dcaeba360a60f0db1ccbdeacfcb5bdd83d140"
+    },
+    "runtime_cardinality_inventory.json": {
+      "sha256": "bad172986f2a3da14d0ace3420d61e7d35a7dfbf5e2a434f86acfd0f6e47d2eb"
+    }
+  },
+  "owner_command_log_sha256": "804529695a182fa2cf448375160b6a9de02193b1df2c86840f6343a6cc771397",
+  "qualification_scope": "Live cardinality governance review of the actual shared deployed environment. The deployed BioETL image was bioetl:audit-15127-61f9ec44203. Qualification of the newer Grafana candidate and its dashboard performance is separately pending.",
+  "source_equivalence": "Production src/bioetl, Grafana and observability metric governance configuration match the exact reviewed deac source in this candidate."
+}

@@ -8,13 +8,14 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, cast
 
+from bioetl.application.core._batch_tracing_support import build_layer_span_attributes
 from bioetl.application.core.batch_processing_runtime import (
     OPERATION_ERRORS as SHARED_OPERATION_ERRORS,
 )
 from bioetl.application.core.batch_processing_runtime import (
     _run_transform_batch,
 )
-from bioetl.application.core.pipeline_span_lifecycle import close_span
+from bioetl.application.core.pipeline_span_lifecycle import close_span, enter_span
 from bioetl.domain.types import JsonDict
 
 if TYPE_CHECKING:
@@ -84,9 +85,6 @@ class RecordProcessorSpanExecutor:
                 span.set_attribute("bioetl.gold_count", len(result.gold_records))
                 span.set_attribute("bioetl.quarantined_count", result.quarantined_count)
             return result
-        except _PROCESSING_SPAN_ERRORS as exc:
-            error = exc
-            raise
         except BaseException as exc:
             error = exc
             raise
@@ -103,18 +101,10 @@ class RecordProcessorSpanExecutor:
         """Start a tracing span if tracer is available."""
         if not self._tracer:
             return None
-        count_key = "bioetl.input_count" if input_count else "bioetl.record_count"
-        attrs: dict[str, object] = {
-            "bioetl.batch_id": str(batch_id),
-            count_key: count,
-        }
-        span = self._tracer.get_tracer("bioetl.processor").start_as_current_span(
-            name,
-            attributes=attrs,
+        attrs = build_layer_span_attributes(
+            batch_id=batch_id, count=count, input_count=input_count
         )
-        typed_span = cast("Span", cast(object, span))
-        typed_span.__enter__()
-        return typed_span
+        return enter_span(self._tracer.get_tracer("bioetl.processor"), name, attrs)
 
     def _start_transform_span(
         self,

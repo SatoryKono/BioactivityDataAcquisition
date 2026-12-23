@@ -344,6 +344,9 @@ def _score_narrative_marker(summary: dict[str, Any]) -> str:
 
 
 def _current_result_narrative_line(summary: dict[str, Any]) -> str:
+    gate_status = (
+        "passing" if summary["metrics"].get("debt_gate_fail_count") == 0 else "failing"
+    )
     unevaluated = _unevaluated_gate_names(summary)
     if unevaluated:
         gates_csv = ", ".join(f"`{name}`" for name in unevaluated)
@@ -354,7 +357,7 @@ def _current_result_narrative_line(summary: dict[str, Any]) -> str:
     else:
         caveat = ""
     return (
-        f"Current result: debt-governance gates passing{caveat}. "
+        f"Current result: debt-governance gates {gate_status}{caveat}. "
         f"The current {_score_narrative_marker(summary)}"
     )
 

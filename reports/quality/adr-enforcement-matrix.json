@@ -2410,6 +2410,7 @@
       "implementation_owner_paths": [
         "docs/00-project/RULES.md",
         "docs/05-operations/runbooks/iuphar-target-classification.md",
+        "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py",
         "tests/architecture/test_adr_registry_governance_sync.py",
         "tests/unit/iuphar_target_class/test_rf211_taxonomy_inventory.py"
       ],
