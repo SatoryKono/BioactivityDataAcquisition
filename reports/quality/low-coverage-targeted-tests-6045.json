@@ -240,7 +240,7 @@
     }
   ],
   "issue": 6045,
-  "module_coverage_inventory_source_tree_sha256": "cb269e2d97d5e14981f896b0e00383d62d181ccc4d745c5c6d93c109c317e00d",
+  "module_coverage_inventory_source_tree_sha256": "7fdb72a0177646304a7ae63d2c7c829c94f038a855aeb0fb37e48e04dbb7ddee",
   "reviewed_on": "2026-07-20",
   "schema_version": "low-coverage-targeted-tests-6045-v1",
   "source_binding_refresh": {
