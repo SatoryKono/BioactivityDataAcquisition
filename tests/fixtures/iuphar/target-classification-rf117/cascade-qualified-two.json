@@ -1,0 +1,36 @@
+{
+  "artifact": "rf117_native_v40_cascade_qualified_scope_regression",
+  "rows": [
+    {
+      "chembl.target.component_accessions": "[\"P01160\"]",
+      "chembl.target.primary_component_id": "4842",
+      "chembl.target.target_id": "CHEMBL1293193",
+      "chembl.target.target_type": "SINGLE PROTEIN",
+      "chembl.target.taxonomy_id": 9606,
+      "effective_class": "Other Protein Target",
+      "effective_subclass_projection_version": "1.2.0",
+      "effective_subclasses": "[\"RNA-binding proteins (RBPs)\"]",
+      "target_class_profile_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "target_subclass_evidence": "{\"accession\":\"P01160\",\"admission\":\"qualification_only\",\"candidate_cascade\":{\"basis\":\"frozen_parent_mode\",\"catalog_sha256\":\"e59c34801986cfad0a7fd7d09da7a23293e2a8deae5b55b63c55aec3b600aff9\",\"evidence_hash\":\"ae440f197761c7a67b394d611918b4d5e59a9d8a39926b707f8d61c057ca17cd\",\"step\":7},\"component_id\":\"4842\",\"entity\":\"SINGLE PROTEIN\",\"prior_subclass_evidence\":{\"accession\":\"P01160\",\"component_id\":\"4842\",\"entity\":\"SINGLE PROTEIN\",\"profile_sha256\":\"769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716\",\"provider_target_id\":null,\"reason\":\"source_unavailable\",\"release\":\"2026.3.1\",\"rule_version\":\"target-subclass-1.0.0\",\"scope\":\"target\",\"snapshot_id\":\"gtopdb:2026.3.1:48825b4fb54b0051d4eb01fd045fc448f14e44cc2ada4fd3ffe620d932a249f7\",\"source\":null,\"target_id\":\"CHEMBL1293193\",\"taxon\":\"9606\"},\"profile_sha256\":\"769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716\",\"provider_target_id\":null,\"reason\":\"candidate_step_7\",\"release\":\"2026.3.1\",\"rule_version\":\"rf006-cascade-1.0.0\",\"scope\":\"target\",\"snapshot_id\":\"gtopdb:2026.3.1:48825b4fb54b0051d4eb01fd045fc448f14e44cc2ada4fd3ffe620d932a249f7\",\"source\":\"BioETL candidate cascade\",\"target_id\":\"CHEMBL1293193\",\"taxon\":\"9606\"}",
+      "target_subclass_status": "fallback",
+      "target_working_subclass": "RNA-binding proteins (RBPs)"
+    },
+    {
+      "chembl.target.component_accessions": "[\"Q6Y3N0\"]",
+      "chembl.target.primary_component_id": "5368",
+      "chembl.target.target_id": "CHEMBL1293205",
+      "chembl.target.target_type": "SINGLE PROTEIN",
+      "chembl.target.taxonomy_id": 9541,
+      "effective_class": "Receptor",
+      "effective_subclass_projection_version": "1.2.0",
+      "effective_subclasses": "[\"G protein-coupled receptors\"]",
+      "target_class_profile_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "target_subclass_evidence": "{\"accession\":\"Q6Y3N0\",\"admission\":\"qualification_only\",\"candidate_cascade\":{\"basis\":\"c-c chemokine receptor activity|GO:0004930\",\"catalog_sha256\":\"e59c34801986cfad0a7fd7d09da7a23293e2a8deae5b55b63c55aec3b600aff9\",\"evidence_hash\":\"0f20b694132b825b5304033eabdf4d74f727f1b79a9fe0a4ecd78f788b605f62\",\"step\":3},\"component_id\":\"5368\",\"entity\":\"SINGLE PROTEIN\",\"prior_subclass_evidence\":{\"accession\":\"Q6Y3N0\",\"component_id\":\"5368\",\"entity\":\"SINGLE PROTEIN\",\"profile_sha256\":\"769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716\",\"provider_target_id\":null,\"reason\":\"source_unavailable\",\"release\":\"2026.3.1\",\"rule_version\":\"target-subclass-1.0.0\",\"scope\":\"target\",\"snapshot_id\":\"gtopdb:2026.3.1:48825b4fb54b0051d4eb01fd045fc448f14e44cc2ada4fd3ffe620d932a249f7\",\"source\":null,\"target_id\":\"CHEMBL1293205\",\"taxon\":\"9541\"},\"profile_sha256\":\"769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716\",\"provider_target_id\":null,\"reason\":\"candidate_step_3\",\"release\":\"2026.3.1\",\"rule_version\":\"rf006-cascade-1.0.0\",\"scope\":\"target\",\"snapshot_id\":\"gtopdb:2026.3.1:48825b4fb54b0051d4eb01fd045fc448f14e44cc2ada4fd3ffe620d932a249f7\",\"source\":\"BioETL candidate cascade\",\"target_id\":\"CHEMBL1293205\",\"taxon\":\"9541\"}",
+      "target_subclass_status": "local",
+      "target_working_subclass": "G protein-coupled receptors"
+    }
+  ],
+  "source_head": "cb127ac3ad178c5cb39a4e0c41c57cbe9fa9d657",
+  "source_note": "Selected actual identity and projection fields from the no-write seal rejection. The source replay accepted both rows. Unit tests supply schema fields omitted from this diagnostic selection.",
+  "source_receipt_sha256": "e89373c0734672b87c089253594a4aad4af8e2175b579162645760fd97086baa"
+}

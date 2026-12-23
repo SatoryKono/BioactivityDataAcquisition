@@ -1,9 +1,9 @@
-Version: 1.2.0
+Version: 1.3.0
 Status: Accepted
 Class: internal-published
 Owner: BioETL Team
 
-# ADR-065 Target effective subclass projection 1.2
+# ADR-065 Target effective subclass projection 1.3
 
 ## Context
 
@@ -68,3 +68,25 @@ Gold pointers with the matching configuration. Restore the previous deployment
 if contract validation failures exceed baseline by 30%, a critical BI smoke
 test fails, or more than 5% of batches hard-fail DQ. Production cutover date is
 pending.
+
+
+## Composite 2.0 RF-117 source compatibility
+
+On 2026-12-23 the owner approved `channel_priority` as an additional
+`effective_source` only for candidate Composite Gold `2.0.0`. The canonical
+`ion_channel_over_enzyme` rule retains Ion Channel when supported channel and
+enzyme evidence conflict. Its original source disposition, subclass decision,
+official fields and EC axis stay governed by their existing validators. The
+Composite V4 classifier retains the actual rule witness, candidate classes and
+bound target/provider/profile scope in `target_subclass_evidence.channel_priority`.
+The full source replay and accepted decision seal verify this proof before
+compaction. The compact contract checks the proof against its persisted row.
+A new independently supported source conflict follows the same validation.
+
+The same-input isolated RF-117 reproduction of legacy Composite Gold `1.7.0`
+is allowed to retain the documented `BLOCKED` result for exactly the four
+observed rows rejected by its closed source vocabulary. Legacy Composite
+`1.7.0` remains unchanged. This exception applies to the legacy Gold
+reproduction only. The qualification still requires the full candidate pair,
+remaining parity and physical controls, independent scientific admission,
+consumer and DQ gates, and the rollback of all four authenticated pointers.

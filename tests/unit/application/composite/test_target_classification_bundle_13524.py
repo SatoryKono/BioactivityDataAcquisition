@@ -8,6 +8,9 @@ import polars as pl
 import pytest
 from iuphar_target_class.bioetl_input import project_target_fields
 
+from bioetl.application.composite.helpers.candidate_cascade_features import (
+    retain_candidate_features,
+)
 from bioetl.application.composite.helpers.target_classification_bundle import (
     feature_bundle,
 )
@@ -29,6 +32,14 @@ from bioetl.domain.composite.enriched_target_features import (
     composite_classification_row_id,
     composite_classification_run_id,
     target_classification_fields_for_version,
+)
+
+from bioetl.domain.normalization.target_effective_subclass import (
+    valid_effective_subclasses,
+)
+from tests.unit.domain.normalization.test_target_reviewed_accession_alias import (
+    compact_row as compact_row,
+    joined_row as joined_row,
 )
 
 pytestmark = pytest.mark.unit
@@ -193,3 +204,49 @@ def test_dependency_without_a_business_key_does_not_supply_target_hashes() -> No
     unkeyed = pl.DataFrame({"content_hash": ["a" * 64]})
 
     assert source_hashes({"uniprot_protein": unkeyed}) == {}
+
+
+def test_candidate_premerge_transports_exact_joined_alias_witness(joined_row):
+    business = {
+        "target_id": joined_row["chembl.target.target_id"],
+        "taxonomy_id": joined_row["chembl.target.taxonomy_id"],
+        "primary_component_id": joined_row["chembl.target.primary_component_id"],
+        "component_accessions": joined_row["chembl.target.component_accessions"],
+        "target_type": joined_row["chembl.target.target_type"],
+        "target_xref_uniprot_ids": joined_row["chembl.target.target_xref_uniprot_ids"],
+        "uniprot_accession": "P25805",
+    }
+    projection = {
+        k: v for k, v in joined_row.items() if not k.startswith(("chembl.", "uniprot."))
+    }
+    assert not valid_effective_subclasses({**business, **projection})
+    retain_candidate_features(joined_row, business, {}, {})
+    candidate = {**business, **projection}
+    assert valid_effective_subclasses(candidate)
+    assert (
+        json.loads(candidate["ec_evidence"])["sources"][1]["component_bound"] is False
+    )
+    assert json.loads(candidate["ec_evidence"])["sources"][1]["groups"] == []
+    assert candidate["target_working_subclass"] == "Hydrolase"
+    assert candidate["decision_status"] == "requires_review"
+
+    # Qualified conflict remains visible to the alias guard; no proof is
+    # fabricated for another target or an absent raw witness.
+    for field in ("uniprot.idmapping.uniprot_accession", "uniprot.protein.taxonomy_id"):
+        changed = {k: v for k, v in business.items() if k != field}
+        with_conflict = {**joined_row, field: "borrowed"}
+        retain_candidate_features(with_conflict, changed, {}, {})
+        assert not valid_effective_subclasses({**changed, **projection})
+    unrelated = {"target_id": "CHEMBL1250372"}
+    retain_candidate_features(joined_row, unrelated, {}, {})
+    assert "uniprot.idmapping.uniprot_accession" not in unrelated
+    missing = {
+        k: v for k, v in business.items() if k != "uniprot.idmapping.uniprot_accession"
+    }
+    source = {
+        k: v
+        for k, v in joined_row.items()
+        if k != "uniprot.idmapping.uniprot_accession"
+    }
+    retain_candidate_features(source, missing, {}, {})
+    assert not valid_effective_subclasses({**missing, **projection})

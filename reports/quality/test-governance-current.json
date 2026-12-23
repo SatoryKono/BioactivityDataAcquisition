@@ -988,11 +988,11 @@
     "max_group_size": 0,
     "scan_root": "tests/fixtures",
     "scope_file_counts": {
-      "fixture": 112,
+      "fixture": 114,
       "golden": 33,
       "vcr": 344
     },
-    "total_files": 489,
+    "total_files": 491,
     "tracked_extensions": [
       ".json",
       ".yaml",
@@ -1728,11 +1728,11 @@
       "max_group_size": 0,
       "scan_root": "tests/fixtures",
       "scope_file_counts": {
-        "fixture": 112,
+        "fixture": 114,
         "golden": 33,
         "vcr": 344
       },
-      "total_files": 489,
+      "total_files": 491,
       "tracked_extensions": [
         ".json",
         ".yaml",
@@ -1801,12 +1801,12 @@
     },
     "top_duplicate_test_names": [],
     "total_test_files": 3765,
-    "total_test_functions": 37975,
+    "total_test_functions": 37983,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "0fc5b096298c0725db089d1c6056691d7830c8b38f755acfc05c52ae71956513",
+  "source_tree_sha256": "cb91d3be98d39cdd5e1a0a7a42a45366312a886e36563419d6b8e61ed3553eb1",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 69,
@@ -1869,7 +1869,7 @@
   },
   "top_duplicate_test_names": [],
   "total_test_files": 3765,
-  "total_test_functions": 37975,
+  "total_test_functions": 37983,
   "unreviewed_assertion_bypass_count": 0,
   "uuid4_call_sites": 0
 }
