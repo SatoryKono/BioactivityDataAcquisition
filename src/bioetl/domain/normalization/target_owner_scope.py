@@ -145,6 +145,14 @@ def _scope_changes(
             local_rule_ids=serialize_json_canonical([req.decision_id]),
             local_subclasses=serialize_json_canonical([label]),
         )
+    changes[_EVIDENCE] = _record_scope_admission(decision, row, label)
+    return changes
+
+
+def _record_scope_admission(
+    decision: ScopeAuthorization, row: Mapping[str, object], label: str
+) -> str:
+    req = decision.request
     evidence = json.loads(str(row[_EVIDENCE]))
     evidence["owner_admission"] = {
         "decision_id": req.decision_id,
@@ -164,8 +172,7 @@ def _scope_changes(
         evidence["owner_admission"]["original_rf004_reconciliation"] = dict(
             decision.original_rf004_evidence
         )
-    changes[_EVIDENCE] = serialize_json_canonical(evidence)
-    return changes
+    return serialize_json_canonical(evidence)
 
 
 def project_scope_correction(
