@@ -170,7 +170,7 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
         "cross-spawn@^7": "7.1.2",
         "minimatch@>=7.0.0 <=11.0.6": "11.0.10",
         "test-exclude": {"minimatch": "11.0.10"},
-        "postcss-selector-parser": "7.1.6",
+        "postcss-selector-parser": "7.1.8",
         "parse5": "8.1.1",  # GHSA-wp8c-jm64-5g84
     }
     selector_pkg = _json(SELECTOR_PKG)
@@ -268,7 +268,7 @@ def test_grafana_locks_remove_vulnerable_legacy_yaml_chain(lock_path: Path) -> N
     expected = {
         "js-yaml": "4.3.2",
         "argparse": "2.0.1",
-        "postcss-selector-parser": "7.1.6",
+        "postcss-selector-parser": "7.1.8",
         "source-map-js": "1.2.2",
     }
     for name, version in expected.items():
