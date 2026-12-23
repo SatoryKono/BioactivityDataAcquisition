@@ -3284,6 +3284,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external-resource-requalification-15158-rf113-scope-v1.json",
             "configs/quality/external-resource-requalification-15158-rf113-reserve-v1.json",
             "configs/quality/external-resource-requalification-15158-rf113-reserve-main-sync.json",
+            "configs/quality/external-resource-requalification-15158-rf113-reserve-format.json",
             "configs/quality/external-resource-requalification-15158-ai-scope-main-rebind.json",
             "configs/quality/external-resource-requalification-15158-ai-scope-main-sync.json",
             "configs/quality/external-resource-requalification-15199-rf117-final.json",

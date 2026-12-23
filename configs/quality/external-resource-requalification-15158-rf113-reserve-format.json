@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "707f28acc5ab67804721f13a4d3e233fefdf71b6",
+  "source_ref": "37951b1a96da1c2d4d5a53e308b4efe1349ff608",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_reserve_release.py": "Restores the required blank line after the SCC-safe base-release identity helper. The verified Silver-only reserve authority path is unchanged; no external connection or retained resource. Format receipt for PR 15215 Class lane."
+  }
+}
