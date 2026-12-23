@@ -195,6 +195,81 @@ def test_gitleaks_allows_only_reviewed_rf113_key_set_digests() -> None:
     )
 
 
+def test_gitleaks_ignore_covers_reviewed_15211_false_positives() -> None:
+    ignore = _read(".gitleaksignore")
+    header = (
+        "# Issue #15211: reviewed Nightly full-history generic-api-key false positives."
+    )
+    assert header in ignore
+    section = ignore.split(header, 1)[1]
+    fingerprints = [
+        line for line in section.splitlines() if line and not line.startswith("#")
+    ]
+    assert len(fingerprints) == 194
+    assert len(set(fingerprints)) == 194
+    reviewed_paths = {
+        ".tmp-py/temp/inv_after.json",
+        ".tmp-py/temp/inv_before.json",
+        "configs/quality/external_resource_inventory.json",
+        "configs/reference/iuphar/candidate-v4/cascade-v1.jsonl",
+        "docs/03-guides/dashboards/evidence/operator-header-v3-14879.json",
+        "reports/evidence/13858/protocol.json",
+        "reports/evidence/14011/readback-receipt.json",
+        "reports/evidence/14795/summary.json",
+        "reports/evidence/14800/input-manifest.json",
+        "reports/evidence/14803/input-manifest.json",
+        "reports/evidence/14806/input-manifest.json",
+        "reports/evidence/14807/inventory.json",
+        "reports/evidence/14807/run.json",
+        "reports/evidence/14848/migration.json",
+        "reports/evidence/14856/inventory.json",
+        "reports/evidence/14902/manifest.json",
+        "reports/evidence/14903/manifest.json",
+        "reports/evidence/14904/manifest.json",
+        "reports/evidence/14905/manifest.json",
+        "reports/evidence/14906/manifest.json",
+        "reports/evidence/14907/manifest.json",
+        "reports/evidence/14908/manifest.json",
+        "reports/evidence/15153/control-criterion-v1/manifest.json",
+        "reports/evidence/15154/physical-workflow-1-provenance.json",
+        "reports/evidence/15156/replacement-criterion-v1/proposal-manifest.json",
+        "reports/evidence/15156/rf005-physical-cohort-summary.json",
+        "reports/evidence/target-gold-v13/appendix-a-cohort-v1.json",
+        "reports/evidence/target-gold-v13/ec-candidates-14884.csv",
+        "reports/evidence/target-gold-v13/rf003a-review.csv",
+        "reports/evidence/target-gold-v13/rf005b-qualification.json",
+        "src/iuphar_target_class/rf115_reference_inventory.py",
+        "tests/unit/infrastructure/adapters/iuphar/test_v37_offline_profile.py",
+        "tests/unit/iuphar_target_class/test_rf005b_writer_qualification.py",
+        "tests/unit/iuphar_target_class/test_rf108_technical_14792.py",
+    }
+    pattern = re.compile(r"^[0-9a-f]{40}:(?P<path>.+):generic-api-key:[1-9][0-9]*$")
+    seen_paths = set()
+    for fingerprint in fingerprints:
+        match = pattern.fullmatch(fingerprint)
+        assert match is not None, fingerprint
+        path = match.group("path")
+        assert path in reviewed_paths
+        seen_paths.add(path)
+    assert seen_paths == reviewed_paths
+    # Representative fingerprints, with commit IDs chunked so this test file
+    # does not itself become a generic-api-key finding.
+    expected = {
+        "".join(("2c2b76c7b8", "a30fb2256e", "9a171a8f83", "5062970cdc"))
+        + ":.tmp-py/temp/inv_before.json:generic-api-key:2274",
+        "".join(("d171167656", "c317fbc581", "599fee356c", "9efa921e5b"))
+        + ":reports/evidence/14856/inventory.json:generic-api-key:219",
+        "".join(("c8d690f34d", "38aae6b81a", "5acf37e6aa", "7586ba64fa"))
+        + ":docs/03-guides/dashboards/evidence/operator-header-v3-14879.json:generic-api-key:45",
+        "".join(("208cc25501", "1b99f3cdd3", "a25eff3a73", "df91b68fad"))
+        + ":configs/reference/iuphar/candidate-v4/cascade-v1.jsonl:generic-api-key:400",
+    }
+    assert expected <= set(fingerprints)
+    lowered = ignore.lower()
+    for needle in ("ghp_", "github_pat_", "akia", "sk-"):
+        assert needle not in lowered
+
+
 def test_commitlint_does_not_ignore_nonconventional_headers() -> None:
     text = _read("commitlint.config.mjs")
     # Git-style merge subjects only (word-boundary, case-insensitive). Do not
