@@ -14,22 +14,8 @@ async function captureTallPanel(page,element,options,capture) {
     return {top:parent.scrollTop,left:parent.scrollLeft};
   });
   const tiles=[];
-  async function part(target) {
-    if(tiles.length>=100)throw new Error('Panel viewport capture exceeded 100 tiles');
-    await element.evaluate((el,target)=>{
-      const parent=document.querySelector('[data-bioetl-panel-scroll]');
-      const documentScroller=parent===document.scrollingElement || parent===document.documentElement || parent===document.body;
-      const p=documentScroller?{top:0,bottom:innerHeight}:parent.getBoundingClientRect(),r=el.getBoundingClientRect();
-      // Sticky/fixed chrome outside the panel only — ignore the panel header itself.
-      const top=[...parent.querySelectorAll('*')].reduce((edge,node)=>{
-        if(node===el || el.contains(node))return edge;
-        const b=node.getBoundingClientRect(),style=getComputedStyle(node);
-        return ['sticky','fixed'].includes(style.position) && b.top>=0 && b.top<innerHeight/2 && b.width>innerWidth/2 ? Math.max(edge,b.bottom):edge;
-      },Math.max(0,p.top));
-      parent.scrollTop+=r.top-top+target;
-    },target);
-    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-    const geometry=await element.evaluate(el=>{
+  async function measure() {
+    return element.evaluate(el=>{
       const r=el.getBoundingClientRect();
       const parent=document.querySelector('[data-bioetl-panel-scroll]');
       const documentScroller=parent===document.scrollingElement || parent===document.documentElement || parent===document.body;
@@ -42,7 +28,33 @@ async function captureTallPanel(page,element,options,capture) {
       const y=Math.max(top,r.top),bottom=Math.min(innerHeight,p.bottom,r.bottom);
       return {x:r.x,y,width:r.width,height:bottom-y,offset:y-r.top,totalHeight:r.height};
     });
-    if(geometry.height<=0 || geometry.x<0)throw new Error('Panel tile is not visible');
+  }
+  async function part(target) {
+    if(tiles.length>=100)throw new Error('Panel viewport capture exceeded 100 tiles');
+    let geometry;
+    // Sticky table headers can appear only after the first scroll. Realign until
+    // the requested panel offset is actually the visible start of the tile.
+    for (let attempt=0; attempt<8; attempt++) {
+      const before=await page.evaluate(()=>document.querySelector('[data-bioetl-panel-scroll]').scrollTop);
+      await element.evaluate((el,target)=>{
+        const parent=document.querySelector('[data-bioetl-panel-scroll]');
+        const documentScroller=parent===document.scrollingElement || parent===document.documentElement || parent===document.body;
+        const p=documentScroller?{top:0,bottom:innerHeight}:parent.getBoundingClientRect(),r=el.getBoundingClientRect();
+        // Sticky/fixed chrome outside the panel only — ignore the panel header itself.
+        const top=[...parent.querySelectorAll('*')].reduce((edge,node)=>{
+          if(node===el || el.contains(node))return edge;
+          const b=node.getBoundingClientRect(),style=getComputedStyle(node);
+          return ['sticky','fixed'].includes(style.position) && b.top>=0 && b.top<innerHeight/2 && b.width>innerWidth/2 ? Math.max(edge,b.bottom):edge;
+        },Math.max(0,p.top));
+        parent.scrollTop+=r.top-top+target;
+      },target);
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      geometry=await measure();
+      if(geometry.height>0 && geometry.x>=0 && Math.abs(geometry.offset-target)<=2)break;
+      const after=await page.evaluate(()=>document.querySelector('[data-bioetl-panel-scroll]').scrollTop);
+      if(attempt>0 && after===before)break;
+    }
+    if(!geometry || geometry.height<=0 || geometry.x<0)throw new Error('Panel tile is not visible');
     const covered=tiles.length ? tiles.at(-1).offset+tiles.at(-1).cssHeight:0;
     if(geometry.offset>covered+2 || geometry.offset+geometry.height<=covered)throw new Error('Panel tile coverage has a gap or made no progress');
     const clip={x:geometry.x,y:geometry.y,width:geometry.width,height:geometry.height};
