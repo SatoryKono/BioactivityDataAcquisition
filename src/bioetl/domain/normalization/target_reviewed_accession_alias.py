@@ -121,6 +121,18 @@ _JOINED_SCOPE = {
 }
 
 
+def reviewed_alias_joined_fields(target: object) -> tuple[str, ...]:
+    """Select the raw joined witness fields needed by the frozen alias guard."""
+    if target != _TARGET:
+        return ()
+    return (
+        "chembl.target.target_xref_uniprot_ids",
+        *_LINKS[1:],
+        *_JOINED_SCOPE,
+        "uniprot.protein.content_hash",
+    )
+
+
 def _present(value: object) -> bool:
     return value is not None and not (isinstance(value, float) and math.isnan(value))
 

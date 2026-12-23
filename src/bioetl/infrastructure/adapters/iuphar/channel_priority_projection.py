@@ -48,7 +48,7 @@ def channel_priority_evidence(
             )
         },
         "provider_target_id": result.matched_target_id,
-        "class_candidates": sorted(result.iuphar_class_candidates),
+        "class_candidates": sorted(set(result.iuphar_class_candidates)),
         "rule_id": CHANNEL_PRIORITY_RULE,
         "policy_evidence_ids": sorted(
             witness.evidence_id
