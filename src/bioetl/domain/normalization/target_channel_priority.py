@@ -56,6 +56,8 @@ def _class_conflict(proof: Row) -> bool:
     decision = proof["decision"]
     if not isinstance(candidates, list) or not isinstance(decision, dict):
         return False
+    if candidates != sorted(set(candidates)):
+        return False
     return _conflicting_classes(
         {decision["iuphar_class"], decision["local_class"], *candidates}
     )
@@ -90,6 +92,7 @@ def _matches_proof(row: Row, evidence: Row, target: str) -> bool:
             proof["rule_id"] == CHANNEL_PRIORITY_RULE,
             proof["scope"] == {key: evidence[key] for key in _SCOPE},
             evidence["target_id"] == target,
+            row.get("entity_id") in (None, f"chembl:{target}"),
             evidence["profile_sha256"] == row.get("target_class_profile_sha256"),
             proof["provider_target_id"] == row.get("iuphar_target_id"),
             proof["decision"] == {key: row.get(key) for key in _DECISION},

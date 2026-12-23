@@ -8,6 +8,9 @@ import polars as pl
 
 from bioetl.application.composite.helpers.target_classification_values import text_value
 from bioetl.domain.normalization.reference_ids import normalize_target_taxon_id
+from bioetl.domain.normalization.target_reviewed_accession_alias import (
+    reviewed_alias_joined_fields,
+)
 from bioetl.domain.types import JsonDict
 
 
@@ -50,6 +53,7 @@ def retain_candidate_features(
         value = row.get(qualified) if qualified in row else row.get(field)
         if value is not None:
             business[field] = value
+    _retain_reviewed_alias(row, business)
     _retain_protein_classifications(business, hashes, relations)
     accession = text_value(row.get("uniprot.protein.accession"))
     mapped = text_value(row.get("uniprot.idmapping.uniprot_accession"))
@@ -75,6 +79,13 @@ def retain_candidate_features(
             )
         },
     }
+
+
+def _retain_reviewed_alias(row: Mapping[str, object], business: JsonDict) -> None:
+    """Keep actual joined identity witnesses for the precise reviewed alias."""
+    for field in reviewed_alias_joined_fields(business.get("target_id")):
+        if row.get(field) is not None:
+            business[field] = row[field]
 
 
 def _retain_protein_classifications(

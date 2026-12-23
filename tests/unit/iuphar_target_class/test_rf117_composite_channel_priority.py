@@ -35,7 +35,7 @@ from bioetl.domain.normalization.target_effective_subclass import (
 from bioetl.infrastructure.adapters.iuphar import IupharTargetClassificationAdapter
 from tests.unit.iuphar_target_class.class_review_helpers import load_review_profile
 
-pytestmark = pytest.mark.contract
+pytestmark = pytest.mark.unit
 _FIXTURE = Path(
     "tests/fixtures/iuphar/target-classification-rf117/channel-priority-four.json"
 )
@@ -216,6 +216,7 @@ def test_source_marker_refuses_tampering(projected, change):
     "field,value",
     [
         ("target_id", "CHEMBL1"),
+        ("entity_id", "chembl:CHEMBL1"),
         ("effective_class", "Enzyme"),
         ("decision_status", "resolved"),
         ("local_class", "Ion Channel"),
