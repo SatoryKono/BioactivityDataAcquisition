@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-23T13:25:51.522484+00:00",
+  "generated_at": "2026-12-23T14:18:34.388622+00:00",
   "summary": {
     "total_scripts": 811,
     "status_counts": {
@@ -26278,7 +26278,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/audit_live_grafana_panels.py",
-          "line": 1815,
+          "line": 1824,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._empty_observation_contract import ("
         },
@@ -27068,7 +27068,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/capture_provenance.py",
-          "line": 263,
+          "line": 283,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._v2_model_parity import semantic_errors"
         },
@@ -27685,13 +27685,13 @@
         },
         {
           "path": "scripts/ops/observability/grafana/capture_provenance.py",
-          "line": 194,
+          "line": 214,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana import ("
         },
         {
           "path": "scripts/ops/observability/grafana/capture_provenance.py",
-          "line": 443,
+          "line": 463,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana import ("
         },

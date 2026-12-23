@@ -442,6 +442,10 @@ def test_grafana_full_kiosk_rewrite_matches_requested_scope() -> None:
     assert provenance.query_values_match("kiosk", ["1"], ["true"])
     assert not provenance.query_values_match("kiosk", ["tv"], ["1"])
     assert not provenance.query_values_match("theme", ["true"], ["1"])
+    assert provenance.query_values_match("var-workflow", ["$__all"], ["All"])
+    assert provenance.query_values_match("var-workflow", ["All"], ["$__all"])
+    assert not provenance.query_values_match("var-workflow", ["chembl"], ["All"])
+    assert not provenance.query_values_match("theme", ["$__all"], ["All"])
 
 
 @pytest.mark.parametrize(

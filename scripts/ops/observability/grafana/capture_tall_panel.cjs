@@ -4,9 +4,12 @@ const crypto=require('node:crypto');
 
 async function captureTallPanel(page,element,options,capture) {
   const state=await element.evaluate(el=>{
+    const root=document.scrollingElement || document.documentElement;
     let parent=el.parentElement;
     while(parent && !(parent.scrollHeight>parent.clientHeight+2 && /auto|scroll/.test(getComputedStyle(parent).overflowY)))parent=parent.parentElement;
-    parent ||= document.scrollingElement;
+    // Grafana scrolls the document element. BODY can be the overflow owner while
+    // its box moves with the page, so the clip must stay the viewport.
+    if(!parent || parent===document.body || parent===document.documentElement)parent=root;
     parent.dataset.bioetlPanelScroll='true';
     return {top:parent.scrollTop,left:parent.scrollLeft};
   });
@@ -15,7 +18,8 @@ async function captureTallPanel(page,element,options,capture) {
     if(tiles.length>=100)throw new Error('Panel viewport capture exceeded 100 tiles');
     await element.evaluate((el,target)=>{
       const parent=document.querySelector('[data-bioetl-panel-scroll]');
-      const p=parent.getBoundingClientRect(),r=el.getBoundingClientRect();
+      const documentScroller=parent===document.scrollingElement || parent===document.documentElement || parent===document.body;
+      const p=documentScroller?{top:0,bottom:innerHeight}:parent.getBoundingClientRect(),r=el.getBoundingClientRect();
       // Sticky/fixed chrome outside the panel only — ignore the panel header itself.
       const top=[...parent.querySelectorAll('*')].reduce((edge,node)=>{
         if(node===el || el.contains(node))return edge;
@@ -27,7 +31,9 @@ async function captureTallPanel(page,element,options,capture) {
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const geometry=await element.evaluate(el=>{
       const r=el.getBoundingClientRect();
-      const parent=document.querySelector('[data-bioetl-panel-scroll]'),p=parent.getBoundingClientRect();
+      const parent=document.querySelector('[data-bioetl-panel-scroll]');
+      const documentScroller=parent===document.scrollingElement || parent===document.documentElement || parent===document.body;
+      const p=documentScroller?{top:0,bottom:innerHeight}:parent.getBoundingClientRect();
       const top=[...parent.querySelectorAll('*')].reduce((edge,node)=>{
         if(node===el || el.contains(node))return edge;
         const style=getComputedStyle(node),b=node.getBoundingClientRect();

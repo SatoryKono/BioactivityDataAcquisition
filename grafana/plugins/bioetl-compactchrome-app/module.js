@@ -183,6 +183,14 @@ ${lightThemeTokens}
           [data-testid="TextPanel-converted-content"] * {
           line-height: 19px !important;
         }
+        /* Grafana strips authored overflow-wrap. At 900px the full Run ID
+           stays nowrap and overflows the control-plane scope banner. */
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-9400"]
+          [data-testid="TextPanel-converted-content"] code {
+          white-space: normal !important;
+          overflow-wrap: anywhere !important;
+          word-break: break-word !important;
+        }
         /* Native 200% wraps the Started timestamp. The default 22px line box
            exceeds the 39px row cap that keeps twenty catalog rows visible. */
         html.bioetl-compact-dashboard [data-viz-panel-key="panel-3010"]

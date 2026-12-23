@@ -29,6 +29,16 @@ def query_values_match(key: str, actual: list[str] | None, expected: list[str]) 
         and {actual[0], expected[0]} <= {"1", "true"}
     ):
         return True
+    # Grafana rewrites an includeAll request of All to the canonical $__all.
+    if (
+        key in {"var-workflow", "var-pipeline", "var-run_type"}
+        and actual
+        and expected
+        and len(actual) == 1
+        and len(expected) == 1
+        and {actual[0], expected[0]} <= {"All", "$__all"}
+    ):
+        return True
     if (
         key not in {"from", "to"}
         or not actual
