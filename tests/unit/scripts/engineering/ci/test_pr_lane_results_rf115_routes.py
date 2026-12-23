@@ -178,6 +178,26 @@ def test_rf117_channel_priority_route(path: str) -> None:
     assert not report["covers_full_suite"]
 
 
+def test_rf117_qualified_cascade_routes() -> None:
+    source = "src/bioetl/domain/normalization/target_cascade_validation.py"
+    fixture = (
+        "tests/fixtures/iuphar/target-classification-rf117/cascade-qualified-two.json"
+    )
+    assert (ROOT / source).is_file() and (ROOT / fixture).is_file()
+    report = build_shadow_compare([source], repo_root=ROOT)
+    assert {
+        "tests/unit/domain",
+        "tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py",
+    } <= set(report["selected"])
+    assert not report["covers_full_suite"]
+    fixture_report = build_shadow_compare([fixture], repo_root=ROOT)
+    assert (
+        "tests/unit/domain/normalization/test_target_cascade_qualified_scope.py"
+        in fixture_report["selected"]
+    )
+    assert not fixture_report["covers_full_suite"]
+
+
 def test_rf117_near_name_fixture_refuses_unreviewed_evidence() -> None:
     with pytest.raises(ValueError, match="unmapped paths"):
         build_shadow_compare(
