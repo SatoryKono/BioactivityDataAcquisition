@@ -27,6 +27,10 @@ if TYPE_CHECKING:
     )
 
 
+_NEW_SUPPLEMENTAL = "NEW_SUPPLEMENTAL"
+_SYNC = "SYNC_WORKING_SUBCLASS"
+
+
 @dataclass(frozen=True, slots=True)
 class _DerivedScope:
     decisions: list[dict[str, object]]
@@ -89,7 +93,7 @@ def _verify_prior(
                 "RF113 re-binding changes the immutable owner identity or approved label"
             )
     elif (
-        kind not in {"NEW_SUPPLEMENTAL", "FRESH_SLC"}
+        kind not in {_NEW_SUPPLEMENTAL, "FRESH_SLC"}
         or actual.get("original_registry_decision_id") is not None
     ):
         raise ValueError("RF113 scope misstates whether the frozen owner case exists")
@@ -111,7 +115,7 @@ def _verify_operation(
             raise ValueError("RF113 supplemental fill would replace a prior assignment")
     elif (
         state["effective_class"] != parent
-        or (operation == "SYNC_WORKING_SUBCLASS" and previous != [label])
+        or (operation == _SYNC and previous != [label])
         or (operation == "CORRECT_SUBCLASS" and previous == [label])
     ):
         raise ValueError("RF113 operation and native previous subclass set differ")
@@ -159,16 +163,16 @@ def _derive(
             target, actual, authority, supplementary
         )
         if (parent, label) not in policy.vocabulary and not (
-            kind == "NEW_SUPPLEMENTAL" and CASCADE_PARENTS.get(label) == parent
+            kind == _NEW_SUPPLEMENTAL and CASCADE_PARENTS.get(label) == parent
         ):
             raise ValueError(
                 "RF113 scientific conclusion is outside the candidate vocabulary"
             )
         operation = {
             "SAME_PARENT_REBIND": "CORRECT_SUBCLASS",
-            "QA_SLC_ORIGINAL": "SYNC_WORKING_SUBCLASS",
-            "NEW_SUPPLEMENTAL": "FILL_MISSING",
-            "FRESH_SLC": "SYNC_WORKING_SUBCLASS",
+            "QA_SLC_ORIGINAL": _SYNC,
+            _NEW_SUPPLEMENTAL: "FILL_MISSING",
+            "FRESH_SLC": _SYNC,
         }[kind]
         previous = json.loads(str(state["effective_subclasses"]))
         _verify_prior(target, kind, prior, actual, identity, parent, label)

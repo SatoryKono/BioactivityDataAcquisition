@@ -17,6 +17,12 @@ from bioetl.infrastructure.adapters.iuphar.target_owner_review_authority import 
     strict_json,
 )
 
+_SHA256 = "sha256"
+_TAXON = "taxon"
+_COMPONENT_ID = "component_id"
+_ACCESSION = "accession"
+
+
 WAVES = {
     "supplemental": ("supplemental-evidence.jsonl", "supplemental-review.csv"),
     "wave2": ("wave2-evidence.jsonl", "wave2-review.csv"),
@@ -44,7 +50,7 @@ def _resolve(
     pointer = pin.get("json_pointer", pin.get("pointer"))
     if not isinstance(name, str) or not isinstance(pointer, str):
         raise ValueError("RF113 evidence lacks an exact provider pointer")
-    reference = {"file": name, "sha256": pin.get("sha256")}
+    reference = {"file": name, _SHA256: pin.get(_SHA256)}
     if pointer:
         return obj(source.reference({**reference, "json_pointer": pointer}))
     source.reference(reference)
@@ -74,15 +80,15 @@ def _identity(
         (
             target.get("target_chembl_id") == identity["target_id"],
             target.get("target_type") == identity["target_type"],
-            str(target.get("tax_id")) == identity["taxon"],
-            str(target_component.get("component_id")) == identity["component_id"],
-            target_component.get("accession") == identity["accession"],
-            str(component.get("component_id")) == identity["component_id"],
-            str(component.get("tax_id")) == identity["taxon"],
-            component.get("accession")
+            str(target.get("tax_id")) == identity[_TAXON],
+            str(target_component.get(_COMPONENT_ID)) == identity[_COMPONENT_ID],
+            target_component.get(_ACCESSION) == identity[_ACCESSION],
+            str(component.get(_COMPONENT_ID)) == identity[_COMPONENT_ID],
+            str(component.get("tax_id")) == identity[_TAXON],
+            component.get(_ACCESSION)
             == protein.get("primaryAccession")
-            == identity["accession"],
-            str(obj(protein["organism"])["taxonId"]) == identity["taxon"],
+            == identity[_ACCESSION],
+            str(obj(protein["organism"])["taxonId"]) == identity[_TAXON],
             obj(protein["sequence"])["value"] == sequence,
             sha(sequence.encode()) == bronze["sequence_sha256"],
             len(sequence) == bronze["sequence_length_aa"],
@@ -124,7 +130,7 @@ def _literature(
         index = pin.get("article_index")
         if not isinstance(name, str) or type(index) is not int or index < 0:
             raise ValueError("RF113 literature pointer is incomplete")
-        source.reference({"file": name, "sha256": pin.get("sha256")})
+        source.reference({"file": name, _SHA256: pin.get(_SHA256)})
         articles = fromstring(archive.read(name)).findall("PubmedArticle")
         if index >= len(articles):
             raise ValueError("RF113 literature pointer does not resolve")

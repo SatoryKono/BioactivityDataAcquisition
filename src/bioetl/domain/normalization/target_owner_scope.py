@@ -34,6 +34,10 @@ if TYPE_CHECKING:
     )
 
 
+_FILL = "FILL_MISSING"
+_EVIDENCE = "target_subclass_evidence"
+
+
 @dataclass(frozen=True, slots=True)
 class ScopeAuthorization:
     """An independently verified replacement with an exact native before-state."""
@@ -53,8 +57,7 @@ def _authorize_operation(
 ) -> tuple[str | None, str]:
     req = decision.request
     if (
-        req.operation
-        not in {"FILL_MISSING", "CORRECT_SUBCLASS", "SYNC_WORKING_SUBCLASS"}
+        req.operation not in {_FILL, "CORRECT_SUBCLASS", "SYNC_WORKING_SUBCLASS"}
         or req.review_status != "APPLY"
         or req.independent_conclusion != "APPROVED"
         or not {
@@ -76,7 +79,7 @@ def _authorize_operation(
     parent = req.proposed_class
     (label,) = req.proposed_subclasses
     allowed = (parent, label) in policy.vocabulary or (
-        req.operation == "FILL_MISSING" and CASCADE_PARENTS.get(label) == parent
+        req.operation == _FILL and CASCADE_PARENTS.get(label) == parent
     )
     if not allowed or label == "Multifunctional":
         raise ValueError("RF113 unsupported parent/subclass or unverified EC groups")
@@ -101,9 +104,9 @@ def _scope_changes(
         "target_subclass_status": OWNER_STATUS,
         "target_subgroup": _compatible_subgroup(row, label),
     }
-    if req.operation in {"CORRECT_SUBCLASS", "FILL_MISSING"}:
+    if req.operation in {"CORRECT_SUBCLASS", _FILL}:
         changes["effective_subclasses"] = serialize_json_canonical([label])
-    if req.operation == "FILL_MISSING":
+    if req.operation == _FILL:
         if row.get("iuphar_class") is not None or req.previous_class is not None:
             raise ValueError("RF113 fill requires an absent parent and official class")
         changes.update(
@@ -114,7 +117,7 @@ def _scope_changes(
             local_rule_ids=serialize_json_canonical([req.decision_id]),
             local_subclasses=serialize_json_canonical([label]),
         )
-    evidence = json.loads(str(row["target_subclass_evidence"]))
+    evidence = json.loads(str(row[_EVIDENCE]))
     evidence["owner_admission"] = {
         "decision_id": req.decision_id,
         "supersedes": req.supersedes,
@@ -127,9 +130,9 @@ def _scope_changes(
         "review_release_sha256": decision.review_sha256,
         "write_admission_sha256": decision.write_sha256,
         "native_before_state_ledger_sha256": dict(decision.ledger_sha256),
-        "prior_subclass_evidence": row["target_subclass_evidence"],
+        "prior_subclass_evidence": row[_EVIDENCE],
     }
-    changes["target_subclass_evidence"] = serialize_json_canonical(evidence)
+    changes[_EVIDENCE] = serialize_json_canonical(evidence)
     return changes
 
 

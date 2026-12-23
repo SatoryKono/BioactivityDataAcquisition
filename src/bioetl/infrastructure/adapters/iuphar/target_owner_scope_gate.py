@@ -20,6 +20,10 @@ if TYPE_CHECKING:
     )
 
 
+_OWNER = "SatoryKono"
+_SCHEMA = "schema"
+
+
 def _verify_scope_review(
     base: VerifiedOwnerRelease,
     files: Mapping[str, bytes],
@@ -38,15 +42,15 @@ def _verify_scope_review(
     pins = {name: sha(files[name]) for name in SCOPE_FILES}
     actor = review.get("reviewer_actor")
     common = {
-        "owner_actor": "SatoryKono",
-        "coordinator_actor": "SatoryKono",
+        "owner_actor": _OWNER,
+        "coordinator_actor": _OWNER,
         "reviewer_actor": actor,
         "base_review_release_sha256": next(iter(base_pins)),
         "normalized_scope_decisions_sha256": normalized,
     }
     review_expected = {
         **common,
-        "schema": "bioetl_target_rf113_qualification_scope_v1",
+        _SCHEMA: "bioetl_target_rf113_qualification_scope_v1",
         "authority": "owner-accepted-rf113-bounded-source-corrections",
         "status": "FINAL",
         "artifact_sha256": pins,
@@ -55,7 +59,7 @@ def _verify_scope_review(
     }
     attestation_expected = {
         **common,
-        "schema": "bioetl_owner_rf113_scope_attestation_v1",
+        _SCHEMA: "bioetl_owner_rf113_scope_attestation_v1",
         "decision": "ATTEST_SOURCE_BOUND_SCOPE_RELEASE",
         "policy_approval_sha256": POLICY_SHA256,
         "artifact_sha256": pins,
@@ -85,11 +89,11 @@ def _verify_scope_gate(
     _verify_scope_review(base, files, rows, review_sha256)
     write = _document(files, "scope-write-admission.json")
     expected = {
-        "schema": "bioetl_owner_rf113_scope_write_admission_v1",
+        _SCHEMA: "bioetl_owner_rf113_scope_write_admission_v1",
         "authority": "owner-approved-rf113-scope-qualification-write",
         "review_release_sha256": review_sha256,
-        "owner_actor": "SatoryKono",
-        "write_admission_actor": "SatoryKono",
+        "owner_actor": _OWNER,
+        "write_admission_actor": _OWNER,
         "qualification_write_approved": True,
         "production_cutover_approved": False,
     }

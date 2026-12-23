@@ -14,9 +14,12 @@ from bioetl.infrastructure.adapters.iuphar.target_owner_scope_sources import (
     sha,
 )
 
+_POLICY_FILE = "scope-policy-approval.json"
+
+
 POLICY_SHA256 = "228b81feb93d9fbc759ff9e4f384b46904b0f67fbe0b69374ce7190634940626"  # pragma: allowlist secret
 SCOPE_FILES = (
-    "scope-policy-approval.json",
+    _POLICY_FILE,
     "proposal-ledger.json",
     "source-precheck.json",
     "silver-prestate-ledger.json",
@@ -54,9 +57,9 @@ def _ids(value: object) -> set[str]:
 
 
 def _scope_roster(files: Mapping[str, bytes]) -> dict[str, str]:
-    if sha(files["scope-policy-approval.json"]) != POLICY_SHA256:
+    if sha(files[_POLICY_FILE]) != POLICY_SHA256:
         raise ValueError("RF113 scope implementation approval is unrecognized")
-    approval = _document(files, "scope-policy-approval.json")
+    approval = _document(files, _POLICY_FILE)
     expected = {
         "schema": "bioetl_owner_rf113_rebinding_supplemental_scope_decision_v1",
         "decision": "APPROVED_SEPARATE_VERSIONED_SCOPE_IMPLEMENTATION",

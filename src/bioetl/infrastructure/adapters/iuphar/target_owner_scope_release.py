@@ -46,6 +46,9 @@ if TYPE_CHECKING:
         VerifiedOwnerRelease,
     )
 
+_TARGET_ID = "target_id"
+
+
 _ROLES = frozenset(
     {"owner", "scientific_reviewer", "independent_reviewer", "write_admission"}
 )
@@ -80,9 +83,9 @@ class VerifiedRF113Scope:
         )
         _require_admissible_prestate(derived.decisions, derived.native, approved)
         result = {
-            str(row["target_id"]): _authorization(
+            str(row[_TARGET_ID]): _authorization(
                 row,
-                derived.native[str(row["target_id"])],
+                derived.native[str(row[_TARGET_ID])],
                 policy,
                 files,
                 approved,
@@ -104,7 +107,7 @@ def _require_admissible_prestate(
     for row in rows:
         if row["decision_id"] not in approved:
             continue
-        state = obj(native[str(row["target_id"])]["pre_owner_state"])
+        state = obj(native[str(row[_TARGET_ID])]["pre_owner_state"])
         if _prior_no_go(state):
             raise ValueError("RF113 scope write gate includes a prior No-Go source")
 
@@ -149,7 +152,7 @@ def _authorization(
         decision_id=decision_id,
         profile="L3A",
         operation=operation,
-        target_id=str(row["target_id"]),
+        target_id=str(row[_TARGET_ID]),
         component_id=str(identity["component_id"]),
         taxon=str(identity["taxon"]),
         accession=str(identity["accession"]),
@@ -181,15 +184,14 @@ def _authorization(
             proposed_working_subclass=label,
             approved_label=label,
         )
-    status = (
-        "APPLY"
-        if decision_id in approved
-        else "HOLD_PRIOR_NO_GO"
-        if _prior_no_go(state)
-        else "APPROVED_NO_WRITE_GATE"
-        if row["scope_verdict"] == "ELIGIBLE"
-        else "HOLD_UNVERIFIED_EC_GROUPS"
-    )
+    if decision_id in approved:
+        status = "APPLY"
+    elif _prior_no_go(state):
+        status = "HOLD_PRIOR_NO_GO"
+    elif row["scope_verdict"] == "ELIGIBLE":
+        status = "APPROVED_NO_WRITE_GATE"
+    else:
+        status = "HOLD_UNVERIFIED_EC_GROUPS"
     layers = tuple(cast(list[str], row["layers"]))
     return ScopeAuthorization(
         request,
