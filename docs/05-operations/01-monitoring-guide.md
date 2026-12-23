@@ -8,7 +8,7 @@ Reviewers:
 
 - BioETL Team
 
-Last verified: '2026-10-15'
+Last verified: '2026-12-23'
 
 ______________________________________________________________________
 
@@ -303,7 +303,7 @@ QA image, rule fixtures, and monitoring-profile pins in one reviewed change.
   1. Убедитесь, что Grafana datasource **BioETL Ops HTTP** указывает на
      `http://bioetl:8000` (или `BIOETL_OPS_HTTP_URL` override).
   1. Infinity plugin must be available for HTTP panels
-     (`yesoreyeram-infinity-datasource`). The Grafana 12.0.0 stack pins
+     (`yesoreyeram-infinity-datasource`). The Grafana 13.2.3 managed stack pins
      Infinity `3.8.0`; a newer incompatible frontend can leave the panels blank
      with `bioetl-ops-http was not found` while direct Ops HTTP queries still
      work. Confirm the browser/Grafana log has no `/react/jsx-runtime` `404`,

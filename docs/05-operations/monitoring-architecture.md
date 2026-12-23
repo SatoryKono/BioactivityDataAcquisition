@@ -8,7 +8,7 @@ Reviewers:
 
 - BioETL Team
 
-Last verified: '2026-09-14'
+Last verified: '2026-12-23'
 
 ______________________________________________________________________
 
@@ -18,6 +18,14 @@ Operator topology companion to
 [01-monitoring-guide.md](01-monitoring-guide.md). Optional ADR-010 stack;
 do not start `docker-compose.monitoring.yml` unless dashboard/render work is
 explicitly requested.
+
+Shipped Grafana pin is `13.2.3`. Compose and
+`grafana/tooling/router-v7-bridge/managed-image.json` use the managed JSON host
+`satorykono/bioetl-grafana-router7-canvas@sha256:23447d1dec5d1f9fda446c0b8adc290ddbd225953f3be2ef57aba05c9a1e2108`.
+`grafana/tooling/router-v7-bridge/host-image.json` records the parent host
+`satorykono/bioetl-grafana-router7-canvas@sha256:d32e0fad199f8e52cb6b174f546cd9d023be448226b095d03524577573d32c03`.
+The two digests are the managed image and its parent, not two Grafana versions.
+Live `/api/health` remains the runtime check when monitoring is up.
 
 ## Топология сети (docker-compose.monitoring.yml)
 
@@ -59,7 +67,7 @@ explicitly requested.
 │  ┌────────┼────────────────────────────────────────────────────────┐   │
 │  │ BioETL Container                    │                           │   │
 │  │ Image: bioetl-main-bioetl                  Grafana Container   │   │
-│  │ Internal: bioetl:8000              │ Image: grafana/grafana:12.0.0 │
+│  │ Internal: bioetl:8000              │ Image: router7-canvas 13.2.3  │
 │  │ Role: App health + metrics export   │ Internal: grafana:3000       │
 │  │ Entrypoint: bioetl health server    │ Role: Visualization layer    │
 │  │                                      │ Config: provisioning/ (auto) │
@@ -315,7 +323,7 @@ project_root/
 │   ├── services:
 │   │   ├── prometheus (v3.13.1)
 │   │   ├── pushgateway (v1.11.3)
-│   │   ├── grafana (12.0.0)
+│   │   ├── grafana (13.2.3 managed)
 │   │   └── renderer (grafana-image-renderer)
 │   ├── volumes:
 │   │   ├── prometheus-data (persistent TSDB)

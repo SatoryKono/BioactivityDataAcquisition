@@ -45,7 +45,7 @@ current telemetry.
   Data Quality domain, show INCOMPLETE. Preserve source failures and selection
   prompts as distinct states.
 - **Data sources:** `/ops/observability/selected-run-status` with `run_id`.
-- **Empty:** `QUERY ERROR` when the request fails. `SELECT RUN` is not a successful empty run.
+- **Empty:** `SOURCE ERROR` when the request fails. `SELECT RUN` is not a successful empty run.
 
 ### Inspect Run Identity
 - **Type:** Stat
