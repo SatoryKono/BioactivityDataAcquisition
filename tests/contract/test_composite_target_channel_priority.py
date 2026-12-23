@@ -49,10 +49,10 @@ _BASE_HASHES = {
 
 @pytest.fixture(scope="module")
 def observed():
-    raw = _FIXTURE.read_bytes()
+    raw = _FIXTURE.read_bytes().replace(b"\r\n", b"\n")
     assert (
         hashlib.sha256(raw).hexdigest()
-        == "bbc32b351f55881c867473a29865b523473f09c44afa5577eeea561af055e645"
+        == "c475085cbc4b617f9983682fad6879e9fe20f513be850af1ab18ec9a3378a280"
     )  # pragma: allowlist secret
     return json.loads(raw)
 
