@@ -270,6 +270,61 @@ def _require_restore_version(
         )
 
 
+def _recover_locked_pair(
+    ctx: RecoveryContext,
+    evidence_store: LocalTargetClassificationEvidenceStore,
+    *,
+    minimum_silver_version: int | None,
+) -> CompositeTargetPairRecoveryResult:
+    """Resolve and complete the recovery while the pair-write lock is held."""
+    if _verify_existing_pair_commits(
+        str(ctx.silver), str(ctx.gold), silver=ctx.silver_meta, gold=ctx.gold_meta
+    ):
+        raise ValueError(
+            "both Silver and Gold commits are established; use recover_verified_run"
+        )
+    existing = read_existing_journal(ctx)
+    if existing is not None and existing.get("status") == "recovered":
+        plan = plan_from_journal(existing)
+        _require_restore_version(plan, minimum_silver_version)
+        silver_after, gold_after = verified_recovered_versions(ctx, plan, existing)
+        _verify_and_close(ctx, evidence_store)
+        return _build_result(
+            ctx,
+            plan,
+            silver_after=silver_after,
+            gold_after=gold_after,
+        )
+    plan = _resolve_plan(ctx, existing, minimum_silver_version=minimum_silver_version)
+    silver_after, gold_after = _execute_restore(ctx, plan)
+    verify_restored_pair(ctx, plan, silver_after, gold_after)
+    reconcile_restored_silver_csv(ctx)
+    _verify_and_close(ctx, evidence_store)
+    write_journal(
+        ctx,
+        plan,
+        status="recovered",
+        silver_version_after=silver_after,
+        gold_version_after=gold_after,
+        guard_verified=True,
+    )
+    return _build_result(ctx, plan, silver_after=silver_after, gold_after=gold_after)
+
+
+def _validate_recovery_contract(
+    gold_contract_version: str, silver_table: str, gold_table: str
+) -> None:
+    if gold_contract_version not in {"1.7.0", "2.0.0"}:
+        raise ValueError(
+            "composite pair recovery supports gold_contract_version 1.7.0 or 2.0.0 only"
+        )
+    if gold_contract_version == "2.0.0" and (silver_table, gold_table) != (
+        "composite/target",
+        "composite/target",
+    ):
+        raise ValueError("V40 recovery requires the admitted Composite table names")
+
+
 def recover_composite_target_pair(
     *,
     silver_path: Path,
@@ -285,15 +340,7 @@ def recover_composite_target_pair(
     v40_evidence_root: Path | None = None,
 ) -> CompositeTargetPairRecoveryResult:
     """Roll back a qualified partial Composite Target pair under the merged write lock."""
-    if gold_contract_version not in {"1.7.0", "2.0.0"}:
-        raise ValueError(
-            "composite pair recovery supports gold_contract_version 1.7.0 or 2.0.0 only"
-        )
-    if gold_contract_version == "2.0.0" and (silver_table, gold_table) != (
-        "composite/target",
-        "composite/target",
-    ):
-        raise ValueError("V40 recovery requires the admitted Composite table names")
+    _validate_recovery_contract(gold_contract_version, silver_table, gold_table)
     silver, gold, recovery_dir = validate_paths(silver_path, gold_path, recovery_root)
     expected_targets = MergedTransactionTargets(
         silver_uri=str(silver),
@@ -372,41 +419,8 @@ def recover_composite_target_pair(
             if prior_admission is None
             else v40_scope_sha256(prior_admission.scope),
         )
-        if _verify_existing_pair_commits(
-            str(silver), str(gold), silver=ctx.silver_meta, gold=ctx.gold_meta
-        ):
-            raise ValueError(
-                "both Silver and Gold commits are established; use recover_verified_run"
-            )
-        existing = read_existing_journal(ctx)
-        if existing is not None and existing.get("status") == "recovered":
-            plan = plan_from_journal(existing)
-            _require_restore_version(plan, minimum_silver_version)
-            silver_after, gold_after = verified_recovered_versions(ctx, plan, existing)
-            _verify_and_close(ctx, evidence_store)
-            return _build_result(
-                ctx,
-                plan,
-                silver_after=silver_after,
-                gold_after=gold_after,
-            )
-        plan = _resolve_plan(
-            ctx, existing, minimum_silver_version=minimum_silver_version
-        )
-        silver_after, gold_after = _execute_restore(ctx, plan)
-        verify_restored_pair(ctx, plan, silver_after, gold_after)
-        reconcile_restored_silver_csv(ctx)
-        _verify_and_close(ctx, evidence_store)
-        write_journal(
-            ctx,
-            plan,
-            status="recovered",
-            silver_version_after=silver_after,
-            gold_version_after=gold_after,
-            guard_verified=True,
-        )
-        return _build_result(
-            ctx, plan, silver_after=silver_after, gold_after=gold_after
+        return _recover_locked_pair(
+            ctx, evidence_store, minimum_silver_version=minimum_silver_version
         )
 
 

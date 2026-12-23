@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 import hashlib
-import json
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from itertools import combinations
 from pathlib import Path
 from typing import Annotated, Literal
@@ -15,6 +14,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_VERSION,
 )
+from bioetl.infrastructure.serialization import StdLibJsonEncoder
+from bioetl.infrastructure.time.system_clock import current_utc_time
 
 _Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 _Revision = Annotated[str, Field(pattern=r"^[a-f0-9]{40}$")]
@@ -118,7 +119,9 @@ def _unique_json_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
 
 
 def _strict_json(raw: bytes) -> object:
-    return json.loads(raw, object_pairs_hook=_unique_json_object)
+    return StdLibJsonEncoder().loads_with_pairs_hook(
+        raw, object_pairs_hook=_unique_json_object
+    )
 
 
 def _sha256(raw: bytes) -> str:
@@ -128,8 +131,8 @@ def _sha256(raw: bytes) -> str:
 def v40_scope_sha256(scope: V40DeploymentScope) -> str:
     """Stable identity bound by the external evidence and active marker."""
     return _sha256(
-        json.dumps(
-            scope.model_dump(mode="json"), sort_keys=True, separators=(",", ":")
+        StdLibJsonEncoder().dumps(
+            scope.model_dump(mode="json"), sort_keys=True, ensure_ascii=True
         ).encode()
     )
 
@@ -219,7 +222,7 @@ def _evidence_bytes(root: Path, reference: _EvidenceReference) -> bytes:
 
 def _record_time(value: str) -> datetime:
     observed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-    if observed.utcoffset() != timedelta(0) or observed > datetime.now(UTC):
+    if observed.utcoffset() != timedelta(0) or observed > current_utc_time():
         raise ValueError("V40 evidence time is not an observed UTC instant")
     return observed
 

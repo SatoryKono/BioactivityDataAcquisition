@@ -12337,10 +12337,10 @@
     }
   ],
   "source_requalification": {
-    "catalog_ref": "b5cadceeb4a916911ae39a45e51f66c7c16e1a3e",
+    "catalog_ref": "a98ff81d4de9226491f5167667777e3a435d238d",
     "source_ref": "3d6edcb0026c18dd2a6e42ebd53fca859516720f",
     "baseline_source_ref": "9a49630d9fa6fcfcd69a66f6372a85c636754880",
-    "review_sha256": "240d45b7f58a429c54ac8b7f8ed309fc9a7dc01fc3eac33bae10a436d71ad5f1",
+    "review_sha256": "129011dd3d90f50d4e7891f15b95540bf1b9504c5669e5cd00034c8573497c06",
     "production_file_count": 2887,
     "definition_count": 297,
     "creation_site_count": 758,
@@ -13186,6 +13186,24 @@
       "to_commit": "7fde897663c9246369a893e5449414df92be36b4",
       "reviewed_resource_free_sources": {
         "src/bioetl/domain/normalization/target_subclass_provenance.py": "d4ff1e4e3d43bc50079946d92b0c6855013c20fd878dba37f253be8346640295"
+      }
+    },
+    {
+      "from_commit": "bf5ed96bdaf91de90606e45fb2b1234132bd6479",
+      "to_commit": "3d6edcb0026c18dd2a6e42ebd53fca859516720f",
+      "reviewed_resource_free_sources": {
+        "src/bioetl/application/core/_quarantine_manager_support.py": "2fbc3f2d87cf5964d6aa6bf5a5761476d0315987cd35474bee58a42588fc9cd2",
+        "src/bioetl/application/core/_quarantine_support.py": "30bd41a8e489f6b8c97058c5fc0090c48fbf73725b92b6a4aca775ea4ae492f3",
+        "src/bioetl/application/core/_record_processor_span_support.py": "b798b563e818666a92eb654ddc246904676813540158ecc30095b10fdd2cbf3d",
+        "src/bioetl/application/core/batch_processing_runtime.py": "48e2e983f08fe06562f3676368c53a02979a8e074f8e0eecfca7a2f3cb90114b",
+        "src/bioetl/application/core/batch_tracing.py": "afb7dd88d3c6527b8f99b1ed84387feda369e9df2a4d3cbb8922056c95eb15f0",
+        "src/bioetl/application/core/batch_transformer_attempt_failures.py": "cc3ae2552ecd4095f2af4da5cc628e48528769dbbad5280b0606df52b6e16e02",
+        "src/bioetl/application/core/data_source_mixins.py": "f1dd83da9598e245c11ce2d144341bd6e2a848d2da4f4b1034b1e42d6c20293f",
+        "src/bioetl/application/core/data_sources/filtered.py": "200ee322896371501e4bcd541596045f33e94cd554b15ed3017e99787e5ac969",
+        "src/bioetl/application/core/filtered_data_source_mixins.py": "664397f6575c9201c5c3d28e5569ae47cf70e684f97d291907e4b4e8df5acb4b",
+        "src/bioetl/application/core/pipeline_span_lifecycle.py": "0c4299934e799843642639bb99e07980b3794747b2a14e2a05002688a8618e35",
+        "src/bioetl/application/core/target_data_source_mixins.py": "c9e3e512b98c4b0f263ca91f212def8411bbd2738ed9d74e109794a85e4b18b7",
+        "src/bioetl/application/services/checkpoint/checkpoint_models.py": "85f5252879b3bf8a3da1c60ab9dd4e0b8b8a636e0aba539644e2591dab9a5379"
       }
     }
   ],

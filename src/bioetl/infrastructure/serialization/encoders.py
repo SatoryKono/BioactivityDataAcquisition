@@ -26,6 +26,7 @@ from __future__ import annotations
 import json
 import os
 import types
+from collections.abc import Callable
 from functools import lru_cache
 from typing import TYPE_CHECKING
 
@@ -107,6 +108,15 @@ class StdLibJsonEncoder:
             Canonical JSON string suitable for hashing
         """
         return serialize_json_canonical(obj, profile=profile)
+
+    def loads_with_pairs_hook(
+        self,
+        data: str | bytes,
+        *,
+        object_pairs_hook: Callable[[list[tuple[str, object]]], dict[str, object]],
+    ) -> object:
+        """Decode JSON with caller-owned validation of each object's key pairs."""
+        return json.loads(data, object_pairs_hook=object_pairs_hook)
 
     def loads(self, data: str | bytes) -> JsonDict | list[object]:
         """Deserialize JSON string to Python object.
