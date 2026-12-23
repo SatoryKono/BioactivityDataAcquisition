@@ -1096,17 +1096,17 @@ def test_readiness_and_build_tools_fail_closed() -> None:
         encoding="utf-8"
     )
     assert "uv=0.11.26-r0" in dockerfile
-    assert dockerfile.count("glibc-2.44=2.44-r34") == 2
-    assert dockerfile.count("glibc-2.44-locale-posix=2.44-r34") == 2
-    assert dockerfile.count("ld-linux-2.44=2.44-r34") == 2
-    assert dockerfile.count("libcrypt1-2.44=2.44-r34") == 2
+    assert dockerfile.count("glibc-2.44=2.44-r39") == 2
+    assert dockerfile.count("glibc-2.44-locale-posix=2.44-r39") == 2
+    assert dockerfile.count("ld-linux-2.44=2.44-r39") == 2
+    assert dockerfile.count("libcrypt1-2.44=2.44-r39") == 2
     assert dockerfile.count("openssl-4.0-libcrypto=4.0.4-r0") == 2
     assert dockerfile.count("openssl-4.0-libssl=4.0.4-r0") == 2
     assert dockerfile.count("py3-pip-wheel=26.2.2-r2") == 2
     assert (
         dockerfile.count(
             "chainguard/wolfi-base@sha256:"
-            "37b0731176b66bf79b928f00b7f0c650d18c633a862ac6b131eef58d2072e709"
+            "0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc"
         )
         == 2
     )
