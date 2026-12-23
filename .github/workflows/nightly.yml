@@ -46,7 +46,7 @@ jobs:
           set -euo pipefail
           out=reports/pytest/protein-class-silver
           set +e
-          COVERAGE_FILE="$out/.coverage" uv run --frozen --no-build coverage run --branch --include="*/src/iuphar_target_class/candidate_protein_class.py" -m pytest tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py tests/unit/application/pipelines/chembl/test_target_protein_classification_transformer.py -q --no-cov --tb=short --junitxml="$out/junit.xml" | tee "$out/pytest.log"
+          COVERAGE_FILE="$out/.coverage" uv run --frozen --no-build coverage run --branch --source=src/iuphar_target_class -m pytest tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py tests/unit/application/pipelines/chembl/test_target_protein_classification_transformer.py -q --no-cov --tb=short --junitxml="$out/junit.xml" | tee "$out/pytest.log"
           rc=${PIPESTATUS[0]}
           COVERAGE_FILE="$out/.coverage" uv run --frozen --no-build coverage xml --include="*/src/iuphar_target_class/candidate_protein_class.py" -o "$out/coverage.xml" | tee "$out/coverage.log"
           cov_rc=${PIPESTATUS[0]}
@@ -62,7 +62,7 @@ jobs:
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: target-protein-class-silver-daf94869
+          name: target-protein-class-silver-daf94869-coverage-retry
           path: reports/pytest/protein-class-silver/
           if-no-files-found: error
           retention-days: 7
