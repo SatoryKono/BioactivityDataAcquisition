@@ -62,6 +62,12 @@ from bioetl.domain.contracts.gold.composite_target_v170 import (
 from bioetl.domain.contracts.gold.composite_target_v200 import (
     CompositeTargetGoldSchemaV200,
 )
+from bioetl.domain.normalization.target_channel_priority import (
+    CHANNEL_PRIORITY_PROOF,
+    CHANNEL_PRIORITY_RULE,
+    CHANNEL_PRIORITY_SOURCE,
+    V200_EFFECTIVE_SOURCES,
+)
 from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_POLICY_FIELD,
     EFFECTIVE_SUBCLASS_V4_POLICY_SHA256,
@@ -531,6 +537,30 @@ def _describe_effective_target_subclasses(
     )
 
 
+def _describe_channel_priority(contract: dict[str, Any]) -> None:
+    """Describe V200's channel-priority source and required compact provenance."""
+    source = contract["properties"]["effective_source"]
+    source["enum"] = [*V200_EFFECTIVE_SOURCES, None]
+    condition = {
+        "effective_class": {"const": "Ion Channel"},
+        "target_subclass_evidence": {"type": "string"},
+    }
+    contract.setdefault("allOf", []).append(
+        {
+            "if": {
+                "properties": {"effective_source": {"const": CHANNEL_PRIORITY_SOURCE}},
+                "required": ["effective_source"],
+            },
+            "then": {"properties": condition, "required": sorted(condition)},
+        }
+    )
+    contract["x-bioetl-rf117-channel-priority"] = {
+        "proof_member": CHANNEL_PRIORITY_PROOF,
+        "rule_id": CHANNEL_PRIORITY_RULE,
+        "validation": "Canonical source replay binds the target identity, provider, profile, class conflict, original decision and actual policy witnesses before compaction; ordinary subclass and EC checks remain applicable.",
+    }
+
+
 def _composite_target_contract(schema: type[Any], version: str) -> dict[str, Any]:
     contract = _build_contract(schema, "composite_target", version)
     contract["properties"]["target_class_profile_sha256"]["pattern"] = (
@@ -548,6 +578,8 @@ def _composite_target_contract(schema: type[Any], version: str) -> dict[str, Any
         _describe_effective_enzyme_subclasses(contract)
     if version in {"1.7.0", "2.0.0"}:
         _describe_effective_target_subclasses(contract, v4=version == "2.0.0")
+    if version == "2.0.0":
+        _describe_channel_priority(contract)
     contract["x-bioetl-schema-sha256"] = hashlib.sha256(
         canonical_json_dumps(schema.to_json_schema()).encode("utf-8")
     ).hexdigest()

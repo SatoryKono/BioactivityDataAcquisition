@@ -48,11 +48,22 @@ if TYPE_CHECKING:
     )
 
 _TARGET_ID = "target_id"
+_BASE_RELEASE_TYPE = (
+    "bioetl.infrastructure.adapters.iuphar.target_owner_release",
+    "VerifiedOwnerRelease",
+)
 
 
 _ROLES = frozenset(
     {"owner", "scientific_reviewer", "independent_reviewer", "write_admission"}
 )
+
+
+def _require_base_release(base: object) -> None:
+    """Keep the verified-release identity check without importing the release module."""
+    cls = type(base)
+    if (cls.__module__, cls.__name__) != _BASE_RELEASE_TYPE:
+        raise ValueError("RF113 scope requires the verified base AI release")
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -72,12 +83,7 @@ class VerifiedRF113Scope:
         review_sha256: str,
         write_sha256: str,
     ) -> None:
-        from bioetl.infrastructure.adapters.iuphar.target_owner_release import (
-            VerifiedOwnerRelease,
-        )
-
-        if not isinstance(base, VerifiedOwnerRelease):
-            raise ValueError("RF113 scope requires the verified base AI release")
+        _require_base_release(base)
         derived = _derive(owner_raw, policy, base, files)
         approved = _verify_scope_gate(
             base, files, derived.decisions, review_sha256, write_sha256

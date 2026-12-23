@@ -333,7 +333,7 @@
   "provenance": {
     "projector_version": "1.1.0",
     "semantic_content_hash": "sha256:6caaf50a785fbad5afa24c2120703c2141f3c62c1e7978c5e6fca661b450f0c4",
-    "source_revision": "sha256:0150fe8111dc0a00d4d16261f0495a8906aa720dc62d5a1aef73734b08074723"
+    "source_revision": "sha256:1722ef806a69d4f6bdaf6c50d17c0aee4371b6c2ba8df6acffd689945ca9d1e8"
   },
   "silver": {
     "dq_execution": {

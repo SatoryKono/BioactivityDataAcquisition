@@ -122,6 +122,30 @@ def _parse_strictness_mode(
     raise ValueError(f"Invalid DQ strictness mode: {value!r}")
 
 
+def _require_prepared_descriptor(
+    contract_config: JsonDict, contract_version: str
+) -> JsonDict:
+    versions = contract_config.get("prepared_versions")
+    descriptor = versions.get(contract_version) if isinstance(versions, dict) else None
+    if not isinstance(descriptor, dict) or descriptor.get("status") != "inactive":
+        raise ValueError(
+            f"Unknown or invalid prepared DQ descriptor: {contract_version}"
+        )
+    required = ("contract_version", "dq_policy_ref", "rule_bundle_version")
+    if set(descriptor) != {*required, "status"}:
+        raise ValueError(
+            f"Unexpected prepared DQ descriptor fields: {contract_version}"
+        )
+    if any(
+        not isinstance(descriptor.get(key), str) or not descriptor[key].strip()
+        for key in required
+    ):
+        raise ValueError(f"Incomplete prepared DQ descriptor: {contract_version}")
+    if descriptor["contract_version"] != contract_version:
+        raise ValueError(f"Prepared DQ descriptor version mismatch: {contract_version}")
+    return descriptor
+
+
 def _build_contract_patterns(
     *,
     contracts_dir: Path,
@@ -171,40 +195,10 @@ class DQContractConfigLoader:
         entity = "_".join(parts[1:])
         contract_ref = f"{provider}.{entity}"
         contract_config = self._load_contract_config(provider, entity, pipeline_name)
-        if contract_version is not None and contract_version != contract_config.get(
-            "contract_version"
-        ):
-            versions = contract_config.get("prepared_versions")
-            descriptor = (
-                versions.get(contract_version) if isinstance(versions, dict) else None
+        if contract_version is not None:
+            contract_config = self._apply_prepared_descriptor(
+                contract_config, contract_version
             )
-            if (
-                not isinstance(descriptor, dict)
-                or descriptor.get("status") != "inactive"
-            ):
-                raise ValueError(
-                    f"Unknown or invalid prepared DQ descriptor: {contract_version}"
-                )
-            required = ("contract_version", "dq_policy_ref", "rule_bundle_version")
-            if set(descriptor) != {*required, "status"}:
-                raise ValueError(
-                    f"Unexpected prepared DQ descriptor fields: {contract_version}"
-                )
-            if any(
-                not isinstance(descriptor.get(key), str) or not descriptor[key].strip()
-                for key in required
-            ):
-                raise ValueError(
-                    f"Incomplete prepared DQ descriptor: {contract_version}"
-                )
-            if descriptor["contract_version"] != contract_version:
-                raise ValueError(
-                    f"Prepared DQ descriptor version mismatch: {contract_version}"
-                )
-            contract_config = {
-                **contract_config,
-                **{key: descriptor[key] for key in required},
-            }
         contract_config = self._align_with_registry(
             contract_ref=contract_ref,
             contract_config=contract_config,
@@ -236,6 +230,19 @@ class DQContractConfigLoader:
             report=_create_report_config(contract_config.get("report", {})),
             key_nullability_rules=(),
         )
+
+    def _apply_prepared_descriptor(
+        self, contract_config: JsonDict, contract_version: str
+    ) -> JsonDict:
+        """Overlay an inactive prepared descriptor when the requested version differs."""
+        if contract_version == contract_config.get("contract_version"):
+            return contract_config
+        descriptor = _require_prepared_descriptor(contract_config, contract_version)
+        required = ("contract_version", "dq_policy_ref", "rule_bundle_version")
+        return {
+            **contract_config,
+            **{key: descriptor[key] for key in required},
+        }
 
     def _align_with_registry(
         self,

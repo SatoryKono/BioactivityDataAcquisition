@@ -229,6 +229,20 @@ def _project_authorized(
     return changes
 
 
+def _scoped_owner_overlay(
+    scope: OwnerQualification,
+    row: Row,
+    policy: CandidatePolicy,
+    *,
+    composite: bool,
+) -> dict[str, str | None] | None:
+    """Return the RF113 overlay result, or None when the original path applies."""
+    overlay = scope.scope_authorizations.get(str(row.get("target_id")))
+    if overlay is None or composite:
+        return None
+    return project_scope_correction(scope, overlay, row, policy, composite=composite)
+
+
 def project_owner(
     review: OwnerReview | None, row: Row, policy: CandidatePolicy, *, composite: bool
 ) -> dict[str, str | None] | None:
@@ -236,13 +250,9 @@ def project_owner(
     scope = _ACTIVE.get()
     if scope is None:
         return None
-    overlay = scope.scope_authorizations.get(str(row.get("target_id")))
-    if overlay is not None and not composite:
-        scoped = project_scope_correction(
-            scope, overlay, row, policy, composite=composite
-        )
-        if scoped is not None:
-            return scoped
+    scoped = _scoped_owner_overlay(scope, row, policy, composite=composite)
+    if scoped is not None:
+        return scoped
     if review is None:
         return None
     authority = scope.authorizations.get(review.request.target_id)

@@ -232,7 +232,7 @@ async function main() {
       const url = new URL(href);
       return [url.searchParams.get('viewPanel'), url];
     }));
-    for (const id of ['9605', '9606', '2005']) {
+    for (const id of ['9605', '9606']) {
       const destination = byPanel.get(id);
       assert.equal(destination.searchParams.get('var-run_id'), null);
       assert.equal(destination.searchParams.get('timezone'), 'Asia/Baghdad');

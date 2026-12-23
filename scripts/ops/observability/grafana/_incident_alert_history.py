@@ -555,7 +555,7 @@ def apply_alert_history(dashboard: dict, panels: dict[int, dict]) -> None:
     overrides.remove(run_type_override)
     overrides.append(run_type_override)
     previous = "All returned suspects remain available through pagination; the row count includes every suspect."
-    summary = "Shows the three highest-ranked suspects. Open Browse Global Suspects for the complete list."
+    summary = "Shows the three highest-ranked suspects. Open all suspects (no row truncation) for the complete list."
     suspect["description"] = suspect["description"].replace(previous, summary)
     if current := suspect["options"].get("bioetlCurrentPresentation"):
         current["description"] = current["description"].replace(previous, summary)

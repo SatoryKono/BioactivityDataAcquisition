@@ -373,7 +373,16 @@
         "null"
       ],
       "nullable": true,
-      "description": ""
+      "description": "",
+      "enum": [
+        "iuphar_normalized",
+        "local_rule",
+        "ec_rule",
+        "keyword_rule",
+        "none",
+        "channel_priority",
+        null
+      ]
     },
     "decision_status": {
       "type": [
@@ -716,7 +725,38 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "effective_source": {
+            "const": "channel_priority"
+          }
+        },
+        "required": [
+          "effective_source"
+        ]
+      },
+      "then": {
+        "properties": {
+          "effective_class": {
+            "const": "Ion Channel"
+          },
+          "target_subclass_evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "effective_class",
+          "target_subclass_evidence"
+        ]
+      }
     }
   ],
+  "x-bioetl-rf117-channel-priority": {
+    "proof_member": "channel_priority",
+    "rule_id": "ion_channel_over_enzyme",
+    "validation": "Canonical source replay binds the target identity, provider, profile, class conflict, original decision and actual policy witnesses before compaction; ordinary subclass and EC checks remain applicable."
+  },
   "x-bioetl-schema-sha256": "dc1979470b052d6909f8d300a368b14621a710aaa54fc46df34855c2194d048e"
 }

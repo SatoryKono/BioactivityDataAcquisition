@@ -68,17 +68,26 @@ def _identity(review: Row, target: Gold) -> dict[str, object]:
     }
 
 
-def _case(item: Row, review: Row, gold: Gold | None) -> dict[str, object]:
+def _require_case_decision(item: Row, review: Row) -> None:
     if item["decision"] != review["decision"] or review["gold_class"] != "":
         raise ValueError("review decision or missing parent mismatch")
+
+
+def _case_flags(review: Row) -> list[str]:
     flags = json.loads(review["gold_flags"])
     if not isinstance(flags, list) or not all(isinstance(v, str) for v in flags):
         raise ValueError("invalid gold_flags")
-    conflict = "conflicting_activity_name" in flags
+    return flags
+
+
+def _require_conflict_match(item: Row, *, conflict: bool) -> None:
     if item["gold_conflict"] != str(int(conflict)) or (
         conflict and item["decision"] != "NO_ELIGIBLE_SUBCLASS"
     ):
         raise ValueError("conflict mismatch")
+
+
+def _require_complete_case(review: Row) -> None:
     if not all(
         review[k].strip()
         for k in (
@@ -90,8 +99,20 @@ def _case(item: Row, review: Row, gold: Gold | None) -> dict[str, object]:
         )
     ):
         raise ValueError("incomplete case")
+
+
+def _require_gold_conflict_codes(gold: Gold | None, flags: list[str]) -> None:
     if gold is not None and set(json.loads(str(gold["conflict_codes"]))) != set(flags):
         raise ValueError("Gold conflict drift")
+
+
+def _case(item: Row, review: Row, gold: Gold | None) -> dict[str, object]:
+    _require_case_decision(item, review)
+    flags = _case_flags(review)
+    conflict = "conflicting_activity_name" in flags
+    _require_conflict_match(item, conflict=conflict)
+    _require_complete_case(review)
+    _require_gold_conflict_codes(gold, flags)
     return {
         **review,
         "reason_id": item["reason_id"],

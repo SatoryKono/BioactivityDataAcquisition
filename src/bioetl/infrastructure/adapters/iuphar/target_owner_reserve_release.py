@@ -37,6 +37,18 @@ if TYPE_CHECKING:
         VerifiedOwnerRelease,
     )
 
+_BASE_RELEASE_TYPE = (
+    "bioetl.infrastructure.adapters.iuphar.target_owner_release",
+    "VerifiedOwnerRelease",
+)
+
+
+def _require_base_release(base: object) -> None:
+    """Keep the verified-release identity check without importing the release module."""
+    cls = type(base)
+    if (cls.__module__, cls.__name__) != _BASE_RELEASE_TYPE:
+        raise ValueError("RF113 reserve requires its verified original AI release")
+
 _RESERVE_V1 = ScopeReceiptContract(
     "reserve",
     RESERVE_FILES,
@@ -85,12 +97,7 @@ class VerifiedRF113Reserve:
         review_sha256: str,
         write_sha256: str,
     ) -> None:
-        from bioetl.infrastructure.adapters.iuphar.target_owner_release import (
-            VerifiedOwnerRelease,
-        )
-
-        if not isinstance(base, VerifiedOwnerRelease):
-            raise ValueError("RF113 reserve requires its verified original AI release")
+        _require_base_release(base)
         derived = derive_reserve(policy, base, base_review_raw, artifacts, files)
         approved = verify_scope_write_contract(
             base, files, derived.decisions, review_sha256, write_sha256, _RESERVE_V1

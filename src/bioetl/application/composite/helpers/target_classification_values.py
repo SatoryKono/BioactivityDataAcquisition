@@ -20,7 +20,9 @@ from bioetl.domain.composite.enriched_target_features import (
     text_value as text_value,
 )
 from bioetl.domain.composite.target_classification_hash import TARGET_ID_COLUMNS
+from bioetl.domain.normalization.reference_ids import agreed_target_id
 from bioetl.domain.types import JsonDict
+from bioetl.domain.value_objects.identifiers import ChemblId
 
 _KEYWORD_ID: Final = re.compile(r"^(?:KW-\d+|\d+)$")
 _SHA256: Final = re.compile(r"^[0-9a-f]{64}$")
@@ -35,6 +37,27 @@ def agreed_target(row: Mapping[str, object]) -> str:
     if not target or any(value != target for value in values):
         raise ValueError("missing or inconsistent candidate target identity")
     return target
+
+
+def _canonical_chembl_target(key: str | None) -> bool:
+    target = ChemblId.from_raw(key)
+    return target is not None and str(target) == key
+
+
+def materialize_v40_target_identity(df: pl.DataFrame) -> pl.DataFrame:
+    """Bind the persisted key to the exact agreed ChEMBL aliases."""
+    available = [name for name in TARGET_ID_COLUMNS if name in df.columns]
+    keys = [agreed_target_id(row) for row in df.select(available).iter_rows(named=True)]
+    if (
+        len(keys) != df.height
+        or not all(_canonical_chembl_target(key) for key in keys)
+        or len(set(keys)) != len(keys)
+    ):
+        raise ValueError("missing, inconsistent or repeated candidate target identity")
+    name = TARGET_ID_COLUMNS[0]
+    if name in df.columns and df[name].to_list() == keys:
+        return df
+    return df.with_columns(pl.Series(name, keys, dtype=pl.String))
 
 
 def put_value(business: JsonDict, key: str, value: object) -> None:

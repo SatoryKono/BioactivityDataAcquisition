@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "676f0f241933641a15e68a7caece87480fcff523",
+  "source_ref": "7f191f4834226953afb82ad19bbdf4d5331abf13",
+  "source_reviews": {
+    "src/bioetl/composition/bootstrap/assembly/storage.py": "Enables the existing in-memory registered Silver materializer for Target contract 4.0.0 in enrich mode before physical row hashing. Full file diff is a docstring and contract membership only. All 44 existing provenance references at six lines and acquisition call census are unchanged; resource creation, owner, cleanup and shutdown contracts remain unchanged."
+  },
+  "line_updates": {
+    "src/bioetl/composition/bootstrap/assembly/storage.py": {
+      "140": 140,
+      "164": 164,
+      "206": 206,
+      "215": 215,
+      "218": 218,
+      "237": 237
+    }
+  }
+}

@@ -22,28 +22,5 @@
       "217": 149,
       "427": 412
     }
-  },
-  "new_exclusions": [
-    {
-      "file": "src/bioetl/infrastructure/adapters/iuphar/target_owner_ai_sources.py",
-      "scope": "_verify_archive_member",
-      "call": "archive.open",
-      "expression": "archive.open(entry)",
-      "reason": "Temporary ZipExtFile from validated in-memory ZipFile(BytesIO(...)); explicit with statement owns the stream and no filesystem extraction or external connection is created."
-    },
-    {
-      "file": "src/bioetl/infrastructure/storage/target_v40_operational_receipt.py",
-      "scope": "_validate_ai_review_release",
-      "call": "_absolute_path(candidate / 'admission-v1.json').read_bytes",
-      "expression": "_absolute_path(candidate / 'admission-v1.json').read_bytes()",
-      "reason": "Synchronous temporary local config read through validated absolute path; CandidatePolicy binds the pinned admission bytes. pathlib owns and closes the temporary handle."
-    },
-    {
-      "file": "src/bioetl/infrastructure/storage/target_v40_operational_receipt.py",
-      "scope": "_validate_ai_review_release",
-      "call": "_absolute_path(candidate / 'owner-decisions-v1.jsonl').read_bytes",
-      "expression": "_absolute_path(candidate / 'owner-decisions-v1.jsonl').read_bytes()",
-      "reason": "Synchronous temporary local frozen owner registry read through validated absolute path; full owner release verifies exact immutable registry. pathlib owns and closes the temporary handle."
-    }
-  ]
+  }
 }

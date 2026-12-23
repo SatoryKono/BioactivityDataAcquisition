@@ -13,11 +13,6 @@ expected_deltas:
     native_title: "Review Fleet Alerts"
     adaptive_title: "Review Fleet Alerts · Global Now"
     reason: native values are sampled at period end; Adaptive uses an independent live clock
-  - uid: bioetl-overview-v2
-    panel_id: 2005
-    native_title: "Monitor Global Alert Snapshot"
-    adaptive_title: "Monitor Global Alert State"
-    reason: Native shows a period-end snapshot while Adaptive reads global alert state now
   - uid: bioetl-incident-v1
     panel_id: 2461
     native_title: "Inspect Snapshot Missing Stage Signals"

@@ -1,12 +1,12 @@
 {
   "summary": {
-    "scanned_modules": 2902,
-    "total_internal_imports": 10117,
+    "scanned_modules": 2901,
+    "total_internal_imports": 10108,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "5e3671b0de4061bbd4b9302604a5d410e6eecb55881f84e676d7b26780ec6666"
+    "source_fingerprint": "b1deb7cd0bbadec4251d10905ce243ecea5f06a1f867d46e89f7491fca08f73a"
   },
   "layer_edges": [
     {
@@ -18,13 +18,13 @@
     {
       "source": "application",
       "target": "domain",
-      "imports": 1220,
+      "imports": 1223,
       "allowed": true
     },
     {
       "source": "composition",
       "target": "application",
-      "imports": 280,
+      "imports": 281,
       "allowed": true
     },
     {
@@ -48,7 +48,7 @@
     {
       "source": "domain",
       "target": "domain",
-      "imports": 1565,
+      "imports": 1570,
       "allowed": true
     },
     {
@@ -60,7 +60,7 @@
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 2066,
+      "imports": 2048,
       "allowed": true
     },
     {
@@ -215,13 +215,13 @@
       "imports": 33
     },
     {
-      "source": "application.core",
-      "target": "domain.ports",
-      "imports": 31
-    },
-    {
       "source": "composition.bootstrap",
       "target": "application.composite",
+      "imports": 32
+    },
+    {
+      "source": "application.core",
+      "target": "domain.ports",
       "imports": 31
     },
     {
@@ -320,6 +320,11 @@
       "imports": 22
     },
     {
+      "source": "application.composite",
+      "target": "domain.normalization",
+      "imports": 21
+    },
+    {
       "source": "composition.factories",
       "target": "application.services",
       "imports": 21
@@ -338,11 +343,6 @@
       "source": "infrastructure.schemas",
       "target": "domain.config",
       "imports": 20
-    },
-    {
-      "source": "application.composite",
-      "target": "domain.normalization",
-      "imports": 19
     },
     {
       "source": "composition.bootstrap",

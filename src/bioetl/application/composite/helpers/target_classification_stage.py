@@ -32,6 +32,7 @@ from bioetl.application.composite.helpers.target_classification_replay import (
     CompositeTargetReplayRecorder,
 )
 from bioetl.application.composite.helpers.target_classification_values import (
+    materialize_v40_target_identity,
     source_hashes,
 )
 from bioetl.application.composite.helpers.target_classification_write import (
@@ -161,6 +162,8 @@ class CompositeTargetClassification:
     def seal_decision(self, df: pl.DataFrame) -> pl.DataFrame:
         """Rewrite the decision after seed coalesce, including explicit nulls."""
         if self._candidate_reference is not None:
+            if self._projection_version == EFFECTIVE_SUBCLASS_V4_VERSION:
+                df = materialize_v40_target_identity(df)
             return self._accepted_rows().restore(
                 df, self._decisions, self._write_fields
             )
@@ -178,12 +181,16 @@ class CompositeTargetClassification:
 
     def refresh_content_hash(self, df: pl.DataFrame) -> pl.DataFrame:
         """Bind the surviving classification fields into ``content_hash``."""
-        if self._candidate_reference is not None:
+        has_reference = self._candidate_reference is not None
+        v4 = self._projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
+        if has_reference:
             self._accepted_rows().validate(df, self._decisions)
         if df.is_empty() or "target_classification_owner" not in df.columns:
             return df
         if self._materialize_silver is not None:
             df = self._materialize_silver(df)
+            if has_reference and v4:
+                self._accepted_rows().validate(df, self._decisions)
         hashes = [row_hash(row) for row in df.iter_rows(named=True)]
         result = write_columns(df, {"content_hash": hashes})
         if self._replay_capture is not None:

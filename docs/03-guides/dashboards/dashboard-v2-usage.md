@@ -7,7 +7,7 @@ Owner: BioETL Team
 Reviewers:
 
 - BioETL Team
-  Last verified: '2026-12-14'
+  Last verified: '2026-12-23'
 
 ______________________________________________________________________
 
@@ -93,7 +93,7 @@ Operator triage updates (2026-09-07):
   current-page state. Detailed instructions remain available below the fold.
 
 Shipped inventory (**7 dashboards**): Control Plane, Overview, Runtime, Provider
-Provider Health, Data Quality, Incident Workspace, Run Explorer. Primary `0..6` refresh is `60s`.
+Provider Health, Data Quality, Incident Workspace, Run Explorer. Primary `0..6` refresh is `1m`.
 Scoped primary links preserve HTTP `$run_id` for identity panels only.
 The header link to `1. Run Explorer` clears the selectors and the exact-ID search.
 
@@ -571,7 +571,7 @@ Variable handoff policy for dashboard links remains strict and bounded:
 ## Default dashboard windows (L0/L1 baseline + L2 forensic exception)
 
 - Единый baseline для operator-facing L0/L1 dashboards:
-  - `overview`, `dq`, `control-plane` -> `time.from=now-12h`, `refresh=60s`.
+  - `overview`, `dq`, `control-plane` -> `time.from=now-12h`, `refresh=1m`.
 - Forensic L2 exception:
   - `silver-reject-explorer` -> `time.from=now-24h`, `refresh=1m`.
   - Justification: forensic-поиск по reject payload обычно начинается с более широкого окна и не требует 30s polling; более медленный refresh снижает ненужные перезапросы при row-level drilldown.

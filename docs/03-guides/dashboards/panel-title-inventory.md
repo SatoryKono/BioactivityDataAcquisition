@@ -145,7 +145,6 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-overview-v2.json | 9510 | Monitor Fleet & Global Alerts |
 | bioetl-overview-v2.json | 9605 | Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-overview-v2.json | 9606 | Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
-| bioetl-overview-v2.json | 2005 | Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-overview-v2.json | 9520 | Review Provider Evidence & Checks |
 | bioetl-overview-v2.json | 9480 | Review Provider Evidence |
 | bioetl-overview-v2.json | 9481 | Review Provider Check |

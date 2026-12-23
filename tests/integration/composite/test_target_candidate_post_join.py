@@ -8,20 +8,27 @@ from collections import Counter
 from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import Mock
 
 import polars as pl
 import pyarrow.dataset as ds
 import pytest
-from deltalake import DeltaTable
+from deltalake import DeltaTable, write_deltalake
 
 from bioetl.application.composite.helpers import target_classification_stage as stages
 from bioetl.application.composite.helpers.target_classification_features import (
     SOURCE_HASH_FIELD,
     project_gold_classification_frame,
+    row_hash,
 )
 from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
+)
+from bioetl.composition.bootstrap.assembly.storage import target_v33_silver_materializer
+from bioetl.composition.factories.storage.bundle import StorageBundle
+from bioetl.domain.contracts.gold.composite_target_v200 import (
+    CompositeTargetGoldSchemaV200,
 )
 from bioetl.domain.contracts.gold.composite_target_v170 import (
     CompositeTargetGoldSchemaV170,
@@ -34,6 +41,7 @@ from bioetl.infrastructure.adapters.iuphar import (
     load_profile,
 )
 from bioetl.infrastructure.observability.noop_logger import NoOpLogger
+from bioetl.infrastructure.storage.delta.arrow_converter import ArrowDataConverter
 from bioetl.infrastructure.storage.delta.resilience import (
     build_default_silver_merge_policy,
 )
@@ -41,7 +49,12 @@ from bioetl.infrastructure.storage.gold_writer import GoldWriter
 from bioetl.infrastructure.storage.silver.runtime_helpers import (
     SilverWriterRuntimeServicesRequest,
 )
+from bioetl.infrastructure.storage.silver.merged_operations import (
+    _MergedSilverWriteRequest,
+    _prepare_merged_silver_write,
+)
 from bioetl.infrastructure.storage.silver_writer import SilverWriter
+from bioetl.infrastructure.storage.target_v37_fresh_root_pins import key_set_digest
 from bioetl.infrastructure.time import SystemClock
 from bioetl.infrastructure.validation.pandera_validator import PanderaSilverValidator
 from tests.contract._rf103_delta import _read_new
@@ -72,9 +85,9 @@ def _joined(row):
     }
 
 
-def _candidate(profile, rows, *, reference=None):
+def _candidate(profile, rows, *, reference=None, table_contract="3.7.0"):
     adapter = IupharTargetClassificationAdapter(
-        profile, table_contract="3.7.0", joined_ec_sources=True
+        profile, table_contract=table_contract, joined_ec_sources=True
     )
     session = TargetClassificationRunState(
         classifier=adapter,
@@ -87,8 +100,16 @@ def _candidate(profile, rows, *, reference=None):
         matching_policy_version=profile.matching_policy_version,
         occurrence_id_factory=lambda: "candidate-check",
     )
+    v40 = table_contract == "4.0.0"
     stage = stages.CompositeTargetClassification(
-        session, table_contract="3.7.0", gold_contract_version="1.7.0"
+        session,
+        table_contract=table_contract,
+        gold_contract_version="2.0.0" if v40 else "1.7.0",
+        materialize_silver=target_v33_silver_materializer(
+            "composite/target", contract=table_contract, mode="enrich"
+        )
+        if v40
+        else None,
     )
     frame = pl.DataFrame([_joined(row) for row in rows])
     return stage, stage.apply(frame, run_id="candidate-check", started_at=_STARTED)
@@ -100,6 +121,78 @@ def controls():
         row["target_id"]: row
         for row in map(json.loads, _FIXTURE.read_text(encoding="utf-8").splitlines())
     }
+
+
+@pytest.mark.parametrize("plain_id", ["absent", "null", "equal"])
+def test_v40_candidate_materializes_key_before_seal_hash_and_delta(
+    tmp_path, controls, plain_id
+):
+    rows = [controls[key] for key in ("CHEMBL1785", "CHEMBL1786")]
+    stage, frame = _candidate(load_review_profile(), rows, table_contract="4.0.0")
+    frame = frame.with_columns(
+        pl.lit(False).alias("_dq_warn"),
+        pl.lit(False).alias("_dq_error"),
+        pl.lit(0).alias("_index"),
+        pl.lit('["chembl"]').alias("_source_providers"),
+        pl.lit("{}").alias("_enrichment_status"),
+    )
+    if plain_id == "null":
+        frame = frame.with_columns(pl.lit(None, dtype=pl.String).alias("target_id"))
+    elif plain_id == "equal":
+        frame = frame.with_columns(pl.col(_TARGET).alias("target_id"))
+    sealed = stage.seal_decision(frame)
+    assert sealed["target_id"].equals(sealed[_TARGET])
+    hashed = stage.refresh_content_hash(sealed)
+    assert hashed["target_id"].equals(hashed[_TARGET])
+    path = tmp_path / "composite-silver"
+    prepared = _prepare_merged_silver_write(
+        SimpleNamespace(
+            _arrow_converter=ArrowDataConverter(),
+            _resolve_table_path=lambda _table: str(path),
+        ),
+        _MergedSilverWriteRequest(
+            table_name="composite/target",
+            records=hashed.to_dicts(),
+            schema=StorageBundle._COMPOSITE_GOLD_SCHEMAS["composite/target"],
+            preserve_column_order=True,
+        ),
+    )
+    write_deltalake(str(path), prepared.arrow_table)
+    delta = DeltaTable(str(path))
+    keys = sorted(row["target_id"] for row in rows)
+    assert key_set_digest(delta) == sha256("\n".join(keys).encode()).hexdigest()
+    persisted = delta.to_pyarrow_table().to_pylist()
+    for actual in persisted:
+        assert actual["target_id"] == actual[_TARGET]
+        assert actual["content_hash"] == row_hash(actual)
+    for name in (
+        _WORKING,
+        "effective_class",
+        "effective_source",
+        "effective_subclasses",
+        "decision_status",
+        "target_subclass_evidence",
+    ):
+        assert hashed[name].equals(sealed[name])
+    gold = project_gold_classification_frame(hashed, CompositeTargetGoldSchemaV200)
+    assert sorted(gold["target_id"].to_list()) == keys
+    assert gold["content_hash"].equals(hashed["content_hash"])
+
+
+def test_v40_candidate_seal_refuses_invalid_alias_before_hash(controls):
+    stage, frame = _candidate(
+        load_review_profile(),
+        [controls["CHEMBL1785"], controls["CHEMBL1786"]],
+        table_contract="4.0.0",
+    )
+    invalid = (
+        frame.with_columns(pl.lit("CHEMBL1").alias("target_id")),
+        frame.with_columns(pl.lit(None, dtype=pl.String).alias(_TARGET)),
+        frame.with_columns(pl.lit("CHEMBL1785").alias(_TARGET)),
+    )
+    for changed in invalid:
+        with pytest.raises(ValueError, match="candidate target identity"):
+            stage.seal_decision(changed)
 
 
 @pytest.mark.parametrize(("target_id", "mutation"), MUTATIONS)

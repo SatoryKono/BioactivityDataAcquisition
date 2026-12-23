@@ -36,6 +36,15 @@ if TYPE_CHECKING:
 
 _FILL = "FILL_MISSING"
 _EVIDENCE = "target_subclass_evidence"
+_SCOPE_OPERATIONS = frozenset({_FILL, "CORRECT_SUBCLASS", "SYNC_WORKING_SUBCLASS"})
+_SCOPE_ROLES = frozenset(
+    {
+        "owner",
+        "scientific_reviewer",
+        "independent_reviewer",
+        "write_admission",
+    }
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,30 +63,31 @@ class ScopeAuthorization:
     original_rf004_evidence: Mapping[str, str] = field(default_factory=dict)
 
 
-def _authorize_operation(
-    decision: ScopeAuthorization, row: Mapping[str, object], policy: CandidatePolicy
-) -> tuple[str | None, str]:
-    req = decision.request
+def _require_scope_authority(req: CandidateCorrection) -> None:
     if (
-        req.operation not in {_FILL, "CORRECT_SUBCLASS", "SYNC_WORKING_SUBCLASS"}
+        req.operation not in _SCOPE_OPERATIONS
         or req.review_status != "APPLY"
         or req.independent_conclusion != "APPROVED"
-        or not {
-            "owner",
-            "scientific_reviewer",
-            "independent_reviewer",
-            "write_admission",
-        }
-        <= req.approvals
+        or not _SCOPE_ROLES.issubset(req.approvals)
     ):
         raise ValueError(
             "RF113 unsupported operation or incomplete independent authority"
         )
+
+
+def _require_scope_before(
+    decision: ScopeAuthorization, row: Mapping[str, object], policy: CandidatePolicy
+) -> None:
     if not decision.before.items() <= row.items():
         raise ValueError("RF113 native before-state changed")
-    refusal = _check_before(req, row, policy)
+    refusal = _check_before(decision.request, row, policy)
     if refusal is not None:
         raise ValueError(refusal.reason)
+
+
+def _scope_label(
+    req: CandidateCorrection, policy: CandidatePolicy
+) -> tuple[str | None, str]:
     parent = req.proposed_class
     (label,) = req.proposed_subclasses
     allowed = (parent, label) in policy.vocabulary or (
@@ -85,14 +95,30 @@ def _authorize_operation(
     )
     if not allowed or label == "Multifunctional":
         raise ValueError("RF113 unsupported parent/subclass or unverified EC groups")
+    return parent, label
+
+
+def _require_scope_verdict(
+    req: CandidateCorrection, row: Mapping[str, object], policy: CandidatePolicy
+) -> None:
     if isinstance(req, WorkingSubclassSync):
         sync_refusal = _sync_authority(req)
         if sync_refusal is not None or not _matches_assignment(req, row, policy):
             raise ValueError("RF113 sync requires the exact prior singleton")
-    else:
-        verdict = _evaluate_matrix(req, candidate=True)
-        if not verdict.allowed:
-            raise ValueError(verdict.reason)
+        return
+    verdict = _evaluate_matrix(req, candidate=True)
+    if not verdict.allowed:
+        raise ValueError(verdict.reason)
+
+
+def _authorize_operation(
+    decision: ScopeAuthorization, row: Mapping[str, object], policy: CandidatePolicy
+) -> tuple[str | None, str]:
+    req = decision.request
+    _require_scope_authority(req)
+    _require_scope_before(decision, row, policy)
+    parent, label = _scope_label(req, policy)
+    _require_scope_verdict(req, row, policy)
     return parent, label
 
 
