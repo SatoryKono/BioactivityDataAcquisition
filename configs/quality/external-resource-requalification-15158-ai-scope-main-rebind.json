@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "cde0a0ff88d9f0a05e58f72c178995685870fbbf",
+  "source_ref": "8bea5ea9d44c4b22ee01a9413fd56e01bff5786a",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_owner_projection.py": "Records explicit AI reviewer provenance separately from signed human review; same in-memory owner projection and before-state guards. Dispatches to the distinct verified RF113 scope before the original immutable owner projection. No external resource use.",
+    "src/bioetl/domain/normalization/target_owner_qualification.py": "Adds AI reviewer fields to the in-memory authorization model; no new external resource acquisition. Retains the existing in-memory qualification lock and sealed projections, while keeping scoped dispositions separately recorded. No new resource acquisition or lifetime.",
+    "src/bioetl/domain/normalization/target_owner_scope.py": "Checks exact native before-state, identity, source, operation and authority in memory. Registers scope-specific seals only on verified standalone layers; no storage or provider IO.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_ai_assessment.py": "Verifies exact molecular identity and supported operation against already-supplied immutable provider records; pure in-memory checks.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_ai_authority.py": "Verifies pinned policy, actor separation and actual coordinator attestation using supplied bytes; no external provider acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_ai_cards.py": "Validates immutable card and mapped evidence rosters using supplied bytes and existing source-bundle accessor.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_ai_reconciliation.py": "Derives and compares exact operation decisions from immutable cards and source records; archive access delegated to source-bundle helper.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_ai_run_receipt.py": "Verifies supplied run receipt provenance, model and chronology in memory; no external service or process use.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_ai_sources.py": "Reads digest-verified frozen archive from BytesIO without extracting filesystem entries. ZipExtFile member stream is explicitly scoped by with; closes on errors, no retained OS file or external connection.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_release.py": "Dispatches to separate AI or human verifier and in-memory write eligibility; existing human route and authorization scope retained. Binds an already verified independent scope to its original release context. No external resource acquisition; the existing context manager retains cleanup ownership.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_release_admission.py": "Pure in-memory eligibility and authorization result construction; exact signed and AI review dispositions retained.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_review_records.py": "Recognizes explicit AI schema kind and verifies same frozen owner record shape; no external IO.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_scope_decisions.py": "Derives source-bound scientific decisions and exact standalone layer guards from supplied immutable evidence. No acquisition or resource lifetime changes.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_scope_gate.py": "Verifies exact scope receipt and distinct owner write authority from byte inputs. No external resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_scope_inputs.py": "Validates native ledgers and scope approval bytes; receipt reading is supplied by caller and uses the existing scoped local reader. No external provider connection.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_scope_release.py": "Constructs immutable verified standalone qualification requests with the existing typed correction field contract and excludes prior No-Go sources from write authority. No external IO or retained resource.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_scope_sources.py": "Reads digest-verified immutable wave archives exclusively from in-memory BytesIO in a with-managed ZipFile; member bytes and defused XML are parsed in memory without filesystem extraction, provider acquisition or retained resource.",
+    "src/bioetl/infrastructure/storage/target_v40_operational_models.py": "Extracts immutable Pydantic models unchanged from operational receipt; no external resource use.",
+    "src/bioetl/infrastructure/storage/target_v40_operational_receipt.py": "Preserves existing two temporary local file reads, binds source-bound AI operational evidence through existing independent review inputs, and reads two verified local configuration files synchronously. No new persistent connection or resource lifetime."
+  },
+  "line_updates": {
+    "src/bioetl/infrastructure/storage/target_v40_operational_receipt.py": {
+      "217": 149,
+      "427": 412
+    }
+  },
+  "new_exclusions": [
+    {
+      "file": "src/bioetl/infrastructure/adapters/iuphar/target_owner_ai_sources.py",
+      "scope": "_verify_archive_member",
+      "call": "archive.open",
+      "expression": "archive.open(entry)",
+      "reason": "Temporary ZipExtFile from validated in-memory ZipFile(BytesIO(...)); explicit with statement owns the stream and no filesystem extraction or external connection is created."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_v40_operational_receipt.py",
+      "scope": "_validate_ai_review_release",
+      "call": "_absolute_path(candidate / 'admission-v1.json').read_bytes",
+      "expression": "_absolute_path(candidate / 'admission-v1.json').read_bytes()",
+      "reason": "Synchronous temporary local config read through validated absolute path; CandidatePolicy binds the pinned admission bytes. pathlib owns and closes the temporary handle."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_v40_operational_receipt.py",
+      "scope": "_validate_ai_review_release",
+      "call": "_absolute_path(candidate / 'owner-decisions-v1.jsonl').read_bytes",
+      "expression": "_absolute_path(candidate / 'owner-decisions-v1.jsonl').read_bytes()",
+      "reason": "Synchronous temporary local frozen owner registry read through validated absolute path; full owner release verifies exact immutable registry. pathlib owns and closes the temporary handle."
+    }
+  ]
+}
