@@ -47,6 +47,16 @@ def _layers(composite: bool) -> tuple[str, str]:
     return "target_silver", "target_gold"
 
 
+def owner_review_verdict_evidence(authority: OwnerAuthorization) -> dict[str, object]:
+    """Keep human signed verdicts and separate AI scientific provenance distinct."""
+    if authority.reviewer_kind == "ai-source-bound-independent":
+        return {
+            "reviewer_kind": authority.reviewer_kind,
+            "ai_scientific_verdicts": dict(authority.ai_scientific_verdicts),
+        }
+    return {"signed_verdicts": dict(authority.signed_verdicts)}
+
+
 def _evidence(
     review: OwnerReview,
     authority: OwnerAuthorization,
@@ -62,7 +72,7 @@ def _evidence(
         "approved_label": review.approved_label,
         "activity": review.activity,
         "formal_verdict": authority.formal_verdict,
-        "signed_verdicts": dict(authority.signed_verdicts),
+        **owner_review_verdict_evidence(authority),
         "reconciliation_reason": authority.reconciliation_reason,
         "formal_reason": authority.reason,
         "reason_source_field": authority.reason_source_field,
@@ -95,7 +105,7 @@ def _disposition(
         "decision_id": authority.decision_id,
         "supersedes": req.decision_id,
         "formal_verdict": authority.formal_verdict,
-        "signed_verdicts": dict(authority.signed_verdicts),
+        **owner_review_verdict_evidence(authority),
         "reconciliation_reason": authority.reconciliation_reason,
         "formal_reason": authority.reason,
         "reason_source_field": authority.reason_source_field,

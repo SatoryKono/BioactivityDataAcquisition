@@ -21,6 +21,15 @@ from bioetl.domain.normalization.target_owner_review import (
     OwnerReview,
     owner_reviews,
 )
+from bioetl.infrastructure.adapters.iuphar.target_owner_ai_authority import (
+    AI_REVIEW_SCHEMA,
+    AI_REVIEWER_KIND,
+    OwnerAIReviewArtifacts,
+    verify_ai_authority,
+)
+from bioetl.infrastructure.adapters.iuphar.target_owner_ai_reconciliation import (
+    verify_ai_reconciliation,
+)
 from bioetl.infrastructure.adapters.iuphar.target_owner_review_authority import (
     OwnerReviewArtifacts,
     strict_json,
@@ -62,17 +71,32 @@ def _verified_rows(
     review_sha256: str,
     write_raw: bytes,
     write_sha256: str,
-    artifacts: OwnerReviewArtifacts,
+    artifacts: OwnerReviewArtifacts | OwnerAIReviewArtifacts,
 ) -> Mapping[str, OwnerAuthorization]:
     """Admit only source-bound independent decisions with an explicit write gate."""
     frozen = owner_reviews(owner_raw, policy, layer="target_gold")
     review = _read(review_raw, review_sha256)
     owner, independent = _verify_review_header(review, policy)
-    verify_formal_authority(review, artifacts)
     records = _review_rows(review, frozen)
-    signed_verdicts = verify_signed_reconciliation(owner_raw, frozen, review, artifacts)
+    ai_review = review.get("schema") == AI_REVIEW_SCHEMA
+    if ai_review and isinstance(artifacts, OwnerAIReviewArtifacts):
+        verify_ai_authority(review, artifacts)
+        verdicts = verify_ai_reconciliation(owner_raw, frozen, review, artifacts)
+    elif not ai_review and isinstance(artifacts, OwnerReviewArtifacts):
+        verify_formal_authority(review, artifacts)
+        verdicts = verify_signed_reconciliation(owner_raw, frozen, review, artifacts)
+    else:
+        raise ValueError("Owner review schema and evidence authority kind differ")
     write = _read(write_raw, write_sha256)
     admitted = _write_decisions(write, review_sha256, owner, independent)
+    if isinstance(artifacts, OwnerAIReviewArtifacts):
+        run = strict_json(artifacts.ai_run_receipt)
+        if (
+            not isinstance(run, dict)
+            or str(write["write_admission_actor"]).casefold()
+            == str(run["primary_csv_reviewer"]).casefold()
+        ):
+            raise ValueError("AI reviewer cannot self-authorize the write gate")
     eligible = {
         row.decision_id
         for key, row in records.items()
@@ -80,6 +104,14 @@ def _verified_rows(
         and frozen[key].identity_status == "MATCHED_RF112"
         and not _no_op(frozen[key])
     }
+    if isinstance(artifacts, OwnerAIReviewArtifacts):
+        attestation = strict_json(artifacts.coordinator_attestation)
+        if not isinstance(attestation, dict) or attestation.get(
+            "identity_eligible_non_noop"
+        ) != len(eligible):
+            raise ValueError(
+                "AI concrete release attestation differs from the actual eligible roster"
+            )
     if not admitted <= eligible:
         raise ValueError(
             "Write gate authorizes an unreviewed, ineligible or no-op target"
@@ -92,7 +124,8 @@ def _verified_rows(
                 admitted,
                 review_sha256,
                 write_sha256,
-                signed_verdicts[key],
+                verdicts[key],
+                ai_review=ai_review,
             )
             for key, row in records.items()
         }
@@ -114,7 +147,7 @@ class VerifiedOwnerRelease:
         review_sha256: str,
         write_raw: bytes,
         write_sha256: str,
-        artifacts: OwnerReviewArtifacts,
+        artifacts: OwnerReviewArtifacts | OwnerAIReviewArtifacts,
     ) -> None:
         decisions = _verified_rows(
             owner_raw,
@@ -136,7 +169,7 @@ def verify_owner_release(
     review_sha256: str,
     write_raw: bytes,
     write_sha256: str,
-    artifacts: OwnerReviewArtifacts,
+    artifacts: OwnerReviewArtifacts | OwnerAIReviewArtifacts,
 ) -> VerifiedOwnerRelease:
     """Create the runtime admission only after verifying both independent receipts."""
     return VerifiedOwnerRelease(
@@ -171,7 +204,9 @@ def _authorization(
     admitted: frozenset[str],
     review_sha256: str,
     write_sha256: str,
-    signed: tuple[dict[str, str], str],
+    adjudication: tuple[dict[str, str], str],
+    *,
+    ai_review: bool = False,
 ) -> OwnerAuthorization:
     if row.decision_id in admitted:
         verdict = "APPLY"
@@ -204,6 +239,8 @@ def _authorization(
         supersedes=prior.request.decision_id,
         source_evidence_sha256=prior.request.evidence_hash,
         historical_reason=prior.historical_reason,
-        signed_verdicts=MappingProxyType(signed[0]),
-        reconciliation_reason=signed[1],
+        signed_verdicts=MappingProxyType({} if ai_review else adjudication[0]),
+        reconciliation_reason=adjudication[1],
+        reviewer_kind=AI_REVIEWER_KIND if ai_review else "human-formal-independent",
+        ai_scientific_verdicts=MappingProxyType(adjudication[0] if ai_review else {}),
     )

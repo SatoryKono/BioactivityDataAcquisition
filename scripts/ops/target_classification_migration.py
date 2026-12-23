@@ -1216,9 +1216,11 @@ def _qualification_command(
     return command
 
 
-def _owner_receipt_path(root: Path, name: str) -> Path:
+def _owner_receipt_path(
+    root: Path, name: str, *, folder: str = "owner-review-v2"
+) -> Path:
     """Read only the explicitly prepared owner receipt inside the fresh attempt."""
-    path = root / "owner-review-v2" / name
+    path = root / folder / name
     if not path.is_file() or any(
         part.is_symlink() or part.is_junction() for part in (path, *path.parents)
     ):
@@ -1244,14 +1246,29 @@ def _owner_blinded_cards(raw: bytes) -> bytes:
 
 
 def _owner_qualification_context(
-    root: Path, configs: Path, physical: str, pins: tuple[str, str] | None
+    root: Path,
+    configs: Path,
+    physical: str,
+    pins: tuple[str, str] | None,
+    *,
+    reviewer_kind: str = "human-formal-independent",
 ) -> AbstractContextManager[OwnerQualification | None]:
     """Bind the separate formal review and write gate before any runtime writes."""
+    if reviewer_kind not in {"human-formal-independent", "ai-source-bound-independent"}:
+        raise ValueError("Unknown owner review authority kind")
     if pins is None:
+        if reviewer_kind != "human-formal-independent":
+            raise ValueError(
+                "AI owner qualification requires both review and write receipt pins"
+            )
         return nullcontext()
     if physical != "4.0.0":
         raise ValueError("Owner admission is available only in isolated Target 4.0.0")
     from bioetl.domain.normalization.target_candidate_policy import CandidatePolicy
+    from bioetl.infrastructure.adapters.iuphar.target_owner_ai_authority import (
+        OwnerAIReviewArtifacts,
+        read_ai_review_artifacts,
+    )
     from bioetl.infrastructure.adapters.iuphar.target_owner_release import (
         owner_qualification,
         verify_owner_release,
@@ -1264,35 +1281,46 @@ def _owner_qualification_context(
     candidate = configs / "reference/iuphar/candidate-v4"
     policy = CandidatePolicy((candidate / "admission-v1.json").read_bytes())
     review_pin, write_pin = pins
-    review_raw = _owner_receipt_path(root, "independent-review.json").read_bytes()
+    ai_review = reviewer_kind == "ai-source-bound-independent"
+    folder = "owner-review-ai-v1" if ai_review else "owner-review-v2"
+
+    def read(name: str) -> bytes:
+        return _owner_receipt_path(root, name, folder=folder).read_bytes()
+
+    review_raw = read("independent-review.json")
     if hashlib.sha256(review_raw).hexdigest() != review_pin:
         raise ValueError("Owner review SHA-256 differs from the approved receipt")
     review = strict_json(review_raw)
-    blinded = _owner_receipt_path(root, "blinded-intake.zip").read_bytes()
+    blinded = read("blinded-intake.zip")
     if not isinstance(review, dict) or hashlib.sha256(
         blinded
     ).hexdigest() != review.get("blinded_archive_sha256"):
         raise ValueError("Blinded archive SHA-256 differs from the approved review")
+    if review.get("reviewer_kind") != reviewer_kind:
+        raise ValueError(
+            "Owner receipt does not match the explicit review authority kind"
+        )
+    artifacts: OwnerReviewArtifacts | OwnerAIReviewArtifacts
+    if ai_review:
+        artifacts = read_ai_review_artifacts(read)
+    else:
+        artifacts = OwnerReviewArtifacts(
+            blinded_archive=blinded,
+            blinded_cards_csv=_owner_blinded_cards(blinded),
+            signed_result=read("signed-result.csv"),
+            signed_statement=read("signed-statement.bin"),
+            case_map=read("private-case-map.json"),
+            access_log=read("access-log.bin"),
+            authority_evidence=read("authority-evidence.json"),
+        )
     authorized = verify_owner_release(
         (candidate / "owner-decisions-v1.jsonl").read_bytes(),
         policy,
         review_raw=review_raw,
         review_sha256=review_pin,
-        write_raw=_owner_receipt_path(root, "write-admission.json").read_bytes(),
+        write_raw=read("write-admission.json"),
         write_sha256=write_pin,
-        artifacts=OwnerReviewArtifacts(
-            blinded_archive=blinded,
-            blinded_cards_csv=_owner_blinded_cards(blinded),
-            signed_result=_owner_receipt_path(root, "signed-result.csv").read_bytes(),
-            signed_statement=_owner_receipt_path(
-                root, "signed-statement.bin"
-            ).read_bytes(),
-            case_map=_owner_receipt_path(root, "private-case-map.json").read_bytes(),
-            access_log=_owner_receipt_path(root, "access-log.bin").read_bytes(),
-            authority_evidence=_owner_receipt_path(
-                root, "authority-evidence.json"
-            ).read_bytes(),
-        ),
+        artifacts=artifacts,
     )
     return owner_qualification(authorized)
 
@@ -1305,6 +1333,10 @@ def _write_owner_qualification_audit(
     kind: str,
 ) -> None:
     """Record actual per-layer dispositions after the isolated invocation."""
+    from bioetl.domain.normalization.target_owner_projection import (
+        owner_review_verdict_evidence,
+    )
+
     layers = ["target_silver", "target_gold"]
     if kind == "composite":
         layers.extend(
@@ -1322,7 +1354,7 @@ def _write_owner_qualification_audit(
                     "decision_id": scope.authorizations[key].decision_id,
                     "formal_reason": scope.authorizations[key].reason,
                     "formal_verdict": scope.authorizations[key].formal_verdict,
-                    "signed_verdicts": dict(scope.authorizations[key].signed_verdicts),
+                    **owner_review_verdict_evidence(scope.authorizations[key]),
                     "reconciliation_reason": scope.authorizations[
                         key
                     ].reconciliation_reason,
@@ -1362,12 +1394,13 @@ def _run_subclass_qualification(
     *,
     full_cohort: bool = False,
     owner_pins: tuple[str, str] | None = None,
+    owner_review_kind: str = "human-formal-independent",
 ) -> int:
     layout, destinations = _qualification_layout(root)
     _validate_qualification_root(root, layout, destinations)
     physical = _qualification_table_contract(kind, layout["configs"])
     owner_context = _owner_qualification_context(
-        root, layout["configs"], physical, owner_pins
+        root, layout["configs"], physical, owner_pins, reviewer_kind=owner_review_kind
     )
     command = _qualification_command(
         kind, physical, bronze_date, full_cohort=full_cohort
@@ -1432,6 +1465,12 @@ def _qualify_subclasses(argv: list[str]) -> int:
         "--owner-write-admission-sha256",
         help="Separately owner-approved qualification write-admission receipt SHA-256",
     )
+    parser.add_argument(
+        "--owner-review-kind",
+        choices=("human-formal-independent", "ai-source-bound-independent"),
+        default="human-formal-independent",
+        help="Select the separate versioned review authority protocol",
+    )
     args = parser.parse_args(argv)
     pins = None
     if args.owner_review_sha256 or args.owner_write_admission_sha256:
@@ -1447,6 +1486,7 @@ def _qualify_subclasses(argv: list[str]) -> int:
             args.bronze_date,
             full_cohort=args.full_cohort,
             owner_pins=pins,
+            owner_review_kind=args.owner_review_kind,
         )
     except (OSError, ValueError) as exc:
         parser.error(str(exc))

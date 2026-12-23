@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-23T08:14:49.076060+00:00",
+  "generated_at": "2026-12-23T10:19:23.120559+00:00",
   "summary": {
     "total_scripts": 811,
     "status_counts": {
@@ -31292,7 +31292,7 @@
       "references": [
         {
           "path": "docs/02-architecture/decisions/notes/TC-RF-007-target-contract-migration.md",
-          "line": 411,
+          "line": 527,
           "source_group": "docs",
           "text": "`reports/local/`. Команда `python -m scripts.ops.target_v37_fresh_root baseline`"
         },

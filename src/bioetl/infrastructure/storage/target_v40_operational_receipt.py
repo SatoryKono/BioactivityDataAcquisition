@@ -377,11 +377,17 @@ def _validate_review_release(
     owner: str,
     scope: V40DeploymentScope,
 ) -> None:
+    from bioetl.infrastructure.adapters.iuphar.target_owner_ai_authority import (
+        AI_REVIEW_AUTHORITY,
+        AI_REVIEW_SCHEMA,
+    )
+
     independent, release = (
         records["independent_review"],
         records["owner_review_release"],
     )
     review = _strict_json(_evidence_bytes(root, independent.inputs[0]))
+    ai_review = isinstance(review, dict) and review.get("schema") == AI_REVIEW_SCHEMA
     if not isinstance(review, dict) or (
         review.get("schema"),
         review.get("authority"),
@@ -391,8 +397,10 @@ def _validate_review_release(
         review.get("owner_actor"),
         review.get("independent_reviewer"),
     ) != (
-        "bioetl_owner_independent_review_v2",
-        "formal-independent-scientific-adjudication",
+        AI_REVIEW_SCHEMA if ai_review else "bioetl_owner_independent_review_v2",
+        AI_REVIEW_AUTHORITY
+        if ai_review
+        else "formal-independent-scientific-adjudication",
         "FINAL",
         scope.pins.profile_sha256,
         scope.pins.candidate_admission_sha256,
@@ -417,6 +425,51 @@ def _validate_review_release(
         raise ValueError(
             "V40 sealed owner release does not bind the independent review"
         )
+    if ai_review:
+        _validate_ai_review_release(root, independent, release, scope)
+
+
+def _validate_ai_review_release(
+    root: Path,
+    independent: _EvidenceRecord,
+    release: _EvidenceRecord,
+    scope: V40DeploymentScope,
+) -> None:
+    """AI releases need the actual policy, run, card and source artifacts as inputs."""
+    from bioetl.domain.normalization.target_candidate_policy import CandidatePolicy
+    from bioetl.infrastructure.adapters.iuphar.target_owner_ai_authority import (
+        AI_ARTIFACT_FILES,
+        AI_REVIEW_AUTHORITY,
+        read_ai_review_artifacts,
+    )
+    from bioetl.infrastructure.adapters.iuphar.target_owner_release import (
+        verify_owner_release,
+    )
+
+    if (
+        independent.authority != AI_REVIEW_AUTHORITY
+        or len(independent.inputs) != len(AI_ARTIFACT_FILES) + 1
+        or len(release.inputs) != 1
+    ):
+        raise ValueError(
+            "V40 AI review evidence is missing its separate exact source artifacts"
+        )
+    artifacts = dict(zip(AI_ARTIFACT_FILES, independent.inputs[1:], strict=True))
+    candidate = Path(scope.config_root) / "reference/iuphar/candidate-v4"
+    policy = CandidatePolicy(
+        _absolute_path(candidate / "admission-v1.json").read_bytes()
+    )
+    verify_owner_release(
+        _absolute_path(candidate / "owner-decisions-v1.jsonl").read_bytes(),
+        policy,
+        review_raw=_evidence_bytes(root, independent.inputs[0]),
+        review_sha256=independent.inputs[0].sha256,
+        write_raw=_evidence_bytes(root, release.inputs[0]),
+        write_sha256=release.inputs[0].sha256,
+        artifacts=read_ai_review_artifacts(
+            lambda name: _evidence_bytes(root, artifacts[name])
+        ),
+    )
 
 
 def load_v40_operational_receipt(path: Path) -> V40OperationalAdmission:

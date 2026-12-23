@@ -37,6 +37,8 @@ class OwnerAuthorization:
     historical_reason: str = ""
     signed_verdicts: Mapping[str, str] = field(default_factory=dict)
     reconciliation_reason: str = ""
+    reviewer_kind: str = "human-formal-independent"
+    ai_scientific_verdicts: Mapping[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)
