@@ -1,7 +1,7 @@
 {
-  "additive_coverage_xml_path": "reports/local/15199-current-main-rebind/rf117-measured-59b0/coverage.xml",
-  "additive_coverage_xml_sha256": "52731c369d59fc00dd1e4b9bb173555c3fd222e94f517bdd092ae283c7d04571",
-  "additive_measured_module_count": 8,
+  "additive_coverage_xml_path": "reports/local/15199-current-main-rebind/rf117-measured-mechanical-173b/coverage.xml",
+  "additive_coverage_xml_sha256": "87b385f3c417c2cb4c1a6deb5eede8e12d094aee1dd420186a4f41b792f33ab9",
+  "additive_measured_module_count": 9,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
   "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
@@ -12971,12 +12971,12 @@
     {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
-      "covered_lines": 33,
-      "executable_lines": 33,
+      "covered_lines": 46,
+      "executable_lines": 46,
       "missing_lines": 0,
       "module": "bioetl.domain.contracts.gold.composite_target_v120",
       "path": "src/bioetl/domain/contracts/gold/composite_target_v120.py",
-      "source_lines": 87
+      "source_lines": 124
     },
     {
       "coverage_percent": 100.0,
@@ -13031,12 +13031,12 @@
     {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
-      "covered_lines": 20,
-      "executable_lines": 20,
+      "covered_lines": 6,
+      "executable_lines": 6,
       "missing_lines": 0,
       "module": "bioetl.domain.contracts.gold.composite_target_v200",
       "path": "src/bioetl/domain/contracts/gold/composite_target_v200.py",
-      "source_lines": 57
+      "source_lines": 25
     },
     {
       "coverage_percent": 100.0,
@@ -15639,14 +15639,14 @@
       "source_lines": 195
     },
     {
-      "coverage_percent": 98.04,
+      "coverage_percent": 98.08,
       "coverage_status": "partially_covered",
-      "covered_lines": 50,
-      "executable_lines": 51,
+      "covered_lines": 51,
+      "executable_lines": 52,
       "missing_lines": 1,
       "module": "bioetl.domain.normalization.target_channel_priority",
       "path": "src/bioetl/domain/normalization/target_channel_priority.py",
-      "source_lines": 128
+      "source_lines": 129
     },
     {
       "coverage_percent": 95.16,
@@ -41863,12 +41863,12 @@
     {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
-      "covered_lines": 33,
-      "executable_lines": 33,
+      "covered_lines": 46,
+      "executable_lines": 46,
       "missing_lines": 0,
       "module": "bioetl.domain.contracts.gold.composite_target_v120",
       "path": "src/bioetl/domain/contracts/gold/composite_target_v120.py",
-      "source_lines": 87
+      "source_lines": 124
     },
     {
       "coverage_percent": 100.0,
@@ -41923,12 +41923,12 @@
     {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
-      "covered_lines": 20,
-      "executable_lines": 20,
+      "covered_lines": 6,
+      "executable_lines": 6,
       "missing_lines": 0,
       "module": "bioetl.domain.contracts.gold.composite_target_v200",
       "path": "src/bioetl/domain/contracts/gold/composite_target_v200.py",
-      "source_lines": 57
+      "source_lines": 25
     },
     {
       "coverage_percent": 100.0,
@@ -44531,14 +44531,14 @@
       "source_lines": 195
     },
     {
-      "coverage_percent": 98.04,
+      "coverage_percent": 98.08,
       "coverage_status": "partially_covered",
-      "covered_lines": 50,
-      "executable_lines": 51,
+      "covered_lines": 51,
+      "executable_lines": 52,
       "missing_lines": 1,
       "module": "bioetl.domain.normalization.target_channel_priority",
       "path": "src/bioetl/domain/normalization/target_channel_priority.py",
-      "source_lines": 128
+      "source_lines": 129
     },
     {
       "coverage_percent": 95.16,
@@ -57793,7 +57793,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "51c458204e0afe0742f469139355583b490fe056e1729949d0c3dc7340b6b863",
+  "source_tree_sha256": "a321f0729c13b43351de6519715228d86033f17d61013f299849338ebbdb07e3",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
