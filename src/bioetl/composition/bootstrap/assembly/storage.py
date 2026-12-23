@@ -33,6 +33,9 @@ from bioetl.infrastructure.storage.silver.merged_operations import (
     materialize_merged_silver_schema,
 )
 from bioetl.infrastructure.storage.silver_writer import SilverWriter
+from bioetl.application.composite.helpers.target_classification_values import (
+    materialize_v40_target_identity,
+)
 from bioetl.application.services.target_runtime.classification import (
     equivalent_target_binding,
 )
@@ -104,14 +107,16 @@ def validate_composite_gold_version(gold: str | None, physical: str) -> None:
 def target_v33_silver_materializer(
     table_name: str, *, contract: str, mode: str
 ) -> Callable[[pl.DataFrame], pl.DataFrame] | None:
-    """Materialize the registered Silver fields before hashing V33 and V37 enrichment."""
-    if contract not in {"3.3.0", "3.7.0"} or mode != "enrich":
+    """Materialize the registered Silver fields before hashing V33, V37, and V40 enrichment."""
+    if contract not in {"3.3.0", "3.7.0", "4.0.0"} or mode != "enrich":
         return None
     schema = StorageBundle.composite_target_gold_schema()
 
     def materialize(df: pl.DataFrame) -> pl.DataFrame:
         target_id, qualified_id = TARGET_ID_COLUMNS
-        if target_id not in df.columns and qualified_id in df.columns:
+        if contract == "4.0.0":
+            df = materialize_v40_target_identity(df)
+        elif target_id not in df.columns and qualified_id in df.columns:
             df = df.with_columns(pl.col(qualified_id).alias(target_id))
         table = materialize_merged_silver_schema(
             df.to_dicts(), schema=schema, table_name=table_name
