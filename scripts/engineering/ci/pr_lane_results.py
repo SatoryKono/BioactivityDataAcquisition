@@ -1262,12 +1262,15 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "src/bioetl/application/composite/helpers/candidate_cascade_features.py",
             "src/bioetl/domain/contracts/gold/composite_target_v200.py",
             "src/bioetl/domain/normalization/target_channel_priority.py",
-            "src/bioetl/domain/normalization/target_reviewed_accession_alias.py",
             "src/bioetl/infrastructure/adapters/iuphar/adapter_subclass_fields.py",
             "src/bioetl/infrastructure/adapters/iuphar/channel_priority_projection.py",
             "tests/fixtures/iuphar/target-classification-rf117/channel-priority-four.json",
         ),
         ("tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py",),
+    ),
+    "src/bioetl/domain/normalization/target_reviewed_accession_alias.py": (
+        "tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py",
+        "tests/unit/application/composite/test_target_classification_bundle_13524.py",
     ),
     "src/bioetl/domain/normalization/target_cascade_validation.py": (
         "tests/unit/domain/normalization/test_target_cascade_qualified_scope.py",
@@ -1813,7 +1816,6 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "tests/fixtures/golden/gold/iuphar_extended_contracts_v1.json",
             "tests/contract/_gold_schema_snapshot_registry.py",
             "src/bioetl/domain/contracts/gold/composite_bioassay.py",
-            "src/bioetl/domain/contracts/gold/composite_target_v120.py",
             "src/bioetl/domain/contracts/gold/composite_target_v130.py",
             "src/bioetl/domain/contracts/gold/_chembl_target_lookup_schemas.py",
             "src/bioetl/domain/contracts/gold/chembl_target_classification.py",
@@ -1825,6 +1827,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
             COMPOSITE_TARGET_VERSIONED_BOOTSTRAP_TEST,
         ),
+    ),
+    "src/bioetl/domain/contracts/gold/composite_target_v120.py": (
+        GOLD_SCHEMA_SNAPSHOT_TEST,
+        IUPHAR_EXTENDED_CONTRACT_TEST,
+        CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
+        COMPOSITE_TARGET_VERSIONED_BOOTSTRAP_TEST,
+        "tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py",
     ),
     "configs/contracts/composite/target.yaml": (
         CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,

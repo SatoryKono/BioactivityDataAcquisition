@@ -160,6 +160,7 @@ def test_operational_v40_and_joined_identity_requalification_routes(path: str) -
     "path",
     (
         "src/bioetl/application/composite/helpers/candidate_cascade_features.py",
+        "src/bioetl/domain/contracts/gold/composite_target_v120.py",
         "src/bioetl/domain/contracts/gold/composite_target_v200.py",
         "src/bioetl/domain/normalization/target_channel_priority.py",
         "src/bioetl/domain/normalization/target_reviewed_accession_alias.py",
@@ -173,6 +174,16 @@ def test_rf117_channel_priority_route(path: str) -> None:
     report = build_shadow_compare([path], repo_root=ROOT)
     assert (
         "tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py"
+        in report["selected"]
+    )
+    assert not report["covers_full_suite"]
+
+
+def test_rf117_reviewed_alias_routes_relocated_application_proof() -> None:
+    path = "src/bioetl/domain/normalization/target_reviewed_accession_alias.py"
+    report = build_shadow_compare([path], repo_root=ROOT)
+    assert (
+        "tests/unit/application/composite/test_target_classification_bundle_13524.py"
         in report["selected"]
     )
     assert not report["covers_full_suite"]
