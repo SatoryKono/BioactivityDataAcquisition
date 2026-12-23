@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "catalog_ref": "1adf1b6b16c59cfa0b5ea214b317875452215620",
-  "source_ref": "46674846372c52d21269438ec530bbd3cfa15fef",
+  "source_ref": "59b09b29485bec5b324a4276982f70c87d5b352b",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/candidate_cascade_features.py": "Retain the actual joined identity fields for the one exact reviewed alias in the existing in-memory business mapping. No file or network access and no resource ownership change.",
-    "src/bioetl/domain/contracts/gold/composite_target_v200.py": "Add the V200-only effective source and strict dataframe predicate for canonical channel-priority evidence. Preserves parent/EC/owner validations, only examines supplied row fields and schema; no external acquisition.",
+    "src/bioetl/domain/contracts/gold/composite_target_v200.py": "Add the V200-only effective source and strict dataframe predicate for canonical channel-priority evidence. Preserves parent/EC/owner validations, only examines supplied row fields and schema; no external acquisition. For zero selected priority rows, preserve the original boolean result without assigning an empty selection; existing ordinary-row validation and mixed-row predicate retained.",
     "src/bioetl/domain/normalization/target_cascade_validation.py": "Resolve the agreed target identifier from supplied literal and qualified ChEMBL fields before validating existing candidate scope and evidence. No classification admission or external resource operations.",
     "src/bioetl/domain/normalization/target_channel_priority.py": "Validate canonical source-bound policy witness, independently confirmed source class conflict and exact target/component/taxon scope using supplied JSON evidence. Pure in-memory normalization, no acquisition or external handles.",
     "src/bioetl/domain/normalization/target_reviewed_accession_alias.py": "Carry the existing precise reviewed accession alias through actual V40 joined identity checks, preserving the same exact source evidence and explicitly unbound UniProt donor. Pure supplied row and EC/subclass evidence validation with no direct I/O.",
