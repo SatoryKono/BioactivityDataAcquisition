@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "d00d77cafa3f5b5368103bc47a0c535e3e02d1cd",
+  "source_ref": "00a3b7f5c734abcd8f9c4d9e2b9ad5ce07055cd7",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/candidate_cascade_features.py": "Retain the actual joined identity fields for the one exact reviewed alias in the existing in-memory business mapping. No file or network access and no resource ownership change.",
+    "src/bioetl/domain/contracts/gold/composite_target_v200.py": "Add the V200-only effective source and strict dataframe predicate for canonical channel-priority evidence. Preserves parent/EC/owner validations, only examines supplied row fields and schema; no external acquisition.",
+    "src/bioetl/domain/normalization/target_cascade_validation.py": "Resolve the agreed target identifier from supplied literal and qualified ChEMBL fields before validating existing candidate scope and evidence. No classification admission or external resource operations.",
+    "src/bioetl/domain/normalization/target_channel_priority.py": "Validate canonical source-bound policy witness, independently confirmed source class conflict and exact target/component/taxon scope using supplied JSON evidence. Pure in-memory normalization, no acquisition or external handles.",
+    "src/bioetl/domain/normalization/target_reviewed_accession_alias.py": "Carry the existing precise reviewed accession alias through actual V40 joined identity checks, preserving the same exact source evidence and explicitly unbound UniProt donor. Pure supplied row and EC/subclass evidence validation with no direct I/O.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter_subclass_fields.py": "Delegate canonical Composite channel-priority proof creation from the already available classified RowResult and existing immutable provider evidence. No external acquisition or new retained handle.",
+    "src/bioetl/infrastructure/adapters/iuphar/channel_priority_projection.py": "Bind the actual policy witnesses and class chain from caller-provided classification result and projection, serialize canonical proof, then apply the existing scope validator. No file, network, clock, or acquisition site."
+  }
+}
