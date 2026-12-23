@@ -29,6 +29,7 @@ from bioetl.domain.normalization.target_owner_qualification import (
     OwnerAuthorization,
     OwnerQualification,
 )
+from bioetl.domain.normalization.target_owner_scope import project_scope_correction
 from bioetl.domain.normalization.target_working_subclass_sync import owner_source_row
 
 if TYPE_CHECKING:
@@ -233,7 +234,16 @@ def project_owner(
 ) -> dict[str, str | None] | None:
     """Apply the verified source operation or seal its explicit refusal evidence."""
     scope = _ACTIVE.get()
-    if scope is None or review is None:
+    if scope is None:
+        return None
+    overlay = scope.scope_authorizations.get(str(row.get("target_id")))
+    if overlay is not None and not composite:
+        scoped = project_scope_correction(
+            scope, overlay, row, policy, composite=composite
+        )
+        if scoped is not None:
+            return scoped
+    if review is None:
         return None
     authority = scope.authorizations.get(review.request.target_id)
     if authority is None:

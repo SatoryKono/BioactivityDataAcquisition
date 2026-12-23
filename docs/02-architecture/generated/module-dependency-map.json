@@ -1,12 +1,12 @@
 {
   "summary": {
-    "scanned_modules": 2893,
-    "total_internal_imports": 10059,
+    "scanned_modules": 2899,
+    "total_internal_imports": 10096,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "9eb808e2afe5d6943397b856fca65269e11dea2e3f8e15d9fcbbf63f103ecb85"
+    "source_fingerprint": "72af6416dba6e599018aea9dff4fff8c99b552bfc3751c76b0ccfc8eaf8af95a"
   },
   "layer_edges": [
     {
@@ -48,19 +48,19 @@
     {
       "source": "domain",
       "target": "domain",
-      "imports": 1555,
+      "imports": 1565,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "domain",
-      "imports": 977,
+      "imports": 985,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 2029,
+      "imports": 2048,
       "allowed": true
     },
     {
@@ -145,14 +145,14 @@
       "imports": 57
     },
     {
+      "source": "infrastructure.adapters",
+      "target": "domain.normalization",
+      "imports": 57
+    },
+    {
       "source": "composition.factories",
       "target": "application.core",
       "imports": 55
-    },
-    {
-      "source": "infrastructure.adapters",
-      "target": "domain.normalization",
-      "imports": 49
     },
     {
       "source": "infrastructure.storage",
