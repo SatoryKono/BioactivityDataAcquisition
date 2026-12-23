@@ -14,22 +14,22 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 00a3b7f5c734abcd8f9c4d9e2b9ad5ce07055cd7
+          ref: 59b09b29485bec5b324a4276982f70c87d5b352b
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
       - name: Verify exact source and manifest identities
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = 00a3b7f5c734abcd8f9c4d9e2b9ad5ce07055cd7
-          test "$(git rev-parse HEAD^{tree})" = c4d1054e987ee3e98d50413394aa24bc62d7b4b9
-          test "$(git rev-parse HEAD:src/bioetl)" = a1dbbcbca397c5bbb5e1c9bbcfcd88fcc9b77ba1
-          git merge-base --is-ancestor 5a01434316c0428c17f8f6afabafc718be2c422d HEAD
+          test "$(git rev-parse HEAD)" = 59b09b29485bec5b324a4276982f70c87d5b352b
+          test "$(git rev-parse HEAD^{tree})" = 91608fedaa1ef41539344e7b3822604b926ae44a
+          test "$(git rev-parse HEAD:src/bioetl)" = 32dc98f40384e8f82aa4d8dda447215134d4221e
+          git merge-base --is-ancestor 1adf1b6b16c59cfa0b5ea214b317875452215620 HEAD
           test -z "$(git status --porcelain)"
           out=reports/pytest/rf117-integrated
           mkdir -p "$out"
           git rev-parse HEAD > "$out/source-sha.txt"
-          printf '%s\n' '2657c5e5d847602706c432d95ef55d513d2f90a88b92c83be42beb9f5a8f19a8' > "$out/verified-local-path-manifest.sha256"
+          printf '%s\n' 'c8fce253d308d3763e931b4621f2e19395e8f2f72c438d266518db90153dcc37' > "$out/verified-local-path-manifest.sha256"
           cat > "$out/expected-source-test-files.sha256" <<'PINS'
           b6f4e0b56612458be21c42e684ab24b02e29a1079da376372b86f0aff41e76c5  docs/02-architecture/decisions/ADR-065-target-effective-subclass-projection.md
           6c10281c30b020a4c471fa102e82b2adfa9f016a8a04938ac69a94242c129afc  docs/02-architecture/decisions/notes/TC-RF-007-target-contract-migration.md
@@ -45,7 +45,7 @@ jobs:
           0e388cde622541604d441f83fda71db9fcfa06b7c6f628f8e8d1cd8585269ab3  src/bioetl/composition/bootstrap/cli/noop.py
           3f505baccf573034c08906ad06762f701a70b08767a872d99bdbecb085aae40e  src/bioetl/composition/factories/services/preflight.py
           97044f3d36fe313404a7adf1086bea7f9d5b43d2f98dd094f11a502a4a37a06e  src/bioetl/domain/contracts/gold/chembl_target_classification.py
-          141f71dda3674789d5f14916b52fb1765606791dabacbbf38b2327f646d60952  src/bioetl/domain/contracts/gold/composite_target_v200.py
+          628fd0d830f0ac25f64792db248eb6bb3107c7ecb80e7bd122c452b8522debeb  src/bioetl/domain/contracts/gold/composite_target_v200.py
           87ef7b5ddf166bc84c85dc498a5111f3b3710c2f807addb9ee6cf7f2891f0e05  src/bioetl/domain/normalization/reference_ids.py
           d42006c6037cb3f1263ac4c2c90cfb7bf4f2739653f5fe59459b6a20566fa5a3  src/bioetl/domain/normalization/target_candidate_correction.py
           f779785f3a19ebb320b07ea506e9ad88b195359d05de643ad7600458d020220d  src/bioetl/domain/normalization/target_candidate_policy.py
@@ -165,7 +165,7 @@ jobs:
           83c1d7a9756c6e926838d64cddc4c207dbbfff99d2a1e9ad6a4ad67a7aa00f73  tests/unit/iuphar_target_class/test_owner_review_receipts.py
           193fe4e600865ce5b384a1eb8fdf476f41616959244891cebc88d1ce19e71e29  tests/unit/iuphar_target_class/test_rf000_target_classification.py
           178a4f09e99b8a6cc724761ff23cb8b38c0909ad24b05d976dda97d6cae29d2f  tests/unit/iuphar_target_class/test_rf112_admission_14807.py
-          bbe6f0910315c1a6611f40480d2ffcfd91ab548468a55e2dd0308eaf58bab914  tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py
+          7b6a031e70bfe0cfa7e02ff243edac2cb3d06a12af0ba93dcebc62e89af2e989  tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py
           378dc0d338216e4b82075ab9ece4524e3e1fdf6fd0db9fc5a45c3c2856f5067e  tests/unit/iuphar_target_class/test_target_candidate_policy.py
           b744ed5b6f5a635a283c72d341ce016bbf2551027f3a5b0f6c46f5440ed925cf  tests/unit/scripts/engineering/ci/test_pr_lane_results_resource_routes.py
           2bfc094af0cc7cccf2c7ddcb2452048e4c1f05780cdc86d9f52748455045187e  tests/unit/scripts/engineering/ci/test_pr_lane_results_rf115_routes.py
@@ -190,7 +190,7 @@ jobs:
           6e36135de7f42ee5f15e7faf590c48ec232bf41b  src/bioetl/composition/bootstrap/cli/noop.py
           827fa986b6c9678c4b93b45c208001d2c8514912  src/bioetl/composition/factories/services/preflight.py
           2f484b16a8f844648c14ff6ae73240d98a4b42c7  src/bioetl/domain/contracts/gold/chembl_target_classification.py
-          d46b7c961d387e0b3328af5d1f3f280d533e1789  src/bioetl/domain/contracts/gold/composite_target_v200.py
+          40d9fedef4dd77d81a691edfad4ab6a7f2b1dfeb  src/bioetl/domain/contracts/gold/composite_target_v200.py
           ecd5e5ba86c240c186c640ef7d685d8a70c989fb  src/bioetl/domain/normalization/reference_ids.py
           8bddd100f340d372d588f4f7706115286363aa06  src/bioetl/domain/normalization/target_candidate_correction.py
           87c7b08d6cd1b404fc57c462dd1d5fcdcf4d5a88  src/bioetl/domain/normalization/target_candidate_policy.py
@@ -310,7 +310,7 @@ jobs:
           7a58f8e0f4e6e6333e1b6c1e5c6b46c35002c73f  tests/unit/iuphar_target_class/test_owner_review_receipts.py
           0399c97b94b09784dbf7432ffd4fdc0f4f8e0759  tests/unit/iuphar_target_class/test_rf000_target_classification.py
           ade6bcf4e0387daa7eb8eafcadb0e666f9017c35  tests/unit/iuphar_target_class/test_rf112_admission_14807.py
-          42c30a726782aa18e47dc6789a601d42327bf215  tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py
+          216004c5853fb03c8bdd919cc736a82e079f9c89  tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py
           9c6719f5474038fa299e6b56539718a37875ee1b  tests/unit/iuphar_target_class/test_target_candidate_policy.py
           db03013b83c77a21b63d71f2dea8127df644ae8f  tests/unit/scripts/engineering/ci/test_pr_lane_results_resource_routes.py
           4fca3cf38b6eb0d9d381ba87c7b87a5492f3b860  tests/unit/scripts/engineering/ci/test_pr_lane_results_rf115_routes.py
@@ -334,7 +334,7 @@ jobs:
           set -euo pipefail
           out=reports/pytest/rf117-integrated
           uv run --frozen --no-build python -c 'from pathlib import Path; from scripts.engineering.qa.report_module_coverage_inventory import compute_source_tree_sha256; print(compute_source_tree_sha256(repo_root=Path.cwd()))' > "$out/source-tree-sha256.txt"
-          test "$(cat "$out/source-tree-sha256.txt")" = 505808c1a7cf5b86f8af0090114d5cb697df4ed0b49500c6e6a03addf3b5eab9
+          test "$(cat "$out/source-tree-sha256.txt")" = 51c458204e0afe0742f469139355583b490fe056e1729949d0c3dc7340b6b863
           set +e
           COVERAGE_FILE="$out/.coverage" uv run --frozen --no-build coverage run --branch --include="*/src/bioetl/application/composite/helpers/candidate_cascade_features.py,*/src/bioetl/domain/contracts/gold/composite_target_v200.py,*/src/bioetl/domain/normalization/target_cascade_validation.py,*/src/bioetl/domain/normalization/target_channel_priority.py,*/src/bioetl/domain/normalization/target_reviewed_accession_alias.py,*/src/bioetl/infrastructure/adapters/iuphar/adapter_subclass_fields.py,*/src/bioetl/infrastructure/adapters/iuphar/channel_priority_projection.py,*/src/bioetl/infrastructure/serialization/encoders.py,*/src/bioetl/infrastructure/storage/composite_target_pair_recovery.py,*/src/bioetl/infrastructure/storage/target_v40_operational_receipt.py" -m pytest 'tests/contract/test_target_candidate_decision.py' 'tests/contract/test_target_effective_enzyme_subclass.py' 'tests/contract/test_target_effective_subclass.py' 'tests/contract/test_target_effective_subclass_v40.py' 'tests/integration/config/test_contract_registry_active_surface_coverage.py' 'tests/unit/composition/bootstrap/cli/test_noop.py' 'tests/unit/composition/bootstrap/test_lock_bootstrap.py' 'tests/unit/composition/runtime_builders/test_stereochemistry_policy.py' 'tests/unit/composition/test_issue_10469_stream_a_composition_lt75.py' 'tests/unit/composition/test_target_classification_admission.py' 'tests/unit/composition/test_target_classification_runtime.py' 'tests/unit/composition/test_target_composite_candidates.py' 'tests/unit/composition/test_target_workflow_admission.py' 'tests/unit/domain/normalization/test_rf107_transporter_ion_channel.py' 'tests/unit/domain/normalization/test_target_cascade_qualified_scope.py' 'tests/unit/domain/normalization/test_target_reviewed_accession_alias.py' 'tests/unit/infrastructure/adapters/iuphar/test_v37_l2b_provenance.py' 'tests/unit/infrastructure/config/test_composite_target_prepared_descriptor.py' 'tests/unit/infrastructure/config/test_config_root.py' 'tests/unit/infrastructure/config/test_pipeline_config_loader_extended.py' 'tests/unit/infrastructure/config/test_public_config_surfaces.py' 'tests/unit/infrastructure/config/test_target_candidate_admission.py' 'tests/unit/infrastructure/config/test_target_classification_config.py' 'tests/unit/infrastructure/serialization/test_encoders.py' 'tests/unit/infrastructure/serialization/test_json_encoders.py' 'tests/unit/infrastructure/storage/test_composite_target_pair_recovery.py' 'tests/unit/infrastructure/storage/test_ex015_remainder_passport.py' 'tests/unit/infrastructure/storage/test_target_classification_guard.py' 'tests/unit/infrastructure/storage/test_target_classification_migration.py' 'tests/unit/infrastructure/storage/test_target_migration_ex013_seal.py' 'tests/unit/infrastructure/storage/test_target_v37_fresh_root.py' 'tests/unit/infrastructure/storage/test_target_v40_fresh_root_rehearsal.py' 'tests/unit/infrastructure/storage/test_target_v40_operational_admission.py' 'tests/unit/infrastructure/storage/test_target_v40_qualification.py' 'tests/unit/infrastructure/storage/test_v33_closed_gold_history_isolated.py' 'tests/unit/infrastructure/test_config_dynamic.py' 'tests/unit/infrastructure/test_issue_10469_stream_a_infra_fifteen.py' 'tests/unit/infrastructure/test_issue_10469_stream_a_infra_five.py' 'tests/unit/infrastructure/test_issue_10469_stream_a_infra_twenty.py' 'tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py' 'tests/unit/iuphar_target_class/test_cascade_candidate.py' 'tests/unit/iuphar_target_class/test_owner_admission_runtime.py' 'tests/unit/iuphar_target_class/test_owner_review_receipts.py' 'tests/unit/iuphar_target_class/test_rf000_target_classification.py' 'tests/unit/iuphar_target_class/test_rf112_admission_14807.py' 'tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py' 'tests/unit/iuphar_target_class/test_target_candidate_policy.py' 'tests/unit/scripts/engineering/ci/test_pr_lane_results_resource_routes.py' 'tests/unit/scripts/engineering/ci/test_pr_lane_results_rf115_routes.py' 'tests/unit/scripts/engineering/qa/test_requalify_external_resource_inventory.py' 'tests/unit/scripts/ops/test_target_classification_migration.py' 'tests/unit/scripts/ops/test_target_subclass_qualification.py' 'tests/unit/scripts/test_generate_contracts.py' -q --no-cov --tb=short --junitxml="$out/junit.xml" | tee "$out/pytest.log"
           rc=${PIPESTATUS[0]}
@@ -352,7 +352,7 @@ jobs:
           targeted_rc=${PIPESTATUS[0]}
           set -e
           printf 'pytest_exit=%s\ncoverage_exit=%s\narchitecture_exit=%s\nmypy_exit=%s\ncontract_generator_exit=%s\ncore_exit=%s\n6045_exit=%s\n' "$rc" "$cov_rc" "$arch_rc" "$mypy_rc" "$generator_rc" "$core_rc" "$targeted_rc" > "$out/exit-status.txt"
-          test "$(git rev-parse HEAD)" = 00a3b7f5c734abcd8f9c4d9e2b9ad5ce07055cd7
+          test "$(git rev-parse HEAD)" = 59b09b29485bec5b324a4276982f70c87d5b352b
           sha256sum -c "$out/source-test-files.sha256"
           for artifact in junit.xml coverage.xml architecture-junit.xml mypy.log contract-generator.log core-junit.xml 6045-junit.xml; do if [ -f "$out/$artifact" ]; then sha256sum "$out/$artifact"; fi; done > "$out/measurement.sha256"
           test "$rc" -eq 0 && test "$cov_rc" -eq 0 && test "$arch_rc" -eq 0 && test "$mypy_rc" -eq 0 && test "$generator_rc" -eq 0 && test "$core_rc" -eq 0 && test "$targeted_rc" -eq 0
@@ -360,7 +360,7 @@ jobs:
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: rf117-integrated-00a3b7f5
+          name: rf117-integrated-59b09b29
           path: reports/pytest/rf117-integrated/
           if-no-files-found: error
           retention-days: 7
