@@ -419,8 +419,11 @@ wrappers:
 ### 4.4.1 Hang / timeout playbook (`pytest-debug`)
 
 Repo default: `pytest-timeout` **60s**, `timeout_method = thread` in
-`pyproject.toml` (CI hang prevention). Do **not** raise the global default
-without a separate CI evidence issue / without increasing tech-debt budgets.
+`pyproject.toml` (CI hang prevention; required on Windows, where SIGALRM is
+unavailable). POSIX sessions override the method to `signal` in
+`tests/conftest.py`, so a timeout fails the test and a pytest-xdist worker
+stays alive. Do **not** raise the global default without a separate CI evidence
+issue / without increasing tech-debt budgets.
 
 When a test or IDE run looks “stuck”:
 
