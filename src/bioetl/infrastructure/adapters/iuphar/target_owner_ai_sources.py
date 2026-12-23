@@ -8,7 +8,7 @@ from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from io import BytesIO
 from pathlib import PurePosixPath
-from zipfile import BadZipFile, ZipFile
+from zipfile import BadZipFile, ZipFile, ZipInfo
 
 from bioetl.infrastructure.adapters.iuphar.target_owner_ai_authority import (
     OwnerAIReviewArtifacts,
@@ -38,7 +38,7 @@ def _member_name(value: object) -> str:
     return value
 
 
-def _verified_manifest(raw: bytes, archive: ZipFile) -> dict[str, str]:
+def _manifest_members(raw: bytes) -> dict[str, str]:
     manifest = _object(raw, "source manifest")
     files = manifest.get("files")
     if (
@@ -53,6 +53,30 @@ def _verified_manifest(raw: bytes, archive: ZipFile) -> dict[str, str]:
         if not isinstance(digest, str) or not _digest(digest):
             raise ValueError("Invalid AI source manifest digest")
         expected[name] = digest
+    return expected
+
+
+def _verify_archive_member(
+    archive: ZipFile, entry: ZipInfo, expected_digest: str
+) -> None:
+    mode = entry.external_attr >> 16
+    if (
+        entry.is_dir()
+        or entry.orig_filename != entry.filename
+        or stat.S_IFMT(mode) not in (0, stat.S_IFREG)
+        or entry.flag_bits & 1
+    ):
+        raise ValueError("AI source archive requires ordinary readable files")
+    digest = hashlib.sha256()
+    with archive.open(entry) as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    if entry.file_size == 0 or digest.hexdigest() != expected_digest:
+        raise ValueError("AI source archive payload differs from its manifest")
+
+
+def _verified_manifest(raw: bytes, archive: ZipFile) -> dict[str, str]:
+    expected = _manifest_members(raw)
     entries = archive.infolist()
     if (
         len(entries) != len(expected)
@@ -60,20 +84,7 @@ def _verified_manifest(raw: bytes, archive: ZipFile) -> dict[str, str]:
     ):
         raise ValueError("AI source archive differs from its complete unique manifest")
     for entry in entries:
-        mode = entry.external_attr >> 16
-        if (
-            entry.is_dir()
-            or entry.orig_filename != entry.filename
-            or stat.S_IFMT(mode) not in (0, stat.S_IFREG)
-            or entry.flag_bits & 1
-        ):
-            raise ValueError("AI source archive requires ordinary readable files")
-        digest = hashlib.sha256()
-        with archive.open(entry) as handle:
-            for block in iter(lambda: handle.read(1 << 20), b""):
-                digest.update(block)
-        if entry.file_size == 0 or digest.hexdigest() != expected[entry.filename]:
-            raise ValueError("AI source archive payload differs from its manifest")
+        _verify_archive_member(archive, entry, expected[entry.filename])
     return expected
 
 
@@ -92,6 +103,33 @@ def _json_pointer(document: object, pointer: object) -> object:
         except (IndexError, KeyError) as exc:
             raise ValueError("AI source pointer does not resolve") from exc
     return document
+
+
+def _same_uniprot_record(
+    reference: Mapping[str, object], uniprot: Mapping[str, object]
+) -> bool:
+    pointer = reference.get("json_pointer")
+    entry_pointer = uniprot.get("json_pointer")
+    name = reference.get("file", reference.get("raw_record"))
+    return (
+        isinstance(name, str)
+        and isinstance(uniprot.get("file"), str)
+        and name.replace("\\", "/") == str(uniprot["file"]).replace("\\", "/")
+        and reference.get("sha256") == uniprot.get("sha256")
+        and isinstance(pointer, str)
+        and isinstance(entry_pointer, str)
+        and (pointer == entry_pointer or pointer.startswith(entry_pointer + "/"))
+    )
+
+
+def _same_go_record(record: object, card: Mapping[str, str]) -> bool:
+    return (
+        isinstance(record, dict)
+        and record.get("geneProductId") == "UniProtKB:" + card["accession"]
+        and str(record.get("taxonId")) == card["taxon"]
+        and record.get("qualifier") == "enables"
+        and isinstance(record.get("goId"), str)
+    )
 
 
 class AIReviewSourceBundle:
@@ -141,27 +179,8 @@ class AIReviewSourceBundle:
         count = 0
         if "file" in value or "raw_record" in value:
             record = self.reference(value)
-            pointer = value.get("json_pointer")
-            entry_pointer = uniprot.get("json_pointer")
-            name = value.get("file", value.get("raw_record"))
-            same_uniprot_record = (
-                isinstance(name, str)
-                and isinstance(uniprot.get("file"), str)
-                and name.replace("\\", "/") == str(uniprot["file"]).replace("\\", "/")
-                and value.get("sha256") == uniprot.get("sha256")
-                and isinstance(pointer, str)
-                and isinstance(entry_pointer, str)
-                and (
-                    pointer == entry_pointer or pointer.startswith(entry_pointer + "/")
-                )
-            )
-            same_go_record = (
-                isinstance(record, dict)
-                and record.get("geneProductId") == "UniProtKB:" + card["accession"]
-                and str(record.get("taxonId")) == card["taxon"]
-                and record.get("qualifier") == "enables"
-                and isinstance(record.get("goId"), str)
-            )
+            same_uniprot_record = _same_uniprot_record(value, uniprot)
+            same_go_record = _same_go_record(record, card)
             count = int(same_uniprot_record or same_go_record)
         return count + sum(
             self.exact_protein_references(item, card, uniprot)

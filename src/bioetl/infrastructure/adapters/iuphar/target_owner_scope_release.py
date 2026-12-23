@@ -105,9 +105,13 @@ def _require_admissible_prestate(
         if row["decision_id"] not in approved:
             continue
         state = obj(native[str(row["target_id"])]["pre_owner_state"])
-        evidence = obj(json.loads(str(state["target_subclass_evidence"])))
-        if evidence.get("admission") == "No-Go":
+        if _prior_no_go(state):
             raise ValueError("RF113 scope write gate includes a prior No-Go source")
+
+
+def _prior_no_go(state: Mapping[str, object]) -> bool:
+    evidence = obj(json.loads(str(state["target_subclass_evidence"])))
+    return evidence.get("admission") == "No-Go"
 
 
 def verify_rf113_scope_review(
@@ -180,6 +184,8 @@ def _authorization(
     status = (
         "APPLY"
         if decision_id in approved
+        else "HOLD_PRIOR_NO_GO"
+        if _prior_no_go(state)
         else "APPROVED_NO_WRITE_GATE"
         if row["scope_verdict"] == "ELIGIBLE"
         else "HOLD_UNVERIFIED_EC_GROUPS"
