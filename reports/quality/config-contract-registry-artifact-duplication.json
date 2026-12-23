@@ -260,7 +260,7 @@
   "max_group_size": 7,
   "pattern_file_counts": {
     "configs/**/*.csv": 11,
-    "configs/**/*.json": 474,
+    "configs/**/*.json": 488,
     "configs/**/*.yaml": 235,
     "docs/04-reference/contracts/**/*.md": 11,
     "reports/quality/*contract*.json": 5,
@@ -278,13 +278,13 @@
   "scan_root": ".",
   "schema_version": 1,
   "scope_file_counts": {
-    "config": 668,
+    "config": 682,
     "contract": 52,
     "golden": 30,
     "quality_report": 8,
     "registry": 26
   },
-  "total_files": 784,
+  "total_files": 798,
   "tracked_extensions": [
     ".csv",
     ".json",
