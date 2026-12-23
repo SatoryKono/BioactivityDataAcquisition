@@ -1,4 +1,4 @@
-name: Nightly / Protein class Silver canonical identifier proof
+name: Nightly / Canonical current-main generation for Target PRs
 on:
   workflow_dispatch:
 permissions:
@@ -6,63 +6,298 @@ permissions:
 env:
   BIOETL_ARTIFACT_TEST_SELECTION: ci
   HYPOTHESIS_PROFILE: ci
+  PYTHONDONTWRITEBYTECODE: '1'
 jobs:
-  protein-class-silver:
+  key-generated:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: daf9486979d4504cff18ba86fabc198001585c73
+          ref: 76b04aecf4b8143ae1492e1f8eca7894b52f7c02
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
-      - name: Verify exact source and test identities
+      - name: Verify source and base
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = daf9486979d4504cff18ba86fabc198001585c73
-          test "$(git rev-parse HEAD^{tree})" = 424d132a55b3e2e921b2004d5056c77904afb4c5
-          test "$(git rev-parse HEAD:src)" = 4ed7b83156878fbc458a24c35ff73cd468a9f6f0
-          test "$(git rev-parse HEAD:src/iuphar_target_class)" = 9d399759ec5a93b8d7ce66d136217749f32aed3b
-          test "$(git rev-parse HEAD:src/bioetl)" = a2059830014e7780e9627264fc36f6e22f4994a9
-          test "$(git rev-parse HEAD:src/iuphar_target_class/candidate_protein_class.py)" = a8710d7f3b8cf61b55b95e1430868146c6b3edf9
-          test "$(git rev-parse HEAD:tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py)" = d148d2a10aa67edfa9d4fc6844e7590d2200fb60
-          test "$(git rev-parse HEAD:tests/unit/application/pipelines/chembl/test_target_protein_classification_transformer.py)" = 87c4d36e61b591d86527b6ac66cde972d5100611
-          test "$(git rev-parse HEAD:tests/fixtures/iuphar/target-classification-rf005/protein-class-silver-row.json)" = 2162ecb5ad651764d101e72f43b43badf54d79ff
-          test "$(git rev-parse HEAD:tests/conftest.py)" = ad4d8b918c34b9a5e584e5ab4be13b3ad0fe3dc2
+          test "$(git rev-parse HEAD)" = 76b04aecf4b8143ae1492e1f8eca7894b52f7c02
+          test "$(git rev-parse HEAD^{tree})" = 41e303fea0ea0e8f44b4e2ff2024771ee5daca6c
+          test "$(git rev-parse HEAD:src/bioetl)" = 80c67795d1d3d33493df6f2220099f9d0cd5d5b3
+          test "$(git rev-parse HEAD:configs/quality/external-resource-requalification-15159-v40-silver-rf117.json)" = 3e0d5505248fb8a21b8b85ecea27e10b4b2aa40e
+          git merge-base --is-ancestor cde0a0ff88d9f0a05e58f72c178995685870fbbf HEAD
+          test "$(git rev-parse origin/main)" = cde0a0ff88d9f0a05e58f72c178995685870fbbf
           test -z "$(git status --porcelain)"
-          out=reports/pytest/protein-class-silver
+          out=reports/pytest/rebind-generated
           mkdir -p "$out"
           git rev-parse HEAD > "$out/source-sha.txt"
-          git ls-tree HEAD src src/bioetl src/iuphar_target_class > "$out/git-objects.txt"
-          git ls-tree HEAD src/iuphar_target_class/candidate_protein_class.py tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py tests/unit/application/pipelines/chembl/test_target_protein_classification_transformer.py tests/fixtures/iuphar/target-classification-rf005/protein-class-silver-row.json tests/conftest.py >> "$out/git-objects.txt"
-          sha256sum src/iuphar_target_class/candidate_protein_class.py tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py tests/unit/application/pipelines/chembl/test_target_protein_classification_transformer.py tests/fixtures/iuphar/target-classification-rf005/protein-class-silver-row.json tests/conftest.py > "$out/source-test-files.sha256"
+          git rev-parse HEAD^{tree} > "$out/tree.txt"
+          git rev-parse HEAD:src/bioetl > "$out/source-git-tree.txt"
+          printf '%s\n' 'cde0a0ff88d9f0a05e58f72c178995685870fbbf' > "$out/catalog-base.txt"
+          sha256sum configs/quality/external-resource-requalification-15159-v40-silver-rf117.json > "$out/review-manifest.sha256"
       - uses: SatoryKono/BioactivityDataAcquisition/.github/actions/setup-python-uv@e890a12b5232f1feb50722de6433c7391bc30a7d
         with:
-          python-version: '3.12'
+          python-version: '3.13'
           uv-extras: dev
-      - name: Scoped functional and strict checks
+      - name: Canonical generation and corresponding checks
         run: |
           set -euo pipefail
-          out=reports/pytest/protein-class-silver
-          set +e
-          COVERAGE_FILE="$out/.coverage" uv run --frozen --no-build coverage run --branch --source=src/iuphar_target_class -m pytest tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py tests/unit/application/pipelines/chembl/test_target_protein_classification_transformer.py -q --no-cov --tb=short --junitxml="$out/junit.xml" | tee "$out/pytest.log"
-          rc=${PIPESTATUS[0]}
-          COVERAGE_FILE="$out/.coverage" uv run --frozen --no-build coverage xml --include="*/src/iuphar_target_class/candidate_protein_class.py" -o "$out/coverage.xml" | tee "$out/coverage.log"
-          cov_rc=${PIPESTATUS[0]}
-          uv run --frozen --no-build mypy --strict src/iuphar_target_class/candidate_protein_class.py | tee "$out/mypy.log"
-          mypy_rc=${PIPESTATUS[0]}
-          set -e
-          printf 'pytest_exit=%s\ncoverage_exit=%s\nmypy_exit=%s\n' "$rc" "$cov_rc" "$mypy_rc" > "$out/exit-status.txt"
-          test "$(git rev-parse HEAD)" = daf9486979d4504cff18ba86fabc198001585c73
-          sha256sum -c "$out/source-test-files.sha256"
-          for artifact in junit.xml coverage.xml mypy.log; do if [ -f "$out/$artifact" ]; then sha256sum "$out/$artifact"; fi; done > "$out/measurement.sha256"
-          test "$rc" -eq 0 && test "$cov_rc" -eq 0 && test "$mypy_rc" -eq 0
-      - name: Upload actual raw scoped evidence
+          out=reports/pytest/rebind-generated
+          exec > >(tee "$out/generators.log") 2>&1
+          set -x
+          uv run --frozen --no-build python -m scripts.engineering.qa.requalify_external_resource_inventory --review configs/quality/external-resource-requalification-15159-v40-silver-rf117.json --update
+          uv run --frozen --no-build python -m scripts.engineering.qa.requalify_external_resource_inventory --review configs/quality/external-resource-requalification-15159-v40-silver-rf117.json --check
+          uv run --frozen --no-build python -m scripts.engineering.qa.refresh_governance_artifacts
+          uv run --frozen --no-build python -m scripts.engineering.qa refresh-ci-drift-families --update --test-gov --flaky-fingerprint --evidence --remote-main
+          uv run --frozen --no-build python -m scripts.engineering.qa.report_topology_source_binding --update
+          uv run --frozen --no-build python -m scripts.docs passports generate
+          uv run --frozen --no-build python -m scripts.engineering.qa.refresh_governance_artifacts --check
+          uv run --frozen --no-build python -m scripts.engineering.qa refresh-ci-drift-families --check --test-gov --flaky-fingerprint --evidence --remote-main
+          uv run --frozen --no-build python -m scripts.engineering.qa.report_topology_source_binding --check
+          uv run --frozen --no-build python -m scripts.docs passports check
+          uv run --frozen --no-build python -m scripts.docs check-links
+          uv run --frozen --no-build python -m scripts.engineering.qa.requalify_external_resource_inventory --review configs/quality/external-resource-requalification-15159-v40-silver-rf117.json --check
+          git diff --check
+          test "$(git rev-parse HEAD)" = 76b04aecf4b8143ae1492e1f8eca7894b52f7c02
+          git diff --exit-code HEAD -- src/ scripts/ tests/ .github/
+          printf "generator_exit=0\n" > "$out/generator-status.txt"
+      - name: Actual focused and shadow checks
+        run: |
+          set -euo pipefail
+          out=reports/pytest/rebind-generated
+          uv run --frozen --no-build python -m pytest tests/integration/composite/test_target_candidate_post_join.py tests/unit/composition/test_target_silver_materialization.py tests/unit/scripts/engineering/ci/test_pr_lane_results_resource_routes.py -q --no-cov --tb=short --junitxml="$out/junit.xml" | tee "$out/pytest.log"
+          mapfile -t changed < <(git diff --name-only cde0a0ff88d9f0a05e58f72c178995685870fbbf)
+          args=()
+          for path in "${changed[@]}"; do args+=(--changed-file "$path"); done
+          uv run --frozen --no-build python -m scripts.engineering.ci.pr_lane_results shadow-compare "${args[@]}" --output "$out/shadow.json"
+          sha256sum "$out/junit.xml" "$out/shadow.json" > "$out/measurement.sha256"
+          printf "pytest_exit=0\nshadow_exit=0\n" > "$out/tests-status.txt"
+      - name: Collect only approved generated files
+        if: always() && !cancelled()
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import fnmatch
+          import hashlib
+          import shutil
+          import subprocess
+          import sys
+          out = Path('reports/pytest/rebind-generated')
+          out.mkdir(parents=True, exist_ok=True)
+          allowed = (
+              'configs/quality/external_resource_inventory.json',
+              'configs/quality/external_resource_inventory/part-*.json',
+              'configs/quality/scripts_inventory_manifest.json',
+              'configs/quality/technical_debt_audit_registry.yaml',
+              'docs/02-architecture/generated/module-dependency-map.json',
+              'docs/02-architecture/generated/module-dependency-map.md',
+              'docs/02-architecture/current-state-inventory.md',
+              'docs/reports/evidence/project-package-topology/SUMMARY.md',
+              'docs/04-reference/passports/completeness-report.json',
+              'docs/04-reference/passports/generated/pipelines/*.json',
+              'docs/04-reference/passports/generated/workflows/*.json',
+              'docs/04-reference/passports/workflows/*.md',
+              'reports/quality/external-resource-inventory.md',
+              'reports/quality/source-tree-manifest.json',
+              'reports/quality/module-coverage-inventory.json',
+              'reports/quality/test-governance-current.json',
+              'reports/quality/test-fixture-asset-duplication.json',
+              'reports/quality/*hotspot*family*.json',
+              'reports/quality/*dead-code*.json',
+              'reports/quality/architecture-quality-scorecard.json',
+              'reports/quality/config-surface-backlog.json',
+              'reports/quality/live-residual-snapshot.json',
+              'reports/quality/debt-governance-gates.json',
+              'reports/quality/debt-governance-gates.md',
+              'reports/quality/architecture-debt-remote-main-baseline.json',
+              'reports/quality/architecture-debt-remote-main-baseline.md',
+              'reports/quality/low-coverage-6045-revalidation.xml',
+              'reports/quality/low-coverage-targeted-tests-6045.json',
+              'reports/quality/issue-5272-application-core-coverage-closeout.json',
+              'reports/quality/issue-5376-coverage-tail-closeout.json',
+              'reports/quality/flaky-test-burndown-review.json',
+              'reports/quality/total-tech-debt-audit-main-current.md',
+              'reports/quality/test-bootstrap-fixture-scope-profile.json',
+              'reports/quality/quality-move-qm08/publication-provenance.json',
+          )
+          changed = subprocess.check_output(['git', 'diff', '--name-only', '-z', 'HEAD']).decode().split('\0')
+          untracked = subprocess.check_output(['git', 'ls-files', '--others', '--exclude-standard', '-z']).decode().split('\0')
+          paths = sorted(set(changed + untracked) - {''})
+          (out / 'changed-paths.txt').write_text('\n'.join(paths) + '\n')
+          bad = [p for p in paths if not any(fnmatch.fnmatchcase(p, pattern) for pattern in allowed)]
+          if bad:
+              (out / 'unexpected-paths.txt').write_text('\n'.join(bad) + '\n')
+              print('Unexpected generator outputs:', bad, file=sys.stderr)
+          for name in paths:
+              if name in bad:
+                  continue
+              source = Path(name)
+              if not source.is_file() or source.is_symlink():
+                  raise SystemExit(f'Not a regular generated file: {name}')
+              target = out / 'generated' / name
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(source, target)
+          with (out / 'generated.sha256').open('w') as handle:
+              for path in sorted((out / 'generated').rglob('*')):
+                  if path.is_file():
+                      handle.write(f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(out).as_posix()}\n')
+          if bad:
+              raise SystemExit(1)
+          PY
+      - name: Upload generated outputs and receipts
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: target-protein-class-silver-daf94869-coverage-retry
-          path: reports/pytest/protein-class-silver/
+          name: target-current-main-rebind-key-76b04aec
+          path: reports/pytest/rebind-generated/
+          if-no-files-found: error
+          retention-days: 7
+  ai-generated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ce348a53f50e70f325ba2458e50b1201499687fe
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Verify source and base
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = ce348a53f50e70f325ba2458e50b1201499687fe
+          test "$(git rev-parse HEAD^{tree})" = 5c8964641ebca6f7ad9bc10f71470b6c739e2e16
+          test "$(git rev-parse HEAD:src/bioetl)" = 5aeaca17010031178c5052c52dd03d19fec13b53
+          test "$(git rev-parse HEAD:configs/quality/external-resource-requalification-15158-ai-scope-main-rebind.json)" = 578b2766bb2e42e98b1ff419a9f8c4789417cae6
+          git merge-base --is-ancestor cde0a0ff88d9f0a05e58f72c178995685870fbbf HEAD
+          test "$(git rev-parse origin/main)" = cde0a0ff88d9f0a05e58f72c178995685870fbbf
+          test -z "$(git status --porcelain)"
+          out=reports/pytest/rebind-generated
+          mkdir -p "$out"
+          git rev-parse HEAD > "$out/source-sha.txt"
+          git rev-parse HEAD^{tree} > "$out/tree.txt"
+          git rev-parse HEAD:src/bioetl > "$out/source-git-tree.txt"
+          printf '%s\n' 'cde0a0ff88d9f0a05e58f72c178995685870fbbf' > "$out/catalog-base.txt"
+          sha256sum configs/quality/external-resource-requalification-15158-ai-scope-main-rebind.json > "$out/review-manifest.sha256"
+          test "$(sha256sum configs/quality/external-resource-requalification-15158-ai-scope-main-rebind.json | cut -d ' ' -f 1)" = d51dbf1c3a5e78ed1d36c97b5dacd08d4f1c62a74fc2da27ee0c549316edae48
+      - uses: SatoryKono/BioactivityDataAcquisition/.github/actions/setup-python-uv@e890a12b5232f1feb50722de6433c7391bc30a7d
+        with:
+          python-version: '3.13'
+          uv-extras: dev
+      - name: Canonical generation and corresponding checks
+        run: |
+          set -euo pipefail
+          out=reports/pytest/rebind-generated
+          exec > >(tee "$out/generators.log") 2>&1
+          set -x
+          uv run --frozen --no-build python -m scripts.engineering.qa.requalify_external_resource_inventory --review configs/quality/external-resource-requalification-15158-ai-scope-main-rebind.json --update
+          uv run --frozen --no-build python -m scripts.engineering.qa.requalify_external_resource_inventory --review configs/quality/external-resource-requalification-15158-ai-scope-main-rebind.json --check
+          uv run --frozen --no-build python -m scripts.engineering.qa report-module-coverage --allow-missing-coverage-xml
+          uv run --frozen --no-build python -m scripts.engineering.qa report-dep-map
+          uv run --frozen --no-build python -m scripts.engineering.repo check-inventory --update --manifest configs/quality/scripts_inventory_manifest.json
+          uv run --frozen --no-build python -m scripts.engineering.qa refresh-ci-drift-families --update --test-gov --flaky-fingerprint --remote-main
+          uv run --frozen --no-build python -m scripts.engineering.qa.report_topology_source_binding --update
+          uv run --frozen --no-build python -m scripts.engineering.qa refresh-ci-drift-families --update --evidence
+          uv run --frozen --no-build python -m scripts.engineering.qa report-module-coverage --check --allow-missing-coverage-xml
+          uv run --frozen --no-build python -m scripts.engineering.qa report-dep-map --check
+          uv run --frozen --no-build python -m scripts.engineering.repo check-inventory --check --manifest configs/quality/scripts_inventory_manifest.json
+          uv run --frozen --no-build python -m scripts.engineering.qa refresh-ci-drift-families --check --test-gov --flaky-fingerprint --remote-main --evidence
+          uv run --frozen --no-build python -m scripts.engineering.qa.report_topology_source_binding --check
+          uv run --frozen --no-build python -m scripts.engineering.qa.requalify_external_resource_inventory --review configs/quality/external-resource-requalification-15158-ai-scope-main-rebind.json --check
+          git diff --check
+          test "$(git rev-parse HEAD)" = ce348a53f50e70f325ba2458e50b1201499687fe
+          git diff --exit-code HEAD -- src/ scripts/ tests/ .github/
+          printf "generator_exit=0\n" > "$out/generator-status.txt"
+      - name: Actual focused and shadow checks
+        run: |
+          set -euo pipefail
+          out=reports/pytest/rebind-generated
+          uv run --frozen --no-build python -m pytest tests/unit/iuphar_target_class/test_owner_ai_review_receipts.py tests/unit/iuphar_target_class/test_owner_rf113_scope.py tests/unit/scripts/engineering/ci/test_pr_lane_results_resource_routes.py -q --no-cov --tb=short --junitxml="$out/junit.xml" | tee "$out/pytest.log"
+          mapfile -t changed < <(git diff --name-only cde0a0ff88d9f0a05e58f72c178995685870fbbf)
+          args=()
+          for path in "${changed[@]}"; do args+=(--changed-file "$path"); done
+          uv run --frozen --no-build python -m scripts.engineering.ci.pr_lane_results shadow-compare "${args[@]}" --output "$out/shadow.json"
+          sha256sum "$out/junit.xml" "$out/shadow.json" > "$out/measurement.sha256"
+          printf "pytest_exit=0\nshadow_exit=0\n" > "$out/tests-status.txt"
+      - name: Collect only approved generated files
+        if: always() && !cancelled()
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import fnmatch
+          import hashlib
+          import shutil
+          import subprocess
+          import sys
+          out = Path('reports/pytest/rebind-generated')
+          out.mkdir(parents=True, exist_ok=True)
+          allowed = (
+              'configs/quality/external_resource_inventory.json',
+              'configs/quality/external_resource_inventory/part-*.json',
+              'configs/quality/scripts_inventory_manifest.json',
+              'configs/quality/technical_debt_audit_registry.yaml',
+              'docs/02-architecture/generated/module-dependency-map.json',
+              'docs/02-architecture/generated/module-dependency-map.md',
+              'docs/02-architecture/current-state-inventory.md',
+              'docs/reports/evidence/project-package-topology/SUMMARY.md',
+              'docs/04-reference/passports/completeness-report.json',
+              'docs/04-reference/passports/generated/pipelines/*.json',
+              'docs/04-reference/passports/generated/workflows/*.json',
+              'docs/04-reference/passports/workflows/*.md',
+              'reports/quality/external-resource-inventory.md',
+              'reports/quality/source-tree-manifest.json',
+              'reports/quality/module-coverage-inventory.json',
+              'reports/quality/test-governance-current.json',
+              'reports/quality/test-fixture-asset-duplication.json',
+              'reports/quality/*hotspot*family*.json',
+              'reports/quality/*dead-code*.json',
+              'reports/quality/architecture-quality-scorecard.json',
+              'reports/quality/config-surface-backlog.json',
+              'reports/quality/live-residual-snapshot.json',
+              'reports/quality/debt-governance-gates.json',
+              'reports/quality/debt-governance-gates.md',
+              'reports/quality/architecture-debt-remote-main-baseline.json',
+              'reports/quality/architecture-debt-remote-main-baseline.md',
+              'reports/quality/low-coverage-6045-revalidation.xml',
+              'reports/quality/low-coverage-targeted-tests-6045.json',
+              'reports/quality/issue-5272-application-core-coverage-closeout.json',
+              'reports/quality/issue-5376-coverage-tail-closeout.json',
+              'reports/quality/flaky-test-burndown-review.json',
+              'reports/quality/total-tech-debt-audit-main-current.md',
+              'reports/quality/test-bootstrap-fixture-scope-profile.json',
+              'reports/quality/quality-move-qm08/publication-provenance.json',
+          )
+          changed = subprocess.check_output(['git', 'diff', '--name-only', '-z', 'HEAD']).decode().split('\0')
+          untracked = subprocess.check_output(['git', 'ls-files', '--others', '--exclude-standard', '-z']).decode().split('\0')
+          paths = sorted(set(changed + untracked) - {''})
+          (out / 'changed-paths.txt').write_text('\n'.join(paths) + '\n')
+          bad = [p for p in paths if not any(fnmatch.fnmatchcase(p, pattern) for pattern in allowed)]
+          if bad:
+              (out / 'unexpected-paths.txt').write_text('\n'.join(bad) + '\n')
+              print('Unexpected generator outputs:', bad, file=sys.stderr)
+          for name in paths:
+              if name in bad:
+                  continue
+              source = Path(name)
+              if not source.is_file() or source.is_symlink():
+                  raise SystemExit(f'Not a regular generated file: {name}')
+              target = out / 'generated' / name
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(source, target)
+          with (out / 'generated.sha256').open('w') as handle:
+              for path in sorted((out / 'generated').rglob('*')):
+                  if path.is_file():
+                      handle.write(f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(out).as_posix()}\n')
+          if bad:
+              raise SystemExit(1)
+          PY
+      - name: Upload generated outputs and receipts
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: target-current-main-rebind-ai-ce348a53
+          path: reports/pytest/rebind-generated/
           if-no-files-found: error
           retention-days: 7
