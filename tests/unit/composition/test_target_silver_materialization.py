@@ -86,6 +86,84 @@ def test_v37_hash_is_bound_to_physical_silver(table: str, plain_id: bool) -> Non
         assert row_hash({**persisted, field: "forged"}) != persisted["content_hash"]
 
 
+@pytest.mark.parametrize("table", ["composite/target", "composite_target"])
+@pytest.mark.parametrize("plain_id", ["absent", "null", "equal"])
+def test_v40_hash_binds_the_complete_registered_silver_shape(table, plain_id):
+    stage = CompositeTargetClassification(
+        SimpleNamespace(mode="enrich"),
+        table_contract="4.0.0",
+        gold_contract_version="2.0.0",
+        materialize_silver=target_v33_silver_materializer(
+            table, contract="4.0.0", mode="enrich"
+        ),
+    )
+    original = {
+        "_dq_warn": False,
+        "_dq_error": False,
+        "_index": 0,
+        "_source_providers": '["chembl"]',
+        "_enrichment_status": "{}",
+        "entity_id": "chembl:CHEMBL2490",
+        "chembl.target.target_id": "CHEMBL2490",
+        "target_classification_owner": COMPOSITE_CLASSIFICATION_OWNER,
+        SOURCE_HASH_FIELD: "1" * 64,
+        "content_hash": "2" * 64,
+        "effective_class": "Receptor",
+        "effective_subclasses": "[]",
+        "target_subclass_family_catalog_sha256": "3" * 64,
+    }
+    if plain_id != "absent":
+        original["target_id"] = None if plain_id == "null" else "CHEMBL2490"
+    frame = pl.DataFrame([original])
+    encoded = stage.refresh_content_hash(frame)
+    actual = materialize_merged_silver_schema(
+        encoded.to_dicts(),
+        schema=StorageBundle._COMPOSITE_GOLD_SCHEMAS[table],
+        table_name=table,
+    )
+    persisted = actual.to_pylist()[0]
+    assert (
+        persisted["target_id"] == persisted["chembl.target.target_id"] == "CHEMBL2490"
+    )
+    assert persisted["content_hash"] == row_hash(persisted)
+    assert persisted["content_hash"] != original["content_hash"]
+    assert set(StorageBundle.composite_target_gold_schema().to_schema().columns) <= set(
+        encoded.columns
+    )
+    for key in (
+        "effective_class",
+        "effective_subclasses",
+        SOURCE_HASH_FIELD,
+        "target_subclass_family_catalog_sha256",
+    ):
+        assert persisted[key] == original[key]
+    assert stage.refresh_content_hash(encoded).to_dicts() == encoded.to_dicts()
+    assert frame.to_dicts() == [original]
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        [{"target_id": "CHEMBL1", "chembl.target.target_id": "CHEMBL2"}],
+        [{"target_id": None, "chembl.target.target_id": None}],
+        [
+            {"chembl.target.target_id": "CHEMBL1"},
+            {"chembl.target.target_id": "CHEMBL1"},
+        ],
+        [{"target_id": "NOT_A_TARGET"}],
+        [{"target_id": "CHEMBL0001"}],
+        [{"target_id": "CHEMBL0"}],
+    ],
+)
+def test_v40_materializer_rejects_invalid_target_identity(rows):
+    materializer = target_v33_silver_materializer(
+        "composite/target", contract="4.0.0", mode="enrich"
+    )
+    assert materializer is not None
+    with pytest.raises(ValueError, match="candidate target identity"):
+        materializer(pl.DataFrame(rows))
+
+
 @pytest.mark.parametrize(
     ("contract", "mode", "enabled"),
     [
@@ -93,7 +171,8 @@ def test_v37_hash_is_bound_to_physical_silver(table: str, plain_id: bool) -> Non
         ("3.7.0", "shadow", False),
         ("3.3.0", "shadow", False),
         ("3.6.0", "enrich", False),
-        ("4.0.0", "enrich", False),
+        ("4.0.0", "enrich", True),
+        ("4.0.0", "shadow", False),
     ],
 )
 def test_materializer_contract_boundary(
