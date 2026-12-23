@@ -15,6 +15,10 @@ from bioetl.domain.normalization.target_owner_review import (
     OWNER_REVIEW_SHA256,
     OwnerReview,
 )
+from bioetl.infrastructure.adapters.iuphar.target_owner_ai_authority import (
+    AI_REVIEW_AUTHORITY,
+    AI_REVIEW_SCHEMA,
+)
 
 # Exact review intake package delivered for the 979 owner decisions on 2026-12-22.
 REVIEW_PACKAGE_SHA256 = "5c49398171a187759b2b2da2810aa6dd03c03e619ffcc65de74802dc68362f6e"  # pragma: allowlist secret
@@ -34,9 +38,14 @@ def _actor(data: Mapping[str, object], name: str) -> str:
 def _verify_review_header(
     review: Mapping[str, object], policy: CandidatePolicy
 ) -> tuple[str, str]:
+    ai_review = review.get("schema") == AI_REVIEW_SCHEMA
     expected = {
-        "schema": "bioetl_owner_independent_review_v2",
-        "authority": "formal-independent-scientific-adjudication",
+        "schema": AI_REVIEW_SCHEMA
+        if ai_review
+        else "bioetl_owner_independent_review_v2",
+        "authority": AI_REVIEW_AUTHORITY
+        if ai_review
+        else "formal-independent-scientific-adjudication",
         "status": "FINAL",
         "owner_release_sha256": OWNER_REVIEW_SHA256,
         "review_package_sha256": REVIEW_PACKAGE_SHA256,

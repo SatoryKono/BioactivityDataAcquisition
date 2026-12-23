@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "c2e253071282359428e0afec6faa375ff8a78e60",
+  "source_ref": "84b8b72395bbb1b2e62110d88c88a4f33947ae1a",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_owner_projection.py": "Dispatches to the distinct verified RF113 scope before the original immutable owner projection. No external resource use.",
+    "src/bioetl/domain/normalization/target_owner_qualification.py": "Retains the existing in-memory qualification lock and sealed projections, while keeping scoped dispositions separately recorded. No new resource acquisition or lifetime.",
+    "src/bioetl/domain/normalization/target_owner_scope.py": "Checks exact native before-state, identity, source, operation and authority in memory. Registers scope-specific seals only on verified standalone layers; no storage or provider IO.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_release.py": "Binds an already verified independent scope to its original release context. No external resource acquisition; the existing context manager retains cleanup ownership.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_scope_decisions.py": "Derives source-bound scientific decisions and exact standalone layer guards from supplied immutable evidence. No acquisition or resource lifetime changes.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_scope_gate.py": "Verifies exact scope receipt and distinct owner write authority from byte inputs. No external resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_scope_inputs.py": "Validates native ledgers and scope approval bytes; receipt reading is supplied by caller and uses the existing scoped local reader. No external provider connection.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_scope_release.py": "Constructs immutable verified standalone qualification requests with the existing typed correction field contract and excludes prior No-Go sources from write authority. No external IO or retained resource.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_scope_sources.py": "Reads digest-verified immutable wave archives exclusively from in-memory BytesIO in a with-managed ZipFile; member bytes and defused XML are parsed in memory without filesystem extraction, provider acquisition or retained resource."
+  }
+}
