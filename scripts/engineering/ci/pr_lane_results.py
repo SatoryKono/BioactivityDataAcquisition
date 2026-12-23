@@ -43,6 +43,9 @@ _TARGET_EC_CONTRACT_TEST = "tests/contract/test_target_ec_axis.py"
 _RF211_TAXONOMY_INVENTORY_TEST = (
     "tests/unit/iuphar_target_class/test_rf211_taxonomy_inventory.py"
 )
+_RF117_COMPOSITE_CHANNEL_PRIORITY_TEST = (
+    "tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py"
+)
 
 SUCCESS = "success"
 FAILURE = "failure"
@@ -1257,6 +1260,28 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             _TARGET_EC_INTEGRATION_TEST,
         ),
     ),
+    **dict.fromkeys(
+        (
+            "src/bioetl/application/composite/helpers/candidate_cascade_features.py",
+            "src/bioetl/domain/contracts/gold/composite_target_v200.py",
+            "src/bioetl/domain/normalization/target_channel_priority.py",
+            "src/bioetl/infrastructure/adapters/iuphar/adapter_subclass_fields.py",
+            "src/bioetl/infrastructure/adapters/iuphar/channel_priority_projection.py",
+            "tests/fixtures/iuphar/target-classification-rf117/channel-priority-four.json",
+        ),
+        (_RF117_COMPOSITE_CHANNEL_PRIORITY_TEST,),
+    ),
+    "src/bioetl/domain/normalization/target_reviewed_accession_alias.py": (
+        _RF117_COMPOSITE_CHANNEL_PRIORITY_TEST,
+        "tests/unit/application/composite/test_target_classification_bundle_13524.py",
+    ),
+    "src/bioetl/domain/normalization/target_cascade_validation.py": (
+        "tests/unit/domain/normalization/test_target_cascade_qualified_scope.py",
+        "tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py",
+    ),
+    "tests/fixtures/iuphar/target-classification-rf117/cascade-qualified-two.json": (
+        "tests/unit/domain/normalization/test_target_cascade_qualified_scope.py",
+    ),
     "src/bioetl/domain/normalization/target_subclass_decision.py": (
         COMPOSITE_TARGET_POST_JOIN_TEST,
     ),
@@ -1794,7 +1819,6 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "tests/fixtures/golden/gold/iuphar_extended_contracts_v1.json",
             "tests/contract/_gold_schema_snapshot_registry.py",
             "src/bioetl/domain/contracts/gold/composite_bioassay.py",
-            "src/bioetl/domain/contracts/gold/composite_target_v120.py",
             "src/bioetl/domain/contracts/gold/composite_target_v130.py",
             "src/bioetl/domain/contracts/gold/_chembl_target_lookup_schemas.py",
             "src/bioetl/domain/contracts/gold/chembl_target_classification.py",
@@ -1806,6 +1830,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
             COMPOSITE_TARGET_VERSIONED_BOOTSTRAP_TEST,
         ),
+    ),
+    "src/bioetl/domain/contracts/gold/composite_target_v120.py": (
+        GOLD_SCHEMA_SNAPSHOT_TEST,
+        IUPHAR_EXTENDED_CONTRACT_TEST,
+        CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
+        COMPOSITE_TARGET_VERSIONED_BOOTSTRAP_TEST,
+        _RF117_COMPOSITE_CHANNEL_PRIORITY_TEST,
     ),
     "configs/contracts/composite/target.yaml": (
         CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
@@ -3244,6 +3275,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external-resource-requalification-15159-v40-operational.json",
             "configs/quality/external-resource-requalification-15159-v37-joined-identity.json",
             "configs/quality/external-resource-requalification-15199-main-sync.json",
+            "configs/quality/external-resource-requalification-15199-rf117-final.json",
             "configs/quality/external-resource-requalification-15153-15156.json",
             "configs/quality/external_resource_inventory_issue14566_review.json",
             "configs/quality/external_resource_inventory_issue14387_review.json",

@@ -287,6 +287,8 @@ regexes = [
     '''^(?:\n)?[ \t]*"src/bioetl/infrastructure/config/settings_api\.py"[ \t]*:[ \t]*"0ccc69a464adf3d42863fc26dcc505d4b8019e8d",?[ \t]*\r?$''',
     # #15159: exact reviewed accession alias public source blob.
     '''^(?:\n)?[ \t]*"src/bioetl/domain/normalization/target_reviewed_accession_alias\.py"[ \t]*:[ \t]*"f40121b7bea3cf25ad4279b609a5cad852c62221",?[ \t]*\r?$''',
+    # Qualified V40 witness update: exact source_files Git blob.
+    '''^(?:\n)?[ \t]*"src/bioetl/domain/normalization/target_reviewed_accession_alias\.py"[ \t]*:[ \t]*"8266769d897c7acf7a3ea7ee221d660a9f79871d",?[ \t]*\r?$''',
     # #14173: current inventory source_files OID for settings_api.py (not a credential).
     '''^(?:\n)?[ \t]*"src/bioetl/infrastructure/config/settings_api\.py"[ \t]*:[ \t]*"a2c11b3149f7bc268100856972f0360c551e30de",?[ \t]*\r?$''',
     '''^(?:\n)?[ \t]*"src/bioetl/infrastructure/config/workflow_config_api\.py"[ \t]*:[ \t]*"5baa38f4a2e00144ea95f1fd2d51411fd248a92d",?[ \t]*\r?$''',
