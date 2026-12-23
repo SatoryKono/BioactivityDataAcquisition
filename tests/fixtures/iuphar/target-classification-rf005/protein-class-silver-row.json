@@ -1,0 +1,44 @@
+{
+  "artifact": "rf005_target_protein_classification_silver_string_ids",
+  "observed_decision": {
+    "effective_class": "Enzyme",
+    "target_working_subclass": "Hydrolase"
+  },
+  "relation": {
+    "chembl_release": "ChEMBL_37",
+    "classification_status": "resolved",
+    "component_id": 4666,
+    "content_hash": "f39f835d484a067112e1cf847e84bd23bed918eaad93ec1654187c242a2c7220",
+    "l1_id": "1",
+    "l1_name": "Enzyme",
+    "l2_id": "1028",
+    "l2_name": "Protease",
+    "l3_id": "1079",
+    "l3_name": "Serine protease",
+    "l4_id": "1120",
+    "l4_name": "Serine protease SC clan",
+    "l5_id": "18",
+    "l5_name": "Serine protease S10 family",
+    "leaf_id": "18",
+    "target_id": "CHEMBL6115"
+  },
+  "source": {
+    "active_parquet_sha256": "d807015bbc7b48c1d20778cf177b281e84446fcc81149b79da762a84863a440e",
+    "partition_values": {
+      "classification_status": "resolved"
+    },
+    "relation_delta_id": "aa3c3017-9062-444f-8464-640b2b31fd0c",
+    "relation_delta_log_sha256": "4d5f187d3c9ff5c477074c642f00e23b79d19d73567018007a140388d95c12d8",
+    "relation_delta_version": 1070,
+    "scope_note": "One selected real relation row and matching Target Silver identity. The tests may simulate an unassigned prior without claiming a new disposition for the observed populated target.",
+    "target_delta_id": "cf2b0848-aca2-483a-9465-d74a44f77489",
+    "target_delta_version": 22
+  },
+  "target_scope": {
+    "component_accessions": "[\"P10619\"]",
+    "primary_component_id": 4666.0,
+    "target_id": "CHEMBL6115",
+    "target_type": "SINGLE PROTEIN",
+    "taxonomy_id": 9606
+  }
+}

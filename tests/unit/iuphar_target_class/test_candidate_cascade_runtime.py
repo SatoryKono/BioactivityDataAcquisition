@@ -6,7 +6,16 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
+import polars as pl
 import pytest
+from iuphar_target_class.cascade_fallback import component_scope
+from bioetl.application.composite.helpers.candidate_cascade_features import (
+    protein_class_relations,
+    retain_candidate_features,
+)
+from bioetl.application.composite.helpers.target_classification_values import (
+    source_hashes,
+)
 
 from bioetl.infrastructure.adapters.iuphar import candidate_cascade as candidate_loader
 from bioetl.domain.composite.enriched_target_features import (
@@ -147,6 +156,198 @@ def test_chEMBL_class_refines_scope_without_catalytic_overclaim(candidate):
     assert candidate.project(row, composite=False).keys() == {
         "target_subclass_evidence"
     }
+
+
+@pytest.fixture
+def verified_silver_relation(candidate):
+    path = Path(
+        "tests/fixtures/iuphar/target-classification-rf005/protein-class-silver-row.json"
+    )
+    fixture = json.loads(path.read_bytes())
+    relation = fixture["relation"]
+    scope = fixture["target_scope"]
+    assert relation["target_id"] == scope["target_id"]
+    assert relation["component_id"] == scope["primary_component_id"]
+    assert all(type(relation[f"l{level}_id"]) is str for level in range(1, 6))
+    assert type(relation["leaf_id"]) is str
+    row = {**_input(candidate), **scope}
+    # The source target was already Enzyme/Hydrolase. Simulate an unassigned
+    # prior using its actual component identity to test the conditional map.
+    prior = json.loads(row["target_subclass_evidence"])
+    prior.update(
+        target_id=scope["target_id"],
+        component_id=str(relation["component_id"]),
+        taxon=str(scope["taxonomy_id"]),
+        accession=json.loads(scope["component_accessions"])[0],
+    )
+    row["target_subclass_evidence"] = serialize_json_canonical(prior)
+    frames = {"chembl_target_protein_classification": pl.DataFrame([relation])}
+    retain_candidate_features(
+        {}, row, source_hashes(frames), protein_class_relations(frames)
+    )
+    payload = row["candidate_protein_classifications"]
+    assert payload["source_hash"] == relation["content_hash"]
+    assert payload["classifications"][0]["leaf_id"] == relation["leaf_id"]
+    return row, fixture
+
+
+def test_native_silver_text_ids_admit_the_existing_catalog_pair(
+    candidate, verified_silver_relation
+):
+    row, fixture = verified_silver_relation
+    scope = component_scope(row)
+    assert scope is not None and candidate.protein_classes is not None
+    hit = candidate.protein_classes.resolve(row, scope)
+    assert (hit.parent, hit.label, hit.class_id, hit.level) == (
+        "Enzyme",
+        "Hydrolase",
+        1028,
+        2,
+    )
+    assert hit.source_hash == fixture["relation"]["content_hash"]
+    projected = candidate.project(row, composite=True)
+    after = {**row, **projected}
+    assert after["effective_class"] == hit.parent
+    assert after["target_working_subclass"] == hit.label
+    assert after["effective_subclasses"] == '["Hydrolase"]'
+    assert after["effective_source"] == "local_rule"
+    assert after["decision_status"] == row["decision_status"]
+    assert after["iuphar_class"] == row["iuphar_class"]
+    evidence = json.loads(after["target_subclass_evidence"])
+    assert evidence[CASCADE_EVIDENCE_FIELD]["step"] == 0
+    assert evidence[CASCADE_EVIDENCE_FIELD]["basis"] == (
+        f"ChEMBL_37:1028:2:{hit.source_hash}"
+    )
+    assert valid_cascade_projection(after, evidence)
+    # Existing valid standalone and populated paths retain their own policy.
+    standalone = candidate.project(row, composite=False)
+    assert (
+        json.loads(standalone["target_subclass_evidence"])
+        .get(CASCADE_EVIDENCE_FIELD, {})
+        .get("step")
+        != 0
+    )
+    assert (
+        candidate.project({**row, **fixture["observed_decision"]}, composite=True) == {}
+    )
+
+
+def test_canonical_mixed_integer_text_path_preserves_catalog_identity(
+    candidate, verified_silver_relation
+):
+    row, _ = verified_silver_relation
+    scope = component_scope(row)
+    assert scope is not None and candidate.protein_classes is not None
+    original = candidate.protein_classes.resolve(row, scope)
+    relation = row["candidate_protein_classifications"]["classifications"][0]
+    for field in ("l1_id", "l3_id", "leaf_id"):
+        relation[field] = int(relation[field])
+    assert candidate.protein_classes.resolve(row, scope) == original
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("l1_id", True),
+        ("l2_id", 1028.0),
+        ("l2_id", "01028"),
+        ("l2_id", "1028.0"),
+        ("l2_id", " 1028"),
+        ("l2_id", "+1028"),
+        ("l3_id", "1078"),
+        ("l3_id", "not_an_id"),
+        ("l2_id", None),
+        ("l5_id", None),
+        ("l4_name", "Foreign branch"),
+        ("leaf_id", True),
+        ("leaf_id", 18.0),
+        ("leaf_id", "018"),
+        ("leaf_id", "19"),
+        ("component_id", 4666.0),
+        ("component_id", "04666"),
+        ("component_id", 4667),
+        ("chembl_release", "ChEMBL_36"),
+        ("classification_status", "unresolved"),
+    ],
+)
+def test_silver_path_rejects_malformed_or_foreign_identity(
+    candidate, verified_silver_relation, field, value
+):
+    row, _ = verified_silver_relation
+    relation = row["candidate_protein_classifications"]["classifications"][0]
+    relation[field] = value
+    scope = component_scope(row)
+    assert scope is not None and candidate.protein_classes is not None
+    assert candidate.protein_classes.resolve(row, scope) is None
+    projected = candidate.project(row, composite=True)
+    evidence = json.loads(projected["target_subclass_evidence"])
+    assert evidence.get(CASCADE_EVIDENCE_FIELD, {}).get("step") != 0
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("release", "ChEMBL_36"),
+        ("target_id", "CHEMBL1"),
+        ("source_hash", "unverified"),
+    ],
+)
+def test_silver_path_requires_complete_released_source_binding(
+    candidate, verified_silver_relation, field, value
+):
+    row, _ = verified_silver_relation
+    row["candidate_protein_classifications"][field] = value
+    scope = component_scope(row)
+    assert scope is not None and candidate.protein_classes is not None
+    assert candidate.protein_classes.resolve(row, scope) is None
+
+
+def test_silver_path_cannot_replace_a_conflicting_parent_or_ignore_bad_relation(
+    candidate, verified_silver_relation
+):
+    row, _ = verified_silver_relation
+    scope = component_scope(row)
+    assert scope is not None and candidate.protein_classes is not None
+    assert (
+        candidate.protein_classes.resolve({**row, "effective_class": "Receptor"}, scope)
+        is None
+    )
+    payload = row["candidate_protein_classifications"]
+    other = {**payload["classifications"][0], "l3_id": "1078"}
+    payload["classifications"].append(other)
+    assert candidate.protein_classes.resolve(row, scope) is None
+
+
+@pytest.mark.parametrize("disposition", ["HOLD", "REJECT"])
+def test_valid_string_path_cannot_bypass_a_refused_owner_decision(
+    candidate, verified_silver_relation, disposition
+):
+    row, _ = verified_silver_relation
+    assert (
+        candidate.composite_reviews is not None
+        and candidate.protein_classes is not None
+    )
+    review = candidate.composite_reviews["CHEMBL1075104"]
+    # Synthetic per-row test refusal, never a real review/admission.
+    refused = replace(
+        review,
+        request=replace(
+            review.request, target_id=row["target_id"], review_status=disposition
+        ),
+    )
+    guarded = replace(candidate, composite_reviews={row["target_id"]: refused})
+    scope = component_scope(row)
+    assert (
+        scope is not None and candidate.protein_classes.resolve(row, scope) is not None
+    )
+    projected = guarded.project(row, composite=True)
+    assert set(projected) == {"target_subclass_evidence"}
+    evidence = json.loads(projected["target_subclass_evidence"])
+    assert evidence["candidate_step8"]["reason"] == "OWNER_REVIEW_HOLD"
+    assert evidence["owner_review_hold"]["blocked_evidence"] == sorted(
+        refused.blocked_evidence
+    )
+    assert CASCADE_EVIDENCE_FIELD not in evidence
 
 
 @pytest.mark.parametrize(

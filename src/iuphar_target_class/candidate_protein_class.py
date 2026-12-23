@@ -9,10 +9,27 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from bioetl.domain.chembl.target_protein_classification import coerce_positive_int
 from bioetl.domain.normalization.target_cascade_contract import (
     CASCADE_PARENTS,
     PROTEIN_CLASS_SHA256,
 )
+
+
+def _canonical_positive_id(value: object) -> int | None:
+    """Accept only exact positive integers and their canonical Silver text."""
+    if type(value) not in (int, str):
+        return None
+    parsed = coerce_positive_int(value)
+    return parsed if parsed is not None and str(parsed) == str(value) else None
+
+
+def _has_trailing_path(record: Mapping[str, object], level: int) -> bool:
+    return any(
+        record.get(f"l{deeper}_{field}") is not None
+        for deeper in range(level, 6)
+        for field in ("id", "name")
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,15 +81,13 @@ class ProteinClassCatalog:
         parent_id = 0
         leaf = None
         for level in range(1, 6):
-            key = record.get(f"l{level}_id")
-            if key is None:
-                if any(
-                    record.get(f"l{deeper}_id") is not None
-                    for deeper in range(level + 1, 6)
-                ):
+            raw = record.get(f"l{level}_id")
+            if raw is None:
+                if _has_trailing_path(record, level):
                     return None
                 break
-            if type(key) is not int:
+            key = _canonical_positive_id(raw)
+            if key is None:
                 return None
             leaf = self.nodes.get(str(key))
             if leaf is None or (leaf["parent_id"], leaf["level"], leaf["name"]) != (
@@ -83,7 +98,10 @@ class ProteinClassCatalog:
                 return None
             parent_id = key
         return (
-            leaf if leaf is not None and leaf["id"] == record.get("leaf_id") else None
+            leaf
+            if leaf is not None
+            and leaf["id"] == _canonical_positive_id(record.get("leaf_id"))
+            else None
         )
 
     def _hit(
@@ -125,10 +143,14 @@ class ProteinClassCatalog:
             return None
         hits: list[ProteinClassHit] = []
         for record in records:
+            if not isinstance(record, dict):
+                return None
+            component_id = _canonical_positive_id(record.get("component_id"))
             if (
-                not isinstance(record, dict)
-                or record.get("classification_status") != "resolved"
-                or str(record.get("component_id")) != scope["component_id"]
+                record.get("classification_status") != "resolved"
+                or record.get("chembl_release", observations["release"]) != "ChEMBL_37"
+                or component_id is None
+                or str(component_id) != scope["component_id"]
             ):
                 return None
             hit = self._hit(record, str(row.get("effective_class") or ""), source_hash)
