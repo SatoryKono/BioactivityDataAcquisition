@@ -298,7 +298,7 @@ python -m scripts.engineering.dev <command> [args...]
 | `pretest-guardrails` | `scripts/engineering/dev/pretest_guardrails.sh`              | Run cleanup + repo/docs/memory/architecture preflight            |
 | `run-tests`          | `scripts/engineering/dev/run_tests.py`                       | Run tests                                                        |
 | `pytest-sharded`     | `scripts/engineering/dev/run_pytest_sharded.sh`              | Run the recommended path-based pytest shards                     |
-| `mock-metrics`       | `scripts/engineering/dev/metrics_mock_server.py`             | Start mock metrics server                                        |
+| `mock-metrics`       | `scripts/engineering/dev/metrics_mock_server.py`             | Start local HTTPS mock metrics server                            |
 | `mock-quarantine`    | `scripts/engineering/dev/quarantine_explorer_mock_server.py` | Start mock quarantine explorer API server                        |
 | `test-changed`       | `scripts/engineering/dev/run_tests.py changed`               | Run tests for changed files only                                 |
 | `setup-mcp`          | `python -m scripts.ai.codex.setup_mcp`                       | Public dev-router command for canonical Codex MCP/workspace setup |
@@ -314,10 +314,40 @@ python -m scripts.engineering.dev <command> [args...]
 | `pretest-guardrails` | Before broad bash pytest runs when you want drift/governance/memory issues caught up front                                   | Manual, or auto-triggered by bash pytest runners       |
 | `run-tests`          | Local test execution; supports modes: `all`, `unit`, `arch`, `integration`, `contract`, `smoke`, `security`, `memory`, `cov` | Manual, during development                             |
 | `pytest-sharded`     | Faster local feedback for the large pytest suite by running stable path-based shards through the maintained wrapper          | Manual, during development                             |
-| `mock-metrics`       | When developing or testing Grafana dashboards locally; starts Prometheus mock server with sample data                        | Manual, during dashboard development                   |
+| `mock-metrics`       | When developing or testing Grafana dashboards locally; starts an HTTPS Prometheus mock server with sample data                        | Manual, during dashboard development                   |
 | `mock-quarantine`    | When validating `5. Silver Reject Explorer` against `/ops/quarantine/*` without real Delta data                              | Manual, during dashboard/API smoke checks              |
 | `test-changed`       | Quick feedback during development; canonical changed-file runner with fast unit fallback                                     | Manual, during development                             |
 | `setup-mcp`          | One-time AI tooling setup through the public dev router; synchronizes tracked workspace MCP settings plus Codex runtime config | Manual, initial setup                                  |
+
+## Run mock metrics over HTTPS
+
+The mock metrics server listens exclusively on `127.0.0.1:8000` and requires
+TLS 1.2 or newer. Supply a PEM certificate with the `127.0.0.1` IP address in
+its subject alternative name and the corresponding unencrypted PEM private key.
+Keep the private key outside the repository in a directory accessible only to
+its owner. For local development with OpenSSL, for example:
+
+```bash
+cert_dir=$(mktemp -d)
+chmod 700 "$cert_dir"
+openssl req -x509 -newkey rsa:2048 -nodes -days 7 \
+  -keyout "$cert_dir/key.pem" -out "$cert_dir/cert.pem" \
+  -subj '/CN=127.0.0.1' -addext 'subjectAltName=IP:127.0.0.1'
+python -m scripts.engineering.dev mock-metrics \
+  --certfile "$cert_dir/cert.pem" --keyfile "$cert_dir/key.pem"
+```
+
+From another terminal, use the same certificate path to verify the server:
+
+```bash
+curl --cacert /path/to/cert.pem https://127.0.0.1:8000/health
+curl --cacert /path/to/cert.pem https://127.0.0.1:8000/metrics
+```
+
+For a local Prometheus scraper, use `scheme: https` and set
+`tls_config.ca_file` to the trusted certificate (or its issuing CA). Missing
+or invalid certificate/key files fail startup. Plaintext HTTP is rejected.
+Delete the temporary certificate and private key when no longer needed.
 
 ## Other Files
 
