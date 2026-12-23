@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "6a9208348b2d5a4b0983703fdf7661262f40dc12",
-  "source_ref": "f346432909a5751d29d9a4d07e9d6a83a7bc0327",
+  "catalog_ref": "06fb114708c21b7746b22ff54dd606b0c7defed8",
+  "source_ref": "68f5d736dfa6d28793043b9574100d9d3b918e89",
   "source_reviews": {
     "src/bioetl/infrastructure/adapters/chembl/fetch_adapter_mixin.py": "Extracted the existing filtered-offset fetch into a helper to lower cyclomatic complexity. Acquisition, paging, and adapter ownership are unchanged.",
     "src/bioetl/infrastructure/audit/gold_v13_audit.py": "Split conflict verification and the audit matrix into helpers. The existing operation-local DeltaTable snapshot read stays in _snapshot with the same version and table identity checks.",
