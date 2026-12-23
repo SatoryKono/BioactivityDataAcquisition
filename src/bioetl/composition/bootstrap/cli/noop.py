@@ -134,6 +134,7 @@ class _PipelineIntent:
     dry_run: bool
     destructive: bool
     bounded: bool
+    target_exact_replay: bool = False
 
     @property
     def bounded_destructive(self) -> bool:

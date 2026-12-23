@@ -9,12 +9,147 @@ from types import SimpleNamespace
 import pytest
 
 from bioetl.composition.bootstrap.cli import metrics as protection
+from bioetl.infrastructure.adapters import iuphar
+from bioetl.infrastructure.adapters.iuphar import acceptance_receipt
+from bioetl.infrastructure.storage import composite_target_pair_recovery
 from bioetl.infrastructure.storage import target_rehearsal_binding
 from bioetl.infrastructure.config.settings_api import Settings
 from scripts.ops import target_classification_migration as cli
 from tests.helpers.ex013_seal import ex013_seal_binding_fields
 
 pytestmark = pytest.mark.unit
+
+
+@pytest.fixture
+def recovery_arguments(tmp_path):
+    return [
+        "recover-composite-pair",
+        "--silver-path",
+        str(tmp_path / "silver"),
+        "--gold-path",
+        str(tmp_path / "gold"),
+        "--evidence-root",
+        str(tmp_path / "evidence"),
+        "--recovery-root",
+        str(tmp_path / "recovery"),
+        "--profile",
+        str(tmp_path / "profile.json"),
+        "--profile-sha256",
+        "a" * 64,
+        "--run-id",
+        "test-run",
+        "--attempt-id",
+        "test-attempt",
+    ]
+
+
+@pytest.mark.parametrize("contract", [None, "1.7.0", "2.0.0"])
+def test_pair_recovery_selects_contract_and_binds_v40_scope(
+    recovery_arguments, tmp_path, monkeypatch, capsys, contract
+):
+    profile = SimpleNamespace(
+        snapshot=SimpleNamespace(snapshot_manifest_sha256="b" * 64),
+        profile_sha256="a" * 64,
+        normalization_version="normalization",
+        rules_version="rules",
+        classification_schema_version="schema",
+        matching_policy_version="policy",
+    )
+    evidence_store = object()
+
+    def load(path, sha256, *, require_acceptance):
+        assert path == tmp_path / "profile.json"
+        assert sha256 == "a" * 64
+        assert require_acceptance is True
+        return profile
+
+    def store(root, **kwargs):
+        assert root == tmp_path / "evidence"
+        assert kwargs == {
+            "mode": "enrich",
+            "snapshot_manifest_sha256": "b" * 64,
+            "profile_sha256": "a" * 64,
+            "normalization_version": "normalization",
+            "rules_version": "rules",
+            "classification_schema_version": "schema",
+            "matching_policy_version": "policy",
+        }
+        return evidence_store
+
+    def recover(**kwargs):
+        assert kwargs == {
+            "silver_path": tmp_path / "silver",
+            "gold_path": tmp_path / "gold",
+            "silver_table": "composite/target",
+            "gold_table": "composite/target",
+            "evidence_store": evidence_store,
+            "run_id": "test-run",
+            "attempt_id": "test-attempt",
+            "recovery_root": tmp_path / "recovery",
+            "gold_contract_version": contract or "1.7.0",
+            "v40_profile": profile if contract == "2.0.0" else None,
+            "v40_evidence_root": (
+                tmp_path / "evidence" if contract == "2.0.0" else None
+            ),
+        }
+        return composite_target_pair_recovery.CompositeTargetPairRecoveryResult(
+            status="recovered",
+            strategy="restore_silver_previous_version",
+            run_id="test-run",
+            attempt_id="test-attempt",
+            seal_digest="c" * 64,
+            silver_version_before=2,
+            gold_version_before=1,
+            silver_version_after=3,
+            gold_version_after=1,
+            journal_path=tmp_path / "recovery/journal.json",
+            backup_silver_path=None,
+        )
+
+    monkeypatch.setattr(acceptance_receipt, "load_profile", load)
+    monkeypatch.setattr(iuphar, "LocalTargetClassificationEvidenceStore", store)
+    monkeypatch.setattr(
+        composite_target_pair_recovery, "recover_composite_target_pair", recover
+    )
+    if contract is not None:
+        recovery_arguments += ["--gold-contract-version", contract]
+    assert cli.main(recovery_arguments) == 0
+    assert json.loads(capsys.readouterr().out)["status"] == "recovered"
+
+
+def test_pair_recovery_rejects_unsupported_contract(recovery_arguments, monkeypatch):
+    monkeypatch.setattr(
+        acceptance_receipt,
+        "load_profile",
+        lambda *args, **kwargs: pytest.fail("loaded profile for invalid contract"),
+    )
+    with pytest.raises(SystemExit) as error:
+        cli.main([*recovery_arguments, "--gold-contract-version", "3.0.0"])
+    assert error.value.code == 2
+
+
+def test_v40_pair_recovery_requires_profile_acceptance(
+    recovery_arguments, monkeypatch, capsys
+):
+    def unaccepted(*args, **kwargs):
+        assert kwargs["require_acceptance"] is True
+        raise ValueError("profile acceptance missing")
+
+    monkeypatch.setattr(acceptance_receipt, "load_profile", unaccepted)
+    monkeypatch.setattr(
+        iuphar,
+        "LocalTargetClassificationEvidenceStore",
+        lambda *args, **kwargs: pytest.fail("opened evidence without acceptance"),
+    )
+    monkeypatch.setattr(
+        composite_target_pair_recovery,
+        "recover_composite_target_pair",
+        lambda *args, **kwargs: pytest.fail("recovered without acceptance"),
+    )
+    with pytest.raises(SystemExit) as error:
+        cli.main([*recovery_arguments, "--gold-contract-version", "2.0.0"])
+    assert error.value.code == 2
+    assert "profile acceptance missing" in capsys.readouterr().err
 
 
 @pytest.fixture

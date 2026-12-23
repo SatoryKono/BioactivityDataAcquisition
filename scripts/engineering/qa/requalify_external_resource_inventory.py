@@ -283,6 +283,7 @@ def _validate_review_schema(review: dict[str, Any]) -> None:
         "additional_sites",
         "refresh_shutdown_coordinates",
         "shutdown_site_moves",
+        "shutdown_contract_updates",
         "new_resources",
         "new_exclusions",
     }
@@ -616,6 +617,42 @@ def _apply_reviewed_shutdown_moves(
         _refresh_cleanup_labels(record)
 
 
+def _apply_reviewed_shutdown_contract_updates(
+    records: dict[str, dict[str, Any]], review: dict[str, Any], new: Snapshot
+) -> None:
+    """Update an exact relocated site's lifecycle narrative after explicit review."""
+    updates: list[tuple[dict[str, Any], str]] = []
+    seen: set[int] = set()
+    for update in review.get("shutdown_contract_updates", []):
+        if set(update) != {"identity", "target", "expected_contract", "contract"}:
+            raise ValueError("Invalid reviewed shutdown contract update schema")
+        target = update["target"]
+        if set(target) != {"file", "line", "scope", "call", "expression"}:
+            raise ValueError(
+                "Shutdown contract update requires an exact acquisition selector"
+            )
+        site = _locate(new, target)
+        record = records[update["identity"]]
+        row = _select_reviewed_shutdown_row(record, site["line"], site)
+        expected, replacement = update["expected_contract"], update["contract"]
+        if (
+            row["contract"] != expected
+            or not isinstance(expected, str)
+            or not expected.strip()
+            or not isinstance(replacement, str)
+            or not replacement.strip()
+            or replacement == expected
+            or id(row) in seen
+        ):
+            raise ValueError(
+                "Shutdown contract update must identify one unchanged prior contract"
+            )
+        seen.add(id(row))
+        updates.append((row, replacement))
+    for row, replacement in updates:
+        row["contract"] = replacement
+
+
 def _apply_shutdown_batch(
     record: dict[str, Any], selected: dict[int, tuple[dict[str, Any], int]]
 ) -> None:
@@ -707,6 +744,7 @@ def build_requalification(root: Path, review: dict[str, Any]) -> dict[str, Any]:
     _relocate_shutdown_sites(original, payload)
     records = {row["identity"]: row for row in payload["resources"]}
     _apply_reviewed_shutdown_moves(records, review, new)
+    _apply_reviewed_shutdown_contract_updates(records, review, new)
     for identity in review.get("refresh_shutdown_coordinates", []):
         _refresh_shutdown_coordinates(records[identity])
     _add_reviewed_creation_sites(payload, review, new)

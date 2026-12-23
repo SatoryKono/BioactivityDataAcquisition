@@ -90,6 +90,39 @@ def test_rf107_positive_projection(target_id: str, parent: str, label: str) -> N
     assert valid_effective_subclasses(sealed)
 
 
+@pytest.mark.parametrize("target_id", sorted(ION_CHANNEL_REVIEWS))
+def test_reviewed_channel_projection_agrees_across_exact_target_aliases(target_id):
+    review = ION_CHANNEL_REVIEWS[target_id]
+    row = {
+        "target_id": target_id,
+        "effective_class": "Ion Channel",
+        "component_accessions": serialize_json_canonical([review.accession]),
+        "primary_component_id": int(review.component_id),
+        "target_subclass_status": "unassigned",
+        "target_subclass_evidence": _evidence(
+            target_id, review.accession, review.component_id, review.taxon
+        ),
+    }
+    expected = project_effective_subclass(row)
+    assert expected["effective_subclasses"] == '["Voltage-gated ion channels"]'
+    qualified = {
+        f"chembl.target.{key}"
+        if key in {"target_id", "component_accessions", "primary_component_id"}
+        else key: value
+        for key, value in row.items()
+    }
+    assert project_effective_subclass(qualified) == expected
+    assert project_effective_subclass({**qualified, "target_id": target_id}) == expected
+    assert valid_effective_subclasses({**qualified, **expected})
+
+    conflicting = {**qualified, "target_id": "CHEMBL1075200"}
+    assert not projects_effective_subclass(conflicting)
+    assert not valid_effective_subclasses({**conflicting, **expected})
+    unknown = {**qualified, "chembl.target.target_id": "CHEMBL1075200"}
+    assert not projects_effective_subclass(unknown)
+    assert not valid_effective_subclasses({**unknown, **expected})
+
+
 def test_rf107_outside_controls_reject_cross_component_transfer() -> None:
     # Four transporter outside controls: wrong taxon, accession, auxiliary SEC61B,
     # and a non-reviewed transporter id.

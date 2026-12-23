@@ -32,6 +32,9 @@ from bioetl.infrastructure.schemas.pipeline_config import (
 from bioetl.infrastructure.storage.target_classification_guard import (
     isolated_target_v36_source_root,
 )
+from bioetl.infrastructure.storage.target_v40_operational_admission import (
+    validate_v40_operational_writer,
+)
 from bioetl.infrastructure.storage.target_v40_qualification import (
     target_qualification_active,
 )
@@ -351,10 +354,6 @@ def validate_target_write_admission(
             composite_contract=composite_contract,
         )
         return
-    if table_contract == "4.0.0":
-        raise ValueError(
-            "V40 requires isolated qualification, no operational admission"
-        )
     if composite is None:
         pipeline = "chembl_target"
         table = f"{config.provider}.{config.entity_type}"
@@ -362,6 +361,15 @@ def validate_target_write_admission(
     else:
         pipeline = "composite_target"
         destinations = composite
+    if table_contract == "4.0.0":
+        validate_v40_operational_writer(
+            path,
+            profile,
+            destinations=destinations,
+            composite=composite is not None,
+            composite_contract=composite_contract,
+        )
+        return
     _validate_operational_admission(
         path,
         profile,

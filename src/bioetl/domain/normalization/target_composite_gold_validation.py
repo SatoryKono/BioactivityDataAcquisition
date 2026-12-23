@@ -17,6 +17,9 @@ from bioetl.domain.normalization.target_effective_subclass import (
 from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_VERSION,
 )
+from bioetl.domain.normalization.target_reviewed_accession_alias import (
+    reviewed_projected_accession_alias,
+)
 from bioetl.domain.normalization.target_working_subclass_sync import (
     owner_evidence,
     owner_validation_input,
@@ -39,7 +42,10 @@ def _matches_projected_target(
     return (
         bool(row.get("target_id"))
         and row.get("target_id") == evidence.get("target_id")
-        and row.get("uniprot_accession") in (None, evidence.get("accession"))
+        and (
+            row.get("uniprot_accession") in (None, evidence.get("accession"))
+            or reviewed_projected_accession_alias(row)
+        )
     )
 
 

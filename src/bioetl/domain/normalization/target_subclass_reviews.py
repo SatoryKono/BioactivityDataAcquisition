@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+from bioetl.domain.normalization.reference_ids import agreed_target_id
 from bioetl.domain.normalization.target_ec_tokens import (
     SubclassReview as SubclassReview,
 )
@@ -299,7 +300,5 @@ def projects_effective_subclass(row: Mapping[str, object]) -> bool:
     return (
         parent in ("Enzyme", "Transporter")
         or (parent == "Receptor" and confirmed_nuclear_receptor(row))
-        or (
-            parent == "Ion Channel" and str(row.get("target_id")) in ION_CHANNEL_REVIEWS
-        )
+        or (parent == "Ion Channel" and agreed_target_id(row) in ION_CHANNEL_REVIEWS)
     )
