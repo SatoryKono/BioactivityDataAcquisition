@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BioETL-compatible Prometheus metrics server with sample data."""
+"""Local-only BioETL-compatible Prometheus metrics server with sample data."""
 
 import secrets
 import sys
@@ -94,8 +94,8 @@ class MetricsHandler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    server = HTTPServer(("0.0.0.0", 8000), MetricsHandler)
-    print("BioETL Metrics server running on http://0.0.0.0:8000/metrics", flush=True)
+    server = HTTPServer(("127.0.0.1", 8000), MetricsHandler)
+    print("BioETL mock metrics on loopback 127.0.0.1:8000/metrics", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
