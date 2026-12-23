@@ -55,6 +55,20 @@ class OwnerReview:
             return True
         return digest in independent and digest not in self.blocked_evidence
 
+    def existing_hold_audit(self) -> dict[str, object]:
+        """Record the frozen refusal without authorizing the existing assignment."""
+        if not self.blocked_evidence:
+            raise ValueError("An admitted review cannot produce a frozen hold audit")
+        return {
+            "reason": self.reason,
+            "decision_id": self.request.decision_id,
+            "blocked_evidence": sorted(self.blocked_evidence),
+            "review_status": self.request.review_status,
+            "identity_status": self.identity_status,
+            "registry_sha256": OWNER_REVIEW_SHA256,
+            "disposition": "PRESERVE_EXISTING",
+        }
+
     def check_original(self, original: Row) -> None:
         """Tie the review to the target-layer partner of a compact snapshot."""
         req = self.request

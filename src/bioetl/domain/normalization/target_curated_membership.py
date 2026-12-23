@@ -6,7 +6,7 @@ import json
 from collections.abc import Mapping
 from typing import NamedTuple
 
-from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.json import serialize_json_canonical, stable_json_hash
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.domain.normalization.target_effective_subclass_scope import (
     row_accessions,
@@ -30,6 +30,13 @@ _ION_CHANNEL = "Ion Channel"
 _SINGLE_PROTEIN = "SINGLE PROTEIN"
 _TRANSFERRED = ".".join(("7", "1", "1", "2"))
 _TEM = "CHEMBL2065"
+# Canonical populated-HOLD audit digests for the three RF-002 anchors in
+# immutable owner-decisions-v1. The owner registry test rederives these pins.
+_CURATED_OWNER_HOLD_AUDITS = {
+    "CHEMBL2111": "b7d9490d2d4aedaeaab5b743f6cedb6ef6570a6a67c2c69247eaef43e1a08745",  # pragma: allowlist secret
+    "CHEMBL227": "88ac1f40ab0e645df3835cf79eb96212db40bb0e0bed8c9842c397666e361e6f",  # pragma: allowlist secret
+    "CHEMBL3039": "4332e86acd77c345fe01c0b2445635f0ccdd52dc54b101d2dfb3fd88548fc44e",  # pragma: allowlist secret
+}
 
 
 class _Anchor(NamedTuple):
@@ -250,6 +257,30 @@ def _matches_output(row: Row, expected: Row) -> bool:
     )
 
 
+def _matches_curated_owner_hold(key: str, marker: object) -> bool:
+    return isinstance(marker, dict) and stable_json_hash(
+        marker
+    ) == _CURATED_OWNER_HOLD_AUDITS.get(key)
+
+
+def _base_with_verified_hold(key: str, row: Row, evidence: Row) -> Row | None:
+    """Remove only the authenticated immutable audit before exact base replay."""
+    if not _matches_curated_owner_hold(key, evidence.get("owner_review_hold")):
+        return None
+    if row.get("target_subclass_evidence") != serialize_json_canonical(dict(evidence)):
+        return None
+    prior = dict(evidence)
+    del prior["owner_review_hold"]
+    return {**row, "target_subclass_evidence": serialize_json_canonical(prior)}
+
+
+def _matches_curated_output(key: str, row: Row, evidence: Row, expected: Row) -> bool:
+    if _matches_output(row, expected):
+        return True
+    prior = _base_with_verified_hold(key, row, evidence)
+    return prior is not None and _matches_output(prior, expected)
+
+
 def valid_curated(row: Row, evidence: Row) -> bool:
     """Replay the exact assignment on full and compact candidate projections."""
     key = str(evidence.get("target_id"))
@@ -258,4 +289,4 @@ def valid_curated(row: Row, evidence: Row) -> bool:
         return False
     return _verified(
         key, anchor, row, compact="target_components" not in row
-    ) and _matches_output(row, _output(key, anchor))
+    ) and _matches_curated_output(key, row, evidence, _output(key, anchor))
