@@ -45,6 +45,9 @@ from bioetl.infrastructure.adapters.iuphar.target_owner_review_records import (
     _verify_review_header,
     _write_decisions,
 )
+from bioetl.infrastructure.adapters.iuphar.target_owner_scope_release import (
+    VerifiedRF113Scope,
+)
 from bioetl.infrastructure.adapters.iuphar.target_owner_signed_reconciliation import (
     verify_signed_reconciliation,
 )
@@ -184,13 +187,25 @@ def verify_owner_release(
 
 
 @contextmanager
-def owner_qualification(release: VerifiedOwnerRelease) -> Iterator[OwnerQualification]:
+def owner_qualification(
+    release: VerifiedOwnerRelease, *, rf113_scope: VerifiedRF113Scope | None = None
+) -> Iterator[OwnerQualification]:
     """Keep the verified release live through replay, schema DQ and physical writers."""
     if not isinstance(release, VerifiedOwnerRelease):
         raise ValueError(
             "Owner qualification requires the verified independent release"
         )
-    with _owner_qualification_rows(release.authorizations) as scope:
+    if rf113_scope is not None and (
+        not isinstance(rf113_scope, VerifiedRF113Scope)
+        or rf113_scope.base is not release
+    ):
+        raise ValueError(
+            "RF113 qualification scope requires its exact verified base release"
+        )
+    with _owner_qualification_rows(
+        release.authorizations,
+        None if rf113_scope is None else rf113_scope.authorizations,
+    ) as scope:
         yield scope
 
 

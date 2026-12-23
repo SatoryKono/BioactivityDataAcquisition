@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from threading import Lock
 from types import MappingProxyType
 
+from bioetl.domain.normalization.target_owner_scope import ScopeAuthorization
 from bioetl.domain.normalization.target_working_subclass_sync import (
     _QUALIFIED,
     owner_seal_fields,
@@ -46,24 +47,43 @@ class OwnerQualification:
     """Bind one admitted release to guarded replay and per-layer audit records."""
 
     authorizations: Mapping[str, OwnerAuthorization]
+    scope_authorizations: Mapping[str, ScopeAuthorization] = field(default_factory=dict)
     sealed: dict[str, dict[str, Row]] = field(default_factory=dict)
     dispositions: dict[str, dict[str, dict[str, object]]] = field(default_factory=dict)
+    scope_dispositions: dict[str, dict[str, dict[str, object]]] = field(
+        default_factory=dict
+    )
     _lock: LockType = field(default_factory=Lock, repr=False)
 
     def record(
-        self, layers: tuple[str, str], target: str, disposition: dict[str, object]
+        self, layers: tuple[str, ...], target: str, disposition: dict[str, object]
     ) -> None:
         """Retain the signed rationale and actual outcome for every visited ID."""
+        self._record(self.dispositions, layers, target, disposition)
+
+    def record_scope(
+        self, layers: tuple[str, ...], target: str, disposition: dict[str, object]
+    ) -> None:
+        """Keep a versioned scope outcome separate from historical owner decisions."""
+        self._record(self.scope_dispositions, layers, target, disposition)
+
+    def _record(
+        self,
+        destination: dict[str, dict[str, dict[str, object]]],
+        layers: tuple[str, ...],
+        target: str,
+        disposition: dict[str, object],
+    ) -> None:
         with self._lock:
             for layer in layers:
-                records = self.dispositions.setdefault(layer, {})
+                records = destination.setdefault(layer, {})
                 if records.get(target, disposition) != disposition:
                     raise ValueError(
                         "Owner disposition changed during qualification replay"
                     )
                 records[target] = deepcopy(disposition)
 
-    def seal(self, layers: tuple[str, str], target: str, row: Row) -> None:
+    def seal(self, layers: tuple[str, ...], target: str, row: Row) -> None:
         """Register exactly one immutable projection per target and physical layer."""
         projection = owner_seal_fields(row)
         with self._lock:
@@ -85,9 +105,13 @@ _ACTIVE: ContextVar[OwnerQualification | None] = ContextVar(
 @contextmanager
 def _owner_qualification_rows(
     authorizations: Mapping[str, OwnerAuthorization],
+    scope_authorizations: Mapping[str, ScopeAuthorization] | None = None,
 ) -> Iterator[OwnerQualification]:
     """Bind verified release rows for the full replay, validation and write scope."""
-    scope = OwnerQualification(MappingProxyType(dict(authorizations)))
+    scope = OwnerQualification(
+        MappingProxyType(dict(authorizations)),
+        MappingProxyType(dict(scope_authorizations or {})),
+    )
     token = _ACTIVE.set(scope)
     sealed_token = _QUALIFIED.set(scope.sealed)
     try:
