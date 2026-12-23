@@ -34,6 +34,27 @@ def is_text_type(data_type: pa.DataType) -> bool:
     )
 
 
+def _require_xlsx_column_types(
+    columns: list[str],
+    column_types: list[str] | None,
+    numeric_text_columns: set[str],
+) -> None:
+    if column_types is not None and len(column_types) != len(columns):
+        raise ValueError("xlsx manifest column_types length does not match columns")
+    if numeric_text_columns and column_types is None:
+        raise ValueError("xlsx numeric text requires declared column types")
+
+
+def _empty_xlsx_table(columns: list[str], column_types: list[str] | None) -> pa.Table:
+    types = column_types or ["large_string"] * len(columns)
+    return pa.table(
+        {
+            name: pa.array([], type=_export_type(type_name))
+            for name, type_name in zip(columns, types, strict=True)
+        }
+    )
+
+
 def table_from_xlsx_rows(
     rows: list[dict[str, object]],
     columns: list[str],
@@ -41,18 +62,9 @@ def table_from_xlsx_rows(
     *,
     numeric_text_columns: set[str],
 ) -> pa.Table:
-    if column_types is not None and len(column_types) != len(columns):
-        raise ValueError("xlsx manifest column_types length does not match columns")
-    if numeric_text_columns and column_types is None:
-        raise ValueError("xlsx numeric text requires declared column types")
+    _require_xlsx_column_types(columns, column_types, numeric_text_columns)
     if not rows:
-        types = column_types or ["large_string"] * len(columns)
-        return pa.table(
-            {
-                name: pa.array([], type=_export_type(type_name))
-                for name, type_name in zip(columns, types, strict=True)
-            }
-        )
+        return _empty_xlsx_table(columns, column_types)
     arrays = [
         _typed_array(
             [row.get(name) for row in rows],

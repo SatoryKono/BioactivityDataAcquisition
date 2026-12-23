@@ -142,23 +142,37 @@ class ChemblFetchAdapterMixin(
         _ = query
 
         if filter_ids is not None and filter_field:
-            remaining = offset or 0
-            if remaining < 0:
-                raise ValueError("Filtered row offset must be non-negative")
-            if limit is not None and remaining >= limit:
-                return
-            async for record in self._fetch_filtered(
-                entity_type, limit, filter_ids, filter_field
+            async for record in self._fetch_filtered_offset(
+                entity_type, limit, filter_ids, filter_field, offset
             ):
-                if remaining:
-                    remaining -= 1
-                    continue
                 yield record
             return
 
         async for record in self._fetch_standard(
             entity_type, limit, offset=offset or 0
         ):
+            yield record
+
+    async def _fetch_filtered_offset(
+        self,
+        entity_type: str,
+        limit: int | None,
+        filter_ids: list[str],
+        filter_field: str,
+        offset: int | None,
+    ) -> AsyncIterator[BronzeRecord]:
+        """Skip a non-negative number of filtered rows, then honor the limit."""
+        remaining = offset or 0
+        if remaining < 0:
+            raise ValueError("Filtered row offset must be non-negative")
+        if limit is not None and remaining >= limit:
+            return
+        async for record in self._fetch_filtered(
+            entity_type, limit, filter_ids, filter_field
+        ):
+            if remaining:
+                remaining -= 1
+                continue
             yield record
 
     async def fetch_filtered(

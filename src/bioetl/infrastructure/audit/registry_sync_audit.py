@@ -54,37 +54,63 @@ def _index(rows: Iterable[Row]) -> dict[str, list[Row]]:
     return dict(index)
 
 
-def _routes(rows: list[dict[str, str]]) -> dict[str, int]:
+def _require_appendix_keys(rows: list[dict[str, str]]) -> None:
     if len(rows) != 254 or _hash(r["target_id"] for r in rows) != EXPECTED_SHA_254:
         raise ValueError("appendix key mismatch")
+
+
+def _require_parent_changes(rows: list[dict[str, str]]) -> None:
     parents = [r["target_id"] for r in rows if r["parent"] != r["proposed_parent"]]
     if len(parents) != 67 or _hash(parents) != EXPECTED_SHA_67:
         raise ValueError("parent changes mismatch")
+
+
+def _require_route_signature(rows: list[dict[str, str]]) -> None:
     signature = _hash(
         "\t".join(r[f] for f in ("target_id", "route", "parent", "proposed_parent"))
         for r in rows
     )
     if signature != _ROUTES:
         raise ValueError("route or proposed parent mismatch")
+
+
+def _routes(rows: list[dict[str, str]]) -> dict[str, int]:
+    _require_appendix_keys(rows)
+    _require_parent_changes(rows)
+    _require_route_signature(rows)
     return dict(Counter(r["route"] for r in rows))
 
 
-def _compare(left: Row, right: Row, *, proposals: bool = False) -> dict[str, object]:
+def _compare_fields(left: Row, right: Row, *, proposals: bool) -> tuple[str, ...]:
     fields: tuple[str, ...] = _FIELDS
-    if proposals:
-        fields += (
-            "parent",
-            "original_subclass",
-            "proposed_parent",
-            "proposed_subclass",
-            "route",
-        )
-        if (
-            left.get("route") == "activity_annotation"
-            or left.get("activity")
-            or right.get("activity")
-        ):
-            fields += ("activity",)
+    if not proposals:
+        return fields
+    fields += (
+        "parent",
+        "original_subclass",
+        "proposed_parent",
+        "proposed_subclass",
+        "route",
+    )
+    if (
+        left.get("route") == "activity_annotation"
+        or left.get("activity")
+        or right.get("activity")
+    ):
+        fields += ("activity",)
+    return fields
+
+
+def _compare_state(missing: list[str], mismatched: list[str]) -> str:
+    if mismatched:
+        return "MISMATCHED"
+    if missing:
+        return "INSUFFICIENT_EVIDENCE"
+    return "MATCHED"
+
+
+def _compare(left: Row, right: Row, *, proposals: bool = False) -> dict[str, object]:
+    fields = _compare_fields(left, right, proposals=proposals)
     missing = [
         k
         for k in fields
@@ -93,16 +119,10 @@ def _compare(left: Row, right: Row, *, proposals: bool = False) -> dict[str, obj
     mismatched = [
         k for k in fields if k not in missing and str(left[k]) != str(right[k])
     ]
-    if mismatched:
-        state = "MISMATCHED"
-    elif missing:
-        state = "INSUFFICIENT_EVIDENCE"
-    else:
-        state = "MATCHED"
     return {
         "left": left.get("source_ref"),
         "right": right.get("source_ref"),
-        "state": state,
+        "state": _compare_state(missing, mismatched),
         "missing": missing,
         "mismatched": mismatched,
     }
@@ -229,6 +249,34 @@ def _matched_links(links: object, expected: int) -> bool:
     )
 
 
+def _full_cohort_complete(
+    full: dict[str, list[Row]], full_rows: list[dict[str, str]]
+) -> bool:
+    addresses = {r["source_ref"] for r in full_rows}
+    return len(full_rows) == 1857 and len(full) == 1857 and len(addresses) == 1857
+
+
+def _pair_ready_for_signature(
+    report: dict[str, object],
+    links: list[_Link],
+    full: dict[str, list[Row]],
+    full_rows: list[dict[str, str]],
+    gold_present: bool,
+) -> set[str] | None:
+    if not _full_cohort_complete(full, full_rows):
+        return None
+    if not _matched_links(links, 254):
+        return None
+    used = {str(x["pairs"][0]["right"]) for x in links}
+    if len(used) != len(links):
+        return None
+    if not gold_present or not _matched_links(report.get("a_gold"), len(links)):
+        return None
+    if not _matched_links(report.get("b_gold"), len(full)):
+        return None
+    return used
+
+
 def _apply_pair(
     report: dict[str, object],
     appendix_rows: list[dict[str, str]],
@@ -238,23 +286,46 @@ def _apply_pair(
     full = _index(full_rows)
     links = _link(appendix_rows, full, proposals=True)
     report.update(A_B="REVIEW_REQUIRED", a_b=links)
+    used = _pair_ready_for_signature(report, links, full, full_rows, gold_present)
+    if used is None:
+        return
     addresses = {r["source_ref"] for r in full_rows}
-    if len(full_rows) != 1857 or len(full) != 1857 or len(addresses) != 1857:
-        return
-    if not _matched_links(links, 254):
-        return
-    used = {str(x["pairs"][0]["right"]) for x in links}
-    if len(used) != len(links):
-        return
-    if not gold_present or not _matched_links(report.get("a_gold"), len(links)):
-        return
-    if _matched_links(report.get("b_gold"), len(full)):
-        report.update(
-            status="PENDING_SIGNATURE",
-            A_B="MATCHED",
-            residual=sorted(full.keys() - _index(appendix_rows).keys()),
-            residual_refs=sorted(addresses - used),
-        )
+    report.update(
+        status="PENDING_SIGNATURE",
+        A_B="MATCHED",
+        residual=sorted(full.keys() - _index(appendix_rows).keys()),
+        residual_refs=sorted(addresses - used),
+    )
+
+
+def _record_appendix_report(
+    report: dict[str, object],
+    appendix: bytes,
+    rows: list[dict[str, str]],
+    controls: Mapping[str, Iterable[str]] | None,
+) -> None:
+    report.update(
+        A="KEYS_VERIFIED",
+        routes=_routes(rows),
+        rows_a=len(rows),
+        sha_a=hashlib.sha256(appendix).hexdigest(),
+    )
+    if controls is not None:
+        keys = set(_index(rows))
+        report["intersections"] = {
+            name: sorted(keys & set(ids)) for name, ids in controls.items()
+        }
+
+
+def _record_full_report(
+    report: dict[str, object], full: bytes, rows: list[dict[str, str]]
+) -> None:
+    report.update(
+        B="IMPORTED" if len(rows) == 1857 else "ROW_COUNT_MISMATCH",
+        rows_b=len(rows),
+        unique_b=len(_index(rows)),
+        sha_b=hashlib.sha256(full).hexdigest(),
+    )
 
 
 def verify_registry(
@@ -276,24 +347,9 @@ def verify_registry(
     a = _source(appendix, "A") if appendix else []
     b = _source(full, "B") if full else []
     if a:
-        report.update(
-            A="KEYS_VERIFIED",
-            routes=_routes(a),
-            rows_a=len(a),
-            sha_a=hashlib.sha256(appendix or b"").hexdigest(),
-        )
-        if controls is not None:
-            keys = set(_index(a))
-            report["intersections"] = {
-                name: sorted(keys & set(ids)) for name, ids in controls.items()
-            }
+        _record_appendix_report(report, appendix or b"", a, controls)
     if b:
-        report.update(
-            B="IMPORTED" if len(b) == 1857 else "ROW_COUNT_MISMATCH",
-            rows_b=len(b),
-            unique_b=len(_index(b)),
-            sha_b=hashlib.sha256(full or b"").hexdigest(),
-        )
+        _record_full_report(report, full or b"", b)
     if gold is not None:
         _apply_gold(report, gold, a, b)
     if a and b:

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from pandera.pandas import DataFrameModel
 
@@ -67,15 +67,37 @@ def build_composite_runtime_policy() -> CompositeRuntimePolicy:
     )
 
 
-def bind_target_gold_contract(payload: JsonDict, path: Path) -> None:
-    """Derive the paired target Gold contract from the same configuration root."""
+def _composite_target_section(payload: JsonDict) -> JsonDict | None:
     composite = payload.get("composite")
     if not isinstance(composite, dict) or composite.get("name") != "composite_target":
+        return None
+    return composite
+
+
+def _is_legacy_gold_declaration(declared: object) -> bool:
+    return declared not in (None, "1.7.0", "2.0.0")
+
+
+def _expected_paired_gold_contract(
+    classification: Any,  # Any: classification object is loaded from pipeline config
+) -> object | None:
+    if classification.mode == "enrich" and classification.table_contract in {
+        "3.7.0",
+        "4.0.0",
+    }:
+        return TARGET_GOLD_PAIRS[classification.table_contract]
+    return None
+
+
+def bind_target_gold_contract(payload: JsonDict, path: Path) -> None:
+    """Derive the paired target Gold contract from the same configuration root."""
+    composite = _composite_target_section(payload)
+    if composite is None:
         return
     declared = composite.get("gold_contract_version")
     root = path.parent.parent
     target_config_path = root / "entities/chembl/target.yaml"
-    legacy = declared not in (None, "1.7.0", "2.0.0")
+    legacy = _is_legacy_gold_declaration(declared)
     if legacy and not target_config_path.is_file():
         return
     if not target_config_path.is_file():
@@ -88,12 +110,7 @@ def bind_target_gold_contract(payload: JsonDict, path: Path) -> None:
     ).target_classification
     if legacy and classification.table_contract != "4.0.0":
         return
-    expected = (
-        TARGET_GOLD_PAIRS[classification.table_contract]
-        if classification.mode == "enrich"
-        and classification.table_contract in {"3.7.0", "4.0.0"}
-        else None
-    )
+    expected = _expected_paired_gold_contract(classification)
     if declared is not None and declared != expected:
         raise ValueError(
             "declared Composite Gold contract disagrees with the paired chembl_target"
