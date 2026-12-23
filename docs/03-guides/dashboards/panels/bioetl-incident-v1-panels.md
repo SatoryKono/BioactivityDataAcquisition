@@ -90,7 +90,8 @@ ratio. Equal completion times across pairs are displayed separately.
   Priority 0 is `telemetry_gap` / UNKNOWN. Boolean `> 0` activation is not the rank.
 - **Visible columns:** Rank, Scope / object, Signal, Verification and Action.
   The first three rows are comparable in the summary. Use
-  Browse Global Suspects for the full list and diagnostic priority. The scope is
+  Open all suspects (no row truncation) to open Inspect Global Suspects (Full)
+  for the complete list and diagnostic priority. The scope is
   global. Verification reports the evidential state of the cause.
 - **Action:** Choose run opens Run Explorer for the signal's Pipeline. It keeps
   the time range and clears the selected Run ID. Browser Back returns to the
@@ -118,11 +119,11 @@ ratio. Equal completion times across pairs are displayed separately.
 | 2003 | Inspect Provider Suspects |
 | 2004 | Inspect DQ Suspects |
 
-### 7. Review Alert Evidence
+### 7. Inspect Global Alerts, Suspects & Domain Evidence
 - **Type:** Row (**collapsed by default**, `id=2020`)
-- **Purpose:** Progressive disclosure for range alert history and
-  impact/confidence guidance after ranked-suspect triage. Current alerts
-  (`id=2005`) stay on the first screen.
+- **Purpose:** Progressive disclosure for full global suspects, full global
+  alerts, range alert history and impact/confidence guidance after
+  ranked-suspect triage. Current alerts (`id=2005`) stay on the first screen.
 - **Data sources:** Nested Prometheus and static evidence panels below.
 
 ### 8. Monitor Global Alerts
@@ -166,9 +167,9 @@ Shipped in `bioetl-incident-v1.json`.
 
 Shipped in `bioetl-incident-v1.json`.
 
-### 100. Browse Global Suspects
+### 100. Inspect Global Suspects (Full) handoff
 
-Complete evidence is available in the collapsed detail group. The table reuses the source panel response before transformations, keeps all rows, and shows the total through native pagination. It issues no duplicate backend query.
+Complete evidence is available in the collapsed detail group. The table reuses the source panel response before transformations, keeps all rows, and shows the total through native pagination. It issues no duplicate backend query. The first-screen handoff is Open all suspects (no row truncation).
 
 ### 101. Inspect Global Suspects (Full)
 
