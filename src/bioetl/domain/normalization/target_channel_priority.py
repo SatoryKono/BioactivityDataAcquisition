@@ -15,6 +15,7 @@ from bioetl.domain.normalization.reference_ids import agreed_target_id
 CHANNEL_PRIORITY_SOURCE = "channel_priority"
 CHANNEL_PRIORITY_RULE = "ion_channel_over_enzyme"
 CHANNEL_PRIORITY_PROOF = "channel_priority"
+_ION_CHANNEL = "Ion Channel"
 V200_EFFECTIVE_SOURCES = (
     "iuphar_normalized",
     "local_rule",
@@ -45,9 +46,9 @@ def _is_enzyme(label: object) -> bool:
 def _conflicting_classes(confirmed: set[object]) -> bool:
     enzyme_classes = {label for label in confirmed if _is_enzyme(label)}
     return (
-        "Ion Channel" in confirmed
+        _ION_CHANNEL in confirmed
         and bool(enzyme_classes)
-        and confirmed <= {"Ion Channel", None, *enzyme_classes}
+        and confirmed <= {_ION_CHANNEL, None, *enzyme_classes}
     )
 
 
@@ -96,7 +97,7 @@ def _matches_proof(row: Row, evidence: Row, target: str) -> bool:
             evidence["profile_sha256"] == row.get("target_class_profile_sha256"),
             proof["provider_target_id"] == row.get("iuphar_target_id"),
             proof["decision"] == {key: row.get(key) for key in _DECISION},
-            row.get("effective_class") == "Ion Channel",
+            row.get("effective_class") == _ION_CHANNEL,
             _class_conflict(proof),
             _valid_witness_ids(proof, target),
         )
