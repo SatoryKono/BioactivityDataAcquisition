@@ -4,7 +4,7 @@ Version: 1.0.0
 Status: active
 Class: normative
 Owner: BioETL Team
-Last verified: 2026-12-17
+Last verified: 2026-12-23
 
 ______________________________________________________________________
 
@@ -300,7 +300,7 @@ Derived from the geometry-grounded proposal
 | `DASH-COPY-003` | Every non-row, non-`text`, non-shell content-panel title MUST start with a canonical action verb (design-system §3.1); parsing is colon-tolerant. | enforced |
 | `DASH-COPY-004` | First-window `Monitor*` panels MUST NOT use `$__range` (`Inspect + $__range` forensic panels remain allowed; `$__interval`/fixed windows are not range). | enforced |
 | `DASH-COPY-005` | Non-row content-panel titles MUST be unique within a dashboard and MUST NOT be generic placeholders. | enforced |
-| `DASH-COPY-006` | First-window verdict cards (background `stat` whose mappings encode `OK` plus `WARN`/`CRIT`) MUST state `OK`/`WARN`/`CRIT`/`UNKNOWN` in the description. Documented trust gates (`1. Trust`/`3. Pipeline Diagnostics` `9401`) MUST also state `INCOMPLETE`. Presence/coverage gates without that palette are out of scope. | enforced |
+| `DASH-COPY-006` | First-window verdict cards (background `stat` whose mappings encode `OK` plus `WARN`/`CRIT`) MUST state `OK`/`WARN`/`CRIT`/`UNKNOWN` in the description. The shipped Replay Readiness answer `9422` MUST also state `INCOMPLETE`. `layout-budgets.yaml` `trust_gate_panels` is empty; retired boards `1. Trust` / `3. Pipeline Diagnostics` and Incident CURRENT card `9401` are not trust gates. Presence/coverage gates without that palette are out of scope. | enforced |
 | `DASH-COPY-007` | Data-typed panels MUST expose at least one valid effective source for the active mode defined in §2. | enforced |
 | `DASH-PERF-003` | The answer fold (`FIRST_WINDOW_Y=16`) and the first-load budget window (`FIRST_LOAD_Y_MAX=28`) MUST stay distinct, named constants. | enforced |
 | `DASH-DENSITY-002` | Every additional panel group with ≥1 scalar panel MUST have scalar density (values / `w×h`, `stat`/`gauge`/`bargauge` only) greater than the dashboard's first-screen scalar density (§5.4). | enforced (all 5 uids in scalar_density_enforced_uids) |
