@@ -33,13 +33,12 @@ def _all_panels(dashboard: dict) -> dict[int, dict]:
     return found
 
 
-def test_global_alerts_retain_donor_query_and_complete_list() -> None:
-    """Keep one independent complete list, without duplicate queries or truncation."""
+def test_overview_keeps_fleet_counts_and_leaves_alert_list_on_incident() -> None:
+    """Overview keeps count cards and hands the complete list to Incident."""
     overview = _load("overview-v2")
     incident = _load("incident-v1")
     panels = _all_panels(overview)
     donor = next(p for p in incident["panels"] if p["id"] == 2005)
-    summary = panels[2005]
     metric = "bioetl_incident_global_alerts"
     rules = yaml.safe_load(
         (nav.ROOT / "grafana/prometheus-rules/bioetl_observability.yml").read_text(
@@ -55,43 +54,24 @@ def test_global_alerts_retain_donor_query_and_complete_list() -> None:
     assert "bioetl_incident_alert_priority" in recorded
     assert "bioetl_incident_alert_priority" in donor["targets"][0]["expr"]
     assert "history_key" in donor["targets"][0]["expr"]
-    assert len(summary["targets"]) == 1
-    assert summary["targets"] == [dict(donor["targets"][0], expr=metric)]
-    sort, columns = summary["transformations"]
-    assert sort["id"] == "sortBy"
-    assert columns["id"] == "organize"
-    assert set(columns["options"]["indexByName"]) == {
-        "severity",
-        "alertname",
-        "pipeline",
-        "provider",
-        "alertstate",
-        "run_type",
-        "entity",
-    }
-    assert "Since" not in columns["options"].get("renameByName", {}).values()
-    assert all(t["id"] != "limit" for t in summary["transformations"])
-    assert summary["options"]["footer"]["enablePagination"] is True
-    fleet_counter = panels[9605]["gridPos"]
-    alert_top = fleet_counter["y"] + fleet_counter["h"]
-    assert summary["gridPos"] == {"x": 0, "y": alert_top, "w": 24, "h": 7}
-    assert "repeat" not in summary
+    assert 2005 not in panels
     assert 32005 not in panels and 22005 not in panels
+    assert {child["id"] for child in panels[9510]["panels"]} == {9605, 9606}
     assert (
         sum(
             target.get("expr") == metric
             for panel in panels.values()
             for target in panel.get("targets", [])
         )
-        == 1
+        == 0
     )
-    for panel in (summary,):
-        link = panel["links"][0]
-        assert "/d/bioetl-incident-v1/" in link["url"]
-        assert "var-run_id=-" in link["url"]
-        assert "var-pipeline=$__all" in link["url"]
-        assert "${__url_time_range}" in link["url"]
-        assert link["includeVars"] is False
+    link = panels[9605]["links"][0]
+    assert "/d/bioetl-incident-v1/" in link["url"]
+    assert "viewPanel=22005" in link["url"]
+    assert "var-run_id=-" in link["url"]
+    assert "var-pipeline=$__all" in link["url"]
+    assert "${__url_time_range}" in link["url"]
+    assert link["includeVars"] is False
 
 
 def test_embedding_preserves_local_queries_and_relative_layout() -> None:
@@ -109,9 +89,10 @@ def test_embedding_preserves_local_queries_and_relative_layout() -> None:
     before_fleet = next(p for p in before["panels"] if p["id"] == 9510)
     after_fleet = after[9510]
     assert after_fleet["gridPos"] == before_fleet["gridPos"]
-    before_children = {c["id"]: c for c in before_fleet["panels"] if c["id"] != 2005}
-    after_children = {c["id"]: c for c in after_fleet["panels"] if c["id"] != 2005}
+    before_children = {c["id"]: c for c in before_fleet["panels"]}
+    after_children = {c["id"]: c for c in after_fleet["panels"]}
     assert after_children == before_children
+    assert 2005 not in after_children and 32005 not in after_children
     # No two root panels occupy the same grid cells (collapsed children excluded).
     roots = overview["panels"]
     for index, panel in enumerate(roots):

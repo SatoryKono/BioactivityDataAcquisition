@@ -393,7 +393,6 @@ def test_overview_separates_saved_run_evidence_from_global_alerts() -> None:
         9480,
         9481,
         9482,
-        2005,
     }
     assert 32005 not in panels and 22005 not in panels
     assert 1001 not in panels
@@ -429,7 +428,7 @@ def test_overview_separates_saved_run_evidence_from_global_alerts() -> None:
             assert token in link["url"]
     domains = panels[9002]["gridPos"]
     identity = panels[9300]["gridPos"]
-    global_snapshot = panels[2005]["gridPos"]
+    assert 2005 not in panels
     assert summary["h"] == 5 and verdict["h"] == 5
     assert context["y"] == domains["y"] == summary["y"] + summary["h"]
     fleet_row = panels[9510]["gridPos"]
@@ -439,7 +438,6 @@ def test_overview_separates_saved_run_evidence_from_global_alerts() -> None:
     assert identity["y"] == domains["y"] + domains["h"]
     assert (alerts["x"], alerts["w"], alerts["h"]) == (0, 12, 4)
     assert (anchor["x"], anchor["w"], anchor["h"]) == (12, 12, 4)
-    assert global_snapshot["y"] == alerts["y"] + alerts["h"]
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])

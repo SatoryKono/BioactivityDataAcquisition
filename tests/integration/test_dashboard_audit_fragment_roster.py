@@ -21,10 +21,10 @@ def test_shipped_audit_fragment_roster_is_generator_current() -> None:
     assert "Refresh `60s`" not in fragment_text
     assert "Basis tokens: SELECTED RUN; UNKNOWN; Unknown is not a pass" in fragment_text
     assert "Basis tokens: SELECTED RUN; SOURCE ERROR" in fragment_text
-    assert "JSON nests `2005` under collapsed row `9510`" in fragment_text
+    assert "Do not restore overview `2005`" in fragment_text
     overview = fragment_text.split("### 2. Overview", 1)[1].split("### ", 1)[0]
-    assert "| 2005 | 9510 |" in overview
-    assert "| 2005 | root |" not in overview
+    assert "| 2005 |" not in overview
+    assert "| 9605 | 9510 |" in overview
 
 
 def test_audit_prompt_prose_matches_normative_first_window_y() -> None:

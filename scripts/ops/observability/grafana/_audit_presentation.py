@@ -469,7 +469,7 @@ def _rename_clock_actions(value: object, *, period_end: bool) -> None:
     elif isinstance(value, dict):
         label, url = value.get("title"), value.get("url")
         for panel_id, current_title, snapshot_title in (
-            (2005, "Inspect current alert evidence", "Inspect alerts at period end"),
+            (22005, "Inspect current alert evidence", "Inspect alerts at period end"),
             (
                 9701,
                 "Expand current workflow evidence",
@@ -584,8 +584,6 @@ def _project_current_time(dashboard: dict) -> None:
         panel.get("options", {}).pop(_CURRENT_PRESENTATION, None)
         if current:
             _wrap_current_panel(panel, _current_queries(panel, native_panels))
-            if dashboard.get("uid") == "bioetl-overview-v2" and panel_id == 2005:
-                panel["title"] = "Monitor Global Alert State"
     _rename_clock_actions(dashboard, period_end=False)
     _verify_current_donors(panels)
     if "templating" in dashboard:

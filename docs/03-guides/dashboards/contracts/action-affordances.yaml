@@ -554,9 +554,6 @@ list_completeness:
     id: 9701
     mode: paginated
   - dashboard: bioetl-overview-v2.json
-    id: 2005
-    mode: paginated
-  - dashboard: bioetl-overview-v2.json
     id: 9002
     mode: limited
     limit: 6
