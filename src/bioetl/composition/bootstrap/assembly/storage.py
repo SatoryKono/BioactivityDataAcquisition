@@ -104,8 +104,8 @@ def validate_composite_gold_version(gold: str | None, physical: str) -> None:
 def target_v33_silver_materializer(
     table_name: str, *, contract: str, mode: str
 ) -> Callable[[pl.DataFrame], pl.DataFrame] | None:
-    """Materialize the registered Silver fields before hashing V33 and V37 enrichment."""
-    if contract not in {"3.3.0", "3.7.0"} or mode != "enrich":
+    """Materialize the registered Silver fields before hashing V33, V37, and V40 enrichment."""
+    if contract not in {"3.3.0", "3.7.0", "4.0.0"} or mode != "enrich":
         return None
     schema = StorageBundle.composite_target_gold_schema()
 

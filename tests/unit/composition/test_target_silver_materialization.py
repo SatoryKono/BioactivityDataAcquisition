@@ -26,13 +26,23 @@ pytestmark = pytest.mark.unit
 
 @pytest.mark.parametrize("table", ["composite/target", "composite_target"])
 @pytest.mark.parametrize("plain_id", [True, False])
-def test_v37_hash_is_bound_to_physical_silver(table: str, plain_id: bool) -> None:
+@pytest.mark.parametrize(
+    ("contract", "gold_contract", "projection_version"),
+    [("3.7.0", "1.7.0", "1.1.0"), ("4.0.0", "2.0.0", "1.2.0")],
+)
+def test_hash_is_bound_to_physical_silver(
+    table: str,
+    plain_id: bool,
+    contract: str,
+    gold_contract: str,
+    projection_version: str,
+) -> None:
     stage = CompositeTargetClassification(
         SimpleNamespace(mode="enrich"),
-        table_contract="3.7.0",
-        gold_contract_version="1.7.0",
+        table_contract=contract,
+        gold_contract_version=gold_contract,
         materialize_silver=target_v33_silver_materializer(
-            table, contract="3.7.0", mode="enrich"
+            table, contract=contract, mode="enrich"
         ),
     )
     item = {
@@ -48,6 +58,7 @@ def test_v37_hash_is_bound_to_physical_silver(table: str, plain_id: bool) -> Non
         "content_hash": "2" * 64,
         "effective_class": "Receptor",
         "effective_subclasses": "[]",
+        "effective_subclass_projection_version": projection_version,
     }
     if plain_id:
         item["target_id"] = "CHEMBL2490"
@@ -73,6 +84,7 @@ def test_v37_hash_is_bound_to_physical_silver(table: str, plain_id: bool) -> Non
         assert persisted["target_id"] == original["chembl.target.target_id"]
         assert persisted[SOURCE_HASH_FIELD] == original[SOURCE_HASH_FIELD]
         assert persisted["effective_class"] == original["effective_class"]
+        assert persisted["effective_subclass_projection_version"] == projection_version
     assert stage.refresh_content_hash(encoded).to_dicts() == encoded.to_dicts()
     assert frame.to_dicts() == [item, second]
     persisted = rows[0]
@@ -93,7 +105,8 @@ def test_v37_hash_is_bound_to_physical_silver(table: str, plain_id: bool) -> Non
         ("3.7.0", "shadow", False),
         ("3.3.0", "shadow", False),
         ("3.6.0", "enrich", False),
-        ("4.0.0", "enrich", False),
+        ("4.0.0", "enrich", True),
+        ("4.0.0", "shadow", False),
     ],
 )
 def test_materializer_contract_boundary(
