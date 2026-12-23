@@ -32,6 +32,9 @@ from bioetl.infrastructure.adapters.iuphar.target_owner_release_admission import
     _authorization,
     _verify_write_eligibility,
 )
+from bioetl.infrastructure.adapters.iuphar.target_owner_reserve_release import (
+    VerifiedRF113Reserve,
+)
 from bioetl.infrastructure.adapters.iuphar.target_owner_review_authority import (
     OwnerReviewArtifacts,
     strict_json,
@@ -163,7 +166,10 @@ def verify_owner_release(
 
 @contextmanager
 def owner_qualification(
-    release: VerifiedOwnerRelease, *, rf113_scope: VerifiedRF113Scope | None = None
+    release: VerifiedOwnerRelease,
+    *,
+    rf113_scope: VerifiedRF113Scope | None = None,
+    rf113_reserve: VerifiedRF113Reserve | None = None,
 ) -> Iterator[OwnerQualification]:
     """Keep the verified release live through replay, schema DQ and physical writers."""
     if not isinstance(release, VerifiedOwnerRelease):
@@ -177,8 +183,18 @@ def owner_qualification(
         raise ValueError(
             "RF113 qualification scope requires its exact verified base release"
         )
+    if rf113_reserve is not None and (
+        not isinstance(rf113_reserve, VerifiedRF113Reserve)
+        or rf113_reserve.base is not release
+    ):
+        raise ValueError("RF113 reserve requires its exact verified base release")
+    scope_rows = {} if rf113_scope is None else dict(rf113_scope.authorizations)
+    if rf113_reserve is not None:
+        if scope_rows.keys() & rf113_reserve.authorizations.keys():
+            raise ValueError("RF113 scope and reserve overlap")
+        scope_rows.update(rf113_reserve.authorizations)
     with _owner_qualification_rows(
         release.authorizations,
-        None if rf113_scope is None else rf113_scope.authorizations,
+        scope_rows,
     ) as scope:
         yield scope

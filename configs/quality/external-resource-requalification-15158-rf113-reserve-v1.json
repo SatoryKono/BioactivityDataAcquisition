@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "7adff45680ef89e50a2ba337ac0a9e8cec69baa2",
+  "source_ref": "77d91770b1019b28ac02431a17e1c39443bda91e",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_owner_scope.py": "Preserves the existing in-memory layer seal and exact before-state checks, while recording separate reserve version and original RF004 source provenance. No resource acquisition or lifetime change.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_release.py": "Combines independently verified disjoint in-memory scopes in the existing qualification context. The original context manager owns cleanup; no resource acquisition or additional lifetime.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_reserve_decisions.py": "Verifies original frozen RF004 identities and HOLD provenance and derives separate source-bound decisions from immutable supplied bytes. Existing verified in-memory archive context owns closure; no external provider acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_reserve_inputs.py": "Checks pinned reserve approval and exact read-only Silver and absent Gold ledgers from supplied bytes. Uses the existing caller-owned receipt reader; no new external IO.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_reserve_release.py": "Constructs verified Silver-only reserve authority through distinct typed receipts and reuses existing in-memory request construction. No external connection, extraction or resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_scope_gate.py": "Extracts the existing exact in-memory receipt verification into a versioned contract used by the independent scope and reserve schemas. No external resource acquisition or persistent state."
+  }
+}

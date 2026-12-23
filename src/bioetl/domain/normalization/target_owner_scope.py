@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from bioetl.domain.normalization.json import serialize_json_canonical
@@ -59,6 +59,8 @@ class ScopeAuthorization:
     review_sha256: str
     write_sha256: str
     ledger_sha256: Mapping[str, str]
+    scope_version: str = "rf113-qualification-v1"
+    original_rf004_evidence: Mapping[str, str] = field(default_factory=dict)
 
 
 def _require_scope_authority(req: CandidateCorrection) -> None:
@@ -143,6 +145,14 @@ def _scope_changes(
             local_rule_ids=serialize_json_canonical([req.decision_id]),
             local_subclasses=serialize_json_canonical([label]),
         )
+    changes[_EVIDENCE] = _record_scope_admission(decision, row, label)
+    return changes
+
+
+def _record_scope_admission(
+    decision: ScopeAuthorization, row: Mapping[str, object], label: str
+) -> str:
+    req = decision.request
     evidence = json.loads(str(row[_EVIDENCE]))
     evidence["owner_admission"] = {
         "decision_id": req.decision_id,
@@ -150,7 +160,7 @@ def _scope_changes(
         "operation": req.operation,
         "approved_label": label,
         "reviewer_kind": "ai-source-bound-independent",
-        "scope_version": "rf113-qualification-v1",
+        "scope_version": decision.scope_version,
         "formal_verdict": "APPROVED",
         "independent_evidence_sha256": req.evidence_hash,
         "review_release_sha256": decision.review_sha256,
@@ -158,8 +168,11 @@ def _scope_changes(
         "native_before_state_ledger_sha256": dict(decision.ledger_sha256),
         "prior_subclass_evidence": row[_EVIDENCE],
     }
-    changes[_EVIDENCE] = serialize_json_canonical(evidence)
-    return changes
+    if decision.original_rf004_evidence:
+        evidence["owner_admission"]["original_rf004_reconciliation"] = dict(
+            decision.original_rf004_evidence
+        )
+    return serialize_json_canonical(evidence)
 
 
 def project_scope_correction(
@@ -184,6 +197,7 @@ def project_scope_correction(
         "write_admission_sha256": decision.write_sha256,
         "independent_evidence_sha256": decision.request.evidence_hash,
         "reviewer_kind": "ai-source-bound-independent",
+        "scope_version": decision.scope_version,
     }
     if decision.verdict != "APPLY":
         scope.record_scope(decision.layers, target, disposition)

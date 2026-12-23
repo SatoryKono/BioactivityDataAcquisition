@@ -38,6 +38,16 @@ from pydantic_settings import SettingsConfigDict
 from typing import TYPE_CHECKING, Any, TypedDict
 
 if TYPE_CHECKING:
+    from bioetl.domain.normalization.target_candidate_policy import CandidatePolicy
+    from bioetl.infrastructure.adapters.iuphar.target_owner_release import (
+        VerifiedOwnerRelease,
+    )
+    from bioetl.infrastructure.adapters.iuphar.target_owner_scope_release import (
+        VerifiedRF113Scope,
+    )
+    from bioetl.infrastructure.adapters.iuphar.target_owner_reserve_release import (
+        VerifiedRF113Reserve,
+    )
     from bioetl.infrastructure.adapters.iuphar.target_owner_ai_authority import (
         OwnerAIReviewArtifacts,
     )
@@ -1303,11 +1313,12 @@ def _owner_qualification_context(
     *,
     reviewer_kind: str = "human-formal-independent",
     scope_pins: tuple[str, str] | None = None,
+    reserve_pins: tuple[str, str] | None = None,
 ) -> AbstractContextManager[OwnerQualification | None]:
     """Bind the separate formal review and write gate before any runtime writes."""
     if reviewer_kind not in {"human-formal-independent", "ai-source-bound-independent"}:
         raise ValueError("Unknown owner review authority kind")
-    if scope_pins is not None and (
+    if (scope_pins is not None or reserve_pins is not None) and (
         pins is None or reviewer_kind != "ai-source-bound-independent"
     ):
         raise ValueError(
@@ -1349,34 +1360,85 @@ def _owner_qualification_context(
         write_sha256=write_pin,
         artifacts=artifacts,
     )
-    if scope_pins is not None:
-        from bioetl.infrastructure.adapters.iuphar.target_owner_scope_release import (
-            VerifiedRF113Scope,
-            read_scope_evidence,
-        )
+    rf113_scope = _load_rf113_scope(root, authorized, owner_raw, policy, scope_pins)
+    rf113_reserve = _load_rf113_reserve(
+        root, authorized, policy, review_raw, artifacts, reserve_pins
+    )
+    return owner_qualification(
+        authorized, rf113_scope=rf113_scope, rf113_reserve=rf113_reserve
+    )
 
-        def read_scope(name: str) -> bytes:
-            return _owner_receipt_path(
-                root, name, folder="owner-rf113-scope-v1"
-            ).read_bytes()
 
-        scope_files = read_scope_evidence(read_scope)
-        for name in (
-            "scope-review.json",
-            "scope-attestation.json",
-            "scope-write-admission.json",
-        ):
-            scope_files[name] = read_scope(name)
-        rf113_scope = VerifiedRF113Scope(
-            authorized,
-            owner_raw,
-            policy,
-            scope_files,
-            review_sha256=scope_pins[0],
-            write_sha256=scope_pins[1],
-        )
-        return owner_qualification(authorized, rf113_scope=rf113_scope)
-    return owner_qualification(authorized)
+def _read_rf113_scope_files(
+    root: Path,
+    prefix: str,
+    evidence_reader: Callable[[Callable[[str], bytes]], dict[str, bytes]],
+) -> dict[str, bytes]:
+    def read(name: str) -> bytes:
+        return _owner_receipt_path(
+            root, name, folder=f"owner-rf113-{prefix}-v1"
+        ).read_bytes()
+
+    files = evidence_reader(read)
+    for name in ("review", "attestation", "write-admission"):
+        filename = f"{prefix}-{name}.json"
+        files[filename] = read(filename)
+    return files
+
+
+def _load_rf113_scope(
+    root: Path,
+    authorized: VerifiedOwnerRelease,
+    owner_raw: bytes,
+    policy: CandidatePolicy,
+    pins: tuple[str, str] | None,
+) -> VerifiedRF113Scope | None:
+    if pins is None:
+        return None
+    from bioetl.infrastructure.adapters.iuphar.target_owner_scope_release import (
+        VerifiedRF113Scope,
+        read_scope_evidence,
+    )
+
+    return VerifiedRF113Scope(
+        authorized,
+        owner_raw,
+        policy,
+        _read_rf113_scope_files(root, "scope", read_scope_evidence),
+        review_sha256=pins[0],
+        write_sha256=pins[1],
+    )
+
+
+def _load_rf113_reserve(
+    root: Path,
+    authorized: VerifiedOwnerRelease,
+    policy: CandidatePolicy,
+    review_raw: bytes,
+    artifacts: OwnerReviewArtifacts | OwnerAIReviewArtifacts,
+    pins: tuple[str, str] | None,
+) -> VerifiedRF113Reserve | None:
+    if pins is None:
+        return None
+    from bioetl.infrastructure.adapters.iuphar.target_owner_ai_authority import (
+        OwnerAIReviewArtifacts,
+    )
+    from bioetl.infrastructure.adapters.iuphar.target_owner_reserve_release import (
+        VerifiedRF113Reserve,
+        read_reserve_evidence,
+    )
+
+    if not isinstance(artifacts, OwnerAIReviewArtifacts):
+        raise ValueError("RF113 reserve requires its original independent AI artifacts")
+    return VerifiedRF113Reserve(
+        authorized,
+        policy,
+        review_raw,
+        artifacts,
+        _read_rf113_scope_files(root, "reserve", read_reserve_evidence),
+        review_sha256=pins[0],
+        write_sha256=pins[1],
+    )
 
 
 def _write_owner_qualification_audit(
@@ -1386,6 +1448,7 @@ def _write_owner_qualification_audit(
     exit_code: int,
     kind: str,
     scope_pins: tuple[str, str] | None = None,
+    reserve_pins: tuple[str, str] | None = None,
 ) -> None:
     """Record actual per-layer dispositions after the isolated invocation."""
     from bioetl.domain.normalization.target_owner_projection import (
@@ -1424,28 +1487,14 @@ def _write_owner_qualification_audit(
         }
         for layer in layers
     }
-    scope_audit: dict[str, object] = {}
-    if scope_pins is not None:
-        scope_audit = {
-            "rf113_scope_review_sha256": scope_pins[0],
-            "rf113_scope_write_sha256": scope_pins[1],
-            "rf113_scope_dispositions": {
-                layer: {
-                    target: scope.scope_dispositions.get(layer, {}).get(
-                        target,
-                        {
-                            "disposition": "NOT_OBSERVED"
-                            if layer in correction.layers
-                            else "NOT_IN_NATIVE_LAYER",
-                            "decision_id": correction.request.decision_id,
-                            "reason": correction.reason,
-                        },
-                    )
-                    for target, correction in scope.scope_authorizations.items()
-                }
-                for layer in layers
-            },
-        }
+    scope_audit = _rf113_scope_audit(
+        scope, layers, scope_pins, "scope", "rf113-qualification-v1"
+    )
+    scope_audit.update(
+        _rf113_scope_audit(
+            scope, layers, reserve_pins, "reserve", "rf113-original-rf004-reserve-v1"
+        )
+    )
     with (root / "owner-admission-audit.json").open("x", encoding="utf-8") as stream:
         json.dump(
             {
@@ -1465,6 +1514,38 @@ def _write_owner_qualification_audit(
         stream.write("\n")
 
 
+def _rf113_scope_audit(
+    scope: OwnerQualification,
+    layers: list[str],
+    pins: tuple[str, str] | None,
+    prefix: str,
+    scope_version: str,
+) -> dict[str, object]:
+    if pins is None:
+        return {}
+    return {
+        f"rf113_{prefix}_review_sha256": pins[0],
+        f"rf113_{prefix}_write_sha256": pins[1],
+        f"rf113_{prefix}_dispositions": {
+            layer: {
+                target: scope.scope_dispositions.get(layer, {}).get(
+                    target,
+                    {
+                        "disposition": "NOT_OBSERVED"
+                        if layer in correction.layers
+                        else "NOT_IN_NATIVE_LAYER",
+                        "decision_id": correction.request.decision_id,
+                        "reason": correction.reason,
+                    },
+                )
+                for target, correction in scope.scope_authorizations.items()
+                if correction.scope_version == scope_version
+            }
+            for layer in layers
+        },
+    }
+
+
 def _run_subclass_qualification(
     kind: str,
     root: Path,
@@ -1474,8 +1555,9 @@ def _run_subclass_qualification(
     owner_pins: tuple[str, str] | None = None,
     owner_review_kind: str = "human-formal-independent",
     scope_pins: tuple[str, str] | None = None,
+    reserve_pins: tuple[str, str] | None = None,
 ) -> int:
-    if scope_pins is not None and kind != "workflow":
+    if (scope_pins is not None or reserve_pins is not None) and kind != "workflow":
         raise ValueError(
             "RF113 scope lacks an independently qualified Composite before-state"
         )
@@ -1489,6 +1571,7 @@ def _run_subclass_qualification(
         owner_pins,
         reviewer_kind=owner_review_kind,
         scope_pins=scope_pins,
+        reserve_pins=reserve_pins,
     )
     command = _qualification_command(
         kind, physical, bronze_date, full_cohort=full_cohort
@@ -1533,8 +1616,19 @@ def _run_subclass_qualification(
                 exit_code,
                 kind,
                 scope_pins,
+                reserve_pins,
             )
         return exit_code
+
+
+def _receipt_pin_pair(
+    parser: argparse.ArgumentParser, review: str | None, write: str | None, error: str
+) -> tuple[str, str] | None:
+    if review is None and write is None:
+        return None
+    if not review or not write:
+        parser.error(error)
+    return review, write
 
 
 def _qualify_subclasses(argv: list[str]) -> int:
@@ -1572,19 +1666,33 @@ def _qualify_subclasses(argv: list[str]) -> int:
         "--rf113-scope-write-sha256",
         help="Separate RF113 scope qualification write gate SHA-256",
     )
+    parser.add_argument(
+        "--rf113-reserve-review-sha256",
+        help="Separate RF113 original RF004 reserve review receipt SHA-256",
+    )
+    parser.add_argument(
+        "--rf113-reserve-write-sha256",
+        help="Separate RF113 reserve Silver qualification write gate SHA-256",
+    )
     args = parser.parse_args(argv)
-    pins = None
-    if args.owner_review_sha256 or args.owner_write_admission_sha256:
-        if not args.owner_review_sha256 or not args.owner_write_admission_sha256:
-            parser.error(
-                "Owner qualification requires both independently approved receipt pins"
-            )
-        pins = (args.owner_review_sha256, args.owner_write_admission_sha256)
-    scope_pins = None
-    if args.rf113_scope_review_sha256 or args.rf113_scope_write_sha256:
-        if not args.rf113_scope_review_sha256 or not args.rf113_scope_write_sha256:
-            parser.error("RF113 scope requires both independent receipt pins")
-        scope_pins = (args.rf113_scope_review_sha256, args.rf113_scope_write_sha256)
+    pins = _receipt_pin_pair(
+        parser,
+        args.owner_review_sha256,
+        args.owner_write_admission_sha256,
+        "Owner qualification requires both independently approved receipt pins",
+    )
+    scope_pins = _receipt_pin_pair(
+        parser,
+        args.rf113_scope_review_sha256,
+        args.rf113_scope_write_sha256,
+        "RF113 scope requires both independent receipt pins",
+    )
+    reserve_pins = _receipt_pin_pair(
+        parser,
+        args.rf113_reserve_review_sha256,
+        args.rf113_reserve_write_sha256,
+        "RF113 reserve requires both independent receipt pins",
+    )
     try:
         return _run_subclass_qualification(
             args.kind,
@@ -1594,6 +1702,7 @@ def _qualify_subclasses(argv: list[str]) -> int:
             owner_pins=pins,
             owner_review_kind=args.owner_review_kind,
             scope_pins=scope_pins,
+            reserve_pins=reserve_pins,
         )
     except (OSError, ValueError) as exc:
         parser.error(str(exc))

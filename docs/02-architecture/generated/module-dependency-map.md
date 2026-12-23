@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2901`
-- Internal import edges (raw): `10108`
+- Scanned modules: `2904`
+- Internal import edges (raw): `10128`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -28,8 +28,8 @@ flowchart LR
     composition -->|348 OK| domain
     composition -->|405 OK| infrastructure
     domain -->|1570 OK| domain
-    infrastructure -->|988 OK| domain
-    infrastructure -->|2048 OK| infrastructure
+    infrastructure -->|991 OK| domain
+    infrastructure -->|2065 OK| infrastructure
     interfaces -->|89 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|105 OK| domain
@@ -47,8 +47,8 @@ flowchart LR
 | `composition`    | `domain`         |     348 | allowed |
 | `composition`    | `infrastructure` |     405 | allowed |
 | `domain`         | `domain`         |    1570 | allowed |
-| `infrastructure` | `domain`         |     988 | allowed |
-| `infrastructure` | `infrastructure` |    2048 | allowed |
+| `infrastructure` | `domain`         |     991 | allowed |
+| `infrastructure` | `infrastructure` |    2065 | allowed |
 | `interfaces`     | `application`    |      89 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     105 | allowed |
@@ -66,8 +66,8 @@ flowchart LR
 | `application.services`         | `domain.types`                 |      90 |
 | `infrastructure.storage`       | `domain.ports`                 |      71 |
 | `composition.bootstrap`        | `application.services`         |      66 |
+| `infrastructure.adapters`      | `domain.normalization`         |      63 |
 | `application.services`         | `domain.ports`                 |      61 |
-| `infrastructure.adapters`      | `domain.normalization`         |      60 |
 | `application.pipelines`        | `domain.types`                 |      58 |
 | `application.composite`        | `domain.ports`                 |      57 |
 | `composition.factories`        | `application.core`             |      55 |

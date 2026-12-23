@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "15540d11d47f11178a4b1c65b31e102302d7b63f",
+  "source_ref": "e1e6d483d99c6fb5624895f007b346b06f07bcb1",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_owner_scope.py": "Keeps main helper-split RF113 authority checks and records the isolated reserve scope_version plus original RF004 HOLD provenance in memory. Admission evidence recording is split so domain complexity stays within the existing gate. No resource acquisition or lifetime change. Main-sync receipt for PR 15215.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_release.py": "Merges independently verified disjoint RF113 scope and reserve rows inside the existing qualification context. The original context manager still owns cleanup; no new resource acquisition. Main-sync receipt for PR 15215.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_reserve_decisions.py": "Derives original RF004 reserve decisions from immutable supplied bytes and frozen HOLD provenance. Archive closure stays with the existing verified in-memory context; no provider acquisition. Main-sync receipt for PR 15215.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_reserve_inputs.py": "Reads pinned reserve approval plus exact Silver and absent Gold ledgers from caller-supplied bytes through the existing receipt reader. No new external IO. Main-sync receipt for PR 15215.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_reserve_release.py": "Builds verified Silver-only reserve authority from distinct typed receipts and checks base-release identity without importing the owner-release module. No external connection or retained resource. Main-sync receipt for PR 15215.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_scope_gate.py": "Keeps the versioned in-memory RF113 receipt contract used by both the independent scope and the original RF004 reserve schemas. No persistent state or resource acquisition. Main-sync receipt for PR 15215."
+  }
+}
