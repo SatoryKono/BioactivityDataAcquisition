@@ -25,7 +25,7 @@
     },
     {
       "evidence_metrics": {
-        "source_module_count": 2887,
+        "source_module_count": 2889,
         "uncovered_module_count": 0
       },
       "id": "ddd_invariants",
@@ -214,7 +214,7 @@
     "retained_public_export_facade_count": 3,
     "runtime_cardinality_review_required_count": 0,
     "runtime_cardinality_threshold_violation_count": 0,
-    "source_module_count": 2887,
+    "source_module_count": 2889,
     "sunset_compat_count": 0,
     "total_duplicate_clusters": 0,
     "transition_compat_count": 0,
@@ -250,7 +250,7 @@
     },
     "dependency_map": {
       "path": "docs/02-architecture/generated/module-dependency-map.json",
-      "source_fingerprint": "821a9bb9a38e5d886aa176862d2c841c604bbd36fa0f298dd0a532140191435d"
+      "source_fingerprint": "dd9125a931fa1d0b8ca2b1a39e8c2f841a78a2cfcf1863f885969887b34ac945"
     },
     "diagnostic_policy": {
       "lazy_import_ratchet": "configs/quality/lazy_import_ratchet.yaml",
@@ -269,7 +269,7 @@
     "module_coverage_inventory": {
       "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
       "path": "reports/quality/module-coverage-inventory.json",
-      "source_tree_sha256": "e8450f3b2f417c124d0b2030913b2b7e50c4949208796d9ad1c320146c99a4e8"
+      "source_tree_sha256": "a321f0729c13b43351de6519715228d86033f17d61013f299849338ebbdb07e3"
     },
     "observability_runtime_cardinality_inventory": {
       "dashboarded_without_declaration_count": 0,

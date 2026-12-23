@@ -126,6 +126,52 @@ def test_v4_transporter_labels_do_not_pollute_shared_or_v17_enums() -> None:
     assert multi in transporter_enums(v20)
 
 
+def test_v200_channel_priority_contract_requires_source_specific_proof() -> None:
+    from jsonschema import Draft7Validator
+
+    from bioetl.domain.normalization.target_channel_priority import (
+        CHANNEL_PRIORITY_PROOF,
+        CHANNEL_PRIORITY_RULE,
+        V200_EFFECTIVE_SOURCES,
+    )
+
+    legacy = generator._composite_target_contract(
+        generator.CompositeTargetGoldSchemaV170, "1.7.0"
+    )
+    candidate = generator._composite_target_contract(
+        generator.CompositeTargetGoldSchemaV200, "2.0.0"
+    )
+    assert "x-bioetl-rf117-channel-priority" not in legacy
+    assert candidate["properties"]["effective_source"]["enum"] == [
+        *V200_EFFECTIVE_SOURCES,
+        None,
+    ]
+    proof = candidate["x-bioetl-rf117-channel-priority"]
+    assert proof["proof_member"] == CHANNEL_PRIORITY_PROOF
+    assert proof["rule_id"] == CHANNEL_PRIORITY_RULE
+    rule = next(
+        block
+        for block in candidate["allOf"]
+        if block.get("if", {})
+        .get("properties", {})
+        .get("effective_source", {})
+        .get("const")
+        == "channel_priority"
+    )
+    row = {
+        "effective_class": "Ion Channel",
+        "effective_source": "channel_priority",
+        "target_id": "CHEMBL123456789",
+        "decision_status": "resolved",
+        "target_subclass_evidence": "{}",
+    }
+    # JSON publishes the class implication; runtime verifies the source witness.
+    validator = Draft7Validator(rule)
+    assert validator.is_valid(row)
+    assert not validator.is_valid({**row, "effective_class": "Enzyme"})
+    assert not validator.is_valid({**row, "target_subclass_evidence": None})
+
+
 @pytest.mark.parametrize(
     "pair,valid",
     [

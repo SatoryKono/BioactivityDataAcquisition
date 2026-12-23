@@ -85,3 +85,40 @@ class CompositeTargetGoldSchemaV120(CompositeTargetGoldSchema):
             & (frame.iuphar_annotation_status.isna() | matched)
             & (frame.iuphar_class.isna() | matched),
         )
+
+
+def build_composite_target_channel_priority_model(
+    base: type[pa.DataFrameModel], module: str
+) -> type[pa.DataFrameModel]:
+    """Extend only the V200 base with the exact RF-117 source invariant."""
+    from bioetl.domain.normalization.target_channel_priority import (
+        CHANNEL_PRIORITY_SOURCE,
+        V200_EFFECTIVE_SOURCES,
+        valid_channel_priority,
+    )
+
+    @pa.dataframe_check
+    def channel_priority(
+        _cls: type, frame: DataFrame[CompositeTargetGoldSchemaV120]
+    ) -> Series[bool]:
+        mask = frame["effective_source"].eq(CHANNEL_PRIORITY_SOURCE).fillna(False)
+        result = mask.astype(bool).rename(None)
+        result[:] = True
+        if mask.any():
+            selected = frame.loc[mask].astype(object)
+            records = selected.where(selected.notna(), None).to_dict(orient="records")
+            result.loc[mask] = [valid_channel_priority(row) for row in records]
+        return cast("Series[bool]", result)
+
+    return type(
+        "_CompositeTargetGoldPriorityV200",
+        (base,),
+        {
+            "__module__": module,
+            "__annotations__": {"effective_source": Series[str]},
+            "effective_source": pa.Field(
+                nullable=True, isin=list(V200_EFFECTIVE_SOURCES)
+            ),
+            "channel_priority": channel_priority,
+        },
+    )
