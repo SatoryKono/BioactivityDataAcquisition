@@ -131,9 +131,9 @@ def _sha256(raw: bytes) -> str:
 def v40_scope_sha256(scope: V40DeploymentScope) -> str:
     """Stable identity bound by the external evidence and active marker."""
     return _sha256(
-        StdLibJsonEncoder().dumps(
-            scope.model_dump(mode="json"), sort_keys=True, ensure_ascii=True
-        ).encode()
+        StdLibJsonEncoder()
+        .dumps(scope.model_dump(mode="json"), sort_keys=True, ensure_ascii=True)
+        .encode()
     )
 
 
