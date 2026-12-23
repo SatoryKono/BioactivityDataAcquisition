@@ -25,9 +25,11 @@ def _priority_model(base: type[pa.DataFrameModel]) -> type[pa.DataFrameModel]:
     @pa.dataframe_check
     def channel_priority(_cls: type, frame: pd.DataFrame) -> pd.Series:
         mask = frame["effective_source"].eq(CHANNEL_PRIORITY_SOURCE).fillna(False)
+        result = pd.Series(True, index=frame.index, dtype=bool)
+        if not mask.any():
+            return result
         selected = frame.loc[mask].astype(object)
         records = selected.where(selected.notna(), None).to_dict(orient="records")
-        result = pd.Series(True, index=frame.index, dtype=bool)
         result.loc[mask] = [valid_channel_priority(row) for row in records]
         return result
 
