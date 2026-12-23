@@ -14,29 +14,30 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 59b09b29485bec5b324a4276982f70c87d5b352b
+          ref: 173b94068524af6e9663a07433533d2fc306b7d9
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
       - name: Verify exact source and manifest identities
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = 59b09b29485bec5b324a4276982f70c87d5b352b
-          test "$(git rev-parse HEAD^{tree})" = 91608fedaa1ef41539344e7b3822604b926ae44a
-          test "$(git rev-parse HEAD:src/bioetl)" = 32dc98f40384e8f82aa4d8dda447215134d4221e
-          git merge-base --is-ancestor 1adf1b6b16c59cfa0b5ea214b317875452215620 HEAD
+          test "$(git rev-parse HEAD)" = 173b94068524af6e9663a07433533d2fc306b7d9
+          test "$(git rev-parse HEAD^{tree})" = 78af02396ae553898aadd4b9b1962074057a87a4
+          test "$(git rev-parse HEAD:src/bioetl)" = a2059830014e7780e9627264fc36f6e22f4994a9
+          git merge-base --is-ancestor 439c0d5badb59392c79c6e9ebdbf5f7e0832d57f HEAD
           test -z "$(git status --porcelain)"
           out=reports/pytest/rf117-integrated
           mkdir -p "$out"
           git rev-parse HEAD > "$out/source-sha.txt"
-          printf '%s\n' 'c8fce253d308d3763e931b4621f2e19395e8f2f72c438d266518db90153dcc37' > "$out/verified-local-path-manifest.sha256"
+          printf '%s\n' '78ab4d66b0c6a15e4ce5c359e1eb2a053af87e9bb3d6649a3f613e0b486fde7a' > "$out/verified-local-path-manifest.sha256"
           cat > "$out/expected-source-test-files.sha256" <<'PINS'
           b6f4e0b56612458be21c42e684ab24b02e29a1079da376372b86f0aff41e76c5  docs/02-architecture/decisions/ADR-065-target-effective-subclass-projection.md
           6c10281c30b020a4c471fa102e82b2adfa9f016a8a04938ac69a94242c129afc  docs/02-architecture/decisions/notes/TC-RF-007-target-contract-migration.md
           040e928c9640dbbe048bf86e3dd7ec2a35ea778e5c4126f6f0bc46c8190af7c1  docs/04-reference/contracts/gold/composite_target_v2.0.json
           6843d67a15413d5ca02472c51d792c183add0931ca61412cb11b8f77b4bd62e7  docs/05-operations/runbooks/iuphar-target-classification.md
           ee5182dbe7227dfa0c08d1ce5932a9f53cb6b153e5dbc79a1b3ee575bed9dfc2  pyproject.toml
-          198b40ba2c9740d5054fcc726a855e33c0ec33e3e6a8607b1565ebfac965bdcd  scripts/engineering/ci/pr_lane_results.py
+          231a8ffe56131bde5763ac57606f1af72ee9f074cb6b6f1f1dbd5e43f953f15e  reports/evidence/14804/inputs/runbook-rf109-rechecked.txt
+          286fdd6cf846a3bcdb788c4f9364d1e6c2b7bb3a986a3976f68f587137e42b39  scripts/engineering/ci/pr_lane_results.py
           ff7c8205010d65973e2639738763492ae87c910374713e5848bc14f634f1351a  scripts/schema/generation/generate_contracts.py
           16abbb506e7599c18764bd97d165da170a0499bc549e9af2852a59629b1c99b0  src/bioetl/application/composite/helpers/candidate_cascade_features.py
           c01b60bceaf9c27da965c7825fa78584a1a93e06e92c5f1bcdb2285ba259cff3  src/bioetl/application/composite/helpers/target_classification_decisions.py
@@ -45,12 +46,13 @@ jobs:
           0e388cde622541604d441f83fda71db9fcfa06b7c6f628f8e8d1cd8585269ab3  src/bioetl/composition/bootstrap/cli/noop.py
           3f505baccf573034c08906ad06762f701a70b08767a872d99bdbecb085aae40e  src/bioetl/composition/factories/services/preflight.py
           97044f3d36fe313404a7adf1086bea7f9d5b43d2f98dd094f11a502a4a37a06e  src/bioetl/domain/contracts/gold/chembl_target_classification.py
-          628fd0d830f0ac25f64792db248eb6bb3107c7ecb80e7bd122c452b8522debeb  src/bioetl/domain/contracts/gold/composite_target_v200.py
+          4ccd1334e2e015ef5be9a9b04f8f768257fffae2340b3c67b52275594c54fff9  src/bioetl/domain/contracts/gold/composite_target_v120.py
+          b128857f15df6ab99ef788c7112656f042276f5b06ebe26d31bd4c3f15bd0497  src/bioetl/domain/contracts/gold/composite_target_v200.py
           87ef7b5ddf166bc84c85dc498a5111f3b3710c2f807addb9ee6cf7f2891f0e05  src/bioetl/domain/normalization/reference_ids.py
           d42006c6037cb3f1263ac4c2c90cfb7bf4f2739653f5fe59459b6a20566fa5a3  src/bioetl/domain/normalization/target_candidate_correction.py
           f779785f3a19ebb320b07ea506e9ad88b195359d05de643ad7600458d020220d  src/bioetl/domain/normalization/target_candidate_policy.py
           9fe277926b19154451cf06c9e3085455e0c7f7db8515c6632eaa18a83cc2fc1d  src/bioetl/domain/normalization/target_cascade_validation.py
-          ea404b2c8e44bf683126f44fa016007da2f702b490180300cb3c5c2c9b9d8439  src/bioetl/domain/normalization/target_channel_priority.py
+          a165f884190e623f5d8bf1a854054078f82cad3f50dea173a03fd29edb1a5944  src/bioetl/domain/normalization/target_channel_priority.py
           67763106f09fc4a286f2ac675c2974ccb6a923839fee08c60b437a4dd93619e8  src/bioetl/domain/normalization/target_composite_gold_validation.py
           99862204b1ed01c0ccede005f02511acdfc7b476eef279fc4b1adbaa7263219c  src/bioetl/domain/normalization/target_effective_subclass.py
           33c899ca4c6bf070d6e2790a7ef5e7b12d2478b52c45841f207ee681b924c9e4  src/bioetl/domain/normalization/target_owner_operation.py
@@ -87,11 +89,14 @@ jobs:
           9fb618b0c1224a690aaaa2daacfaeebddfc216dfa06b689483edbba685a77ad4  src/bioetl/infrastructure/storage/target_v40_operational_admission.py
           59cd5138602c5a006b90db1576a080b81b5577c8b190fc78644b14b804f5ec6e  src/bioetl/infrastructure/storage/target_v40_operational_receipt.py
           e47f4f1d114818f5f34bc216adc677cabd4492b9c5b9763178300e492bfbc1f7  src/bioetl/infrastructure/storage/target_v40_qualification.py
+          ed05f71e227bc2ae4f1993d418047e1ecd2edb7930090e9cd31958441e939198  src/iuphar_target_class/l2d_candidate.py
           1fe1aacef53b9e4d5e4414d7624e1af72bae38e912167f02393c35f469157729  tests/architecture/conftest.py
           bf22024148b5787d39152ff9dbfb7f5737efe91f91829a10d4c15c9ae5049d28  tests/architecture/test_arch_s4_s9_gates.py
           0c6d488c1a1cdff1c685ff9960f286110619299f4227472fdc2beee4ae430a85  tests/architecture/test_code_metrics.py
           a10cc8cc309108f65afdd883065943eef20387a8c7274749d6d71e7bafcffba5  tests/architecture/test_domain_normalization_guardrails.py
           018767b59aa534bed025ca1d569e22f88a39d847aa46a2f0a10e95bf0b8282b9  tests/architecture/test_domain_purity.py
+          6753b01d70e3cc05f88534707eec8c27bcccef693f0a4a6d4665e693ea414e19  tests/architecture/test_domain_unit_test_purity.py
+          e4f8ed572b29dcda7bb7b956dffdf4662ac2e8c17696ed40534191e1afe188b4  tests/architecture/test_gold_schema_contracts.py
           e6abec2c3a6047718e7f7e600a8a9e8eb9efdbf70f3282d581cd69992466d06f  tests/architecture/test_issue_10551_composition_cap_shrink.py
           a40c91ce56727e9b13748231f7e3ac517cafc4b9023370ce0ce5e6550c32e3e6  tests/architecture/test_no_datetime_now_in_infrastructure.py
           c9fbf70413eaddd85ce295c0f5c686d3d2068b0f69e1f62dedea8d9fd1f30a72  tests/architecture/test_performance.py
@@ -101,6 +106,8 @@ jobs:
           ee3930e318787baa98da28af60b2e11e8a91531c227b4a24a8e52ef3cecd135f  tests/architecture/test_type_checking_density.py
           271eeca65a89e35c2051515aa66f958fc0ba57900791849d3b3dec7f46e84985  tests/conftest.py
           25156cd63157aeab290898054ba315644523aef2ace18252d6755f3593cbcf34  tests/contract/conftest.py
+          e8301f797364ebf063b41da03ab7c39c5c91403764555573dd72827291e7eafd  tests/contract/test_gold_schema_snapshot_registry.py
+          3d10125423ccf0f44bd12e190e2faa1ec576bd693f11ec3abf3e5de257e2afcb  tests/contract/test_iuphar_extended_contracts.py
           c63fca503b8110aad8f1d1d701316f31d7cb54f40ce3f6905c5c38946d1c5a5c  tests/contract/test_target_candidate_decision.py
           b38ce2efbb3b3b3f626429e5cb1c2c945d9b0db3ec6d27d20cc682c5fa375d95  tests/contract/test_target_effective_enzyme_subclass.py
           21fffda0a1e9439c0693733c2665b07a3283db8bdd504dac9d5d0050b32b051c  tests/contract/test_target_effective_subclass.py
@@ -108,7 +115,9 @@ jobs:
           529407db62b29d1b3baa904cca2b9cd6fc0c04616381c07c8d1891de01d7e2a6  tests/fixtures/iuphar/target-classification-rf117/cascade-qualified-two.json
           c475085cbc4b617f9983682fad6879e9fe20f513be850af1ab18ec9a3378a280  tests/fixtures/iuphar/target-classification-rf117/channel-priority-four.json
           f838a259fc849a85227730986a6f1351938d8d69f9503a00f1cf93032ac7bce6  tests/integration/adapters/test_chembl_filtered_resume.py
+          7b3e6f62a5fefa6050f1b9fa6eebeca1019ffe61e77297df258af554b3108eb9  tests/integration/composite/test_target_versioned_gold_bootstrap.py
           db13ae8608abb4a21a881172fa9fb0c632a0b8b47c471279e50eca0ad05c49bf  tests/integration/config/test_contract_registry_active_surface_coverage.py
+          4da16d7ad1015754fe8ce3aadac79a01e70565b0e93484464b313e214d72ac79  tests/unit/application/composite/test_target_classification_bundle_13524.py
           c5bb47555e02d6a61957082a5fc80e81788f68cd8f0d631857a4a64d19a1deca  tests/unit/application/core/test_assay_parameters_data_source.py
           5b3cda3c9c7d85263bfa065240e163b2d6ccfa451246f4c728eaea4c11dedc5b  tests/unit/application/core/test_batch_operation_errors.py
           804f524ac7b2326c9cc529e902fe2c999d03cc36d1aa6e9eaf82fe8c94152544  tests/unit/application/core/test_batch_processing_service.py
@@ -133,7 +142,7 @@ jobs:
           c77b1e2b036e3b05f9ea45d330c1459375f9c073ffbe3d2f6fc07fb3200ce369  tests/unit/conftest.py
           ebf19824bfdcb4585a99ff343f4c470612d469550dabe27497702799a968bd8f  tests/unit/domain/normalization/test_rf107_transporter_ion_channel.py
           3460857441e21ae3db5fd681097504cf1d7f8d72e0f8e78047ab39062e335c50  tests/unit/domain/normalization/test_target_cascade_qualified_scope.py
-          273ded2f1c6f2316687092a0d07ab6e87fef95c69429a650bbc4bae2ebb1ed3c  tests/unit/domain/normalization/test_target_reviewed_accession_alias.py
+          00d42522ce2487b482be3dbf774c17a6d0de861a167800915e4a063c15ae16bf  tests/unit/domain/normalization/test_target_reviewed_accession_alias.py
           4f73c12055a99f30ba60bd157b4d842f440887be70b0045152c0c6b29b8c5893  tests/unit/infrastructure/adapters/iuphar/test_v37_l2b_provenance.py
           6fd6566e990bf64d2a6c689f63ec2ae6242e7a9d4deb7cb7f339af684b384dda  tests/unit/infrastructure/config/test_composite_target_prepared_descriptor.py
           e6fa8728b5fc567467819a609242e6988bfa312057e09bd40fd4941677b194bb  tests/unit/infrastructure/config/test_config_root.py
@@ -161,14 +170,15 @@ jobs:
           f32e71dec8f3412bd9815415ca008673d928027bf3c6302d63d56f8c1d6b58a1  tests/unit/interfaces/http/test_control_plane_selector_filters.py
           1163bf01cb32f38e6dd4a3e69b95d9bc86c3b0dfb4027e1585726be7eb3c5fc3  tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py
           1d7ab4fdb595f3df1571079aa777d6d4d0f2fb66798cd0cb177b4c904927182d  tests/unit/iuphar_target_class/test_cascade_candidate.py
+          622a225e5cee06db8d7ab4001429716b70e073016c5295c6153485e371d3cbfa  tests/unit/iuphar_target_class/test_l2d_candidate.py
           ad21b0fcc82f95dec8228aa296e92594b748b72f8bf039b688678813d00846f8  tests/unit/iuphar_target_class/test_owner_admission_runtime.py
           83c1d7a9756c6e926838d64cddc4c207dbbfff99d2a1e9ad6a4ad67a7aa00f73  tests/unit/iuphar_target_class/test_owner_review_receipts.py
           193fe4e600865ce5b384a1eb8fdf476f41616959244891cebc88d1ce19e71e29  tests/unit/iuphar_target_class/test_rf000_target_classification.py
           178a4f09e99b8a6cc724761ff23cb8b38c0909ad24b05d976dda97d6cae29d2f  tests/unit/iuphar_target_class/test_rf112_admission_14807.py
           7b6a031e70bfe0cfa7e02ff243edac2cb3d06a12af0ba93dcebc62e89af2e989  tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py
           378dc0d338216e4b82075ab9ece4524e3e1fdf6fd0db9fc5a45c3c2856f5067e  tests/unit/iuphar_target_class/test_target_candidate_policy.py
-          b744ed5b6f5a635a283c72d341ce016bbf2551027f3a5b0f6c46f5440ed925cf  tests/unit/scripts/engineering/ci/test_pr_lane_results_resource_routes.py
-          2bfc094af0cc7cccf2c7ddcb2452048e4c1f05780cdc86d9f52748455045187e  tests/unit/scripts/engineering/ci/test_pr_lane_results_rf115_routes.py
+          97bb85142542eee2f6a5a4185369c31da399ece32e1bbc940e697961fe901df0  tests/unit/scripts/engineering/ci/test_pr_lane_results_resource_routes.py
+          7a489376914c8df667f849fe3cc7f60d6feff8385ae715efaa056f08ccb2dda9  tests/unit/scripts/engineering/ci/test_pr_lane_results_rf115_routes.py
           558d506e119cb529db6980c533a83587f4fc8236d5daf40c077a6b3ded515a45  tests/unit/scripts/engineering/qa/test_requalify_external_resource_inventory.py
           3aba000ce753515f42cdaea950af526c3ab533d8e83a2e1944c7dc1bfe588025  tests/unit/scripts/ops/test_target_classification_migration.py
           699fd66c1ecf7436c5e32f911faeb25ef06105412d31ff05d9e8fdec45d1c9a5  tests/unit/scripts/ops/test_target_subclass_qualification.py
@@ -181,7 +191,8 @@ jobs:
           dc19d9f887fb8a8e245e811cc0ca9797a90657eb  docs/04-reference/contracts/gold/composite_target_v2.0.json
           baa3a7e3f2a463f5921378749b0da9eecd435c1a  docs/05-operations/runbooks/iuphar-target-classification.md
           3f622ea78f7f0dd18545ab9d1e5147cb6a9935fd  pyproject.toml
-          70783847158a7c9316791975b92dc58449955cd3  scripts/engineering/ci/pr_lane_results.py
+          d05f0e037559df6f40f0e701fbdee62f4d289255  reports/evidence/14804/inputs/runbook-rf109-rechecked.txt
+          d504d25297d8c450239741bbdd46b6bd96643070  scripts/engineering/ci/pr_lane_results.py
           e815edb9b30ff01a656bad227ec4131d27293195  scripts/schema/generation/generate_contracts.py
           29e722b821e139d4de56f96468650f170cb44aa8  src/bioetl/application/composite/helpers/candidate_cascade_features.py
           e994e731011a9c8ae419ee2e9dd2990b3952c75d  src/bioetl/application/composite/helpers/target_classification_decisions.py
@@ -190,12 +201,13 @@ jobs:
           6e36135de7f42ee5f15e7faf590c48ec232bf41b  src/bioetl/composition/bootstrap/cli/noop.py
           827fa986b6c9678c4b93b45c208001d2c8514912  src/bioetl/composition/factories/services/preflight.py
           2f484b16a8f844648c14ff6ae73240d98a4b42c7  src/bioetl/domain/contracts/gold/chembl_target_classification.py
-          40d9fedef4dd77d81a691edfad4ab6a7f2b1dfeb  src/bioetl/domain/contracts/gold/composite_target_v200.py
+          fdfcb0bf4b02a694ee4d4343996d08d1f565eec5  src/bioetl/domain/contracts/gold/composite_target_v120.py
+          443689e9707c64f38599c786d9846de991e34776  src/bioetl/domain/contracts/gold/composite_target_v200.py
           ecd5e5ba86c240c186c640ef7d685d8a70c989fb  src/bioetl/domain/normalization/reference_ids.py
           8bddd100f340d372d588f4f7706115286363aa06  src/bioetl/domain/normalization/target_candidate_correction.py
           87c7b08d6cd1b404fc57c462dd1d5fcdcf4d5a88  src/bioetl/domain/normalization/target_candidate_policy.py
           850a55146a0beff3a333c734914f80815d593990  src/bioetl/domain/normalization/target_cascade_validation.py
-          363fcc3f521fe5dbc2eb5fe40cade0bec92b6259  src/bioetl/domain/normalization/target_channel_priority.py
+          29ca148dd12a952089f2e1551588ac69ef23f0f9  src/bioetl/domain/normalization/target_channel_priority.py
           e03fd482718f4b14fd6db2b6f4a6c3fa37cb1ee2  src/bioetl/domain/normalization/target_composite_gold_validation.py
           f380cb2932d54a8e61fd9bb86a65329947db9312  src/bioetl/domain/normalization/target_effective_subclass.py
           a4f42bcfa6c4221b33b28b79b8df4a1b33096046  src/bioetl/domain/normalization/target_owner_operation.py
@@ -232,11 +244,14 @@ jobs:
           a9cc627cc369ca986240bc7d86abab88f065b78f  src/bioetl/infrastructure/storage/target_v40_operational_admission.py
           1f75442c19e3f71d5303464191d0633e6c3dc72c  src/bioetl/infrastructure/storage/target_v40_operational_receipt.py
           1f7c6eb5b38c5b80a46f75c5d8787879ad3a0b04  src/bioetl/infrastructure/storage/target_v40_qualification.py
+          98a105103e75811d2e08085bd98c46917fc66560  src/iuphar_target_class/l2d_candidate.py
           6e851033418f819aa7bd9ceb947ec95d18e67085  tests/architecture/conftest.py
           a15e7a8f82f2e8990ea2ae1bf15db0abc5b4ea4d  tests/architecture/test_arch_s4_s9_gates.py
           322917927572ad6ba73802c48cc81eb5956adda5  tests/architecture/test_code_metrics.py
           087884eafbb9e3141ec040745c8c1583de6de07c  tests/architecture/test_domain_normalization_guardrails.py
           cdb899585229e99979980623fe7817b8fcc7f212  tests/architecture/test_domain_purity.py
+          988d0b98ddc1349d2bc8fd84e321cba6e72f9b0e  tests/architecture/test_domain_unit_test_purity.py
+          08ef500945e08bcbd068ec63d8e7e3373235f4ba  tests/architecture/test_gold_schema_contracts.py
           da84ab3c3bbeeaee5a69cec3d69e377d674e5edc  tests/architecture/test_issue_10551_composition_cap_shrink.py
           40521e759087142e588d6c55e06341ff1f200a5f  tests/architecture/test_no_datetime_now_in_infrastructure.py
           45a8d4d1a07e058b3a62812842fe8f77d427bfab  tests/architecture/test_performance.py
@@ -246,6 +261,8 @@ jobs:
           fbe2e0d9ee589010c60ebe74e8e525b4ce0c03fd  tests/architecture/test_type_checking_density.py
           ad4d8b918c34b9a5e584e5ab4be13b3ad0fe3dc2  tests/conftest.py
           a5683cdb5cfc1f4f200775dfe69640ac7b7f0160  tests/contract/conftest.py
+          5cac74e2bb1440d2718bd888070489b46adbb4fe  tests/contract/test_gold_schema_snapshot_registry.py
+          73bee0e8ded95e714d9e0ce8647a276dd2ff5b9d  tests/contract/test_iuphar_extended_contracts.py
           a44431cef9fc0078323a6f2977b61467dc428d59  tests/contract/test_target_candidate_decision.py
           7e291932020a0d626bb20b790451af9e5756c635  tests/contract/test_target_effective_enzyme_subclass.py
           2b7bb14413a7b3af4405286720ebcfddf6aa16f2  tests/contract/test_target_effective_subclass.py
@@ -253,7 +270,9 @@ jobs:
           593a072be3e0619c56049bf1771fbfb9d9642622  tests/fixtures/iuphar/target-classification-rf117/cascade-qualified-two.json
           2a25d4f94c6d4fcd51f151af2f4461612e208693  tests/fixtures/iuphar/target-classification-rf117/channel-priority-four.json
           af933562ea87d2a7393aa1c8aa88b2762e13b301  tests/integration/adapters/test_chembl_filtered_resume.py
+          2bab44658c9904af7d58189f0bab842d3ee7b242  tests/integration/composite/test_target_versioned_gold_bootstrap.py
           560fe84d9c4766806bcb2905fa3df5d9b325cc1c  tests/integration/config/test_contract_registry_active_surface_coverage.py
+          04b3795722d476532f9100ea85f4025ddc1916e6  tests/unit/application/composite/test_target_classification_bundle_13524.py
           1e264b679a6c7363de0263c1620f9c15bf29645c  tests/unit/application/core/test_assay_parameters_data_source.py
           99b06003efa74d7f7aff056cff9bb212e102ad31  tests/unit/application/core/test_batch_operation_errors.py
           7c03af279e6cea54ad0a77c61a357074682e446e  tests/unit/application/core/test_batch_processing_service.py
@@ -278,7 +297,7 @@ jobs:
           b60fab87330ca2a00ae0fe67edcefc3f84610a65  tests/unit/conftest.py
           fa962601e5388adfacb3e4f6e679f23d9c9fb812  tests/unit/domain/normalization/test_rf107_transporter_ion_channel.py
           71d96f317bafb1ba882e072cafc03a96787d1ae9  tests/unit/domain/normalization/test_target_cascade_qualified_scope.py
-          245bbb112be5bb81ca1af951938714e2b37a1ce9  tests/unit/domain/normalization/test_target_reviewed_accession_alias.py
+          9b942030b23e126d5278c520e1e4091bfc05f8a3  tests/unit/domain/normalization/test_target_reviewed_accession_alias.py
           c9fede852a2b94a8b0439fe44ccce82ebde40dee  tests/unit/infrastructure/adapters/iuphar/test_v37_l2b_provenance.py
           f1eaf6a2ee3670ee65ac5fe7edf05f6d8066e3b3  tests/unit/infrastructure/config/test_composite_target_prepared_descriptor.py
           a5b3ff0265520ff3329b8b24e38f9fa62cbcc295  tests/unit/infrastructure/config/test_config_root.py
@@ -306,14 +325,15 @@ jobs:
           54c6a260991f024efd74288cf3898c71bbe6d29c  tests/unit/interfaces/http/test_control_plane_selector_filters.py
           6e1ffd331b21df718b233b001e7b2db9a887f613  tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py
           5d6fef1d00eb059fad269ca34e7dcb04ead3bbcb  tests/unit/iuphar_target_class/test_cascade_candidate.py
+          b3b79d75e4fb7110a6c7db7321d2b138e155b60d  tests/unit/iuphar_target_class/test_l2d_candidate.py
           c4b9d500aadf995159737f0a6801fd1e65d8aea2  tests/unit/iuphar_target_class/test_owner_admission_runtime.py
           7a58f8e0f4e6e6333e1b6c1e5c6b46c35002c73f  tests/unit/iuphar_target_class/test_owner_review_receipts.py
           0399c97b94b09784dbf7432ffd4fdc0f4f8e0759  tests/unit/iuphar_target_class/test_rf000_target_classification.py
           ade6bcf4e0387daa7eb8eafcadb0e666f9017c35  tests/unit/iuphar_target_class/test_rf112_admission_14807.py
           216004c5853fb03c8bdd919cc736a82e079f9c89  tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py
           9c6719f5474038fa299e6b56539718a37875ee1b  tests/unit/iuphar_target_class/test_target_candidate_policy.py
-          db03013b83c77a21b63d71f2dea8127df644ae8f  tests/unit/scripts/engineering/ci/test_pr_lane_results_resource_routes.py
-          4fca3cf38b6eb0d9d381ba87c7b87a5492f3b860  tests/unit/scripts/engineering/ci/test_pr_lane_results_rf115_routes.py
+          4d2b66b814c358f8fcf4f7deef50b323f2c7437c  tests/unit/scripts/engineering/ci/test_pr_lane_results_resource_routes.py
+          6856b698eabcd6a152e1fdccf1ec5e8e3a42071d  tests/unit/scripts/engineering/ci/test_pr_lane_results_rf115_routes.py
           39b125f0b3a1f1e425c896324b0cffea92b53438  tests/unit/scripts/engineering/qa/test_requalify_external_resource_inventory.py
           00526b568f2ae925a64dca19fbab83fd91ae7e3d  tests/unit/scripts/ops/test_target_classification_migration.py
           c7c420d25cfa2b90afb8ad4d0417811364f2a10f  tests/unit/scripts/ops/test_target_subclass_qualification.py
@@ -334,15 +354,15 @@ jobs:
           set -euo pipefail
           out=reports/pytest/rf117-integrated
           uv run --frozen --no-build python -c 'from pathlib import Path; from scripts.engineering.qa.report_module_coverage_inventory import compute_source_tree_sha256; print(compute_source_tree_sha256(repo_root=Path.cwd()))' > "$out/source-tree-sha256.txt"
-          test "$(cat "$out/source-tree-sha256.txt")" = 51c458204e0afe0742f469139355583b490fe056e1729949d0c3dc7340b6b863
+          test "$(cat "$out/source-tree-sha256.txt")" = a321f0729c13b43351de6519715228d86033f17d61013f299849338ebbdb07e3
           set +e
-          COVERAGE_FILE="$out/.coverage" uv run --frozen --no-build coverage run --branch --include="*/src/bioetl/application/composite/helpers/candidate_cascade_features.py,*/src/bioetl/domain/contracts/gold/composite_target_v200.py,*/src/bioetl/domain/normalization/target_cascade_validation.py,*/src/bioetl/domain/normalization/target_channel_priority.py,*/src/bioetl/domain/normalization/target_reviewed_accession_alias.py,*/src/bioetl/infrastructure/adapters/iuphar/adapter_subclass_fields.py,*/src/bioetl/infrastructure/adapters/iuphar/channel_priority_projection.py,*/src/bioetl/infrastructure/serialization/encoders.py,*/src/bioetl/infrastructure/storage/composite_target_pair_recovery.py,*/src/bioetl/infrastructure/storage/target_v40_operational_receipt.py" -m pytest 'tests/contract/test_target_candidate_decision.py' 'tests/contract/test_target_effective_enzyme_subclass.py' 'tests/contract/test_target_effective_subclass.py' 'tests/contract/test_target_effective_subclass_v40.py' 'tests/integration/config/test_contract_registry_active_surface_coverage.py' 'tests/unit/composition/bootstrap/cli/test_noop.py' 'tests/unit/composition/bootstrap/test_lock_bootstrap.py' 'tests/unit/composition/runtime_builders/test_stereochemistry_policy.py' 'tests/unit/composition/test_issue_10469_stream_a_composition_lt75.py' 'tests/unit/composition/test_target_classification_admission.py' 'tests/unit/composition/test_target_classification_runtime.py' 'tests/unit/composition/test_target_composite_candidates.py' 'tests/unit/composition/test_target_workflow_admission.py' 'tests/unit/domain/normalization/test_rf107_transporter_ion_channel.py' 'tests/unit/domain/normalization/test_target_cascade_qualified_scope.py' 'tests/unit/domain/normalization/test_target_reviewed_accession_alias.py' 'tests/unit/infrastructure/adapters/iuphar/test_v37_l2b_provenance.py' 'tests/unit/infrastructure/config/test_composite_target_prepared_descriptor.py' 'tests/unit/infrastructure/config/test_config_root.py' 'tests/unit/infrastructure/config/test_pipeline_config_loader_extended.py' 'tests/unit/infrastructure/config/test_public_config_surfaces.py' 'tests/unit/infrastructure/config/test_target_candidate_admission.py' 'tests/unit/infrastructure/config/test_target_classification_config.py' 'tests/unit/infrastructure/serialization/test_encoders.py' 'tests/unit/infrastructure/serialization/test_json_encoders.py' 'tests/unit/infrastructure/storage/test_composite_target_pair_recovery.py' 'tests/unit/infrastructure/storage/test_ex015_remainder_passport.py' 'tests/unit/infrastructure/storage/test_target_classification_guard.py' 'tests/unit/infrastructure/storage/test_target_classification_migration.py' 'tests/unit/infrastructure/storage/test_target_migration_ex013_seal.py' 'tests/unit/infrastructure/storage/test_target_v37_fresh_root.py' 'tests/unit/infrastructure/storage/test_target_v40_fresh_root_rehearsal.py' 'tests/unit/infrastructure/storage/test_target_v40_operational_admission.py' 'tests/unit/infrastructure/storage/test_target_v40_qualification.py' 'tests/unit/infrastructure/storage/test_v33_closed_gold_history_isolated.py' 'tests/unit/infrastructure/test_config_dynamic.py' 'tests/unit/infrastructure/test_issue_10469_stream_a_infra_fifteen.py' 'tests/unit/infrastructure/test_issue_10469_stream_a_infra_five.py' 'tests/unit/infrastructure/test_issue_10469_stream_a_infra_twenty.py' 'tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py' 'tests/unit/iuphar_target_class/test_cascade_candidate.py' 'tests/unit/iuphar_target_class/test_owner_admission_runtime.py' 'tests/unit/iuphar_target_class/test_owner_review_receipts.py' 'tests/unit/iuphar_target_class/test_rf000_target_classification.py' 'tests/unit/iuphar_target_class/test_rf112_admission_14807.py' 'tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py' 'tests/unit/iuphar_target_class/test_target_candidate_policy.py' 'tests/unit/scripts/engineering/ci/test_pr_lane_results_resource_routes.py' 'tests/unit/scripts/engineering/ci/test_pr_lane_results_rf115_routes.py' 'tests/unit/scripts/engineering/qa/test_requalify_external_resource_inventory.py' 'tests/unit/scripts/ops/test_target_classification_migration.py' 'tests/unit/scripts/ops/test_target_subclass_qualification.py' 'tests/unit/scripts/test_generate_contracts.py' -q --no-cov --tb=short --junitxml="$out/junit.xml" | tee "$out/pytest.log"
+          COVERAGE_FILE="$out/.coverage" uv run --frozen --no-build coverage run --branch --include="*/src/bioetl/application/composite/helpers/candidate_cascade_features.py,*/src/bioetl/domain/contracts/gold/composite_target_v120.py,*/src/bioetl/domain/contracts/gold/composite_target_v200.py,*/src/bioetl/domain/normalization/target_cascade_validation.py,*/src/bioetl/domain/normalization/target_channel_priority.py,*/src/bioetl/domain/normalization/target_reviewed_accession_alias.py,*/src/bioetl/infrastructure/adapters/iuphar/adapter_subclass_fields.py,*/src/bioetl/infrastructure/adapters/iuphar/channel_priority_projection.py,*/src/bioetl/infrastructure/serialization/encoders.py,*/src/bioetl/infrastructure/storage/composite_target_pair_recovery.py,*/src/bioetl/infrastructure/storage/target_v40_operational_receipt.py" -m pytest 'tests/contract/test_gold_schema_snapshot_registry.py' 'tests/contract/test_iuphar_extended_contracts.py' 'tests/contract/test_target_candidate_decision.py' 'tests/contract/test_target_effective_enzyme_subclass.py' 'tests/contract/test_target_effective_subclass.py' 'tests/contract/test_target_effective_subclass_v40.py' 'tests/integration/composite/test_target_versioned_gold_bootstrap.py' 'tests/integration/config/test_contract_registry_active_surface_coverage.py' 'tests/unit/application/composite/test_target_classification_bundle_13524.py' 'tests/unit/composition/bootstrap/cli/test_noop.py' 'tests/unit/composition/bootstrap/test_lock_bootstrap.py' 'tests/unit/composition/runtime_builders/test_stereochemistry_policy.py' 'tests/unit/composition/test_issue_10469_stream_a_composition_lt75.py' 'tests/unit/composition/test_target_classification_admission.py' 'tests/unit/composition/test_target_classification_runtime.py' 'tests/unit/composition/test_target_composite_candidates.py' 'tests/unit/composition/test_target_workflow_admission.py' 'tests/unit/domain/normalization/test_rf107_transporter_ion_channel.py' 'tests/unit/domain/normalization/test_target_cascade_qualified_scope.py' 'tests/unit/domain/normalization/test_target_reviewed_accession_alias.py' 'tests/unit/infrastructure/adapters/iuphar/test_v37_l2b_provenance.py' 'tests/unit/infrastructure/config/test_composite_target_prepared_descriptor.py' 'tests/unit/infrastructure/config/test_config_root.py' 'tests/unit/infrastructure/config/test_pipeline_config_loader_extended.py' 'tests/unit/infrastructure/config/test_public_config_surfaces.py' 'tests/unit/infrastructure/config/test_target_candidate_admission.py' 'tests/unit/infrastructure/config/test_target_classification_config.py' 'tests/unit/infrastructure/serialization/test_encoders.py' 'tests/unit/infrastructure/serialization/test_json_encoders.py' 'tests/unit/infrastructure/storage/test_composite_target_pair_recovery.py' 'tests/unit/infrastructure/storage/test_ex015_remainder_passport.py' 'tests/unit/infrastructure/storage/test_target_classification_guard.py' 'tests/unit/infrastructure/storage/test_target_classification_migration.py' 'tests/unit/infrastructure/storage/test_target_migration_ex013_seal.py' 'tests/unit/infrastructure/storage/test_target_v37_fresh_root.py' 'tests/unit/infrastructure/storage/test_target_v40_fresh_root_rehearsal.py' 'tests/unit/infrastructure/storage/test_target_v40_operational_admission.py' 'tests/unit/infrastructure/storage/test_target_v40_qualification.py' 'tests/unit/infrastructure/storage/test_v33_closed_gold_history_isolated.py' 'tests/unit/infrastructure/test_config_dynamic.py' 'tests/unit/infrastructure/test_issue_10469_stream_a_infra_fifteen.py' 'tests/unit/infrastructure/test_issue_10469_stream_a_infra_five.py' 'tests/unit/infrastructure/test_issue_10469_stream_a_infra_twenty.py' 'tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py' 'tests/unit/iuphar_target_class/test_cascade_candidate.py' 'tests/unit/iuphar_target_class/test_l2d_candidate.py' 'tests/unit/iuphar_target_class/test_owner_admission_runtime.py' 'tests/unit/iuphar_target_class/test_owner_review_receipts.py' 'tests/unit/iuphar_target_class/test_rf000_target_classification.py' 'tests/unit/iuphar_target_class/test_rf112_admission_14807.py' 'tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py' 'tests/unit/iuphar_target_class/test_target_candidate_policy.py' 'tests/unit/scripts/engineering/ci/test_pr_lane_results_resource_routes.py' 'tests/unit/scripts/engineering/ci/test_pr_lane_results_rf115_routes.py' 'tests/unit/scripts/engineering/qa/test_requalify_external_resource_inventory.py' 'tests/unit/scripts/ops/test_target_classification_migration.py' 'tests/unit/scripts/ops/test_target_subclass_qualification.py' 'tests/unit/scripts/test_generate_contracts.py' -q --no-cov --tb=short --junitxml="$out/junit.xml" | tee "$out/pytest.log"
           rc=${PIPESTATUS[0]}
-          COVERAGE_FILE="$out/.coverage" uv run --frozen --no-build coverage xml --include="*/src/bioetl/application/composite/helpers/candidate_cascade_features.py,*/src/bioetl/domain/contracts/gold/composite_target_v200.py,*/src/bioetl/domain/normalization/target_cascade_validation.py,*/src/bioetl/domain/normalization/target_channel_priority.py,*/src/bioetl/domain/normalization/target_reviewed_accession_alias.py,*/src/bioetl/infrastructure/adapters/iuphar/adapter_subclass_fields.py,*/src/bioetl/infrastructure/adapters/iuphar/channel_priority_projection.py,*/src/bioetl/infrastructure/serialization/encoders.py,*/src/bioetl/infrastructure/storage/composite_target_pair_recovery.py,*/src/bioetl/infrastructure/storage/target_v40_operational_receipt.py" -o "$out/coverage.xml" | tee "$out/coverage.log"
+          COVERAGE_FILE="$out/.coverage" uv run --frozen --no-build coverage xml --include="*/src/bioetl/application/composite/helpers/candidate_cascade_features.py,*/src/bioetl/domain/contracts/gold/composite_target_v120.py,*/src/bioetl/domain/contracts/gold/composite_target_v200.py,*/src/bioetl/domain/normalization/target_cascade_validation.py,*/src/bioetl/domain/normalization/target_channel_priority.py,*/src/bioetl/domain/normalization/target_reviewed_accession_alias.py,*/src/bioetl/infrastructure/adapters/iuphar/adapter_subclass_fields.py,*/src/bioetl/infrastructure/adapters/iuphar/channel_priority_projection.py,*/src/bioetl/infrastructure/serialization/encoders.py,*/src/bioetl/infrastructure/storage/composite_target_pair_recovery.py,*/src/bioetl/infrastructure/storage/target_v40_operational_receipt.py" -o "$out/coverage.xml" | tee "$out/coverage.log"
           cov_rc=${PIPESTATUS[0]}
-          uv run --frozen --no-build python -m pytest 'tests/architecture/test_arch_s4_s9_gates.py::test_s7_package_cohesion_budgets_are_not_exceeded' 'tests/architecture/test_code_metrics.py::TestFileSizeLimits::test_composition_files_under_limit' 'tests/architecture/test_code_metrics.py::TestFileSizeLimits::test_domain_files_under_limit' 'tests/architecture/test_code_metrics.py::TestFileSizeLimits::test_infrastructure_files_under_limit' 'tests/architecture/test_code_metrics.py::TestFunctionComplexity::test_domain_complexity' 'tests/architecture/test_code_metrics.py::TestFunctionComplexity::test_infrastructure_complexity' 'tests/architecture/test_domain_normalization_guardrails.py::test_domain_normalization_modules_have_no_disallowed_runtime_imports' 'tests/architecture/test_domain_normalization_guardrails.py::test_domain_normalization_modules_do_not_call_open' 'tests/architecture/test_domain_purity.py::TestDomainComplexity::test_cyclomatic_complexity_domain_layer' 'tests/architecture/test_domain_purity.py::TestDomainImmutability::test_domain_value_objects_are_frozen' 'tests/architecture/test_issue_10551_composition_cap_shrink.py::test_issue_10551_composition_module_count_below_previous_ceiling' 'tests/architecture/test_removable_complexity_family_ratchets.py::test_removable_complexity_family_budgets_hold_reviewed_baseline' 'tests/architecture/test_runtime_import_scc.py::test_runtime_import_graph_has_no_unreviewed_sccs' 'tests/architecture/test_type_checking_density.py::test_type_checking_density_does_not_grow_in_hotspots[budget0]' 'tests/architecture/test_type_checking_density.py::test_type_checking_density_does_not_grow_in_hotspots[budget1]' 'tests/architecture/test_type_checking_density.py::test_type_checking_density_does_not_grow_in_hotspots[budget2]' 'tests/architecture/test_type_checking_density.py::test_type_checking_density_does_not_grow_in_hotspots[budget3]' 'tests/architecture/test_no_datetime_now_in_infrastructure.py::TestNoDatetimeNowInInfrastructure::test_no_datetime_now_in_infrastructure' 'tests/architecture/test_time_seam_classification.py' 'tests/architecture/test_code_metrics.py::TestFunctionLength::test_functions_under_100_lines' 'tests/architecture/test_performance.py::test_no_json_import_in_storage_layer' -q --no-cov --tb=short --junitxml="$out/architecture-junit.xml" | tee "$out/architecture.log"
+          uv run --frozen --no-build python -m pytest 'tests/architecture/test_arch_s4_s9_gates.py::test_s7_package_cohesion_budgets_are_not_exceeded' 'tests/architecture/test_arch_s4_s9_gates.py::test_s8_domain_framework_import_ratchet' 'tests/architecture/test_code_metrics.py::TestFileSizeLimits::test_composition_files_under_limit' 'tests/architecture/test_code_metrics.py::TestFileSizeLimits::test_domain_files_under_limit' 'tests/architecture/test_code_metrics.py::TestFileSizeLimits::test_infrastructure_files_under_limit' 'tests/architecture/test_code_metrics.py::TestFunctionComplexity::test_domain_complexity' 'tests/architecture/test_code_metrics.py::TestFunctionComplexity::test_infrastructure_complexity' 'tests/architecture/test_code_metrics.py::TestFunctionLength::test_functions_under_100_lines' 'tests/architecture/test_domain_normalization_guardrails.py::test_domain_normalization_modules_do_not_call_open' 'tests/architecture/test_domain_normalization_guardrails.py::test_domain_normalization_modules_have_no_disallowed_runtime_imports' 'tests/architecture/test_domain_purity.py::TestDomainComplexity::test_cyclomatic_complexity_domain_layer' 'tests/architecture/test_domain_purity.py::TestDomainImmutability::test_domain_value_objects_are_frozen' 'tests/architecture/test_domain_unit_test_purity.py::test_domain_surfaces_do_not_import_orchestration_layers' 'tests/architecture/test_gold_schema_contracts.py' 'tests/architecture/test_issue_10551_composition_cap_shrink.py::test_issue_10551_composition_module_count_below_previous_ceiling' 'tests/architecture/test_no_datetime_now_in_infrastructure.py::TestNoDatetimeNowInInfrastructure::test_no_datetime_now_in_infrastructure' 'tests/architecture/test_performance.py::test_no_json_import_in_storage_layer' 'tests/architecture/test_removable_complexity_family_ratchets.py::test_removable_complexity_family_budgets_hold_reviewed_baseline' 'tests/architecture/test_runtime_import_scc.py::test_runtime_import_graph_has_no_unreviewed_sccs' 'tests/architecture/test_time_seam_classification.py' 'tests/architecture/test_type_checking_density.py::test_type_checking_density_does_not_grow_in_hotspots[budget0]' 'tests/architecture/test_type_checking_density.py::test_type_checking_density_does_not_grow_in_hotspots[budget1]' 'tests/architecture/test_type_checking_density.py::test_type_checking_density_does_not_grow_in_hotspots[budget2]' 'tests/architecture/test_type_checking_density.py::test_type_checking_density_does_not_grow_in_hotspots[budget3]' -q --no-cov --tb=short --junitxml="$out/architecture-junit.xml" | tee "$out/architecture.log"
           arch_rc=${PIPESTATUS[0]}
-          uv run --frozen --no-build mypy --strict 'src/bioetl/application/composite/helpers/candidate_cascade_features.py' 'src/bioetl/application/composite/helpers/target_classification_decisions.py' 'src/bioetl/application/composite/helpers/target_classification_values.py' 'src/bioetl/composition/bootstrap/cli/lock.py' 'src/bioetl/composition/bootstrap/cli/noop.py' 'src/bioetl/composition/factories/services/preflight.py' 'src/bioetl/domain/contracts/gold/chembl_target_classification.py' 'src/bioetl/domain/contracts/gold/composite_target_v200.py' 'src/bioetl/domain/normalization/reference_ids.py' 'src/bioetl/domain/normalization/target_candidate_correction.py' 'src/bioetl/domain/normalization/target_candidate_policy.py' 'src/bioetl/domain/normalization/target_cascade_validation.py' 'src/bioetl/domain/normalization/target_channel_priority.py' 'src/bioetl/domain/normalization/target_composite_gold_validation.py' 'src/bioetl/domain/normalization/target_effective_subclass.py' 'src/bioetl/domain/normalization/target_owner_operation.py' 'src/bioetl/domain/normalization/target_owner_projection.py' 'src/bioetl/domain/normalization/target_owner_qualification.py' 'src/bioetl/domain/normalization/target_owner_review.py' 'src/bioetl/domain/normalization/target_reviewed_accession_alias.py' 'src/bioetl/domain/normalization/target_reviewed_enzyme_subclass.py' 'src/bioetl/domain/normalization/target_subclass_candidate.py' 'src/bioetl/domain/normalization/target_subclass_decision.py' 'src/bioetl/domain/normalization/target_subclass_reviews.py' 'src/bioetl/domain/normalization/target_subclass_values.py' 'src/bioetl/domain/normalization/target_working_subclass_sync.py' 'src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py' 'src/bioetl/domain/schemas/chembl/target.py' 'src/bioetl/infrastructure/adapters/iuphar/adapter_inputs.py' 'src/bioetl/infrastructure/adapters/iuphar/adapter_subclass_fields.py' 'src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py' 'src/bioetl/infrastructure/adapters/iuphar/channel_priority_projection.py' 'src/bioetl/infrastructure/adapters/iuphar/target_owner_release.py' 'src/bioetl/infrastructure/adapters/iuphar/target_owner_review_authority.py' 'src/bioetl/infrastructure/adapters/iuphar/target_owner_review_records.py' 'src/bioetl/infrastructure/adapters/iuphar/target_owner_signed_cards.py' 'src/bioetl/infrastructure/adapters/iuphar/target_owner_signed_reconciliation.py' 'src/bioetl/infrastructure/config/pipeline_config_api.py' 'src/bioetl/infrastructure/serialization/encoders.py' 'src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py' 'src/bioetl/infrastructure/storage/composite_target_pair_recovery.py' 'src/bioetl/infrastructure/storage/target_classification_guard.py' 'src/bioetl/infrastructure/storage/target_classification_migration_state.py' 'src/bioetl/infrastructure/storage/target_classification_table.py' 'src/bioetl/infrastructure/storage/target_contract_transition.py' 'src/bioetl/infrastructure/storage/target_v37_fresh_root_pins.py' 'src/bioetl/infrastructure/storage/target_v40_operational_admission.py' 'src/bioetl/infrastructure/storage/target_v40_operational_receipt.py' 'src/bioetl/infrastructure/storage/target_v40_qualification.py' | tee "$out/mypy.log"
+          uv run --frozen --no-build mypy --strict 'src/bioetl/application/composite/helpers/candidate_cascade_features.py' 'src/bioetl/application/composite/helpers/target_classification_decisions.py' 'src/bioetl/application/composite/helpers/target_classification_values.py' 'src/bioetl/composition/bootstrap/cli/lock.py' 'src/bioetl/composition/bootstrap/cli/noop.py' 'src/bioetl/composition/factories/services/preflight.py' 'src/bioetl/domain/contracts/gold/chembl_target_classification.py' 'src/bioetl/domain/contracts/gold/composite_target_v120.py' 'src/bioetl/domain/contracts/gold/composite_target_v200.py' 'src/bioetl/domain/normalization/reference_ids.py' 'src/bioetl/domain/normalization/target_candidate_correction.py' 'src/bioetl/domain/normalization/target_candidate_policy.py' 'src/bioetl/domain/normalization/target_cascade_validation.py' 'src/bioetl/domain/normalization/target_channel_priority.py' 'src/bioetl/domain/normalization/target_composite_gold_validation.py' 'src/bioetl/domain/normalization/target_effective_subclass.py' 'src/bioetl/domain/normalization/target_owner_operation.py' 'src/bioetl/domain/normalization/target_owner_projection.py' 'src/bioetl/domain/normalization/target_owner_qualification.py' 'src/bioetl/domain/normalization/target_owner_review.py' 'src/bioetl/domain/normalization/target_reviewed_accession_alias.py' 'src/bioetl/domain/normalization/target_reviewed_enzyme_subclass.py' 'src/bioetl/domain/normalization/target_subclass_candidate.py' 'src/bioetl/domain/normalization/target_subclass_decision.py' 'src/bioetl/domain/normalization/target_subclass_reviews.py' 'src/bioetl/domain/normalization/target_subclass_values.py' 'src/bioetl/domain/normalization/target_working_subclass_sync.py' 'src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py' 'src/bioetl/domain/schemas/chembl/target.py' 'src/bioetl/infrastructure/adapters/iuphar/adapter_inputs.py' 'src/bioetl/infrastructure/adapters/iuphar/adapter_subclass_fields.py' 'src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py' 'src/bioetl/infrastructure/adapters/iuphar/channel_priority_projection.py' 'src/bioetl/infrastructure/adapters/iuphar/target_owner_release.py' 'src/bioetl/infrastructure/adapters/iuphar/target_owner_review_authority.py' 'src/bioetl/infrastructure/adapters/iuphar/target_owner_review_records.py' 'src/bioetl/infrastructure/adapters/iuphar/target_owner_signed_cards.py' 'src/bioetl/infrastructure/adapters/iuphar/target_owner_signed_reconciliation.py' 'src/bioetl/infrastructure/config/pipeline_config_api.py' 'src/bioetl/infrastructure/serialization/encoders.py' 'src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py' 'src/bioetl/infrastructure/storage/composite_target_pair_recovery.py' 'src/bioetl/infrastructure/storage/target_classification_guard.py' 'src/bioetl/infrastructure/storage/target_classification_migration_state.py' 'src/bioetl/infrastructure/storage/target_classification_table.py' 'src/bioetl/infrastructure/storage/target_contract_transition.py' 'src/bioetl/infrastructure/storage/target_v37_fresh_root_pins.py' 'src/bioetl/infrastructure/storage/target_v40_operational_admission.py' 'src/bioetl/infrastructure/storage/target_v40_operational_receipt.py' 'src/bioetl/infrastructure/storage/target_v40_qualification.py' | tee "$out/mypy.log"
           mypy_rc=${PIPESTATUS[0]}
           PYTHONPATH=src:. uv run --frozen --no-build python -m scripts.schema generate-contracts --check | tee "$out/contract-generator.log"
           generator_rc=${PIPESTATUS[0]}
@@ -352,7 +372,7 @@ jobs:
           targeted_rc=${PIPESTATUS[0]}
           set -e
           printf 'pytest_exit=%s\ncoverage_exit=%s\narchitecture_exit=%s\nmypy_exit=%s\ncontract_generator_exit=%s\ncore_exit=%s\n6045_exit=%s\n' "$rc" "$cov_rc" "$arch_rc" "$mypy_rc" "$generator_rc" "$core_rc" "$targeted_rc" > "$out/exit-status.txt"
-          test "$(git rev-parse HEAD)" = 59b09b29485bec5b324a4276982f70c87d5b352b
+          test "$(git rev-parse HEAD)" = 173b94068524af6e9663a07433533d2fc306b7d9
           sha256sum -c "$out/source-test-files.sha256"
           for artifact in junit.xml coverage.xml architecture-junit.xml mypy.log contract-generator.log core-junit.xml 6045-junit.xml; do if [ -f "$out/$artifact" ]; then sha256sum "$out/$artifact"; fi; done > "$out/measurement.sha256"
           test "$rc" -eq 0 && test "$cov_rc" -eq 0 && test "$arch_rc" -eq 0 && test "$mypy_rc" -eq 0 && test "$generator_rc" -eq 0 && test "$core_rc" -eq 0 && test "$targeted_rc" -eq 0
@@ -360,7 +380,7 @@ jobs:
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: rf117-integrated-59b09b29
+          name: rf117-integrated-173b9406
           path: reports/pytest/rf117-integrated/
           if-no-files-found: error
           retention-days: 7
