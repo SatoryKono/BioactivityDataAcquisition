@@ -379,10 +379,10 @@ export async function reports({ api, model, screen, params, root }) {
     const aggregate = new URLSearchParams(params);
     aggregate.delete('var-run_id');
     aggregate.delete('var-lookup_run_id');
-    const links = [9605, 9606, 2005, 9002, 9480, 9481, 9482, 9483].map((id) =>
+    const links = [9605, 9606, 9002, 9480, 9481, 9482, 9483].map((id) =>
       urlLink(
         model.panels.find((p) => p.id === id)?.title.split(' · ')[0] || String(id),
-        native(root, 3, [9605, 9606, 2005].includes(id) ? aggregate : params, id),
+        native(root, 3, [9605, 9606].includes(id) ? aggregate : params, id),
       ),
     );
     return [

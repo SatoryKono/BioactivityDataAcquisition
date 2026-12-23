@@ -627,11 +627,11 @@ def test_all_native_period_clocks_and_adaptive_current_queries_match_scope() -> 
             22011,
             22012,
         },
-        "bioetl-overview-v2": {2005, 9605, 9606},
+        "bioetl-overview-v2": {9605, 9606},
     }
     global_scope = {
         "bioetl-incident-v1": {2005, 2010, 22005, 22010, 22011, 22012},
-        "bioetl-overview-v2": {2005, 9605},
+        "bioetl-overview-v2": {9605},
     }
 
     def flatten(items) -> dict:

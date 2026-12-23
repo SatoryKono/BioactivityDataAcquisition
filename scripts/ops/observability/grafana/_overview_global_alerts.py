@@ -1,19 +1,14 @@
-"""Embed Incident Workspace's global alert donor independently of saved runs."""
+"""Keep Overview fleet counts and leave the alert list on Incident Workspace."""
 
 from __future__ import annotations
 
 import re
-from copy import deepcopy
 from typing import Any
 
 from scripts.ops.observability.grafana.dashboard_context_links import (
     GRAFANA_ALL,
     DashboardContext,
     build_handoff_url,
-)
-
-from scripts.ops.observability.grafana._incident_alert_history import (
-    _ALERT_TABLE_DESCRIPTION,
 )
 
 _INCIDENT_URL = build_handoff_url(
@@ -24,7 +19,6 @@ _INCIDENT_URL = build_handoff_url(
 )
 
 OVERVIEW_ALERT_SUBTITLE_ID = 1001  # legacy id; panel is removed on rebuild
-OVERVIEW_ALERT_TABLE_TITLE = "Monitor Global Alert Snapshot"
 OVERVIEW_NAV_HEIGHT = 2  # Unified Top Command Rail v4: panel 1000 is h=2
 _OVERVIEW_ALERT_GUIDANCE = (
     "Choose a Run ID to inspect its saved assessment. "
@@ -34,41 +28,6 @@ _LEGACY_ALERT_GUIDANCE = (
     "Saved run outcome and current pipeline health are separate; "
     "review global alerts below."
 )
-
-
-def _apply_overview_alert_handoff(panel: dict[str, Any]) -> None:
-    """Use the dashboard handoff; the Incident donor retains runbook actions."""
-    panel["links"] = [
-        {
-            "title": "Open Incident Workspace (all global alerts)",
-            "url": _INCIDENT_URL,
-            "includeVars": False,
-            "targetBlank": False,
-        }
-    ]
-    config = panel["fieldConfig"]
-    config["defaults"]["links"] = []
-    for override in config["overrides"]:
-        for prop in override["properties"]:
-            if prop["id"] == "links":
-                prop["value"] = []
-            if (
-                prop["id"] == "custom.cellOptions"
-                and prop["value"].get("type") == "color-background"
-            ):
-                prop["value"]["type"] = "color-text"
-
-
-def _reserve_alert_band(panels: list[dict[str, Any]], top: int, bottom: int) -> None:
-    """Translate lower saved-run evidence past the alert band as one block."""
-    lower = [panel for panel in panels if panel["gridPos"]["y"] >= top]
-    if not lower:
-        return
-    delta = max(0, bottom - min(panel["gridPos"]["y"] for panel in lower))
-    while lower:
-        panel = lower.pop()
-        panel["gridPos"]["y"] += delta
-        lower.extend(panel.get("panels", []))
 
 
 def _ensure_alert_subtitle(panels: list[dict[str, Any]]) -> None:
@@ -95,10 +54,8 @@ def _ensure_alert_subtitle(panels: list[dict[str, Any]]) -> None:
     grid.setdefault("w", 24)
 
 
-def _prepare_alert_host(
-    panels: list[dict[str, Any]],
-) -> tuple[dict[str, Any] | None, int]:
-    """Strip previous alert tables and compute target y inside row 9510 or root."""
+def _strip_overview_alert_copy(panels: list[dict[str, Any]]) -> None:
+    """Remove a previously embedded Overview copy of the Incident alert table."""
     panels[:] = [panel for panel in panels if panel["id"] not in {2005, 32005}]
     fleet_row = next(
         (
@@ -109,180 +66,43 @@ def _prepare_alert_host(
         None,
     )
     if fleet_row is None:
-        alert_top = max(
-            panel["gridPos"]["y"] + panel["gridPos"]["h"]
-            for panel in panels
-            if panel["id"] in {9300, 9605, 9606}
-        )
-        return None, alert_top
-    children = [
+        return
+    fleet_row["panels"] = [
         panel for panel in fleet_row["panels"] if panel.get("id") not in {2005, 32005}
     ]
-    fleet_row["panels"] = children
-    alert_top = max(
-        (
-            panel["gridPos"]["y"] + panel["gridPos"]["h"]
-            for panel in children
-            if panel.get("id") in {9605, 9606}
-        ),
-        default=int(fleet_row["gridPos"]["y"]) + 1,
-    )
-    return fleet_row, alert_top
-
-
-def _mount_alert_summary(
-    panels: list[dict[str, Any]],
-    fleet_row: dict[str, Any] | None,
-    summary: dict[str, Any],
-    alert_top: int,
-) -> None:
-    """Attach panel 2005 inside collapsed row 9510 or reserve root band."""
-    if fleet_row is not None:
-        fleet_row["panels"].append(summary)
-        fleet_row["panels"].sort(
-            key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"])
-        )
-        return
-    _reserve_alert_band(
-        panels, top=alert_top, bottom=alert_top + summary["gridPos"]["h"]
-    )
-    panels.append(summary)
-    panels.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))
 
 
 def embed_global_alerts(overview: dict[str, Any], incident: dict[str, Any]) -> None:
-    """Embed one complete global alert list after selected-run layout builders.
+    """Keep fleet counts on Overview and leave the alert list on Incident.
 
-    The paginated list retains every alert. Its Incident handoff exposes the
-    full diagnostic view; another identical query in a collapsed row would
-    duplicate both the evidence and its evaluation. Translate lower local
-    blocks together. No selected-run datasource participates in this query.
+    Owner exemption for PA-64 / GRAFANA-LAY-001: do not copy Incident panel
+    ``2005`` onto Overview. Strip any previously embedded ``2005`` or ``32005``.
+    ``22005`` stays on Incident Workspace.
     """
-    donors = {panel["id"]: panel for panel in incident["panels"]}
-    summary = deepcopy(donors[2005])
-    # Fleet-wide unique panel titles (#14306): Incident owns the global alert
-    # surface; the Overview copy is the embedded fleet snapshot.
-    summary["title"] = OVERVIEW_ALERT_TABLE_TITLE
+    del incident
     panels = overview["panels"]
     _ensure_alert_subtitle(panels)
-    fleet_row, alert_top = _prepare_alert_host(panels)
-    summary["gridPos"] = {"x": 0, "y": alert_top, "w": 24, "h": 7}
-    # This existing recording rule evaluates the Incident donor expression.
-    # Reuse its samples instead of recomputing the long expression on first load.
-    target = summary["targets"][0]
-    target["expr"] = "bioetl_incident_global_alerts"
-    summary["targets"] = [target]
-    summary["options"]["enablePagination"] = True
-    summary["options"]["footer"]["enablePagination"] = True
-    summary["description"] = summary["description"].removesuffix(
-        _ALERT_TABLE_DESCRIPTION
-    )
-    current = summary["options"].get("bioetlCurrentPresentation")
-    if current:
-        current["title"] = OVERVIEW_ALERT_TABLE_TITLE
-        current["description"] = current["description"].removesuffix(
-            _ALERT_TABLE_DESCRIPTION
-        )
-    summary["transformations"] = [
-        {
-            "id": "sortBy",
-            "options": {"fields": {}, "sort": [{"field": "Value", "desc": True}]},
-        },
-        {
-            "id": "organize",
-            "options": {
-                "excludeByName": dict.fromkeys(
-                    (
-                        "Time",
-                        "Value",
-                        "__name__",
-                        "alert_runbook",
-                        "pipeline_context",
-                        "owner",
-                        "next_step",
-                        "history_key",
-                        "stage",
-                        "invariant",
-                        "event_type",
-                        "operation",
-                        "replay_capability",
-                        "strict_requirement",
-                        "status",
-                        "drift_type",
-                        "layer",
-                        "ref_type",
-                        "store",
-                        "metric",
-                        "anomaly_type",
-                        "table",
-                        "adapter",
-                        "rule_group",
-                        "workflow",
-                        "reason",
-                        "service",
-                        "container",
-                        "name",
-                    ),
-                    True,
-                ),
-                "indexByName": {
-                    name: index
-                    for index, name in enumerate(
-                        (
-                            "severity",
-                            "alertname",
-                            "pipeline",
-                            "provider",
-                            "alertstate",
-                            "run_type",
-                            "entity",
-                        )
-                    )
-                },
-            },
-        },
-    ]
-    config = summary["fieldConfig"]
-    config["defaults"]["custom"].pop("hidden", None)
-    config["overrides"] = [
-        override
-        for override in config["overrides"]
-        if override["matcher"].get("options")
-        not in {
-            "history_key",
-            "alert_clock_key",
-            "scope_object",
-            "Since",
-        }
-    ]
-    for override in config["overrides"]:
-        if override["matcher"].get("options") in {
-            "severity",
-            "alertname",
-            "alertstate",
-        }:
-            override["properties"] = [
-                prop for prop in override["properties"] if prop["id"] != "custom.hidden"
-            ]
-    _apply_overview_alert_handoff(summary)
-    summary["description"] += (
-        " Fleet alert urgency is independent of the saved run verdict. "
-        "Summary shows up to two highest-priority alerts; open Incident "
-        "Workspace or Browse Global Alerts for all rows."
-    )
-    _mount_alert_summary(panels, fleet_row, summary, alert_top)
+    _strip_overview_alert_copy(panels)
     overview["description"] = (
         "SELECTED RUN · Saved status, domain verdicts and identity assess only "
-        "the selected Run ID. GLOBAL / CURRENT · Fleet alerts are independent "
+        "the selected Run ID. GLOBAL / CURRENT · Fleet alert counts are independent "
         "of Run ID, Pipeline, Provider and Workflow, including without a selected "
-        "run. Open Incident Workspace for triage. Missing saved evidence remains "
-        "UNKNOWN; global alerts never overwrite the saved run verdict."
+        "run. Open Incident Workspace for the complete alert list and triage. "
+        "Missing saved evidence remains UNKNOWN; global alerts never overwrite "
+        "the saved run verdict."
     )
-    scope = next(panel for panel in panels if panel["id"] == 99)
-    if scope["type"] == "text":
-        scope["options"]["content"] = scope["options"]["content"].replace(
-            "This page assesses that run only.",
-            "Saved evidence assesses that run only; GLOBAL alerts below assess the fleet.",
+    scope = next((panel for panel in panels if panel["id"] == 99), None)
+    if scope is not None and scope.get("type") == "text":
+        scope["options"]["content"] = (
+            scope["options"]["content"]
+            .replace(
+                "Saved evidence assesses that run only; GLOBAL alerts below assess the fleet.",
+                "Saved evidence assesses that run only; fleet alert counts are independent.",
+            )
+            .replace(
+                "This page assesses that run only.",
+                "Saved evidence assesses that run only; fleet alert counts are independent.",
+            )
         )
 
 
@@ -359,9 +179,7 @@ def build_fleet_alert_card():
         "links": [
             {
                 "title": "Inspect current alert evidence",
-                "url": "/d/bioetl-overview-v2/3-run-overview?viewPanel=2005"
-                "&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}"
-                "&${run_id:queryparam}&${__url_time_range}",
+                "url": _INCIDENT_URL,
                 "includeVars": False,
                 "targetBlank": False,
             }

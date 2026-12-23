@@ -47,7 +47,6 @@ EXPECTED_ADAPTIVE_NONSTANDARD = {
     ("bioetl-incident-v1.json", 2461, "currentView.queries"),
     ("bioetl-overview-v2.json", 9605, "currentView.queries"),
     ("bioetl-overview-v2.json", 9606, "currentView.queries"),
-    ("bioetl-overview-v2.json", 2005, "currentView.queries"),
 }
 
 
@@ -63,12 +62,12 @@ def test_full_profile_inventory_counts_effective_sources(profile: str) -> None:
     operator = layout_dashboard_files(profile)
     service = service_files(profile)
     assert set(inventory) == {*operator, *service}
-    # 142 operator panels (3+13+17+9+100 in Workspace v5: Overview +3 collapsed
-    # rows, Incident -10 retired rows/2001) + 30 service panels (14+16) = 172.
-    assert sum(row["panel_count"] for row in inventory.values()) == 172
-    assert sum(inventory[path]["data_bearing_count"] for path in operator) == 112
+    # 141 operator panels (3+13+16+9+100 in Workspace v5: Overview fleet counts
+    # without the copied alert table) + 30 service panels (14+16) = 171.
+    assert sum(row["panel_count"] for row in inventory.values()) == 171
+    assert sum(inventory[path]["data_bearing_count"] for path in operator) == 111
     assert sum(inventory[path]["data_bearing_count"] for path in service) == 29
-    assert sum(row["data_bearing_count"] for row in inventory.values()) == 141
+    assert sum(row["data_bearing_count"] for row in inventory.values()) == 140
 
 
 @pytest.mark.parametrize("profile", LAYOUT_PROFILES)
@@ -88,12 +87,12 @@ def test_adaptive_nonstandard_panels_use_plugin_mechanisms(profile: str) -> None
                 observed.add((path.name, panel_id, mechanism))
     if profile == "canonical":
         assert not observed
-        assert counts == {"targets": 121, "dashboard_donor": 20}
+        assert counts == {"targets": 120, "dashboard_donor": 20}
     else:
         assert observed == EXPECTED_ADAPTIVE_NONSTANDARD
         assert counts == {
             "targets": 101,
             "dashboard_donor": 17,
-            "currentView.queries": 22,
+            "currentView.queries": 21,
             "replayVerdict.requestHref": 1,
         }

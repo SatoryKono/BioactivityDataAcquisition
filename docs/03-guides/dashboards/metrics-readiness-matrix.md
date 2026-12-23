@@ -74,15 +74,14 @@ The request still uses `view=balance` for the selected Run ID.
 
 ## Run Overview below the first window
 
-These Prometheus panels are independent of the saved verdict. The alerts
-and alert table are global. Processing start age follows the pipeline filter
+These Prometheus panels are independent of the saved verdict. Fleet alert
+counts are global. Processing start age follows the pipeline filter
 and measures time since the oldest observed processing start in scope.
 
 | Dashboard UID | ID | Panel (Native → Adaptive) | Role | Scope | Source | Binding |
 | --- | ---: | --- | --- | --- | --- | --- |
 | `bioetl-overview-v2` | 9605 | Review Fleet Alerts · Period End → Review Fleet Alerts · Global Now | indicator | time_range | prometheus | `bioetl_fleet_alerts` |
 | `bioetl-overview-v2` | 9606 | Track Processing Start Age · Period End → Track Processing Start Age | freshness | time_range | prometheus | `bioetl_data_freshness_seconds` |
-| `bioetl-overview-v2` | 2005 | Monitor Global Alert Snapshot · Period End → Monitor Global Alert State | evidence_table | time_range | prometheus | `bioetl_incident_global_alerts` |
 
 For the Incident and Run Overview Prometheus rows above, Native evaluates
 at the selected period end. Adaptive uses a CURRENT clock independent of

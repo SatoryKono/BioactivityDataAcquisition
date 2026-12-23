@@ -485,7 +485,7 @@ def test_overview_protocol_separates_saved_run_and_global_alert_evidence(profile
     expected = {
         "Q1": {9603, 9605},
         "Q2": {9002},
-        "provider-Q2": {9480, 9481, 2005, 9605},
+        "provider-Q2": {9480, 9481, 9605},
     }
     for suffix, active_ids in expected.items():
         task = tasks[f"bioetl-overview-v2:{suffix}"]

@@ -558,7 +558,7 @@
       "page_goal": "Различить состояние выбранного provider и fleet, затем найти причину и следующий шаг.",
       "goal_approval": "APPROVED_BY_OWNER_2026-09-08",
       "question": "Что подтверждает причину у выбранного provider и относится ли внешняя тревога именно к нему?",
-      "answer_rubric": "Раскрыть Review Provider Evidence & Checks, по 9480 и 9481 назвать provider, сохранённый результат и причину выбранного запуска. Раскрыть Monitor Fleet & Global Alerts и проверить в 2005 область и provider наблюдаемой тревоги; по 9605 назвать только глобальное число тревог. В сценарии успешного запуска и тревоги другого provider отдельно указать обе области, не выводить причину из агрегата. При отсутствии прямой связи или evidence явно отметить неполноту. Для глобальных источников учитывай раздельные часы: Native: конец выбранного периода; Adaptive: Global Now / CURRENT.",
+      "answer_rubric": "Раскрыть Review Provider Evidence & Checks, по 9480 и 9481 назвать provider, сохранённый результат и причину выбранного запуска. Раскрыть Monitor Fleet & Global Alerts и по 9605 назвать только глобальное число тревог. Полный список тревог смотреть в Incident Workspace, не на Overview. В сценарии успешного запуска и тревоги другого provider отдельно указать обе области, не выводить причину из агрегата. При отсутствии прямой связи или evidence явно отметить неполноту. Для глобальных источников учитывай раздельные часы: Native: конец выбранного периода; Adaptive: Global Now / CURRENT.",
       "answer_key_evidence": null,
       "navigation_scenario": false,
       "target_panels": [
@@ -569,11 +569,6 @@
         {
           "panel_id": 9481,
           "title": "Review Provider Check"
-        },
-        {
-          "panel_id": 2005,
-          "title": "Monitor Global Alert Snapshot · Period End",
-          "adaptive_title": "Monitor Global Alert State"
         },
         {
           "panel_id": 9605,

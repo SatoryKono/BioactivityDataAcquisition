@@ -19,22 +19,11 @@ The first window contains the selected-run summary, actions, context, identity
 and domains. Fleet alerts and processing-start age sit together below the
 selected-run evidence. The geometry is the same in Native and Adaptive.
 
-Panel `2005` is the always-expanded alert table below those cards, copied by
-`render_nav_bus` from Incident Workspace's global alert donor. It reads the
-existing `bioetl_incident_global_alerts` recording rule, which evaluates the
-same expression as the donor. Its query does not
-use Run ID, Pipeline, Provider, Workflow or Run Type selections. The table
-retains the donor's descending priority order and every matching alert, with
-pagination enabled at the top level and in the legacy footer. There is no
-topk or row-limit transformation. The
-`Open Incident Workspace (all global alerts)` action resets the destination to
-all workflows/pipelines/run types and Run ID `-`, retaining the time range.
-
-Use pagination in panel `2005` to inspect the complete list, or follow its
-Incident Workspace action for incident details. Overview has no separate
-collapsed full-list row; no expansion is required and there is no second query
-for the same alert list. In the adaptive compact view, Next/Previous and Details
-retain access to all returned rows and their complete evidence.
+Overview keeps the fleet count cards `9605` and `9606` inside collapsed row
+`9510`. The complete global alert list stays on Incident Workspace panels
+`2005` and `22005`. The fleet card action opens Incident Workspace panel
+`22005` with workflows, pipelines and run types reset to All and Run ID `-`,
+retaining the time range. Overview does not copy the Incident alert table.
 
 Local validation covers JSON, query independence, donor parity, complete-list
 access, non-overlapping geometry and regeneration. Live v2 rendering with
@@ -155,7 +144,6 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | 9510 | Monitor Fleet & Global Alerts | row |
 | 9605 | Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | stat |
 | 9606 | Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | stat |
-| 2005 | Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | table |
 | 9520 | Review Provider Evidence & Checks | row |
 | 9480 | Review Provider Evidence | table |
 | 9481 | Review Provider Check | table |
