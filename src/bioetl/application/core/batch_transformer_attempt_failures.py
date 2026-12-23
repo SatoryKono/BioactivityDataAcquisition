@@ -27,9 +27,7 @@ if TYPE_CHECKING:
 
 def _resolve_invalid_record_policy(dq_config: DQConfig | None) -> str:
     """Resolve invalid-record policy with runtime-safe default."""
-    if dq_config is None:
-        return "quarantine"
-    return dq_config.invalid_record_policy
+    return "quarantine" if dq_config is None else dq_config.invalid_record_policy
 
 
 def _transform_failure_entity_id(raw_record: BronzeRecord) -> object:
@@ -52,21 +50,7 @@ class _FilteredOutHandlingContext:
     index: int
 
 
-def _build_filtered_out_handling_context(
-    batch_metrics: BatchMetricsRecorderService,
-    dq_config: DQConfig | None,
-    raw_record: BronzeRecord,
-    debug_export_service: DebugExportService | None,
-    index: int,
-) -> _FilteredOutHandlingContext:
-    """Capture filtered-out handling inputs for reuse at call sites."""
-    return _FilteredOutHandlingContext(
-        batch_metrics=batch_metrics,
-        dq_config=dq_config,
-        raw_record=raw_record,
-        debug_export_service=debug_export_service,
-        index=index,
-    )
+_build_filtered_out_handling_context = _FilteredOutHandlingContext
 
 
 def _log_transform_record_failure(

@@ -18,9 +18,9 @@
       ],
       "duplication_clusters": 0,
       "files": 211,
-      "total_loc": 26996,
+      "total_loc": 26808,
       "files_ge_250_loc": 0,
-      "helper_function_ratio": 0.369,
+      "helper_function_ratio": 0.366,
       "max_internal_fan_in": 5,
       "max_internal_fan_in_module": "bioetl.application.core.record_processor_config",
       "bounded_growth_budgets": {
@@ -30,8 +30,8 @@
       "internal_fan_in_census": {
         "distribution": {
           "0": 19,
-          "1": 106,
-          "2": 45,
+          "1": 105,
+          "2": 46,
           "3": 20,
           "4": 13,
           "5": 8
@@ -74,8 +74,9 @@
           },
           {
             "module": "bioetl.application.core._batch_tracing_support",
-            "fan_in": 1,
+            "fan_in": 2,
             "runtime_importers": [
+              "bioetl.application.core._record_processor_span_support",
               "bioetl.application.core.batch_tracing"
             ]
           },

@@ -13,6 +13,7 @@ __all__ = [
     "_yield_wrapped_fetch_records",
 ]
 
+from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, Protocol, TypeVar, cast
 
 from bioetl.application.core._target_data_source_fetch_support import (
@@ -66,7 +67,13 @@ class _SourceMetadataDelegationMixin:
 
 
 class _WrappedAdapterHealthDelegationMixin:
-    """Health and shutdown delegation for wrapped data source adapters."""
+    """Provider identity, health, and teardown delegation for wrapped adapters."""
+
+    @property
+    def provider_name(self: _HasWrappedDataSource) -> str:
+        """Provider name from the wrapped data source."""
+        provider_name: str = self._data_source.provider_name
+        return provider_name
 
     async def health_check(self: _HasWrappedDataSource) -> HealthStatus:
         """Delegate health checks to the wrapped data source."""
@@ -74,13 +81,8 @@ class _WrappedAdapterHealthDelegationMixin:
 
     async def check_health(self: _HasWrappedDataSource) -> HealthCheckResult:
         """Delegate enhanced health checks when available, else synthesize one."""
-        from bioetl.domain.ports import HealthCheckResult
-
         check_health = getattr(self._data_source, "check_health", None)
         if check_health is not None and callable(check_health):
-            from collections.abc import Awaitable, Callable
-            from typing import cast
-
             check_health_fn = cast(Callable[[], Awaitable[object]], check_health)
             result = await check_health_fn()
             if isinstance(result, HealthCheckResult):
@@ -96,15 +98,18 @@ class _WrappedAdapterHealthDelegationMixin:
         """Delegate resource shutdown to the wrapped data source."""
         await self._data_source.aclose()
 
+    async def __aexit__(
+        self: _HasWrappedDataSource,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
+        """Delegate async context teardown to the wrapped data source."""
+        await self._data_source.__aexit__(exc_type, exc_val, exc_tb)
+
 
 class _WrappedDataSourceDelegationMixin(_WrappedAdapterHealthDelegationMixin):
     """Common lifecycle and health delegation for wrapped data sources."""
-
-    @property
-    def provider_name(self: _HasWrappedDataSource) -> str:
-        """Provider name from the wrapped data source."""
-        provider_name: str = self._data_source.provider_name
-        return provider_name
 
     async def __aenter__(self: WrappedDataSourceT) -> WrappedDataSourceT:
         """Enter async context and allow subclasses to reset wrapper state."""
@@ -114,12 +119,3 @@ class _WrappedDataSourceDelegationMixin(_WrappedAdapterHealthDelegationMixin):
 
     def _after_wrapped_data_source_enter(self) -> None:
         """Hook for subclasses that need to reset state after adapter enter."""
-
-    async def __aexit__(
-        self: _HasWrappedDataSource,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
-    ) -> None:
-        """Delegate async context teardown to the wrapped data source."""
-        await self._data_source.__aexit__(exc_type, exc_val, exc_tb)

@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "measurement_date": "2026-12-22",
+  "scope": "Targeted local measurement of three correction modules and the newly introduced EC source replay module.",
+  "source_and_test_commit": "56ab91b5ada0dad17a51f0905e85716cc4748011",
+  "execution": {
+    "platform": "win32",
+    "python": "3.13.17",
+    "coverage": "7.15.2",
+    "command": "python -m coverage run --rcfile=reports/local/target-classification-include.coveragerc -m pytest -p no:cacheprovider tests/unit/iuphar_target_class/test_target_classification_correction.py tests/unit/iuphar_target_class/test_target_candidate_policy.py tests/unit/iuphar_target_class/test_owner_review.py tests/unit/infrastructure/adapters/iuphar/test_ec_source_replay.py tests/contract/test_target_effective_enzyme_subclass.py",
+    "xml_command": "python -m coverage xml --rcfile=reports/local/target-classification-include.coveragerc -o reports/local/target-classification-include.xml",
+    "coverage_config": "[run]\nbranch = True\nrelative_files = True\ninclude =\n    */src/bioetl/domain/normalization/target_classification_correction.py\n    */src/bioetl/domain/normalization/target_classification_correction_contract.py\n    */src/bioetl/domain/normalization/target_classification_correction_policy.py\n    */src/bioetl/infrastructure/adapters/iuphar/ec_source_replay.py",
+    "passed": 178,
+    "failed": 0,
+    "elapsed_seconds": 58.77,
+    "exit_code": 0,
+    "test_files": [
+      {
+        "path": "tests/unit/iuphar_target_class/test_target_classification_correction.py",
+        "git_blob": "a035152df4d68ba60150b6838eb6964faecc3675",
+        "normalized_source_sha256": "34b13bc2107287479396fdb02996e2329c37f1514a14900a0d2b30182908f2f5"
+      },
+      {
+        "path": "tests/unit/iuphar_target_class/test_target_candidate_policy.py",
+        "git_blob": "9c6719f5474038fa299e6b56539718a37875ee1b",
+        "normalized_source_sha256": "378dc0d338216e4b82075ab9ece4524e3e1fdf6fd0db9fc5a45c3c2856f5067e"
+      },
+      {
+        "path": "tests/unit/iuphar_target_class/test_owner_review.py",
+        "git_blob": "3d4b0357d32b912f0ae7079ee57be6cc1323f64f",
+        "normalized_source_sha256": "0b98bb641b89a4cd693b9dc0035b51ae7453acc463e476798423865a377b61c3"
+      },
+      {
+        "path": "tests/unit/infrastructure/adapters/iuphar/test_ec_source_replay.py",
+        "git_blob": "f560713bf65682c85085d85c41dbb09f0d9fc181",
+        "normalized_source_sha256": "2cbe1ab669f6ebe1d9744045a58c5e5b005633e82c6593678cb92ef853cbebaa"
+      },
+      {
+        "path": "tests/contract/test_target_effective_enzyme_subclass.py",
+        "git_blob": "7e291932020a0d626bb20b790451af9e5756c635",
+        "normalized_source_sha256": "b38ce2efbb3b3b3f626429e5cb1c2c945d9b0db3ec6d27d20cc682c5fa375d95"
+      }
+    ]
+  },
+  "coverage_xml": {
+    "path": "reports/quality/target-classification-coverage-20261222.xml",
+    "sha256": "327cd8bec8c4316a198eba049ae1d87c5a87e64194e9356d8c15b06f29dfb3aa",
+    "raw_generated_sha256": "f783bb6340826e4476f84f85061dedca384a627e831fbd2192760e951f850a4d",
+    "normalization": "CRLF converted to LF for repository storage, with no XML element changes."
+  },
+  "modules": [
+    {
+      "path": "src/bioetl/domain/normalization/target_classification_correction.py",
+      "git_blob": "ae0d5f32d06c8f228b5816cab2092d7aa3f26c72",
+      "normalized_source_sha256": "556935d9ba3c71b7c4da19910c9daea67f74fb03b1ad0c46c4df2348508b1820",
+      "lines": 62,
+      "covered_lines": 59,
+      "line_coverage_percent": 95.16
+    },
+    {
+      "path": "src/bioetl/domain/normalization/target_classification_correction_contract.py",
+      "git_blob": "b4f749349175e93541df00bfc7758032d8ad2cfb",
+      "normalized_source_sha256": "78080d36d0eb07c6db273bb7d8dc236eb255fdf616ab39d161f42f829d9bea93",
+      "lines": 76,
+      "covered_lines": 75,
+      "line_coverage_percent": 98.68
+    },
+    {
+      "path": "src/bioetl/domain/normalization/target_classification_correction_policy.py",
+      "git_blob": "f80975106c114859284905c5cd5acba41d535003",
+      "normalized_source_sha256": "b8913110641d45456ab4b5f04fdb41f5dc29477ce080e661b90290791a91e2b5",
+      "lines": 142,
+      "covered_lines": 127,
+      "line_coverage_percent": 89.44
+    },
+    {
+      "path": "src/bioetl/infrastructure/adapters/iuphar/ec_source_replay.py",
+      "git_blob": "3cb15f7d2ccc012b42884188305a609856e79da5",
+      "normalized_source_sha256": "e57f3fcc49268c3cab8e4e145e9e36f254b26625fb81573f66ec486d35f6703f",
+      "lines": 61,
+      "covered_lines": 58,
+      "line_coverage_percent": 95.08
+    }
+  ],
+  "earlier_three_module_measurement": {
+    "passed": 98,
+    "failed": 0,
+    "elapsed_seconds": 9.91,
+    "raw_xml_sha256": "0e8e567e5d0441895e6fe03ee4eeb1265e5de5fc44ced69232534e071250d004",
+    "matching_module_measurements": true
+  },
+  "remote_comparison": {
+    "nightly_run_id": 51098773072,
+    "head_sha": "e0bc9a148274ac3d30a64df0de4f0d6229e7adf1",
+    "coverage_artifact_id": 17564823732,
+    "coverage_xml_sha256": "3c38e3058e37b718b8dade96a1aefc2a7891029ff9186a2b4f841ec0c21c16e8",
+    "source_blobs_match_all_three": true,
+    "covered_lines": {
+      "src/bioetl/domain/normalization/target_classification_correction.py": 59,
+      "src/bioetl/domain/normalization/target_classification_correction_contract.py": 75,
+      "src/bioetl/domain/normalization/target_classification_correction_policy.py": 119
+    },
+    "full_coverage_regression_count": 70,
+    "full_coverage_gate": "FAIL"
+  },
+  "acceptance": "Adopt only the recorded nondecreasing line measurements for the four directly identical modules. Preserve every other accepted measured row. This is a carried-forward targeted measurement, not execution at the latest head or full-suite coverage acceptance.",
+  "published_equivalent_source_and_test_commit": "2c99867aea512b2c36e6bd426144858055ab4225",
+  "published_equivalence": "All directly measured module and test blobs remain identical on the combined current source commit. Original actual execution and coverage XML receipts are preserved; full current transitive coverage verification remains separate.",
+  "prior_published_equivalent_source_and_test_commits": [
+    "9155a3a5ab6d411c1764c3c9463e5dcc6ed0efe1",
+    "54abd90e431004d9a748370a553949178ddc27e1"
+  ]
+}

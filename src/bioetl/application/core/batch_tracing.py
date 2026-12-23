@@ -18,6 +18,7 @@ from bioetl.application.core.pipeline_span_lifecycle import (
 )
 from bioetl.application.core.pipeline_span_lifecycle import (
     close_span_with_shutdown,
+    enter_span,
 )
 from bioetl.domain.types import JsonDict
 
@@ -58,49 +59,33 @@ class BatchTracingManagerService:
 
     def start_execution_span(self) -> Span | None:
         """Start the root pipeline execution span."""
-        otel_tracer = self._tracer.get_tracer(self.TRACER_NAME)
-        span = cast(
-            "Span",  # TYPE_CHECKING import; cast arg must not evaluate at runtime
-            otel_tracer.start_as_current_span(
-                "pipeline_execution",
-                attributes=cast(
-                    dict[str, object],
-                    build_execution_span_attributes(
-                        pipeline_name=self._config.pipeline_name,
-                        entity_type=self._config.entity_type,
-                        context=self._context,
-                        adaptive_batch_sizing_enabled=self._adaptive_sizing_enabled,
-                        initial_batch_size=self._initial_batch_size,
-                    ),
-                ),
+        return enter_span(
+            self._tracer.get_tracer(self.TRACER_NAME),
+            "pipeline_execution",
+            build_execution_span_attributes(
+                pipeline_name=self._config.pipeline_name,
+                entity_type=self._config.entity_type,
+                context=self._context,
+                adaptive_batch_sizing_enabled=self._adaptive_sizing_enabled,
+                initial_batch_size=self._initial_batch_size,
             ),
         )
-        span.__enter__()
-        return span
 
     def start_batch_span(
         self, batch_id: BatchID, record_count: int, start_index: int
     ) -> Span | None:
         """Start a tracing span for one batch."""
-        otel_tracer = self._tracer.get_tracer(self.TRACER_NAME)
-        span = cast(
-            "Span",  # TYPE_CHECKING import; cast arg must not evaluate at runtime
-            otel_tracer.start_as_current_span(
-                f"batch_{batch_id}",
-                attributes=cast(
-                    dict[str, object],
-                    build_batch_span_attributes(
-                        batch_id=batch_id,
-                        record_count=record_count,
-                        run_type=self._context.run_type.value,
-                        entity_type=self._config.entity_type,
-                        start_index=start_index,
-                    ),
-                ),
+        return enter_span(
+            self._tracer.get_tracer(self.TRACER_NAME),
+            f"batch_{batch_id}",
+            build_batch_span_attributes(
+                batch_id=batch_id,
+                record_count=record_count,
+                run_type=self._context.run_type.value,
+                entity_type=self._config.entity_type,
+                start_index=start_index,
             ),
         )
-        span.__enter__()
-        return span
 
     def start_layer_span(
         self,
@@ -110,22 +95,15 @@ class BatchTracingManagerService:
         input_count: bool = False,
     ) -> Span:
         """Start a tracing span for one layer operation."""
-        span = cast(
-            "Span",  # TYPE_CHECKING import; cast arg must not evaluate at runtime
-            self._tracer.get_tracer(self.TRACER_NAME).start_as_current_span(
-                name,
-                attributes=cast(
-                    dict[str, object],
-                    build_layer_span_attributes(
-                        batch_id=batch_id,
-                        count=count,
-                        input_count=input_count,
-                    ),
-                ),
+        return enter_span(
+            self._tracer.get_tracer(self.TRACER_NAME),
+            name,
+            build_layer_span_attributes(
+                batch_id=batch_id,
+                count=count,
+                input_count=input_count,
             ),
         )
-        span.__enter__()
-        return span
 
     def set_execution_stats(
         self,
