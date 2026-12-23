@@ -19,10 +19,10 @@ RUN echo 'https://storage.googleapis.com/wolfi-production-registry-destination/o
     && apk add --no-cache \
         bash=5.3-r12 \
         ca-certificates-bundle=20260909-r3 \
-        glibc-2.44-locale-posix=2.44-r34 \
-        glibc-2.44=2.44-r34 \
-        ld-linux-2.44=2.44-r34 \
-        libcrypt1-2.44=2.44-r34 \
+        glibc-2.44-locale-posix=2.44-r38 \
+        glibc-2.44=2.44-r38 \
+        ld-linux-2.44=2.44-r38 \
+        libcrypt1-2.44=2.44-r38 \
         libexpat1=2.11.0-r0 \
         openssl-4.0-libcrypto=4.0.4-r0 \
         openssl-4.0-libssl=4.0.4-r0 \
@@ -70,10 +70,10 @@ USER 0
 RUN echo 'https://storage.googleapis.com/wolfi-production-registry-destination/os' > /etc/apk/repositories \
     && apk add --no-cache \
         ca-certificates-bundle=20260909-r3 \
-        glibc-2.44-locale-posix=2.44-r34 \
-        glibc-2.44=2.44-r34 \
-        ld-linux-2.44=2.44-r34 \
-        libcrypt1-2.44=2.44-r34 \
+        glibc-2.44-locale-posix=2.44-r38 \
+        glibc-2.44=2.44-r38 \
+        ld-linux-2.44=2.44-r38 \
+        libcrypt1-2.44=2.44-r38 \
         libexpat1=2.11.0-r0 \
         openssl-4.0-libcrypto=4.0.4-r0 \
         openssl-4.0-libssl=4.0.4-r0 \
