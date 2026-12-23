@@ -15,7 +15,7 @@ Commands:
     migrate-deprecated-names  Rewrite deprecated import/name usage
     probe-quality      Measure narrow pytest/mypy startup and timeout behavior
     run-tests          Run tests (Python)
-    mock-metrics       Start mock metrics server
+    mock-metrics       Start HTTPS mock metrics server (cert and key required)
     mock-quarantine    Start mock quarantine explorer API server
     test-changed       Run tests for changed files only (Python backend)
     setup-mcp          Setup Copilot/Codex MCP integration
