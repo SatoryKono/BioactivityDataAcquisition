@@ -10,6 +10,7 @@ from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationResult,
 )
 from bioetl.domain.normalization import target_curated_membership as curated
+from bioetl.domain.normalization.target_channel_priority import CHANNEL_PRIORITY_SOURCE
 from bioetl.domain.normalization.target_classification_values import (
     project_effective_class,
 )
@@ -25,6 +26,7 @@ from iuphar_target_class.pipeline import BatchResult, RowResult
 from iuphar_target_class.reviewed_enzyme_evidence import ReviewedEnzymeEvidence
 
 from .candidate_cascade import CandidateCascade
+from .channel_priority_projection import channel_priority_evidence
 from .effective_enzyme_projection import add_enzyme_fields
 from .snapshot_loader import LoadedIupharProfile
 from .subclass_projection import subclass_projection
@@ -58,8 +60,17 @@ class SubclassProjection:
         rows_by_id = {row.result.input_row_id: row for row in classified.rows}
         for item in inputs:
             result = results[item.input_row_id]
-            projection = self._base(item, result, rows_by_id.get(item.input_row_id))
+            row = rows_by_id.get(item.input_row_id)
+            projection = self._base(item, result, row)
             if self.v4:
+                if (
+                    self.composite
+                    and row is not None
+                    and projection.get("effective_source") == CHANNEL_PRIORITY_SOURCE
+                ):
+                    projection["target_subclass_evidence"] = channel_priority_evidence(
+                        item.business_data, projection, row
+                    )
                 projection.update(self._candidate(item.business_data, projection))
             results[item.input_row_id] = replace(result, projection=projection)
 
