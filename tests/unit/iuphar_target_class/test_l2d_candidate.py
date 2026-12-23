@@ -197,6 +197,34 @@ def test_changed_pinned_input_requires_a_new_check(tmp_path: Path) -> None:
         read_pinned(tmp_path, relative, expected)
 
 
+def test_historical_runbook_requires_the_archived_input(tmp_path: Path) -> None:
+    logical = "docs/05-operations/runbooks/iuphar-target-classification.md"
+    archived = "reports/evidence/14804/inputs/runbook-rf109-rechecked.txt"
+    expected = json.loads((_OUT / "summary.json").read_bytes())["inputs"][logical]
+    accepted = (_ROOT / archived).read_bytes()
+    live = tmp_path / logical
+    live.parent.mkdir(parents=True)
+    live.write_bytes(b"Current guidance has changed.")
+    snapshot = tmp_path / archived
+    snapshot.parent.mkdir(parents=True)
+    snapshot.write_bytes(accepted)
+
+    assert read_pinned(tmp_path, logical, expected) == accepted
+    refuse_hash_swap(tmp_path, logical, expected)
+
+    modified = accepted + b"\n"
+    snapshot.write_bytes(modified)
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        read_pinned(tmp_path, logical, expected)
+    with pytest.raises(ValueError, match="hash substitution"):
+        refuse_hash_swap(tmp_path, logical, sha256(modified).hexdigest())
+
+    snapshot.unlink()
+    live.write_bytes(accepted)
+    with pytest.raises(FileNotFoundError):
+        read_pinned(tmp_path, logical, expected)
+
+
 def test_14803_blob_recheck_names_both_accounted_repins() -> None:
     rows = {row["path"]: row for row in recheck_14803_blobs(_ROOT)}
     assert len(rows) == 21
