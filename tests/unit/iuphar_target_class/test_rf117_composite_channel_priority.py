@@ -260,6 +260,24 @@ def test_compact_accepts_valid_other_terminal_disposition_but_replay_refuses_for
         )
 
 
+@pytest.mark.parametrize("sources", [[], ["local_rule", None, "none"]])
+def test_v200_dataframe_source_check_with_no_priority_rows(sources):
+    check = next(
+        c
+        for c in CompositeTargetGoldSchemaV200.to_schema().checks
+        if c.name == "channel_priority"
+    )
+    index = pd.Index([109 + offset * 3 for offset in range(len(sources))])
+    frame = pd.DataFrame(
+        {"effective_source": pd.array(sources, dtype="string")}, index=index
+    )
+    result = check(frame)
+    assert result.check_passed
+    pd.testing.assert_series_equal(
+        result.check_output, pd.Series(True, index=index, dtype=bool)
+    )
+
+
 def test_v200_dataframe_source_check_and_standalone_boundary(projected):
     _, item, metadata, result = projected
     row = {**item.business_data, **result.projection}
@@ -268,8 +286,16 @@ def test_v200_dataframe_source_check_and_standalone_boundary(projected):
         for c in CompositeTargetGoldSchemaV200.to_schema().checks
         if c.name == "channel_priority"
     )
-    frame = pd.DataFrame([row])
-    assert check(frame).check_passed
+    ordinary = {**row, "effective_source": "local_rule"}
+    forged = {**row, "decision_status": "resolved"}
+    frame = pd.DataFrame([ordinary, row, forged], index=[109, 113, 117])
+    result_check = check(frame)
+    assert not result_check.check_passed
+    pd.testing.assert_series_equal(
+        result_check.check_output,
+        pd.Series([True, True, False], index=frame.index, dtype=bool),
+    )
+    assert check(frame.iloc[:2]).check_passed
     assert not check(
         pd.DataFrame([{**row, "decision_status": "resolved"}])
     ).check_passed
