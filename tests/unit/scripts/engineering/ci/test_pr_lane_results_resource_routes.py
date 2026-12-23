@@ -84,6 +84,7 @@ def test_security_inventory_reviews_route_to_source_qualification_tests(audit):
         "configs/quality/external-resource-requalification-15158-ai-v1.json",
         "configs/quality/external-resource-requalification-15158-rf113-scope-v1.json",
         "configs/quality/external-resource-requalification-15158-rf113-reserve-v1.json",
+        "configs/quality/external-resource-requalification-15158-rf113-reserve-main-sync.json",
         "configs/quality/external-resource-requalification-15158-ai-scope-main-rebind.json",
         "configs/quality/external-resource-requalification-15158-ai-scope-main-sync.json",
         "configs/quality/external-resource-requalification-15199-rf117-final.json",
