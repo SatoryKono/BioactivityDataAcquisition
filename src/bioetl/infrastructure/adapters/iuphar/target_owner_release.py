@@ -18,8 +18,19 @@ from bioetl.domain.normalization.target_owner_qualification import (
     _owner_qualification_rows,
 )
 from bioetl.domain.normalization.target_owner_review import (
-    OwnerReview,
     owner_reviews,
+)
+from bioetl.infrastructure.adapters.iuphar.target_owner_ai_authority import (
+    AI_REVIEW_SCHEMA,
+    OwnerAIReviewArtifacts,
+    verify_ai_authority,
+)
+from bioetl.infrastructure.adapters.iuphar.target_owner_ai_reconciliation import (
+    verify_ai_reconciliation,
+)
+from bioetl.infrastructure.adapters.iuphar.target_owner_release_admission import (
+    _authorization,
+    _verify_write_eligibility,
 )
 from bioetl.infrastructure.adapters.iuphar.target_owner_review_authority import (
     OwnerReviewArtifacts,
@@ -30,11 +41,13 @@ from bioetl.infrastructure.adapters.iuphar.target_owner_review_records import (
     REVIEW_PACKAGE_SHA256 as REVIEW_PACKAGE_SHA256,
 )
 from bioetl.infrastructure.adapters.iuphar.target_owner_review_records import (
-    ReviewDecision,
     _digest,
     _review_rows,
     _verify_review_header,
     _write_decisions,
+)
+from bioetl.infrastructure.adapters.iuphar.target_owner_scope_release import (
+    VerifiedRF113Scope,
 )
 from bioetl.infrastructure.adapters.iuphar.target_owner_signed_reconciliation import (
     verify_signed_reconciliation,
@@ -62,28 +75,25 @@ def _verified_rows(
     review_sha256: str,
     write_raw: bytes,
     write_sha256: str,
-    artifacts: OwnerReviewArtifacts,
+    artifacts: OwnerReviewArtifacts | OwnerAIReviewArtifacts,
 ) -> Mapping[str, OwnerAuthorization]:
     """Admit only source-bound independent decisions with an explicit write gate."""
     frozen = owner_reviews(owner_raw, policy, layer="target_gold")
     review = _read(review_raw, review_sha256)
     owner, independent = _verify_review_header(review, policy)
-    verify_formal_authority(review, artifacts)
     records = _review_rows(review, frozen)
-    signed_verdicts = verify_signed_reconciliation(owner_raw, frozen, review, artifacts)
+    ai_review = review.get("schema") == AI_REVIEW_SCHEMA
+    if ai_review and isinstance(artifacts, OwnerAIReviewArtifacts):
+        verify_ai_authority(review, artifacts)
+        verdicts = verify_ai_reconciliation(owner_raw, frozen, review, artifacts)
+    elif not ai_review and isinstance(artifacts, OwnerReviewArtifacts):
+        verify_formal_authority(review, artifacts)
+        verdicts = verify_signed_reconciliation(owner_raw, frozen, review, artifacts)
+    else:
+        raise ValueError("Owner review schema and evidence authority kind differ")
     write = _read(write_raw, write_sha256)
     admitted = _write_decisions(write, review_sha256, owner, independent)
-    eligible = {
-        row.decision_id
-        for key, row in records.items()
-        if row.verdict == "APPROVED"
-        and frozen[key].identity_status == "MATCHED_RF112"
-        and not _no_op(frozen[key])
-    }
-    if not admitted <= eligible:
-        raise ValueError(
-            "Write gate authorizes an unreviewed, ineligible or no-op target"
-        )
+    _verify_write_eligibility(write, admitted, records, frozen, artifacts)
     return MappingProxyType(
         {
             key: _authorization(
@@ -92,7 +102,8 @@ def _verified_rows(
                 admitted,
                 review_sha256,
                 write_sha256,
-                signed_verdicts[key],
+                verdicts[key],
+                ai_review=ai_review,
             )
             for key, row in records.items()
         }
@@ -114,7 +125,7 @@ class VerifiedOwnerRelease:
         review_sha256: str,
         write_raw: bytes,
         write_sha256: str,
-        artifacts: OwnerReviewArtifacts,
+        artifacts: OwnerReviewArtifacts | OwnerAIReviewArtifacts,
     ) -> None:
         decisions = _verified_rows(
             owner_raw,
@@ -136,7 +147,7 @@ def verify_owner_release(
     review_sha256: str,
     write_raw: bytes,
     write_sha256: str,
-    artifacts: OwnerReviewArtifacts,
+    artifacts: OwnerReviewArtifacts | OwnerAIReviewArtifacts,
 ) -> VerifiedOwnerRelease:
     """Create the runtime admission only after verifying both independent receipts."""
     return VerifiedOwnerRelease(
@@ -151,59 +162,23 @@ def verify_owner_release(
 
 
 @contextmanager
-def owner_qualification(release: VerifiedOwnerRelease) -> Iterator[OwnerQualification]:
+def owner_qualification(
+    release: VerifiedOwnerRelease, *, rf113_scope: VerifiedRF113Scope | None = None
+) -> Iterator[OwnerQualification]:
     """Keep the verified release live through replay, schema DQ and physical writers."""
     if not isinstance(release, VerifiedOwnerRelease):
         raise ValueError(
             "Owner qualification requires the verified independent release"
         )
-    with _owner_qualification_rows(release.authorizations) as scope:
+    if rf113_scope is not None and (
+        not isinstance(rf113_scope, VerifiedRF113Scope)
+        or rf113_scope.base is not release
+    ):
+        raise ValueError(
+            "RF113 qualification scope requires its exact verified base release"
+        )
+    with _owner_qualification_rows(
+        release.authorizations,
+        None if rf113_scope is None else rf113_scope.authorizations,
+    ) as scope:
         yield scope
-
-
-def _no_op(review: OwnerReview) -> bool:
-    return review.request.operation == "ANNOTATE_ACTIVITY" and review.activity is None
-
-
-def _authorization(
-    row: ReviewDecision,
-    prior: OwnerReview,
-    admitted: frozenset[str],
-    review_sha256: str,
-    write_sha256: str,
-    signed: tuple[dict[str, str], str],
-) -> OwnerAuthorization:
-    if row.decision_id in admitted:
-        verdict = "APPLY"
-    elif row.verdict == "REJECT":
-        verdict = "REJECT"
-    elif row.verdict == "APPROVED" and _no_op(prior):
-        verdict = "NO_OP_MULTIFUNCTIONAL"
-    elif row.verdict == "APPROVED":
-        verdict = (
-            "APPROVED_NO_WRITE_GATE"
-            if prior.identity_status == "MATCHED_RF112"
-            else "IDENTITY_HOLD"
-        )
-    else:
-        verdict = "HOLD"
-    return OwnerAuthorization(
-        row.decision_id,
-        verdict,
-        row.evidence_sha256,
-        review_sha256,
-        write_sha256,
-        frozenset(
-            {"owner", "scientific_reviewer", "independent_reviewer", "write_admission"}
-        )
-        if verdict == "APPLY"
-        else frozenset(),
-        formal_verdict=row.verdict,
-        reason=row.reason,
-        reason_source_field=row.reason_source_field,
-        supersedes=prior.request.decision_id,
-        source_evidence_sha256=prior.request.evidence_hash,
-        historical_reason=prior.historical_reason,
-        signed_verdicts=MappingProxyType(signed[0]),
-        reconciliation_reason=signed[1],
-    )

@@ -29,6 +29,7 @@ from bioetl.domain.normalization.target_owner_qualification import (
     OwnerAuthorization,
     OwnerQualification,
 )
+from bioetl.domain.normalization.target_owner_scope import project_scope_correction
 from bioetl.domain.normalization.target_working_subclass_sync import owner_source_row
 
 if TYPE_CHECKING:
@@ -47,6 +48,16 @@ def _layers(composite: bool) -> tuple[str, str]:
     return "target_silver", "target_gold"
 
 
+def owner_review_verdict_evidence(authority: OwnerAuthorization) -> dict[str, object]:
+    """Keep human signed verdicts and separate AI scientific provenance distinct."""
+    if authority.reviewer_kind == "ai-source-bound-independent":
+        return {
+            "reviewer_kind": authority.reviewer_kind,
+            "ai_scientific_verdicts": dict(authority.ai_scientific_verdicts),
+        }
+    return {"signed_verdicts": dict(authority.signed_verdicts)}
+
+
 def _evidence(
     review: OwnerReview,
     authority: OwnerAuthorization,
@@ -62,7 +73,7 @@ def _evidence(
         "approved_label": review.approved_label,
         "activity": review.activity,
         "formal_verdict": authority.formal_verdict,
-        "signed_verdicts": dict(authority.signed_verdicts),
+        **owner_review_verdict_evidence(authority),
         "reconciliation_reason": authority.reconciliation_reason,
         "formal_reason": authority.reason,
         "reason_source_field": authority.reason_source_field,
@@ -95,7 +106,7 @@ def _disposition(
         "decision_id": authority.decision_id,
         "supersedes": req.decision_id,
         "formal_verdict": authority.formal_verdict,
-        "signed_verdicts": dict(authority.signed_verdicts),
+        **owner_review_verdict_evidence(authority),
         "reconciliation_reason": authority.reconciliation_reason,
         "formal_reason": authority.reason,
         "reason_source_field": authority.reason_source_field,
@@ -218,12 +229,31 @@ def _project_authorized(
     return changes
 
 
+def _scoped_owner_overlay(
+    scope: OwnerQualification,
+    row: Row,
+    policy: CandidatePolicy,
+    *,
+    composite: bool,
+) -> dict[str, str | None] | None:
+    """Return the RF113 overlay result, or None when the original path applies."""
+    overlay = scope.scope_authorizations.get(str(row.get("target_id")))
+    if overlay is None or composite:
+        return None
+    return project_scope_correction(scope, overlay, row, policy, composite=composite)
+
+
 def project_owner(
     review: OwnerReview | None, row: Row, policy: CandidatePolicy, *, composite: bool
 ) -> dict[str, str | None] | None:
     """Apply the verified source operation or seal its explicit refusal evidence."""
     scope = _ACTIVE.get()
-    if scope is None or review is None:
+    if scope is None:
+        return None
+    scoped = _scoped_owner_overlay(scope, row, policy, composite=composite)
+    if scoped is not None:
+        return scoped
+    if review is None:
         return None
     authority = scope.authorizations.get(review.request.target_id)
     if authority is None:
