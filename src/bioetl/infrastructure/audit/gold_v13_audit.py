@@ -144,6 +144,24 @@ def _projection(rows: dict[str, Row], profile: str) -> None:
         raise ValueError(f"decision drift in {profile}")
 
 
+def _require_conflict_membership(
+    rest: set[str], filled: set[str], expected: set[str]
+) -> None:
+    if (
+        rest != expected
+        or len(rest) != 98
+        or len(filled) != 149
+        or _digest(filled) != EXPECTED_SHA_149
+    ):
+        raise ValueError("unexpected conflict membership")
+
+
+def _require_filled_conflict_parents(source: dict[str, Row], filled: set[str]) -> None:
+    groups = Counter(source[k]["effective_class"] for k in filled)
+    if groups != {"Receptor": 142, "Transporter": 5, "Ion Channel": 2}:
+        raise ValueError("unexpected filled conflict parents")
+
+
 def verify_conflicts(
     rows: Iterable[Row], remaining: Iterable[Row], predicates: Iterable[str]
 ) -> ConflictReport:
@@ -159,16 +177,8 @@ def verify_conflicts(
     filled = {k for k in conflicts if tier(source[k]) == "specific"}
     rest = set(conflicts) - filled
     expected = {k for k, r in gaps.items() if r["gold_conflict"] == "1"}
-    if (
-        rest != expected
-        or len(rest) != 98
-        or len(filled) != 149
-        or _digest(filled) != EXPECTED_SHA_149
-    ):
-        raise ValueError("unexpected conflict membership")
-    groups = Counter(source[k]["effective_class"] for k in filled)
-    if groups != {"Receptor": 142, "Transporter": 5, "Ion Channel": 2}:
-        raise ValueError("unexpected filled conflict parents")
+    _require_conflict_membership(rest, filled, expected)
+    _require_filled_conflict_parents(source, filled)
     return {
         "conflicts": len(conflicts),
         "concrete": len(filled),
@@ -276,6 +286,49 @@ def _checked_snapshots(
     return gold, silver, old, baseline, next_profile, gaps, silver_losses, additions
 
 
+def _matrix_row(
+    key: str,
+    gold: dict[str, Row],
+    old: dict[str, Row],
+    next_profile: dict[str, Row],
+    gaps: dict[str, Row],
+    conflicts: ConflictReport,
+) -> MatrixRow:
+    return {
+        "identity": {
+            field: gold[key][field]
+            for field in (
+                "entity_id",
+                "target_type",
+                "primary_component_id",
+                "component_accessions",
+                "taxonomy_id",
+                "component_descriptions",
+            )
+        },
+        "evidence": {
+            field: gold[key][field]
+            for field in (
+                "iuphar_class",
+                "iuphar_subclasses",
+                "local_class",
+                "local_subclasses",
+                "decision_status",
+                "classification_evidence_refs",
+                "effective_source",
+                "target_class_profile_sha256",
+            )
+        },
+        "before": _diff(old[key], gold[key]),
+        "after": _diff(gold[key], next_profile[key]),
+        "tier": tier(gold[key]),
+        "conflicts": conflicts["by_id"].get(key, []),
+        "remaining": gaps.get(key),
+        "status": gold[key]["target_subclass_status"],
+        "review": "PENDING" if key in conflicts["by_id"] else "INVENTORIED",
+    }
+
+
 def _audit_matrix(
     gold: dict[str, Row],
     old: dict[str, Row],
@@ -291,39 +344,7 @@ def _audit_matrix(
     actual = {k for k, r in gold.items() if tier(r) != "specific"}
     losses = sorted(k for k in actual if tier(old[k]) == "specific")
     matrix: dict[str, MatrixRow] = {
-        k: {
-            "identity": {
-                field: gold[k][field]
-                for field in (
-                    "entity_id",
-                    "target_type",
-                    "primary_component_id",
-                    "component_accessions",
-                    "taxonomy_id",
-                    "component_descriptions",
-                )
-            },
-            "evidence": {
-                field: gold[k][field]
-                for field in (
-                    "iuphar_class",
-                    "iuphar_subclasses",
-                    "local_class",
-                    "local_subclasses",
-                    "decision_status",
-                    "classification_evidence_refs",
-                    "effective_source",
-                    "target_class_profile_sha256",
-                )
-            },
-            "before": _diff(old[k], gold[k]),
-            "after": _diff(gold[k], next_profile[k]),
-            "tier": tier(gold[k]),
-            "conflicts": conflicts["by_id"].get(k, []),
-            "remaining": gaps.get(k),
-            "status": gold[k]["target_subclass_status"],
-            "review": "PENDING" if k in conflicts["by_id"] else "INVENTORIED",
-        }
+        k: _matrix_row(k, gold, old, next_profile, gaps, conflicts)
         for k in sorted(gold)
     }
     return matrix, changes, losses

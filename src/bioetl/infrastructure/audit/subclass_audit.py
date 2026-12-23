@@ -53,6 +53,23 @@ def _missing_reason(row: Row) -> str | None:
     return None
 
 
+def _is_heuristic_assignment(status: object, step: object) -> bool:
+    return status == "fallback" or (status != "owner_approved" and step in range(1, 8))
+
+
+def _is_confirmed_specific(
+    row: Row, status: object, evidence: dict[str, object]
+) -> bool:
+    return bool(
+        status in {"official", "owner_approved", "local"}
+        and evidence.get("source")
+        and evidence.get("reason")
+        and evidence.get("scientific_accuracy") != "NOT_ASSESSED"
+        and _specific(row["target_working_subclass"])
+        and tier(row) == "specific"
+    )
+
+
 def candidate_coverage(rows: Iterable[Row]) -> CandidateCoverage:
     """Count validated assignments without converting unresolved rows into votes."""
     indexed = _index(rows)
@@ -66,16 +83,9 @@ def candidate_coverage(rows: Iterable[Row]) -> CandidateCoverage:
         evidence = json.loads(row.get("target_subclass_evidence") or "{}")
         cascade = evidence.get("owner_cascade_15101") or {}
         step = evidence.get("step", cascade.get("step"))
-        if status == "fallback" or (status != "owner_approved" and step in range(1, 8)):
+        if _is_heuristic_assignment(status, step):
             heuristic += 1
-        elif (
-            status in {"official", "owner_approved", "local"}
-            and evidence.get("source")
-            and evidence.get("reason")
-            and evidence.get("scientific_accuracy") != "NOT_ASSESSED"
-            and _specific(row["target_working_subclass"])
-            and tier(row) == "specific"
-        ):
+        elif _is_confirmed_specific(row, status, evidence):
             confirmed += 1
     return {
         "total": len(indexed),
