@@ -1,4 +1,4 @@
-name: Nightly / Populated HOLD audit strengthened coverage proof
+name: Nightly / Final HOLD marker stack exact route review
 on:
   workflow_dispatch:
 permissions:
@@ -7,58 +7,54 @@ env:
   BIOETL_ARTIFACT_TEST_SELECTION: ci
   HYPOTHESIS_PROFILE: ci
 jobs:
-  hold-audit-evidence:
+  route-resource-evidence:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: be6bea8de1fe5fe21e44159add3d8e71b750d91b
+          ref: 7d0c13a761952060251a31fca8476b79f813c3a4
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
-      - name: Verify exact source and test identities
+      - name: Verify exact source and test
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = be6bea8de1fe5fe21e44159add3d8e71b750d91b
-          test "$(git rev-parse HEAD^{tree})" = 80d89fedb3212d6759d396a5dd437876ca7e3b02
+          test "$(git rev-parse HEAD)" = 7d0c13a761952060251a31fca8476b79f813c3a4
           test "$(git rev-parse HEAD:src/bioetl)" = 545cd422899569c486baa59a0518171a62087338
           test -z "$(git status --porcelain)"
-          out=reports/pytest/hold-audit
-          mkdir -p "$out"
-          git rev-parse HEAD > "$out/source-sha.txt"
-          git ls-tree HEAD src/bioetl > "$out/git-objects.txt"
-          git ls-tree HEAD src/bioetl/domain/normalization/target_curated_membership.py src/bioetl/domain/normalization/target_owner_review.py src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py tests/unit/iuphar_target_class/test_owner_admission_runtime.py tests/unit/iuphar_target_class/test_curated_candidate.py tests/unit/iuphar_target_class/test_owner_review.py tests/unit/iuphar_target_class/test_target_candidate_policy.py tests/contract/test_target_effective_subclass.py tests/contract/test_target_effective_subclass_v40.py tests/contract/test_target_effective_enzyme_subclass.py tests/architecture/test_code_metrics.py tests/architecture/test_domain_normalization_guardrails.py tests/architecture/test_domain_purity.py tests/architecture/test_arch_s4_s9_gates.py tests/architecture/test_removable_complexity_family_ratchets.py tests/architecture/test_runtime_import_scc.py tests/architecture/test_type_checking_density.py >> "$out/git-objects.txt"
-          sha256sum src/bioetl/domain/normalization/target_curated_membership.py src/bioetl/domain/normalization/target_owner_review.py src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py tests/unit/iuphar_target_class/test_owner_admission_runtime.py tests/unit/iuphar_target_class/test_curated_candidate.py tests/unit/iuphar_target_class/test_owner_review.py tests/unit/iuphar_target_class/test_target_candidate_policy.py tests/contract/test_target_effective_subclass.py tests/contract/test_target_effective_subclass_v40.py tests/contract/test_target_effective_enzyme_subclass.py tests/architecture/test_code_metrics.py tests/architecture/test_domain_normalization_guardrails.py tests/architecture/test_domain_purity.py tests/architecture/test_arch_s4_s9_gates.py tests/architecture/test_removable_complexity_family_ratchets.py tests/architecture/test_runtime_import_scc.py tests/architecture/test_type_checking_density.py > "$out/source-test-files.sha256"
+          mkdir -p reports/pytest/resource-review
+          git rev-parse HEAD > reports/pytest/resource-review/source-sha.txt
+          git ls-tree HEAD src/bioetl > reports/pytest/resource-review/git-objects.txt
+          git ls-tree HEAD scripts/engineering/ci/pr_lane_results.py tests/unit/scripts/engineering/ci/test_pr_lane_results_rf115_routes.py >> reports/pytest/resource-review/git-objects.txt
+          sha256sum scripts/engineering/ci/pr_lane_results.py tests/unit/scripts/engineering/ci/test_pr_lane_results_rf115_routes.py > reports/pytest/resource-review/source-test-files.sha256
       - uses: SatoryKono/BioactivityDataAcquisition/.github/actions/setup-python-uv@e890a12b5232f1feb50722de6433c7391bc30a7d
         with:
           python-version: "3.12"
           uv-extras: "dev"
-      - name: Scoped functional, architecture and strict checks
+      - name: Verify source inventory digest
         run: |
           set -euo pipefail
-          out=reports/pytest/hold-audit
-          uv run --frozen --no-build python -c 'from pathlib import Path; from scripts.engineering.qa.report_module_coverage_inventory import compute_source_tree_sha256; print(compute_source_tree_sha256(repo_root=Path.cwd()))' > "$out/source-tree-sha256.txt"
+          uv run --frozen --no-build python -c 'from pathlib import Path; from scripts.engineering.qa.report_module_coverage_inventory import compute_source_tree_sha256; print(compute_source_tree_sha256(repo_root=Path.cwd()))' > reports/pytest/resource-review/source-tree-sha256.txt
+          test "$(cat reports/pytest/resource-review/source-tree-sha256.txt)" = e0f15e6e49f043001ac689f5a672be906da4fb8ee04f0ec137480b49e6425141
+      - name: Execute exact route tests
+        run: |
+          set -euo pipefail
+          out=reports/pytest/resource-review
           set +e
-          COVERAGE_FILE="$out/.coverage" uv run --frozen --no-build coverage run --branch --include="*/src/bioetl/domain/normalization/target_curated_membership.py,*/src/bioetl/domain/normalization/target_owner_review.py,*/src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py" -m pytest tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py tests/unit/iuphar_target_class/test_owner_admission_runtime.py tests/unit/iuphar_target_class/test_curated_candidate.py tests/unit/iuphar_target_class/test_owner_review.py tests/unit/iuphar_target_class/test_target_candidate_policy.py tests/contract/test_target_effective_subclass.py tests/contract/test_target_effective_subclass_v40.py tests/contract/test_target_effective_enzyme_subclass.py -q --no-cov --tb=short --junitxml="$out/junit.xml" | tee "$out/pytest.log"
+          uv run --frozen --no-build python -m pytest tests/unit/scripts/engineering/ci/test_pr_lane_results_rf115_routes.py::test_candidate_15158_requalification_route -q --no-cov --tb=short --junitxml="$out/junit.xml" | tee "$out/pytest.log"
           rc=${PIPESTATUS[0]}
-          COVERAGE_FILE="$out/.coverage" uv run --frozen --no-build coverage xml --include="*/src/bioetl/domain/normalization/target_curated_membership.py,*/src/bioetl/domain/normalization/target_owner_review.py,*/src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py" -o "$out/coverage.xml" | tee "$out/coverage.log"
-          cov_rc=${PIPESTATUS[0]}
-          uv run --frozen --no-build python -m pytest tests/architecture/test_code_metrics.py::TestFileSizeLimits::test_domain_files_under_limit tests/architecture/test_code_metrics.py::TestFileSizeLimits::test_infrastructure_files_under_limit tests/architecture/test_code_metrics.py::TestFunctionComplexity::test_domain_complexity tests/architecture/test_code_metrics.py::TestFunctionComplexity::test_infrastructure_complexity tests/architecture/test_domain_normalization_guardrails.py tests/architecture/test_domain_purity.py::TestDomainComplexity::test_cyclomatic_complexity_domain_layer tests/architecture/test_domain_purity.py::TestDomainImmutability::test_domain_value_objects_are_frozen tests/architecture/test_arch_s4_s9_gates.py::test_s7_package_cohesion_budgets_are_not_exceeded tests/architecture/test_removable_complexity_family_ratchets.py::test_removable_complexity_family_budgets_hold_reviewed_baseline tests/architecture/test_runtime_import_scc.py::test_runtime_import_graph_has_no_unreviewed_sccs tests/architecture/test_type_checking_density.py::test_type_checking_density_does_not_grow_in_hotspots -q --no-cov --tb=short --junitxml="$out/architecture-junit.xml" | tee "$out/architecture.log"
-          arch_rc=${PIPESTATUS[0]}
-          uv run --frozen --no-build mypy --strict src/bioetl/domain/normalization/target_curated_membership.py src/bioetl/domain/normalization/target_owner_review.py src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py | tee "$out/mypy.log"
-          mypy_rc=${PIPESTATUS[0]}
           set -e
-          printf 'pytest_exit=%s\ncoverage_exit=%s\narchitecture_exit=%s\nmypy_exit=%s\n' "$rc" "$cov_rc" "$arch_rc" "$mypy_rc" > "$out/exit-status.txt"
-          test "$(git rev-parse HEAD)" = be6bea8de1fe5fe21e44159add3d8e71b750d91b
+          printf 'pytest_exit=%s\n' "$rc" > "$out/exit-status.txt"
+          test "$(git rev-parse HEAD)" = 7d0c13a761952060251a31fca8476b79f813c3a4
           sha256sum -c "$out/source-test-files.sha256"
-          for artifact in junit.xml coverage.xml architecture-junit.xml mypy.log; do if [ -f "$out/$artifact" ]; then sha256sum "$out/$artifact"; fi; done > "$out/measurement.sha256"
-          test "$rc" -eq 0 && test "$cov_rc" -eq 0 && test "$arch_rc" -eq 0 && test "$mypy_rc" -eq 0
-      - name: Upload actual evidence
+          sha256sum "$out/junit.xml" > "$out/measurement.sha256"
+          test "$rc" -eq 0
+      - name: Upload actual raw evidence
         if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: target-hold-audit-be6bea8d
-          path: reports/pytest/hold-audit/
+          name: target-hold-route-7d0c13a7
+          path: reports/pytest/resource-review/
           if-no-files-found: error
           retention-days: 7
