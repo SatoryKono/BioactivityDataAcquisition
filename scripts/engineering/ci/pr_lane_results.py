@@ -1269,6 +1269,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         ("tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py",),
     ),
+    "src/bioetl/domain/normalization/target_cascade_validation.py": (
+        "tests/unit/domain/normalization/test_target_cascade_qualified_scope.py",
+        "tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py",
+    ),
+    "tests/fixtures/iuphar/target-classification-rf117/cascade-qualified-two.json": (
+        "tests/unit/domain/normalization/test_target_cascade_qualified_scope.py",
+    ),
     "src/bioetl/domain/normalization/target_subclass_decision.py": (
         COMPOSITE_TARGET_POST_JOIN_TEST,
     ),
