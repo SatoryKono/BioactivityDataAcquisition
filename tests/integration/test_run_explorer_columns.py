@@ -161,6 +161,8 @@ def test_compact_view_keeps_ten_data_fields_and_every_handoff():
         "${__data.fields.workflow_passport_url:raw}"
         in actions_by_title["Workflow passport"]["url"]
     )
+    assert overrides["workflow_passport_url"]["noValue"] == ""
+    assert overrides["pipeline_passport_url"]["noValue"] == ""
     retained = next(
         t["options"]["include"]["names"]
         for t in panel["transformations"]

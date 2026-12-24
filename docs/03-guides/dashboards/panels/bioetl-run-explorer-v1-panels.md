@@ -40,7 +40,7 @@ pipeline identifier and Overview receives the full UUID of the selected row.
 
 | Column | Value | Destination |
 | --- | --- | --- |
-| Workflow | Workflow name; — when absent | Workflow passport |
+| Workflow | Workflow name; — when absent | Workflow passport when the row has a bound workflow URL; the action is omitted when the passport URL is empty |
 | Pipeline | Full pipeline name including the provider prefix | Pipeline passport |
 | Provider | Recorded provider; N/A when absent | Overview Provider Evidence (`9480`) / Incident |
 | Run ID | Short UUID; Select this run writes `$run_id`; full UUID in report link title | Same dashboard Selected Run, then persisted Report |

@@ -929,6 +929,8 @@ def test_run_explorer_workflow_passport_is_conditional_in_one_column() -> None:
         if link["title"] == "Workflow passport"
     )
     assert workflow_passport["url"] == "${__data.fields.workflow_passport_url:raw}"
+    assert overrides["workflow_passport_url"]["noValue"] == ""
+    assert overrides["pipeline_passport_url"]["noValue"] == ""
 
 
 def test_run_explorer_pipeline_passport_uses_a_fixed_allowed_origin() -> None:

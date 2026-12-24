@@ -529,10 +529,16 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
             {"matcher": {"id": "byName", "options": name}, "properties": properties}
         )
     for name in hidden:
+        properties = _hidden_catalog_properties()
+        # Empty passport URLs must not inherit the panel noValue sentence.
+        # Grafana substitutes that text into the data-link href and opens
+        # Page not found for a launch with no bound workflow.
+        if name in {"workflow_passport_url", "pipeline_passport_url"}:
+            properties.append({"id": "noValue", "value": ""})
         overrides.append(
             {
                 "matcher": {"id": "byName", "options": name},
-                "properties": _hidden_catalog_properties(),
+                "properties": properties,
             }
         )
     overrides.append(

@@ -1829,6 +1829,10 @@
                   "type": "auto",
                   "wrapText": false
                 }
+              },
+              {
+                "id": "noValue",
+                "value": ""
               }
             ]
           },
@@ -1883,6 +1887,10 @@
                   "type": "auto",
                   "wrapText": false
                 }
+              },
+              {
+                "id": "noValue",
+                "value": ""
               }
             ]
           },
