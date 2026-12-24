@@ -38,7 +38,7 @@ from .candidate_owner_holds import (
     blocked_for,
     independent_for,
     preserve_existing_hold,
-    project_class_hit,
+    protein_class_projection,
     record_hold,
 )
 from .snapshot_models import LoadedIupharProfile
@@ -150,11 +150,17 @@ class CandidateCascade:
         details: dict[str, object] = {}
         parent_projection: dict[str, str] = {}
         if hit is None:
-            classed = self._protein_class_hit(
-                row, prior, scope, composite, blocked, independent
+            classed = protein_class_projection(
+                self.protein_classes,
+                row,
+                prior,
+                scope,
+                composite=composite,
+                blocked=blocked,
+                independent=independent,
             )
-            if isinstance(classed, dict):
-                return classed
+            if isinstance(classed, str):
+                return self._terminal(prior, classed)
             if classed is not None:
                 hit, details, parent_projection = classed
         if hit is None:
@@ -203,30 +209,6 @@ class CandidateCascade:
             "target_subclass_status": "fallback" if hit.step == 7 else "local",
             "target_subclass_evidence": serialize_json_canonical(evidence),
         }
-
-    def _protein_class_hit(
-        self,
-        row: Mapping[str, object],
-        prior: dict[str, object],
-        scope: Mapping[str, str],
-        composite: bool,
-        blocked: frozenset[str],
-        independent: frozenset[str],
-    ) -> tuple[Hit, dict[str, object], dict[str, str]] | dict[str, str | None] | None:
-        """Return a class hit, a terminal parent hold, or None to continue."""
-        if not composite or self.protein_classes is None:
-            return None
-        class_hit = self.protein_classes.resolve(row, scope)
-        if class_hit is None:
-            return None
-        classification = project_class_hit(row, class_hit)
-        if classification is None:
-            return self._terminal(prior, "PARENT_REVIEW_REQUIRED")
-        hit, details, parent_projection = classification
-        digest = evidence_digest({**row, **parent_projection}, hit)
-        if blocked and digest not in independent:
-            return None
-        return hit, details, parent_projection
 
 
 def load_candidate_cascade(

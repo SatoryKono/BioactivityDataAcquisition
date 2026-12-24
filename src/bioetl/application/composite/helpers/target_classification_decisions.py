@@ -55,7 +55,9 @@ _Decisions = Mapping[str, Mapping[str, str | None]]
 
 
 def with_source_hash(df: pl.DataFrame) -> pl.DataFrame:
-    """Preserve provenance when reclassifying and initialize it only on new rows."""
+    from .candidate_cascade_features import materialize_protein_class_projection
+
+    df = materialize_protein_class_projection(df)
     if SOURCE_HASH_FIELD in df.columns:
         return df
     if (
@@ -189,7 +191,6 @@ class TargetDecisionSnapshot:
             ):
                 raise ValueError("candidate target source hash changed")
             accepted = self._rows[target]
-            # Candidate validation covers all persisted fields, aliases and EC.
             if not valid_effective_subclasses(
                 row,
                 accepted=accepted,

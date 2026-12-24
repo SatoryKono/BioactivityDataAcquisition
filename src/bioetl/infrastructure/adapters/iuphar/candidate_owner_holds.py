@@ -12,8 +12,12 @@ from bioetl.domain.normalization.target_cascade_contract import (
     PROTEIN_CLASS_SHA256,
 )
 from bioetl.domain.normalization.target_owner_review import OwnerReview
-from iuphar_target_class.candidate_protein_class import ProteinClassHit
+from iuphar_target_class.candidate_protein_class import (
+    ProteinClassCatalog,
+    ProteinClassHit,
+)
 from iuphar_target_class.cascade_catalog import Hit
+from iuphar_target_class.cascade_fallback import evidence_digest
 
 
 def qualified_hold(prior: Mapping[str, object]) -> dict[str, object] | None:
@@ -123,5 +127,31 @@ def project_class_hit(
             local_subclasses=serialize_json_canonical([hit.label]),
         )
     elif row.get("effective_class") != hit_in.parent:
+        return None
+    return hit, details, parent_projection
+
+
+def protein_class_projection(
+    catalog: ProteinClassCatalog | None,
+    row: Mapping[str, object],
+    prior: dict[str, object],
+    scope: Mapping[str, str],
+    *,
+    composite: bool,
+    blocked: frozenset[str],
+    independent: frozenset[str],
+) -> tuple[Hit, dict[str, object], dict[str, str]] | str | None:
+    """Return a class hit, a parent-hold reason, or None to continue the cascade."""
+    if not composite or catalog is None:
+        return None
+    class_hit = catalog.resolve(row, scope)
+    if class_hit is None:
+        return None
+    classification = project_class_hit(row, class_hit)
+    if classification is None:
+        return "PARENT_REVIEW_REQUIRED"
+    hit, details, parent_projection = classification
+    digest = evidence_digest({**row, **parent_projection}, hit)
+    if blocked and digest not in independent:
         return None
     return hit, details, parent_projection

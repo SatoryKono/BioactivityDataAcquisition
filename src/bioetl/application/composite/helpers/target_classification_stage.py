@@ -8,7 +8,6 @@ from datetime import datetime
 import polars as pl
 
 from bioetl.application.composite.helpers.candidate_cascade_features import (
-    materialize_protein_class_projection,
     protein_class_relations,
 )
 from bioetl.application.composite.helpers.target_classification_decisions import (
@@ -129,7 +128,6 @@ class CompositeTargetClassification:
             raise ValueError("candidate target verifier changed")
         if not has_targets(df):
             return df
-        df = materialize_protein_class_projection(df)
         anchor = HASH_ANCHOR if started_at is None else started_at.isoformat()
         if self._replay_capture is not None:
             self._replay_capture._begin(df, run_id, anchor)
