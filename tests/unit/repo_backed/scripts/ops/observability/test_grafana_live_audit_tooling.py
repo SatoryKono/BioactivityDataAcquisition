@@ -576,6 +576,34 @@ def test_live_audit_substitutes_grafana_rate_interval() -> None:
     assert rendered == "rate(metric_bucket[5m]) or rate(metric_bucket[5m])"
 
 
+def test_live_audit_substitutes_empty_alert_history_tokens() -> None:
+    config = audit_subject.AuditConfig(
+        prometheus_base_url="http://localhost:9090",
+        app_base_url="http://localhost:8081",
+        loki_base_url="http://localhost:3100",
+        tempo_base_url="http://localhost:3200",
+        grafana_base_url="http://localhost:3000",
+        grafana_username="admin",
+        grafana_password="changeme",
+        workflow="chembl_target",
+        pipeline="chembl_target",
+        run_type="backfill",
+        run_id="run-123",
+        range_hours=24,
+        output_path=Path("reports/observability/grafana/live-panel-audit.json"),
+    )
+
+    rendered = audit_subject._substitute_dashboard_tokens(
+        'bioetl_alert_history_scope == ${alert_history:doublequote} '
+        "or ${alert_history} ${lookup_run_id:queryparam}",
+        config,
+    )
+
+    assert "${alert_history" not in rendered
+    assert "${lookup_run_id" not in rendered
+    assert rendered == 'bioetl_alert_history_scope == "" or  '
+
+
 def test_live_audit_substitutes_hidden_workflow_context_tokens() -> None:
     config = audit_subject.AuditConfig(
         prometheus_base_url="http://localhost:9090",

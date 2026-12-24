@@ -232,10 +232,51 @@ function matchRegexMapping(observed, displayed, mapping) {
   };
 }
 
+function epochMilliseconds(observed) {
+  const text = String(observed).trim();
+  if (!/^\d{10,13}$/.test(text)) return null;
+  const value = Number(text);
+  if (!Number.isFinite(value)) return null;
+  return text.length <= 10 ? value * 1000 : value;
+}
+
+function formatGrafanaTime(epochMs, unit) {
+  if (!unit || !unit.startsWith('time:')) return null;
+  const date = new Date(epochMs);
+  if (Number.isNaN(date.getTime())) return null;
+  const pad = value => String(value).padStart(2, '0');
+  // Audit renders use timezone=UTC, matching the dashboard clock contract.
+  const tokens = {
+    YYYY: String(date.getUTCFullYear()),
+    MM: pad(date.getUTCMonth() + 1),
+    DD: pad(date.getUTCDate()),
+    HH: pad(date.getUTCHours()),
+    mm: pad(date.getUTCMinutes()),
+    ss: pad(date.getUTCSeconds()),
+  };
+  return unit.slice('time:'.length).replace(/\[([^\]]*)\]|YYYY|MM|DD|HH|mm|ss|Z/g, (token, literal) => {
+    if (literal != null) return literal;
+    if (token === 'Z') return '+00:00';
+    return tokens[token] ?? token;
+  });
+}
+
 function matchUnitFormat(observed, displayed, fieldFormats) {
+  const text = String(displayed).trim();
+  const epochMs = epochMilliseconds(observed);
+  if (epochMs != null) {
+    for (const fmt of fieldFormats || []) {
+      const formatted = formatGrafanaTime(epochMs, fmt.unit);
+      if (formatted && formatted === text) {
+        return {
+          status: 'VERIFIED_UNIT_FORMAT',
+          mapping: {raw: observed, display: displayed, type: 'time', unit: fmt.unit},
+        };
+      }
+    }
+  }
   const raw = Number(String(observed).trim());
   if (!Number.isFinite(raw)) return null;
-  const text = String(displayed).trim();
   for (const fmt of fieldFormats || []) {
     if (unitDisplayCandidates(raw, fmt).includes(text)) {
       return {
@@ -290,6 +331,11 @@ function inspectMatchesCell(observed, displayed, {noValue, valueMappings, fieldF
     if (matched) return matched;
   }
   return matchUnitFormat(observed, displayed, fieldFormats);
+}
+
+function inspectMismatchMessage(displayed, observed) {
+  return 'Inspect value differs from the captured table cell: displayed='
+    + JSON.stringify(displayed) + ' observed=' + JSON.stringify(observed);
 }
 
 async function captureScrollTiles(page, root, {dir,index,outputDir,pngEvidence,timeout,inspect,observe}) {
@@ -373,7 +419,7 @@ async function captureInspectedValues(page, root, cells, {dir,index,outputDir,pn
       await value.waitFor({state:'visible',timeout});
       const observed=await value.innerText();
       const match=inspectMatchesCell(observed, text, {noValue, valueMappings, fieldFormats});
-      if(!match)throw new Error('Inspect value differs from the captured table cell');
+      if(!match)throw new Error(inspectMismatchMessage(text, observed));
       counter.n += 1;
       const file=path.join(dir,`page-${index}-inspect-${counter.n}.png`);
       const bytes=await require('./native_browser_zoom.cjs').capturePageScreenshot(page,{path:file,animations:'disabled',timeout});

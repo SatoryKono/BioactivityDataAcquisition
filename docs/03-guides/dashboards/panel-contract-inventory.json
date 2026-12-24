@@ -1369,14 +1369,14 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "round(sum(increase(bioetl_trb_e{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>0 or (max_over_time(bioetl_trb_i{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]))==1)*0",
+      "formula": "round(sum(increase(bioetl_trb_e_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>0 or (max_over_time(bioetl_trb_i{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]))==1)*0",
       "kind": "promql",
       "panel_id": 130,
       "panel_title": "Track Replay Blockers",
-      "query": "round(sum(increase(bioetl_trb_e{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>0 or (max_over_time(bioetl_trb_i{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]))==1)*0",
+      "query": "round(sum(increase(bioetl_trb_e_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>0 or (max_over_time(bioetl_trb_i{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]))==1)*0",
       "query_tokens": [
         "bioetl_trb_c",
-        "bioetl_trb_e",
+        "bioetl_trb_e_total",
         "bioetl_trb_i"
       ],
       "ref_id": "A",
@@ -1387,7 +1387,11 @@
           "value": null
         },
         {
-          "color": "orange",
+          "color": "semi-dark-green",
+          "value": 0
+        },
+        {
+          "color": "text",
           "value": 1
         },
         {
@@ -1420,7 +1424,11 @@
           "value": null
         },
         {
-          "color": "orange",
+          "color": "semi-dark-green",
+          "value": 0
+        },
+        {
+          "color": "text",
           "value": 1
         },
         {
@@ -1850,11 +1858,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "valid_empty",
-      "formula": "label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) or vector(NaN), \"basis\", \"Live \u00b7 30m cumulative\", \"__name__\", \".*\") or label_join(label_replace((bioetl_runtime_terminal_run_error_rate{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} == on() group_left max(bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))) or vector(NaN), \"basis\", \"Latest terminal run\", \"__name__\", \".*\"), \"basis\", \" \u00b7 \", \"basis\", \"pipeline\", \"run_type\")",
+      "formula": "label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}), \"basis\", \"Live \u00b7 30m cumulative\", \"__name__\", \".*\") or label_join(label_replace((bioetl_runtime_terminal_run_error_rate{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} == on() group_left max(bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))), \"basis\", \"Latest terminal run\", \"__name__\", \".*\"), \"basis\", \" \u00b7 \", \"basis\", \"pipeline\", \"run_type\")",
       "kind": "promql",
       "panel_id": 220,
       "panel_title": "Monitor Runtime Error Rate",
-      "query": "label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) or vector(NaN), \"basis\", \"Live \u00b7 30m cumulative\", \"__name__\", \".*\") or label_join(label_replace((bioetl_runtime_terminal_run_error_rate{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} == on() group_left max(bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))) or vector(NaN), \"basis\", \"Latest terminal run\", \"__name__\", \".*\"), \"basis\", \" \u00b7 \", \"basis\", \"pipeline\", \"run_type\")",
+      "query": "label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}), \"basis\", \"Live \u00b7 30m cumulative\", \"__name__\", \".*\") or label_join(label_replace((bioetl_runtime_terminal_run_error_rate{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} == on() group_left max(bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))), \"basis\", \"Latest terminal run\", \"__name__\", \".*\"), \"basis\", \" \u00b7 \", \"basis\", \"pipeline\", \"run_type\")",
       "query_tokens": [
         "bioetl_runtime_error_rate_30m",
         "bioetl_runtime_terminal_run_error_rate",
@@ -1967,7 +1975,7 @@
       "runbook_urls": [],
       "thresholds": [
         {
-          "color": "green",
+          "color": "semi-dark-green",
           "value": null
         },
         {
@@ -2760,11 +2768,11 @@
           "value": null
         },
         {
-          "color": "green",
+          "color": "semi-dark-green",
           "value": 0
         },
         {
-          "color": "orange",
+          "color": "text",
           "value": 1
         },
         {
@@ -3872,7 +3880,7 @@
           "value": null
         },
         {
-          "color": "orange",
+          "color": "dark-orange",
           "value": 1
         }
       ],
@@ -3901,7 +3909,7 @@
           "value": null
         },
         {
-          "color": "orange",
+          "color": "dark-orange",
           "value": 1
         }
       ],

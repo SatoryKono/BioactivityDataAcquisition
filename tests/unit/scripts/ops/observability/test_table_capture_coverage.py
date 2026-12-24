@@ -914,6 +914,12 @@ const page={locator:selector=>selector==='[data-viz-panel-key]'?{evaluateAll:asy
         ),
         ("12.5", "12.5 s", "VERIFIED_UNIT_FORMAT", "unit"),
         (
+            "1798100101208",
+            "2026-12-24 08:15 UTC+00:00",
+            "VERIFIED_UNIT_FORMAT",
+            "time",
+        ),
+        (
             "<table><tr><td><strong>Trust</strong><br>SELECT RUN</td></tr></table>",
             "TrustSELECT RUN",
             "VERIFIED_MARKUP_TEXT",
@@ -953,7 +959,7 @@ const page={getByRole:role=>role==='dialog'?dialog:{waitFor:async()=>{},click:as
   screenshot:async()=>Buffer.from('test')};
 const valueMappings=[{type:'value',raw:'Provider: run_preflight_provider_observation',
   display:'Provider: saved preflight observation'}];
-const fieldFormats=[{unit:'s',decimals:null}];
+const fieldFormats=[{unit:'s',decimals:null},{unit:'time:YYYY-MM-DD HH:mm [UTC]Z',decimals:null}];
 captureInspectedValues(page,root,[{text:displayed,clipped:true,role:'gridcell'}],
  {dir:process.argv[2],index:1,outputDir:process.argv[2],pngEvidence:()=>({}),timeout:100,
   noValue:'value',valueMappings,fieldFormats})
@@ -999,6 +1005,13 @@ captureInspectedValues(page,root,[{text:displayed,clipped:true,role:'gridcell'}]
                 "display": displayed,
                 "type": "unit",
                 "unit": "s",
+            }
+        elif mapping_type == "time":
+            assert value["mapping"] == {
+                "raw": raw,
+                "display": displayed,
+                "type": "time",
+                "unit": "time:YYYY-MM-DD HH:mm [UTC]Z",
             }
 
 

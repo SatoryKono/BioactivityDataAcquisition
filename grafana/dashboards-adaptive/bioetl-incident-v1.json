@@ -2803,7 +2803,7 @@
                   "options": {
                     "0": {
                       "text": "PRESENT",
-                      "color": "green"
+                      "color": "semi-dark-green"
                     },
                     "1": {
                       "text": "MISSING",
@@ -3086,7 +3086,7 @@
                           },
                           "1": {
                             "text": "ELEVATED",
-                            "color": "orange"
+                            "color": "text"
                           },
                           "2": {
                             "text": "HIGH",
@@ -4679,11 +4679,11 @@
                     "value": null
                   },
                   {
-                    "color": "green",
+                    "color": "semi-dark-green",
                     "value": 0
                   },
                   {
-                    "color": "orange",
+                    "color": "text",
                     "value": 1
                   },
                   {
@@ -4738,11 +4738,11 @@
                           "value": null
                         },
                         {
-                          "color": "green",
+                          "color": "semi-dark-green",
                           "value": 0
                         },
                         {
-                          "color": "orange",
+                          "color": "text",
                           "value": 1
                         },
                         {
@@ -6993,7 +6993,7 @@
                           },
                           "workflow": {
                             "text": "Workflow",
-                            "color": "orange"
+                            "color": "text"
                           }
                         }
                       },
@@ -9842,7 +9842,7 @@
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "green",
+                    "color": "semi-dark-green",
                     "value": null
                   },
                   {
@@ -10558,7 +10558,7 @@
                             "text": "disabled"
                           },
                           "1": {
-                            "color": "green",
+                            "color": "semi-dark-green",
                             "index": 0,
                             "text": "expected"
                           }
@@ -10927,7 +10927,7 @@
           },
           "targets": [
             {
-              "expr": "label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) or vector(NaN), \"basis\", \"Live · 30m cumulative\", \"__name__\", \".*\") or label_join(label_replace((bioetl_runtime_terminal_run_error_rate{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} == on() group_left max(bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))) or vector(NaN), \"basis\", \"Latest terminal run\", \"__name__\", \".*\"), \"basis\", \" · \", \"basis\", \"pipeline\", \"run_type\")",
+              "expr": "label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}), \"basis\", \"Live · 30m cumulative\", \"__name__\", \".*\") or label_join(label_replace((bioetl_runtime_terminal_run_error_rate{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} == on() group_left max(bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))), \"basis\", \"Latest terminal run\", \"__name__\", \".*\"), \"basis\", \" · \", \"basis\", \"pipeline\", \"run_type\")",
               "refId": "A",
               "instant": true,
               "range": false,
@@ -12095,7 +12095,11 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "semi-dark-green",
+                    "value": 0
+                  },
+                  {
+                    "color": "text",
                     "value": 1
                   },
                   {
@@ -12172,7 +12176,7 @@
           "pluginVersion": "9.5.0",
           "targets": [
             {
-              "expr": "round(sum(increase(bioetl_trb_e{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>0 or (max_over_time(bioetl_trb_i{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]))==1)*0",
+              "expr": "round(sum(increase(bioetl_trb_e_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>0 or (max_over_time(bioetl_trb_i{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]))==1)*0",
               "instant": true,
               "refId": "A",
               "datasource": {

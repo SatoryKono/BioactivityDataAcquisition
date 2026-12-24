@@ -21,10 +21,10 @@
     "round_trip_test": "src/kernel/contracts.test.ts"
   },
   "dashboard_sha256": {
-    "bioetl-control-plane-v1": "b143f5df5f412fbf046d423f5bc2e8fc1656a7b17041fc36e5fc28ea950940c7",
+    "bioetl-control-plane-v1": "4d6d005cecd47c0e275291f9e20df2525563ca7db3364f2f45bd311878c646da",
     "bioetl-dq-v2": "93a79fcab566dbce1c8fc90b743176aa115a8726a676421871daf9afe26dc0bf",
-    "bioetl-incident-v1": "b7a3105296e654106aab9ae1514ff3f71c094401a59766c2ae6c79ab534d52ce",
-    "bioetl-overview-v2": "a83a7d7fbb081e6aead2da8ec3b7947df513d74d227f78f3a5cf6cdaa0d92e84",
+    "bioetl-incident-v1": "0198ca35dc6ee315fe8b32d49fffe8e45547b3466b33a1cea2d79d4d225cd4ac",
+    "bioetl-overview-v2": "7680f14173f6154c5c80f0be9d539437a4293a3eec1adfc530741fd425021153",
     "bioetl-run-explorer-v1": "dd77662178b535e46b2073208ce246dc5a421fb68b604b443c4f3d0d672d653a"
   },
   "panels": [
@@ -1392,7 +1392,7 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) or vector(NaN), \"basis\", \"Live · 30m cumulative\", \"__name__\", \".*\") or label_join(label_replace((bioetl_runtime_terminal_run_error_rate{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} == on() group_left max(bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))) or vector(NaN), \"basis\", \"Latest terminal run\", \"__name__\", \".*\"), \"basis\", \" · \", \"basis\", \"pipeline\", \"run_type\")"
+          "label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}), \"basis\", \"Live · 30m cumulative\", \"__name__\", \".*\") or label_join(label_replace((bioetl_runtime_terminal_run_error_rate{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} == on() group_left max(bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))), \"basis\", \"Latest terminal run\", \"__name__\", \".*\"), \"basis\", \" · \", \"basis\", \"pipeline\", \"run_type\")"
         ],
         "target_count": 1
       }
@@ -1601,7 +1601,7 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "round(sum(increase(bioetl_trb_e{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>0 or (max_over_time(bioetl_trb_i{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]))==1)*0",
+          "round(sum(increase(bioetl_trb_e_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>0 or (max_over_time(bioetl_trb_i{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]))==1)*0",
           "min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])) or vector(-1)"
         ],
         "target_count": 2

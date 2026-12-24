@@ -457,7 +457,7 @@
     "bioetl_transform_duration_seconds",
     "bioetl_transform_errors_total",
     "bioetl_trb_c",
-    "bioetl_trb_e",
+    "bioetl_trb_e_total",
     "bioetl_trb_i",
     "bioetl_vacuum_files_removed_total",
     "bioetl_workflow_current_status",
@@ -912,6 +912,7 @@
     "bioetl_transform_errors_total",
     "bioetl_trb_c",
     "bioetl_trb_e",
+    "bioetl_trb_e_total",
     "bioetl_trb_i",
     "bioetl_trust_replay_blocker_events_total",
     "bioetl_trust_replay_blocker_expected",
@@ -2530,7 +2531,7 @@
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "grafana/dashboards/bioetl-incident-v1.json"
     ],
-    "bioetl_trb_e": [
+    "bioetl_trb_e_total": [
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "grafana/dashboards/bioetl-incident-v1.json"
     ],
@@ -3573,6 +3574,7 @@
     "bioetl_transform_errors_total",
     "bioetl_trb_c",
     "bioetl_trb_e",
+    "bioetl_trb_e_total",
     "bioetl_trb_i",
     "bioetl_trust_replay_blocker_events_total",
     "bioetl_trust_replay_blocker_expected",

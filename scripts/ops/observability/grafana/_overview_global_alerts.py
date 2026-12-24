@@ -162,7 +162,7 @@ def build_fleet_alert_card():
                     "mode": "absolute",
                     "steps": [
                         {"color": "text", "value": None},
-                        {"color": "orange", "value": 1},
+                        {"color": "dark-orange", "value": 1},
                     ],
                 },
             },

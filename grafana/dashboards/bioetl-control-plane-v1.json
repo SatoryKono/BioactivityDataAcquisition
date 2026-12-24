@@ -1391,7 +1391,7 @@
                         "text": "shutdown"
                       },
                       "success": {
-                        "color": "green",
+                        "color": "semi-dark-green",
                         "text": "success"
                       },
                       "unknown": {
