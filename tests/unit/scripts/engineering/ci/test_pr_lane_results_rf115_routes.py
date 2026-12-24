@@ -138,6 +138,7 @@ def test_candidate_15153_routes() -> None:
         "configs/quality/external-resource-requalification-15158.json",
         "configs/quality/external-resource-requalification-15158-owner-admission.json",
         "configs/quality/external-resource-requalification-15158-populated-hold-audit.json",
+        "configs/quality/external-resource-requalification-15158-rf003-owner-qualification.json",
     ),
 )
 def test_candidate_15158_requalification_route(path: str) -> None:
