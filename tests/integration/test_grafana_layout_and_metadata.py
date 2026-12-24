@@ -202,6 +202,29 @@ def test_runtime_telemetry_gap_panel_keeps_readable_first_screen_width() -> None
     assert panels[9102]["gridPos"]["y"] > row["gridPos"]["y"]
 
 
+@pytest.mark.parametrize(
+    "dashboard_path",
+    [
+        Path("grafana/dashboards/bioetl-incident-v1.json"),
+        Path("grafana/dashboards-adaptive/bioetl-incident-v1.json"),
+    ],
+)
+def test_incident_degraded_quality_uses_contrast_safe_text(dashboard_path: Path) -> None:
+    """Light-theme Grafana orange on Monitor Coverage measured 2.64:1, below 4.5."""
+    dashboard = load_dashboard(dashboard_path)
+    panel = next(p for p in get_dashboard_panels(dashboard) if p["id"] == 9102)
+    quality = next(
+        entry
+        for entry in panel["fieldConfig"]["overrides"]
+        if entry.get("matcher", {}).get("options") == "quality"
+    )
+    mappings = next(
+        prop["value"] for prop in quality["properties"] if prop.get("id") == "mappings"
+    )
+    degraded = mappings[0]["options"]["1"]
+    assert degraded == {"text": "DEGRADED", "color": "text"}
+
+
 def test_incident_observability_row_and_legend_are_separate_from_fleet() -> None:
     """Visibility has a discoverable legend and cannot be mistaken for fleet severity."""
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))

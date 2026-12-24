@@ -2546,7 +2546,7 @@
                           },
                           "1": {
                             "text": "DEGRADED",
-                            "color": "orange"
+                            "color": "text"
                           }
                         }
                       },

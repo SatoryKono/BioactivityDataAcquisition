@@ -638,12 +638,24 @@ def _override_props(entry: dict) -> dict:
     }
 
 
+def _status_render_view(panel: dict) -> tuple[object, dict]:
+    """Native panels and Adaptive Viewer stats share the same text palette."""
+    options = panel.get("options", {})
+    if panel.get("type") == "bioetl-selectorshell-panel":
+        view = options.get("currentView") or {}
+        plugin = view.get("pluginId")
+        if plugin in {"stat", "table"}:
+            return plugin, view.get("options") or {}
+    return panel.get("type"), options
+
+
 def _apply_status_text_palette(panel: dict) -> None:
     """Keep text contrast without introducing a new status or area fill."""
     config = panel.get("fieldConfig", {})
-    options = panel.get("options", {})
-    normal = {"OK": "semi-dark-green", "WARN": "text"}
-    if panel.get("type") == "stat" and options.get("colorMode") == "value":
+    render_type, options = _status_render_view(panel)
+    # Grafana orange on a light stat fails 4.5:1; DEGRADED keeps the WARN token.
+    normal = {"OK": "semi-dark-green", "WARN": "text", "DEGRADED": "text"}
+    if render_type == "stat" and options.get("colorMode") == "value":
         large = options.get("text", {}).get("valueSize", 0) >= 24
         palette = {"WARN": "dark-orange"} if large else normal
         if panel["id"] == 9422:
@@ -660,7 +672,7 @@ def _apply_status_text_palette(panel: dict) -> None:
             )
             if steps and isinstance(steps[0], dict) and steps[0].get("value") is None:
                 steps[0]["color"] = "semi-dark-green"
-    elif panel.get("type") == "table":
+    elif render_type == "table":
         defaults = config.get("defaults", {})
         mode = defaults.get("custom", {}).get("cellOptions", {}).get("type")
         color_text_without_mappings = False
