@@ -10,14 +10,10 @@ from types import MappingProxyType
 
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_cascade_contract import (
-    CASCADE_ACCOUNTING_STEP,
     CASCADE_CATALOG_SHA256,
     CASCADE_EVIDENCE_FIELD,
     CASCADE_RULE,
     CASCADE_SOURCE,
-    STEP8_RULE,
-    STEP8_SOURCE,
-    STEP8_UNCHARACTERIZED,
 )
 from bioetl.domain.normalization.target_owner_review import (
     OwnerReview,
@@ -38,12 +34,12 @@ from iuphar_target_class.cascade_fallback import (
     evidence_digest,
 )
 
+from .candidate_cascade_step8 import terminal_projection
 from .candidate_owner_holds import (
     blocked_for,
     independent_for,
     preserve_existing_hold,
     protein_class_projection,
-    qualified_hold,
     record_hold,
 )
 from .snapshot_models import LoadedIupharProfile
@@ -64,62 +60,6 @@ class CandidateCascade:
     # Current main admits no independent packet. #15158 may publish one later.
     independent_evidence: Mapping[str, frozenset[str]] = MappingProxyType({})
     owner_raw: bytes = b""
-
-    @staticmethod
-    def _terminal(
-        prior: dict[str, object],
-        reason: str,
-        *,
-        row: Mapping[str, object] | None = None,
-        scope: Mapping[str, str] | None = None,
-    ) -> dict[str, str | None]:
-        """ADR-068 1.3.0 step 8: Variant B for a missing parent, else a named skip."""
-        if (
-            reason == "UNKNOWN_PARENT"
-            and row is not None
-            and scope is not None
-            and qualified_hold(prior) is None
-        ):
-            return CandidateCascade._variant_b(row, prior, scope)
-        evidence = {
-            **prior,
-            "candidate_step8": {"reason": reason, "decision": "preserve_nullable"},
-        }
-        return {"target_subclass_evidence": serialize_json_canonical(evidence)}
-
-    @staticmethod
-    def _variant_b(
-        row: Mapping[str, object],
-        prior: dict[str, object],
-        scope: Mapping[str, str],
-    ) -> dict[str, str | None]:
-        """Assign the accounting fallback without changing iuphar_* or decision_status."""
-        evidence = {
-            **prior,
-            **scope,
-            "source": STEP8_SOURCE,
-            "scope": "target",
-            "entity": _SINGLE_PROTEIN,
-            "rule_version": STEP8_RULE,
-            "reason": "candidate_step_8",
-            "admission": "qualification_only",
-            "provider_target_id": row.get("iuphar_target_id"),
-            "profile_sha256": row.get("target_class_profile_sha256"),
-            "candidate_step8": {
-                "reason": "UNKNOWN_PARENT",
-                "decision": "variant_b_fallback",
-                "step": CASCADE_ACCOUNTING_STEP,
-            },
-            "prior_subclass_evidence": prior,
-        }
-        return {
-            "effective_class": "Other Protein Target",
-            "effective_subclasses": serialize_json_canonical([STEP8_UNCHARACTERIZED]),
-            "target_working_subclass": STEP8_UNCHARACTERIZED,
-            "target_subgroup": None,
-            "target_subclass_status": "fallback",
-            "target_subclass_evidence": serialize_json_canonical(evidence),
-        }
 
     def _review_for(
         self, row: Mapping[str, object], *, composite: bool
@@ -157,17 +97,17 @@ class CandidateCascade:
             record_hold(prior, review, blocked)
             # Frozen parent mode cannot prove independence from a held decision.
             if not independent:
-                return self._terminal(prior, "OWNER_REVIEW_HOLD")
+                return terminal_projection(prior, "OWNER_REVIEW_HOLD")
         scope = component_scope(row)
         if scope is None:
-            return self._terminal(
+            return terminal_projection(
                 prior,
                 "OUT_OF_SCOPE"
                 if row.get("target_type") != _SINGLE_PROTEIN
                 else "INCOMPLETE_IDENTITY_KEY",
             )
         if row.get("target_subclass_status") != "unassigned":
-            return self._terminal(prior, "SUBCLASS_REVIEW_REQUIRED")
+            return terminal_projection(prior, "SUBCLASS_REVIEW_REQUIRED")
         projected = self._project_subclass(
             row,
             prior,
@@ -177,7 +117,7 @@ class CandidateCascade:
             independent=independent,
         )
         if blocked and "target_working_subclass" not in projected:
-            return self._terminal(prior, "OWNER_REVIEW_HOLD")
+            return terminal_projection(prior, "OWNER_REVIEW_HOLD")
         return projected
 
     def _project_subclass(
@@ -213,7 +153,7 @@ class CandidateCascade:
                 independent=independent,
             )
             if isinstance(classed, str):
-                return self._terminal(prior, classed)
+                return terminal_projection(prior, classed)
             if classed is not None:
                 hit, details, parent_projection = classed
         if hit is None:
@@ -235,7 +175,7 @@ class CandidateCascade:
                 if row.get("effective_class") is None
                 else "NO_ADMITTED_SUBCLASS_EVIDENCE"
             )
-            return self._terminal(prior, reason, row=row, scope=scope)
+            return terminal_projection(prior, reason, row=row, scope=scope)
         evidence = {
             **prior,
             **scope,

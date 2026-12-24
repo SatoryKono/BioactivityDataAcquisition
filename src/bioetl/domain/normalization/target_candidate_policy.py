@@ -171,23 +171,38 @@ def valid_nuclear_membership(row: Mapping[str, object], labels: list[object]) ->
     ) and confirmed_nuclear_receptor(row)
 
 
-def valid_candidate_labels(row: Mapping[str, object]) -> bool:
-    """Validate nuclear spelling, absent parents and excluded terminal labels."""
+def _parsed_subclass_labels(row: Mapping[str, object]) -> list[object] | None:
     raw = row.get("effective_subclasses")
-    labels = [] if raw is None else json.loads(str(raw))
+    labels: object = [] if raw is None else json.loads(str(raw))
+    return labels if isinstance(labels, list) else None
+
+
+def _variant_b_labels(row: Mapping[str, object], labels: list[object]) -> bool:
+    """ADR-068 1.3.0 Variant B is the only legal Uncharacterized assignment."""
     working = row.get("target_working_subclass")
-    if not isinstance(labels, list) or not valid_nuclear_membership(row, labels):
-        return False
-    if (
+    return (
         row.get("effective_class") == "Other Protein Target"
         and working == STEP8_UNCHARACTERIZED
         and labels == [STEP8_UNCHARACTERIZED]
         and row.get("target_subclass_status") == "fallback"
-    ):
+    )
+
+
+def _terminal_label_policy(row: Mapping[str, object], labels: list[object]) -> bool:
+    if _variant_b_labels(row, labels):
         return True
+    working = row.get("target_working_subclass")
     if not row.get("effective_class"):
         return (labels, working) == ([], None)
     return STEP8_UNCHARACTERIZED not in (*labels, working)
+
+
+def valid_candidate_labels(row: Mapping[str, object]) -> bool:
+    """Validate nuclear spelling, absent parents and excluded terminal labels."""
+    labels = _parsed_subclass_labels(row)
+    if labels is None or not valid_nuclear_membership(row, labels):
+        return False
+    return _terminal_label_policy(row, labels)
 
 
 def _check_nuclear_proposal(parent: str, item: SubclassProposal) -> None:
