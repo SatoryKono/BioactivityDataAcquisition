@@ -20,6 +20,18 @@ projection and applies `chembl_protein_class` only after cascade steps 1–2
 (name/synonyms and EC) and before GO, family, gene, domain and frozen mode.
 Standalone `3.7.0` does not load this candidate layer.
 
+The Composite mapping table
+`configs/reference/iuphar/candidate-v4/chembl-protein-class-l1-l5-v1.json`
+projects every catalog node onto `levels: [1, 2, 3, 4, 5]` and records the
+reviewed `(effective_class, target_working_subclass)` pair. Its LF-normalized
+SHA-256 is `1dc4f95f5e6fa97494e2c0258279b26614ff710e14ee098cbea3d2bb08e00a1c`.
+The cascade step loads the hash-pinned catalog
+`chembl-protein-class-v1.json`; the L1–L5 table is the published mapping of
+those same assignments and is required because Composite Silver stores
+`leaf_id` / `l*_id` as text and truncates L6 leaves to the L1–L5 projection.
+Runtime resolution accepts those Silver text IDs and L6 descendants. L6 leaves
+keep the true `leaf_id` while the projected path is truncated to L5.
+
 The preliminary `step7-1694.csv` audit binds all 1,694 historical Gold mode IDs
 to the retained ChEMBL37 relation data from 22 checksummed Bronze batches, 10,885
 relations. At the historical parent, 97 overlapping owner IDs remain held, 3 IDs
@@ -71,6 +83,7 @@ observations.
 python -m tests.unit.iuphar_target_class._chembl_protein_class_catalog API_SNAPSHOT_JSON BRONZE_PROTEIN_CLASS NEW_JSON
 python -m tests.unit.iuphar_target_class._protein_class_rf005_audit OUTPUT_15101 RF112_BRONZE RF112_BRONZE_BATCHES_CSV NEW_DIR
 python -m pytest tests/unit/iuphar_target_class/test_chembl_protein_class_15155.py
+python -m pytest tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py
 ```
 
 No production data or profiles are changed by these checks.

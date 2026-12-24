@@ -13,6 +13,44 @@ from bioetl.domain.normalization.target_reviewed_accession_alias import (
 )
 from bioetl.domain.types import JsonDict
 
+_PROJECTION_PREFIX = "chembl.target_protein_classification"
+_PROJECTION_LEVELS = (1, 2, 3, 4, 5)
+_PROJECTION_PARTS = ("id", "name", "desc")
+
+
+def _column_lookup(df: pl.DataFrame) -> dict[str, str]:
+    return {name.lower(): name for name in df.columns}
+
+
+def materialize_protein_class_projection(df: pl.DataFrame) -> pl.DataFrame:
+    """Copy L1–L5 Composite aliases before classification without dropping sources."""
+    columns = _column_lookup(df)
+    updates: list[pl.Expr] = []
+    payload = "protein_classifications"
+    if payload not in df.columns:
+        source = columns.get(f"{_PROJECTION_PREFIX}.{payload}")
+        if source is not None:
+            updates.append(pl.col(source).alias(payload))
+    for level in _PROJECTION_LEVELS:
+        for part in _PROJECTION_PARTS:
+            target = f"target_protein_class_{part}_L{level}"
+            if target in df.columns:
+                continue
+            source = next(
+                (
+                    columns[name]
+                    for name in (
+                        f"{_PROJECTION_PREFIX}.target_protein_class_{part}_L{level}",
+                        f"{_PROJECTION_PREFIX}.target_protein_class_{part}_l{level}",
+                    )
+                    if name in columns
+                ),
+                None,
+            )
+            if source is not None:
+                updates.append(pl.col(source).alias(target))
+    return df.with_columns(updates) if updates else df
+
 
 def protein_class_relations(
     frames: Mapping[str, pl.DataFrame] | None,

@@ -8,8 +8,16 @@ import json
 from collections import Counter
 from pathlib import Path
 
+import polars as pl
 import pytest
+import yaml
 
+from bioetl.application.composite.helpers.candidate_cascade_features import (
+    materialize_protein_class_projection,
+)
+from bioetl.application.composite.helpers.target_classification_values import (
+    hierarchy_levels,
+)
 from bioetl.domain.normalization.target_cascade_contract import (
     CASCADE_EVIDENCE_FIELD,
     CASCADE_PARENTS,
@@ -30,7 +38,11 @@ from bioetl.infrastructure.adapters.iuphar.candidate_cascade import (
     CandidateCascade,
     load_candidate_cascade,
 )
-from iuphar_target_class.candidate_protein_class import ProteinClassCatalog
+from iuphar_target_class.candidate_protein_class import (
+    PROTEIN_CLASS_L1_L5_SHA256,
+    ProteinClassCatalog,
+    load_l1_l5_mapping_table,
+)
 from iuphar_target_class.cascade_catalog import Hit
 from iuphar_target_class.cascade_fallback import Resolver
 from tests.unit.iuphar_target_class.class_review_helpers import load_review_profile
@@ -38,6 +50,9 @@ from tests.unit.iuphar_target_class.class_review_helpers import load_review_prof
 pytestmark = pytest.mark.unit
 
 _CATALOG = Path("configs/reference/iuphar/candidate-v4/chembl-protein-class-v1.json")
+_MAPPING = Path(
+    "configs/reference/iuphar/candidate-v4/chembl-protein-class-l1-l5-v1.json"
+)
 _COMPOSITE = Path("configs/composites/target.yaml")
 _STEP7 = Path("reports/evidence/15051/assignments.csv")
 _AUDIT = Path("reports/evidence/15155/step7-1694.csv")
@@ -229,6 +244,129 @@ def test_mapping_table_labels_are_valid_effective_subclasses(
             },
         )
         assert hit is not None and hit.label == label
+
+
+def test_l1_l5_mapping_table_matches_catalog_and_vocabulary() -> None:
+    catalog = ProteinClassCatalog.load(_CATALOG.read_bytes())
+    raw = _MAPPING.read_bytes()
+    assert (
+        hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+        == PROTEIN_CLASS_L1_L5_SHA256
+    )
+    table = load_l1_l5_mapping_table(raw)
+    assert table["rows"] == catalog.mapping_rows()
+    mapped = [
+        row for row in table["rows"] if row["target_working_subclass"] is not None
+    ]
+    assert len(table["rows"]) == 905 and len(mapped) == 733
+    pairs = {(row["effective_class"], row["target_working_subclass"]) for row in mapped}
+    assert pairs and all(
+        CASCADE_PARENTS.get(label) == parent for parent, label in pairs
+    )
+    merge = yaml.safe_load(_COMPOSITE.read_text(encoding="utf8"))["composite"]["merge"]
+    assert merge["target_protein_classification_projection"]["levels"] == [
+        1,
+        2,
+        3,
+        4,
+        5,
+    ]
+
+
+def _text_relation(record: dict[str, object]) -> dict[str, object]:
+    converted: dict[str, object] = {}
+    for key, value in record.items():
+        if value is None:
+            converted[key] = None
+        elif key.endswith("_id") or key in {"component_id", "leaf_id"}:
+            converted[key] = str(value)
+        else:
+            converted[key] = value
+    converted["classification_status"] = "resolved"
+    return converted
+
+
+def test_silver_text_ids_and_l6_leaves_resolve(candidate: CandidateCascade) -> None:
+    catalog = ProteinClassCatalog.load(_CATALOG.read_bytes())
+    scope = {
+        "target_id": "CHEMBL99999",
+        "component_id": "1005",
+        "taxon": "9031",
+        "accession": "Q8AWE3",
+    }
+    regulatory = _regulatory()
+    classifications = regulatory["classifications"]
+    assert isinstance(classifications, list)
+    first = classifications[0]
+    assert isinstance(first, dict)
+    text_row = _input(
+        candidate,
+        candidate_protein_classifications={
+            **regulatory,
+            "classifications": [_text_relation(first)],
+        },
+    )
+    text_hit = catalog.resolve(text_row, scope)
+    assert text_hit is not None
+    assert text_hit.label == "Regulatory enzyme subunit"
+    projected = candidate.project(text_row, composite=True)
+    assert projected["target_working_subclass"] == "Regulatory enzyme subunit"
+    detail = _detail(projected)
+    assert detail["protein_class_id"] == 154
+    assert detail["protein_class_level"] == 4
+
+    node = catalog.nodes["219"]
+    assert node["level"] == 6
+    levels = catalog.projected_levels(node)
+    l6_record: dict[str, object] = {
+        "classification_status": "resolved",
+        "component_id": "1005",
+        "leaf_id": "219",
+        **{
+            key: None if value is None else str(value) if key.endswith("_id") else value
+            for key, value in levels.items()
+        },
+    }
+    l6_row = _input(
+        candidate,
+        candidate_protein_classifications={
+            "release": "ChEMBL_37",
+            "target_id": "CHEMBL99999",
+            "source_hash": "a" * 64,
+            "classifications": [l6_record],
+        },
+    )
+    l6_hit = catalog.resolve(l6_row, scope)
+    assert l6_hit is not None and l6_hit.label == "Kinase"
+    l6_projected = candidate.project(l6_row, composite=True)
+    assert l6_projected["target_working_subclass"] == "Kinase"
+    l6_detail = _detail(l6_projected)
+    assert l6_detail["protein_class_level"] in {1, 2, 3, 4, 5}
+
+
+def test_projection_aliases_are_available_before_classification() -> None:
+    frame = pl.DataFrame(
+        {
+            "target_id": ["CHEMBL1"],
+            "chembl.target_protein_classification.target_protein_class_id_l1": ["1"],
+            "chembl.target_protein_classification.target_protein_class_name_L1": [
+                "Enzyme"
+            ],
+            "chembl.target_protein_classification.protein_classifications": ["[]"],
+        }
+    )
+    projected = materialize_protein_class_projection(frame)
+    assert projected["target_protein_class_id_L1"].to_list() == ["1"]
+    assert projected["target_protein_class_name_L1"].to_list() == ["Enzyme"]
+    assert projected["protein_classifications"].to_list() == ["[]"]
+    alias_only = {
+        "target_id": "CHEMBL1",
+        "target_protein_class_id_L1": "1",
+        "target_protein_class_name_L1": "Enzyme",
+    }
+    levels, columns = hierarchy_levels(alias_only)
+    assert levels[0]["name"] == "Enzyme"
+    assert "target_protein_class_name_L1" in columns
 
 
 def test_protein_class_runs_after_ec_and_before_go(candidate: CandidateCascade) -> None:
