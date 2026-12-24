@@ -506,7 +506,7 @@ def _layout_dashboard_errors(
 ) -> list[str]:
     errors: list[str] = []
     roots = [p for p in source["panels"] if p["type"] != "row"]
-    expected = {p["id"] for p in roots if p["gridPos"]["y"] < 18}
+    expected = {p["id"] for p in roots if p["gridPos"]["y"] < 16}
     contained = dashboard.get("panelContainment", {}).get("panels", [])
     if sorted(p.get("id", -1) for p in contained) != sorted(expected):
         errors.append(f"{uid}: first-window DOM coverage mismatch")
@@ -1123,9 +1123,13 @@ def _browser_state_error(
         return f"render manifest dashboard {uid} lacks actual CSS zoom"
     if requested_zoom <= 100:
         return None
-    if browser_state.get("zoomEmulation") != (
+    native_zoom = str(browser_state.get("zoomMethod") or "").startswith(
+        "chrome.tabs.setZoom/getZoom;"
+    )
+    emulated_zoom = browser_state.get("zoomEmulation") == (
         "layout-viewport-and-device-scale-factor"
-    ):
+    )
+    if not native_zoom and not emulated_zoom:
         return f"render manifest dashboard {uid} lacks reflow zoom evidence"
     if not isinstance(browser_state.get("layoutViewport"), dict):
         return f"render manifest dashboard {uid} lacks zoom layout viewport"

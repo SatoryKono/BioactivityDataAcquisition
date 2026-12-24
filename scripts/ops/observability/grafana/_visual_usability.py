@@ -129,7 +129,10 @@ def _trust(p: dict[int, dict]) -> None:
     override(p[9418], "Reason count", **{"noValue": "—", "links": []})
     if 111 in p:
         latency = p[111]
-        latency["fieldConfig"]["defaults"]["color"] = {"mode": "palette-classic"}
+        latency["fieldConfig"]["defaults"]["color"] = {
+            "mode": "fixed",
+            "fixedColor": "blue",
+        }
         latency["options"]["legend"] = {
             "displayMode": "table",
             "placement": "right",
@@ -720,6 +723,86 @@ def _hold_elevated_text(panel: dict) -> None:
                         item["color"] = "text"
 
 
+_INCIDENT_STAGE_COLORS = {
+    "bronze": "dark-orange",
+    "silver": "blue",
+    "gold": "semi-dark-green",
+    "quarantined": "purple",
+}
+_FAILING_GRAPHICS_TOKENS = {
+    "yellow": "semi-dark-green",
+    "orange": "dark-orange",
+    "green": "semi-dark-green",
+    "dark-red": "red",
+}
+
+
+def _fixed_series_color(color: str) -> dict[str, object]:
+    return {"id": "color", "value": {"mode": "fixed", "fixedColor": color}}
+
+
+def _upsert_series_color(panel: dict, matcher: dict[str, str], color: str) -> None:
+    overrides = panel.setdefault("fieldConfig", {}).setdefault("overrides", [])
+    match = next((item for item in overrides if item.get("matcher") == matcher), None)
+    if match is None:
+        match = {"matcher": matcher, "properties": []}
+        overrides.append(match)
+    match["properties"] = [
+        prop for prop in match.get("properties", []) if prop.get("id") != "color"
+    ]
+    match["properties"].append(_fixed_series_color(color))
+
+
+def _hold_incident_chart_contrast(panel: dict) -> None:
+    """Keep incident chart strokes on tokens that meet 3:1 in both themes."""
+    if panel.get("type") not in {"timeseries", "state-timeline", "barchart"}:
+        return
+    defaults = panel.setdefault("fieldConfig", {}).setdefault("defaults", {})
+    color = defaults.get("color")
+    if isinstance(color, dict) and color.get("mode") == "palette-classic":
+        defaults["color"] = {"mode": "fixed", "fixedColor": "blue"}
+    for override in panel.get("fieldConfig", {}).get("overrides", []):
+        for prop in override.get("properties", []):
+            value = prop.get("value")
+            if prop.get("id") != "color" or not isinstance(value, dict):
+                continue
+            current = value.get("fixedColor")
+            matcher = override.get("matcher") or {}
+            options = str(matcher.get("options") or "")
+            if current in _FAILING_GRAPHICS_TOKENS:
+                if "gold" in options:
+                    value["fixedColor"] = "semi-dark-green"
+                else:
+                    value["fixedColor"] = _FAILING_GRAPHICS_TOKENS[current]
+    panel_id = panel.get("id")
+    if panel_id == 240:
+        for stage, stage_color in _INCIDENT_STAGE_COLORS.items():
+            _upsert_series_color(
+                panel,
+                {"id": "byRegexp", "options": "(^|.*[ /])" + stage + "$"},
+                stage_color,
+            )
+        return
+    if panel_id == 112:
+        for stage, stage_color in _INCIDENT_STAGE_COLORS.items():
+            _upsert_series_color(
+                panel,
+                {"id": "byRegexp", "options": "^" + stage + " / "},
+                stage_color,
+            )
+    if panel_id in {111, 112, 131, 8806, 8807}:
+        for suffix, suffix_color in {
+            "failed": "red",
+            "success": "semi-dark-green",
+            "miss": "purple",
+        }.items():
+            _upsert_series_color(
+                panel,
+                {"id": "byRegexp", "options": "(^|.*/)" + suffix + "$"},
+                suffix_color,
+            )
+
+
 def hold_shipped_contrast_colors(payload: dict) -> None:
     """Re-apply contrast tokens after late generator stamps rewrite colors."""
     uid = payload.get("uid")
@@ -734,6 +817,8 @@ def hold_shipped_contrast_colors(payload: dict) -> None:
     for panel in walk(payload["panels"]):
         _apply_status_text_palette(panel)
         _hold_elevated_text(panel)
+        if uid == "bioetl-incident-v1":
+            _hold_incident_chart_contrast(panel)
 
 
 def apply_accessible_status_colors(payload: dict) -> None:

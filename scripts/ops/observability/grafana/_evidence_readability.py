@@ -83,7 +83,7 @@ def _stage_colors(panel: dict) -> None:
     for stage, color in {
         "bronze": "dark-orange",
         "silver": "blue",
-        "gold": "yellow",
+        "gold": "semi-dark-green",
         "quarantined": "purple",
     }.items():
         # Grafana anchors patterns without / delimiters to the whole display name.

@@ -175,6 +175,53 @@ ${lightThemeTokens}
           background: var(--bioetl-scope-bg);
           border-radius: 0 4px 4px 0;
         }
+        /* Grafana strips the authored line-height from the incident scope banner.
+           At 900x768 the remaining 25px line box clips panel 9400. */
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-9400"]
+          [data-testid="TextPanel-converted-content"],
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-9400"]
+          [data-testid="TextPanel-converted-content"] * {
+          line-height: 19px !important;
+        }
+        /* Grafana strips authored overflow-wrap. At 900px the full Run ID
+           stays nowrap and overflows the control-plane scope banner. */
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-9400"]
+          [data-testid="TextPanel-converted-content"] code {
+          white-space: normal !important;
+          overflow-wrap: anywhere !important;
+          word-break: break-word !important;
+        }
+        /* Native 200% wraps the Started timestamp. The default 22px line box
+           exceeds the 39px row cap that keeps twenty catalog rows visible. */
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-3010"]
+          [role="gridcell"],
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-3010"]
+          [role="gridcell"] * {
+          line-height: 19px !important;
+        }
+        /* Alert-name link cells stay nowrap and clip. Grafana omits Inspect
+           on those links, so the full name must wrap inside the 35px row. */
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-2005"]
+          [role="gridcell"],
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-2005"]
+          [role="gridcell"] a,
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-22005"]
+          [role="gridcell"],
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-22005"]
+          [role="gridcell"] a {
+          white-space: normal !important;
+          overflow-wrap: anywhere !important;
+          word-break: break-word !important;
+          line-height: 16px !important;
+        }
+        /* Light table stripes use #F4F5F5, where semi-dark-green and blue
+           fall below 4.5:1. Keep the shipped OK/blue tokens on white cells. */
+        html.bioetl-compact-dashboard[data-bioetl-theme="light"]
+          [role="gridcell"],
+        html.bioetl-compact-dashboard[data-bioetl-theme="light"]
+          [role="columnheader"] {
+          background-color: #ffffff !important;
+        }
         html.bioetl-compact-dashboard .bioetl-nav .bioetl-nav-row {
           flex: 1 1 390px;
           max-width: 520px;

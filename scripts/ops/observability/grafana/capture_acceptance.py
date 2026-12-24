@@ -10,6 +10,10 @@ from collections import Counter
 from itertools import pairwise
 from pathlib import Path
 
+# Visual fold. Root non-row panels with gridPos.y < FIRST_WINDOW_Y are first-window.
+# Nested grid coordinates are local to a row and are not the visual fold.
+FIRST_WINDOW_Y = 16
+
 
 def contrast_summary(pairs: list[dict]) -> dict:
     """Recompute thresholds; an absent denominator is unknown, never passing."""
@@ -53,6 +57,20 @@ def model_panels(dashboard: dict) -> dict[int, dict]:
         if panel.get("type") != "row":
             result[panel["id"]] = panel
     return result
+
+
+def first_window_panel_ids(dashboard: dict) -> set[int]:
+    """Return root non-row panels above the visual fold."""
+    panels = dashboard.get("provisionedModel", {}).get("before", {}).get("panels", [])
+    return {
+        panel["id"]
+        for panel in panels
+        if isinstance(panel, dict)
+        and panel.get("type") != "row"
+        and isinstance(panel.get("id"), int)
+        and isinstance(panel.get("gridPos", {}).get("y"), int)
+        and panel["gridPos"]["y"] < FIRST_WINDOW_Y
+    }
 
 
 def canvas_samples(dashboard: dict) -> list[dict]:
@@ -402,9 +420,7 @@ def assess_dashboard(
 ) -> dict:
     """Keep critical measurement coverage distinct from the full inventory."""
     panels = model_panels(dashboard)
-    first = {
-        id_ for id_, p in panels.items() if p.get("gridPos", {}).get("y", 1000) < 18
-    }
+    first = first_window_panel_ids(dashboard)
     reasons = _layout_reasons(dashboard, requested, first)
     observed = {
         _panel_number(p.get("panel"))

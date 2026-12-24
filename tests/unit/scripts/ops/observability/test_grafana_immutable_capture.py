@@ -437,6 +437,17 @@ def test_iso_millisecond_comparison_is_exact(epoch, iso):
     )
 
 
+def test_grafana_url_rewrites_match_requested_scope() -> None:
+    assert provenance.query_values_match("kiosk", ["1"], ["true"])
+    assert provenance.query_values_match("kiosk", ["true"], ["1"])
+    assert not provenance.query_values_match("kiosk", ["tv"], ["1"])
+    assert not provenance.query_values_match("theme", ["true"], ["1"])
+    assert provenance.query_values_match("var-workflow", ["$__all"], ["All"])
+    assert provenance.query_values_match("var-workflow", ["All"], ["$__all"])
+    assert not provenance.query_values_match("var-workflow", ["chembl"], ["All"])
+    assert not provenance.query_values_match("theme", ["$__all"], ["All"])
+
+
 @pytest.mark.parametrize(
     "mutation,expected_error",
     [
