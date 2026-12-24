@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+import csv
+import hashlib
 import json
 from dataclasses import replace
 from pathlib import Path
+from types import MappingProxyType
 
+import polars as pl
 import pytest
+import yaml
 
 from bioetl.infrastructure.adapters.iuphar import candidate_cascade as candidate_loader
 from bioetl.domain.composite.enriched_target_features import (
@@ -16,7 +21,20 @@ from bioetl.domain.normalization.target_composite_gold_validation import (
     valid_projected_effective_subclasses,
 )
 from bioetl.domain.normalization.json import serialize_json_canonical, stable_json_hash
-from bioetl.domain.normalization.target_cascade_contract import CASCADE_EVIDENCE_FIELD
+from bioetl.application.composite.helpers.candidate_cascade_features import (
+    materialize_protein_class_projection,
+)
+from bioetl.application.composite.helpers.target_classification_values import (
+    hierarchy_levels,
+)
+from bioetl.domain.normalization.target_cascade_contract import (
+    CASCADE_EVIDENCE_FIELD,
+    CASCADE_PARENTS,
+)
+from iuphar_target_class.candidate_protein_class import (
+    ProteinClassCatalog,
+    load_l1_l5_mapping_table,
+)
 from bioetl.domain.normalization.target_curated_membership import (
     _CURATED_OWNER_HOLD_AUDITS,
 )
@@ -468,3 +486,198 @@ def test_exact_reviewed_membership_synchronizes_array_only_in_v40(
     assert not valid_effective_subclasses(
         {**row, "effective_subclasses": '["Hydrolase"]'}, projection_version="1.2.0"
     )
+
+
+_CATALOG = Path("configs/reference/iuphar/candidate-v4/chembl-protein-class-v1.json")
+_MAPPING = Path(
+    "configs/reference/iuphar/candidate-v4/chembl-protein-class-l1-l5-v1.json"
+)
+_NAMED = Path("reports/evidence/15155/step7-1694-named.csv")
+_METHOD = Path("reports/evidence/15155/step7-methodology.json")
+_STEP7 = Path("reports/evidence/15155/step7-1694.csv")
+
+
+def _catalog() -> ProteinClassCatalog:
+    return ProteinClassCatalog.load(_CATALOG.read_bytes())
+
+
+def _relation_for(node_id: int, *, as_text: bool = False) -> dict[str, object]:
+    catalog = _catalog()
+    node = catalog.nodes[str(node_id)]
+    projected = catalog.projected_levels(node)
+    record: dict[str, object] = {
+        "classification_status": "resolved",
+        "component_id": 1005,
+        "leaf_id": node_id,
+        **projected,
+    }
+    if as_text:
+        record = {
+            key: None
+            if value is None
+            else str(value)
+            if key.endswith("_id") or key in {"component_id", "leaf_id"}
+            else value
+            for key, value in record.items()
+        }
+        record["classification_status"] = "resolved"
+    return {
+        "release": "ChEMBL_37",
+        "target_id": "CHEMBL99999",
+        "source_hash": "a" * 64,
+        "classifications": [record],
+    }
+
+
+def test_l1_l5_mapping_table_matches_catalog_and_vocabulary(candidate):
+    catalog = _catalog()
+    table = load_l1_l5_mapping_table(_MAPPING.read_bytes())
+    assert table["rows"] == catalog.mapping_rows()
+    mapped = [
+        row for row in table["rows"] if row["target_working_subclass"] is not None
+    ]
+    assert len(table["rows"]) == 905 and len(mapped) == 733
+    pairs = {(row["effective_class"], row["target_working_subclass"]) for row in mapped}
+    assert pairs and all(
+        CASCADE_PARENTS.get(label) == parent for parent, label in pairs
+    )
+    merge = yaml.safe_load(Path("configs/composites/target.yaml").read_text())[
+        "composite"
+    ]["merge"]
+    assert merge["target_protein_classification_projection"]["levels"] == [
+        1,
+        2,
+        3,
+        4,
+        5,
+    ]
+
+
+def test_mapped_protein_class_pairs_pass_valid_effective_subclasses(candidate):
+    catalog = _catalog()
+    representatives: dict[tuple[str, str], int] = {}
+    for row in catalog.mapping_rows():
+        label = row["target_working_subclass"]
+        parent = row["effective_class"]
+        if isinstance(parent, str) and isinstance(label, str):
+            representatives.setdefault((parent, label), int(row["protein_class_id"]))
+    adapter = IupharTargetClassificationAdapter(
+        load_review_profile(),
+        table_contract="4.0.0",
+        candidate_cascade=candidate,
+        joined_ec_sources=True,
+    )
+    assert len(representatives) == 18
+    for (parent, label), node_id in sorted(representatives.items()):
+        raw = {
+            "target_id": "CHEMBL99999",
+            "target_type": "SINGLE PROTEIN",
+            "pref_name": "Synthetic protein class mapping control",
+            "organism": "Gallus gallus",
+            "taxonomy_id": 9031,
+            "primary_component_id": 1005,
+            "component_accessions": '["Q8AWE3"]',
+            "target_ec_numbers": "unknown",
+            "candidate_protein_classifications": _relation_for(node_id, as_text=True),
+        }
+        projection = adapter.classify_record(
+            raw,
+            input_row_id="CHEMBL99999",
+            run_id="protein-class-mapping",
+            run_started_at="2026-12-24T00:00:00Z",
+        ).projection
+        row = {**raw, **projection}
+        assert row["effective_class"] == parent, (parent, label, node_id, row)
+        assert row["target_working_subclass"] == label, (parent, label, node_id, row)
+        assert valid_effective_subclasses(row, projection_version="1.2.0")
+        evidence = json.loads(str(row["target_subclass_evidence"]))
+        detail = evidence[CASCADE_EVIDENCE_FIELD]
+        assert detail["protein_class_id"] > 0
+        assert detail["protein_class_level"] in {1, 2, 3, 4, 5}
+
+
+@pytest.mark.parametrize("node_id", [154, 219])
+def test_silver_text_ids_and_l6_leaves_resolve(candidate, node_id):
+    row = {
+        **_input(candidate),
+        "candidate_protein_classifications": _relation_for(node_id, as_text=True),
+    }
+    frozen = {
+        **row,
+        "candidate_protein_classifications": MappingProxyType(
+            {
+                **row["candidate_protein_classifications"],
+                "classifications": tuple(
+                    MappingProxyType(item)
+                    for item in row["candidate_protein_classifications"][
+                        "classifications"
+                    ]
+                ),
+            }
+        ),
+    }
+    projected = candidate.project(frozen, composite=True)
+    evidence = json.loads(projected["target_subclass_evidence"])
+    detail = evidence[CASCADE_EVIDENCE_FIELD]
+    node = _catalog().nodes[str(node_id)]
+    assignment = node["assignment"]
+    assert projected["target_working_subclass"] == assignment[1]
+    assert projected["effective_class"] == assignment[0]
+    assert detail["protein_class_level"] in {1, 2, 3, 4, 5}
+
+
+def test_projection_aliases_are_available_before_classification():
+    frame = pl.DataFrame(
+        {
+            "target_id": ["CHEMBL1"],
+            "chembl.target_protein_classification.target_protein_class_id_l1": ["1"],
+            "chembl.target_protein_classification.target_protein_class_name_L1": [
+                "Enzyme"
+            ],
+            "chembl.target_protein_classification.protein_classifications": ["[]"],
+        }
+    )
+    projected = materialize_protein_class_projection(frame)
+    assert projected["target_protein_class_id_L1"].to_list() == ["1"]
+    assert projected["target_protein_class_name_L1"].to_list() == ["Enzyme"]
+    assert projected["protein_classifications"].to_list() == ["[]"]
+    assert (
+        "chembl.target_protein_classification.target_protein_class_name_L1"
+        in projected.columns
+    )
+    alias_only = {
+        "target_id": "CHEMBL1",
+        "target_protein_class_id_L1": "1",
+        "target_protein_class_name_L1": "Enzyme",
+    }
+    levels, columns = hierarchy_levels(alias_only)
+    assert levels[0]["name"] == "Enzyme"
+    assert "target_protein_class_name_L1" in columns
+
+
+def test_step7_named_audit_covers_the_full_historical_cohort():
+    source = list(csv.DictReader(_STEP7.open(encoding="utf-8")))
+    named = list(csv.DictReader(_NAMED.open(encoding="utf-8")))
+    method = json.loads(_METHOD.read_text(encoding="utf-8"))
+    assert len(source) == len(named) == 1694
+    assert [row["target_id"] for row in named] == sorted(
+        row["target_id"] for row in source
+    )
+    assert sum(row["owner_hold"] == "true" for row in named) == 97
+    assert method["owner_overlap"] == 97
+    assert method["parent_subclass_contradictions"] == 0
+    assert method["disposition_counts"] == {
+        "MAPPED_CANDIDATE": 3,
+        "NO_BOUND_MAPPING": 1594,
+        "OWNER_HOLD": 97,
+    }
+    assert method["batch_sizes"] == [1, 100, 1000, 1694]
+    assert method["status"] == "PREPARED_ON_CURRENT_MAIN"
+    assert hashlib.sha256(_NAMED.read_bytes()).hexdigest() == method["named_csv_sha256"]
+    assert all(row["parent_mode_contradiction"] == "false" for row in named)
+    owner_ids = [row["target_id"] for row in named if row["owner_hold"] == "true"]
+    assert owner_ids == method["owner_hold_ids"]
+    mapped = [
+        row["target_id"] for row in named if row["disposition"] == "MAPPED_CANDIDATE"
+    ]
+    assert mapped == method["mapped_candidate_ids"]
