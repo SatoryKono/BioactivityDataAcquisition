@@ -199,6 +199,21 @@ ${lightThemeTokens}
           [role="gridcell"] * {
           line-height: 19px !important;
         }
+        /* Alert-name link cells stay nowrap and clip. Grafana omits Inspect
+           on those links, so the full name must wrap inside the 35px row. */
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-2005"]
+          [role="gridcell"],
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-2005"]
+          [role="gridcell"] a,
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-22005"]
+          [role="gridcell"],
+        html.bioetl-compact-dashboard [data-viz-panel-key="panel-22005"]
+          [role="gridcell"] a {
+          white-space: normal !important;
+          overflow-wrap: anywhere !important;
+          word-break: break-word !important;
+          line-height: 16px !important;
+        }
         html.bioetl-compact-dashboard .bioetl-nav .bioetl-nav-row {
           flex: 1 1 390px;
           max-width: 520px;

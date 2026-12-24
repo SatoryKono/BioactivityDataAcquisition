@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-24T05:10:10.250393+00:00",
+  "generated_at": "2026-12-24T05:10:34.992271+00:00",
   "summary": {
     "total_scripts": 811,
     "status_counts": {
@@ -27483,7 +27483,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/check_grafana_dashboard_audit_preflight.py",
-          "line": 2001,
+          "line": 2005,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.capture_acceptance import ("
         },
@@ -27513,13 +27513,13 @@
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_grafana_capture_acceptance.py",
-          "line": 235,
+          "line": 258,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.capture_acceptance import ("
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_grafana_capture_acceptance.py",
-          "line": 264,
+          "line": 287,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.capture_acceptance import validate_panel_cues"
         }
@@ -27575,7 +27575,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/capture_acceptance.py",
-          "line": 949,
+          "line": 965,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.capture_provenance import verify_capture"
         },
@@ -27587,7 +27587,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/check_grafana_dashboard_audit_preflight.py",
-          "line": 1982,
+          "line": 1986,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.capture_provenance import verify_capture"
         },

@@ -6,6 +6,7 @@ from scripts.ops.observability.grafana.capture_acceptance import (
     SHIPPED_DASHBOARD_UIDS,
     contrast_summary,
     assess_dashboard,
+    first_window_panel_ids,
     matrix_coverage,
     native_zoom_matches,
     operator_header_matrix_coverage,
@@ -92,6 +93,28 @@ def test_disabled_exemption_requires_an_observed_disabled_control():
         ]
         == 1
     )
+
+
+def test_first_window_uses_root_panels_above_the_visual_fold():
+    dashboard = {
+        "provisionedModel": {
+            "before": {
+                "panels": [
+                    {"id": 1, "type": "text", "gridPos": {"y": 15}},
+                    {"id": 2, "type": "table", "gridPos": {"y": 16}},
+                    {
+                        "id": 3,
+                        "type": "row",
+                        "gridPos": {"y": 20},
+                        "panels": [
+                            {"id": 4, "type": "stat", "gridPos": {"y": 0}},
+                        ],
+                    },
+                ]
+            }
+        }
+    }
+    assert first_window_panel_ids(dashboard) == {1}
 
 
 def test_reported_first_panel_list_cannot_hide_missing_model_coverage():

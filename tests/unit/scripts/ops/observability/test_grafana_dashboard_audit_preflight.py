@@ -28,6 +28,38 @@ def test_forbidden_default_password_is_empty() -> None:
     assert preflight.DEFAULT_GRAFANA_PASSWORD == ""
 
 
+def test_native_browser_zoom_is_reflow_evidence() -> None:
+    state = {
+        "requestedZoom": 200,
+        "actualKiosk": "full",
+        "cssZoom": "1",
+        "zoomEmulation": None,
+        "zoomMethod": (
+            "chrome.tabs.setZoom/getZoom; native content viewport; no device emulation"
+        ),
+        "layoutViewport": {"width": 683, "height": 384},
+    }
+    assert (
+        preflight._browser_state_error(
+            "bioetl-overview-v2",
+            state,
+            requested_zoom=200,
+            requested_kiosk="full",
+        )
+        is None
+    )
+    state["zoomMethod"] = ""
+    assert (
+        preflight._browser_state_error(
+            "bioetl-overview-v2",
+            state,
+            requested_zoom=200,
+            requested_kiosk="full",
+        )
+        == "render manifest dashboard bioetl-overview-v2 lacks reflow zoom evidence"
+    )
+
+
 def test_resolve_grafana_password_prefers_runtime_env(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
