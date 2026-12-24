@@ -148,7 +148,31 @@ def measurement_pairs(dashboard: dict, kind: str) -> list[dict]:
             }
         }
         unique[json.dumps(identity, sort_keys=True)] = pair
-    return list(unique.values())
+    observed = list(unique.values())
+    measured = {
+        (
+            pair.get("panel"),
+            pair.get("text"),
+            pair.get("element"),
+            pair.get("threshold"),
+            json.dumps(pair.get("foreground"), sort_keys=True),
+        )
+        for pair in observed
+        if pair.get("ratio") is not None
+    }
+    return [
+        pair
+        for pair in observed
+        if pair.get("ratio") is not None
+        or (
+            pair.get("panel"),
+            pair.get("text"),
+            pair.get("element"),
+            pair.get("threshold"),
+            json.dumps(pair.get("foreground"), sort_keys=True),
+        )
+        not in measured
+    ]
 
 
 def _panel_number(value: object) -> int | None:

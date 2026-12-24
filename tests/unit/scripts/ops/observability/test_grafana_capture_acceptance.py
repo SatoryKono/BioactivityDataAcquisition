@@ -346,6 +346,33 @@ def test_isolated_canvas_measurement_resolves_occlusion_but_preserves_failure():
     assert result[0]["observed_frames"] == 2
 
 
+def test_offscreen_unmeasured_text_does_not_erase_visible_pixel_contrast():
+    from scripts.ops.observability.grafana.capture_acceptance import measurement_pairs
+
+    visible = {
+        "panel": "panel-9401",
+        "text": "CRIT",
+        "foreground": "rgb(247, 248, 250)",
+        "threshold": 3,
+        "ratio": 4.96,
+        "status": "PASS",
+    }
+    offscreen = {
+        **visible,
+        "ratio": None,
+        "status": "NOT_VERIFIABLE",
+        "reason": "background image or gradient requires pixel measurement",
+    }
+    dashboard = {
+        "accessibilityMeasurements": {"pairs": [visible]},
+        "scrollCapture": {"tiles": [{"evidence": {"text": {"pairs": [offscreen]}}}]},
+    }
+    pairs = measurement_pairs(dashboard, "text")
+    assert len(pairs) == 1
+    assert pairs[0]["ratio"] == 4.96
+    assert pairs[0]["status"] == "PASS"
+
+
 @pytest.mark.parametrize(
     "observed,expected", [((0, 40), True), ((0, 10), False), ((), False)]
 )

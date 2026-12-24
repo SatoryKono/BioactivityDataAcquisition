@@ -674,6 +674,21 @@ console.log(JSON.stringify({text,graphic:graphicsMeasurementsFromDom().pairs[0]}
     assert result["graphic"]["ratio"] == pytest.approx(5.280822809644651)
 
 
+def test_offscreen_text_is_not_measured_as_unverified_gradient() -> None:
+    output = _node_eval("""
+const {accessibilityMeasurementsFromDom}=require(process.argv[1]);
+const base={opacity:'1',filter:'none',mixBlendMode:'normal',backgroundImage:'linear-gradient(120deg, rgb(226, 7, 4), rgb(190, 3, 50))',
+ backgroundColor:'rgba(0, 0, 0, 0)',color:'rgb(247, 248, 250)',fontSize:'16px',fontWeight:'400',display:'block',visibility:'visible'};
+const visible={childNodes:[{nodeType:3,textContent:'CRIT'}],parentElement:null,tagName:'SPAN',
+ getBoundingClientRect:()=>({x:10,y:10,width:40,height:20,bottom:30,right:50,top:10,left:10}),style:base};
+const hidden={...visible,getBoundingClientRect:()=>({x:10,y:-40,width:40,height:20,bottom:-20,right:50,top:-40,left:10})};
+global.getComputedStyle=e=>e.style;global.window={devicePixelRatio:1};global.innerWidth=1366;global.innerHeight=768;global.location={href:'http://test/'};
+global.document={querySelectorAll:()=>[{dataset:{vizPanelKey:'panel-9401'},querySelectorAll:()=>[visible,hidden]}]};
+console.log(JSON.stringify(accessibilityMeasurementsFromDom().pairs.map(p=>p.text)));
+""")
+    assert json.loads(output) == ["CRIT"]
+
+
 def test_nonmonotonic_gradient_pixels_keep_published_thresholds() -> None:
     output = _node_eval("""
 const {gradientContrastFromClipPixels}=require(process.argv[1]);

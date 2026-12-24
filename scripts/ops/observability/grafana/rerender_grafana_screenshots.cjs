@@ -2479,6 +2479,9 @@ function accessibilityMeasurementsFromDom() {
         const rect = element.getBoundingClientRect();
         const style = getComputedStyle(element);
         if (!directText || !rect.width || !rect.height || style.visibility !== 'visible' || style.display === 'none') return null;
+        // Off-screen tiles cannot witness native gradient pixels; a later NV
+        // observation must not erase a visible pixel measurement of the same text.
+        if (rect.bottom <= 0 || rect.top >= innerHeight || rect.right <= 0 || rect.left >= innerWidth) return null;
         const {background, reason, effective, ratio, gradientBounds} = contrastValues(style, element);
         const size = Number.parseFloat(style.fontSize);
         const weight = Number.parseFloat(style.fontWeight);
