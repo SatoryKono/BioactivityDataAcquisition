@@ -248,6 +248,14 @@ def test_candidate_cascade_15153_15156_routes() -> None:
             "src/iuphar_target_class/candidate_protein_class.py",
             "test_candidate_cascade_runtime.py",
         ),
+        (
+            "reports/evidence/15230/qualification-receipt.json",
+            "test_physical_qualification_15230.py",
+        ),
+        (
+            "tests/unit/iuphar_target_class/_physical_qualification_15230.py",
+            "test_physical_qualification_15230.py",
+        ),
     ):
         assert (ROOT / path).is_file()
         report = build_shadow_compare([path], repo_root=ROOT)

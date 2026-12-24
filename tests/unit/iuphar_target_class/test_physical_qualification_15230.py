@@ -1,0 +1,99 @@
+"""Pin #15230 registers and refuse synthetic substitutes for missing Delta."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from tests.unit.iuphar_target_class import _physical_qualification_15230 as prep
+
+pytestmark = pytest.mark.unit
+ROOT = Path(__file__).resolve().parents[3]
+EVIDENCE = ROOT / "reports/evidence/15230"
+RECEIPT = EVIDENCE / "qualification-receipt.json"
+
+
+def test_tracked_pins_and_compact_registers_match_published_hashes() -> None:
+    pins = prep.verify_tracked_pins(ROOT)
+    registers = prep.inspect_registers(ROOT)
+    csv27 = (
+        "reports/evidence/15153/control-criterion-v1/"
+        "control-incompatible-or-unadmitted-27.csv"
+    )
+    csv383 = (
+        "reports/evidence/15153/control-criterion-v1/"
+        "full-incompatible-or-unadmitted-383.csv"
+    )
+    manifest = (
+        "reports/evidence/15153/control-criterion-v1/"
+        "acceptance-proposal-manifest.json"
+    )
+    assert pins[csv27] == (
+        "1be9021e670a2ff53e37258d07d21783101a23c9f71569323998050bae7f79cb"
+    )
+    assert pins[csv383] == (
+        "12bb6d5b0f3aa4131781e33ff681e01d5654ce6fa455d1cf1a49c152781b7d6f"
+    )
+    assert pins[manifest] == (
+        "d3b680a1eadc35d10de33f0ee0492ddfe51dd3082b7e6fb521c4a275af8f9c54"
+    )
+    assert registers["control_27"]["count"] == 27
+    assert registers["control_27"]["parent_conflicts"] == 25
+    assert registers["control_27"]["distinct_specific"] == 2
+    assert registers["control_27"]["owner_overlap"] == 1
+    assert registers["full_383"]["count"] == 383
+    assert registers["full_383"]["parent_conflicts"] == 381
+    assert registers["full_383"]["owner_overlap"] == 43
+    assert registers["rf004_309"]["official"] == 305
+    assert registers["rf004_309"]["local"] == 4
+    assert registers["overlap_71"]["count"] == 71
+    assert {row["target_id"] for row in registers["rf112"]} == set(prep.RF112_IDS)
+    assert registers["slc_controls"] == list(prep.SLC_IDS)
+    assert registers["historical_aud017"] == "MISSING_AUTHENTICATED_COHORT"
+
+
+def test_missing_physical_tables_are_blocked_and_never_synthesized() -> None:
+    physical = prep.inspect_physical(ROOT)
+    campaign = ROOT / "data/campaigns/target-classification-15101/output"
+    if campaign.exists():
+        silver = physical["historical_tables"]["15101_target_silver"]
+        assert silver["status"] == "PRESENT"
+        return
+    assert physical["status"] == "BLOCKED"
+    assert physical["synthetic_replacement"] is False
+    assert physical["row_count_is_not_identity"] is True
+    assert physical["later_isolated_15154_not_15101_substitute"] is True
+    missing = physical["missing_artifacts"]
+    assert "data/campaigns/target-classification-15101/output" in missing
+    silver = physical["historical_tables"]["15101_target_silver"]
+    assert silver["status"] == "BLOCKED"
+    assert silver["reason"] == "AUTHENTICATED_TABLE_ABSENT"
+    expected = silver["expected"]
+    assert expected["delta_id"] == "459c236d-0274-4fc3-9287-a092625ae9be"
+
+
+def test_qualification_receipt_stays_pending_and_matches_live_prep() -> None:
+    live = prep.build_receipt(ROOT)
+    stored = json.loads(RECEIPT.read_text(encoding="utf-8"))
+    assert stored == live
+    assert stored["qualification_status"] == "PENDING"
+    assert stored["production_cutover"] is False
+    assert stored["historical_passport_rewritten"] is False
+    assert stored["rf117"]["status"] == "BLOCKED"
+    assert stored["rf117"]["pass"] is False
+    assert stored["rollback_rehearsal"] == "OWNED_BY_15159_NOT_CLAIMED"
+    assert stored["operational_default"] == {
+        "target": "3.7.0",
+        "composite": "1.7.0",
+    }
+    passport = ROOT / "reports/evidence/15101/passport.json"
+    assert prep.lf_sha256(passport) == stored["tracked_pins"][
+        "reports/evidence/15101/passport.json"
+    ]
+    for line in (EVIDENCE / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
+        digest, name = line.split("  ", 1)
+        content = (EVIDENCE / name).read_bytes()
+        assert hashlib.sha256(content).hexdigest() == digest, name
