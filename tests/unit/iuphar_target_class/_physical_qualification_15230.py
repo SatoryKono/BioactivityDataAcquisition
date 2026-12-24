@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 EVIDENCE = ROOT / "reports/evidence/15230"
-PINNED_MAIN = "440de61a72f66ec0a67e5fe035787ffd8e2a4a5e"
+PINNED_MAIN = "c6297c9c1245db67ad52a254610103681b6c76c7"
 PINNED_REGISTERS = "8a23862b363c5ef432694c0f37567775cdc4c0ac"
 
 TRACKED_PINS: dict[str, str] = {
@@ -62,6 +62,44 @@ TRACKED_PINS: dict[str, str] = {
     "configs/reference/iuphar/candidate-v4/chembl-protein-class-v1.json": (
         "c279643582b20fc71fce1acc4ac098695b797bb5c3fc332c867317f50e7906de"
     ),
+    "configs/reference/iuphar/candidate-v4/chembl-protein-class-l1-l5-v1.json": (
+        "1dc4f95f5e6fa97494e2c0258279b26614ff710e14ee098cbea3d2bb08e00a1c"
+    ),
+    "reports/evidence/15155/step7-1694.csv": (
+        "e27f6db6fc0febc22c91780afa701a5356682f4d4a44e3ea4cb6f88742346bd1"
+    ),
+    "reports/evidence/15155/step7-1694-post-15158.csv": (
+        "d733bcaadaa5a11421ab08f73152c22f9a28c05db4e9b8f753118c7f6e43e22f"
+    ),
+    "reports/evidence/15156/gold-remaining-21.csv": (
+        "2fa568a4bd4cbda878ce9844e97fd52b6520e16bf3db6209f0412fdea3cac0bc"
+    ),
+    "reports/evidence/15156/silver-only-1572.csv": (
+        "b6ab27956da2f670e299e63124c17ac4c4e7f835aff1c7526e926404f30b5a12"
+    ),
+    "reports/evidence/15156/rf005-gold-43-disposition.csv": (
+        "a44663ca50aeae7dc259de9cee7f6aecf613434b430cc7b4b0426d8320c0af78"
+    ),
+    "reports/evidence/15156/rf005-silver-1572-disposition.csv": (
+        "ab114623836f8a835a44bddff708de145082904545e1d88455361b121eb94054"
+    ),
+    (
+        "reports/evidence/15156/replacement-criterion-v1/"
+        "silver-only-scalar-missing-431.csv"
+    ): "390a247617be8fb04881645efe9b972074f06a4368af80a803974cc52b985432",
+    (
+        "reports/evidence/15156/replacement-criterion-v1/"
+        "silver-only-missing-both-401.csv"
+    ): "92ffe590d05bf3ff1082e90b6c8ecb860fdf47ab57ac1505ca2a00f9ac93a06c",
+    (
+        "reports/evidence/15156/replacement-criterion-v1/silver-only-no-component-2.csv"
+    ): "6046b0d0740546656c67f4dac292a6c46004bd107d1e4cf78f48083b2c557cff",
+    "reports/evidence/15156/replacement-criterion-v1/proposal-manifest.json": (
+        "c657d5d3878d4496236aa57cee28058c17e86add906a506ecdd83ce189b2eac7"
+    ),
+    "reports/evidence/14343/admission-and-archived-xlsx.json": (
+        "f8a0768f2d56725d4c1ab2633886042701ca75f28181a76d49ebeff7310979a8"
+    ),
     "configs/reference/iuphar/candidate-v4/owner-decisions-v1.jsonl": (
         "f2ac082aecc470344e11dec4d7bc8966b8b998ef2fbadf73ad02a362f7aeb76e"
     ),
@@ -75,19 +113,25 @@ TRACKED_PINS: dict[str, str] = {
         "9a174d707a658f29c61aeca72ab526b7dbc50104b4f158486c27759105306014"
     ),
     "src/iuphar_target_class/cascade_fallback.py": (
-        "da84abc498d6d85ff30ef39e358ca3ebb5a79f28a3200d642b3511736c84534b"
+        "647637ca6870569fe12443a46f52a0b3aaee27eff599dd752b258f96f616d2b7"
     ),
     "src/iuphar_target_class/cascade_catalog.py": (
         "c673d500007b09a84afa00d5339f190b338879222fe5541334cf3a67f0b9d367"
     ),
     "src/iuphar_target_class/candidate_protein_class.py": (
-        "d76546a346b34c6e247a49429ce59a77781c042fe2ef8867a6c68bbc3b85d4a6"
+        "666e25dd35ba2b733374eb186756fad107964a5aef7cda662b158af5a7b2b5b2"
+    ),
+    "src/iuphar_target_class/rf005_admitted_rules.py": (
+        "7e07e3a1b897747c6c08d2bec7fca7ca3e1dd262f1f75495fb14cf5b726083dd"
     ),
     "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py": (
-        "795372f6f0c64723077da17a98e3b9037515972ad3bf9ba0e936714a26fb5d96"
+        "e5ff0017ddf07fea6430df579b677c45b820d6fdd4089f0dfb1d82462f85f9af"
+    ),
+    "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade_step8.py": (
+        "1a521f429730904d8aa3c0d69f107316130e79e0212d70cf4623fe646cbc7390"
     ),
     "src/bioetl/domain/normalization/target_cascade_contract.py": (
-        "a6512d70e84f22e8f6f862c0cf5907126afb66afc5f439123f43c6e5fd531d27"
+        "60564b69a4fed40d15c8c3a559a72468ccc5f7ea9091a278b9b9d4890de6276c"
     ),
 }
 
@@ -95,8 +139,7 @@ PHYSICAL_TABLES: tuple[dict[str, object], ...] = (
     {
         "name": "15101_target_silver",
         "repo_path": (
-            "data/campaigns/target-classification-15101/output/"
-            "silver/chembl/target"
+            "data/campaigns/target-classification-15101/output/silver/chembl/target"
         ),
         "delta_id": "459c236d-0274-4fc3-9287-a092625ae9be",
         "version": 0,
@@ -112,8 +155,7 @@ PHYSICAL_TABLES: tuple[dict[str, object], ...] = (
     {
         "name": "15101_target_gold",
         "repo_path": (
-            "data/campaigns/target-classification-15101/output/"
-            "gold/chembl/target"
+            "data/campaigns/target-classification-15101/output/gold/chembl/target"
         ),
         "delta_id": "c7398de6-1602-4a86-a1df-894efa019ce7",
         "version": 0,
@@ -313,9 +355,9 @@ def verify_tracked_pins(root: Path = ROOT) -> dict[str, str]:
 def _assert_physical_pins_match_manifest(root: Path) -> None:
     """Confirm helper table pins match the published 15153 source_pins."""
     manifest = json.loads(
-        (
-            root / "reports/evidence/15153/control-criterion-v1/manifest.json"
-        ).read_text(encoding="utf-8")
+        (root / "reports/evidence/15153/control-criterion-v1/manifest.json").read_text(
+            encoding="utf-8"
+        )
     )
     pins = manifest["source_pins"]
     mapping = {
@@ -431,6 +473,130 @@ def inspect_registers(root: Path = ROOT) -> dict[str, object]:
         "rf112": rf112,
         "slc_controls": list(SLC_IDS),
         "historical_aud017": "MISSING_AUTHENTICATED_COHORT",
+        "step7_1694": _inspect_step7_1694(root),
+        "rf005_gold_43": _inspect_gold_43(root),
+        "rf005_silver_1572": _inspect_silver_1572(root),
+        "physical_gate": "NOT_RUN_TABLES_ABSENT",
+    }
+
+
+def _inspect_step7_1694(root: Path) -> dict[str, object]:
+    historical = _csv_rows(root / "reports/evidence/15155/step7-1694.csv")
+    joined = _csv_rows(root / "reports/evidence/15155/step7-1694-post-15158.csv")
+    ids = [row["target_id"] for row in historical]
+    joined_ids = [row["target_id"] for row in joined]
+    if len(ids) != 1694 or len(set(ids)) != 1694:
+        raise ValueError("step-7 historical register is not 1694 unique IDs")
+    if set(ids) != set(joined_ids):
+        raise ValueError("post-15158 step-7 join lost historical IDs")
+    status = Counter(row["post_15158_status"] for row in joined)
+    expected = {
+        "REMAINS_FOR_CASCADE": 1594,
+        "OWNER_APPLY": 95,
+        "MAPPED_CANDIDATE": 3,
+        "OWNER_REJECT": 2,
+    }
+    if status != expected:
+        raise ValueError("post-15158 step-7 status counts drifted")
+    overlap = sum(row["owner_overlap"] == "True" for row in joined)
+    if overlap != 97:
+        raise ValueError("step-7 owner overlap is not 97")
+    return {
+        "count": 1694,
+        "ids_sha256_lf": ids_sha256_lf(ids),
+        "owner_overlap": 97,
+        "post_15158_status": dict(status),
+        "physical_replay": "BLOCKED",
+        "mode_share_reduction": "PENDING_PHYSICAL",
+    }
+
+
+def _inspect_gold_43(root: Path) -> dict[str, object]:
+    rows = _csv_rows(root / "reports/evidence/15156/rf005-gold-43-disposition.csv")
+    ids = [row["target_id"] for row in rows]
+    if len(ids) != 43 or len(set(ids)) != 43:
+        raise ValueError("RF-005 Gold disposition is not 43 unique IDs")
+    status = Counter(row["disposition"] for row in rows)
+    expected = {
+        "RETAIN_15101_ASSIGNMENT": 22,
+        "VARIANT_B_FALLBACK": 20,
+        "MAPPED_CANDIDATE_COMPOSITE": 1,
+    }
+    if status != expected:
+        raise ValueError("RF-005 Gold 43 disposition counts drifted")
+    by_id = {row["target_id"]: row["disposition"] for row in rows}
+    if by_id.get("CHEMBL2669") != "MAPPED_CANDIDATE_COMPOSITE":
+        raise ValueError("CHEMBL2669 lost the Composite mapped candidate")
+    if by_id.get("CHEMBL6067278") != "VARIANT_B_FALLBACK":
+        raise ValueError("CHEMBL6067278 lost Variant B fallback")
+    return {
+        "count": 43,
+        "ids_sha256_lf": ids_sha256_lf(ids),
+        "disposition": dict(status),
+        "physical_replay": "BLOCKED",
+    }
+
+
+def _inspect_silver_1572(root: Path) -> dict[str, object]:
+    rows = _csv_rows(root / "reports/evidence/15156/rf005-silver-1572-disposition.csv")
+    ids = [row["target_id"] for row in rows]
+    if len(ids) != 1572 or len(set(ids)) != 1572:
+        raise ValueError("RF-005 Silver-only disposition is not 1572 unique IDs")
+    status = Counter(row["disposition"] for row in rows)
+    expected = {
+        "PRESERVE_WORKING_SUBCLASS": 1141,
+        "VARIANT_B_FALLBACK": 269,
+        "MAPPED_CANDIDATE": 148,
+        "KNOWN_PARENT_NULL_SUBCLASS": 11,
+        "INCOMPLETE_IDENTITY_KEY": 3,
+    }
+    if status != expected:
+        raise ValueError("RF-005 Silver-only disposition counts drifted")
+    by_id = {row["target_id"]: row["disposition"] for row in rows}
+    for target_id in ("CHEMBL5500294", "CHEMBL5500295", "CHEMBL3390824"):
+        if by_id.get(target_id) != "INCOMPLETE_IDENTITY_KEY":
+            raise ValueError(f"{target_id} lost INCOMPLETE_IDENTITY_KEY")
+    if by_id.get("CHEMBL2065") != "PRESERVE_WORKING_SUBCLASS":
+        raise ValueError("CHEMBL2065 lost PRESERVE_WORKING_SUBCLASS on full Silver")
+    criterion = root / "reports/evidence/15156/replacement-criterion-v1"
+    missing_431 = [
+        row["target_id"]
+        for row in _csv_rows(criterion / "silver-only-scalar-missing-431.csv")
+    ]
+    missing_401 = [
+        row["target_id"]
+        for row in _csv_rows(criterion / "silver-only-missing-both-401.csv")
+    ]
+    no_component = [
+        row["target_id"]
+        for row in _csv_rows(criterion / "silver-only-no-component-2.csv")
+    ]
+    if len(missing_431) != 431 or len(set(missing_431)) != 431:
+        raise ValueError("Silver-only scalar-missing register is not 431 unique IDs")
+    if len(missing_401) != 401 or len(set(missing_401)) != 401:
+        raise ValueError("Silver-only missing-both register is not 401 unique IDs")
+    if len(no_component) != 2 or len(set(no_component)) != 2:
+        raise ValueError("Silver-only NO_COMPONENT register is not 2 unique IDs")
+    idset = set(ids)
+    if not set(missing_401) <= set(missing_431) <= idset:
+        raise ValueError("Silver-only 401 is not nested in 431 inside 1572")
+    if not set(no_component) <= set(missing_401):
+        raise ValueError("NO_COMPONENT IDs are not a subset of missing-both 401")
+    return {
+        "count": 1572,
+        "ids_sha256_lf": ids_sha256_lf(ids),
+        "disposition": dict(status),
+        "scalar_missing_431": {
+            "count": 431,
+            "ids_sha256_lf": ids_sha256_lf(missing_431),
+        },
+        "missing_both_401": {
+            "count": 401,
+            "ids_sha256_lf": ids_sha256_lf(missing_401),
+        },
+        "no_component_2": sorted(no_component),
+        "chembl2065_full_silver_disposition": "PRESERVE_WORKING_SUBCLASS",
+        "physical_replay": "BLOCKED",
     }
 
 
@@ -523,9 +689,9 @@ def inspect_physical(root: Path = ROOT) -> dict[str, object]:
         if not retained.exists():
             missing.append(str(script["path"]))
     manifest = json.loads(
-        (
-            root / "reports/evidence/15153/control-criterion-v1/manifest.json"
-        ).read_text(encoding="utf-8")
+        (root / "reports/evidence/15153/control-criterion-v1/manifest.json").read_text(
+            encoding="utf-8"
+        )
     )
     retained_parquet = []
     for pin in manifest["source_pins"].values():
@@ -541,9 +707,7 @@ def inspect_physical(root: Path = ROOT) -> dict[str, object]:
             if not parquet_path.exists() and (local is None or not local.exists()):
                 missing.append(item["path"])
     for spec in LATER_ISOLATED_15154_TABLES:
-        missing.append(
-            f"{spec['name']}:{spec['delta_id']}:v{spec['version']}"
-        )
+        missing.append(f"{spec['name']}:{spec['delta_id']}:v{spec['version']}")
     blocked = bool(missing)
     return {
         "status": "BLOCKED" if blocked else "PRESENT",
@@ -560,6 +724,13 @@ def inspect_physical(root: Path = ROOT) -> dict[str, object]:
             for spec in LATER_ISOLATED_15154_TABLES
         ],
         "later_isolated_15154_not_15101_substitute": True,
+        "classification_projections_are_not_full_composite": True,
+        "native_composite_control_tables": {
+            "status": "BLOCKED",
+            "reason": "NATIVE_COMPOSITE_CONTROL_UUID_UNBOUND",
+            "required_scope": "1000/922/1000/1000",
+            "rf005b_1000_1000_is_not_approved_rollback": True,
+        },
         "synthetic_replacement": False,
     }
 
@@ -585,7 +756,14 @@ def build_receipt(root: Path = ROOT) -> dict[str, object]:
             "pass": False,
         },
         "rollback_rehearsal": "OWNED_BY_15159_NOT_CLAIMED",
-        "open_dependencies": ["#15155", "#15156"],
+        "implementation_merged": {
+            "#15155": "09961517a10e3da9341ca65d8ff6c7860faa720e",
+            "#15156": "c6297c9c1245db67ad52a254610103681b6c76c7",
+        },
+        "transferred_physical_remainders": ["#15155", "#15156"],
+        "open_dependencies": ["#15159"],
+        "adr068_candidate_step8": "VARIANT_B_ACCOUNTING_FALLBACK",
+        "final_candidate_run": "BLOCKED_PHYSICAL_INPUTS_ABSENT",
         "tracked_pins": pins,
         "registers": registers,
         "physical": physical,
@@ -595,7 +773,25 @@ def build_receipt(root: Path = ROOT) -> dict[str, object]:
             "composite_gold_filled": "PENDING_PHYSICAL",
             "required_composite": ">=9121/9142",
             "fallback_hold_null_do_not_count": True,
+            "variant_b_fallback_is_not_specific": True,
         },
+        "four_metrics": {
+            "status": "PENDING_PHYSICAL",
+            "slices": ["1000", "922", "10714", "9142"],
+            "groups": ["specific", "generic", "empty", "unresolved"],
+        },
+        "remaining_acceptance": [
+            "PINNED_PHYSICAL_SURFACES_AND_BATCH_REPLAY",
+            "THRESHOLDS_BEFORE_STEP8_85_103_AND_9121_9142",
+            "PHYSICAL_27_383_309_SLC_GLOBAL_RF004",
+            "PHYSICAL_71_AND_RF112_IUPHAR_DECISION_STATUS",
+            "REPLAY_370_RF117_BLOCKED_NOT_PASS",
+            "PHYSICAL_STEP7_1694_MODE_SHARE_AND_INVARIANCE",
+            "PHYSICAL_GOLD_43_AND_SILVER_1572_431_401",
+            "FOUR_METRICS_SPECIFIC_GENERIC_EMPTY_UNRESOLVED",
+            "IUPHAR_V37_RF112_HOLD_REJECT_SCIENTIFIC_15159",
+            "QUALIFICATION_RECEIPT_PENDING_UNTIL_ACCEPTANCE",
+        ],
     }
 
 

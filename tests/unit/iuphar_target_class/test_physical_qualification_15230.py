@@ -28,8 +28,7 @@ def test_tracked_pins_and_compact_registers_match_published_hashes() -> None:
         "full-incompatible-or-unadmitted-383.csv"
     )
     manifest = (
-        "reports/evidence/15153/control-criterion-v1/"
-        "acceptance-proposal-manifest.json"
+        "reports/evidence/15153/control-criterion-v1/acceptance-proposal-manifest.json"
     )
     assert pins[csv27] == (
         "1be9021e670a2ff53e37258d07d21783101a23c9f71569323998050bae7f79cb"
@@ -53,6 +52,22 @@ def test_tracked_pins_and_compact_registers_match_published_hashes() -> None:
     assert {row["target_id"] for row in registers["rf112"]} == set(prep.RF112_IDS)
     assert registers["slc_controls"] == list(prep.SLC_IDS)
     assert registers["historical_aud017"] == "MISSING_AUTHENTICATED_COHORT"
+    assert registers["step7_1694"]["count"] == 1694
+    assert registers["step7_1694"]["owner_overlap"] == 97
+    assert registers["step7_1694"]["physical_replay"] == "BLOCKED"
+    assert registers["rf005_gold_43"]["count"] == 43
+    assert registers["rf005_gold_43"]["disposition"]["RETAIN_15101_ASSIGNMENT"] == 22
+    assert registers["rf005_silver_1572"]["count"] == 1572
+    assert registers["rf005_silver_1572"]["scalar_missing_431"]["count"] == 431
+    assert registers["rf005_silver_1572"]["missing_both_401"]["count"] == 401
+    assert registers["rf005_silver_1572"]["no_component_2"] == [
+        "CHEMBL5500294",
+        "CHEMBL5500295",
+    ]
+    assert registers["rf005_silver_1572"]["chembl2065_full_silver_disposition"] == (
+        "PRESERVE_WORKING_SUBCLASS"
+    )
+    assert registers["physical_gate"] == "NOT_RUN_TABLES_ABSENT"
 
 
 def test_missing_physical_tables_are_blocked_and_never_synthesized() -> None:
@@ -85,14 +100,21 @@ def test_qualification_receipt_stays_pending_and_matches_live_prep() -> None:
     assert stored["rf117"]["status"] == "BLOCKED"
     assert stored["rf117"]["pass"] is False
     assert stored["rollback_rehearsal"] == "OWNED_BY_15159_NOT_CLAIMED"
+    assert stored["final_candidate_run"] == "BLOCKED_PHYSICAL_INPUTS_ABSENT"
+    assert stored["physical"]["classification_projections_are_not_full_composite"]
+    native = stored["physical"]["native_composite_control_tables"]
+    assert native["status"] == "BLOCKED"
+    assert native["rf005b_1000_1000_is_not_approved_rollback"] is True
+    assert "PHYSICAL_GOLD_43_AND_SILVER_1572_431_401" in stored["remaining_acceptance"]
     assert stored["operational_default"] == {
         "target": "3.7.0",
         "composite": "1.7.0",
     }
     passport = ROOT / "reports/evidence/15101/passport.json"
-    assert prep.lf_sha256(passport) == stored["tracked_pins"][
-        "reports/evidence/15101/passport.json"
-    ]
+    assert (
+        prep.lf_sha256(passport)
+        == stored["tracked_pins"]["reports/evidence/15101/passport.json"]
+    )
     for line in (EVIDENCE / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
         digest, name = line.split("  ", 1)
         content = (EVIDENCE / name).read_bytes()

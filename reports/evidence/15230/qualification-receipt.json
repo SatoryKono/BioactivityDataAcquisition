@@ -1,13 +1,33 @@
 {
+  "adr068_candidate_step8": "VARIANT_B_ACCOUNTING_FALLBACK",
   "candidate_contracts": {
     "composite": "2.0.0",
     "target": "4.0.0"
   },
+  "final_candidate_run": "BLOCKED_PHYSICAL_INPUTS_ABSENT",
+  "four_metrics": {
+    "groups": [
+      "specific",
+      "generic",
+      "empty",
+      "unresolved"
+    ],
+    "slices": [
+      "1000",
+      "922",
+      "10714",
+      "9142"
+    ],
+    "status": "PENDING_PHYSICAL"
+  },
   "historical_passport_rewritten": false,
+  "implementation_merged": {
+    "#15155": "09961517a10e3da9341ca65d8ff6c7860faa720e",
+    "#15156": "c6297c9c1245db67ad52a254610103681b6c76c7"
+  },
   "issue": 15230,
   "open_dependencies": [
-    "#15155",
-    "#15156"
+    "#15159"
   ],
   "operational_default": {
     "composite": "1.7.0",
@@ -20,6 +40,7 @@
       "data/output/silver/composite/target",
       "data/output/gold/composite/target"
     ],
+    "classification_projections_are_not_full_composite": true,
     "historical_tables": {
       "15101_composite_gold_classification_projection": {
         "expected": {
@@ -148,6 +169,12 @@
       "15154_isolated_target_silver:e980a2b0-052f-45ff-8d40-dff8b593336c:v22",
       "15154_isolated_target_gold:1ec9441c-1567-4cce-abc5-048d9c1ea00f:v11"
     ],
+    "native_composite_control_tables": {
+      "reason": "NATIVE_COMPOSITE_CONTROL_UUID_UNBOUND",
+      "required_scope": "1000/922/1000/1000",
+      "rf005b_1000_1000_is_not_approved_rollback": true,
+      "status": "BLOCKED"
+    },
     "retained_full_ledgers": {
       "parent-compatibility-21778.csv": {
         "bytes": 3128818,
@@ -201,7 +228,7 @@
     "synthetic_replacement": false
   },
   "physical_status": "BLOCKED",
-  "pinned_main": "440de61a72f66ec0a67e5fe035787ffd8e2a4a5e",
+  "pinned_main": "c6297c9c1245db67ad52a254610103681b6c76c7",
   "pinned_registers_commit": "8a23862b363c5ef432694c0f37567775cdc4c0ac",
   "production_cutover": false,
   "qualification_status": "PENDING",
@@ -327,6 +354,7 @@
       ],
       "ids_sha256_lf": "bc7eb2923e50378f5f70db5e42118d32a24f0ab6697937355cfe3022857c8821"
     },
+    "physical_gate": "NOT_RUN_TABLES_ABSENT",
     "rf004_309": {
       "chembl1075094": "BROAD_TO_SPECIFIC_CANDIDATE",
       "count": 309,
@@ -338,6 +366,41 @@
         "BROAD_TO_SPECIFIC_CANDIDATE": 241,
         "DIFFERENT_SPECIFIC_LABEL_HOLD": 2,
         "PARENT_OR_UNADMITTED_LABEL_CONFLICT": 65
+      }
+    },
+    "rf005_gold_43": {
+      "count": 43,
+      "disposition": {
+        "MAPPED_CANDIDATE_COMPOSITE": 1,
+        "RETAIN_15101_ASSIGNMENT": 22,
+        "VARIANT_B_FALLBACK": 20
+      },
+      "ids_sha256_lf": "b34dcf0ef995cc278db47935422f58ea089379d2240e9cfeda703689d7b220d7",
+      "physical_replay": "BLOCKED"
+    },
+    "rf005_silver_1572": {
+      "chembl2065_full_silver_disposition": "PRESERVE_WORKING_SUBCLASS",
+      "count": 1572,
+      "disposition": {
+        "INCOMPLETE_IDENTITY_KEY": 3,
+        "KNOWN_PARENT_NULL_SUBCLASS": 11,
+        "MAPPED_CANDIDATE": 148,
+        "PRESERVE_WORKING_SUBCLASS": 1141,
+        "VARIANT_B_FALLBACK": 269
+      },
+      "ids_sha256_lf": "c5b807139d44c453a213bc21f33f4e5b06ab430a1c3989df02f643919e96cea6",
+      "missing_both_401": {
+        "count": 401,
+        "ids_sha256_lf": "2f4a89ffe3d20ef32b5f391802eee581532b12869b2b7cfae6388195c30e1ec7"
+      },
+      "no_component_2": [
+        "CHEMBL5500294",
+        "CHEMBL5500295"
+      ],
+      "physical_replay": "BLOCKED",
+      "scalar_missing_431": {
+        "count": 431,
+        "ids_sha256_lf": "1efb1d6cd520f5221a398d8f6c5c83e708a67122722ea47123c537fb54ba6c5b"
       }
     },
     "rf112": [
@@ -427,8 +490,33 @@
       "CHEMBL3313",
       "CHEMBL3770",
       "CHEMBL4271"
-    ]
+    ],
+    "step7_1694": {
+      "count": 1694,
+      "ids_sha256_lf": "9ad8a97ecda87b93e940c45813235b344c86256a83b9213060d509eef430d9f8",
+      "mode_share_reduction": "PENDING_PHYSICAL",
+      "owner_overlap": 97,
+      "physical_replay": "BLOCKED",
+      "post_15158_status": {
+        "MAPPED_CANDIDATE": 3,
+        "OWNER_APPLY": 95,
+        "OWNER_REJECT": 2,
+        "REMAINS_FOR_CASCADE": 1594
+      }
+    }
   },
+  "remaining_acceptance": [
+    "PINNED_PHYSICAL_SURFACES_AND_BATCH_REPLAY",
+    "THRESHOLDS_BEFORE_STEP8_85_103_AND_9121_9142",
+    "PHYSICAL_27_383_309_SLC_GLOBAL_RF004",
+    "PHYSICAL_71_AND_RF112_IUPHAR_DECISION_STATUS",
+    "REPLAY_370_RF117_BLOCKED_NOT_PASS",
+    "PHYSICAL_STEP7_1694_MODE_SHARE_AND_INVARIANCE",
+    "PHYSICAL_GOLD_43_AND_SILVER_1572_431_401",
+    "FOUR_METRICS_SPECIFIC_GENERIC_EMPTY_UNRESOLVED",
+    "IUPHAR_V37_RF112_HOLD_REJECT_SCIENTIFIC_15159",
+    "QUALIFICATION_RECEIPT_PENDING_UNTIL_ACCEPTANCE"
+  ],
   "rf117": {
     "exception": "RF117-LEGACY-GOLD-EXCEPTION-2026-12-23",
     "pass": false,
@@ -440,15 +528,18 @@
     "fallback_hold_null_do_not_count": true,
     "required": ">=85/103",
     "required_composite": ">=9121/9142",
-    "standalone_silver_closed_gaps": "PENDING_PHYSICAL"
+    "standalone_silver_closed_gaps": "PENDING_PHYSICAL",
+    "variant_b_fallback_is_not_specific": true
   },
   "tracked_pins": {
     "configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
     "configs/reference/iuphar/candidate-v4/admission-v1.json": "fe38e3e6e3d69d4f3d8596e19ca791170fe1a42defd609e48c945a1c81c97a9a",
     "configs/reference/iuphar/candidate-v4/cascade-v1.jsonl": "e59c34801986cfad0a7fd7d09da7a23293e2a8deae5b55b63c55aec3b600aff9",
+    "configs/reference/iuphar/candidate-v4/chembl-protein-class-l1-l5-v1.json": "1dc4f95f5e6fa97494e2c0258279b26614ff710e14ee098cbea3d2bb08e00a1c",
     "configs/reference/iuphar/candidate-v4/chembl-protein-class-v1.json": "c279643582b20fc71fce1acc4ac098695b797bb5c3fc332c867317f50e7906de",
     "configs/reference/iuphar/candidate-v4/owner-decisions-v1.jsonl": "f2ac082aecc470344e11dec4d7bc8966b8b998ef2fbadf73ad02a362f7aeb76e",
     "configs/reference/iuphar/operational-admission.json": "9a174d707a658f29c61aeca72ab526b7dbc50104b4f158486c27759105306014",
+    "reports/evidence/14343/admission-and-archived-xlsx.json": "f8a0768f2d56725d4c1ab2633886042701ca75f28181a76d49ebeff7310979a8",
     "reports/evidence/15101/passport.json": "3534d7150a9d2973d0641bf30109f40c8f090e44092dc24f5eb0679f37cc27ed",
     "reports/evidence/15101/regression.csv": "48b981b4f9c282adce72a9bc0cc76023733d89ba9b0e5713c1ace190aa0e4363",
     "reports/evidence/15153/control-criterion-v1/acceptance-proposal-manifest.json": "d3b680a1eadc35d10de33f0ee0492ddfe51dd3082b7e6fb521c4a275af8f9c54",
@@ -460,12 +551,28 @@
     "reports/evidence/15153/rf004-baseline-audit.csv": "646432437a9e541150c4341882ae40446a6ca7269db0da0e141398442e9b30a1",
     "reports/evidence/15154/cohort-140.csv": "aced6ab9c896bd1ea0231460aee19dfb2739c49c45dd479ed2383b71e8cc3abe",
     "reports/evidence/15154/physical-workflow-1-provenance.json": "dc2158c267fad1dc41acf70157ba7cb7aa06cee059d361b070bf9d647d526364",
+    "reports/evidence/15155/step7-1694-post-15158.csv": "d733bcaadaa5a11421ab08f73152c22f9a28c05db4e9b8f753118c7f6e43e22f",
+    "reports/evidence/15155/step7-1694.csv": "e27f6db6fc0febc22c91780afa701a5356682f4d4a44e3ea4cb6f88742346bd1",
+    "reports/evidence/15156/gold-remaining-21.csv": "2fa568a4bd4cbda878ce9844e97fd52b6520e16bf3db6209f0412fdea3cac0bc",
+    "reports/evidence/15156/replacement-criterion-v1/proposal-manifest.json": "c657d5d3878d4496236aa57cee28058c17e86add906a506ecdd83ce189b2eac7",
+    "reports/evidence/15156/replacement-criterion-v1/silver-only-missing-both-401.csv": "92ffe590d05bf3ff1082e90b6c8ecb860fdf47ab57ac1505ca2a00f9ac93a06c",
+    "reports/evidence/15156/replacement-criterion-v1/silver-only-no-component-2.csv": "6046b0d0740546656c67f4dac292a6c46004bd107d1e4cf78f48083b2c557cff",
+    "reports/evidence/15156/replacement-criterion-v1/silver-only-scalar-missing-431.csv": "390a247617be8fb04881645efe9b972074f06a4368af80a803974cc52b985432",
+    "reports/evidence/15156/rf005-gold-43-disposition.csv": "a44663ca50aeae7dc259de9cee7f6aecf613434b430cc7b4b0426d8320c0af78",
+    "reports/evidence/15156/rf005-silver-1572-disposition.csv": "ab114623836f8a835a44bddff708de145082904545e1d88455361b121eb94054",
+    "reports/evidence/15156/silver-only-1572.csv": "b6ab27956da2f670e299e63124c17ac4c4e7f835aff1c7526e926404f30b5a12",
     "reports/evidence/15158/identity-forms.jsonl": "f3d667129555120f7070ed4aabc794d2905db2d9d124b5f0f0d62f4d66beb563",
     "reports/evidence/15158/qualification-ledger.jsonl": "4e0d078c22b788729ac0e26869fdd959438a37a39f447d8d1863898d07c9fe26",
-    "src/bioetl/domain/normalization/target_cascade_contract.py": "a6512d70e84f22e8f6f862c0cf5907126afb66afc5f439123f43c6e5fd531d27",
-    "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py": "795372f6f0c64723077da17a98e3b9037515972ad3bf9ba0e936714a26fb5d96",
-    "src/iuphar_target_class/candidate_protein_class.py": "d76546a346b34c6e247a49429ce59a77781c042fe2ef8867a6c68bbc3b85d4a6",
+    "src/bioetl/domain/normalization/target_cascade_contract.py": "60564b69a4fed40d15c8c3a559a72468ccc5f7ea9091a278b9b9d4890de6276c",
+    "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py": "e5ff0017ddf07fea6430df579b677c45b820d6fdd4089f0dfb1d82462f85f9af",
+    "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade_step8.py": "1a521f429730904d8aa3c0d69f107316130e79e0212d70cf4623fe646cbc7390",
+    "src/iuphar_target_class/candidate_protein_class.py": "666e25dd35ba2b733374eb186756fad107964a5aef7cda662b158af5a7b2b5b2",
     "src/iuphar_target_class/cascade_catalog.py": "c673d500007b09a84afa00d5339f190b338879222fe5541334cf3a67f0b9d367",
-    "src/iuphar_target_class/cascade_fallback.py": "da84abc498d6d85ff30ef39e358ca3ebb5a79f28a3200d642b3511736c84534b"
-  }
+    "src/iuphar_target_class/cascade_fallback.py": "647637ca6870569fe12443a46f52a0b3aaee27eff599dd752b258f96f616d2b7",
+    "src/iuphar_target_class/rf005_admitted_rules.py": "7e07e3a1b897747c6c08d2bec7fca7ca3e1dd262f1f75495fb14cf5b726083dd"
+  },
+  "transferred_physical_remainders": [
+    "#15155",
+    "#15156"
+  ]
 }
