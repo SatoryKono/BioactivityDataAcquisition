@@ -58,3 +58,27 @@ exact 21 remaining IDs but does not publish all 505 IDs. Earlier RF-005a
 diagnostic authenticates all 21 residual and all 1,572 Silver-only IDs;
 full 505-ID accounting remains unverified. Final-source repeat, joined
 Composite readback and independent scientific qualification are pending.
+
+## Candidate source-bound ledgers (not a physical qualification)
+
+The owner-approved replacement criterion still requires named disposition of
+all 43 Gold parent gaps and all 1,572 Silver-only IDs on the final candidate
+SHA, plus four physical tables and independent scientific admission.
+`rf005-gold-43-disposition.csv` SHA-256
+`1d636c62dc2b01063a2ea5bf1a3d8e00aaa13072daf8a44eea8b45b07814b6e4`
+records 22 historically filled `#15101` assignments and the exact 21 residual
+IDs, including CHEMBL6067278. Residual parents stay NULL under ADR-068 except
+CHEMBL2669, which remains a mapped Composite candidate pending physical
+Composite readback. `rf005-silver-1572-disposition.csv` SHA-256
+`9108352e016c120ccd8d273bdc30d07105c5e69829d4239e206cf6d224bdd685`
+keeps the `#15101` Silver-only split 1,141 / 431 / 401 and the explicit
+`INCOMPLETE_IDENTITY_KEY` exceptions CHEMBL5500294, CHEMBL5500295 and
+CHEMBL3390824.
+
+These ledgers are source-bound accounting against the pinned `#15101` files
+and live UniProt notes. They are not a final-SHA physical replay. Control
+Silver 1000, control Gold 922, full Silver 10714 and full Gold 9142 tables
+are absent from this checkout, so the four separate metrics, `iuphar_*` /
+`3.7.0` same-input replay and independent scientific admission remain open.
+Historical 505/484/3 stays an unauthenticated aggregate. Production
+`table_contract` remains `3.7.0`.

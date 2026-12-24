@@ -249,6 +249,10 @@ def test_candidate_cascade_15153_15156_routes() -> None:
             "test_candidate_cascade_runtime.py",
         ),
         (
+            "reports/evidence/15156/gold-remaining-21.csv",
+            "test_rf005_terminal_15156.py",
+        ),
+        (
             "src/iuphar_target_class/candidate_protein_class.py",
             "test_candidate_cascade_runtime.py",
         ),

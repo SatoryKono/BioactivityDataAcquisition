@@ -133,6 +133,70 @@ def tier(row: Row) -> str:
     return "generic" if labels == {"Other protein targets"} else "unresolved"
 
 
+RF005_DENOMINATORS = {
+    "control_silver": 1000,
+    "control_gold": 922,
+    "full_silver": 10714,
+    "full_gold": 9142,
+}
+
+
+def _rf005_filled(value: object) -> bool:
+    return value is not None and value != "" and value != "[]"
+
+
+def rf005_slice_metrics(rows: Iterable[Row]) -> dict[str, object]:
+    """Count field coverage and the four tier groups for one physical slice."""
+    materialised = list(rows)
+    both = class_only = working_only = both_null = 0
+    tiers: Counter[str] = Counter()
+    for row in materialised:
+        has_class = _rf005_filled(row.get("effective_class"))
+        has_working = _rf005_filled(row.get("target_working_subclass"))
+        if has_class and has_working:
+            both += 1
+        elif has_class:
+            class_only += 1
+        elif has_working:
+            working_only += 1
+        else:
+            both_null += 1
+        tiers[tier(row)] += 1
+    return {
+        "rows": len(materialised),
+        "both": both,
+        "class_only": class_only,
+        "working_only": working_only,
+        "both_null": both_null,
+        "tiers": {
+            "specific": tiers["specific"],
+            "generic": tiers["generic"],
+            "empty": tiers["empty"],
+            "unresolved": tiers["unresolved"],
+        },
+    }
+
+
+def rf005_four_denominator_metrics(
+    *,
+    control_silver: Iterable[Row],
+    control_gold: Iterable[Row],
+    full_silver: Iterable[Row],
+    full_gold: Iterable[Row],
+) -> dict[str, object]:
+    """Return the four issue denominators without mixing Silver and Gold."""
+    slices = {
+        "control_silver": list(control_silver),
+        "control_gold": list(control_gold),
+        "full_silver": list(full_silver),
+        "full_gold": list(full_gold),
+    }
+    for name, expected in RF005_DENOMINATORS.items():
+        if len(slices[name]) != expected:
+            raise ValueError(f"{name} denominator {len(slices[name])} != {expected}")
+    return {name: rf005_slice_metrics(rows) for name, rows in slices.items()}
+
+
 def _projection(rows: dict[str, Row], profile: str) -> None:
     if _digest(rows) != EXPECTED_SHA_9142:
         raise ValueError("cohort drift")

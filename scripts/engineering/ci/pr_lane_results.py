@@ -431,6 +431,9 @@ IUPHAR_V40_CASCADE_RUNTIME_TEST = (
 IUPHAR_PROTEIN_CLASS_15155_TEST = (
     "tests/unit/iuphar_target_class/test_chembl_protein_class_15155.py"
 )
+IUPHAR_RF005_TERMINAL_15156_TEST = (
+    "tests/unit/iuphar_target_class/test_rf005_terminal_15156.py"
+)
 AI_MEMORY_PROGRAM_TEST = "tests/architecture/test_ai_memory_program_contracts.py"
 CODEX_TASK_ROUTING_TEST = "tests/architecture/test_codex_task_routing.py"
 MEMORY_BASELINE_TEST_TARGETS: tuple[str, ...] = (
@@ -4541,7 +4544,10 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         IUPHAR_V40_CASCADE_RUNTIME_TEST,
         IUPHAR_PROTEIN_CLASS_15155_TEST,
     ),
-    "reports/evidence/15156/": (IUPHAR_V40_CASCADE_RUNTIME_TEST,),
+    "reports/evidence/15156/": (
+        IUPHAR_V40_CASCADE_RUNTIME_TEST,
+        IUPHAR_RF005_TERMINAL_15156_TEST,
+    ),
     "src/iuphar_target_class/cascade_catalog.py": (
         "tests/unit/iuphar_target_class/test_cascade_candidate.py",
         IUPHAR_V40_CASCADE_RUNTIME_TEST,
@@ -4550,6 +4556,14 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_cascade_candidate.py",
         IUPHAR_V40_CASCADE_RUNTIME_TEST,
         IUPHAR_PROTEIN_CLASS_15155_TEST,
+        IUPHAR_RF005_TERMINAL_15156_TEST,
+    ),
+    "src/iuphar_target_class/rf005_admitted_rules.py": (
+        IUPHAR_RF005_TERMINAL_15156_TEST,
+    ),
+    "src/bioetl/infrastructure/audit/gold_v13_audit.py": (
+        "tests/unit/infrastructure/audit/test_gold_v13_audit.py",
+        IUPHAR_RF005_TERMINAL_15156_TEST,
     ),
     "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py": (
         IUPHAR_V40_CASCADE_RUNTIME_TEST,
