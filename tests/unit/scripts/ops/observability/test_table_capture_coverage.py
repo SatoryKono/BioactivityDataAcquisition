@@ -1198,3 +1198,62 @@ def test_acceptance_rejects_incomplete_inspect(inspect_status, passes):
         ]
     }
     assert (not _table_page_reasons(dashboard)) is passes
+
+
+def test_field_override_novalue_verifies_empty_inspect(tmp_path: Path) -> None:
+    """Panel 22010 shows override noValue 'See runbook' while defaults stay '—'."""
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is unavailable")
+    program = r"""
+const {collectNoValues, inspectMatchesCell, captureInspectedValues}=require(process.argv[1]);
+const collected=collectNoValues({
+  defaults:{noValue:'—'},
+  overrides:[
+    {matcher:{id:'byName',options:'owner'},properties:[{id:'noValue',value:'See runbook'}]},
+    {matcher:{id:'byName',options:'next_step'},properties:[{id:'noValue',value:'See runbook'}]},
+    {matcher:{id:'byName',options:'Confidence'},properties:[{id:'noValue',value:'Not verified'}]},
+  ],
+});
+const accepted=inspectMatchesCell('', 'See runbook', {noValue:'—', noValues:collected});
+const rejected=inspectMatchesCell('', 'See runbook', {noValue:'—', noValues:['—']});
+const cell={count:async()=>1,evaluate:async()=> 'See runbook',scrollIntoViewIfNeeded:async()=>{},hover:async()=>{},
+  getByRole:()=>({count:async()=>1,dispatchEvent:async type=>{if(type!=='click')throw Error('wrong Inspect activation');}})};
+const root={locator:()=>({filter:({hasText})=>{
+  if(!hasText.test('See runbook') || hasText.test('See runbook-extra'))throw Error('Non-exact cell lookup');
+  return {first:()=>cell};}})};
+const pre={waitFor:async()=>{},innerText:async()=>''};
+const dialog={filter(){return this;},locator:selector=>{if(selector!=='pre')throw Error('Not dialog text');return pre;}};
+const page={getByRole:role=>role==='dialog'?dialog:{waitFor:async()=>{},click:async()=>{}},
+  screenshot:async()=>Buffer.from('test')};
+captureInspectedValues(page,root,[{text:'See runbook',clipped:true,role:'gridcell'}],
+ {dir:process.argv[2],index:1,outputDir:process.argv[2],pngEvidence:()=>({}),timeout:100,
+  noValue:'—',noValues:collected,seen:new Set(),inspectCounter:{n:0}})
+ .then(results=>console.log(JSON.stringify({collected,accepted,rejected,results})))
+ .catch(error=>console.log(JSON.stringify({error:error.message,collected,accepted,rejected})));
+"""
+    result = subprocess.run(
+        [
+            node,
+            "-e",
+            program,
+            str(
+                Path(
+                    "scripts/ops/observability/grafana/capture_table_pages.cjs"
+                ).resolve()
+            ),
+            str(tmp_path),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    evidence = json.loads(result.stdout)
+    assert "error" not in evidence, evidence
+    assert evidence["collected"] == ["—", "See runbook", "Not verified"]
+    assert evidence["accepted"]["status"] == "VERIFIED_NO_VALUE_MAPPING"
+    assert evidence["rejected"] is None
+    assert evidence["results"][0]["status"] == "VERIFIED_NO_VALUE_MAPPING"
+    assert evidence["results"][0]["observed"] == ""
+    assert evidence["results"][0]["text"] == "See runbook"

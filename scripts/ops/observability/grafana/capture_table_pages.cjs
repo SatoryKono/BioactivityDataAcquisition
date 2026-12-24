@@ -123,6 +123,25 @@ function collectValueMappings(fieldConfig) {
   return pairs;
 }
 
+function collectNoValues(fieldConfig) {
+  // Inspect returns the raw empty value; display text may come from a field
+  // override noValue, not only fieldConfig.defaults.noValue.
+  const values = [];
+  const seen = new Set();
+  const push = (value) => {
+    if (typeof value !== 'string' || seen.has(value)) return;
+    seen.add(value);
+    values.push(value);
+  };
+  push(fieldConfig?.defaults?.noValue);
+  for (const override of fieldConfig?.overrides || []) {
+    for (const prop of override.properties || []) {
+      if (prop?.id === 'noValue') push(prop.value);
+    }
+  }
+  return values;
+}
+
 function fieldFormatFromProps(properties, fallback = {}) {
   const props = Object.fromEntries(
     (properties || [])
@@ -197,13 +216,16 @@ function unitDisplayCandidates(raw, fmt) {
   return [...out];
 }
 
-function matchExactOrNoValue(observed, displayed, noValue) {
+function matchExactOrNoValue(observed, displayed, noValue, noValues) {
   if (observed === displayed) return {status: 'VERIFIED'};
-  if (observed === '' && noValue === displayed) {
-    return {
-      status: 'VERIFIED_NO_VALUE_MAPPING',
-      mapping: {raw: observed, display: displayed, type: 'noValue'},
-    };
+  if (observed === '') {
+    const configured = [noValue, ...(Array.isArray(noValues) ? noValues : [])];
+    if (configured.some((value) => value === displayed)) {
+      return {
+        status: 'VERIFIED_NO_VALUE_MAPPING',
+        mapping: {raw: observed, display: displayed, type: 'noValue'},
+      };
+    }
   }
   return null;
 }
@@ -320,8 +342,8 @@ function matchMarkupText(observed, displayed) {
   return {status: 'VERIFIED_MARKUP_TEXT'};
 }
 
-function inspectMatchesCell(observed, displayed, {noValue, valueMappings, fieldFormats}) {
-  const direct = matchExactOrNoValue(observed, displayed, noValue);
+function inspectMatchesCell(observed, displayed, {noValue, noValues, valueMappings, fieldFormats}) {
+  const direct = matchExactOrNoValue(observed, displayed, noValue, noValues);
   if (direct) return direct;
   const markup = matchMarkupText(observed, displayed);
   if (markup) return markup;
@@ -386,7 +408,7 @@ function cellTextPattern(text) {
   return new RegExp('^' + text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`) + '(?:Inspect value)?$');
 }
 
-async function captureInspectedValues(page, root, cells, {dir,index,outputDir,pngEvidence,timeout,noValue,valueMappings,fieldFormats,seen,inspectCounter}) {
+async function captureInspectedValues(page, root, cells, {dir,index,outputDir,pngEvidence,timeout,noValue,noValues,valueMappings,fieldFormats,seen,inspectCounter}) {
   const results=[];
   const known = seen instanceof Set ? seen : new Set(seen || []);
   const counter = inspectCounter || {n: 0};
@@ -418,7 +440,7 @@ async function captureInspectedValues(page, root, cells, {dir,index,outputDir,pn
       const value=dialog.locator('pre');
       await value.waitFor({state:'visible',timeout});
       const observed=await value.innerText();
-      const match=inspectMatchesCell(observed, text, {noValue, valueMappings, fieldFormats});
+      const match=inspectMatchesCell(observed, text, {noValue, noValues, valueMappings, fieldFormats});
       if(!match)throw new Error(inspectMismatchMessage(text, observed));
       counter.n += 1;
       const file=path.join(dir,`page-${index}-inspect-${counter.n}.png`);
@@ -680,6 +702,7 @@ async function captureTablePages(page, {dashboard, outputDir, pngEvidence, timeo
       const inspectOpts = {
         dir,index,outputDir,pngEvidence,timeout,
         noValue:panel.noValue,
+        noValues:panel.noValues || [],
         valueMappings:panel.valueMappings || [],
         fieldFormats:panel.fieldFormats || [],
         seen,inspectCounter,
@@ -977,6 +1000,7 @@ module.exports={
   captureScrollTiles,
   mergeInspected,
   collectValueMappings,
+  collectNoValues,
   collectFieldFormats,
   inspectMatchesCell,
   pinRunCatalog,

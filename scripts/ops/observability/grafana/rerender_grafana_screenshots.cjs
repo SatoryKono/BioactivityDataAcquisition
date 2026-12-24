@@ -755,6 +755,7 @@ function summarizeRequiredPanel(panel) {
   if (!Number.isInteger(panel.id)) return null;
   const {
     collectValueMappings,
+    collectNoValues,
     collectFieldFormats,
   } = require('./capture_table_pages.cjs');
   const type = typeof panel.type === "string" ? panel.type : "unknown";
@@ -764,6 +765,7 @@ function summarizeRequiredPanel(panel) {
     type,
     ...managedCaptureVisualization(panel),
     noValue: panel.fieldConfig?.defaults?.noValue,
+    noValues: collectNoValues(panel.fieldConfig),
     valueMappings: collectValueMappings(panel.fieldConfig),
     fieldFormats: collectFieldFormats(panel.fieldConfig),
     gridPos: summarizeFirstWindowPanel(panel).gridPos,
