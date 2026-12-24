@@ -1,4 +1,4 @@
-"""RF-005 admitted rules, nullable step 8 and separate fallback metrics."""
+"""RF-005 admitted rules, Variant B step 8 and separate fallback metrics."""
 
 from __future__ import annotations
 
@@ -12,6 +12,11 @@ from bioetl.domain.normalization.target_candidate_policy import CandidatePolicy
 from bioetl.domain.normalization.target_cascade_contract import (
     CASCADE_ACCOUNTING_STEP,
     CASCADE_TERMINAL_STEP,
+    STEP8_UNCHARACTERIZED,
+)
+from bioetl.domain.normalization.target_cascade_validation import valid_step8_variant_b
+from bioetl.domain.normalization.target_effective_subclass import (
+    valid_effective_subclasses,
 )
 from bioetl.infrastructure.adapters.iuphar.candidate_cascade import (
     load_candidate_cascade,
@@ -134,24 +139,33 @@ def test_abc_evidence_beats_transporter_mode(resolver: Resolver) -> None:
     )
 
 
-def test_unknown_parent_stays_nullable(candidate) -> None:
+def test_unknown_parent_gets_variant_b(candidate) -> None:
     row = {**_input(candidate), "target_id": "CHEMBL1795093", "effective_class": None}
     before = dict(row)
     projected = candidate.project(row, composite=False)
     evidence = json.loads(projected["target_subclass_evidence"])
+    after = {**row, **projected}
     assert row == before
-    assert projected.keys() == {"target_subclass_evidence"}
+    assert projected["effective_class"] == "Other Protein Target"
+    assert projected["target_working_subclass"] == STEP8_UNCHARACTERIZED
+    assert projected["target_subclass_status"] == "fallback"
+    assert json.loads(projected["effective_subclasses"]) == [STEP8_UNCHARACTERIZED]
     assert evidence["candidate_step8"] == {
         "reason": "UNKNOWN_PARENT",
-        "decision": "preserve_nullable",
+        "decision": "variant_b_fallback",
+        "step": 8,
     }
     assert row["decision_status"] == "unresolved"
     assert row["iuphar_class"] is None
+    assert valid_step8_variant_b(after, evidence)
+    assert valid_effective_subclasses(after, projection_version="1.2.0")
+    assert tier({"effective_subclasses": projected["effective_subclasses"]}) == (
+        "unresolved"
+    )
     composite = candidate.project(row, composite=True)
     composite_evidence = json.loads(composite["target_subclass_evidence"])
-    assert composite.keys() == {"target_subclass_evidence"}
-    assert composite_evidence["candidate_step8"]["reason"] == "UNKNOWN_PARENT"
-    assert "Uncharacterized proteins" not in json.dumps(composite)
+    assert composite["effective_class"] == "Other Protein Target"
+    assert composite_evidence["candidate_step8"]["decision"] == "variant_b_fallback"
 
 
 def test_incomplete_identity_controls_are_explicit(candidate) -> None:
@@ -246,3 +260,10 @@ def test_named_gold_and_silver_ledgers_cover_pinned_cohorts() -> None:
     for row in controls.values():
         assert row["disposition"] == "INCOMPLETE_IDENTITY_KEY"
         assert row["nullable_reason"] == "INCOMPLETE_IDENTITY_KEY"
+    remaining_rows = [row for row in gold if row["cohort"] == "gold_remaining_21"]
+    assert {
+        row["target_id"]
+        for row in remaining_rows
+        if row["disposition"] == "VARIANT_B_FALLBACK"
+    } == remaining - {"CHEMBL2669"}
+    assert all(row["disposition"] != "UNKNOWN_PARENT" for row in gold + silver)

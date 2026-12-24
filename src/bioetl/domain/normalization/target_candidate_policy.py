@@ -177,6 +177,13 @@ def valid_candidate_labels(row: Mapping[str, object]) -> bool:
     working = row.get("target_working_subclass")
     if not isinstance(labels, list) or not valid_nuclear_membership(row, labels):
         return False
+    if (
+        row.get("effective_class") == "Other Protein Target"
+        and working == "Uncharacterized proteins"
+        and labels == ["Uncharacterized proteins"]
+        and row.get("target_subclass_status") == "fallback"
+    ):
+        return True
     if not row.get("effective_class"):
         return (labels, working) == ([], None)
     return "Uncharacterized proteins" not in (*labels, working)

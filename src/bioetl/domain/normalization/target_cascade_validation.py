@@ -19,6 +19,9 @@ from bioetl.domain.normalization.target_cascade_contract import (
     CASCADE_RULE,
     CASCADE_SOURCE,
     PROTEIN_CLASS_SHA256,
+    STEP8_RULE,
+    STEP8_SOURCE,
+    STEP8_UNCHARACTERIZED,
     evidence_hash,
 )
 from bioetl.domain.normalization.target_effective_subclass_scope import row_accessions
@@ -169,11 +172,51 @@ def valid_cascade_projection(row: Row, evidence: Row) -> bool:
     )
 
 
+def valid_step8_variant_b(row: Row, evidence: Row) -> bool:
+    """Accept only the ADR-068 1.3.0 accounting fallback for a missing parent."""
+    step8 = evidence.get("candidate_step8")
+    parent = "Other Protein Target"
+    label = STEP8_UNCHARACTERIZED
+    return all(
+        (
+            evidence.get("source") == STEP8_SOURCE,
+            evidence.get("rule_version") == STEP8_RULE,
+            evidence.get("reason") == "candidate_step_8",
+            evidence.get("admission") == "qualification_only",
+            evidence.get("entity") == "SINGLE PROTEIN",
+            evidence.get("scope") == "target",
+            evidence.get("target_id") == agreed_target_id(row),
+            evidence.get("provider_target_id") == row.get("iuphar_target_id"),
+            evidence.get("profile_sha256") == row.get("target_class_profile_sha256"),
+            row.get("effective_subclass_projection_version")
+            == EFFECTIVE_SUBCLASS_V4_VERSION,
+            row.get(EFFECTIVE_SUBCLASS_V4_POLICY_FIELD)
+            == EFFECTIVE_SUBCLASS_V4_POLICY_SHA256,
+            row.get("effective_class") == parent,
+            row.get("target_working_subclass") == label,
+            row.get("target_subclass_status") == "fallback",
+            row.get("target_subgroup") is None,
+            json.loads(str(row.get("effective_subclasses"))) == [label],
+            isinstance(step8, dict)
+            and step8.get("reason") == "UNKNOWN_PARENT"
+            and step8.get("decision") == "variant_b_fallback"
+            and step8.get("step") == 8,
+            _valid_component(row, evidence),
+            all(
+                evidence.get(key)
+                for key in ("component_id", "taxon", "accession", "snapshot_id")
+            ),
+        )
+    )
+
+
 def candidate_source_assignment(row: Row, evidence: Row) -> bool | None:
     """Return None for sources handled by the original V37 validation."""
     source = evidence.get("source")
     if source == CASCADE_SOURCE:
         return valid_cascade_projection(row, evidence)
+    if source == STEP8_SOURCE:
+        return valid_step8_variant_b(row, evidence)
     if source == curated.SOURCE:
         return curated.valid_curated(row, evidence)
     return None

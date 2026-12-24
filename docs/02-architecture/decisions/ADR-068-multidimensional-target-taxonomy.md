@@ -1,9 +1,9 @@
-Version: 1.2.0
+Version: 1.3.0
 Status: Accepted
 Class: internal-published
 Owner: SatoryKono / BioETL Team
 Related: ADR-065, ADR-066, ADR-067
-Issues: #14658 (TC-RF-211), #14651 (TC-RF-203)
+Issues: #14658 (TC-RF-211), #14651 (TC-RF-203), #15152, #15156
 
 # ADR-068 Multidimensional taxonomy for pharmacological targets
 
@@ -21,7 +21,24 @@ The pharmacological parent is not one of the seven features. It remains `effecti
 
 ### Preserved parents
 
-Enzyme, Receptor, Ion Channel, Transporter, Other Protein Target are retained. An additional role or context never changes the parent automatically. Unknown catalytic status is distinct from proven absence. A missing class stays distinct from Other Protein Target.
+Enzyme, Receptor, Ion Channel, Transporter, Other Protein Target are retained. An additional role or context never changes the parent automatically. Unknown catalytic status is distinct from proven absence. Until the candidate 4.0.0 / 2.0.0 terminal accounting in section "Variant B terminal step 8", a missing class stayed distinct from Other Protein Target and stayed unset.
+
+### Variant B terminal step 8
+
+On 2026-12-24 the supervisor, under owner authority recorded for #15152 Stage 1A (п.366/п.368), locked Variant B for #15156 after the merge of #15155. This revision does not create a second ADR number.
+
+After ChEMBL `protein_class` (#15155) and cascade steps 1–7, candidate step 8 is the accounting terminal. When the canonical parent is still missing and the row has a complete single-component identity, step 8 assigns:
+
+- `effective_class` = `Other Protein Target`
+- `target_working_subclass` = `Uncharacterized proteins`
+- `target_subclass_status` = `fallback`
+- `effective_subclasses` = `["Uncharacterized proteins"]`
+
+The fill is an accounting fallback, not a scientific parent proof. The four separate metrics keep `Uncharacterized proteins` out of `specific`. `iuphar_*` and the original `decision_status` stay unchanged.
+
+The following remain explicit nullable exceptions with a recorded reason: `INCOMPLETE_IDENTITY_KEY`, `OUT_OF_SCOPE`, `OWNER_REVIEW_HOLD` / `REJECT`, and `SUBCLASS_REVIEW_REQUIRED`. A known parent with no admitted subclass keeps that parent and leaves the working subclass unset (`NO_ADMITTED_SUBCLASS_EVIDENCE`). Real `Other Protein Target` assignments that already have admitted evidence stay unchanged.
+
+Production Target 3.7.0 and Composite Gold 1.7.0 keep the previous unset-class rule. Variant B applies only to the isolated candidate pair 4.0.0 / 2.0.0.
 
 ### Existing field inventory
 
@@ -48,7 +65,7 @@ Subfamily is a child label of family. It is stored through `effective_subclasses
 | Source axis | Plan feature | Decision | Target key(s) | Entity level | Cardinality | Source | Absence policy | Existing field |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `provider` | source identity | keep | provider dump | target | 1 | ChEMBL entity provider and pinned IUPHAR snapshot | NOT_NULL | YAML `provider`; no Gold column |
-| `pharmacology` | pharmacological parent | keep | `effective_class` | target | 1 | BioETL resolution, ADR-067 | missing class stays unset | `effective_class` |
+| `pharmacology` | pharmacological parent | keep | `effective_class` | target | 1 | BioETL resolution, ADR-067 | missing class stays unset on 3.7.0 / 1.7.0; candidate step 8 Variant B may assign Other Protein Target | `effective_class` |
 | `family` | family and subfamily | keep | `effective_subclasses` | target | 0..n | IUPHAR family catalog | EMPTY when unresolved | `effective_subclasses` |
 | `function` | molecular function | split from catalysis | `target_xref_go_function` | component | 0..n | GO MF cross-ref | unknown sentinel | `target_xref_go_function` |
 | `catalysis` | catalytic status | split | `ec_assignment_status` + EC numbers | component | 1 + 0..n | EC registry, UniProt | `unknown` distinct from empty | `ec_assignment_status`, `ec_evidence`, `target_ec_numbers` |

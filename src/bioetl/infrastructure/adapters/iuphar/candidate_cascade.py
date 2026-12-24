@@ -10,10 +10,14 @@ from types import MappingProxyType
 
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_cascade_contract import (
+    CASCADE_ACCOUNTING_STEP,
     CASCADE_CATALOG_SHA256,
     CASCADE_EVIDENCE_FIELD,
     CASCADE_RULE,
     CASCADE_SOURCE,
+    STEP8_RULE,
+    STEP8_SOURCE,
+    STEP8_UNCHARACTERIZED,
 )
 from bioetl.domain.normalization.target_owner_review import (
     OwnerReview,
@@ -39,6 +43,7 @@ from .candidate_owner_holds import (
     independent_for,
     preserve_existing_hold,
     protein_class_projection,
+    qualified_hold,
     record_hold,
 )
 from .snapshot_models import LoadedIupharProfile
@@ -59,13 +64,60 @@ class CandidateCascade:
     owner_raw: bytes = b""
 
     @staticmethod
-    def _terminal(prior: dict[str, object], reason: str) -> dict[str, str | None]:
-        """ADR-068 step 8 records the reason and leaves the unknown value nullable."""
+    def _terminal(
+        prior: dict[str, object],
+        reason: str,
+        *,
+        row: Mapping[str, object] | None = None,
+        scope: Mapping[str, str] | None = None,
+    ) -> dict[str, str | None]:
+        """ADR-068 1.3.0 step 8: Variant B for a missing parent, else a named skip."""
+        if (
+            reason == "UNKNOWN_PARENT"
+            and row is not None
+            and scope is not None
+            and qualified_hold(prior) is None
+        ):
+            return CandidateCascade._variant_b(row, prior, scope)
         evidence = {
             **prior,
             "candidate_step8": {"reason": reason, "decision": "preserve_nullable"},
         }
         return {"target_subclass_evidence": serialize_json_canonical(evidence)}
+
+    @staticmethod
+    def _variant_b(
+        row: Mapping[str, object],
+        prior: dict[str, object],
+        scope: Mapping[str, str],
+    ) -> dict[str, str | None]:
+        """Assign the accounting fallback without changing iuphar_* or decision_status."""
+        evidence = {
+            **prior,
+            **scope,
+            "source": STEP8_SOURCE,
+            "scope": "target",
+            "entity": "SINGLE PROTEIN",
+            "rule_version": STEP8_RULE,
+            "reason": "candidate_step_8",
+            "admission": "qualification_only",
+            "provider_target_id": row.get("iuphar_target_id"),
+            "profile_sha256": row.get("target_class_profile_sha256"),
+            "candidate_step8": {
+                "reason": "UNKNOWN_PARENT",
+                "decision": "variant_b_fallback",
+                "step": CASCADE_ACCOUNTING_STEP,
+            },
+            "prior_subclass_evidence": prior,
+        }
+        return {
+            "effective_class": "Other Protein Target",
+            "effective_subclasses": serialize_json_canonical([STEP8_UNCHARACTERIZED]),
+            "target_working_subclass": STEP8_UNCHARACTERIZED,
+            "target_subgroup": None,
+            "target_subclass_status": "fallback",
+            "target_subclass_evidence": serialize_json_canonical(evidence),
+        }
 
     def _review_for(
         self, row: Mapping[str, object], *, composite: bool
@@ -87,7 +139,7 @@ class CandidateCascade:
     def project(
         self, row: Mapping[str, object], *, composite: bool
     ) -> dict[str, str | None]:
-        """Project an admitted cascade hit or an explicit nullable terminal reason."""
+        """Project an admitted cascade hit or the ADR-068 step 8 terminal."""
         review = self._review_for(row, composite=composite)
         raw = row.get("target_subclass_evidence")
         prior = json.loads(raw) if isinstance(raw, str) else None
@@ -181,7 +233,7 @@ class CandidateCascade:
                 if row.get("effective_class") is None
                 else "NO_ADMITTED_SUBCLASS_EVIDENCE"
             )
-            return self._terminal(prior, reason)
+            return self._terminal(prior, reason, row=row, scope=scope)
         evidence = {
             **prior,
             **scope,

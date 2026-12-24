@@ -4,10 +4,10 @@
   "decision": "ADR-068 1.2.0",
   "base": "90d3d460b0b6f01dfdf06bf08ef43e4062ac0c9c",
   "sources": {
-    "docs/02-architecture/decisions/ADR-068-multidimensional-target-taxonomy.md": "a4ec67b9b4d0c4758d5dd85390942ec2867426e26b4356e80f50534a675ab7ff",
+    "docs/02-architecture/decisions/ADR-068-multidimensional-target-taxonomy.md": "4fcbd5c0613f95fe83ac62900ad289c7eadcd2beb4b57900ce5d71919e3cb7b9",
     "docs/02-architecture/decisions/notes/TC-RF-211-axes-correspondence-table.md": "fdf0a13c6ffb1faa72dbc4ecd751f0fb715a4650308aab75fe88c8d5f7a13629",
-    "reports/evidence/target-gold-v13/rf211-taxonomy-inventory.json": "22cd774723f0f627fc4aea857a8a578428097d81a0bc7fa3a117877555d304e7",
-    "src/iuphar_target_class/rf211_taxonomy_inventory.py": "ff54d68f9ce7a13579167a1e52b1f408d89e6b6f49d576e8328d590af381cad7"
+    "reports/evidence/target-gold-v13/rf211-taxonomy-inventory.json": "edb4f45138f544f9745dbe11157591664c64b9627045018a33610d36429bbcb4",
+    "src/iuphar_target_class/rf211_taxonomy_inventory.py": "e03c298963628913f2c95ae540696e740fff62a9c3f441e058406370ff84a1cd"
   },
   "target_contract": "3.7.0",
   "composite_contract": "1.7.0",
