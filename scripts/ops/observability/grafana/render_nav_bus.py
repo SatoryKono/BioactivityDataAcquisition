@@ -13,6 +13,7 @@ import argparse
 import html
 import hashlib
 import os
+from copy import deepcopy
 
 import yaml
 import json
@@ -2491,6 +2492,18 @@ def _convert_overview_canvas_to_table(payload: dict[str, Any]) -> None:
                         },
                     }
                 )
+                default_mappings = defaults.get("mappings")
+                if (
+                    panel.get("id") == 9481
+                    and isinstance(default_mappings, list)
+                    and default_mappings
+                ):
+                    props.append(
+                        {
+                            "id": "mappings",
+                            "value": deepcopy(default_mappings),
+                        }
+                    )
             overrides.append(
                 {"matcher": {"id": "byName", "options": col}, "properties": props}
             )
@@ -3830,6 +3843,11 @@ def apply_to_dashboard(
     mark_native_snapshot_clocks(payload)
     _apply_operator_header_geometry(payload)
     _apply_v5_hero_typography(payload)
+    from scripts.ops.observability.grafana._visual_usability import (
+        hold_shipped_contrast_colors,
+    )
+
+    hold_shipped_contrast_colors(payload)
     serialized = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
     current = safe_path.read_text(encoding="utf-8")
     if check:
@@ -3931,7 +3949,11 @@ def _keep_healthy_zero_threshold(panel: dict[str, Any], titles: set[str]) -> boo
         .get("steps", [])
     )
     if steps and isinstance(steps[0], dict) and steps[0].get("value") is None:
-        steps[0]["color"] = "green"
+        steps[0]["color"] = (
+            "semi-dark-green"
+            if panel.get("title") == "Monitor Worst Stage Lag"
+            else "green"
+        )
     return True
 
 

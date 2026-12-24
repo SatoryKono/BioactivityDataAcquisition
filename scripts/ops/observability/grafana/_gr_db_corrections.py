@@ -673,25 +673,29 @@ def _correct_control_plane(uid: str, panels: dict[int, dict[str, Any]]) -> None:
             }
         ],
     )
-    for field in ("status", "Status"):
-        _override(
-            retention,
-            field,
-            "mappings",
-            [
-                {
-                    "type": "value",
-                    "options": {
-                        "OK": {"text": "OK", "color": "green"},
-                        "WARN": {"text": "WARN", "color": "orange"},
-                        "WARNING": {"text": "WARN", "color": "orange"},
-                        "ERROR": {"text": "ERROR", "color": "red"},
-                        "UNKNOWN": {"text": "UNKNOWN", "color": "text"},
-                        "INCOMPLETE": {"text": "INCOMPLETE", "color": "text"},
-                    },
-                }
-            ],
-        )
+    retention["fieldConfig"]["overrides"] = [
+        item
+        for item in retention["fieldConfig"]["overrides"]
+        if item.get("matcher", {}).get("options") != "Status"
+    ]
+    _override(
+        retention,
+        "status",
+        "mappings",
+        [
+            {
+                "type": "value",
+                "options": {
+                    "OK": {"text": "OK", "color": "semi-dark-green"},
+                    "WARN": {"text": "WARN", "color": "text"},
+                    "WARNING": {"text": "WARN", "color": "text"},
+                    "ERROR": {"text": "ERROR", "color": "red"},
+                    "UNKNOWN": {"text": "UNKNOWN", "color": "text"},
+                    "INCOMPLETE": {"text": "INCOMPLETE", "color": "text"},
+                },
+            }
+        ],
+    )
     if 892 in panels:
         panels[892]["description"] = (
             "CURRENT · Last checkpoint age, informational only; age does not change readiness. "

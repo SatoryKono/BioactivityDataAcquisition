@@ -451,11 +451,14 @@ def _place_stages_and_quality(payload: dict, row: dict, stages: dict) -> None:
             "mappings": [
                 {
                     "type": "regex",
-                    "options": {"pattern": "^OK.*", "result": {"color": "green"}},
+                    "options": {
+                        "pattern": "^OK.*",
+                        "result": {"color": "semi-dark-green"},
+                    },
                 },
                 {
                     "type": "regex",
-                    "options": {"pattern": "^WARN.*", "result": {"color": "orange"}},
+                    "options": {"pattern": "^WARN.*", "result": {"color": "text"}},
                 },
                 {
                     "type": "regex",

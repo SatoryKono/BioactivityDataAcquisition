@@ -612,11 +612,27 @@ def _adjust_text_verdicts(value: object, palette: dict[str, str]) -> None:
         label = str(value.get("text", "")).upper()
         if label in palette and "color" in value:
             value["color"] = palette[label]
+        options = value.get("options") if isinstance(value.get("options"), dict) else {}
+        pattern = str(options.get("pattern", value.get("pattern", ""))).upper()
+        result = options.get("result", value.get("result"))
+        if isinstance(result, dict) and "color" in result:
+            if pattern.startswith("^OK") and "OK" in palette:
+                result["color"] = palette["OK"]
+            elif pattern.startswith("^WARN") and "WARN" in palette:
+                result["color"] = palette["WARN"]
         for child in value.values():
             _adjust_text_verdicts(child, palette)
     elif isinstance(value, list):
         for child in value:
             _adjust_text_verdicts(child, palette)
+
+
+def _override_props(entry: dict) -> dict:
+    return {
+        item["id"]: item["value"]
+        for item in entry.get("properties", [])
+        if isinstance(item, dict) and "id" in item
+    }
 
 
 def _apply_status_text_palette(panel: dict) -> None:
@@ -635,15 +651,38 @@ def _apply_status_text_palette(panel: dict) -> None:
                 "SOURCE QUEUE": palette["WARN"],
             }
         _adjust_text_verdicts(config, palette)
+        if not large and panel.get("id") == 237:
+            steps = (
+                config.get("defaults", {}).get("thresholds", {}).get("steps", [])
+            )
+            if steps and isinstance(steps[0], dict) and steps[0].get("value") is None:
+                steps[0]["color"] = "semi-dark-green"
     elif panel.get("type") == "table":
         defaults = config.get("defaults", {})
         mode = defaults.get("custom", {}).get("cellOptions", {}).get("type")
+        color_text_without_mappings = False
         if mode == "color-text":
             _adjust_text_verdicts(defaults.get("mappings", []), normal)
         for entry in config.get("overrides", []):
-            props = {item["id"]: item["value"] for item in entry["properties"]}
+            props = _override_props(entry)
             if props.get(_CELL, {}).get("type", mode) == "color-text":
-                _adjust_text_verdicts(props.get("mappings", []), normal)
+                mappings = props.get("mappings")
+                if mappings:
+                    _adjust_text_verdicts(mappings, normal)
+                else:
+                    color_text_without_mappings = True
+        if color_text_without_mappings and mode != "color-text":
+            _adjust_text_verdicts(defaults.get("mappings", []), normal)
+    if panel.get("id") == 9401 and options.get("colorMode") == "background":
+        defaults = config.get("defaults", {})
+        for mapping in defaults.get("mappings", []):
+            option = mapping.get("options", {}) if isinstance(mapping, dict) else {}
+            crit = option.get("3") if isinstance(option, dict) else None
+            if isinstance(crit, dict) and crit.get("text") == "CRIT":
+                crit["color"] = "dark-red"
+        for step in defaults.get("thresholds", {}).get("steps", []):
+            if isinstance(step, dict) and step.get("value") == 3:
+                step["color"] = "dark-red"
 
 
 def _apply_coverage_text_palette(panel: dict) -> None:
@@ -658,6 +697,43 @@ _ACCESSIBLE_STATUS_PANELS = {
     "bioetl-control-plane-v1": {9418, 9422},
     "bioetl-dq-v2": {9406},
 }
+
+
+def _hold_elevated_text(panel: dict) -> None:
+    """Keep ranked-suspect ELEVATED readable on the full diagnostic table."""
+    if panel.get("id") != 22010:
+        return
+    for entry in panel.get("fieldConfig", {}).get("overrides", []):
+        if entry.get("matcher", {}).get("options") != "Severity":
+            continue
+        for prop in entry.get("properties", []):
+            if prop.get("id") != "mappings":
+                continue
+            for mapping in prop.get("value", []):
+                options = mapping.get("options", {}) if isinstance(mapping, dict) else {}
+                for key in ("0", "1"):
+                    item = options.get(key)
+                    if isinstance(item, dict) and item.get("text") in {
+                        "UNKNOWN",
+                        "ELEVATED",
+                    }:
+                        item["color"] = "text"
+
+
+def hold_shipped_contrast_colors(payload: dict) -> None:
+    """Re-apply contrast tokens after late generator stamps rewrite colors."""
+    uid = payload.get("uid")
+    if uid not in {
+        "bioetl-incident-v1",
+        "bioetl-overview-v2",
+        "bioetl-control-plane-v1",
+        "bioetl-dq-v2",
+        "bioetl-run-explorer-v1",
+    }:
+        return
+    for panel in walk(payload["panels"]):
+        _apply_status_text_palette(panel)
+        _hold_elevated_text(panel)
 
 
 def apply_accessible_status_colors(payload: dict) -> None:
