@@ -51,6 +51,7 @@ class CandidateCascade:
     composite_reviews: Mapping[str, OwnerReview] | None = None
     # Current main admits no independent packet. #15158 may publish one later.
     independent_evidence: Mapping[str, frozenset[str]] = MappingProxyType({})
+    owner_raw: bytes = b""
 
     @staticmethod
     def _terminal(prior: dict[str, object], reason: str) -> dict[str, str | None]:
@@ -83,22 +84,18 @@ class CandidateCascade:
     ) -> dict[str, str | None]:
         """Project an admitted cascade hit or an explicit nullable terminal reason."""
         review = self._review_for(row, composite=composite)
+        raw = row.get("target_subclass_evidence")
+        prior = json.loads(raw) if isinstance(raw, str) else None
+        if isinstance(prior, dict) and "owner_admission" in prior:
+            return {}
         if row.get("target_working_subclass") is not None:
             return self._preserve_existing_hold(row, review)
-        raw = row.get("target_subclass_evidence")
-        if not isinstance(raw, str):
-            return {}
-        prior = json.loads(raw)
         if not isinstance(prior, dict):
             return {}
-        blocked = review.blocked_evidence if review is not None else frozenset()
-        independent = self._independent_for(row, review)
+        blocked = self._blocked_for(prior, review)
+        independent = self._independent_for(row, review, blocked)
         if blocked and review is not None:
-            prior["owner_review_hold"] = {
-                "reason": review.reason,
-                "decision_id": review.request.decision_id,
-                "blocked_evidence": sorted(blocked),
-            }
+            self._record_hold(prior, review, blocked)
             # Frozen parent mode cannot prove independence from a held decision.
             if not independent:
                 return self._terminal(prior, "OWNER_REVIEW_HOLD")
@@ -125,17 +122,59 @@ class CandidateCascade:
         return projected
 
     def _independent_for(
-        self, row: Mapping[str, object], review: OwnerReview | None
+        self,
+        row: Mapping[str, object],
+        review: OwnerReview | None,
+        blocked: frozenset[str] | None = None,
     ) -> frozenset[str]:
         """Admit only explicitly listed independent digests, never the blocked hash."""
-        if review is None or not review.blocked_evidence:
+        held = (
+            blocked
+            if blocked is not None
+            else (review.blocked_evidence if review is not None else frozenset())
+        )
+        if review is None or not held:
             return frozenset()
         listed = self.independent_evidence.get(str(row.get("target_id")), frozenset())
         return frozenset(
             digest
             for digest in listed
-            if review.allows_evidence(digest, independent=listed)
+            if digest not in held and review.allows_evidence(digest, independent=listed)
         )
+
+    @staticmethod
+    def _qualified_hold(prior: Mapping[str, object]) -> dict[str, object] | None:
+        hold = prior.get("owner_review_hold")
+        disposition = prior.get("owner_review_disposition")
+        if isinstance(hold, dict) and "owner_review_disposition" in prior:
+            return hold
+        if isinstance(disposition, dict):
+            return disposition
+        return None
+
+    def _blocked_for(
+        self, prior: Mapping[str, object], review: OwnerReview | None
+    ) -> frozenset[str]:
+        sealed = self._qualified_hold(prior)
+        if sealed is not None:
+            raw = sealed.get("blocked_evidence")
+            if isinstance(raw, list) and raw:
+                return frozenset(str(item) for item in raw)
+        return review.blocked_evidence if review is not None else frozenset()
+
+    @staticmethod
+    def _record_hold(
+        prior: dict[str, object],
+        review: OwnerReview,
+        blocked: frozenset[str],
+    ) -> None:
+        if CandidateCascade._qualified_hold(prior) is not None:
+            return
+        prior["owner_review_hold"] = {
+            "reason": review.reason,
+            "decision_id": review.request.decision_id,
+            "blocked_evidence": sorted(blocked),
+        }
 
     @staticmethod
     def _preserve_existing_hold(
@@ -143,14 +182,16 @@ class CandidateCascade:
         review: OwnerReview | None,
     ) -> dict[str, str | None]:
         """Record the refusal without replacing or authorizing the populated value."""
+        raw = row.get("target_subclass_evidence")
+        prior = json.loads(raw) if isinstance(raw, str) else None
+        if isinstance(prior, dict) and CandidateCascade._qualified_hold(prior):
+            return {}
         if review is None or not review.blocked_evidence:
             return {}
         if agreed_target_id(row) != review.request.target_id:
             raise ValueError("Conflicting owner hold target identity")
-        raw = row.get("target_subclass_evidence")
         if not isinstance(raw, str):
             raise ValueError("Missing original subclass evidence for owner hold")
-        prior = json.loads(raw)
         if not isinstance(prior, dict):
             raise ValueError("Invalid original subclass evidence for owner hold")
         prior["owner_review_hold"] = review.existing_hold_audit()
@@ -274,7 +315,11 @@ def load_candidate_cascade(
         (candidate / "chembl-protein-class-v1.json").read_bytes()
     )
     return CandidateCascade(
-        Resolver(catalog, policy), reviews, protein_classes, joined_reviews
+        Resolver(catalog, policy),
+        reviews,
+        protein_classes,
+        joined_reviews,
+        owner_raw=owner_raw,
     )
 
 

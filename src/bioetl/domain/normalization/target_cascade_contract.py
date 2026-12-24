@@ -16,6 +16,16 @@ PROTEIN_CLASS_SHA256 = "c279643582b20fc71fce1acc4ac098695b797bb5c3fc332c867317f5
 CASCADE_SOURCE = "BioETL candidate cascade"
 CASCADE_RULE = "rf006-cascade-1.0.0"
 CASCADE_EVIDENCE_FIELD = "candidate_cascade"
+# Direct evidence steps. Step 7 is the frozen parent mode and is never a vote.
+STANDALONE_CASCADE_STEPS = frozenset({1, 2, 3, 5})
+COMPOSITE_CASCADE_STEPS = frozenset({1, 2, 3, 4, 5, 6})
+CASCADE_TERMINAL_STEP = 7
+BROAD_WORKING_LABELS = MappingProxyType(
+    {
+        "Enzyme": "Enzymes",
+        "Other Protein Target": "Other protein targets",
+    }
+)
 CASCADE_MODES = MappingProxyType(
     {
         "Enzyme": "Hydrolase",

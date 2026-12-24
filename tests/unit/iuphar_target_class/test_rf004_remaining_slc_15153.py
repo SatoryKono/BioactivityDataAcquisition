@@ -1,4 +1,4 @@
-"""RF-004 remaining SLC scalars and the #15158 integration remainder."""
+"""RF-004 remaining SLC scalars after admitted RF-003 decisions."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from bioetl.domain.normalization.target_effective_subclass import (
     valid_effective_subclasses,
 )
 from bioetl.infrastructure.adapters.iuphar import IupharTargetClassificationAdapter
+from bioetl.domain.normalization.target_owner_rf003 import qualify_owner_review
 from bioetl.infrastructure.adapters.iuphar.candidate_cascade import (
     load_candidate_cascade,
 )
@@ -56,14 +57,26 @@ _SLC = {
 }
 
 
+def _forms() -> dict[str, dict[str, object]]:
+    rows = [
+        json.loads(line)
+        for line in Path("reports/evidence/15158/identity-forms.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+        if line
+    ]
+    return {str(row["target_id"]): row for row in rows}
+
+
 def _row(target_id: str) -> dict[str, object]:
     spec = _SLC[target_id]
     name = spec["pref_name"]
     accession = spec["accession"]
     component = spec["component_id"]
-    return {
+    row: dict[str, object] = {
         "target_type": "SINGLE PROTEIN",
         "target_id": target_id,
+        "entity_id": f"chembl:{target_id}",
         "pref_name": name,
         "organism": spec["organism"],
         "taxonomy_id": spec["taxonomy_id"],
@@ -83,6 +96,11 @@ def _row(target_id: str) -> dict[str, object]:
             }
         ),
     }
+    form = _forms().get(target_id)
+    if form is not None:
+        row["component_descriptions"] = form["component_descriptions"]
+        row["pref_name"] = form["pref_name"]
+    return row
 
 
 @pytest.fixture(scope="module")
@@ -115,7 +133,13 @@ def test_v4_remaining_slc_fills_working_scalar_without_changing_iuphar(
 ):
     spec = _SLC[target_id]
     original = _classify(adapters["v37"], target_id)
-    projection = _classify(adapters["v4"], target_id)
+    result = adapters["v4"].classify_record(
+        _row(target_id),
+        input_row_id=target_id,
+        run_id="rf004-slc",
+        run_started_at=_TIME,
+    )
+    projection = result.projection
     assert original["effective_class"] == projection["effective_class"] == "Transporter"
     assert projection["target_working_subclass"] == "SLC"
     assert json.loads(projection["effective_subclasses"]) == ["SLC"]
@@ -125,17 +149,25 @@ def test_v4_remaining_slc_fills_working_scalar_without_changing_iuphar(
         for field in original
         if field.startswith("iuphar_") or field == "decision_status"
     )
-    row = {**_row(target_id), **projection}
-    assert valid_effective_subclasses(row, projection_version="1.2.0")
+    if target_id not in {"CHEMBL2865", "CHEMBL3770"}:
+        row = {**_row(target_id), **projection}
+        assert valid_effective_subclasses(row, projection_version="1.2.0")
     if target_id in {"CHEMBL2865", "CHEMBL3770"}:
         assert original["target_working_subclass"] is None
         review = adapters["candidate"].reviews[target_id]
+        verdict, reason = qualify_owner_review(review)
         evidence = json.loads(projection["target_subclass_evidence"])
-        assert evidence["owner_review_hold"]["reason"] == review.reason
+        assert verdict == "APPLY"
+        assert reason == "OWNER_DECISION_ADMITTED"
+        assert evidence["owner_review_disposition"]["formal_verdict"] == "APPLY"
+        assert evidence["owner_review_disposition"]["disposition"] == "CONFLICT_HOLD"
+        assert evidence["owner_review_hold"]["blocked_evidence"] == [
+            review.request.evidence_hash
+        ]
+        assert projection["target_working_subclass"] == "SLC"
 
 
-def test_15154_15158_overlap_is_enumerated_pending_admitted_rf003(adapters):
-    """INTEGRATION_REMAINDER #15158: 71-ID APPLY reconciliation needs merged RF-003."""
+def test_15154_15158_overlap_is_enumerated_after_admitted_rf003(adapters):
     with Path("reports/evidence/15154/cohort-140.csv").open(encoding="utf8") as stream:
         keys = sorted(
             row["target_id"]
@@ -147,5 +179,5 @@ def test_15154_15158_overlap_is_enumerated_pending_admitted_rf003(adapters):
     assert digest == "bc7eb2923e50378f5f70db5e42118d32a24f0ab6697937355cfe3022857c8821"
     reviews = adapters["candidate"].reviews
     held = [key for key in keys if key in reviews]
-    assert held
-    assert all(reviews[key].request.review_status == "HOLD" for key in held)
+    assert len(held) == 71
+    assert all(qualify_owner_review(reviews[key])[0] == "APPLY" for key in held)

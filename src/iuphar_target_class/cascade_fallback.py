@@ -13,16 +13,22 @@ from bioetl.domain.normalization.target_candidate_policy import (
     SubclassProposal,
     select_working_subclass,
 )
-from bioetl.domain.normalization.target_cascade_contract import evidence_hash
+from bioetl.domain.normalization.target_cascade_contract import (
+    CASCADE_TERMINAL_STEP,
+    evidence_hash,
+)
+from bioetl.domain.normalization.target_cascade_contract import (
+    COMPOSITE_CASCADE_STEPS as COMPOSITE_DIRECT_STEPS,
+)
+from bioetl.domain.normalization.target_cascade_contract import (
+    STANDALONE_CASCADE_STEPS as STANDALONE_DIRECT_STEPS,
+)
 from iuphar_target_class.cascade_catalog import Catalog, Hit, Row
 
 _KEY = "target_component_synonyms"
 # AUD-025: standalone chembl_target has no joined UniProt/InterPro facts.
-STANDALONE_CASCADE_STEPS = (1, 2, 3, 5, 7)
-COMPOSITE_CASCADE_STEPS = (1, 2, 3, 4, 5, 6, 7)
-# INTEGRATION_REMAINDER #15158: admitted APPLY rows replace the frozen HOLD
-# baseline before this cascade. Wiring order stays GtoPdb/EC → owner → RF-002
-# curated rules → cascade.
+STANDALONE_CASCADE_STEPS = (*sorted(STANDALONE_DIRECT_STEPS), CASCADE_TERMINAL_STEP)
+COMPOSITE_CASCADE_STEPS = (*sorted(COMPOSITE_DIRECT_STEPS), CASCADE_TERMINAL_STEP)
 
 
 def _terms(value: object) -> tuple[str, ...]:

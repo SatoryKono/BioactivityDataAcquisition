@@ -10,6 +10,10 @@ from types import MappingProxyType
 from typing import Literal
 
 from bioetl.domain.config.target_classification import TARGET_GOLD_PAIRS
+from bioetl.domain.normalization.target_cascade_contract import (
+    COMPOSITE_CASCADE_STEPS,
+    STANDALONE_CASCADE_STEPS,
+)
 from bioetl.domain.normalization.target_classification_correction_contract import (
     CANDIDATE_RULES_VERSION,
 )
@@ -209,7 +213,7 @@ def _rank_proposals(
     blocked: frozenset[str],
     composite: bool,
 ) -> Ranked:
-    steps = {1, 2, 3, 4, 5, 6} if composite else {1, 2, 3, 5}
+    steps = COMPOSITE_CASCADE_STEPS if composite else STANDALONE_CASCADE_STEPS
     ranked: Ranked = {}
     for item in items:
         if item.evidence_hash in blocked:
@@ -221,7 +225,9 @@ def _rank_proposals(
     return ranked
 
 
-def _proposal_rank(item: SubclassProposal, steps: set[int]) -> tuple[int, int] | None:
+def _proposal_rank(
+    item: SubclassProposal, steps: frozenset[int]
+) -> tuple[int, int] | None:
     if not item.evidence_hash.strip():
         raise ValueError("Missing evidence for subclass proposal")
     rank = CANDIDATE_PRIORITY.index(item.source)
