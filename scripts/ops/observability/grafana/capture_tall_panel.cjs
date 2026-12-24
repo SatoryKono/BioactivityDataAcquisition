@@ -2,11 +2,42 @@
 const fs=require('node:fs');
 const crypto=require('node:crypto');
 
+async function installTallPanelHelpers(page) {
+  await page.evaluate(()=>{
+    if(window.__bioetlTallPanel)return;
+    const resolvePanelScrollParent=el=>{
+      let parent=el.parentElement;
+      while(parent && !(parent.scrollHeight>parent.clientHeight+2 && /auto|scroll/.test(getComputedStyle(parent).overflowY)))parent=parent.parentElement;
+      const root=document.scrollingElement||document.documentElement;
+      // Grafana can mark BODY overflow:auto while the document actually scrolls on HTML.
+      if((!parent || parent===document.body) && root && root!==parent && root.scrollHeight>root.clientHeight+2)parent=root;
+      return parent||root;
+    };
+    const topChromeBottom=(parent,panel,viewportTop)=>[...parent.querySelectorAll('*')].reduce((edge,node)=>{
+      if(node===panel || panel.contains(node))return edge;
+      const box=node.getBoundingClientRect(),style=getComputedStyle(node);
+      // Only chrome pinned to the top edge. A sticky footer can enter the upper
+      // half after the root scroll box shifts and must not collapse the tile.
+      return ['sticky','fixed'].includes(style.position) && box.top<=1 && box.bottom>box.top && box.width>innerWidth/2 ? Math.max(edge,box.bottom):edge;
+    },viewportTop);
+    const visibleTile=(panel,parent)=>{
+      const rect=panel.getBoundingClientRect();
+      const root=parent===document.scrollingElement || parent===document.documentElement || parent===document.body;
+      const parentBox=parent.getBoundingClientRect();
+      const viewportTop=root?0:Math.max(0,parentBox.top);
+      const viewportBottom=root?innerHeight:Math.min(innerHeight,parentBox.bottom);
+      const top=topChromeBottom(parent,panel,viewportTop);
+      const y=Math.max(top,rect.top),bottom=Math.min(viewportBottom,rect.bottom);
+      return {x:rect.x,y,width:rect.width,height:bottom-y,offset:y-rect.top,totalHeight:rect.height,chromeBottom:top};
+    };
+    window.__bioetlTallPanel={resolvePanelScrollParent,visibleTile};
+  });
+}
+
 async function captureTallPanel(page,element,options,capture) {
+  await installTallPanelHelpers(page);
   const state=await element.evaluate(el=>{
-    let parent=el.parentElement;
-    while(parent && !(parent.scrollHeight>parent.clientHeight+2 && /auto|scroll/.test(getComputedStyle(parent).overflowY)))parent=parent.parentElement;
-    parent ||= document.scrollingElement;
+    const parent=window.__bioetlTallPanel.resolvePanelScrollParent(el);
     parent.dataset.bioetlPanelScroll='true';
     return {top:parent.scrollTop,left:parent.scrollLeft};
   });
@@ -15,26 +46,14 @@ async function captureTallPanel(page,element,options,capture) {
     if(tiles.length>=100)throw new Error('Panel viewport capture exceeded 100 tiles');
     await element.evaluate((el,target)=>{
       const parent=document.querySelector('[data-bioetl-panel-scroll]');
-      const p=parent.getBoundingClientRect(),r=el.getBoundingClientRect();
-      // Sticky/fixed chrome outside the panel only — ignore the panel header itself.
-      const top=[...parent.querySelectorAll('*')].reduce((edge,node)=>{
-        if(node===el || el.contains(node))return edge;
-        const b=node.getBoundingClientRect(),style=getComputedStyle(node);
-        return ['sticky','fixed'].includes(style.position) && b.top>=0 && b.top<innerHeight/2 && b.width>innerWidth/2 ? Math.max(edge,b.bottom):edge;
-      },Math.max(0,p.top));
-      parent.scrollTop+=r.top-top+target;
+      const rect=el.getBoundingClientRect();
+      const tile=window.__bioetlTallPanel.visibleTile(el,parent);
+      parent.scrollTop+=rect.top-tile.chromeBottom+target;
     },target);
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const geometry=await element.evaluate(el=>{
-      const r=el.getBoundingClientRect();
-      const parent=document.querySelector('[data-bioetl-panel-scroll]'),p=parent.getBoundingClientRect();
-      const top=[...parent.querySelectorAll('*')].reduce((edge,node)=>{
-        if(node===el || el.contains(node))return edge;
-        const style=getComputedStyle(node),b=node.getBoundingClientRect();
-        return ['sticky','fixed'].includes(style.position) && b.top>=0 && b.top<innerHeight/2 && b.width>innerWidth/2 ? Math.max(edge,b.bottom):edge;
-      },Math.max(0,p.top));
-      const y=Math.max(top,r.top),bottom=Math.min(innerHeight,p.bottom,r.bottom);
-      return {x:r.x,y,width:r.width,height:bottom-y,offset:y-r.top,totalHeight:r.height};
+      const parent=document.querySelector('[data-bioetl-panel-scroll]');
+      return window.__bioetlTallPanel.visibleTile(el,parent);
     });
     if(geometry.height<=0 || geometry.x<0)throw new Error('Panel tile is not visible');
     const covered=tiles.length ? tiles.at(-1).offset+tiles.at(-1).cssHeight:0;
