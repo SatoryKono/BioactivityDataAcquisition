@@ -42,6 +42,8 @@ evidence) are **deprecated**. Evidence strip + status + ≤4 CTAs is required.
 состояния должен оставаться читаемым на светлой теме: в Light это `#E55400`
 (3.75:1 на белом), в Dark — `#FA6400` (5.67:1 на `#181b1f`), тогда как
 нативный `orange` на Light даёт 2.64:1 и ниже порога 3:1.
+Normal-size `FIRING` на Incident `2005` использует `text`: Dark `red`
+(`#F2495C`) на фоне ячейки таблицы не держит 4.5:1; подпись FIRING остаётся.
 
 `UNKNOWN` обязателен как явное отображение no-data/null через mapping:
 - `null` → текст `UNKNOWN` + нейтральный цвет: `gray` для фона,

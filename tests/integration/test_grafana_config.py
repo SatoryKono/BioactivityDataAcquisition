@@ -986,6 +986,19 @@ def test_overview_exposes_actual_alert_state_triage_surface() -> None:
 
     assert alert_panel is not None
     assert panel_title_without_clock(alert_panel) == "Monitor Global Alerts"
+    state_override = next(
+        item
+        for item in alert_panel["fieldConfig"]["overrides"]
+        if item.get("matcher", {}).get("options") == "alertstate"
+    )
+    mappings = next(
+        prop["value"][0]["options"]
+        for prop in state_override["properties"]
+        if prop.get("id") == "mappings"
+    )
+    # Dark `red` on the table cell surface is below the 4.5:1 normal-text floor.
+    assert mappings["firing"] == {"text": "FIRING", "color": "text"}
+    assert mappings["pending"] == {"text": "PENDING", "color": "dark-orange"}
     expressions = [target.get("expr", "") for target in alert_panel.get("targets", [])]
     assert any("bioetl_incident_alert_priority" in expr for expr in expressions)
     rules = yaml.safe_load(

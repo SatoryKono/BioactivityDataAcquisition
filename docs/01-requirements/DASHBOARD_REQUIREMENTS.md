@@ -179,7 +179,10 @@ one oversized chart from masking a prose-heavy group.
   observation or unsupported replay must remain a textually identified neutral
   state. Native normal-size `color-text` verdicts use `semi-dark-green` for OK
   and `text` for WARN: Grafana's light-theme orange shades do not meet 4.5:1
-  foreground contrast. The WARN label remains visible. Native large verdict
+  foreground contrast. The WARN label remains visible. Native normal-size
+  `FIRING` `color-text` on Incident `2005` uses `text`: Grafana dark `red`
+  (`#F2495C`) on the table cell surface does not meet 4.5:1. The FIRING label
+  remains visible. Native large verdict
   text may use `dark-orange` (at least 3:1). SOURCE TIMEOUT and SOURCE QUEUE are
   retryable source failures; the large Replay verdict uses `dark-orange` and
   the Adaptive verdict uses its theme warning color and marker. SOURCE ERROR

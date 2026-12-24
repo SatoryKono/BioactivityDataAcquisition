@@ -1810,7 +1810,7 @@
                     "options": {
                       "firing": {
                         "text": "FIRING",
-                        "color": "red"
+                        "color": "text"
                       },
                       "pending": {
                         "text": "PENDING",
@@ -3978,7 +3978,7 @@
                         "options": {
                           "firing": {
                             "text": "FIRING",
-                            "color": "red"
+                            "color": "text"
                           },
                           "pending": {
                             "text": "PENDING",

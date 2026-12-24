@@ -520,7 +520,11 @@ def _incident(p: dict[int, dict]) -> None:
                     {
                         "type": "value",
                         "options": {
-                            "firing": {"text": "FIRING", "color": "red"},
+                            # Dark Grafana `red` (#F2495C) on the table cell
+                            # surface measures below 4.5:1. The FIRING label
+                            # stays, and the theme `text` token keeps normal
+                            # 14px contrast without lowering the threshold.
+                            "firing": {"text": "FIRING", "color": "text"},
                             "pending": {"text": "PENDING", "color": "dark-orange"},
                         },
                     }
