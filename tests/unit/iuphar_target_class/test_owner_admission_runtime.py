@@ -632,6 +632,10 @@ def test_forged_unchanged_owner_seal_never_bypasses_invalid_base_assignment(
     policy, review, marker
 ):
     prior, auth, row = _operation_fixture(review, "ANNOTATE_ACTIVITY")
+    if marker == "owner_admission":
+        # Signed historical arrays may differ from the V4 rewrite; an unverified
+        # EC mixture still cannot be sealed through an activity annotation.
+        row["ec_assignment_status"] = "single_group"
     original = row["target_subclass_evidence"]
     evidence = json.loads(original)
     evidence[marker] = {
@@ -657,6 +661,7 @@ def test_invalid_base_activity_is_held_without_sealing_prior_incompatibility(
     policy, review
 ):
     prior, auth, row = _operation_fixture(review, "ANNOTATE_ACTIVITY")
+    row["ec_assignment_status"] = "single_group"
     with _owner_qualification_rows({prior.request.target_id: auth}) as scope:
         assert project_owner(prior, row, policy, composite=False) == {}
         assert not scope.sealed

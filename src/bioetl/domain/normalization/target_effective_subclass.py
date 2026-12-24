@@ -34,6 +34,7 @@ from bioetl.domain.normalization.target_effective_subclass_v4 import (
 from bioetl.domain.normalization.target_effective_subclass_v4 import (
     BaseDecision as _Decision,
 )
+from bioetl.domain.normalization.target_owner_rf003 import annotation_base_ok
 from bioetl.domain.normalization.target_reviewed_enzyme_subclass import (
     reviewed_enzyme_decision,
 )
@@ -244,9 +245,11 @@ def valid_effective_subclasses(
         )
         if original is None:
             return False
-        row, accepted = original
+        restored, accepted = original
+        if _sealed_activity_annotation(row) and annotation_base_ok(restored):
+            return projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
         return _valid_versioned_projection(
-            row, accepted, projection_version, owner_layer
+            restored, accepted, projection_version, owner_layer
         )
     except (KeyError, ValueError, TypeError):
         return False
@@ -266,6 +269,21 @@ def _valid_versioned_projection(
     return valid_subclass_decision(
         row, accepted=accepted, owner_layer=owner_layer
     ) and _matches_projection(row, projection_version)
+
+
+def _sealed_activity_annotation(row: _Record) -> bool:
+    raw = row.get("target_subclass_evidence")
+    if not isinstance(raw, str):
+        return False
+    try:
+        evidence = json.loads(raw)
+    except ValueError:
+        return False
+    admission = evidence.get("owner_admission") if isinstance(evidence, dict) else None
+    return (
+        isinstance(admission, dict)
+        and admission.get("operation") == "ANNOTATE_ACTIVITY"
+    )
 
 
 def _matches_projection(row: _Record, projection_version: str) -> bool:
