@@ -456,7 +456,7 @@ def build_inventory(root: Path | None = None) -> dict[str, Any]:
     payload = {
         "accepted_gain": 0,
         "adr": ADR_ID,
-        "adr_version": "1.2.0",
+        "adr_version": "1.3.0",
         "axes": list(AXES),
         "composite_contract": COMPOSITE_CONTRACT,
         "data_writes": 0,

@@ -27,6 +27,7 @@ def test_swap_keeps_count_but_detected() -> None:
         ('["Other protein targets"]', "generic"),
         ('["Unresolved enzyme subclass"]', "unresolved"),
         ('["Hydrolase"]', "specific"),
+        ('["Uncharacterized proteins"]', "unresolved"),
     ],
 )
 def test_tiers(raw: str, result: str) -> None:

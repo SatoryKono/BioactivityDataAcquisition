@@ -24,6 +24,12 @@ from bioetl.domain.normalization.target_cascade_contract import (
     STANDALONE_CASCADE_STEPS as STANDALONE_DIRECT_STEPS,
 )
 from iuphar_target_class.cascade_catalog import Catalog, Hit, Row
+from iuphar_target_class.rf005_admitted_rules import (
+    rf005_domain,
+    rf005_family,
+    rf005_function,
+    rf005_name,
+)
 
 _KEY = "target_component_synonyms"
 # AUD-025: standalone chembl_target has no joined UniProt/InterPro facts.
@@ -217,8 +223,10 @@ def _hits(
         allowed &= steps
     key = str(row["target_id"])
     parent = str(row["effective_class"])
+    names = _tokens(row, "UNIPROT")
     if 1 in allowed:
-        yield catalog.transfer(key, parent, _tokens(row, "UNIPROT"), 1)
+        yield catalog.transfer(key, parent, names, 1)
+        yield rf005_name(parent, names)
     codes = _terms(row.get("target_ec_numbers"))
     if 2 in allowed and parent == "Enzyme":
         yield catalog.enzyme((*codes, *(entry.ec if entry else ())))
@@ -226,14 +234,18 @@ def _hits(
         t if t.startswith("GO:") else t.casefold()
         for t in _terms(row.get("target_xref_go_function"))
     )
+    function_terms = (*terms, *(entry.go if entry else ()))
     if 3 in allowed:
-        yield catalog.function(parent, (*terms, *(entry.go if entry else ())))
+        yield catalog.function(parent, function_terms)
+        yield rf005_function(parent, function_terms)
     if entry and 4 in allowed:
         yield _family(catalog, parent, entry)
+        yield rf005_family(parent, entry.family)
     if 5 in allowed:
         yield catalog.transfer(key, parent, _tokens(row, "GENE_SYMBOL"), 5)
     if entry and 6 in allowed:
         yield _domain(catalog, parent, entry)
+        yield rf005_domain(parent, entry.domains)
 
 
 def evidence_digest(row: Row, hit: Hit) -> str:

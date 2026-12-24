@@ -145,9 +145,10 @@ def test_chEMBL_class_refines_scope_without_catalytic_overclaim(candidate):
     assert valid_cascade_projection(after, evidence)
     detail["protein_class_id"] = 1030
     assert not valid_cascade_projection(after, evidence)
-    assert candidate.project(row, composite=False).keys() == {
-        "target_subclass_evidence"
-    }
+    standalone = candidate.project(row, composite=False)
+    assert standalone["effective_class"] == "Other Protein Target"
+    assert standalone["target_working_subclass"] == "Uncharacterized proteins"
+    assert standalone["target_subclass_status"] == "fallback"
 
 
 @pytest.mark.parametrize(
@@ -159,7 +160,9 @@ def test_reject_foreign_class_relation(candidate, field, value):
     evidence["classifications"][0][field] = value
     row["candidate_protein_classifications"] = evidence
     result = candidate.project(row, composite=True)
-    assert "target_working_subclass" not in result
+    assert result["effective_class"] == "Other Protein Target"
+    assert result["target_working_subclass"] == "Uncharacterized proteins"
+    assert result["target_subclass_status"] == "fallback"
     assert (
         json.loads(result["target_subclass_evidence"])["candidate_step8"]["reason"]
         == "UNKNOWN_PARENT"
