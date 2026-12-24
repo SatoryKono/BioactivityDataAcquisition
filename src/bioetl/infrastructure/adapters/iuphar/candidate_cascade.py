@@ -6,6 +6,7 @@ import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from types import MappingProxyType
 
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.reference_ids import agreed_target_id
@@ -39,6 +40,14 @@ from iuphar_target_class.cascade_fallback import (
 
 from .snapshot_models import LoadedIupharProfile
 
+# Follow-up after #15158 merge. Current main keeps the frozen HOLD registry.
+INTEGRATION_REMAINDER_15158 = (
+    "admitted_owner_decisions",
+    "independent_evidence_packets",
+    "adapter_order_after_15158",
+    "overlap_71_reconciliation",
+)
+
 
 @dataclass(frozen=True, slots=True)
 class CandidateCascade:
@@ -48,6 +57,7 @@ class CandidateCascade:
     reviews: Mapping[str, OwnerReview]
     protein_classes: ProteinClassCatalog | None = None
     composite_reviews: Mapping[str, OwnerReview] | None = None
+    independent_evidence: Mapping[str, frozenset[str]] = MappingProxyType({})
 
     @staticmethod
     def _terminal(prior: dict[str, object], reason: str) -> dict[str, str | None]:
@@ -88,15 +98,11 @@ class CandidateCascade:
         prior = json.loads(raw)
         if not isinstance(prior, dict):
             return {}
-        if review is not None and review.blocked_evidence:
-            # No independent review packet is admitted for this immutable release.
+        blocked = review.blocked_evidence if review is not None else frozenset()
+        independent = self._independent(row)
+        if blocked and not self._has_independent_packet(review, independent):
             # Preserve the exact reason and forbid every cascade step, including mode.
-            prior["owner_review_hold"] = {
-                "reason": review.reason,
-                "decision_id": review.request.decision_id,
-                "blocked_evidence": sorted(review.blocked_evidence),
-            }
-            return self._terminal(prior, "OWNER_REVIEW_HOLD")
+            return self._hold_terminal(prior, review)
         scope = component_scope(row)
         if scope is None:
             return self._terminal(
@@ -107,7 +113,55 @@ class CandidateCascade:
             )
         if row.get("target_subclass_status") != "unassigned":
             return self._terminal(prior, "SUBCLASS_REVIEW_REQUIRED")
-        return self._project_subclass(row, prior, scope, composite=composite)
+        projected = self._project_subclass(
+            row,
+            prior,
+            scope,
+            composite=composite,
+            blocked=blocked,
+            independent=independent,
+        )
+        if blocked and "target_working_subclass" not in projected:
+            return self._hold_terminal(prior, review)
+        if blocked and review is not None:
+            evidence = json.loads(str(projected["target_subclass_evidence"]))
+            evidence["owner_review_hold"] = {
+                "reason": review.reason,
+                "decision_id": review.request.decision_id,
+                "blocked_evidence": sorted(blocked),
+            }
+            projected = {
+                **projected,
+                "target_subclass_evidence": serialize_json_canonical(evidence),
+            }
+        return projected
+
+    def _independent(self, row: Mapping[str, object]) -> frozenset[str]:
+        return frozenset(self.independent_evidence.get(str(row.get("target_id")), ()))
+
+    @staticmethod
+    def _has_independent_packet(
+        review: OwnerReview | None, independent: frozenset[str]
+    ) -> bool:
+        if review is None:
+            return False
+        return any(
+            review.allows_evidence(digest, independent=independent)
+            for digest in independent
+        )
+
+    @staticmethod
+    def _hold_terminal(
+        prior: dict[str, object], review: OwnerReview | None
+    ) -> dict[str, str | None]:
+        if review is None:
+            raise ValueError("Owner hold requires a bound review")
+        prior["owner_review_hold"] = {
+            "reason": review.reason,
+            "decision_id": review.request.decision_id,
+            "blocked_evidence": sorted(review.blocked_evidence),
+        }
+        return CandidateCascade._terminal(prior, "OWNER_REVIEW_HOLD")
 
     @staticmethod
     def _preserve_existing_hold(
@@ -135,6 +189,8 @@ class CandidateCascade:
         scope: Mapping[str, str],
         *,
         composite: bool,
+        blocked: frozenset[str] = frozenset(),
+        independent: frozenset[str] = frozenset(),
     ) -> dict[str, str | None]:
         """Select and serialize a hit only after owner and identity guards pass."""
         class_hit = (
@@ -150,11 +206,17 @@ class CandidateCascade:
             if classification is None:
                 return self._terminal(prior, "PARENT_REVIEW_REQUIRED")
             hit, details, parent_projection = classification
-        else:
+            digest = evidence_digest({**row, **parent_projection}, hit)
+            if blocked and (digest in blocked or digest not in independent):
+                hit = None
+                class_hit = None
+        if class_hit is None:
             hit = self.resolver.resolve(
                 row,
                 composite=composite,
                 protein=Protein.from_joined(row) if composite else None,
+                blocked=blocked,
+                independent=independent,
             )
         if hit is None:
             reason = (

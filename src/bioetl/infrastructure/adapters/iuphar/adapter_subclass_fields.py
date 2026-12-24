@@ -20,6 +20,9 @@ from bioetl.domain.normalization.target_effective_subclass import (
 from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_VERSION,
 )
+from bioetl.domain.normalization.target_working_reviews import (
+    project_canonical_working_review,
+)
 from iuphar_target_class.bioetl_input import allows_preliminary_ec
 from iuphar_target_class.effective_policy import candidate_local_projection
 from iuphar_target_class.pipeline import BatchResult, RowResult
@@ -70,6 +73,17 @@ class SubclassProjection:
                 ):
                     projection["target_subclass_evidence"] = channel_priority_evidence(
                         item.business_data, projection, row
+                    )
+                reviewed = project_canonical_working_review(
+                    item.business_data, projection
+                )
+                if reviewed:
+                    projection.update(reviewed)
+                    projection.update(
+                        project_effective_subclass(
+                            {**item.business_data, **projection},
+                            projection_version=self.projection_version,
+                        )
                     )
                 projection.update(self._candidate(item.business_data, projection))
             results[item.input_row_id] = replace(result, projection=projection)
@@ -124,6 +138,9 @@ class SubclassProjection:
     def _candidate(
         self, business: Mapping[str, object], projection: Mapping[str, object]
     ) -> dict[str, str | None]:
+        # INTEGRATION_REMAINDER_15158: admitted APPLY packets and the 71-ID
+        # RF-002 x RF-003 reconciliation stay follow-up after #15158 merges.
+        # Current order remains GtoPdb/EC, frozen owner HOLD, curated, cascade.
         row = {**business, **projection}
         if self.candidate_cascade is not None:
             owner = self.candidate_cascade.project_owner(row, composite=self.composite)

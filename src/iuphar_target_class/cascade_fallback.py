@@ -13,7 +13,12 @@ from bioetl.domain.normalization.target_candidate_policy import (
     SubclassProposal,
     select_working_subclass,
 )
-from bioetl.domain.normalization.target_cascade_contract import evidence_hash
+from bioetl.domain.normalization.target_cascade_contract import (
+    CASCADE_TERMINAL_STEP,
+    COMPOSITE_CASCADE_STEPS,
+    STANDALONE_CASCADE_STEPS,
+    evidence_hash,
+)
 from iuphar_target_class.cascade_catalog import Catalog, Hit, Row
 
 _KEY = "target_component_synonyms"
@@ -187,22 +192,34 @@ def _domain(catalog: Catalog, parent: str, entry: Protein) -> Hit | None:
     return None
 
 
-def _hits(catalog: Catalog, row: Row, entry: Protein | None) -> Iterable[Hit | None]:
+def cascade_steps(*, composite: bool) -> frozenset[int]:
+    """Return the admitted direct steps; standalone never sees UniProt/InterPro."""
+    direct = COMPOSITE_CASCADE_STEPS if composite else STANDALONE_CASCADE_STEPS
+    return direct | {CASCADE_TERMINAL_STEP}
+
+
+def _hits(
+    catalog: Catalog, row: Row, entry: Protein | None, *, composite: bool
+) -> Iterable[Hit | None]:
     key = str(row["target_id"])
     parent = str(row["effective_class"])
-    yield catalog.transfer(key, parent, _tokens(row, "UNIPROT"), 1)
+    steps = cascade_steps(composite=composite)
+    if 1 in steps:
+        yield catalog.transfer(key, parent, _tokens(row, "UNIPROT"), 1)
     codes = _terms(row.get("target_ec_numbers"))
-    if parent == "Enzyme":
+    if 2 in steps and parent == "Enzyme":
         yield catalog.enzyme((*codes, *(entry.ec if entry else ())))
     terms = tuple(
         t if t.startswith("GO:") else t.casefold()
         for t in _terms(row.get("target_xref_go_function"))
     )
-    yield catalog.function(parent, (*terms, *(entry.go if entry else ())))
-    if entry:
+    if 3 in steps:
+        yield catalog.function(parent, (*terms, *(entry.go if entry else ())))
+    if 4 in steps and entry:
         yield _family(catalog, parent, entry)
-    yield catalog.transfer(key, parent, _tokens(row, "GENE_SYMBOL"), 5)
-    if entry:
+    if 5 in steps:
+        yield catalog.transfer(key, parent, _tokens(row, "GENE_SYMBOL"), 5)
+    if 6 in steps and entry:
         yield _domain(catalog, parent, entry)
 
 
@@ -287,7 +304,7 @@ class Resolver:
         independent: frozenset[str],
     ) -> Hit | None:
         parent = str(row["effective_class"])
-        for hit in _hits(self.catalog, row, entry):
+        for hit in _hits(self.catalog, row, entry, composite=composite):
             if hit is None or self.catalog.parents.get(hit.label) != parent:
                 continue
             digest = evidence_digest(row, hit)

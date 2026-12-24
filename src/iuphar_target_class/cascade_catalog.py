@@ -13,6 +13,7 @@ from typing import Any, NamedTuple
 
 from bioetl.domain.normalization.target_candidate_policy import CandidatePolicy
 from bioetl.domain.normalization.target_cascade_contract import (
+    BROAD_WORKING_LABELS,
     CASCADE_CATALOG_SHA256,
     CASCADE_MODES,
     CASCADE_PARENTS,
@@ -81,10 +82,7 @@ class Catalog:
             return "ADR066_ACTIVITY_ONLY"
         if not labels or any(self.parents.get(label) != parent for label in labels):
             return "PARENT_OR_UNADMITTED_LABEL_CONFLICT"
-        if (parent, working) in (
-            ("Enzyme", "Enzymes"),
-            ("Other Protein Target", "Other protein targets"),
-        ):
+        if BROAD_WORKING_LABELS.get(parent) == working:
             return "BROAD_TO_SPECIFIC_CANDIDATE"
         return "DIFFERENT_SPECIFIC_LABEL_HOLD"
 
