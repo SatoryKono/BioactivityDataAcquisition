@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "440de61a72f66ec0a67e5fe035787ffd8e2a4a5e",
-  "source_ref": "e2ebc0d7da02faba86b136374fb9b4dd3bf207a4",
+  "source_ref": "ce33d8d62659622fbf0cbd69d4de84ce7db8d398",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/candidate_cascade_features.py": "Copies existing Composite L1-L5 projection aliases in memory before classification. No new file, network, or process acquisition.",
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Materializes already joined L1-L5 aliases on the in-memory frame before source-hash binding. No new resource lifetime.",
@@ -10,9 +10,9 @@
   },
   "line_updates": {
     "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py": {
-      "205": 220,
-      "206": 221,
-      "212": 227
+      "205": 219,
+      "206": 220,
+      "212": 226
     }
   }
 }
