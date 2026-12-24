@@ -59,8 +59,11 @@ conformance. Zero measured pairs produce a null rate.
 
 Canvas measurements preserve native draw calls and current RGBA pixel witnesses;
 paint contrast is computed before raster antialiasing, whose alpha is recorded
-separately. Overlapping series can be measured through native named legend
-buttons using keyboard isolation, with restoration and PNG evidence. This is also
+separately. Rotated axis titles use the full canvas transform and the same pixel
+witness. Non-monotonic gradient text is measured from native clip pixels against
+the unchanged 4.5 / 3 thresholds. A draw call without matching bitmap pixels
+stays `NOT_VERIFIABLE`. Overlapping series can be measured through native named legend
+buttons, including table legends, using keyboard isolation, with restoration and PNG evidence. This is also
 an observable route to series identity without relying on color. Re-run affected
 layout acceptance whenever an accessibility fix changes geometry or typography.
 

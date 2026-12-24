@@ -862,7 +862,7 @@ const buttons={allTextContents:async()=>labels,nth:index=>({
  focus:async()=>{focused=index;},evaluate:async()=>focused===index,
 })};
 const rows={locator:()=>buttons,evaluateAll:async()=>active};
-const root={locator:()=>rows};
+const root={locator:()=>rows,count:async()=>1,first(){return this;},scrollIntoViewIfNeeded:async()=>{}};
 const page={locator:selector=>selector==='[data-viz-panel-key]'?{evaluateAll:async()=>['panel-8807']}:root,
  keyboard:{press:async()=>{active=active.length===1?[...labels]:[labels[focused]];}},
  waitForTimeout:async()=>{},evaluate:async()=>[],

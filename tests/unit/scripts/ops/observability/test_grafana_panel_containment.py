@@ -674,6 +674,31 @@ console.log(JSON.stringify({text,graphic:graphicsMeasurementsFromDom().pairs[0]}
     assert result["graphic"]["ratio"] == pytest.approx(5.280822809644651)
 
 
+def test_nonmonotonic_gradient_pixels_keep_published_thresholds() -> None:
+    output = _node_eval("""
+const {gradientContrastFromClipPixels}=require(process.argv[1]);
+const width=8,height=6;
+const fill=(rgb, textRgb, textAt)=>{
+  const pixels=new Uint8ClampedArray(width*height*4);
+  for(let y=0;y<height;y++) for(let x=0;x<width;x++){
+    const i=(y*width+x)*4; pixels.set([...(textAt(x,y)?textRgb:rgb),255], i);
+  }
+  return pixels;
+};
+const pass=gradientContrastFromClipPixels(fill([226,7,4],[247,247,247],(x,y)=>x<2&&y<2),width,height,'rgb(247, 247, 247)',3);
+const fail=gradientContrastFromClipPixels(fill([220,220,220],[200,200,200],(x,y)=>x<2&&y<2),width,height,'rgb(200, 200, 200)',4.5);
+const empty=gradientContrastFromClipPixels(new Uint8ClampedArray(width*height*4),width,height,'rgb(247, 247, 247)',3);
+console.log(JSON.stringify({pass,fail,empty}));
+""")
+    result = json.loads(output)
+    assert result["pass"]["status"] == "PASS"
+    assert result["pass"]["ratio"] >= 3
+    assert result["fail"]["status"] == "FAIL"
+    assert result["fail"]["ratio"] < 4.5
+    assert result["empty"]["status"] == "NOT_VERIFIABLE"
+    assert result["empty"]["ratio"] is None
+
+
 def test_canvas_contrast_uses_observed_paint_and_records_raster_alpha() -> None:
     """Antialiasing is evidence, while missing/composited paint cannot pass."""
     output = _node_eval(
@@ -695,6 +720,14 @@ if(absent.ratio!==null||absent.status!=='NOT_VERIFIABLE')throw Error('Absent pix
 calls[0].alpha=.5;
 const unsupported=canvasEvidenceFromDom()[0].measurements.pairs.text[0];
 if(unsupported.ratio!==null||unsupported.status!=='NOT_VERIFIABLE')throw Error('Unsupported paint passed');
+calls[0].alpha=1;
+pixels.set([0,0,0,96],index);
+calls[0].rotated=true;
+const rotated=canvasEvidenceFromDom()[0].measurements.pairs.text[0];
+if(rotated.ratio!==21||rotated.status!=='PASS'||!rotated.pixelWitness)throw Error(JSON.stringify(rotated));
+pixels.fill(0);
+const rotatedAbsent=canvasEvidenceFromDom()[0].measurements.pairs.text[0];
+if(rotatedAbsent.ratio!==null||rotatedAbsent.status!=='NOT_VERIFIABLE')throw Error('Absent rotated pixels passed');
 process.stdout.write('ok');
 """
     )

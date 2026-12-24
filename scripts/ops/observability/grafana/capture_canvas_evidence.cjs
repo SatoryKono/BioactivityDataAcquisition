@@ -17,10 +17,15 @@ function observeCanvasDrawing() {
         transform:Array.from(this.getTransform().toFloat64Array())};
       if(method.endsWith('Text')) {
         const metrics=this.measureText(value.text), t=this.getTransform();
-        value.bounds={x:t.a*(Number(args[1])-metrics.actualBoundingBoxLeft)+t.e,
-          y:t.d*(Number(args[2])-metrics.actualBoundingBoxAscent)+t.f,
-          width:t.a*(metrics.actualBoundingBoxLeft+metrics.actualBoundingBoxRight),
-          height:t.d*(metrics.actualBoundingBoxAscent+metrics.actualBoundingBoxDescent)};
+        const left=Number(args[1])-metrics.actualBoundingBoxLeft;
+        const right=Number(args[1])+metrics.actualBoundingBoxRight;
+        const top=Number(args[2])-metrics.actualBoundingBoxAscent;
+        const bottom=Number(args[2])+metrics.actualBoundingBoxDescent;
+        const corners=[[left,top],[right,top],[left,bottom],[right,bottom]].map(([x,y])=>({
+          x:t.a*x+t.c*y+t.e, y:t.b*x+t.d*y+t.f}));
+        const xs=corners.map(c=>c.x), ys=corners.map(c=>c.y);
+        const minX=Math.min(...xs), minY=Math.min(...ys);
+        value.bounds={x:minX,y:minY,width:Math.max(...xs)-minX,height:Math.max(...ys)-minY};
         value.rotated=t.b!==0 || t.c!==0;
       }
       if(!records.has(this.canvas))records.set(this.canvas,new Map());
@@ -93,12 +98,12 @@ function canvasEvidenceFromDom() {
       const pair={panel:ctx.panel,element:'canvas '+call.method,text:call.text,foreground:color?.slice(0,3),background:ctx.background,
         method:'native pre-antialias paint verified by current RGBA pixel and adjacent background',threshold:text?4.5:3,
         ratio:null,status:'NOT_VERIFIABLE',pixelWitness:null};
-      if(color?.[3]!==1||call.alpha!==1||call.composition!=='source-over'||ctx.unsupported||call.rotated) {
+      if(color?.[3]!==1||call.alpha!==1||call.composition!=='source-over'||ctx.unsupported) {
         pair.reason='unsupported canvas paint/compositing/background';return pair;
       }
       if(text)this.font(call,pair);
       const bounds=text?call.bounds:{x:0,y:0,width:ctx.width,height:ctx.height};
-      if(!bounds){pair.reason='text bounds missing';return pair;}
+      if(!bounds || !(bounds.width>0) || !(bounds.height>0)){pair.reason='text bounds missing';return pair;}
       const witness=this.witness(ctx,color,bounds);
       if(!witness){pair.reason='no visible matching native paint with adjacent background in current bitmap';return pair;}
       pair.pixelWitness=witness;pair.ratio=this.contrast(color.slice(0,3),ctx.background);
@@ -129,22 +134,78 @@ function canvasEvidenceFromDom() {
       status:'REQUIRES_CLASSIFICATION',pixelData:canvas.toDataURL('image/png')};
   });
 }
+async function revealRequiredPanel(page, id) {
+  const selector=`[data-viz-panel-key="${id}"]`;
+  const locate=()=>page.locator(selector);
+  if(await locate().count()) {
+    await locate().first().scrollIntoViewIfNeeded().catch(()=>{});
+    return locate();
+  }
+  const height=await page.evaluate(()=>{
+    const marked=document.querySelector('[data-bioetl-capture-scroll]');
+    if(marked) return marked.scrollHeight||0;
+    const candidates=[...document.querySelectorAll('*')].filter(el=>{
+      const r=el.getBoundingClientRect();
+      return r.width>0 && r.height>0 && el.clientHeight<=innerHeight+2 && el.scrollHeight>el.clientHeight+2
+        && el.querySelectorAll('[data-viz-panel-key]').length>1;
+    }).sort((a,b)=>b.querySelectorAll('[data-viz-panel-key]').length-a.querySelectorAll('[data-viz-panel-key]').length);
+    const scroller=candidates.find(candidate=>{
+      const before=candidate.scrollTop; candidate.scrollTop=1;
+      const scrollable=candidate.scrollTop>0; candidate.scrollTop=before;
+      return scrollable;
+    }) || document.scrollingElement;
+    return scroller?.scrollHeight||0;
+  });
+  for(let y=0;y<=height;y+=400){
+    await page.evaluate((position)=>{
+      const marked=document.querySelector('[data-bioetl-capture-scroll]');
+      const candidates=[...document.querySelectorAll('*')].filter(el=>{
+        const r=el.getBoundingClientRect();
+        return r.width>0 && r.height>0 && el.clientHeight<=innerHeight+2 && el.scrollHeight>el.clientHeight+2
+          && el.querySelectorAll('[data-viz-panel-key]').length>1;
+      }).sort((a,b)=>b.querySelectorAll('[data-viz-panel-key]').length-a.querySelectorAll('[data-viz-panel-key]').length);
+      const scroller=marked || candidates.find(candidate=>{
+        const before=candidate.scrollTop; candidate.scrollTop=1;
+        const scrollable=candidate.scrollTop>0; candidate.scrollTop=before;
+        return scrollable;
+      }) || document.scrollingElement;
+      if(scroller) scroller.scrollTop=Math.min(position, scroller.scrollHeight||position);
+    }, y);
+    await page.waitForTimeout(200);
+    if(await locate().count()){
+      await locate().first().scrollIntoViewIfNeeded().catch(()=>{});
+      return locate();
+    }
+  }
+  return null;
+}
 /** Verify a non-color route to each plotted series through native keyboard controls. */
 async function captureSeriesControls(page, {dashboard, outputDir, pngEvidence, timeout}) {
   const fs=require('node:fs'),path=require('node:path');
-  const ids=await page.locator('[data-viz-panel-key]').evaluateAll(els=>els.filter(el=>el.querySelector('canvas')).map(el=>el.dataset.vizPanelKey));
+  const ids=(dashboard.requiredPanels||[])
+    .filter(p=>(p.effectiveType??p.type)==='timeseries')
+    .map(p=>`panel-${p.id}`);
   const results=[];
   for(const id of ids){
-    if(!dashboard.requiredPanels.some(p=>p.id===Number(id.replace('panel-',''))&&(p.effectiveType??p.type)==='timeseries'))continue;
-    const panel=page.locator(`[data-viz-panel-key="${id}"]`);
-    const rows=panel.locator('[data-testid^="data-testid VizLegend series "]');
-    const labels=await rows.locator('button').allTextContents();
+    const panel=await revealRequiredPanel(page, id);
+    if(!panel || !(await panel.count()))continue;
+    const named=panel.locator('[data-testid^="data-testid VizLegend series "]');
+    let rows=named;
+    let buttons=named.locator('button');
+    let labels=await buttons.allTextContents();
+    if(labels.length<2){
+      // Table legends expose the same keyboard buttons without VizLegend series test ids.
+      buttons=panel.locator('button[class*="LegendLabel"]');
+      rows=buttons;
+      labels=await buttons.allTextContents();
+    }
     if(labels.length<2)continue;
+    const activeLabels=async()=>rows.evaluateAll(els=>els.filter(el=>!el.className.includes('LegendLabelDisabled')).map(el=>(el.matches('button')?el:el.querySelector('button'))?.textContent));
     const entries=[];
     for(let index=0;index<labels.length;index++){
-      const button=rows.locator('button').nth(index);
+      const button=buttons.nth(index);
       await button.focus();await page.keyboard.press('Enter');await page.waitForTimeout(250);
-      const active=await rows.evaluateAll(els=>els.filter(el=>!el.className.includes('LegendLabelDisabled')).map(el=>el.querySelector('button')?.textContent));
+      const active=await activeLabels();
       const focused=await button.evaluate(el=>document.activeElement===el);
       const canvas=await page.evaluate(canvasEvidenceFromDom);
       const file=path.join(outputDir,'series',dashboard.uid,id,`${String(index).padStart(3,'0')}.png`);
@@ -152,7 +213,7 @@ async function captureSeriesControls(page, {dashboard, outputDir, pngEvidence, t
       const png=await require('./native_browser_zoom.cjs').captureElementScreenshot(page,panel,
         {path:file,timeout,animations:'disabled'});
       await button.focus();await page.keyboard.press('Enter');await page.waitForTimeout(250);
-      const restored=await rows.evaluateAll(els=>els.filter(el=>!el.className.includes('LegendLabelDisabled')).map(el=>el.querySelector('button')?.textContent));
+      const restored=await activeLabels();
       entries.push({label:labels[index],canvas:canvas.filter(c=>c.panel===id),method:'native legend button focus + Enter isolates one named series; Enter restores all',focused,active,restored,
         status:focused&&active.length===1&&active[0]===labels[index]&&JSON.stringify(restored)===JSON.stringify(labels)?'PASS':'FAIL',
         file:path.relative(outputDir,file),...pngEvidence(png)});

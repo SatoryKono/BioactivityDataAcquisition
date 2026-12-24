@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-24T12:13:32.970459+00:00",
+  "generated_at": "2026-12-24T13:27:59.849262+00:00",
   "summary": {
     "total_scripts": 811,
     "status_counts": {
@@ -27082,7 +27082,7 @@
           "path": "tests/unit/scripts/ops/observability/test_dashboard_audit_plan_remediation.py",
           "line": 12,
           "source_group": "tests",
-          "text": "from scripts.ops.observability.grafana._v2_model_parity import _layout"
+          "text": "from scripts.ops.observability.grafana._v2_model_parity import _field_config, _layout"
         }
       ],
       "owner": "@bioetl-observability",
@@ -28170,13 +28170,13 @@
         },
         {
           "path": "docs/03-guides/dashboards/README.md",
-          "line": 108,
+          "line": 111,
           "source_group": "docs",
           "text": "`python -m scripts.ops.observability.grafana.render_nav_bus --adaptive-profile`."
         },
         {
           "path": "docs/03-guides/dashboards/README.md",
-          "line": 296,
+          "line": 299,
           "source_group": "docs",
           "text": "`scripts/ops/observability/grafana/render_nav_bus.py` on Replay Readiness,"
         },
@@ -28272,11 +28272,11 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 24,
+      "reference_count": 25,
       "references": [
         {
           "path": "docs/03-guides/dashboards/README.md",
-          "line": 114,
+          "line": 117,
           "source_group": "docs",
           "text": "Render this profile with `python -m scripts.ops.observability.grafana.rerender_grafana_screenshots --dashboard-profile adaptive --fallback playwright`."
         },
@@ -28652,7 +28652,7 @@
         },
         {
           "path": "docs/03-guides/dashboards/README.md",
-          "line": 289,
+          "line": 292,
           "source_group": "docs",
           "text": "- On Linux, `setup_grafana_screenshot_runtime.sh` is the canonical bootstrap"
         },

@@ -2517,6 +2517,163 @@ function accessibilityMeasurementsFromDom() {
       url: location.href, pairs};
 }
 
+function parseCssRgb(value) {
+  const parts = String(value || '').match(/[\d.]+/g)?.map(Number);
+  return parts && parts.length >= 3 ? parts.slice(0, 3) : null;
+}
+
+function relativeLuminance(rgb) {
+  return rgb.map((v) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+}
+
+function contrastRatio(fg, bg) {
+  const lighter = Math.max(relativeLuminance(fg), relativeLuminance(bg));
+  const darker = Math.min(relativeLuminance(fg), relativeLuminance(bg));
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function gradientContrastFromClipPixels(pixels, width, height, cssFg, threshold) {
+  // WCAG sample: CSS foreground against locally flat fill pixels.
+  // Antialiased fringe is recorded separately and is not the background.
+  // Thresholds stay 4.5 / 3; missing fill remains NOT_VERIFIABLE.
+  const fg = parseCssRgb(cssFg);
+  if (!fg || !width || !height) {
+    return {status: 'NOT_VERIFIABLE', reason: 'gradient clip or foreground unavailable', ratio: null};
+  }
+  const at = (x, y) => {
+    const i = (y * width + x) * 4;
+    return [pixels[i], pixels[i + 1], pixels[i + 2]];
+  };
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const glyph = Array.from({length: height}, () => Array(width).fill(false));
+  const textPixels = [];
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const rgb = at(x, y);
+      if (dist(rgb, fg) <= 28) {
+        glyph[y][x] = true;
+        textPixels.push({x, y, rgb});
+      }
+    }
+  }
+  const touchesGlyph = (x, y) => {
+    for (let dy = -1; dy <= 1; dy += 1) {
+      for (let dx = -1; dx <= 1; dx += 1) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+        if (glyph[ny][nx]) return true;
+      }
+    }
+    return false;
+  };
+  const seeds = [];
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (!glyph[y][x] && !touchesGlyph(x, y)) seeds.push(at(x, y));
+    }
+  }
+  if (!textPixels.length || !seeds.length) {
+    return {status: 'NOT_VERIFIABLE', reason: 'text or fill pixels not separable', ratio: null};
+  }
+  const median = (values) => {
+    const sorted = [...values].sort((a, b) => a - b);
+    return sorted[Math.floor(sorted.length / 2)];
+  };
+  const fillMedian = [0, 1, 2].map((channel) => median(seeds.map((rgb) => rgb[channel])));
+  const fillPixels = [];
+  let fringePixelCount = 0;
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const rgb = at(x, y);
+      if (dist(rgb, fg) <= 28) continue;
+      if (dist(rgb, fillMedian) <= 24) fillPixels.push({x, y, rgb});
+      else fringePixelCount += 1;
+    }
+  }
+  if (!fillPixels.length) {
+    return {status: 'NOT_VERIFIABLE', reason: 'text or fill pixels not separable', ratio: null};
+  }
+  let worst = null;
+  for (const pixel of fillPixels) {
+    const ratio = contrastRatio(fg, pixel.rgb);
+    if (!worst || ratio < worst.ratio) worst = {...pixel, ratio};
+  }
+  return {
+    status: worst.ratio >= threshold ? 'PASS' : 'FAIL',
+    reason: null,
+    ratio: worst.ratio,
+    background: worst.rgb,
+    effectiveForeground: fg,
+    pixelWitness: {foreground: {rgb: fg}, background: worst, fringePixelCount, fillPixelCount: fillPixels.length},
+    ratioMethod: 'native clip pixels; minimum CSS-foreground contrast against locally flat fill',
+  };
+}
+
+async function decodePngPixels(page, buffer) {
+  const dataUrl = `data:image/png;base64,${buffer.toString('base64')}`;
+  return page.evaluate(async (src) => {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const ctx = canvas.getContext('2d', {willReadFrequently: true});
+    ctx.drawImage(img, 0, 0);
+    const {data, width, height} = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    return {width, height, pixels: Array.from(data)};
+  }, dataUrl);
+}
+
+async function refineGradientPixelMeasurements(page, measurements) {
+  const pending = (measurements?.pairs || []).filter(
+    (pair) => pair.reason === 'background image or gradient requires pixel measurement' && pair.bbox,
+  );
+  if (!pending.length) return measurements;
+  const viewport = await page.evaluate(() => ({width: innerWidth, height: innerHeight}));
+  const {capturePageScreenshot} = require('./native_browser_zoom.cjs');
+  for (const pair of pending) {
+    const pad = 1;
+    const x = Math.max(0, Math.floor(pair.bbox.x - pad));
+    const y = Math.max(0, Math.floor(pair.bbox.y - pad));
+    const right = Math.min(viewport.width, Math.ceil(pair.bbox.x + pair.bbox.width + pad));
+    const bottom = Math.min(viewport.height, Math.ceil(pair.bbox.y + pair.bbox.height + pad));
+    if (right - x < 2 || bottom - y < 2) continue;
+    try {
+      const png = await capturePageScreenshot(page, {
+        clip: {x, y, width: right - x, height: bottom - y},
+        animations: 'disabled',
+      });
+      const decoded = await decodePngPixels(page, png);
+      const measured = gradientContrastFromClipPixels(
+        decoded.pixels, decoded.width, decoded.height, pair.foreground, pair.threshold,
+      );
+      if (measured.ratio == null) {
+        pair.reason = measured.reason;
+        continue;
+      }
+      pair.ratio = measured.ratio;
+      pair.status = measured.status;
+      pair.reason = null;
+      pair.background = measured.background;
+      pair.effectiveForeground = measured.effectiveForeground;
+      pair.pixelWitness = measured.pixelWitness;
+      pair.ratioMethod = measured.ratioMethod;
+    } catch (error) {
+      pair.reason = `gradient pixel measurement failed: ${error?.message ?? error}`;
+    }
+  }
+  return measurements;
+}
+
+async function collectAccessibilityMeasurements(page) {
+  return refineGradientPixelMeasurements(page, await page.evaluate(accessibilityMeasurementsFromDom));
+}
+
 function graphicsMeasurementsFromDom() {
   const rgba = (value) => {
     const parts = String(value).match(/[\d.]+/g)?.map(Number);
@@ -2572,7 +2729,7 @@ function graphicsMeasurementsFromDom() {
 }
 
 async function collectVerifiedRenderContext(page, dashboard) {
-  dashboard.accessibilityMeasurements = await page.evaluate(accessibilityMeasurementsFromDom);
+  dashboard.accessibilityMeasurements = await collectAccessibilityMeasurements(page);
   dashboard.graphicsMeasurements = await page.evaluate(graphicsMeasurementsFromDom);
   dashboard.requestedViewport = { ...CONFIG.viewport };
   const native = page.nativeZoomEvidence;
@@ -2885,7 +3042,7 @@ async function renderDashboard(page, dashboard, index, total) {
         return {terminal,
           typography: await collectTypographyValidation(page, {...dashboard,
             requiredPanels: dashboard.requiredPanels.filter(panel => visibleIds.has(panel.id))}),
-          text: await page.evaluate(accessibilityMeasurementsFromDom),
+          text: await collectAccessibilityMeasurements(page),
           graphics: await page.evaluate(graphicsMeasurementsFromDom),
           canvas: await page.evaluate(canvasEvidenceFromDom)};
       }});
@@ -3124,6 +3281,9 @@ module.exports = {
   graphicsMeasurementsFromDom,
   browserAndKioskStateFromDom,
   accessibilityMeasurementsFromDom,
+  collectAccessibilityMeasurements,
+  gradientContrastFromClipPixels,
+  refineGradientPixelMeasurements,
   classifyPanelTerminalEvidence,
   finalizeStalledEmptyQueryPanels,
   evaluateContainmentResults,

@@ -9,7 +9,7 @@ import pytest
 from scripts.ops.observability.grafana._audit_presentation import (
     stamp_audit_presentation,
 )
-from scripts.ops.observability.grafana._v2_model_parity import _layout
+from scripts.ops.observability.grafana._v2_model_parity import _field_config, _layout
 
 pytestmark = pytest.mark.unit
 
@@ -111,3 +111,33 @@ def test_expanded_coverage_row_matches_grafana_v2_wire_order():
     expected = layout["spec"]["rows"][0]["spec"]["layout"]["spec"]["items"]
     assert wire_order == [item["spec"]["element"]["name"] for item in expected]
     assert {p["id"]: p["targets"] for p in row["panels"]} == queries
+
+
+def test_v2_range_mapping_treats_null_to_as_omitted_unbounded_end():
+    shipped = {
+        "overrides": [
+            {
+                "properties": [
+                    {
+                        "id": "mappings",
+                        "value": [
+                            {
+                                "type": "range",
+                                "options": {
+                                    "from": 72,
+                                    "to": None,
+                                    "result": {"text": "CRIT", "color": "red"},
+                                },
+                            }
+                        ],
+                    }
+                ]
+            }
+        ]
+    }
+    omitted = deepcopy(shipped)
+    omitted["overrides"][0]["properties"][0]["value"][0]["options"].pop("to")
+    numeric = deepcopy(omitted)
+    numeric["overrides"][0]["properties"][0]["value"][0]["options"]["to"] = 72
+    assert _field_config(shipped) == _field_config(omitted)
+    assert _field_config(shipped) != _field_config(numeric)

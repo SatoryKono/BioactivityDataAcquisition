@@ -5,6 +5,18 @@ from __future__ import annotations
 import copy
 
 
+def _drop_unbounded_range_to(mappings: object) -> None:
+    """Grafana v2 omits range `to` when the shipped mapping stores JSON null."""
+    if not isinstance(mappings, list):
+        return
+    for mapping in mappings:
+        if not isinstance(mapping, dict):
+            continue
+        options = mapping.get("options")
+        if isinstance(options, dict) and "to" in options and options["to"] is None:
+            options.pop("to")
+
+
 def _field_config(value: dict) -> dict:
     result = copy.deepcopy(value)
     defaults = result.setdefault("defaults", {})
@@ -13,6 +25,13 @@ def _field_config(value: dict) -> dict:
     for key in ("links", "mappings"):
         if defaults.get(key) == []:
             defaults.pop(key)
+    # Unbounded range ends are the same visualization whether stored as null
+    # or omitted. A numeric `to` stays exact and is never dropped.
+    _drop_unbounded_range_to(defaults.get("mappings"))
+    for override in result["overrides"]:
+        for prop in override.get("properties", []):
+            if prop.get("id") == "mappings":
+                _drop_unbounded_range_to(prop.get("value"))
     thresholds = [defaults.get("thresholds", {})]
     thresholds.extend(
         p.get("value", {})
