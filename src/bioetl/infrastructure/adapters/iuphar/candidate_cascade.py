@@ -6,6 +6,7 @@ import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from types import MappingProxyType
 
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.reference_ids import agreed_target_id
@@ -48,6 +49,8 @@ class CandidateCascade:
     reviews: Mapping[str, OwnerReview]
     protein_classes: ProteinClassCatalog | None = None
     composite_reviews: Mapping[str, OwnerReview] | None = None
+    # Current main admits no independent packet. #15158 may publish one later.
+    independent_evidence: Mapping[str, frozenset[str]] = MappingProxyType({})
 
     @staticmethod
     def _terminal(prior: dict[str, object], reason: str) -> dict[str, str | None]:
@@ -88,15 +91,17 @@ class CandidateCascade:
         prior = json.loads(raw)
         if not isinstance(prior, dict):
             return {}
-        if review is not None and review.blocked_evidence:
-            # No independent review packet is admitted for this immutable release.
-            # Preserve the exact reason and forbid every cascade step, including mode.
+        blocked = review.blocked_evidence if review is not None else frozenset()
+        independent = self._independent_for(row, review)
+        if blocked and review is not None:
             prior["owner_review_hold"] = {
                 "reason": review.reason,
                 "decision_id": review.request.decision_id,
-                "blocked_evidence": sorted(review.blocked_evidence),
+                "blocked_evidence": sorted(blocked),
             }
-            return self._terminal(prior, "OWNER_REVIEW_HOLD")
+            # Frozen parent mode cannot prove independence from a held decision.
+            if not independent:
+                return self._terminal(prior, "OWNER_REVIEW_HOLD")
         scope = component_scope(row)
         if scope is None:
             return self._terminal(
@@ -107,7 +112,30 @@ class CandidateCascade:
             )
         if row.get("target_subclass_status") != "unassigned":
             return self._terminal(prior, "SUBCLASS_REVIEW_REQUIRED")
-        return self._project_subclass(row, prior, scope, composite=composite)
+        projected = self._project_subclass(
+            row,
+            prior,
+            scope,
+            composite=composite,
+            blocked=blocked,
+            independent=independent,
+        )
+        if blocked and "target_working_subclass" not in projected:
+            return self._terminal(prior, "OWNER_REVIEW_HOLD")
+        return projected
+
+    def _independent_for(
+        self, row: Mapping[str, object], review: OwnerReview | None
+    ) -> frozenset[str]:
+        """Admit only explicitly listed independent digests, never the blocked hash."""
+        if review is None or not review.blocked_evidence:
+            return frozenset()
+        listed = self.independent_evidence.get(str(row.get("target_id")), frozenset())
+        return frozenset(
+            digest
+            for digest in listed
+            if review.allows_evidence(digest, independent=listed)
+        )
 
     @staticmethod
     def _preserve_existing_hold(
@@ -135,6 +163,8 @@ class CandidateCascade:
         scope: Mapping[str, str],
         *,
         composite: bool,
+        blocked: frozenset[str] = frozenset(),
+        independent: frozenset[str] = frozenset(),
     ) -> dict[str, str | None]:
         """Select and serialize a hit only after owner and identity guards pass."""
         class_hit = (
@@ -143,18 +173,26 @@ class CandidateCascade:
             else None
         )
         details: dict[str, object] = {}
-        hit: Hit | None
+        hit: Hit | None = None
         parent_projection: dict[str, str] = {}
         if class_hit is not None:
             classification = self._class_hit(row, class_hit)
             if classification is None:
                 return self._terminal(prior, "PARENT_REVIEW_REQUIRED")
             hit, details, parent_projection = classification
-        else:
+            digest = evidence_digest({**row, **parent_projection}, hit)
+            if blocked and digest not in independent:
+                hit = None
+                class_hit = None
+                details = {}
+                parent_projection = {}
+        if class_hit is None:
             hit = self.resolver.resolve(
                 row,
                 composite=composite,
                 protein=Protein.from_joined(row) if composite else None,
+                blocked=blocked,
+                independent=independent,
             )
         if hit is None:
             reason = (

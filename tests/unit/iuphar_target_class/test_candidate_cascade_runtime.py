@@ -35,6 +35,7 @@ from bioetl.infrastructure.adapters.iuphar import IupharTargetClassificationAdap
 from bioetl.infrastructure.adapters.iuphar.candidate_cascade import (
     load_candidate_cascade,
 )
+from iuphar_target_class.cascade_fallback import Hit, evidence_digest
 from tests.unit.iuphar_target_class.class_review_helpers import load_review_profile
 
 pytestmark = pytest.mark.unit
@@ -468,3 +469,48 @@ def test_exact_reviewed_membership_synchronizes_array_only_in_v40(
     assert not valid_effective_subclasses(
         {**row, "effective_subclasses": '["Hydrolase"]'}, projection_version="1.2.0"
     )
+
+
+def test_hold_cascade_requires_independent_direct_evidence(candidate):
+    review = candidate.reviews["CHEMBL2865"]
+    row = {
+        **_input(candidate),
+        "effective_class": "Enzyme",
+        "target_ec_numbers": "3.1.1.1",
+    }
+    held = replace(
+        candidate, reviews={**dict(candidate.reviews), "CHEMBL99999": review}
+    )
+    blocked = held.project(row, composite=False)
+    assert set(blocked) == {"target_subclass_evidence"}
+    evidence = json.loads(blocked["target_subclass_evidence"])
+    assert evidence["owner_review_hold"]["reason"] == review.reason
+    assert evidence["candidate_step8"]["reason"] == "OWNER_REVIEW_HOLD"
+    hit = Hit("Hydrolase", 2, "3.1.1.1")
+    digest = evidence_digest(row, hit)
+    admitted = replace(
+        held,
+        independent_evidence={
+            **dict(held.independent_evidence),
+            "CHEMBL99999": frozenset({digest}),
+        },
+    )
+    after = admitted.project(row, composite=False)
+    assert after["target_working_subclass"] == "Hydrolase"
+    held_evidence = json.loads(after["target_subclass_evidence"])
+    assert held_evidence["owner_review_hold"]["reason"] == review.reason
+    reused = replace(
+        held,
+        independent_evidence={"CHEMBL99999": review.blocked_evidence},
+    )
+    assert "target_working_subclass" not in reused.project(row, composite=False)
+    mode = replace(
+        held,
+        independent_evidence={
+            "CHEMBL99999": frozenset(
+                {evidence_digest(row, Hit("Hydrolase", 7, "frozen_parent_mode"))}
+            )
+        },
+    )
+    unlabeled = {**row, "target_ec_numbers": None}
+    assert "target_working_subclass" not in mode.project(unlabeled, composite=False)

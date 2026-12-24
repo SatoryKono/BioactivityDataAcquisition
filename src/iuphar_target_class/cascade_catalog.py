@@ -88,6 +88,29 @@ class Catalog:
             return "BROAD_TO_SPECIFIC_CANDIDATE"
         return "DIFFERENT_SPECIFIC_LABEL_HOLD"
 
+    def canonical_pair_disposition(
+        self,
+        parent: str | None,
+        working: str | None,
+        labels: Sequence[str],
+    ) -> str:
+        """Classify a parent/array/scalar triple without scientific admission."""
+        if parent is None:
+            return (
+                "UNKNOWN_CLASS_NONEMPTY_SUBCLASS" if working or labels else "NULL_HOLD"
+            )
+        if any(self.parents.get(label) != parent for label in labels):
+            return "PARENT_OR_UNADMITTED_LABEL_CONFLICT"
+        if working is None:
+            return "MISSING_SCALAR" if labels else "NULL_HOLD"
+        if self.parents.get(working) != parent:
+            return "PARENT_OR_UNADMITTED_LABEL_CONFLICT"
+        if labels and working not in labels:
+            return "DIFFERENT_SPECIFIC_LABEL_HOLD"
+        if labels and labels != [working]:
+            return "ARRAY_SCALAR_MISMATCH"
+        return "COMPATIBLE_PAIR"
+
     @classmethod
     def load(cls, raw: bytes, policy: CandidatePolicy) -> Catalog:
         data = raw.replace(b"\r\n", b"\n")

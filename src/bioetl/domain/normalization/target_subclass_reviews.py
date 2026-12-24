@@ -214,6 +214,10 @@ _REVIEWS = {
             form="Synaptic vesicular amine transporter"
         ),
     ),
+    # RF-004 remaining SLC: exact component reviews already admit the family
+    # array; V4 working membership fills the scalar from that independent form.
+    "CHEMBL2865": ("Transporter", TRANSPORTER_REVIEWS["CHEMBL2865"]),
+    "CHEMBL3770": ("Transporter", TRANSPORTER_REVIEWS["CHEMBL3770"]),
 }
 
 

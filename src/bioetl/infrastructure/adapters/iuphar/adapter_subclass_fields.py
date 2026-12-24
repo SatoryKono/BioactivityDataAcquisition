@@ -24,6 +24,7 @@ from iuphar_target_class.bioetl_input import allows_preliminary_ec
 from iuphar_target_class.effective_policy import candidate_local_projection
 from iuphar_target_class.pipeline import BatchResult, RowResult
 from iuphar_target_class.reviewed_enzyme_evidence import ReviewedEnzymeEvidence
+from iuphar_target_class.subclass_locals import reviewed_working_after_normalized_class
 
 from .candidate_cascade import CandidateCascade
 from .channel_priority_projection import channel_priority_evidence
@@ -100,6 +101,14 @@ class SubclassProjection:
             extra.update(
                 candidate_local_projection(result.projection.get("local_class"))
             )
+            extra.update(
+                reviewed_working_after_normalized_class(
+                    item.business_data,
+                    row,
+                    {**result.projection, **extra},
+                    review_rules=curated.RULE,
+                )
+            )
         if self.include_ec:
             parent = row.result.effective_class if row else None
             add_enzyme_fields(
@@ -125,6 +134,10 @@ class SubclassProjection:
         self, business: Mapping[str, object], projection: Mapping[str, object]
     ) -> dict[str, str | None]:
         row = {**business, **projection}
+        # INTEGRATION_REMAINDER #15158: after the RF-003 merge, admitted
+        # APPLY/HOLD/REJECT reasons replace the frozen 979 HOLD baseline.
+        # Order stays owner → curated RF-002 → cascade. The 71-ID overlap
+        # reconciliation uses those admitted decisions.
         if self.candidate_cascade is not None:
             owner = self.candidate_cascade.project_owner(row, composite=self.composite)
             if owner is not None:
