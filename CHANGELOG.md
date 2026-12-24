@@ -34,6 +34,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Target 4.0.0 owner write (#15230):** schema check `subclass_decision`
+  uses the physical `owner_layer`, and a refused owner hold is sealed
+  before candidate write. Isolated V40 no longer quarantines the rest of
+  a Silver batch after a qualified owner row.
+
 - **IUPHAR shadow qualification (#14343):** capture the RF-004 and RF-005
   candidate projections in the native evidence store while the shadow
   table uses contract `3.0.0`.

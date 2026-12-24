@@ -178,6 +178,7 @@ def build_target_effective_subclass_model(
         "__module__": module,
         "__doc__": "Versioned effective Enzyme and Transporter subclasses.",
         "effective_subclass": effective_subclass,
+        "_owner_layer": owner_layer,
         EFFECTIVE_SUBCLASS_MARKER: pa.Field(
             nullable=True,
             isin=[version],
@@ -224,7 +225,13 @@ def build_target_classification_subclass_model(
             valid_subclass_decision,
         )
 
-        return _check_target_rows(frame, valid_subclass_decision)
+        owner_layer = getattr(_cls, "_owner_layer", None)
+        predicate = (
+            valid_subclass_decision
+            if owner_layer is None
+            else partial(valid_subclass_decision, owner_layer=owner_layer)
+        )
+        return _check_target_rows(frame, predicate)
 
     namespace: dict[str, object] = {
         "__annotations__": dict.fromkeys(TARGET_CLASSIFICATION_V34_FIELDS, Series[str]),
