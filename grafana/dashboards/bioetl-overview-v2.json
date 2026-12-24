@@ -2908,6 +2908,102 @@
                       "type": "color-text",
                       "wrapText": false
                     }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "OK": {
+                            "text": "OK",
+                            "color": "semi-dark-green"
+                          },
+                          "HEALTHY": {
+                            "text": "HEALTHY",
+                            "color": "green"
+                          },
+                          "WARN": {
+                            "text": "WARN",
+                            "color": "text"
+                          },
+                          "DEGRADED": {
+                            "text": "DEGRADED",
+                            "color": "orange"
+                          },
+                          "ERROR": {
+                            "text": "ERROR",
+                            "color": "red"
+                          },
+                          "FAIL": {
+                            "text": "FAIL",
+                            "color": "red"
+                          },
+                          "FAILING": {
+                            "text": "FAILING",
+                            "color": "red"
+                          },
+                          "CRIT": {
+                            "text": "CRIT",
+                            "color": "red"
+                          },
+                          "UNKNOWN": {
+                            "text": "UNKNOWN",
+                            "color": "text"
+                          },
+                          "N/A": {
+                            "text": "N/A",
+                            "color": "text"
+                          },
+                          "—": {
+                            "text": "NOT PROBED",
+                            "color": "text"
+                          },
+                          "SELECT RUN": {
+                            "text": "SELECT RUN",
+                            "color": "text"
+                          },
+                          "NO RUNS": {
+                            "text": "NO RUNS",
+                            "color": "text"
+                          },
+                          "INCOMPLETE": {
+                            "text": "INCOMPLETE",
+                            "color": "text"
+                          },
+                          "SOURCE TIMEOUT": {
+                            "text": "SOURCE TIMEOUT",
+                            "color": "orange"
+                          },
+                          "SOURCE QUEUE": {
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
+                          },
+                          "SOURCE ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "QUERY ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "Source unavailable": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          }
+                        }
+                      },
+                      {
+                        "type": "special",
+                        "options": {
+                          "match": "null",
+                          "result": {
+                            "text": "UNKNOWN",
+                            "color": "text"
+                          }
+                        }
+                      }
+                    ]
                   }
                 ]
               },
@@ -3537,7 +3633,7 @@
                   "options": {
                     "pattern": "^OK.*",
                     "result": {
-                      "color": "green"
+                      "color": "semi-dark-green"
                     }
                   }
                 },
@@ -3546,7 +3642,7 @@
                   "options": {
                     "pattern": "^WARN.*",
                     "result": {
-                      "color": "orange"
+                      "color": "text"
                     }
                   }
                 },
