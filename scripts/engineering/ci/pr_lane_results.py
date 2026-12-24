@@ -428,6 +428,9 @@ IUPHAR_RF100_READINESS_TEST = "tests/unit/iuphar_target_class/test_rf100_readine
 IUPHAR_V40_CASCADE_RUNTIME_TEST = (
     "tests/unit/iuphar_target_class/test_candidate_cascade_runtime.py"
 )
+IUPHAR_PROTEIN_CLASS_15155_TEST = (
+    "tests/unit/iuphar_target_class/test_chembl_protein_class_15155.py"
+)
 AI_MEMORY_PROGRAM_TEST = "tests/architecture/test_ai_memory_program_contracts.py"
 CODEX_TASK_ROUTING_TEST = "tests/architecture/test_codex_task_routing.py"
 MEMORY_BASELINE_TEST_TARGETS: tuple[str, ...] = (
@@ -3291,6 +3294,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external-resource-requalification-15158-rf003-owner-qualification.json",
             "configs/quality/external-resource-requalification-15199-rf117-final.json",
             "configs/quality/external-resource-requalification-15153-15156.json",
+            "configs/quality/external-resource-requalification-15155.json",
             "configs/quality/external_resource_inventory_issue14566_review.json",
             "configs/quality/external_resource_inventory_issue14387_review.json",
             "configs/quality/external_resource_inventory_issue14479_review.json",
@@ -4533,7 +4537,10 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "reports/evidence/15154/": (
         "tests/unit/iuphar_target_class/test_curated_candidate.py",
     ),
-    "reports/evidence/15155/": (IUPHAR_V40_CASCADE_RUNTIME_TEST,),
+    "reports/evidence/15155/": (
+        IUPHAR_V40_CASCADE_RUNTIME_TEST,
+        IUPHAR_PROTEIN_CLASS_15155_TEST,
+    ),
     "reports/evidence/15156/": (IUPHAR_V40_CASCADE_RUNTIME_TEST,),
     "src/iuphar_target_class/cascade_catalog.py": (
         "tests/unit/iuphar_target_class/test_cascade_candidate.py",
@@ -4542,9 +4549,15 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/cascade_fallback.py": (
         "tests/unit/iuphar_target_class/test_cascade_candidate.py",
         IUPHAR_V40_CASCADE_RUNTIME_TEST,
+        IUPHAR_PROTEIN_CLASS_15155_TEST,
+    ),
+    "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py": (
+        IUPHAR_V40_CASCADE_RUNTIME_TEST,
+        IUPHAR_PROTEIN_CLASS_15155_TEST,
     ),
     "src/iuphar_target_class/candidate_protein_class.py": (
         IUPHAR_V40_CASCADE_RUNTIME_TEST,
+        IUPHAR_PROTEIN_CLASS_15155_TEST,
     ),
     "reports/evidence/15157/nuclear-review.csv": (
         "tests/unit/iuphar_target_class/test_nuclear_candidate.py",

@@ -29,6 +29,7 @@ from iuphar_target_class.cascade_catalog import Catalog, Hit
 from iuphar_target_class.cascade_fallback import (
     Protein,
     Resolver,
+    cascade_steps,
     component_scope,
     evidence_digest,
 )
@@ -37,10 +38,12 @@ from .candidate_owner_holds import (
     blocked_for,
     independent_for,
     preserve_existing_hold,
-    project_class_hit,
+    protein_class_projection,
     record_hold,
 )
 from .snapshot_models import LoadedIupharProfile
+
+_PRE_PROTEIN_CLASS_STEPS = frozenset({1, 2})
 
 
 @dataclass(frozen=True, slots=True)
@@ -134,32 +137,43 @@ class CandidateCascade:
         independent: frozenset[str] = frozenset(),
     ) -> dict[str, str | None]:
         """Select and serialize a hit only after owner and identity guards pass."""
-        class_hit = (
-            self.protein_classes.resolve(row, scope)
-            if composite and self.protein_classes is not None
-            else None
+        protein = Protein.from_joined(row) if composite else None
+        hit: Hit | None = self.resolver.resolve(
+            row,
+            composite=composite,
+            protein=protein,
+            blocked=blocked,
+            independent=independent,
+            steps=_PRE_PROTEIN_CLASS_STEPS,
+            allow_mode=False,
         )
         details: dict[str, object] = {}
-        hit: Hit | None = None
         parent_projection: dict[str, str] = {}
-        if class_hit is not None:
-            classification = project_class_hit(row, class_hit)
-            if classification is None:
-                return self._terminal(prior, "PARENT_REVIEW_REQUIRED")
-            hit, details, parent_projection = classification
-            digest = evidence_digest({**row, **parent_projection}, hit)
-            if blocked and digest not in independent:
-                hit = None
-                class_hit = None
-                details = {}
-                parent_projection = {}
-        if class_hit is None:
+        if hit is None:
+            classed = protein_class_projection(
+                self.protein_classes,
+                row,
+                scope,
+                composite=composite,
+                blocked=blocked,
+                independent=independent,
+            )
+            if isinstance(classed, str):
+                return self._terminal(prior, classed)
+            if classed is not None:
+                hit, details, parent_projection = classed
+        if hit is None:
+            late = (
+                frozenset(cascade_steps(composite=composite)) - _PRE_PROTEIN_CLASS_STEPS
+            )
             hit = self.resolver.resolve(
                 row,
                 composite=composite,
-                protein=Protein.from_joined(row) if composite else None,
+                protein=protein,
                 blocked=blocked,
                 independent=independent,
+                steps=late,
+                allow_mode=True,
             )
         if hit is None:
             reason = (

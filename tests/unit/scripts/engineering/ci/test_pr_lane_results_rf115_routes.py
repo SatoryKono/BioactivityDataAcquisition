@@ -241,12 +241,24 @@ def test_candidate_cascade_15153_15156_routes() -> None:
         ("reports/evidence/15154/cohort-140.csv", "test_curated_candidate.py"),
         ("reports/evidence/15155/step7-1694.csv", "test_candidate_cascade_runtime.py"),
         (
+            "reports/evidence/15155/step7-1694.csv",
+            "test_chembl_protein_class_15155.py",
+        ),
+        (
             "reports/evidence/15156/gold-remaining-21.csv",
             "test_candidate_cascade_runtime.py",
         ),
         (
             "src/iuphar_target_class/candidate_protein_class.py",
             "test_candidate_cascade_runtime.py",
+        ),
+        (
+            "src/iuphar_target_class/cascade_fallback.py",
+            "test_chembl_protein_class_15155.py",
+        ),
+        (
+            "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py",
+            "test_chembl_protein_class_15155.py",
         ),
     ):
         assert (ROOT / path).is_file()
