@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "09961517a10e3da9341ca65d8ff6c7860faa720e",
+  "source_ref": "0fb8b3018123d8fcae6b4740c19fdd0234fedb4f",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_candidate_policy.py": "Splits Variant B label admission into pure in-memory helpers. No file, network, or process acquisition.",
+    "src/bioetl/domain/normalization/target_cascade_contract.py": "Adds ADR-068 1.3.0 step-8 source, rule and Uncharacterized constants. Pure in-memory vocabulary only.",
+    "src/bioetl/domain/normalization/target_cascade_validation.py": "Validates the Variant B fallback against supplied row and evidence values. No resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py": "Keeps the three existing hash-pinned candidate reference reads and delegates the terminal step-8 projection. Path.read_bytes still opens and closes a temporary file; only immutable bytes escape.",
+    "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade_step8.py": "Projects the in-memory ADR-068 step-8 terminal decision. No file, network, or process acquisition.",
+    "src/bioetl/infrastructure/audit/rf005_metrics.py": "Computes the four RF-005 metric groups from already loaded in-memory tables. No resource acquisition."
+  },
+  "line_updates": {
+    "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py": {
+      "219": 213,
+      "220": 214,
+      "226": 220
+    }
+  }
+}
