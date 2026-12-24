@@ -13,6 +13,7 @@ from bioetl.domain.config.target_classification import TARGET_GOLD_PAIRS
 from bioetl.domain.normalization.target_cascade_contract import (
     COMPOSITE_CASCADE_STEPS,
     STANDALONE_CASCADE_STEPS,
+    STEP8_UNCHARACTERIZED,
 )
 from bioetl.domain.normalization.target_classification_correction_contract import (
     CANDIDATE_RULES_VERSION,
@@ -179,14 +180,14 @@ def valid_candidate_labels(row: Mapping[str, object]) -> bool:
         return False
     if (
         row.get("effective_class") == "Other Protein Target"
-        and working == "Uncharacterized proteins"
-        and labels == ["Uncharacterized proteins"]
+        and working == STEP8_UNCHARACTERIZED
+        and labels == [STEP8_UNCHARACTERIZED]
         and row.get("target_subclass_status") == "fallback"
     ):
         return True
     if not row.get("effective_class"):
         return (labels, working) == ([], None)
-    return "Uncharacterized proteins" not in (*labels, working)
+    return STEP8_UNCHARACTERIZED not in (*labels, working)
 
 
 def _check_nuclear_proposal(parent: str, item: SubclassProposal) -> None:
@@ -202,7 +203,7 @@ def _check_nuclear_proposal(parent: str, item: SubclassProposal) -> None:
 def _check_proposal(
     policy: CandidatePolicy, parent: str, item: SubclassProposal
 ) -> None:
-    if item.label.strip() in {"", "Uncharacterized proteins"}:
+    if item.label.strip() in {"", STEP8_UNCHARACTERIZED}:
         raise ValueError("Missing or terminal subclass cannot be assigned")
     _check_nuclear_proposal(parent, item)
     allowed = {

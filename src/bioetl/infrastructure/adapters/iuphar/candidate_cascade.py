@@ -48,6 +48,8 @@ from .candidate_owner_holds import (
 )
 from .snapshot_models import LoadedIupharProfile
 
+_SINGLE_PROTEIN = "SINGLE PROTEIN"
+
 _PRE_PROTEIN_CLASS_STEPS = frozenset({1, 2})
 
 
@@ -97,7 +99,7 @@ class CandidateCascade:
             **scope,
             "source": STEP8_SOURCE,
             "scope": "target",
-            "entity": "SINGLE PROTEIN",
+            "entity": _SINGLE_PROTEIN,
             "rule_version": STEP8_RULE,
             "reason": "candidate_step_8",
             "admission": "qualification_only",
@@ -161,7 +163,7 @@ class CandidateCascade:
             return self._terminal(
                 prior,
                 "OUT_OF_SCOPE"
-                if row.get("target_type") != "SINGLE PROTEIN"
+                if row.get("target_type") != _SINGLE_PROTEIN
                 else "INCOMPLETE_IDENTITY_KEY",
             )
         if row.get("target_subclass_status") != "unassigned":
@@ -239,7 +241,7 @@ class CandidateCascade:
             **scope,
             "source": CASCADE_SOURCE,
             "scope": "target",
-            "entity": "SINGLE PROTEIN",
+            "entity": _SINGLE_PROTEIN,
             "rule_version": CASCADE_RULE,
             "reason": f"candidate_step_{hit.step}",
             "admission": "qualification_only",

@@ -11,30 +11,34 @@ from collections.abc import Iterable
 from bioetl.domain.normalization.target_cascade_contract import CASCADE_PARENTS
 from iuphar_target_class.cascade_catalog import Hit
 
+_TRANSPORTER = "Transporter"
+_ABC = "ABC"
+_F_TYPE_ATPASES = "F-type ATPases"
+
 # Exact molecular-function terms. Broad parent GO nodes are excluded.
 # SLC is left to frozen step 7 so an ABC/F-type rule cannot lose to a sugar term.
 _NAME_RULES: tuple[tuple[str, str, str], ...] = (
-    ("abc transporter", "Transporter", "ABC"),
-    ("atp-binding cassette", "Transporter", "ABC"),
-    ("abc efflux", "Transporter", "ABC"),
-    ("atp synthase", "Transporter", "F-type ATPases"),
+    ("abc transporter", _TRANSPORTER, _ABC),
+    ("atp-binding cassette", _TRANSPORTER, _ABC),
+    ("abc efflux", _TRANSPORTER, _ABC),
+    ("atp synthase", _TRANSPORTER, _F_TYPE_ATPASES),
 )
 _GO_RULES: tuple[tuple[str, str, str], ...] = (
-    ("GO:0008559", "Transporter", "ABC"),
-    ("GO:0046933", "Transporter", "F-type ATPases"),
+    ("GO:0008559", _TRANSPORTER, _ABC),
+    ("GO:0046933", _TRANSPORTER, _F_TYPE_ATPASES),
 )
 # Family comments are matched as case-folded substrings, same as catalog step 4.
 _FAMILY_RULES: tuple[tuple[str, str, str], ...] = (
-    ("abc transporter", "Transporter", "ABC"),
-    ("atp-binding cassette", "Transporter", "ABC"),
-    ("f-type atpase", "Transporter", "F-type ATPases"),
-    ("f-atpase", "Transporter", "F-type ATPases"),
+    ("abc transporter", _TRANSPORTER, _ABC),
+    ("atp-binding cassette", _TRANSPORTER, _ABC),
+    ("f-type atpase", _TRANSPORTER, _F_TYPE_ATPASES),
+    ("f-atpase", _TRANSPORTER, _F_TYPE_ATPASES),
 )
 # Pfam identifiers already use the catalog step-6 contract.
 _DOMAIN_RULES: tuple[tuple[str, str, str], ...] = (
-    ("PF01061", "Transporter", "ABC"),
-    ("PF00006", "Transporter", "F-type ATPases"),
-    ("PF02874", "Transporter", "F-type ATPases"),
+    ("PF01061", _TRANSPORTER, _ABC),
+    ("PF00006", _TRANSPORTER, _F_TYPE_ATPASES),
+    ("PF02874", _TRANSPORTER, _F_TYPE_ATPASES),
 )
 
 
