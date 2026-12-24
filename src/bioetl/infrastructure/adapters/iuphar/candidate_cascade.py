@@ -153,7 +153,6 @@ class CandidateCascade:
             classed = protein_class_projection(
                 self.protein_classes,
                 row,
-                prior,
                 scope,
                 composite=composite,
                 blocked=blocked,

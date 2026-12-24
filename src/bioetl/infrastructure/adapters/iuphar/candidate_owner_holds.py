@@ -134,7 +134,6 @@ def project_class_hit(
 def protein_class_projection(
     catalog: ProteinClassCatalog | None,
     row: Mapping[str, object],
-    prior: dict[str, object],
     scope: Mapping[str, str],
     *,
     composite: bool,
