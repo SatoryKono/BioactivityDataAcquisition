@@ -241,6 +241,10 @@ def test_candidate_cascade_15153_15156_routes() -> None:
         ("reports/evidence/15154/cohort-140.csv", "test_curated_candidate.py"),
         ("reports/evidence/15155/step7-1694.csv", "test_candidate_cascade_runtime.py"),
         (
+            "reports/evidence/15155/step7-1694.csv",
+            "test_chembl_protein_class_15155.py",
+        ),
+        (
             "reports/evidence/15156/gold-remaining-21.csv",
             "test_candidate_cascade_runtime.py",
         ),
@@ -248,8 +252,32 @@ def test_candidate_cascade_15153_15156_routes() -> None:
             "src/iuphar_target_class/candidate_protein_class.py",
             "test_candidate_cascade_runtime.py",
         ),
+        (
+            "src/iuphar_target_class/cascade_fallback.py",
+            "test_chembl_protein_class_15155.py",
+        ),
+        (
+            "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py",
+            "test_chembl_protein_class_15155.py",
+        ),
+        (
+            "src/iuphar_target_class/rf005_admitted_rules.py",
+            "test_rf005_terminal_15156.py",
+        ),
+        (
+            "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade_step8.py",
+            "test_rf005_terminal_15156.py",
+        ),
     ):
         assert (ROOT / path).is_file()
         report = build_shadow_compare([path], repo_root=ROOT)
         assert "tests/unit/iuphar_target_class/" + test in report["selected"]
         assert not report["covers_full_suite"]
+    review = "configs/quality/external-resource-requalification-15156.json"
+    assert (ROOT / review).is_file()
+    review_report = build_shadow_compare([review], repo_root=ROOT)
+    assert (
+        "tests/architecture/test_external_resource_inventory_catalog.py"
+        in review_report["selected"]
+    )
+    assert not review_report["covers_full_suite"]
