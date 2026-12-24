@@ -1056,6 +1056,8 @@
         "tests/unit/domain/chembl/test_target_protein_classification.py",
         "tests/unit/domain/config/test_target_classification_14015_composite_order.py",
         "tests/unit/domain/contracts/gold/test_composite_target_v120.py",
+        "tests/unit/domain/normalization/test_target_cascade_qualified_scope.py",
+        "tests/unit/domain/normalization/test_target_reviewed_accession_alias.py",
         "tests/unit/domain/test_protein_class_target_type.py",
         "tests/unit/infrastructure/adapters/iuphar/test_evidence_target_binding.py",
         "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py",
@@ -1088,6 +1090,7 @@
         "tests/unit/infrastructure/storage/test_target_v33_rehearsal.py",
         "tests/unit/infrastructure/storage/test_target_v37_fresh_root.py",
         "tests/unit/infrastructure/storage/test_target_v40_fresh_root_rehearsal.py",
+        "tests/unit/infrastructure/storage/test_target_v40_operational_admission.py",
         "tests/unit/infrastructure/storage/test_target_v40_qualification.py",
         "tests/unit/infrastructure/validation/test_chembl_target_protein_classification_bool.py",
         "tests/unit/iuphar_target_class/test_materialize_target_cascade_15101.py",
@@ -1905,6 +1908,8 @@
         "tests/unit/domain/chembl/test_target_protein_classification.py",
         "tests/unit/domain/config/test_target_classification_14015_composite_order.py",
         "tests/unit/domain/contracts/gold/test_composite_target_v120.py",
+        "tests/unit/domain/normalization/test_target_cascade_qualified_scope.py",
+        "tests/unit/domain/normalization/test_target_reviewed_accession_alias.py",
         "tests/unit/domain/test_protein_class_target_type.py",
         "tests/unit/infrastructure/adapters/iuphar/test_evidence_target_binding.py",
         "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py",
@@ -1937,6 +1942,7 @@
         "tests/unit/infrastructure/storage/test_target_v33_rehearsal.py",
         "tests/unit/infrastructure/storage/test_target_v37_fresh_root.py",
         "tests/unit/infrastructure/storage/test_target_v40_fresh_root_rehearsal.py",
+        "tests/unit/infrastructure/storage/test_target_v40_operational_admission.py",
         "tests/unit/infrastructure/storage/test_target_v40_qualification.py",
         "tests/unit/infrastructure/validation/test_chembl_target_protein_classification_bool.py",
         "tests/unit/iuphar_target_class/test_materialize_target_cascade_15101.py",
@@ -2918,5 +2924,5 @@
     "gold_enabled": "Effective runtime state of pipeline.sink.gold.enabled after hierarchical config resolution; omitted enabled defaults to true. Never infer this from contract/Pandera availability or from unrelated flags such as filters.input_filter.enabled.",
     "missing_gold_enabled_count": "Runtime-enabled Gold rows whose contract parity_status is not covered."
   },
-  "snapshot_date": "2026-12-22"
+  "snapshot_date": "2026-12-23"
 }

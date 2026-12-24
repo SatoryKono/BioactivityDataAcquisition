@@ -247,3 +247,154 @@ def test_rf113_scope_scientific_approval_does_not_waive_prior_no_go():
     release._require_admissible_prestate(rows, native, set())
     with pytest.raises(ValueError, match="No-Go"):
         release._require_admissible_prestate(rows, native, {"synthetic"})
+
+
+def test_rf004_reserve_retains_original_hold_and_has_silver_seal_only(policy, review):
+    decision, row = _scope_fixture(review, "FILL_MISSING")
+    target = decision.request.target_id
+    origin = {
+        "original_case_id": "synthetic-rf004",
+        "original_ai_disposition": "HOLD_FORM_SCOPE",
+    }
+    reserve = replace(
+        decision,
+        scope_version="rf113-original-rf004-reserve-v1",
+        original_rf004_evidence=origin,
+        layers=("target_silver",),
+    )
+    with _owner_qualification_rows({}, {target: reserve}) as scope:
+        delta = project_owner(None, row, policy, composite=False)
+        assert delta
+        projected = {**row, **delta}
+        admission = json.loads(projected["target_subclass_evidence"])["owner_admission"]
+        assert admission["original_rf004_reconciliation"] == origin
+        assert admission["scope_version"] == reserve.scope_version
+        assert (
+            scope.scope_dispositions["target_silver"][target]["scope_version"]
+            == reserve.scope_version
+        )
+        assert valid_effective_subclasses(
+            projected,
+            projection_version=EFFECTIVE_SUBCLASS_V4_VERSION,
+            owner_layer="target_silver",
+        )
+        assert not valid_effective_subclasses(
+            projected,
+            projection_version=EFFECTIVE_SUBCLASS_V4_VERSION,
+            owner_layer="target_gold",
+        )
+
+
+def test_rf004_reserve_requires_distinct_receipt_versions():
+    from bioetl.infrastructure.adapters.iuphar.target_owner_reserve_release import (
+        _RESERVE_V1,
+    )
+    from bioetl.infrastructure.adapters.iuphar.target_owner_scope_gate import (
+        verify_scope_write_contract,
+    )
+
+    base, _, rows, _, _ = _receipt_fixture()
+    files = dict.fromkeys(_RESERVE_V1.evidence_files, b"synthetic-reserve")
+    common = {
+        "owner_actor": "SatoryKono",
+        "coordinator_actor": "SatoryKono",
+        "reviewer_actor": "Codex AI, GPT-6; exact runtime model identifier unavailable",
+        "base_review_release_sha256": "base-digest",
+        "normalized_scope_decisions_sha256": release.canonical_scope_digest(rows),
+        "artifact_sha256": {key: release.sha(value) for key, value in files.items()},
+    }
+    files["reserve-attestation.json"] = json.dumps(
+        {
+            **common,
+            "schema": _RESERVE_V1.attestation_schema,
+            "decision": _RESERVE_V1.attestation_decision,
+            "policy_approval_sha256": _RESERVE_V1.policy_sha256,
+            "qualification_write_approved": False,
+            "production_cutover_approved": False,
+            "attestation_reference": "synthetic reserve only",
+        }
+    ).encode()
+    files["reserve-review.json"] = json.dumps(
+        {
+            **common,
+            "schema": _RESERVE_V1.review_schema,
+            "authority": _RESERVE_V1.review_authority,
+            "status": "FINAL",
+            "reserve_attestation_sha256": release.sha(
+                files["reserve-attestation.json"]
+            ),
+            "decisions": rows,
+        }
+    ).encode()
+    review_pin = release.sha(files["reserve-review.json"])
+    write = {
+        "schema": _RESERVE_V1.write_schema,
+        "authority": _RESERVE_V1.write_authority,
+        "review_release_sha256": review_pin,
+        "owner_actor": "SatoryKono",
+        "write_admission_actor": "SatoryKono",
+        "qualification_write_approved": True,
+        "production_cutover_approved": False,
+        "approval_reference": "synthetic reserve only",
+        "approved_decision_ids": ["synthetic-good"],
+    }
+    files["reserve-write-admission.json"] = json.dumps(write).encode()
+    assert verify_scope_write_contract(
+        base,
+        files,
+        rows,
+        review_pin,
+        release.sha(files["reserve-write-admission.json"]),
+        _RESERVE_V1,
+    ) == {"synthetic-good"}
+    write["schema"] = "bioetl_owner_rf113_scope_write_admission_v1"
+    files["reserve-write-admission.json"] = json.dumps(write).encode()
+    with pytest.raises(ValueError, match="write gate"):
+        verify_scope_write_contract(
+            base,
+            files,
+            rows,
+            review_pin,
+            release.sha(files["reserve-write-admission.json"]),
+            _RESERVE_V1,
+        )
+
+
+def test_rf004_reserve_cli_requires_pair_and_forwards_distinct_pins(
+    tmp_path, monkeypatch
+):
+    from scripts.ops import target_classification_migration as runner
+
+    args = [
+        "workflow",
+        "--attempt-root",
+        str(tmp_path),
+        "--bronze-date",
+        "2026-12-21",
+        "--rf113-reserve-review-sha256",
+        "r",
+    ]
+    calls = []
+
+    def execute(*_args, **kwargs):
+        calls.append(kwargs)
+        return 0
+
+    monkeypatch.setattr(runner, "_run_subclass_qualification", execute)
+    with pytest.raises(SystemExit):
+        runner._qualify_subclasses(args)
+    assert calls == []
+    assert runner._qualify_subclasses([*args, "--rf113-reserve-write-sha256", "w"]) == 0
+    assert calls[0]["reserve_pins"] == ("r", "w")
+    assert calls[0]["scope_pins"] is None
+
+
+def test_rf004_reserve_composite_refuses_before_layout(tmp_path):
+    from datetime import date
+
+    from scripts.ops import target_classification_migration as runner
+
+    with pytest.raises(ValueError, match="Composite before-state"):
+        runner._run_subclass_qualification(
+            "composite", tmp_path, date(2026, 12, 21), reserve_pins=("r", "w")
+        )
