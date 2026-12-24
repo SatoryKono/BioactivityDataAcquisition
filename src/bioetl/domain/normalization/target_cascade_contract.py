@@ -19,9 +19,12 @@ CASCADE_EVIDENCE_FIELD = "candidate_cascade"
 _ENZYME_CLASS = "Enzyme"
 _OTHER_PROTEIN_TARGET_CLASS = "Other Protein Target"
 # Direct evidence steps. Step 7 is the frozen parent mode and is never a vote.
+# Step 8 is the ADR-068 accounting terminal: it records a nullable reason and
+# does not assign Other Protein Target / Uncharacterized proteins.
 STANDALONE_CASCADE_STEPS = frozenset({1, 2, 3, 5})
 COMPOSITE_CASCADE_STEPS = frozenset({1, 2, 3, 4, 5, 6})
 CASCADE_TERMINAL_STEP = 7
+CASCADE_ACCOUNTING_STEP = 8
 BROAD_WORKING_LABELS = MappingProxyType(
     {
         _ENZYME_CLASS: "Enzymes",

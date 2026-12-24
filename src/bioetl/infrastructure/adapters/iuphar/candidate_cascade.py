@@ -60,7 +60,7 @@ class CandidateCascade:
 
     @staticmethod
     def _terminal(prior: dict[str, object], reason: str) -> dict[str, str | None]:
-        """ADR-068 terminal audit leaves the unknown value nullable."""
+        """ADR-068 step 8 records the reason and leaves the unknown value nullable."""
         evidence = {
             **prior,
             "candidate_step8": {"reason": reason, "decision": "preserve_nullable"},

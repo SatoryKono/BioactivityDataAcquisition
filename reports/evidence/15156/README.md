@@ -23,6 +23,29 @@ and `preserve_nullable` disposition in the candidate evidence. No uncharacterize
 placeholder is counted as a scientific subclass. These baseline results precede
 the full candidate replay, qualification and independent disposition of held rows.
 
+## Named review on the current candidate branch
+
+`rf005-gold-43-disposition.csv` records all 43 Gold IDs: 22 historical
+#15101 assignments are retained with UniProt-bound notes, CHEMBL2669 stays a
+Composite mapped candidate, and the other 20 residual IDs keep ADR-068
+`UNKNOWN_PARENT`. `rf005-silver-1572-disposition.csv` records all 1,572
+Silver-only IDs, including the 431 scalar gaps, 401 both-null rows and the
+three `INCOMPLETE_IDENTITY_KEY` controls CHEMBL5500294, CHEMBL5500295 and
+CHEMBL3390824.
+
+Admitted step 1/3/4/6 overlays prefer ABC and F-type ATPases over frozen
+Transporter mode SLC when the name, GO, family or Pfam evidence is present
+and the parent is already Transporter. Step 8 remains the accounting
+terminal after step 7: unknown class stays NULL. Variant B
+(`Other Protein Target` / `Uncharacterized proteins` / `fallback`) is not
+applied, because ADR-068 has not been revised and #15152 Stage 1A keeps
+the missing class unset.
+
+The four denominator metrics 1 000 / 922 / 10 714 / 9 142 still require the
+final physical tables after #15155 lands on `main`. The earlier standalone
+diagnostic below is comparison evidence only. Historical Composite Gold 1.7
+remains BLOCKED under RF117-LEGACY-GOLD-EXCEPTION-2026-12-23, not PASS.
+
 ## Earlier full standalone diagnostic (59a84000583a)
 
 The isolated Target V4.0 workflow on source commit
