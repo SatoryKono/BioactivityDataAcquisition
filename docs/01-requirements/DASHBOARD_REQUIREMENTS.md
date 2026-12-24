@@ -180,7 +180,10 @@ one oversized chart from masking a prose-heavy group.
   state. Native normal-size `color-text` verdicts use `semi-dark-green` for OK
   and `text` for WARN: Grafana's light-theme orange shades do not meet 4.5:1
   foreground contrast. The WARN label remains visible. Native large verdict
-  text may use `dark-orange` (at least 3:1). SOURCE TIMEOUT and SOURCE QUEUE are
+  text may use `dark-orange` (at least 3:1). Incident first-window Scope Status
+  `9401` keeps `colorMode=background` and paints CRIT with `dark-red`, so the
+  16px series name on the CRIT fill meets 4.5:1. Other CRIT fills stay `red`.
+  SOURCE TIMEOUT and SOURCE QUEUE are
   retryable source failures; the large Replay verdict uses `dark-orange` and
   the Adaptive verdict uses its theme warning color and marker. SOURCE ERROR
   uses red. Navigation MAY use the approved slate/blue
@@ -198,7 +201,7 @@ one oversized chart from masking a prose-heavy group.
 `DASH-COLOR-002` — one color mechanism for the whole fleet:
 
 - Every state color MUST be a named Grafana theme token (`green`, `orange`,
-  `red`, `gray`, `yellow`, `blue`, `purple`, `dark-orange`, `text`,
+  `red`, `dark-red`, `gray`, `yellow`, `blue`, `purple`, `dark-orange`, `text`,
   `semi-dark-green`, `transparent`). Hex literals in `thresholds.steps[].color`, in value
   mappings (`mappings`, `valueMappings`, including field overrides) and in
   any other state color position are forbidden: a literal keeps the value of

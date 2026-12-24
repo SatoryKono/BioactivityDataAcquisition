@@ -102,8 +102,9 @@ def test_status_panels_have_correct_value_mapping():
         "3": "CRIT",
     }
     assert options["0"]["color"] == "green"
-    assert options["3"]["color"] == "red"
+    assert options["3"]["color"] == "dark-red"
     assert options["1"]["color"] != "green"
+    assert panel["options"]["colorMode"] == "background"
     assert defaults["noValue"] == "UNKNOWN"
 
 
@@ -182,6 +183,7 @@ def test_threshold_steps_have_canonical_colors():
                     valid_colors = {
                         "blue",
                         "dark-orange",
+                        "dark-red",
                         "gray",
                         "green",
                         "orange",
@@ -224,6 +226,7 @@ def test_state_colors_use_named_theme_tokens():
     valid_colors = {
         "blue",
         "dark-orange",
+        "dark-red",
         "gray",
         "green",
         "orange",
@@ -275,7 +278,7 @@ def test_explicit_status_mappings_use_semantic_or_neutral_foreground_colors(
     expected = {
         "OK": {"green", "semi-dark-green"},
         "WARN": {"orange", "dark-orange", "text"},
-        "CRIT": {"red"},
+        "CRIT": {"red", "dark-red"},
         "UNKNOWN": {"gray", "text"},
         "INCOMPLETE": {"gray", "text"},
     }
@@ -327,6 +330,17 @@ def test_explicit_status_mappings_use_semantic_or_neutral_foreground_colors(
                         status,
                         color,
                     )
+                    if (status, color) == ("CRIT", "dark-red"):
+                        assert panel["id"] == 9401, (
+                            profile,
+                            path.name,
+                            panel["id"],
+                        )
+                        assert visual_options.get("colorMode") == "background", (
+                            profile,
+                            path.name,
+                            panel["id"],
+                        )
                     if (status, color) in {
                         ("WARN", "text"),
                         ("OK", "semi-dark-green"),

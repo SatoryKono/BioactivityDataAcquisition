@@ -28,14 +28,14 @@ evidence) are **deprecated**. Evidence strip + status + ≤4 CTAs is required.
 
 - **OK** → `green`
 - **WARN** → `orange`
-- **CRIT** → `red`
+- **CRIT** → `red`; Incident Scope Status `9401` CRIT fill → `dark-red`
 - **UNKNOWN** → neutral (`gray` background; theme `text` foreground for text-only cards)
 - **INCOMPLETE** → neutral (`gray` background; theme `text` foreground for text-only cards; required evidence is missing or stale; never OK)
 - **ERROR** → `red` for an explicit query/datasource/backend failure
 
 Цвет состояния кодируется одним механизмом на весь флот (`DASH-COLOR-002`):
 только именованные токены темы Grafana — `green`, `orange`, `red`,
-`gray`, `yellow`, `blue`, `purple`, `dark-orange`, `text`,
+`dark-red`, `gray`, `yellow`, `blue`, `purple`, `dark-orange`, `text`,
 `transparent`. Hex-литерал закреплён за значениями одной темы (`#F2495C` —
 это `red` в Dark и `light-red` в Light), поэтому он не переживает смену темы
 и расходится с соседними панелями. `dark-orange` применяется там, где текст

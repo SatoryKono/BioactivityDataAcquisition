@@ -11,7 +11,7 @@ from typing import Any, cast
 DASHBOARDS_DIR = Path("grafana/dashboards")
 ADAPTIVE_DASHBOARDS_DIR = Path("grafana/dashboards-adaptive")
 VERDICT_COLORS = frozenset(
-    {"green", "orange", "red", "yellow", "dark-orange", "semi-dark-green"}
+    {"green", "orange", "red", "dark-red", "yellow", "dark-orange", "semi-dark-green"}
 )
 
 # Grafana payloads are recursively heterogeneous JSON.  Keep the dynamic type
@@ -50,6 +50,7 @@ UNTITLED_PANEL_TITLE = "<untitled>"
 NAMED_STATE_COLORS = (
     "blue",
     "dark-orange",
+    "dark-red",
     "gray",
     "green",
     "orange",
@@ -117,8 +118,14 @@ _SCOPE_0123_VALUE_MAPPING: JsonObject = {
     "2": {"text": "WARN", "color": "orange"},
     "3": {"text": "CRIT", "color": "red"},
 }
+_SCOPE_9401_VALUE_MAPPING: JsonObject = {
+    "0": {"text": "OK", "color": "green"},
+    "1": {"text": "UNKNOWN", "color": "gray"},
+    "2": {"text": "WARN", "color": "orange"},
+    "3": {"text": "CRIT", "color": "dark-red"},
+}
 EXPLICIT_VALUE_MAPPING_STAT_PANELS: dict[tuple[str, str], JsonObject] = {
-    (DASHBOARD_INCIDENT_V1, PANEL_SCOPE_STATUS): _SCOPE_0123_VALUE_MAPPING,
+    (DASHBOARD_INCIDENT_V1, PANEL_SCOPE_STATUS): _SCOPE_9401_VALUE_MAPPING,
     (DASHBOARD_INCIDENT_V1, PANEL_PIPELINE_STATUS): _SCOPE_0123_VALUE_MAPPING,
     (DASHBOARD_INCIDENT_V1, PANEL_MONITOR_MEMORY_PRESSURE): (
         _SEVERITY_012_VALUE_MAPPING
