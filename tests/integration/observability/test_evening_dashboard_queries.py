@@ -51,11 +51,11 @@ def _evaluate(tmp_path, fixture):
 
 
 def test_overview_alert_list_keeps_more_than_two_firing_alerts(tmp_path):
-    overview = json.loads(
+    dashboard = json.loads(
         Path("grafana/dashboards/bioetl-overview-v2.json").read_text()
     )
-    assert all(panel["id"] != 2005 for panel in _walk_panels(overview["panels"]))
-    query = "bioetl_incident_global_alerts"
+    panel = next(p for p in _walk_panels(dashboard["panels"]) if p["id"] == 2005)
+    query = panel["targets"][0]["expr"]
     result = _evaluate(
         tmp_path,
         {

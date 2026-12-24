@@ -485,7 +485,7 @@ def test_active_panel_references_match_provisioned_profiles(profile: str) -> Non
         )
     assert set(models) == set(contracts)
     assert len(operators) == len(sizes) == 5
-    assert sum(sizes.values()) == 141
+    assert sum(sizes.values()) == 142
     assert {uid: len(model) for uid, model in models.items() if uid not in sizes} == {
         "isFoa0z7k": 14,
         "UDdpyzz7z": 16,

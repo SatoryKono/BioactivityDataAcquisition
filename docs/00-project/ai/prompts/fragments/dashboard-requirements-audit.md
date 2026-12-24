@@ -120,7 +120,7 @@ Below-fold: walk the shipped JSON, not this fragment.
 - Next action token: Open Run Explorer
 - Basis tokens: SELECTED RUN; QUERY ERROR
 - Data: Saved HTTP evidence. CURRENT fleet chips must not replace 9603/9002. QUERY ERROR is not OK.
-- Snapshot panels: 16. Refresh `1m`, timezone `browser`.
+- Snapshot panels: 17. Refresh `1m`, timezone `browser`.
 
 | id | parent | y | band | type | title | datasource | role |
 | ---: | --- | ---: | --- | --- | --- | --- | --- |
@@ -139,8 +139,9 @@ Below-fold: walk the shipped JSON, not this fragment.
 | 9481 | 9520 | 24 | first-load | table | Review Provider Check | -- Dashboard -- | data |
 | 9460 | 9530 | 25 | first-load | table | Review Selected Run Stages | -- Dashboard -- | data |
 | 9482 | 9530 | 25 | first-load | table | Review Contract Exclusions | -- Dashboard -- | data |
+| 2005 | 9510 | 27 | first-load | table | Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
 
-Overview row `9510` keeps fleet count cards `9605` and `9606`. The complete alert list stays on Incident `2005` and `22005`. Do not restore overview `2005`, `32005` or `22005`.
+JSON nests `2005` under collapsed row `9510`; it is not a root panel. Keep shipped `2005`. Do not restore `32005` or `22005` on overview.
 
 ### 5. Data Quality `bioetl-dq-v2`
 - Question: What is the DQ assessment of the selected Run ID?

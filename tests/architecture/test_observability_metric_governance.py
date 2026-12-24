@@ -270,7 +270,7 @@ def test_typed_observability_inventory_is_bidirectional_and_source_specific() ->
     )
     assert report["typed_target_counts"] == {
         # The Overview age card derives its threshold and clock from one result.
-        "promql": 119,
+        "promql": 120,
         "http": 12,
         "loki": 0,
         "tempo": 0,
@@ -282,7 +282,7 @@ def test_typed_observability_inventory_is_bidirectional_and_source_specific() ->
         for target in report["typed_targets"]
         if target["kind"] == "promql"
     }
-    assert ("bioetl-overview-v2", 2005, "A") not in promql_targets
+    assert ("bioetl-overview-v2", 2005, "A") in promql_targets
     assert ("bioetl-overview-v2", 22005, "A") not in promql_targets
     assert ("bioetl-incident-v1", 2005, "A") in promql_targets
     assert {

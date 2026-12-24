@@ -23,8 +23,8 @@
   "dashboard_sha256": {
     "bioetl-control-plane-v1": "4d6d005cecd47c0e275291f9e20df2525563ca7db3364f2f45bd311878c646da",
     "bioetl-dq-v2": "93a79fcab566dbce1c8fc90b743176aa115a8726a676421871daf9afe26dc0bf",
-    "bioetl-incident-v1": "8adf2ca64e3b7343e362d4bcb8583b1f8c27f709979ae83a36dab1219264e325",
-    "bioetl-overview-v2": "7680f14173f6154c5c80f0be9d539437a4293a3eec1adfc530741fd425021153",
+    "bioetl-incident-v1": "a03127859961bf6b3568e32518a7b981fa97f6172972b80f1f85965b8595b597",
+    "bioetl-overview-v2": "2c94a36c33e0a5c27723a289a7cc213404c10480ac601245c2abf0f7f7c3b563",
     "bioetl-run-explorer-v1": "dd77662178b535e46b2073208ce246dc5a421fb68b604b443c4f3d0d672d653a"
   },
   "panels": [
@@ -2290,6 +2290,25 @@
     },
     {
       "basis": "preserved-from-json",
+      "component": "JSON fallback",
+      "dashboard_uid": "bioetl-overview-v2",
+      "disposition": "advanced-evidence",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-overview-v2",
+      "panel_id": 2005,
+      "panel_title": "Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "route": "operations-home",
+      "source": {
+        "datasource_type": "prometheus",
+        "datasource_uid": "prometheus",
+        "expressions": [
+          "bioetl_incident_global_alerts"
+        ],
+        "target_count": 1
+      }
+    },
+    {
+      "basis": "preserved-from-json",
       "component": "Context Bar",
       "dashboard_uid": "bioetl-overview-v2",
       "disposition": "route-primary",
@@ -2524,7 +2543,7 @@
     "missing_dashboard_uids": [],
     "missing_route_primary_bindings": [],
     "missing_route_primary_panel_ids": {},
-    "panel_disposition_count": 128,
+    "panel_disposition_count": 129,
     "parity_status": "pass",
     "route_count": 6,
     "route_primary_binding_count": 17,

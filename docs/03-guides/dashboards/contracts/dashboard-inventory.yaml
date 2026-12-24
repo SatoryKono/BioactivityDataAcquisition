@@ -49,7 +49,7 @@ dashboards:
       - Prometheus
       - Grafana
       - BioETL Ops HTTP
-    panel_count: 16
+    panel_count: 17
     key_panels:
       - id: 9603
         title: Review Selected Run Status

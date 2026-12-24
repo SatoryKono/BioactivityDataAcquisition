@@ -2326,12 +2326,13 @@ _OVERVIEW_BELOW_FOLD_ROW_SPECS: tuple[dict[str, Any], ...] = (
         "y": 22,
         "title": "Monitor Fleet & Global Alerts",
         "description": (
-            "Expand for fleet alert counts and run processing state. "
-            "The complete global alert list stays on Incident Workspace."
+            "Expand for fleet alert counts, run processing state, and the global "
+            "alert table across the portfolio."
         ),
         "children": (
             (9605, 0, 23, 12, 4),
             (9606, 12, 23, 12, 4),
+            (2005, 0, 27, 24, 7),
         ),
     },
     {

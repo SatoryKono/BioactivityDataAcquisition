@@ -469,6 +469,7 @@ def _rename_clock_actions(value: object, *, period_end: bool) -> None:
     elif isinstance(value, dict):
         label, url = value.get("title"), value.get("url")
         for panel_id, current_title, snapshot_title in (
+            (2005, "Inspect current alert evidence", "Inspect alerts at period end"),
             (22005, "Inspect current alert evidence", "Inspect alerts at period end"),
             (
                 9701,
