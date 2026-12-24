@@ -41,8 +41,10 @@ terminal after step 7: unknown class stays NULL. Variant B
 applied, because ADR-068 has not been revised and #15152 Stage 1A keeps
 the missing class unset.
 
-The four denominator metrics 1 000 / 922 / 10 714 / 9 142 still require the
-final physical tables after #15155 lands on `main`. The earlier standalone
+#15155 is on `main` at `09961517`. Composite order is steps 1–2, then
+ChEMBL protein_class, then steps 3–7, then step 8. The four denominator
+metrics 1 000 / 922 / 10 714 / 9 142 still require the final physical
+tables. Those tables are absent from this checkout. The earlier standalone
 diagnostic below is comparison evidence only. Historical Composite Gold 1.7
 remains BLOCKED under RF117-LEGACY-GOLD-EXCEPTION-2026-12-23, not PASS.
 

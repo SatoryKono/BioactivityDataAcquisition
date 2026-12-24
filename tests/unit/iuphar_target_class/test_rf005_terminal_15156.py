@@ -147,6 +147,11 @@ def test_unknown_parent_stays_nullable(candidate) -> None:
     }
     assert row["decision_status"] == "unresolved"
     assert row["iuphar_class"] is None
+    composite = candidate.project(row, composite=True)
+    composite_evidence = json.loads(composite["target_subclass_evidence"])
+    assert composite.keys() == {"target_subclass_evidence"}
+    assert composite_evidence["candidate_step8"]["reason"] == "UNKNOWN_PARENT"
+    assert "Uncharacterized proteins" not in json.dumps(composite)
 
 
 def test_incomplete_identity_controls_are_explicit(candidate) -> None:
