@@ -2388,6 +2388,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_15174_main_review.json",
             "configs/quality/external_resource_inventory_pr15181_singleflight_review.json",
             "configs/quality/external_resource_inventory_pr15196_core_followup_review.json",
+            "configs/quality/external_resource_inventory_pr15228_architecture_review.json",
             "configs/quality/external_resource_inventory_15174_browser_freshness_review.json",
             "configs/quality/external_resource_inventory_pr14628_rf113_review.json",
             "configs/quality/external_resource_inventory_pr14729_review.json",
@@ -3287,6 +3288,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external-resource-requalification-15158-rf113-reserve-format.json",
             "configs/quality/external-resource-requalification-15158-ai-scope-main-rebind.json",
             "configs/quality/external-resource-requalification-15158-ai-scope-main-sync.json",
+            "configs/quality/external-resource-requalification-15158-rf003-owner-qualification.json",
             "configs/quality/external-resource-requalification-15199-rf117-final.json",
             "configs/quality/external-resource-requalification-15153-15156.json",
             "configs/quality/external_resource_inventory_issue14566_review.json",
@@ -4546,6 +4548,9 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     "reports/evidence/15157/nuclear-review.csv": (
         "tests/unit/iuphar_target_class/test_nuclear_candidate.py",
+    ),
+    "reports/evidence/15158/": (
+        "tests/unit/iuphar_target_class/test_owner_rf003_qualification.py",
     ),
     "tests/unit/iuphar_target_class/_nuclear_replay_15157.py": (
         "tests/unit/iuphar_target_class/test_nuclear_candidate.py",

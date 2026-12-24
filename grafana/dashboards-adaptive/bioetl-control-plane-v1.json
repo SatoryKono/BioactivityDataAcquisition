@@ -3000,48 +3000,6 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Status"
-                },
-                "properties": [
-                  {
-                    "id": "mappings",
-                    "value": [
-                      {
-                        "type": "value",
-                        "options": {
-                          "OK": {
-                            "text": "OK",
-                            "color": "green"
-                          },
-                          "WARN": {
-                            "text": "WARN",
-                            "color": "orange"
-                          },
-                          "WARNING": {
-                            "text": "WARN",
-                            "color": "orange"
-                          },
-                          "ERROR": {
-                            "text": "ERROR",
-                            "color": "red"
-                          },
-                          "INCOMPLETE": {
-                            "text": "INCOMPLETE",
-                            "color": "text"
-                          },
-                          "UNKNOWN": {
-                            "text": "UNKNOWN",
-                            "color": "text"
-                          }
-                        }
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
                   "options": "Check"
                 },
                 "properties": [

@@ -191,7 +191,6 @@ TRANSPORTER_ROLE_REVIEWS = {
     ),
 }
 
-
 WORKING_REVIEW_SOURCE = "BioETL exact working subclass review"
 WORKING_REVIEW_RULE = "reviewed-working-subclass-1.0.0"
 WORKING_REVIEW_REASON = "independent_exact_protein_review"
@@ -214,6 +213,8 @@ _REVIEWS = {
             form="Synaptic vesicular amine transporter"
         ),
     ),
+    "CHEMBL2865": ("Transporter", TRANSPORTER_REVIEWS["CHEMBL2865"]),
+    "CHEMBL3770": ("Transporter", TRANSPORTER_REVIEWS["CHEMBL3770"]),
 }
 
 

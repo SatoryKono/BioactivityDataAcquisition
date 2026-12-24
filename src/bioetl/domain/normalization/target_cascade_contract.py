@@ -16,11 +16,23 @@ PROTEIN_CLASS_SHA256 = "c279643582b20fc71fce1acc4ac098695b797bb5c3fc332c867317f5
 CASCADE_SOURCE = "BioETL candidate cascade"
 CASCADE_RULE = "rf006-cascade-1.0.0"
 CASCADE_EVIDENCE_FIELD = "candidate_cascade"
+_ENZYME_CLASS = "Enzyme"
+_OTHER_PROTEIN_TARGET_CLASS = "Other Protein Target"
+# Direct evidence steps. Step 7 is the frozen parent mode and is never a vote.
+STANDALONE_CASCADE_STEPS = frozenset({1, 2, 3, 5})
+COMPOSITE_CASCADE_STEPS = frozenset({1, 2, 3, 4, 5, 6})
+CASCADE_TERMINAL_STEP = 7
+BROAD_WORKING_LABELS = MappingProxyType(
+    {
+        _ENZYME_CLASS: "Enzymes",
+        _OTHER_PROTEIN_TARGET_CLASS: "Other protein targets",
+    }
+)
 CASCADE_MODES = MappingProxyType(
     {
-        "Enzyme": "Hydrolase",
+        _ENZYME_CLASS: "Hydrolase",
         "Ion Channel": "Voltage-gated ion channels",
-        "Other Protein Target": "RNA-binding proteins (RBPs)",
+        _OTHER_PROTEIN_TARGET_CLASS: "RNA-binding proteins (RBPs)",
         "Receptor": "G protein-coupled receptors",
         "Transporter": "SLC",
     }
@@ -43,7 +55,7 @@ CASCADE_PARENTS = MappingProxyType(
                 "Transferase",
                 "Translocase",
             ),
-            "Enzyme",
+            _ENZYME_CLASS,
         ),
         **dict.fromkeys(
             (
@@ -53,7 +65,9 @@ CASCADE_PARENTS = MappingProxyType(
             ),
             "Ion Channel",
         ),
-        **dict.fromkeys(sorted(LOCAL_OTHER_PROTEIN_LABELS), "Other Protein Target"),
+        **dict.fromkeys(
+            sorted(LOCAL_OTHER_PROTEIN_LABELS), _OTHER_PROTEIN_TARGET_CLASS
+        ),
         **dict.fromkeys(
             (
                 "Catalytic receptors",

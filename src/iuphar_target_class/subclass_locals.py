@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
 
+from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_subclass_reviews import (
     WORKING_REVIEW_REASON,
     WORKING_REVIEW_RULE,
@@ -157,6 +159,71 @@ def reviewed_working_membership(
         admission="candidate",
     )
     return review.label, "local", review.subgroup
+
+
+def _normalized_reviewed_hit(
+    business: Mapping[str, object],
+    row: RowResult | None,
+    parsed: JsonDict,
+    projection: Mapping[str, object],
+    review_rules: str | None,
+) -> tuple[str | None, str, str | None] | None:
+    review = reviewed_working_subclass(parsed, projection.get("effective_class"))
+    if (
+        row is None
+        or review is None
+        or review_rules != "rf002-curated-1.0.0"
+        or row.result.decision_status != "resolved"
+        or projection.get("target_subclass_status") != "unassigned"
+        or parsed.get("release") != "2026.3.1"
+        or parsed.get("reason") not in {"source_unavailable", "not_found"}
+        or business.get("pref_name") != review.form
+        or primary_component_form(business) != review.form
+    ):
+        return None
+    parsed.update(
+        source=WORKING_REVIEW_SOURCE,
+        rule_version=WORKING_REVIEW_RULE,
+        reason=WORKING_REVIEW_REASON,
+        references=list(review.references),
+        form=review.form,
+        admission="candidate",
+    )
+    return review.label, "local", review.subgroup
+
+
+def reviewed_working_after_normalized_class(
+    business: Mapping[str, object],
+    row: RowResult | None,
+    projection: Mapping[str, object],
+    *,
+    review_rules: str | None,
+) -> dict[str, str | None]:
+    """Fill a reviewed working scalar after V4 parent normalization."""
+    if projection.get("target_working_subclass") is not None:
+        return {}
+    evidence = projection.get("target_subclass_evidence")
+    if not isinstance(evidence, str):
+        return {}
+    parsed = json.loads(evidence)
+    if not isinstance(parsed, dict):
+        return {}
+    local = reviewed_working_membership(
+        business,
+        row,
+        parsed,
+        str(projection.get("target_subclass_status")),
+        review_rules=review_rules,
+    ) or _normalized_reviewed_hit(business, row, parsed, projection, review_rules)
+    if local is None:
+        return {}
+    working, status, subgroup = local
+    return {
+        "target_working_subclass": working,
+        "target_subclass_status": status,
+        "target_subgroup": subgroup,
+        "target_subclass_evidence": serialize_json_canonical(parsed),
+    }
 
 
 def local_protein_membership(
