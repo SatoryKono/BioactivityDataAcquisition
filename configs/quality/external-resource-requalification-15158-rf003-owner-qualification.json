@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "e539bdfdfa99567f9ce2c8d83e03edafaf7d8c08",
+  "source_ref": "e539bdfdfa99567f9ce2c8d83e03edafaf7d8c08",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_effective_subclass.py": "Admits a sealed ANNOTATE_ACTIVITY row only when the restored Multifunctional assignment still satisfies the in-memory EC mixture check. No file, network, or other resource acquisition.",
+    "src/bioetl/domain/normalization/target_owner_projection.py": "Splits the unchanged-base check so ANNOTATE_ACTIVITY uses the in-memory ADR-066 predicate. Authorization still operates on supplied row and review values only.",
+    "src/bioetl/domain/normalization/target_owner_rf003.py": "Derives named APPLY, HOLD and REJECT verdicts from the already loaded owner-decision registry and hashes the resulting ledger in memory. No external resource is acquired or retained.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter_subclass_fields.py": "Routes an owner projection through the qualified refusal helper using the existing cascade and row. No additional source read or handle lifetime.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_human_admission.py": "Builds owner authorizations from supplied registry bytes and the in-memory candidate policy. The caller owns any prior file read; this module retains no resource.",
+    "src/bioetl/infrastructure/adapters/iuphar/target_owner_refusal.py": "Seals HOLD or REJECT evidence into the existing row mapping with canonical JSON. It reads no files and opens no external handles."
+  }
+}

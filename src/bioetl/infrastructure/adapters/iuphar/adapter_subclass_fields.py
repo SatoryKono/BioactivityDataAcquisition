@@ -31,6 +31,7 @@ from .channel_priority_projection import channel_priority_evidence
 from .effective_enzyme_projection import add_enzyme_fields
 from .snapshot_loader import LoadedIupharProfile
 from .subclass_projection import subclass_projection
+from .target_owner_refusal import project_qualified_owner
 
 
 @dataclass(frozen=True, slots=True)
@@ -139,7 +140,9 @@ class SubclassProjection:
         # Order stays owner → curated RF-002 → cascade. The 71-ID overlap
         # reconciliation uses those admitted decisions.
         if self.candidate_cascade is not None:
-            owner = self.candidate_cascade.project_owner(row, composite=self.composite)
+            owner = project_qualified_owner(
+                self.candidate_cascade, row, composite=self.composite
+            )
             if owner is not None:
                 return owner
         output = curated.curated_projection(row)

@@ -69,6 +69,21 @@ def test_subclass_class_assignment_routes_to_ledger_tests() -> None:
         assert not report["covers_full_suite"]
 
 
+def test_candidate_15158_route() -> None:
+    test_path = "tests/unit/iuphar_target_class/test_owner_rf003_qualification.py"
+    for name in (
+        "README.md",
+        "SHA256SUMS",
+        "identity-forms.jsonl",
+        "qualification-ledger.jsonl",
+    ):
+        path = f"reports/evidence/15158/{name}"
+        assert (ROOT / path).is_file()
+        report = build_shadow_compare([path], repo_root=ROOT)
+        assert test_path in report["selected"]
+        assert not report["covers_full_suite"]
+
+
 def test_candidate_15157_route() -> None:
     for path in (
         "reports/evidence/15157/nuclear-review.csv",
@@ -123,6 +138,7 @@ def test_candidate_15153_routes() -> None:
         "configs/quality/external-resource-requalification-15158.json",
         "configs/quality/external-resource-requalification-15158-owner-admission.json",
         "configs/quality/external-resource-requalification-15158-populated-hold-audit.json",
+        "configs/quality/external-resource-requalification-15158-rf003-owner-qualification.json",
     ),
 )
 def test_candidate_15158_requalification_route(path: str) -> None:
