@@ -191,7 +191,6 @@ TRANSPORTER_ROLE_REVIEWS = {
     ),
 }
 
-
 WORKING_REVIEW_SOURCE = "BioETL exact working subclass review"
 WORKING_REVIEW_RULE = "reviewed-working-subclass-1.0.0"
 WORKING_REVIEW_REASON = "independent_exact_protein_review"
@@ -214,8 +213,6 @@ _REVIEWS = {
             form="Synaptic vesicular amine transporter"
         ),
     ),
-    # RF-004 remaining SLC: exact component reviews already admit the family
-    # array; V4 working membership fills the scalar from that independent form.
     "CHEMBL2865": ("Transporter", TRANSPORTER_REVIEWS["CHEMBL2865"]),
     "CHEMBL3770": ("Transporter", TRANSPORTER_REVIEWS["CHEMBL3770"]),
 }

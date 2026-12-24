@@ -40,6 +40,8 @@ from tests.unit.iuphar_target_class.test_owner_rf003_qualification import (
 pytestmark = pytest.mark.unit
 _TIME = "2026-12-24T00:00:00Z"
 _OVERLAP_SHA256 = "bc7eb2923e50378f5f70db5e42118d32a24f0ab6697937355cfe3022857c8821"
+_CANDIDATE = Path("configs/reference/iuphar")
+_ROOT = _CANDIDATE / "candidate-v4"
 
 
 def _overlap_ids() -> list[str]:
@@ -99,12 +101,10 @@ def _form_business(form: dict[str, object]) -> dict[str, object]:
 @pytest.fixture(scope="module")
 def runtime():
     profile = load_review_profile()
-    candidate = load_candidate_cascade(Path("configs/reference/iuphar"), profile)
+    candidate = load_candidate_cascade(_CANDIDATE, profile)
     catalog = Catalog.load(
-        Path("configs/reference/iuphar/candidate-v4/cascade-v1.jsonl").read_bytes(),
-        CandidatePolicy(
-            Path("configs/reference/iuphar/candidate-v4/admission-v1.json").read_bytes()
-        ),
+        (_ROOT / "cascade-v1.jsonl").read_bytes(),
+        CandidatePolicy((_ROOT / "admission-v1.json").read_bytes()),
     )
     return {
         "candidate": candidate,
