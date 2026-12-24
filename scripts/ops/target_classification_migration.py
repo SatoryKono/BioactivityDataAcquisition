@@ -1329,6 +1329,18 @@ def _owner_qualification_context(
             raise ValueError(
                 "AI owner qualification requires both review and write receipt pins"
             )
+        candidate = configs / "reference/iuphar/candidate-v4"
+        registry = candidate / "owner-decisions-v1.jsonl"
+        if physical == "4.0.0" and registry.is_file():
+            from bioetl.domain.normalization.target_candidate_policy import (
+                CandidatePolicy,
+            )
+            from bioetl.infrastructure.adapters.iuphar.target_owner_human_admission import (
+                human_owner_qualification,
+            )
+
+            policy = CandidatePolicy((candidate / "admission-v1.json").read_bytes())
+            return human_owner_qualification(registry.read_bytes(), policy)
         return nullcontext()
     if physical != "4.0.0":
         raise ValueError("Owner admission is available only in isolated Target 4.0.0")
@@ -1608,11 +1620,31 @@ def _run_subclass_qualification(
         )
     with qualification, owner_context as owner_scope:
         exit_code = int(cli.main(args=command, standalone_mode=False) or 0)
-        if owner_scope is not None and owner_pins is not None:
+        if owner_scope is not None:
+            from bioetl.domain.normalization.target_owner_rf003 import (
+                qualification_sha256,
+            )
+            from bioetl.domain.normalization.target_owner_review import owner_reviews
+            from bioetl.domain.normalization.target_candidate_policy import (
+                CandidatePolicy,
+            )
+
+            audit_pins = owner_pins
+            if audit_pins is None:
+                candidate = layout["configs"] / "reference/iuphar/candidate-v4"
+                policy = CandidatePolicy((candidate / "admission-v1.json").read_bytes())
+                digest = qualification_sha256(
+                    owner_reviews(
+                        (candidate / "owner-decisions-v1.jsonl").read_bytes(),
+                        policy,
+                        layer="target_gold",
+                    )
+                )
+                audit_pins = (digest, digest)
             _write_owner_qualification_audit(
                 root,
                 owner_scope,
-                owner_pins,
+                audit_pins,
                 exit_code,
                 kind,
                 scope_pins,

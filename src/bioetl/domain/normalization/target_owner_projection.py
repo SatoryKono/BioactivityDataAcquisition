@@ -29,6 +29,7 @@ from bioetl.domain.normalization.target_owner_qualification import (
     OwnerAuthorization,
     OwnerQualification,
 )
+from bioetl.domain.normalization.target_owner_rf003 import annotation_base_ok
 from bioetl.domain.normalization.target_owner_scope import project_scope_correction
 from bioetl.domain.normalization.target_working_subclass_sync import owner_source_row
 
@@ -186,11 +187,15 @@ def _authorized_changes(
 ) -> dict[str, str | None]:
     review.check_original(row)
     applying = authority.verdict == "APPLY"
-    if (
-        not applying or review.request.operation == "ANNOTATE_ACTIVITY"
-    ) and not valid_effective_subclasses(
-        row, projection_version=EFFECTIVE_SUBCLASS_V4_VERSION
-    ):
+    unchanged = not applying or review.request.operation == "ANNOTATE_ACTIVITY"
+    base_ok = (
+        annotation_base_ok(row)
+        if review.request.operation == "ANNOTATE_ACTIVITY"
+        else valid_effective_subclasses(
+            row, projection_version=EFFECTIVE_SUBCLASS_V4_VERSION
+        )
+    )
+    if unchanged and not base_ok:
         raise ValueError(
             "Unchanged owner operation cannot authorize an invalid base assignment"
         )
