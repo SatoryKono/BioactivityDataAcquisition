@@ -24,6 +24,12 @@ from bioetl.domain.normalization.target_cascade_contract import (
     STANDALONE_CASCADE_STEPS as STANDALONE_DIRECT_STEPS,
 )
 from iuphar_target_class.cascade_catalog import Catalog, Hit, Row
+from iuphar_target_class.rf005_admitted_rules import (
+    rf005_domain,
+    rf005_family,
+    rf005_function,
+    rf005_name,
+)
 
 _KEY = "target_component_synonyms"
 # AUD-025: standalone chembl_target has no joined UniProt/InterPro facts.
@@ -205,13 +211,22 @@ def cascade_steps(*, composite: bool) -> tuple[int, ...]:
 
 
 def _hits(
-    catalog: Catalog, row: Row, entry: Protein | None, *, composite: bool
+    catalog: Catalog,
+    row: Row,
+    entry: Protein | None,
+    *,
+    composite: bool,
+    steps: frozenset[int] | None = None,
 ) -> Iterable[Hit | None]:
     allowed = frozenset(cascade_steps(composite=composite))
+    if steps is not None:
+        allowed &= steps
     key = str(row["target_id"])
     parent = str(row["effective_class"])
+    names = _tokens(row, "UNIPROT")
     if 1 in allowed:
-        yield catalog.transfer(key, parent, _tokens(row, "UNIPROT"), 1)
+        yield catalog.transfer(key, parent, names, 1)
+        yield rf005_name(parent, names)
     codes = _terms(row.get("target_ec_numbers"))
     if 2 in allowed and parent == "Enzyme":
         yield catalog.enzyme((*codes, *(entry.ec if entry else ())))
@@ -219,14 +234,18 @@ def _hits(
         t if t.startswith("GO:") else t.casefold()
         for t in _terms(row.get("target_xref_go_function"))
     )
+    function_terms = (*terms, *(entry.go if entry else ()))
     if 3 in allowed:
-        yield catalog.function(parent, (*terms, *(entry.go if entry else ())))
+        yield catalog.function(parent, function_terms)
+        yield rf005_function(parent, function_terms)
     if entry and 4 in allowed:
         yield _family(catalog, parent, entry)
+        yield rf005_family(parent, entry.family)
     if 5 in allowed:
         yield catalog.transfer(key, parent, _tokens(row, "GENE_SYMBOL"), 5)
     if entry and 6 in allowed:
         yield _domain(catalog, parent, entry)
+        yield rf005_domain(parent, entry.domains)
 
 
 def evidence_digest(row: Row, hit: Hit) -> str:
@@ -278,7 +297,26 @@ class Resolver:
         protein: Protein | None = None,
         blocked: frozenset[str] = frozenset(),
         independent: frozenset[str] = frozenset(),
+        steps: frozenset[int] | None = None,
+        allow_mode: bool = True,
     ) -> Hit | None:
+        admitted = self._admitted(row, composite, protein)
+        if admitted is None:
+            return None
+        parent, entry = admitted
+        direct = self._resolve_direct(
+            row, entry, composite, blocked, independent, steps
+        )
+        if direct is not None or not allow_mode:
+            return direct
+        label, _ = select_working_subclass(
+            self.policy, parent, (), composite=composite, blocked_evidence=blocked
+        )
+        return Hit(label, 7, "frozen_parent_mode") if label else None
+
+    def _admitted(
+        self, row: Row, composite: bool, protein: Protein | None
+    ) -> tuple[str, Protein | None] | None:
         parent = str(row.get("effective_class"))
         if parent not in self.policy.modes:
             return None
@@ -293,13 +331,7 @@ class Resolver:
         entry = protein if composite else None
         if entry and scope["accession"] != entry.accession:
             return None
-        direct = self._resolve_direct(row, entry, composite, blocked, independent)
-        if direct is not None:
-            return direct
-        label, _ = select_working_subclass(
-            self.policy, parent, (), composite=composite, blocked_evidence=blocked
-        )
-        return Hit(label, 7, "frozen_parent_mode") if label else None
+        return parent, entry
 
     def _resolve_direct(
         self,
@@ -308,9 +340,10 @@ class Resolver:
         composite: bool,
         blocked: frozenset[str],
         independent: frozenset[str],
+        steps: frozenset[int] | None = None,
     ) -> Hit | None:
         parent = str(row["effective_class"])
-        for hit in _hits(self.catalog, row, entry, composite=composite):
+        for hit in _hits(self.catalog, row, entry, composite=composite, steps=steps):
             if hit is None or self.catalog.parents.get(hit.label) != parent:
                 continue
             digest = evidence_digest(row, hit)
