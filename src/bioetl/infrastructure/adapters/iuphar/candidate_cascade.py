@@ -128,11 +128,12 @@ class CandidateCascade:
         blocked: frozenset[str] | None = None,
     ) -> frozenset[str]:
         """Admit only explicitly listed independent digests, never the blocked hash."""
-        held = (
-            blocked
-            if blocked is not None
-            else (review.blocked_evidence if review is not None else frozenset())
-        )
+        if blocked is not None:
+            held = blocked
+        elif review is not None:
+            held = review.blocked_evidence
+        else:
+            held = frozenset()
         if review is None or not held:
             return frozenset()
         listed = self.independent_evidence.get(str(row.get("target_id")), frozenset())
