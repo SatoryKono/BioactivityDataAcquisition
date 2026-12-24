@@ -25,9 +25,8 @@ from bioetl.domain.normalization.target_owner_rf003 import (
 )
 
 # SHA-256 of the derived RF-003 qualification ledger for owner-decisions-v1.
-# pragma: allowlist secret
-OWNER_QUALIFICATION_SHA256 = (
-    "4e0d078c22b788729ac0e26869fdd959438a37a39f447d8d1863898d07c9fe26"
+OWNER_QUALIFICATION_SHA256 = (  # fmt: skip
+    "4e0d078c22b788729ac0e26869fdd959438a37a39f447d8d1863898d07c9fe26"  # pragma: allowlist secret
 )
 _ROLES = frozenset(
     {"owner", "scientific_reviewer", "independent_reviewer", "write_admission"}
