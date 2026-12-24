@@ -15,7 +15,9 @@ pytestmark = [pytest.mark.unit, pytest.mark.repo_backed]
 
 _ROOT = Path(__file__).resolve().parents[4]
 _GATE_PATH = _ROOT / ".cursor" / "hooks" / "gate.py"
+_LAUNCHER_PATH = _ROOT / ".cursor" / "hooks" / "run_gate.sh"
 _HOOKS_PATH = _ROOT / ".cursor" / "hooks.json"
+_HOOK_COMMAND = "sh .cursor/hooks/run_gate.sh"
 
 
 class _Empty:
@@ -455,11 +457,59 @@ def test_hooks_manifest_points_at_existing_script() -> None:
     }
     for name in ("beforeShellExecution", "preToolUse"):
         entry = hooks[name][0]
-        assert entry["command"] == "python .cursor/hooks/gate.py"
+        assert entry["command"] == _HOOK_COMMAND
         assert entry["failClosed"] is True
         assert "matcher" not in entry
     for name in ("sessionStart", "postToolUse"):
         entry = hooks[name][0]
-        assert entry["command"] == "python .cursor/hooks/gate.py"
+        assert entry["command"] == _HOOK_COMMAND
         assert "failClosed" not in entry
     assert _GATE_PATH.is_file()
+    assert _LAUNCHER_PATH.is_file()
+    launcher = _LAUNCHER_PATH.read_text(encoding="utf-8")
+    assert ".venv-win/Scripts/python.exe" in launcher
+    assert ".venv/bin/python" in launcher
+    assert "python3" in launcher
+    assert '{"permission":"deny"}' in launcher
+
+
+def test_hook_launcher_allows_git_status() -> None:
+    completed = subprocess.run(
+        ["sh", str(_LAUNCHER_PATH)],
+        input=json.dumps(
+            {"hook_event_name": "beforeShellExecution", "command": "git status"}
+        ),
+        text=True,
+        capture_output=True,
+        check=False,
+        cwd=_ROOT,
+    )
+    assert completed.returncode == 0
+    assert json.loads(completed.stdout)["permission"] == "allow"
+
+
+def test_hook_launcher_fail_closes_without_interpreter(tmp_path: Path) -> None:
+    isolated = tmp_path / "repo"
+    hooks = isolated / ".cursor" / "hooks"
+    hooks.mkdir(parents=True)
+    launcher = hooks / "run_gate.sh"
+    launcher.write_text(_LAUNCHER_PATH.read_text(encoding="utf-8"), encoding="utf-8")
+    (hooks / "gate.py").write_text(
+        _GATE_PATH.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    (bindir / "dirname").symlink_to("/bin/dirname")
+    completed = subprocess.run(
+        ["/bin/sh", str(launcher)],
+        input=json.dumps(
+            {"hook_event_name": "beforeShellExecution", "command": "git status"}
+        ),
+        text=True,
+        capture_output=True,
+        check=False,
+        cwd=isolated,
+        env={"PATH": str(bindir), "HOME": str(tmp_path)},
+    )
+    assert completed.returncode == 2
+    assert json.loads(completed.stdout)["permission"] == "deny"

@@ -3,24 +3,24 @@
   "hooks": {
     "beforeShellExecution": [
       {
-        "command": "python .cursor/hooks/gate.py",
+        "command": "sh .cursor/hooks/run_gate.sh",
         "failClosed": true
       }
     ],
     "preToolUse": [
       {
-        "command": "python .cursor/hooks/gate.py",
+        "command": "sh .cursor/hooks/run_gate.sh",
         "failClosed": true
       }
     ],
     "sessionStart": [
       {
-        "command": "python .cursor/hooks/gate.py"
+        "command": "sh .cursor/hooks/run_gate.sh"
       }
     ],
     "postToolUse": [
       {
-        "command": "python .cursor/hooks/gate.py"
+        "command": "sh .cursor/hooks/run_gate.sh"
       }
     ]
   }
