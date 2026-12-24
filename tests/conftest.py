@@ -5,6 +5,7 @@ import inspect
 import os
 import pathlib
 import random
+import signal
 import sys
 import threading
 import traceback
@@ -305,7 +306,31 @@ def pytest_addoption(parser: pytest.Parser) -> None:
             )
 
 
+def _configure_posix_timeout_method(config: pytest.Config) -> None:
+    """Fail a timed-out POSIX test in-process so xdist workers stay alive.
+
+    ``timeout_method = thread`` ends a timeout with ``os._exit(1)``. Under
+    pytest-xdist that is reported as ``node down: Not properly terminated`` and
+    drops the worker snapshot. POSIX CI therefore uses SIGALRM, which fails the
+    test and leaves the worker running. Windows has no SIGALRM, so the
+    ``pyproject.toml`` default ``thread`` stays in force there. An explicit
+    ``--timeout-method`` still wins.
+    """
+    if sys.platform.startswith("win") or not hasattr(signal, "SIGALRM"):
+        return
+    option = getattr(config, "option", None)
+    cli_method = getattr(option, "timeout_method", None)
+    if cli_method:
+        return
+    if option is not None:
+        option.timeout_method = "signal"
+    if getattr(config, "_env_timeout_method", None) == "thread":
+        config._env_timeout_method = "signal"
+
+
+@pytest.hookimpl(tryfirst=True)
 def pytest_configure(config):
+    _configure_posix_timeout_method(config)
     _reset_last_failed_collection_state(config)
     _auto_enable_benchmark_selection_for_explicit_benchmark_runs(config)
     _configure_windows_xdist(config)

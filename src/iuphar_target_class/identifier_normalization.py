@@ -10,6 +10,7 @@ import html
 import re
 import unicodedata
 from dataclasses import dataclass
+from functools import cache
 
 
 @dataclass(frozen=True, slots=True)
@@ -27,6 +28,7 @@ class ParsedIdentifier:
         return self.value is not None
 
 
+@cache
 def normalize_text(value: str) -> str:
     """Canonicalize Unicode, HTML entities, case and whitespace, retaining signs."""
     # Unicode normalization can itself introduce an HTML entity.

@@ -314,7 +314,9 @@ markers = [
 # Default timeout: 60 seconds per test (prevents CI hangs from stuck tests)
 # Override per-test with @pytest.mark.timeout(N) or disable with @pytest.mark.timeout(0)
 timeout = 60
-# Timeout method: thread works on all platforms (signal only on Unix)
+# Portable default: thread works on Windows. POSIX test sessions override this
+# to signal in tests/conftest.py so a timeout fails the test instead of calling
+# os._exit(1) and taking down a pytest-xdist worker.
 timeout_method = "thread"
 filterwarnings = [
     "error",
