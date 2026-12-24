@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
@@ -20,17 +21,28 @@ from bioetl.domain.normalization.target_effective_subclass import (
 from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_VERSION,
 )
+from bioetl.domain.normalization.target_owner_qualification import _ACTIVE
 from iuphar_target_class.bioetl_input import allows_preliminary_ec
 from iuphar_target_class.effective_policy import candidate_local_projection
 from iuphar_target_class.pipeline import BatchResult, RowResult
 from iuphar_target_class.reviewed_enzyme_evidence import ReviewedEnzymeEvidence
+from iuphar_target_class.subclass_locals import reviewed_working_after_normalized_class
 
 from .candidate_cascade import CandidateCascade
 from .channel_priority_projection import channel_priority_evidence
 from .effective_enzyme_projection import add_enzyme_fields
 from .snapshot_loader import LoadedIupharProfile
 from .subclass_projection import subclass_projection
+from .target_owner_human_admission import human_owner_qualification
 from .target_owner_refusal import project_qualified_owner
+
+
+def _owner_applied(changes: Mapping[str, object]) -> bool:
+    raw = changes.get("target_subclass_evidence")
+    if not isinstance(raw, str):
+        return False
+    data = json.loads(raw)
+    return isinstance(data, dict) and "owner_admission" in data
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +70,24 @@ class SubclassProjection:
         results: dict[str, TargetClassificationResult],
     ) -> None:
         """Apply source projections and candidate rules to each matched result in place."""
+        cascade = self.candidate_cascade
+        if (
+            self.v4
+            and cascade is not None
+            and cascade.owner_raw
+            and _ACTIVE.get() is None
+        ):
+            with human_owner_qualification(cascade.owner_raw, cascade.resolver.policy):
+                self._apply_rows(inputs, classified, results)
+            return
+        self._apply_rows(inputs, classified, results)
+
+    def _apply_rows(
+        self,
+        inputs: tuple[TargetClassificationInput, ...],
+        classified: BatchResult,
+        results: dict[str, TargetClassificationResult],
+    ) -> None:
         rows_by_id = {row.result.input_row_id: row for row in classified.rows}
         for item in inputs:
             result = results[item.input_row_id]
@@ -101,6 +131,14 @@ class SubclassProjection:
             extra.update(
                 candidate_local_projection(result.projection.get("local_class"))
             )
+            extra.update(
+                reviewed_working_after_normalized_class(
+                    item.business_data,
+                    row,
+                    {**result.projection, **extra},
+                    review_rules=curated.RULE,
+                )
+            )
         if self.include_ec:
             parent = row.result.effective_class if row else None
             add_enzyme_fields(
@@ -126,17 +164,19 @@ class SubclassProjection:
         self, business: Mapping[str, object], projection: Mapping[str, object]
     ) -> dict[str, str | None]:
         row = {**business, **projection}
+        output: dict[str, str | None] = {}
         if self.candidate_cascade is not None:
             owner = project_qualified_owner(
                 self.candidate_cascade, row, composite=self.composite
             )
-            if owner is not None:
-                return owner
-        output = curated.curated_projection(row)
+            if owner:
+                if _owner_applied(owner):
+                    return owner
+                output.update(owner)
+                row = {**row, **owner}
+        curated_changes = curated.curated_projection(row)
+        output.update(curated_changes)
+        row = {**row, **curated_changes}
         if self.candidate_cascade is not None:
-            output.update(
-                self.candidate_cascade.project(
-                    {**row, **output}, composite=self.composite
-                )
-            )
+            output.update(self.candidate_cascade.project(row, composite=self.composite))
         return output

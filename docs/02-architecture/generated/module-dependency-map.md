@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2907`
-- Internal import edges (raw): `10139`
+- Scanned modules: `2908`
+- Internal import edges (raw): `10146`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -27,9 +27,9 @@ flowchart LR
     composition -->|706 OK| composition
     composition -->|348 OK| domain
     composition -->|405 OK| infrastructure
-    domain -->|1573 OK| domain
-    infrastructure -->|997 OK| domain
-    infrastructure -->|2067 OK| infrastructure
+    domain -->|1574 OK| domain
+    infrastructure -->|1001 OK| domain
+    infrastructure -->|2069 OK| infrastructure
     interfaces -->|89 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|105 OK| domain
@@ -46,9 +46,9 @@ flowchart LR
 | `composition`    | `composition`    |     706 | allowed |
 | `composition`    | `domain`         |     348 | allowed |
 | `composition`    | `infrastructure` |     405 | allowed |
-| `domain`         | `domain`         |    1573 | allowed |
-| `infrastructure` | `domain`         |     997 | allowed |
-| `infrastructure` | `infrastructure` |    2067 | allowed |
+| `domain`         | `domain`         |    1574 | allowed |
+| `infrastructure` | `domain`         |    1001 | allowed |
+| `infrastructure` | `infrastructure` |    2069 | allowed |
 | `interfaces`     | `application`    |      89 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     105 | allowed |
@@ -64,8 +64,8 @@ flowchart LR
 | `application.core`             | `domain.types`                 |     108 |
 | `infrastructure.storage`       | `domain.types`                 |      98 |
 | `application.services`         | `domain.types`                 |      90 |
+| `infrastructure.adapters`      | `domain.normalization`         |      73 |
 | `infrastructure.storage`       | `domain.ports`                 |      71 |
-| `infrastructure.adapters`      | `domain.normalization`         |      69 |
 | `composition.bootstrap`        | `application.services`         |      66 |
 | `application.services`         | `domain.ports`                 |      61 |
 | `application.pipelines`        | `domain.types`                 |      58 |

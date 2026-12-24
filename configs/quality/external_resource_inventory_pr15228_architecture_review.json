@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "c25167e02238edf7a87f49e4837c3f4802528211",
+  "source_ref": "c25167e02238edf7a87f49e4837c3f4802528211",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_candidate_policy.py": "Extends the in-memory candidate admission policy for cascade qualification. No file, network, or process acquisition.",
+    "src/bioetl/domain/normalization/target_cascade_contract.py": "Adds cascade vocabulary constants used by the isolated candidate path. Pure in-memory values; no resource lifetime change.",
+    "src/bioetl/domain/normalization/target_subclass_reviews.py": "Adds the remaining SLC working reviews and keeps the domain module within the existing line budget. No external resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter_subclass_fields.py": "Projects admitted owner decisions and curated membership before the candidate cascade using already loaded in-memory inputs. No new file reads.",
+    "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py": "Keeps the three existing hash-pinned candidate reference reads in load_candidate_cascade and moves owner-hold plus class-hit guards to an in-memory helper. Path.read_bytes still opens and closes a temporary file; only immutable bytes escape.",
+    "src/bioetl/infrastructure/adapters/iuphar/candidate_owner_holds.py": "Holds owner-review refusal, independent-evidence checks, and class-hit projection in memory. No file, network, or process acquisition."
+  },
+  "line_updates": {
+    "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py": {
+      "229": 205,
+      "230": 206,
+      "236": 212
+    }
+  }
+}

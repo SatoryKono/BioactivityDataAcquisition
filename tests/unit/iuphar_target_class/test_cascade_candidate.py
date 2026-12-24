@@ -12,7 +12,14 @@ import pytest
 
 from bioetl.domain.normalization.target_candidate_policy import CandidatePolicy
 from iuphar_target_class.cascade_catalog import Catalog, Hit
-from iuphar_target_class.cascade_fallback import Protein, Resolver, evidence_digest
+from iuphar_target_class.cascade_fallback import (
+    COMPOSITE_CASCADE_STEPS,
+    STANDALONE_CASCADE_STEPS,
+    Protein,
+    Resolver,
+    cascade_steps,
+    evidence_digest,
+)
 
 pytestmark = pytest.mark.unit
 _ROOT = Path("configs/reference/iuphar/candidate-v4")
@@ -149,6 +156,38 @@ def test_composite_steps_require_matching_uniprot_and_independent_evidence(resol
     )
 
 
+def test_standalone_and_composite_step_sets_are_explicit():
+    assert STANDALONE_CASCADE_STEPS == (1, 2, 3, 5, 7)
+    assert COMPOSITE_CASCADE_STEPS == (1, 2, 3, 4, 5, 6, 7)
+    assert cascade_steps(composite=False) == STANDALONE_CASCADE_STEPS
+    assert cascade_steps(composite=True) == COMPOSITE_CASCADE_STEPS
+
+
+def test_standalone_does_not_use_joined_family_or_domain_steps(resolver):
+    row = {
+        **_row("CHEMBL99999", 1, 9606, "Q12345", "Receptor"),
+        "candidate_joined_protein": {
+            "accession": "Q12345",
+            "taxonomy_id": "9606",
+            "source_hash": "b" * 64,
+            "similarity_comment": "g protein-coupled receptor",
+            "interpro_xrefs": [{"id": "IPR000276"}],
+            "pfam_xrefs": [],
+            "go_terms": [],
+            "keywords": [],
+            "protein_ec_numbers": [],
+        },
+    }
+    protein = Protein.from_joined(row)
+    assert protein is not None
+    standalone = resolver.resolve(row, composite=False, protein=protein)
+    composite = resolver.resolve(row, composite=True, protein=protein)
+    assert standalone == Hit("G protein-coupled receptors", 7, "frozen_parent_mode")
+    assert composite == Hit(
+        "G protein-coupled receptors", 4, "family|g protein-coupled receptor"
+    )
+
+
 def test_hash_tampering_and_unknown_parent_fail_closed(resolver):
     data = (_ROOT / "cascade-v1.jsonl").read_bytes()
     with pytest.raises(ValueError, match="Unexpected Target cascade catalog"):
@@ -248,3 +287,24 @@ def test_approved_control_criterion_has_authentic_compact_registers() -> None:
             )
         cohorts[scope] = keys
     assert cohorts["control"] <= cohorts["full"]
+
+
+def test_canonical_parent_array_scalar_dispositions(resolver):
+    catalog = resolver.catalog
+    assert catalog.canonical_pair_disposition("Transporter", "SLC", ["SLC"]) == (
+        "COMPATIBLE_PAIR"
+    )
+    assert catalog.canonical_pair_disposition("Transporter", None, ["SLC"]) == (
+        "MISSING_SCALAR"
+    )
+    assert catalog.canonical_pair_disposition(None, "SLC", ["SLC"]) == (
+        "UNKNOWN_CLASS_NONEMPTY_SUBCLASS"
+    )
+    assert (
+        catalog.canonical_pair_disposition("Enzyme", "Hydrolase", ["Kinase"])
+        == "DIFFERENT_SPECIFIC_LABEL_HOLD"
+    )
+    assert (
+        catalog.canonical_pair_disposition("Enzyme", "Not a label", ["Not a label"])
+        == "PARENT_OR_UNADMITTED_LABEL_CONFLICT"
+    )
