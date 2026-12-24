@@ -14,9 +14,11 @@ from bioetl.domain.normalization.target_cascade_contract import (
     PROTEIN_CLASS_SHA256,
 )
 
+# fmt: off
 PROTEIN_CLASS_L1_L5_SHA256 = (
-    "1dc4f95f5e6fa97494e2c0258279b26614ff710e14ee098cbea3d2bb08e00a1c"
+    "1dc4f95f5e6fa97494e2c0258279b26614ff710e14ee098cbea3d2bb08e00a1c"  # pragma: allowlist secret
 )
+# fmt: on
 
 
 def positive_class_id(value: object) -> int | None:
