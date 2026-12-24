@@ -132,6 +132,9 @@ def _prior_owner_evidence(row: Row) -> str | None:
 
 def _ordinary_owner_original(row: Row, raw: str) -> Row | None:
     original = {**row, "target_subclass_evidence": raw}
+    qualified = "chembl.target.target_subclass_evidence"
+    if qualified in row:
+        original[qualified] = raw
     if (
         owner_evidence(original)
         or original.get("target_subclass_status") == "owner_approved"
@@ -227,13 +230,30 @@ def _required_sealed_fields(expected: Row, layer: str) -> set[str]:
     return required
 
 
+_COMPOSITE_OWNER_LAYERS = frozenset(
+    {
+        "composite_silver_classification_projection",
+        "composite_gold_classification_projection",
+    }
+)
+# Composite merge drops the seed component payload before the write seal.
+_COMPOSITE_DROPPED_SEAL_FIELDS = frozenset({"target_components"})
+
+
+def _sealed_field_available(row: Row, field: str, layer: str) -> bool:
+    """Accept the physical composite alias when the unprefixed key is absent."""
+    if field in row or f"chembl.target.{field}" in row:
+        return True
+    return layer in _COMPOSITE_OWNER_LAYERS and field in _COMPOSITE_DROPPED_SEAL_FIELDS
+
+
 def _matches_sealed_fields(row: Row, expected: Row, layer: str) -> bool:
     required = _required_sealed_fields(expected, layer)
     accession = json.loads(str(expected["target_subclass_evidence"]))["accession"]
     return (
         not has_unbound_candidate_axis(row, expected, "")
         and not has_unbound_candidate_axis(row, expected, "chembl.target.")
-        and required.issubset(row)
+        and all(_sealed_field_available(row, field, layer) for field in required)
         and consistent_accessions(row, accession)
         and _matches_aliases(row, expected)
     )

@@ -176,6 +176,61 @@ def test_v40_materializer_rejects_invalid_target_identity(rows):
         materializer(pl.DataFrame(rows))
 
 
+def test_v40_materializer_fills_lineage_anchors_from_qualified_columns() -> None:
+    materialize = target_v33_silver_materializer(
+        "composite/target", contract="4.0.0", mode="enrich"
+    )
+    assert materialize is not None
+    frame = pl.DataFrame(
+        [
+            {
+                "_dq_warn": False,
+                "_dq_error": False,
+                "_index": 0,
+                "_source_providers": '["chembl"]',
+                "_enrichment_status": "{}",
+                "entity_id": "chembl:CHEMBL5152",
+                "chembl.target.target_id": "CHEMBL5152",
+                "chembl.target.taxonomy_id": 9823,
+                "uniprot.idmapping.uniprot_accession": "Q2TJZ7",
+            }
+        ]
+    )
+    persisted = materialize(frame).to_dicts()[0]
+    assert persisted["target_id"] == "CHEMBL5152"
+    assert persisted["taxonomy_id"] == 9823
+    assert persisted["uniprot_accession"] == "Q2TJZ7"
+    assert persisted["chembl.target.taxonomy_id"] == 9823
+
+
+def test_v40_materializer_keeps_a_conflicting_lineage_anchor() -> None:
+    materialize = target_v33_silver_materializer(
+        "composite/target", contract="4.0.0", mode="enrich"
+    )
+    assert materialize is not None
+    frame = pl.DataFrame(
+        [
+            {
+                "_dq_warn": False,
+                "_dq_error": False,
+                "_index": 0,
+                "_source_providers": '["chembl"]',
+                "_enrichment_status": "{}",
+                "entity_id": "chembl:CHEMBL5152",
+                "target_id": "CHEMBL5152",
+                "taxonomy_id": 9606,
+                "uniprot_accession": "P12345",
+                "chembl.target.target_id": "CHEMBL5152",
+                "chembl.target.taxonomy_id": 9823,
+                "uniprot.idmapping.uniprot_accession": "Q2TJZ7",
+            }
+        ]
+    )
+    persisted = materialize(frame).to_dicts()[0]
+    assert persisted["taxonomy_id"] == 9606
+    assert persisted["uniprot_accession"] == "P12345"
+
+
 @pytest.mark.parametrize(
     ("contract", "mode", "enabled"),
     [

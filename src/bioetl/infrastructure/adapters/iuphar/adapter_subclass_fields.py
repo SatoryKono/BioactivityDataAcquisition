@@ -22,6 +22,10 @@ from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_VERSION,
 )
 from bioetl.domain.normalization.target_owner_qualification import _ACTIVE
+from bioetl.domain.normalization.target_working_subclass_sync import (
+    owner_source_row,
+    owner_unchanged_evidence,
+)
 from iuphar_target_class.bioetl_input import allows_preliminary_ec
 from iuphar_target_class.effective_policy import candidate_local_projection
 from iuphar_target_class.pipeline import BatchResult, RowResult
@@ -179,4 +183,25 @@ class SubclassProjection:
         row = {**row, **curated_changes}
         if self.candidate_cascade is not None:
             output.update(self.candidate_cascade.project(row, composite=self.composite))
+        self._seal_unchanged_owner({**business, **projection, **output})
         return output
+
+    def _seal_unchanged_owner(self, row: Mapping[str, object]) -> None:
+        """Seal a metadata-only owner refusal after the final candidate projection."""
+        scope = _ACTIVE.get()
+        if scope is None or not owner_unchanged_evidence(row):
+            return
+        target = row.get("target_id")
+        if not isinstance(target, str):
+            return
+        layers = (
+            (
+                "composite_silver_classification_projection",
+                "composite_gold_classification_projection",
+            )
+            if self.composite
+            else ("target_silver", "target_gold")
+        )
+        if scope.sealed.get(layers[0], {}).get(target) is not None:
+            return
+        scope.seal(layers, target, owner_source_row(row))
