@@ -177,6 +177,15 @@ def _apply_changes(
     return changes
 
 
+def _base_assignment_ok(review: OwnerReview, row: Row) -> bool:
+    """Check the ADR-066 annotation base or the versioned subclass assignment."""
+    if review.request.operation == "ANNOTATE_ACTIVITY":
+        return annotation_base_ok(row)
+    return valid_effective_subclasses(
+        row, projection_version=EFFECTIVE_SUBCLASS_V4_VERSION
+    )
+
+
 def _authorized_changes(
     review: OwnerReview,
     authority: OwnerAuthorization,
@@ -188,14 +197,7 @@ def _authorized_changes(
     review.check_original(row)
     applying = authority.verdict == "APPLY"
     unchanged = not applying or review.request.operation == "ANNOTATE_ACTIVITY"
-    base_ok = (
-        annotation_base_ok(row)
-        if review.request.operation == "ANNOTATE_ACTIVITY"
-        else valid_effective_subclasses(
-            row, projection_version=EFFECTIVE_SUBCLASS_V4_VERSION
-        )
-    )
-    if unchanged and not base_ok:
+    if unchanged and not _base_assignment_ok(review, row):
         raise ValueError(
             "Unchanged owner operation cannot authorize an invalid base assignment"
         )
