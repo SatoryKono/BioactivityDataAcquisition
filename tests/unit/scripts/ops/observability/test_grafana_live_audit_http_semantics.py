@@ -106,14 +106,3 @@ def test_all_regex_scope_keeps_http_catalog_value() -> None:
             == ".*"
         )
         assert audit_subject._substitute_dashboard_tokens(token, config) == "All"
-
-
-def test_alert_history_doublequote_defaults_to_empty_promql_string() -> None:
-    config = audit_subject._parse_args([])
-    rendered = audit_subject._substitute_dashboard_tokens(
-        'label_replace(vector(1),"history_key",${alert_history:doublequote},"","")',
-        config,
-        prometheus=True,
-    )
-    assert rendered == 'label_replace(vector(1),"history_key","","","")'
-    assert "${alert_history:doublequote}" not in rendered

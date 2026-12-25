@@ -457,8 +457,8 @@
     "bioetl_transform_duration_seconds",
     "bioetl_transform_errors_total",
     "bioetl_trb_c",
-    "bioetl_trb_total",
     "bioetl_trb_i",
+    "bioetl_trb_total",
     "bioetl_vacuum_files_removed_total",
     "bioetl_workflow_current_status",
     "bioetl_workflow_expected",
@@ -911,8 +911,8 @@
     "bioetl_transform_duration_seconds",
     "bioetl_transform_errors_total",
     "bioetl_trb_c",
-    "bioetl_trb_total",
     "bioetl_trb_i",
+    "bioetl_trb_total",
     "bioetl_trust_replay_blocker_events_total",
     "bioetl_trust_replay_blocker_expected",
     "bioetl_trust_replay_blocker_family_complete",
@@ -2192,6 +2192,7 @@
       "docs/04-reference/contracts/observability.md",
       "docs/04-reference/observability/metrics-catalog.md",
       "docs/05-operations/monitoring-architecture.md",
+      "docs/05-operations/runbooks/observability-checklist.md",
       "docs/05-operations/sli-slo-baseline.md",
       "grafana/README.md",
       "grafana/dashboards/bioetl-incident-v1.json"
@@ -2530,11 +2531,11 @@
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "grafana/dashboards/bioetl-incident-v1.json"
     ],
-    "bioetl_trb_total": [
+    "bioetl_trb_i": [
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "grafana/dashboards/bioetl-incident-v1.json"
     ],
-    "bioetl_trb_i": [
+    "bioetl_trb_total": [
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "grafana/dashboards/bioetl-incident-v1.json"
     ],
@@ -3572,8 +3573,8 @@
     "bioetl_transform_duration_seconds",
     "bioetl_transform_errors_total",
     "bioetl_trb_c",
-    "bioetl_trb_total",
     "bioetl_trb_i",
+    "bioetl_trb_total",
     "bioetl_trust_replay_blocker_events_total",
     "bioetl_trust_replay_blocker_expected",
     "bioetl_trust_replay_blocker_family_complete",

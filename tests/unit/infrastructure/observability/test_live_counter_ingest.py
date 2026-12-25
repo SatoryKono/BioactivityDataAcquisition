@@ -194,7 +194,7 @@ def test_invalid_payloads_and_missing_metrics_are_rejected() -> None:
 
 
 def test_composition_seam_forwards_ingest_contract() -> None:
-    from bioetl.composition.health_service_access import (
+    from bioetl.composition.observability_runtime import (
         apply_live_counter_ingest,
         live_counter_peer_is_allowed,
     )

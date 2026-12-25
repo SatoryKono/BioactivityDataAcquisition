@@ -82,7 +82,7 @@ def test_unknown_metric_and_negative_cumulative_are_ignored() -> None:
 
 
 def test_composition_disable_stops_forwarding() -> None:
-    from bioetl.composition.health_service_access import disable_live_counter_forward
+    from bioetl.composition.observability_runtime import disable_live_counter_forward
 
     disable_live_counter_forward()
     assert forward.live_counter_forward_enabled() is False

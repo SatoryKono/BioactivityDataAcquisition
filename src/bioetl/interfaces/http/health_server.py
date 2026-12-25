@@ -5,23 +5,23 @@ from __future__ import annotations
 
 import asyncio
 import time
-from typing import cast
 
 from bioetl.application.observability.control_plane_evidence import (
     ControlPlaneEvidenceService,
 )
 from bioetl.application.services.quality.quarantine_service import QuarantineService
-from bioetl.composition.observability_runtime import create_run_report_store
+from bioetl.composition.observability_runtime import (
+    create_run_report_store,
+    disable_live_counter_forward,
+)
 from bioetl.domain.ports import (
     CheckpointPort,
     ClockPort,
     HealthMetricsExpositionPort,
     HealthMonitorPort,
     LoggerPort,
-    MetricsPort,
     RunLedgerPort,
     RunManifestPort,
-    RunReportStorePort,
     WorkflowManifestPort,
 )
 from bioetl.interfaces.http._forensic_request_budget import (
@@ -38,7 +38,7 @@ from bioetl.interfaces.http._health_server_observability_protocols import (
     HealthServerControlPlaneDeps as HealthServerControlPlaneDeps,
 )
 from bioetl.interfaces.http._health_server_observability_protocols import (
-    legacy_evidence_resolver,
+    build_legacy_control_plane_deps,
 )
 from bioetl.interfaces.http._run_explorer_snapshot import (
     RunExplorerSnapshotCache,
@@ -115,45 +115,7 @@ class HealthServer(
                 "kwargs, not both"
             )
         if control_plane is None and recognized:
-            control_plane = HealthServerControlPlaneDeps(
-                health_monitor=cast(
-                    HealthMonitorPort | None, recognized.get("health_monitor")
-                ),
-                quarantine_service=cast(
-                    QuarantineService | None, recognized.get("quarantine_service")
-                ),
-                checkpoint_port=cast(
-                    CheckpointPort | None, recognized.get("checkpoint_port")
-                ),
-                run_manifest_port=cast(
-                    RunManifestPort | None, recognized.get("run_manifest_port")
-                ),
-                run_ledger_port=cast(
-                    RunLedgerPort | None, recognized.get("run_ledger_port")
-                ),
-                workflow_manifest_port=cast(
-                    WorkflowManifestPort | None,
-                    recognized.get("workflow_manifest_port"),
-                ),
-                control_plane_evidence_service=cast(
-                    ControlPlaneEvidenceService | None,
-                    recognized.get("control_plane_evidence_service"),
-                ),
-                control_plane_integrity_refresher=cast(
-                    ControlPlaneMetricsRefresher | None,
-                    recognized.get("control_plane_integrity_refresher"),
-                ),
-                metrics_exposition=cast(
-                    HealthMetricsExpositionPort | None,
-                    recognized.get("metrics_exposition"),
-                ),
-                metrics=cast(MetricsPort | None, recognized.get("metrics")),
-                runtime_source_id=cast(str | None, recognized.get("runtime_source_id")),
-                run_report_store=cast(
-                    RunReportStorePort | None, recognized.get("run_report_store")
-                ),
-                evidence_location_resolver=legacy_evidence_resolver(recognized),
-            )
+            control_plane = build_legacy_control_plane_deps(recognized)
         return control_plane or HealthServerControlPlaneDeps()
 
     def __init__(
@@ -270,10 +232,6 @@ class HealthServer(
                     reason_code="HEALTH_SERVER_BIND_FAILED",
                 )
             raise
-        from bioetl.composition.health_service_access import (
-            disable_live_counter_forward,
-        )
-
         disable_live_counter_forward()
         if self._run_manifest_port is not None:
             self._selector_prewarm_task = asyncio.create_task(

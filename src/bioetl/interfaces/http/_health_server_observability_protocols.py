@@ -181,3 +181,40 @@ def legacy_evidence_resolver(
         EvidenceLocationResolver | None,
         recognized.get("evidence_location_resolver"),
     )
+
+
+def build_legacy_control_plane_deps(
+    recognized: Mapping[str, object],
+) -> HealthServerControlPlaneDeps:
+    """Build HealthServerControlPlaneDeps from validated legacy port kwargs."""
+    return HealthServerControlPlaneDeps(
+        health_monitor=cast(HealthMonitorPort | None, recognized.get("health_monitor")),
+        quarantine_service=cast(
+            QuarantineService | None, recognized.get("quarantine_service")
+        ),
+        checkpoint_port=cast(CheckpointPort | None, recognized.get("checkpoint_port")),
+        run_manifest_port=cast(
+            RunManifestPort | None, recognized.get("run_manifest_port")
+        ),
+        run_ledger_port=cast(RunLedgerPort | None, recognized.get("run_ledger_port")),
+        workflow_manifest_port=cast(
+            WorkflowManifestPort | None, recognized.get("workflow_manifest_port")
+        ),
+        control_plane_evidence_service=cast(
+            ControlPlaneEvidenceService | None,
+            recognized.get("control_plane_evidence_service"),
+        ),
+        control_plane_integrity_refresher=cast(
+            ControlPlaneMetricsRefresher | None,
+            recognized.get("control_plane_integrity_refresher"),
+        ),
+        metrics_exposition=cast(
+            HealthMetricsExpositionPort | None, recognized.get("metrics_exposition")
+        ),
+        metrics=cast(MetricsPort | None, recognized.get("metrics")),
+        runtime_source_id=cast(str | None, recognized.get("runtime_source_id")),
+        run_report_store=cast(
+            RunReportStorePort | None, recognized.get("run_report_store")
+        ),
+        evidence_location_resolver=legacy_evidence_resolver(recognized),
+    )

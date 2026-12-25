@@ -311,7 +311,7 @@ class HealthServerRoutingMixin:
     async def _handle_live_counter_ingest(
         self, writer: asyncio.StreamWriter, body: bytes
     ) -> None:
-        from bioetl.composition.health_service_access import (
+        from bioetl.composition.observability_runtime import (
             apply_live_counter_ingest,
             live_counter_peer_is_allowed,
         )

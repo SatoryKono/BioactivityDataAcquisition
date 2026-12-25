@@ -25,7 +25,7 @@ _LIVE_METRICS = frozenset(
 )
 _LOCK = threading.Lock()
 _FORWARD_ENABLED = True
-_SOURCE_ID = f"{os.getpid()}:{time.time_ns()}"
+_SOURCE_ID = f"{os.getpid()}:{time.monotonic_ns()}"
 _DEFAULT_URL = "http://127.0.0.1:8000/ops/live-counters"
 _TIMEOUT_SECONDS = 0.25
 

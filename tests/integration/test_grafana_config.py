@@ -1238,10 +1238,7 @@ def test_control_plane_has_replay_resume_blockers_panel() -> None:
     panel = panels[130]
     assert panel["title"] == "Track Replay Blockers"
     expr = "\n".join(t["expr"] for t in panel["targets"])
-    assert all(
-        metric in expr
-        for metric in ("bioetl_trb_total", "bioetl_trb_i", "bioetl_trb_c")
-    )
+    assert all(m in expr for m in ("bioetl_trb_total", "bioetl_trb_i", "bioetl_trb_c"))
     assert "[$__range]" in expr
     assert "increase(" in expr and "max_over_time(" in expr
     assert "bioetl_control_plane_manifest_writes_total" not in expr

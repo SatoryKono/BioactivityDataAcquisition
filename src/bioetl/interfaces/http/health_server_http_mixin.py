@@ -66,6 +66,30 @@ class _HeaderCapture:
         return authorization, content_length
 
 
+def _format_http_response(
+    status_code: int,
+    content_type: str,
+    body_bytes: bytes,
+    *,
+    status_text: str | None = None,
+    default_phrase: str = "OK",
+) -> bytes:
+    """Serialize one HTTP/1.1 Connection: close response."""
+    if status_text is None:
+        try:
+            status_text = HTTPStatus(status_code).phrase
+        except ValueError:
+            status_text = default_phrase
+    header = (
+        f"HTTP/1.1 {status_code} {status_text}\r\n"
+        f"Content-Type: {content_type}\r\n"
+        f"Content-Length: {len(body_bytes)}\r\n"
+        "Connection: close\r\n"
+        "\r\n"
+    ).encode()
+    return header + body_bytes
+
+
 class HealthServerHTTPMixin:
     """Mixin for low-level HTTP request/response lifecycle."""
 
@@ -275,27 +299,17 @@ class HealthServerHTTPMixin:
         writer: asyncio.StreamWriter,
         response: HealthResponse,
     ) -> None:
-        """Send JSON response.
-
-        Serializes the HealthResponse to JSON and writes a complete HTTP/1.1
-        response with Content-Type: application/json.
-
-        Args:
-            writer: Async stream writer for the outgoing response.
-            response: HealthResponse to serialize and send.
-        """
-        body = response.to_json()
+        """Serialize HealthResponse to JSON and write an HTTP/1.1 response."""
         status_code = response.http_status
         status_text = "OK" if status_code == 200 else "Service Unavailable"
-        http_response = (
-            f"HTTP/1.1 {status_code} {status_text}\r\n"
-            "Content-Type: application/json\r\n"
-            f"Content-Length: {len(body)}\r\n"
-            "Connection: close\r\n"
-            "\r\n"
-            f"{body}"
+        writer.write(
+            _format_http_response(
+                status_code,
+                "application/json",
+                response.to_json().encode("utf-8"),
+                status_text=status_text,
+            )
         )
-        writer.write(http_response.encode("utf-8"))
         await writer.drain()
 
     async def _send_payload_response(
@@ -305,20 +319,8 @@ class HealthServerHTTPMixin:
         payload: dict[str, object],
     ) -> None:
         """Send a generic JSON payload response."""
-        body = json.dumps(payload, default=str)
-        try:
-            status_text = HTTPStatus(status_code).phrase
-        except ValueError:
-            status_text = "OK"
-        http_response = (
-            f"HTTP/1.1 {status_code} {status_text}\r\n"
-            "Content-Type: application/json\r\n"
-            f"Content-Length: {len(body)}\r\n"
-            "Connection: close\r\n"
-            "\r\n"
-            f"{body}"
-        )
-        writer.write(http_response.encode("utf-8"))
+        body = json.dumps(payload, default=str).encode("utf-8")
+        writer.write(_format_http_response(status_code, "application/json", body))
         await writer.drain()
 
     async def _send_text_response(
@@ -330,19 +332,9 @@ class HealthServerHTTPMixin:
         content_type: str = "text/plain; charset=utf-8",
     ) -> None:
         """Send a generic text response."""
-        body_bytes = body.encode("utf-8")
-        try:
-            status_text = HTTPStatus(status_code).phrase
-        except ValueError:
-            status_text = "OK"
-        http_response = (
-            f"HTTP/1.1 {status_code} {status_text}\r\n"
-            f"Content-Type: {content_type}\r\n"
-            f"Content-Length: {len(body_bytes)}\r\n"
-            "Connection: close\r\n"
-            "\r\n"
-        ).encode() + body_bytes
-        writer.write(http_response)
+        writer.write(
+            _format_http_response(status_code, content_type, body.encode("utf-8"))
+        )
         await writer.drain()
 
     async def _send_response(
@@ -351,29 +343,13 @@ class HealthServerHTTPMixin:
         status_code: int,
         message: str,
     ) -> None:
-        """Send plain-text JSON error response.
-
-        Writes an HTTP/1.1 response with a JSON body containing the error message.
-
-        Args:
-            writer: Async stream writer for the outgoing response.
-            status_code: HTTP status code (e.g., 400, 404, 500).
-            message: Human-readable error message included in the JSON body.
-        """
-        body = json.dumps({"error": message})
-        try:
-            status_text = HTTPStatus(status_code).phrase
-        except ValueError:
-            status_text = "Error"
-        http_response = (
-            f"HTTP/1.1 {status_code} {status_text}\r\n"
-            "Content-Type: application/json\r\n"
-            f"Content-Length: {len(body)}\r\n"
-            "Connection: close\r\n"
-            "\r\n"
-            f"{body}"
+        """Send JSON error response with an HTTP/1.1 status line."""
+        body = json.dumps({"error": message}).encode("utf-8")
+        writer.write(
+            _format_http_response(
+                status_code, "application/json", body, default_phrase="Error"
+            )
         )
-        writer.write(http_response.encode("utf-8"))
         await writer.drain()
 
 

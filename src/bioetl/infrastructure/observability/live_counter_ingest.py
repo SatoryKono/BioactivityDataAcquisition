@@ -50,6 +50,33 @@ def peer_is_allowed(host: str) -> bool:
     return isinstance(address, ipaddress.IPv4Address) and _ipv4_is_rfc1918(address)
 
 
+def _is_valid_token(value: object) -> bool:
+    """Return whether a payload identifier/label value is a bounded non-empty str."""
+    return isinstance(value, str) and 0 < len(value) <= 128
+
+
+def _is_non_negative_int(value: object) -> bool:
+    """Return whether a payload cumulative value is a non-negative non-bool int."""
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def _normalize_labels(
+    metric: str,
+    labels: object,
+) -> dict[str, str] | None:
+    """Validate exact allowlisted label keys and bounded string values."""
+    expected = _ALLOWED_LABELS[metric]
+    if not isinstance(labels, dict) or frozenset(labels) != expected:
+        return None
+    normalized: dict[str, str] = {}
+    for key in sorted(expected):
+        value = labels.get(key)
+        if not _is_valid_token(value):
+            return None
+        normalized[key] = str(value)
+    return normalized
+
+
 def _parse_live_counter_payload(
     body: bytes,
 ) -> tuple[str, str, dict[str, str], int] | None:
@@ -62,29 +89,18 @@ def _parse_live_counter_payload(
         return None
     source_id = payload.get("source_id")
     metric = payload.get("metric")
-    labels = payload.get("labels")
     cumulative = payload.get("cumulative")
     if (
-        not isinstance(source_id, str)
-        or not source_id
-        or len(source_id) > 128
+        not _is_valid_token(source_id)
         or not isinstance(metric, str)
         or metric not in _ALLOWED_LABELS
-        or not isinstance(labels, dict)
-        or not isinstance(cumulative, int)
-        or isinstance(cumulative, bool)
-        or cumulative < 0
+        or not _is_non_negative_int(cumulative)
     ):
         return None
-    expected = _ALLOWED_LABELS[metric]
-    if frozenset(labels) != expected:
+    normalized = _normalize_labels(metric, payload.get("labels"))
+    if normalized is None:
         return None
-    normalized: dict[str, str] = {}
-    for key in sorted(expected):
-        value = labels.get(key)
-        if not isinstance(value, str) or not value or len(value) > 128:
-            return None
-        normalized[key] = value
+    assert isinstance(source_id, str) and isinstance(cumulative, int)
     return source_id, metric, normalized, cumulative
 
 
