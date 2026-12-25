@@ -504,10 +504,12 @@ def test_mapped_evidence_for_another_protein_cannot_support_owner_operation(
     assert derived[target].verdict == "HOLD"
 
 
-def test_v40_ai_release_requires_complete_actual_artifact_set(
-    policy, monkeypatch, tmp_path
+def _v40_ai_review_release_case(
+    policy, monkeypatch, tmp_path, *, review_overrides=None
 ):
     review, gate, _, artifacts = _fixture(policy, monkeypatch)
+    if review_overrides:
+        review.update(review_overrides)
     blobs = (
         artifacts.blinded_archive,
         artifacts.case_map,
@@ -545,7 +547,32 @@ def test_v40_ai_release_requires_complete_actual_artifact_set(
     )
     release = SimpleNamespace(inputs=[write_ref])
     records = {"independent_review": independent, "owner_review_release": release}
+    return records, independent, scope
+
+
+def test_v40_ai_release_requires_complete_actual_artifact_set(
+    policy, monkeypatch, tmp_path
+):
+    records, independent, scope = _v40_ai_review_release_case(
+        policy, monkeypatch, tmp_path
+    )
     _validate_review_release(tmp_path, records, _OWNER_ACTOR, scope)
     independent.inputs.pop()
     with pytest.raises(ValueError, match="missing its separate exact source artifacts"):
+        _validate_review_release(tmp_path, records, _OWNER_ACTOR, scope)
+
+
+def test_v40_operational_review_rejects_owner_instruction_without_release(
+    policy, monkeypatch, tmp_path
+):
+    records, _, scope = _v40_ai_review_release_case(
+        policy,
+        monkeypatch,
+        tmp_path,
+        review_overrides={
+            "schema": "bioetl_owner_human_qualification_v1",
+            "authority": "OWNER-INSTRUCTION-2026-12-24",
+        },
+    )
+    with pytest.raises(ValueError, match="independent scientific release"):
         _validate_review_release(tmp_path, records, _OWNER_ACTOR, scope)
