@@ -3388,11 +3388,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "topk(1, bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"})",
+      "formula": "topk(1, label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}, \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
       "kind": "promql",
       "panel_id": 9401,
       "panel_title": "Monitor Scope Status \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "topk(1, bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"})",
+      "query": "topk(1, label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}, \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
       "query_tokens": [
         "bioetl_workflow_scope_priority_by_input"
       ],
@@ -3755,11 +3755,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "topk(1, bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"})",
+      "formula": "topk(1, label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}, \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
       "kind": "promql",
       "panel_id": 18940,
       "panel_title": "Monitor Pipeline Status \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "topk(1, bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"})",
+      "query": "topk(1, label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}, \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
       "query_tokens": [
         "bioetl_workflow_scope_priority_by_input"
       ],
