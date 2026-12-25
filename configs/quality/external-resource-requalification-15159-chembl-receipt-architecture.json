@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "cbdede852098a849e5d65034aa129256e6cfa4d9",
+  "source_ref": "cbdede852098a849e5d65034aa129256e6cfa4d9",
+  "source_reviews": {
+    "src/bioetl/composition/providers/_chembl_target_protein_classification_data_source.py": "Moves the optional status receipt path off the infrastructure constructor and stores it after wiring. The composition wrapper acquires no new external resource.",
+    "src/bioetl/infrastructure/adapters/chembl/protein_classification_source_manifest.py": "Keeps the existing pathlib.Path.read_text receipt acquisition and resolves only the default data-dir receipt path. The read expression is unchanged; only its source line moves.",
+    "src/bioetl/infrastructure/adapters/chembl/target_protein_classification_data_source.py": "Drops the extra constructor argument and initializes the receipt path as absent until composition sets it. The change acquires no new external resource."
+  },
+  "new_resources": []
+}
