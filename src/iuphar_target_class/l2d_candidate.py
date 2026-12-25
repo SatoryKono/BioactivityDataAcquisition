@@ -55,8 +55,8 @@ _SNAPSHOT_MODELS_14803 = "a055c60d91d91e0c4b185dc342d0a7bb58b628d02de432e3dffec4
 _SNAPSHOT_MODELS_L2D = "8bf8d5a55449d81b32edff4c08cdbf8504adc17684410348d14486cbf2d802dd"  # pragma: allowlist secret
 _COMPOSITE_TARGET = "configs/composites/target.yaml"
 _COMPOSITE_TARGET_14803 = "803057210fa38f67f46dee0128b2003c48a6d93ef196a6bb99309a9d21ca6ec3"  # pragma: allowlist secret
-_COMPOSITE_TARGET_HIERARCHY = (  # pragma: allowlist secret
-    "4865fa387cedf5edb53e443c5e7bd6a2616515e618e6276165845424dfb5dbd5"
+_COMPOSITE_TARGET_HIERARCHY = (  # fmt: skip
+    "4865fa387cedf5edb53e443c5e7bd6a2616515e618e6276165845424dfb5dbd5"  # pragma: allowlist secret
 )
 _INPUTS = MappingProxyType(
     {
