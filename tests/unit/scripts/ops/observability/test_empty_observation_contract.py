@@ -920,3 +920,67 @@ def test_shipped_condition_selectors_check_every_operand(panel_id):
     # An empty result remains unknown when required observations are absent.
     assert not accepted
     assert not queried
+
+
+@pytest.mark.parametrize(
+    "gap, expected",
+    [
+        (None, True),
+        ("failed-samples", False),
+        ("missing-family", False),
+        ("scope-mismatch", False),
+    ],
+)
+def test_failed_workflow_runs_empty_requires_standalone_or_observed_counters(
+    gap, expected
+):
+    expr = (
+        'round(sum(increase(bioetl_workflow_runs_total{workflow=~"$workflow",'
+        'status="failed"}[24h])))'
+    )
+
+    def fetch(url, **_kwargs):
+        params = parse_qs(urlsplit(url).query)
+        if urlsplit(url).path.endswith("metadata"):
+            family = params["metric"][0]
+            if gap == "missing-family":
+                return {"status": "success", "data": {}}
+            return {"status": "success", "data": {family: [{"type": "counter"}]}}
+        query = params["query"][0]
+        rows = [
+            {
+                "metric": {"pipeline": "chembl_target", "run_type": "incremental"},
+                "value": [1, "1"],
+            }
+        ]
+        if query.startswith("up{job=~"):
+            rows = [
+                {"metric": {"job": job}, "value": [1, "1"]}
+                for job in ("bioetl", "pushgateway", "prometheus")
+            ]
+        elif "status=\"failed\"" in query and query.startswith("count_over_time("):
+            rows = (
+                [{"metric": {}, "value": [1, "2"]}] if gap == "failed-samples" else []
+            )
+        elif query.startswith("count_over_time("):
+            rows = []
+        elif query.startswith("bioetl_standalone_pipeline_universe"):
+            if gap == "scope-mismatch":
+                rows = [
+                    {
+                        "metric": {"pipeline": "chembl", "run_type": "incremental"},
+                        "value": [1, "1"],
+                    }
+                ]
+        return {"status": "success", "data": {"resultType": "vector", "result": rows}}
+
+    accepted, _ = qualify_empty(
+        dashboard_uid="bioetl-incident-v1",
+        panel_id=9996,
+        expr=expr,
+        base_url="http://prometheus",
+        fetch=fetch,
+        substitute=lambda value: value,
+        timeout=1,
+    )
+    assert accepted is expected

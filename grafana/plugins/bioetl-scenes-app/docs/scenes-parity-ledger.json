@@ -23,7 +23,7 @@
   "dashboard_sha256": {
     "bioetl-control-plane-v1": "a643c420e346ae5f782a8a81896cc9d298571d38214e26b7d82222a302c7b492",
     "bioetl-dq-v2": "93a79fcab566dbce1c8fc90b743176aa115a8726a676421871daf9afe26dc0bf",
-    "bioetl-incident-v1": "4022e0fa018301e95d290eca20faa866a8abcde9f67337f896586ac2a8f39e87",
+    "bioetl-incident-v1": "ff5a3087890599f7eec59d94a939e5761180ccfdb482e485c845f2af92901b44",
     "bioetl-overview-v2": "132ab9b8d6fcfde395dc9495907589a37af68e70ac764e2253d91b1947ff5a85",
     "bioetl-run-explorer-v1": "dd77662178b535e46b2073208ce246dc5a421fb68b604b443c4f3d0d672d653a"
   },
@@ -720,7 +720,7 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "(label_join(label_replace(label_replace((((max by(pipeline,run_type,stage)((bioetl_stage_snapshot_observed_timestamp_seconds > 0) <= time()) and on(pipeline,run_type,stage) group by(pipeline,run_type,stage)((max by(pipeline,run_type,stage)(max_over_time(bioetl_stage_lag_seconds[15m])) >= 300) or (max by(pipeline,run_type,stage)(bioetl_stage_backlog_records{stage!=\"validation\"}) > 0))) or (group by(pipeline,run_type,stage)((max by(pipeline,run_type,stage)(max_over_time(bioetl_stage_lag_seconds[15m])) >= 300) or (max by(pipeline,run_type,stage)(bioetl_stage_backlog_records{stage!=\"validation\"}) > 0)) * NaN)) * 1000),\"clock\",\"Latest stage projection\",\"\",\"\"),\"basis\",\"Application projection; not input-record event time\",\"\",\"\"),\"scope\",\" / \",\"pipeline\",\"run_type\",\"stage\")) or (label_join(label_replace(label_replace((((group by(pipeline,run_type,stage)((max by(pipeline,run_type,stage)(max_over_time(bioetl_stage_lag_seconds[15m])) >= 300) or (max by(pipeline,run_type,stage)(bioetl_stage_backlog_records{stage!=\"validation\"}) > 0)) * on(pipeline,run_type) group_left max by(pipeline,run_type)((push_time_seconds{job=\"bioetl\",pipeline!=\"\",run_type!=\"\"} > 0) <= time())) or (group by(pipeline,run_type,stage)((max by(pipeline,run_type,stage)(max_over_time(bioetl_stage_lag_seconds[15m])) >= 300) or (max by(pipeline,run_type,stage)(bioetl_stage_backlog_records{stage!=\"validation\"}) > 0)) * NaN)) * 1000),\"clock\",\"Gateway publication\",\"\",\"\"),\"basis\",\"Pushgateway job=bioetl; not stage observation time\",\"\",\"\"),\"scope\",\" / \",\"pipeline\",\"run_type\",\"stage\")) or (label_join(label_replace(label_replace(((group by(pipeline,run_type,stage)((max by(pipeline,run_type,stage)(max_over_time(bioetl_stage_lag_seconds[15m])) >= 300) or (max by(pipeline,run_type,stage)(bioetl_stage_backlog_records{stage!=\"validation\"}) > 0)) * NaN) * 1000),\"clock\",\"Input-record event\",\"\",\"\"),\"basis\",\"Not instrumented; no source event clock in these metrics\",\"\",\"\"),\"scope\",\" / \",\"pipeline\",\"run_type\",\"stage\"))"
+          "(label_join(label_replace(label_replace((((max by(pipeline,run_type,stage)((bioetl_stage_snapshot_observed_timestamp_seconds > 0) <= time()) and on(pipeline,run_type,stage) group by(pipeline,run_type,stage)(bioetl_stage_snapshot_observed_timestamp_seconds or bioetl_stage_lag_seconds or bioetl_stage_backlog_records)) * 1000) or (group by(pipeline,run_type,stage)(bioetl_stage_snapshot_observed_timestamp_seconds or bioetl_stage_lag_seconds or bioetl_stage_backlog_records) * 0 - 1)),\"clock\",\"Latest stage projection\",\"\",\"\"),\"basis\",\"Application projection; not input-record event time\",\"\",\"\"),\"scope\",\" / \",\"pipeline\",\"run_type\",\"stage\")) or (label_join(label_replace(label_replace((((group by(pipeline,run_type,stage)(bioetl_stage_snapshot_observed_timestamp_seconds or bioetl_stage_lag_seconds or bioetl_stage_backlog_records) * on(pipeline,run_type) group_left max by(pipeline,run_type)((push_time_seconds{job=\"bioetl\",pipeline!=\"\",run_type!=\"\"} > 0) <= time())) * 1000) or (group by(pipeline,run_type,stage)(bioetl_stage_snapshot_observed_timestamp_seconds or bioetl_stage_lag_seconds or bioetl_stage_backlog_records) * 0 - 1)),\"clock\",\"Gateway publication\",\"\",\"\"),\"basis\",\"Pushgateway job=bioetl; not stage observation time\",\"\",\"\"),\"scope\",\" / \",\"pipeline\",\"run_type\",\"stage\")) or (label_join(label_replace(label_replace((group by(pipeline,run_type,stage)(bioetl_stage_snapshot_observed_timestamp_seconds or bioetl_stage_lag_seconds or bioetl_stage_backlog_records) * 0 - 1),\"clock\",\"Input-record event\",\"\",\"\"),\"basis\",\"Not instrumented; no source event clock in these metrics\",\"\",\"\"),\"scope\",\" / \",\"pipeline\",\"run_type\",\"stage\")) or (label_replace(label_replace(label_replace(((count(group by(pipeline,run_type,stage)(bioetl_stage_snapshot_observed_timestamp_seconds or bioetl_stage_lag_seconds or bioetl_stage_backlog_records)) > 0) unless on() (count(group by(pipeline,run_type,stage)((max by(pipeline,run_type,stage)(max_over_time(bioetl_stage_lag_seconds[15m])) >= 300) or (max by(pipeline,run_type,stage)(bioetl_stage_backlog_records{stage!=\"validation\"}) > 0))) > 0)) * 0 - 1,\"clock\",\"Threshold crossings\",\"\",\"\"),\"basis\",\"No threshold crossing; observed stage clocks are listed\",\"\",\"\"),\"scope\",\"observed stages\",\"\",\"\"))"
         ],
         "target_count": 1
       }
@@ -870,7 +870,7 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "(sum(bioetl_runtime_dq_alert_count{pipeline=~\"$pipeline\"}) > 0) or (sum(bioetl_runtime_dq_alert_count{pipeline=~\"$pipeline\"}) and on() (min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) == 1))",
+          "(sum(bioetl_runtime_dq_alert_count{pipeline=~\"$pipeline\"}) > 0) or (sum(bioetl_runtime_dq_alert_count{pipeline=~\"$pipeline\"}) and on() (min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) == 1)) or ((min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) * 0 - 1) and on() (min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) != 1))",
           "min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) or vector(-1)"
         ],
         "target_count": 2
@@ -890,7 +890,7 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "(sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) > 0) or (sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 1))",
+          "(sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) > 0) or (sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 1)) or ((min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) * 0 - 1) and on() (count(sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"}))) > 0) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) != 1))",
           "min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) or vector(-1)"
         ],
         "target_count": 2
@@ -927,7 +927,7 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "(sum(bioetl_runtime_provider_alert_count{provider=~\"$provider\"}) > 0) or (sum(bioetl_runtime_provider_alert_count{provider=~\"$provider\"}) and on() (min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) == 1))",
+          "(sum(bioetl_runtime_provider_alert_count{provider=~\"$provider\"}) > 0) or (sum(bioetl_runtime_provider_alert_count{provider=~\"$provider\"}) and on() (min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) == 1)) or ((min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) * 0 - 1) and on() (min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) != 1))",
           "((count(bioetl_provider_hist_observations_30m{provider=~\"$provider\"} == 0) > 0) * 0 + 2) or min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) or vector(-1)"
         ],
         "target_count": 2
@@ -1046,7 +1046,7 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "(sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) > 0)"
+          "((sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) > 0)) or ((sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) * 0 - 1) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0) and on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) > 0))"
         ],
         "target_count": 1
       }
@@ -1315,7 +1315,7 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "max((bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) > 0) or (max(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\"} unless (bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0)))"
+          "(max((bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) > 0) or (max(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\"} unless (bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0)))) or ((count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode=\"disabled\"}) * 0 - 1) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0))"
         ],
         "target_count": 1
       }

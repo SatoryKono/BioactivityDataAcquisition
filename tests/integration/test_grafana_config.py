@@ -1580,7 +1580,7 @@ def test_incident_provider_alert_conditions_use_declared_provider_scope():
     assert "${workflow}" in variables["provider"]["definition"]
     assert "$provider_hint" not in expr
     assert "bioetl_runtime_provider_alert_count" in expr
-    assert expr.count('provider=~"$provider"') == 3
+    assert expr.count('provider=~"$provider"') == 5
     assert "bioetl_runtime_provider_alert_complete" in expr
     assert "unless on()" not in expr
     assert "bioetl_runtime_alert_condition_provider_" not in expr

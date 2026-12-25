@@ -5578,7 +5578,7 @@
           "id": 22012,
           "type": "bioetl-selectorshell-panel",
           "title": "Inspect Stage Snapshot Clocks",
-          "description": "GLOBAL / CURRENT · Same threshold-crossing pipeline / run type / stage scope as Signal Measurements. Stage lag is elapsed run time sampled when backlog is nonzero, not the age of the oldest source record; retained lag does not keep increasing. Latest stage projection is the application's latest snapshot clock, only when emitted; it does not date the selected 15m maximum, which may belong to an earlier projection. Gateway publication is the retained job=bioetl push time, not event, scrape or run-start time. Input-record event time is not instrumented. Missing, zero or future clocks remain UNKNOWN; a recent publication never fills a missing observation. Do not associate a newer backfill or an entity-level processing anchor with an old incremental stage snapshot. Dates use dashboard timezone. Legacy snapshots cannot establish their producing run or input-event freshness. Cause verification remains separate. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
+          "description": "GLOBAL / CURRENT · Observed pipeline / run type / stage clocks, including stages below the Signal Measurements threshold. When no stage crosses lag >= 300 or non-validation backlog > 0, the Threshold crossings row states that explicitly. Stage lag is elapsed run time sampled when backlog is nonzero, not the age of the oldest source record; retained lag does not keep increasing. Latest stage projection is the application's latest snapshot clock, only when emitted; it does not date the selected 15m maximum, which may belong to an earlier projection. Gateway publication is the retained job=bioetl push time, not event, scrape or run-start time. Input-record event time is not instrumented. Missing, zero or future clocks remain UNKNOWN; a recent publication never fills a missing observation. Do not associate a newer backfill or an entity-level processing anchor with an old incremental stage snapshot. Dates use dashboard timezone. Legacy snapshots cannot establish their producing run or input-event freshness. Cause verification remains separate. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
           "gridPos": {
             "x": 0,
             "y": 89,
@@ -5669,6 +5669,15 @@
                     "id": "mappings",
                     "value": [
                       {
+                        "type": "value",
+                        "options": {
+                          "-1": {
+                            "text": "UNKNOWN · not recorded",
+                            "color": "text"
+                          }
+                        }
+                      },
+                      {
                         "type": "special",
                         "options": {
                           "match": "null+nan",
@@ -5692,7 +5701,7 @@
               "queries": [
                 {
                   "refId": "A",
-                  "expr": "(label_join(label_replace(label_replace((((max by(pipeline,run_type,stage)((bioetl_stage_snapshot_observed_timestamp_seconds > 0) <= time()) and on(pipeline,run_type,stage) group by(pipeline,run_type,stage)((max by(pipeline,run_type,stage)(max_over_time(bioetl_stage_lag_seconds[15m])) >= 300) or (max by(pipeline,run_type,stage)(bioetl_stage_backlog_records{stage!=\"validation\"}) > 0))) or (group by(pipeline,run_type,stage)((max by(pipeline,run_type,stage)(max_over_time(bioetl_stage_lag_seconds[15m])) >= 300) or (max by(pipeline,run_type,stage)(bioetl_stage_backlog_records{stage!=\"validation\"}) > 0)) * NaN)) * 1000),\"clock\",\"Latest stage projection\",\"\",\"\"),\"basis\",\"Application projection; not input-record event time\",\"\",\"\"),\"scope\",\" / \",\"pipeline\",\"run_type\",\"stage\")) or (label_join(label_replace(label_replace((((group by(pipeline,run_type,stage)((max by(pipeline,run_type,stage)(max_over_time(bioetl_stage_lag_seconds[15m])) >= 300) or (max by(pipeline,run_type,stage)(bioetl_stage_backlog_records{stage!=\"validation\"}) > 0)) * on(pipeline,run_type) group_left max by(pipeline,run_type)((push_time_seconds{job=\"bioetl\",pipeline!=\"\",run_type!=\"\"} > 0) <= time())) or (group by(pipeline,run_type,stage)((max by(pipeline,run_type,stage)(max_over_time(bioetl_stage_lag_seconds[15m])) >= 300) or (max by(pipeline,run_type,stage)(bioetl_stage_backlog_records{stage!=\"validation\"}) > 0)) * NaN)) * 1000),\"clock\",\"Gateway publication\",\"\",\"\"),\"basis\",\"Pushgateway job=bioetl; not stage observation time\",\"\",\"\"),\"scope\",\" / \",\"pipeline\",\"run_type\",\"stage\")) or (label_join(label_replace(label_replace(((group by(pipeline,run_type,stage)((max by(pipeline,run_type,stage)(max_over_time(bioetl_stage_lag_seconds[15m])) >= 300) or (max by(pipeline,run_type,stage)(bioetl_stage_backlog_records{stage!=\"validation\"}) > 0)) * NaN) * 1000),\"clock\",\"Input-record event\",\"\",\"\"),\"basis\",\"Not instrumented; no source event clock in these metrics\",\"\",\"\"),\"scope\",\" / \",\"pipeline\",\"run_type\",\"stage\"))",
+                  "expr": "(label_join(label_replace(label_replace((((max by(pipeline,run_type,stage)((bioetl_stage_snapshot_observed_timestamp_seconds > 0) <= time()) and on(pipeline,run_type,stage) group by(pipeline,run_type,stage)(bioetl_stage_snapshot_observed_timestamp_seconds or bioetl_stage_lag_seconds or bioetl_stage_backlog_records)) * 1000) or (group by(pipeline,run_type,stage)(bioetl_stage_snapshot_observed_timestamp_seconds or bioetl_stage_lag_seconds or bioetl_stage_backlog_records) * 0 - 1)),\"clock\",\"Latest stage projection\",\"\",\"\"),\"basis\",\"Application projection; not input-record event time\",\"\",\"\"),\"scope\",\" / \",\"pipeline\",\"run_type\",\"stage\")) or (label_join(label_replace(label_replace((((group by(pipeline,run_type,stage)(bioetl_stage_snapshot_observed_timestamp_seconds or bioetl_stage_lag_seconds or bioetl_stage_backlog_records) * on(pipeline,run_type) group_left max by(pipeline,run_type)((push_time_seconds{job=\"bioetl\",pipeline!=\"\",run_type!=\"\"} > 0) <= time())) * 1000) or (group by(pipeline,run_type,stage)(bioetl_stage_snapshot_observed_timestamp_seconds or bioetl_stage_lag_seconds or bioetl_stage_backlog_records) * 0 - 1)),\"clock\",\"Gateway publication\",\"\",\"\"),\"basis\",\"Pushgateway job=bioetl; not stage observation time\",\"\",\"\"),\"scope\",\" / \",\"pipeline\",\"run_type\",\"stage\")) or (label_join(label_replace(label_replace((group by(pipeline,run_type,stage)(bioetl_stage_snapshot_observed_timestamp_seconds or bioetl_stage_lag_seconds or bioetl_stage_backlog_records) * 0 - 1),\"clock\",\"Input-record event\",\"\",\"\"),\"basis\",\"Not instrumented; no source event clock in these metrics\",\"\",\"\"),\"scope\",\" / \",\"pipeline\",\"run_type\",\"stage\")) or (label_replace(label_replace(label_replace(((count(group by(pipeline,run_type,stage)(bioetl_stage_snapshot_observed_timestamp_seconds or bioetl_stage_lag_seconds or bioetl_stage_backlog_records)) > 0) unless on() (count(group by(pipeline,run_type,stage)((max by(pipeline,run_type,stage)(max_over_time(bioetl_stage_lag_seconds[15m])) >= 300) or (max by(pipeline,run_type,stage)(bioetl_stage_backlog_records{stage!=\"validation\"}) > 0))) > 0)) * 0 - 1,\"clock\",\"Threshold crossings\",\"\",\"\"),\"basis\",\"No threshold crossing; observed stage clocks are listed\",\"\",\"\"),\"scope\",\"observed stages\",\"\",\"\"))",
                   "datasource": {
                     "type": "prometheus",
                     "uid": "prometheus"
@@ -7265,13 +7274,22 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows Data Quality handoff conditions for the selected Pipeline. A numeric 0 requires direct DQ condition samples (including Silver validation counters). Planned workflow/pipeline membership alone stays UNKNOWN · no samples, not a healthy zero. Open Data Quality for rule, threshold, and Silver reject evidence. Positive counts are observed lower bounds when telemetry is INCOMPLETE; a measured zero requires complete coverage. Evaluated at the selected period end.",
+          "description": "TIME RANGE · Shows Data Quality handoff conditions for the selected Pipeline. A numeric 0 requires direct DQ condition samples (including Silver validation counters). Planned workflow/pipeline membership alone stays UNKNOWN · no samples, not a healthy zero. Open Data Quality for rule, threshold, and Silver reject evidence. Positive counts are observed lower bounds when telemetry is INCOMPLETE; a measured zero requires complete coverage. When completeness is incomplete, Observed count shows INCOMPLETE. Evaluated at the selected period end.",
           "fieldConfig": {
             "defaults": {
               "color": {
                 "mode": "thresholds"
               },
               "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "-1": {
+                      "text": "INCOMPLETE",
+                      "color": "text"
+                    }
+                  }
+                },
                 {
                   "type": "special",
                   "options": {
@@ -7379,7 +7397,7 @@
           },
           "targets": [
             {
-              "expr": "(sum(bioetl_runtime_dq_alert_count{pipeline=~\"$pipeline\"}) > 0) or (sum(bioetl_runtime_dq_alert_count{pipeline=~\"$pipeline\"}) and on() (min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) == 1))",
+              "expr": "(sum(bioetl_runtime_dq_alert_count{pipeline=~\"$pipeline\"}) > 0) or (sum(bioetl_runtime_dq_alert_count{pipeline=~\"$pipeline\"}) and on() (min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) == 1)) or ((min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) * 0 - 1) and on() (min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) != 1))",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -7417,13 +7435,22 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows Trust handoff conditions for manifest, checkpoint, replay, and lineage evidence for Pipeline and Run Type. A numeric 0 requires direct source evidence for every counted operand; expected-only pairs and partial telemetry stay UNKNOWN · no samples. Open Trust to decide replay or resume safety. Positive counts are observed lower bounds when telemetry is INCOMPLETE; a measured zero requires complete coverage. Evaluated at the selected period end. Pipeline-wide conditions are counted once per pipeline for the selected scope; run-type conditions are counted per selected pair.",
+          "description": "TIME RANGE · Shows Trust handoff conditions for manifest, checkpoint, replay, and lineage evidence for Pipeline and Run Type. A numeric 0 requires direct source evidence for every counted operand; expected-only pairs and partial telemetry stay UNKNOWN · no samples. Open Trust to decide replay or resume safety. Positive counts are observed lower bounds when telemetry is INCOMPLETE; a measured zero requires complete coverage. A present zero with incomplete coverage shows INCOMPLETE, not a healthy zero. Missing series stay UNKNOWN. Evaluated at the selected period end. Pipeline-wide conditions are counted once per pipeline for the selected scope; run-type conditions are counted per selected pair.",
           "fieldConfig": {
             "defaults": {
               "color": {
                 "mode": "thresholds"
               },
               "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "-1": {
+                      "text": "INCOMPLETE",
+                      "color": "text"
+                    }
+                  }
+                },
                 {
                   "type": "special",
                   "options": {
@@ -7519,7 +7546,7 @@
           },
           "targets": [
             {
-              "expr": "(sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) > 0) or (sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 1))",
+              "expr": "(sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) > 0) or (sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 1)) or ((min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) * 0 - 1) and on() (count(sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"}))) > 0) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) != 1))",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -7658,13 +7685,22 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows provider conditions for the provider inferred from the selected Pipeline. Provider status UNKNOWN (3) is not evidence for a measured alert zero; each condition needs its own source samples. Incomplete operands stay UNKNOWN · no samples. Open Provider Evidence for diagnosis. Positive counts are observed lower bounds when telemetry is INCOMPLETE; a measured zero requires complete coverage. Evaluated at the selected period end. INCOMPLETE · NO OBSERVATIONS indicates at least one observed histogram with zero samples in its window; it cannot establish a latency condition.",
+          "description": "TIME RANGE · Shows provider conditions for the provider inferred from the selected Pipeline. Provider status UNKNOWN (3) is not evidence for a measured alert zero; each condition needs its own source samples. Incomplete operands stay UNKNOWN · no samples. Open Provider Evidence for diagnosis. Positive counts are observed lower bounds when telemetry is INCOMPLETE; a measured zero requires complete coverage. When completeness is incomplete, Observed count shows INCOMPLETE. Evaluated at the selected period end. INCOMPLETE · NO OBSERVATIONS indicates at least one observed histogram with zero samples in its window; it cannot establish a latency condition.",
           "fieldConfig": {
             "defaults": {
               "color": {
                 "mode": "thresholds"
               },
               "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "-1": {
+                      "text": "INCOMPLETE",
+                      "color": "text"
+                    }
+                  }
+                },
                 {
                   "type": "special",
                   "options": {
@@ -7777,7 +7813,7 @@
           },
           "targets": [
             {
-              "expr": "(sum(bioetl_runtime_provider_alert_count{provider=~\"$provider\"}) > 0) or (sum(bioetl_runtime_provider_alert_count{provider=~\"$provider\"}) and on() (min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) == 1))",
+              "expr": "(sum(bioetl_runtime_provider_alert_count{provider=~\"$provider\"}) > 0) or (sum(bioetl_runtime_provider_alert_count{provider=~\"$provider\"}) and on() (min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) == 1)) or ((min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) * 0 - 1) and on() (min(bioetl_runtime_provider_alert_complete{provider=~\"$provider\"}) != 1))",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -8326,13 +8362,22 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Evaluated only at the selected period end, without reusing earlier samples. Summarizes Runtime-owned preflight, infrastructure, failed-run, and error-rate conditions for Pipeline and Run Type. The total is UNKNOWN if any selected pipeline lacks a qualifying live error ratio; use panel 220 for separate live and terminal measurements. Zero requires a measured signal. Review active blocker detail next. Measured 0 requires present series; No data means metric/series absence and must not be treated as healthy zero.",
+          "description": "TIME RANGE · Evaluated only at the selected period end, without reusing earlier samples. Summarizes Runtime-owned preflight, infrastructure, failed-run, and error-rate conditions for Pipeline and Run Type. The total is INCOMPLETE if any selected pipeline lacks a qualifying live error ratio; use panel 220 for separate live and terminal measurements. Zero requires a measured signal. Review active blocker detail next. Measured 0 requires present series; No data means metric/series absence and must not be treated as healthy zero.",
           "fieldConfig": {
             "defaults": {
               "color": {
                 "mode": "thresholds"
               },
               "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "-1": {
+                      "text": "INCOMPLETE",
+                      "color": "text"
+                    }
+                  }
+                },
                 {
                   "type": "special",
                   "options": {
@@ -8406,7 +8451,7 @@
           },
           "targets": [
             {
-              "expr": "(sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) > 0)",
+              "expr": "((sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) > 0)) or ((sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) * 0 - 1) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0) and on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) > 0))",
               "instant": true,
               "range": false,
               "refId": "A",
@@ -8519,7 +8564,7 @@
           ],
           "title": "Track Failed Workflow Runs",
           "type": "stat",
-          "description": "TIME RANGE · Workflow only, not a single Run ID. Counts failed Workflow runs in the selected range for Workflow. Pipeline does not filter this count. Zero means no matching failures in the selected range in observed counter samples; missing samples remain UNKNOWN; it is neutral range evidence, not current Workflow or Pipeline Health. Use runtime localization or Trust evidence when non-zero, and use Metrics Evidence to assess telemetry confidence. TELEMETRY MISSING is not a zero and not VALID EMPTY.",
+          "description": "TIME RANGE · Workflow only, not a single Run ID. Counts failed Workflow runs in the selected range for Workflow. Pipeline does not filter this count. Zero means no matching failures in the selected range in observed counter samples; missing samples remain UNKNOWN; it is neutral range evidence, not current Workflow or Pipeline Health. A standalone Pipeline run with no Workflow counter samples is an empty Workflow observation, not a measured zero. Use runtime localization or Trust evidence when non-zero, and use Metrics Evidence to assess telemetry confidence. TELEMETRY MISSING is not a zero and not VALID EMPTY.",
           "links": [
             {
               "title": "Open Selected-Run Trust",
@@ -10043,6 +10088,15 @@
                 {
                   "type": "value",
                   "options": {
+                    "-1": {
+                      "text": "DISABLED",
+                      "color": "text"
+                    }
+                  }
+                },
+                {
+                  "type": "value",
+                  "options": {
                     "0": {
                       "text": "OK",
                       "color": "semi-dark-green"
@@ -10116,10 +10170,10 @@
               "titleSize": 14
             }
           },
-          "description": "TIME RANGE · Shows the latest sampled memory-pressure state at the selected time range end by Pipeline and Stage. Mapping: 0=OK, 1=WARN, >=2=CRIT, null=UNKNOWN; Run Type does not affect this panel. Review structured report files and checkpoint/resume pressure before retrying",
+          "description": "TIME RANGE · Shows the latest sampled memory-pressure state at the selected time range end by Pipeline and Stage. Mapping: 0=OK, 1=WARN, >=2=CRIT, -1=DISABLED, null=UNKNOWN; Run Type does not affect this panel. A disabled monitor is DISABLED, not OK. Review structured report files and checkpoint/resume pressure before retrying",
           "targets": [
             {
-              "expr": "max((bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) > 0) or (max(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\"} unless (bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0)))",
+              "expr": "(max((bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) > 0) or (max(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\"} unless (bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0)))) or ((count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode=\"disabled\"}) * 0 - 1) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0))",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",

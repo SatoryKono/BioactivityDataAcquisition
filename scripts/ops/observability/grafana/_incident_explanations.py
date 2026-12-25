@@ -588,24 +588,29 @@ def _measurements(panels: dict[int, dict]) -> None:
 
 
 def stage_clock_query() -> str:
-    """One row per threshold-crossing stage and clock; absent clocks stay NaN."""
-    scope = (
+    """One row per observed stage clock; missing clocks stay the -1 sentinel."""
+    observed_scope = (
+        "group by(pipeline,run_type,stage)("
+        "bioetl_stage_snapshot_observed_timestamp_seconds or "
+        "bioetl_stage_lag_seconds or bioetl_stage_backlog_records)"
+    )
+    threshold_scope = (
         "group by(pipeline,run_type,stage)("
         "(max by(pipeline,run_type,stage)(max_over_time(bioetl_stage_lag_seconds[15m])) >= 300) or "
         '(max by(pipeline,run_type,stage)(bioetl_stage_backlog_records{stage!="validation"}) > 0))'
     )
     observed = "max by(pipeline,run_type,stage)((bioetl_stage_snapshot_observed_timestamp_seconds > 0) <= time())"
     published = 'max by(pipeline,run_type)((push_time_seconds{job="bioetl",pipeline!="",run_type!=""} > 0) <= time())'
-    missing = f"({scope} * NaN)"
+    missing = f"({observed_scope} * 0 - 1)"
     clocks = (
         (
             "Latest stage projection",
-            f"(({observed} and on(pipeline,run_type,stage) {scope}) or {missing})",
+            f"((({observed} and on(pipeline,run_type,stage) {observed_scope}) * 1000) or {missing})",
             "Application projection; not input-record event time",
         ),
         (
             "Gateway publication",
-            f"(({scope} * on(pipeline,run_type) group_left {published}) or {missing})",
+            f"((({observed_scope} * on(pipeline,run_type) group_left {published}) * 1000) or {missing})",
             "Pushgateway job=bioetl; not stage observation time",
         ),
         (
@@ -616,10 +621,17 @@ def stage_clock_query() -> str:
     )
     rows = []
     for clock, expr, basis in clocks:
-        expr = f'label_replace(({expr} * 1000),"clock","{clock}","","")'
+        expr = f'label_replace({expr},"clock","{clock}","","")'
         expr = f'label_replace({expr},"basis","{basis}","","")'
         rows.append(f'label_join({expr},"scope"," / ","pipeline","run_type","stage")')
-    return " or ".join(f"({row})" for row in rows)
+    marker = (
+        "label_replace(label_replace(label_replace("
+        f"((count({observed_scope}) > 0) unless on() (count({threshold_scope}) > 0)) "
+        '* 0 - 1,"clock","Threshold crossings","",""),'
+        '"basis","No threshold crossing; observed stage clocks are listed","",""),'
+        '"scope","observed stages","","")'
+    )
+    return " or ".join(f"({row})" for row in rows) + f" or ({marker})"
 
 
 def add_stage_source_clocks(payload: dict) -> None:
@@ -629,7 +641,8 @@ def add_stage_source_clocks(payload: dict) -> None:
         "type": "table",
         "title": "Inspect Stage Snapshot Clocks",
         "description": (
-            "GLOBAL / CURRENT · Same threshold-crossing pipeline / run type / stage scope as Signal Measurements. "
+            "GLOBAL / CURRENT · Observed pipeline / run type / stage clocks, including stages below the Signal Measurements threshold. "
+            "When no stage crosses lag >= 300 or non-validation backlog > 0, the Threshold crossings row states that explicitly. "
             "Stage lag is elapsed run time sampled when backlog is nonzero, not the age of the oldest source record; retained lag does not keep increasing. "
             "Latest stage projection is the application's latest snapshot clock, only when emitted; it does not date the selected 15m maximum, which may belong to an earlier projection. Gateway publication is the retained job=bioetl push time, not event, scrape or run-start time. "
             "Input-record event time is not instrumented. Missing, zero or future clocks remain UNKNOWN; a recent publication never fills a missing observation. "
@@ -697,6 +710,15 @@ def add_stage_source_clocks(payload: dict) -> None:
                         {
                             "id": "mappings",
                             "value": [
+                                {
+                                    "type": "value",
+                                    "options": {
+                                        "-1": {
+                                            "text": "UNKNOWN · not recorded",
+                                            "color": "text",
+                                        }
+                                    },
+                                },
                                 {
                                     "type": "special",
                                     "options": {
