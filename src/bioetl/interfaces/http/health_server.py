@@ -177,6 +177,7 @@ class HealthServer(
         self._health_monitor = deps.health_monitor
         self._quarantine_service = deps.quarantine_service
         self._checkpoint_port = deps.checkpoint_port
+        self._checkpoint_port_for_selected_run = deps.checkpoint_port_for_selected_run
         self._run_manifest_port = deps.run_manifest_port
         # Standalone callers retain one composition-owned adapter per host.
         self._run_report_store = (
