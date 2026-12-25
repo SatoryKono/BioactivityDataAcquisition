@@ -1,6 +1,6 @@
 schema_version: 1
-reviewed_on: '2026-11-09'
-reviewed_expression_count: 24
+reviewed_on: '2026-12-25'
+reviewed_expression_count: 23
 reviewed_expressions:
 - id: bioetl-incident-v1.json:panel=240:target=A
   metrics:
@@ -11,9 +11,6 @@ reviewed_expressions:
 - id: bioetl_runtime_dashboard_recording:bioetl_gold_terminal_records_15m:rule_index=17
   metrics:
   - bioetl_stage_records_total
-- id: bioetl_runtime_dashboard_recording:bioetl_runtime_alert_condition_no_terminal_run_30m:rule_index=18
-  metrics:
-  - bioetl_records_processed_total
 - id: bioetl_runtime_dashboard_recording:bioetl_l1_gold_lifecycle_status:rule_index=63
   metrics:
   - bioetl_stage_records_total
