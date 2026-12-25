@@ -2495,6 +2495,60 @@ def _convert_overview_canvas_to_table(payload: dict[str, Any]) -> None:
                 {"matcher": {"id": "byName", "options": col}, "properties": props}
             )
         fc["overrides"] = overrides
+        _stamp_overview_contrast_table(panel)
+
+
+def _stamp_overview_contrast_table(panel: dict[str, Any]) -> None:
+    """Keep #15229 light-theme OK/WARN contrast after canvas-to-table conversion.
+
+    Panel 9481 keeps auto-mode default mappings and paints Verdict through a
+    color-text override. Panel 9482 colors the Status regex maps directly.
+    """
+    panel_id = panel.get("id")
+    defaults = panel.setdefault("fieldConfig", {}).setdefault("defaults", {})
+    mappings = defaults.get("mappings")
+    if panel_id == 9482 and isinstance(mappings, list):
+        for mapping in mappings:
+            if not isinstance(mapping, dict) or mapping.get("type") != "regex":
+                continue
+            options = mapping.get("options")
+            if not isinstance(options, dict):
+                continue
+            result = options.get("result")
+            if not isinstance(result, dict):
+                continue
+            pattern = options.get("pattern")
+            if pattern == "^OK.*":
+                result["color"] = "semi-dark-green"
+            elif pattern == "^WARN.*":
+                result["color"] = "text"
+        return
+    if panel_id != 9481 or not isinstance(mappings, list):
+        return
+    verdict_maps = json.loads(json.dumps(mappings))
+    for mapping in verdict_maps:
+        if not isinstance(mapping, dict) or mapping.get("type") != "value":
+            continue
+        options = mapping.get("options")
+        if not isinstance(options, dict):
+            continue
+        ok = options.get("OK")
+        if isinstance(ok, dict):
+            ok["color"] = "semi-dark-green"
+        warn = options.get("WARN")
+        if isinstance(warn, dict):
+            warn["color"] = "text"
+    for override in panel["fieldConfig"].get("overrides", []):
+        if override.get("matcher") != {"id": "byName", "options": "Verdict"}:
+            continue
+        properties = [
+            prop
+            for prop in override.get("properties", [])
+            if isinstance(prop, dict) and prop.get("id") != "mappings"
+        ]
+        properties.append({"id": "mappings", "value": verdict_maps})
+        override["properties"] = properties
+        return
 
 
 def _wrap_overview_below_fold_rows(payload: dict[str, Any]) -> None:

@@ -9975,15 +9975,6 @@
                 {
                   "type": "value",
                   "options": {
-                    "-1": {
-                      "text": "DISABLED",
-                      "color": "text"
-                    }
-                  }
-                },
-                {
-                  "type": "value",
-                  "options": {
                     "0": {
                       "text": "OK",
                       "color": "semi-dark-green"
@@ -9995,6 +9986,15 @@
                     "2": {
                       "text": "CRIT",
                       "color": "red"
+                    }
+                  }
+                },
+                {
+                  "type": "value",
+                  "options": {
+                    "-1": {
+                      "text": "DISABLED",
+                      "color": "text"
                     }
                   }
                 },
