@@ -1,12 +1,12 @@
 {
   "summary": {
-    "scanned_modules": 2911,
-    "total_internal_imports": 10161,
+    "scanned_modules": 2910,
+    "total_internal_imports": 10158,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "293a4ecd6d4a741e9341cc4a9e162eff024f805dcba8658afba14e36f512e82b"
+    "source_fingerprint": "d2f7411614eff625a73a676b8ab62f5fdbd9ce41b14da1998221f53361030077"
   },
   "layer_edges": [
     {
@@ -24,7 +24,7 @@
     {
       "source": "composition",
       "target": "application",
-      "imports": 283,
+      "imports": 282,
       "allowed": true
     },
     {
@@ -42,19 +42,19 @@
     {
       "source": "composition",
       "target": "infrastructure",
-      "imports": 407,
+      "imports": 406,
       "allowed": true
     },
     {
       "source": "domain",
       "target": "domain",
-      "imports": 1576,
+      "imports": 1574,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "domain",
-      "imports": 1004,
+      "imports": 1005,
       "allowed": true
     },
     {
@@ -122,7 +122,7 @@
     {
       "source": "infrastructure.adapters",
       "target": "domain.normalization",
-      "imports": 76
+      "imports": 75
     },
     {
       "source": "infrastructure.storage",
@@ -210,18 +210,23 @@
       "imports": 35
     },
     {
-      "source": "composition.bootstrap",
-      "target": "application.composite",
-      "imports": 33
-    },
-    {
       "source": "interfaces.http",
       "target": "domain.control_plane",
       "imports": 33
     },
     {
       "source": "composition.bootstrap",
+      "target": "application.composite",
+      "imports": 32
+    },
+    {
+      "source": "composition.bootstrap",
       "target": "infrastructure.control_plane",
+      "imports": 32
+    },
+    {
+      "source": "infrastructure.storage",
+      "target": "domain.normalization",
       "imports": 32
     },
     {
@@ -237,11 +242,6 @@
     {
       "source": "composition.factories",
       "target": "infrastructure.adapters",
-      "imports": 30
-    },
-    {
-      "source": "infrastructure.storage",
-      "target": "domain.normalization",
       "imports": 30
     },
     {

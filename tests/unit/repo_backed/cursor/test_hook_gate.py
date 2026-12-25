@@ -7,6 +7,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from shutil import which
 from types import ModuleType
 
 import pytest
@@ -15,7 +16,23 @@ pytestmark = [pytest.mark.unit, pytest.mark.repo_backed]
 
 _ROOT = Path(__file__).resolve().parents[4]
 _GATE_PATH = _ROOT / ".cursor" / "hooks" / "gate.py"
+_LAUNCHER_PATH = _ROOT / ".cursor" / "hooks" / "run_gate.sh"
+_PS_LAUNCHER_PATH = _ROOT / ".cursor" / "hooks" / "run_gate.ps1"
 _HOOKS_PATH = _ROOT / ".cursor" / "hooks.json"
+_HOOK_COMMAND = """echo `# <#` >/dev/null
+sh .cursor/hooks/run_gate.sh
+exit $?
+: <<'POLYEOF' #> > $null
+$hostPath = (Get-Process -Id $PID).Path
+$hookInput = @($input)
+if ($hookInput.Count -gt 0) {
+  $hookInput | & $hostPath -NoProfile -ExecutionPolicy Bypass -File .cursor/hooks/run_gate.ps1
+} else {
+  & $hostPath -NoProfile -ExecutionPolicy Bypass -File .cursor/hooks/run_gate.ps1
+}
+if ($null -eq $LASTEXITCODE) { exit 1 } else { exit $LASTEXITCODE }
+POLYEOF
+"""
 
 
 class _Empty:
@@ -455,11 +472,182 @@ def test_hooks_manifest_points_at_existing_script() -> None:
     }
     for name in ("beforeShellExecution", "preToolUse"):
         entry = hooks[name][0]
-        assert entry["command"] == "python .cursor/hooks/gate.py"
+        assert entry["command"] == _HOOK_COMMAND
         assert entry["failClosed"] is True
         assert "matcher" not in entry
     for name in ("sessionStart", "postToolUse"):
         entry = hooks[name][0]
-        assert entry["command"] == "python .cursor/hooks/gate.py"
+        assert entry["command"] == _HOOK_COMMAND
         assert "failClosed" not in entry
     assert _GATE_PATH.is_file()
+    assert _LAUNCHER_PATH.is_file()
+    assert _PS_LAUNCHER_PATH.is_file()
+    assert not _HOOK_COMMAND.lstrip().startswith(("sh ", "python ", "python3 "))
+    assert "run_gate.sh" in _HOOK_COMMAND
+    assert "run_gate.ps1" in _HOOK_COMMAND
+    assert "ExecutionPolicy Bypass" in _HOOK_COMMAND
+    launcher = _LAUNCHER_PATH.read_text(encoding="utf-8")
+    ps_launcher = _PS_LAUNCHER_PATH.read_text(encoding="utf-8")
+    assert ".venv-win/Scripts/python.exe" in launcher
+    assert ".venv/bin/python" in launcher
+    assert "python3" in launcher
+    assert '{"permission":"deny"}' in launcher
+    assert ".venv-win\\Scripts\\python.exe" in ps_launcher
+    assert '"py"' in ps_launcher or "py -3" in ps_launcher
+    assert "$input" in ps_launcher
+    assert '{"permission":"deny"}' in ps_launcher
+
+
+def _hook_event() -> str:
+    return json.dumps(
+        {"hook_event_name": "beforeShellExecution", "command": "git status"}
+    )
+
+
+def _run_hook(
+    args: list[str], *, cwd: Path, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        args,
+        input=_hook_event(),
+        text=True,
+        capture_output=True,
+        check=False,
+        cwd=cwd,
+        env=env,
+    )
+
+
+def _write_isolated_hook_repo(isolated: Path) -> Path:
+    hooks = isolated / ".cursor" / "hooks"
+    hooks.mkdir(parents=True)
+    for src in (_LAUNCHER_PATH, _PS_LAUNCHER_PATH, _GATE_PATH):
+        (hooks / src.name).write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+    return hooks
+
+
+def _link_venv_win_python(isolated: Path) -> None:
+    venv_win = isolated / ".venv-win" / "Scripts"
+    venv_win.mkdir(parents=True)
+    (venv_win / "python.exe").symlink_to(Path(sys.executable).resolve())
+
+
+def _run_ps_launcher(
+    hooks: Path, *, cwd: Path, bindir: Path, home: Path
+) -> subprocess.CompletedProcess[str]:
+    pwsh = _pwsh()
+    assert pwsh is not None
+    return _run_hook(
+        [
+            pwsh,
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(hooks / "run_gate.ps1"),
+        ],
+        cwd=cwd,
+        env={"PATH": str(bindir), "HOME": str(home)},
+    )
+
+
+def test_hook_launcher_allows_git_status() -> None:
+    completed = _run_hook(["/bin/sh", "-c", _HOOK_COMMAND], cwd=_ROOT)
+    assert completed.returncode == 0
+    assert json.loads(completed.stdout)["permission"] == "allow"
+
+
+def test_hook_launcher_fail_closes_without_interpreter(tmp_path: Path) -> None:
+    isolated = tmp_path / "repo"
+    _write_isolated_hook_repo(isolated)
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    (bindir / "dirname").symlink_to("/bin/dirname")
+    (bindir / "sh").symlink_to("/bin/sh")
+    completed = _run_hook(
+        ["/bin/sh", "-c", _HOOK_COMMAND],
+        cwd=isolated,
+        env={"PATH": str(bindir), "HOME": str(tmp_path)},
+    )
+    assert completed.returncode == 2
+    assert json.loads(completed.stdout)["permission"] == "deny"
+
+
+def _pwsh() -> str | None:
+    return which("pwsh") or which("powershell")
+
+
+@pytest.mark.skipif(_pwsh() is None, reason="PowerShell is not installed")
+def test_powershell_hook_command_allows_git_status() -> None:
+    pwsh = _pwsh()
+    assert pwsh is not None
+    completed = _run_hook([pwsh, "-NoProfile", "-Command", _HOOK_COMMAND], cwd=_ROOT)
+    assert completed.returncode == 0
+    assert json.loads(completed.stdout)["permission"] == "allow"
+
+
+@pytest.mark.skipif(_pwsh() is None, reason="PowerShell is not installed")
+def test_powershell_hook_command_uses_venv_win_without_path_python(
+    tmp_path: Path,
+) -> None:
+    pwsh = _pwsh()
+    assert pwsh is not None
+    isolated = tmp_path / "repo"
+    _write_isolated_hook_repo(isolated)
+    _link_venv_win_python(isolated)
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    completed = _run_hook(
+        [pwsh, "-NoProfile", "-Command", _HOOK_COMMAND],
+        cwd=isolated,
+        env={"PATH": str(bindir), "HOME": str(tmp_path)},
+    )
+    assert completed.returncode == 0, completed.stderr
+    assert json.loads(completed.stdout)["permission"] == "allow"
+
+
+@pytest.mark.skipif(_pwsh() is None, reason="PowerShell is not installed")
+def test_powershell_launcher_uses_venv_win_without_path_python(tmp_path: Path) -> None:
+    isolated = tmp_path / "repo"
+    hooks = _write_isolated_hook_repo(isolated)
+    _link_venv_win_python(isolated)
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    completed = _run_ps_launcher(hooks, cwd=isolated, bindir=bindir, home=tmp_path)
+    assert completed.returncode == 0
+    assert json.loads(completed.stdout)["permission"] == "allow"
+
+
+@pytest.mark.skipif(_pwsh() is None, reason="PowerShell is not installed")
+def test_powershell_launcher_uses_py_minus_3_without_path_python(
+    tmp_path: Path,
+) -> None:
+    isolated = tmp_path / "repo"
+    hooks = _write_isolated_hook_repo(isolated)
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    py_launcher = bindir / "py"
+    py_launcher.write_text(
+        "#!/bin/sh\n"
+        'if [ "$1" = "-3" ]; then\n'
+        "  shift\n"
+        f'  exec "{Path(sys.executable).resolve()}" "$@"\n'
+        "fi\n"
+        "exit 127\n",
+        encoding="utf-8",
+    )
+    py_launcher.chmod(0o755)
+    completed = _run_ps_launcher(hooks, cwd=isolated, bindir=bindir, home=tmp_path)
+    assert completed.returncode == 0
+    assert json.loads(completed.stdout)["permission"] == "allow"
+
+
+@pytest.mark.skipif(_pwsh() is None, reason="PowerShell is not installed")
+def test_powershell_launcher_fail_closes_without_interpreter(tmp_path: Path) -> None:
+    isolated = tmp_path / "repo"
+    hooks = _write_isolated_hook_repo(isolated)
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    completed = _run_ps_launcher(hooks, cwd=isolated, bindir=bindir, home=tmp_path)
+    assert completed.returncode == 2
+    assert json.loads(completed.stdout)["permission"] == "deny"
