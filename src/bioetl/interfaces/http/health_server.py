@@ -35,6 +35,8 @@ from bioetl.interfaces.http._health_server_control_plane_metrics_refresh import 
 )
 from bioetl.interfaces.http._health_server_observability_protocols import (
     HealthServerControlPlaneDeps as HealthServerControlPlaneDeps,
+)
+from bioetl.interfaces.http._health_server_observability_protocols import (
     legacy_evidence_resolver,
 )
 from bioetl.interfaces.http._run_explorer_snapshot import (
@@ -177,7 +179,6 @@ class HealthServer(
         self._checkpoint_port = deps.checkpoint_port
         self._checkpoint_port_for_selected_run = deps.checkpoint_port_for_selected_run
         self._run_manifest_port = deps.run_manifest_port
-        # Standalone callers retain one composition-owned adapter per host.
         self._run_report_store = (
             deps.run_report_store
             if deps.run_report_store is not None
