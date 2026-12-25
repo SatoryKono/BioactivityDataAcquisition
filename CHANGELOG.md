@@ -46,6 +46,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Composite qualification owner audit (#15230):** isolated
   `qualify-subclasses composite` still writes `owner-admission-audit.json`
   after the Composite CLI `sys.exit`.
+- **Windows Silver hive partitions (#15230):** UniProt `organism_scientific`
+  and other hive directory names longer than 255 characters are written as
+  ordinary columns. Windows `\\?\` long paths do not raise the 255-character
+  component limit, so the previous `organism_scientific=` directory of 268
+  characters failed with OSError 123.
 
 - **IUPHAR shadow qualification (#14343):** capture the RF-004 and RF-005
   candidate projections in the native evidence store while the shadow
