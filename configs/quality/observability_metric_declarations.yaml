@@ -153,8 +153,8 @@ recording_rule_metrics:
   - bioetl_silver_filter_rejects_stage_total_15m
   - bioetl_terminal_events_15m
   - bioetl_trb_c
-  - bioetl_trb_e
   - bioetl_trb_i
+  - bioetl_trb_total
   - bioetl_trust_replay_blocker_events_total
   - bioetl_trust_replay_blocker_expected
   - bioetl_trust_replay_blocker_family_complete

@@ -1,8 +1,4 @@
-"""Canonical public observability composition API.
-
-This module is the sanctioned public seam for observability-related runtime
-helpers that need composition-owned dependency assembly.
-"""
+"""Canonical public observability composition API."""
 
 from __future__ import annotations
 
@@ -42,6 +38,13 @@ from bioetl.infrastructure.observability.required_publication_series import (
 from bioetl.infrastructure.observability.metric_inventory import (
     collect_metric_inventory,
 )
+from bioetl.infrastructure.observability.live_counter_forward import (
+    disable_live_counter_forward as disable_live_counter_forward,
+)
+from bioetl.infrastructure.observability.live_counter_ingest import (
+    apply_live_counter_ingest as apply_live_counter_ingest,
+    peer_is_allowed as live_counter_peer_is_allowed,
+)
 from bioetl.infrastructure.observability.metric_inventory_policy import (
     validate_metric_inventory,
 )
@@ -62,9 +65,11 @@ if TYPE_CHECKING:
 __all__ = [
     "MetricsOperatorProfile",
     "ObservabilityDiagnosticsBundle",
+    "apply_live_counter_ingest",
     "check_metric_inventory",
     "create_run_report_store",
     "delete_metrics_from_gateway",
+    "disable_live_counter_forward",
     "get_audit_service",
     "get_checkpoint_service",
     "get_health_service",
@@ -76,6 +81,7 @@ __all__ = [
     "get_quarantine_service",
     "get_run_manifest_service",
     "inspect_run_dossier",
+    "live_counter_peer_is_allowed",
     "load_repository_source_environment",
     "push_metrics_to_gateway",
     "start_metrics_server",
@@ -340,9 +346,5 @@ def get_observability_diagnostics_bundle() -> ObservabilityDiagnosticsBundle:
 
 
 def create_run_report_store() -> RunReportStorePort:
-    """Create a report store for one explicit bootstrap or CLI invocation.
-
-    Hosts retain and inject the port into their readers. No process-wide store
-    is cached here; separate host lifetimes remain independent.
-    """
+    """Create a report store for one explicit bootstrap or CLI invocation."""
     return FileRunReportStoreAdapter()

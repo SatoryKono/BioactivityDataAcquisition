@@ -26,7 +26,7 @@ PROM_TEST = (
 )
 
 PANEL_EXPR = (
-    'round(sum(increase(bioetl_trb_e{pipeline=~"$pipeline",run_type=~"$run_type"}[$__range])>0 '
+    'round(sum(increase(bioetl_trb_total{pipeline=~"$pipeline",run_type=~"$run_type"}[$__range])>0 '
     'or (max_over_time(bioetl_trb_i{pipeline=~"$pipeline",run_type=~"$run_type"}[$__range])>bool 0)>0)) '
     'or (min(min_over_time(bioetl_trb_c{pipeline=~"$pipeline",run_type=~"$run_type"}[$__range]))==1)*0'
 )
@@ -60,7 +60,7 @@ def test_incident_130_native_and_adaptive_share_range_increase(
 ) -> None:
     expr = _panel_expr(path)
     assert expr == PANEL_EXPR, profile
-    assert "increase(bioetl_trb_e" in expr
+    assert "increase(bioetl_trb_total" in expr
     assert "[$__range]" in expr
 
 
@@ -68,7 +68,7 @@ def test_duplicate_overwrite_keeps_risk_type_until_increase() -> None:
     family = _rule_expr(
         "bioetl_trust_replay_blocker_events_total", "duplicate_overwrite_risk"
     )
-    alias = _rule_expr("bioetl_trb_e")
+    alias = _rule_expr("bioetl_trb_total")
     assert (
         family
         == 'bioetl_replay_duplicate_overwrite_risk_total{risk_type=~"duplicate|overwrite"}'

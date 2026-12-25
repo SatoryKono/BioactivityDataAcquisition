@@ -23594,6 +23594,26 @@
       "covered_lines": 36,
       "executable_lines": 36,
       "missing_lines": 0,
+      "module": "bioetl.infrastructure.observability.live_counter_forward",
+      "path": "src/bioetl/infrastructure/observability/live_counter_forward.py",
+      "source_lines": 79
+    },
+    {
+      "coverage_percent": 100.0,
+      "coverage_status": "fully_covered",
+      "covered_lines": 53,
+      "executable_lines": 53,
+      "missing_lines": 0,
+      "module": "bioetl.infrastructure.observability.live_counter_ingest",
+      "path": "src/bioetl/infrastructure/observability/live_counter_ingest.py",
+      "source_lines": 98
+    },
+    {
+      "coverage_percent": 100.0,
+      "coverage_status": "fully_covered",
+      "covered_lines": 36,
+      "executable_lines": 36,
+      "missing_lines": 0,
       "module": "bioetl.infrastructure.observability.logging",
       "path": "src/bioetl/infrastructure/observability/logging.py",
       "source_lines": 183
@@ -52486,6 +52506,26 @@
       "covered_lines": 36,
       "executable_lines": 36,
       "missing_lines": 0,
+      "module": "bioetl.infrastructure.observability.live_counter_forward",
+      "path": "src/bioetl/infrastructure/observability/live_counter_forward.py",
+      "source_lines": 79
+    },
+    {
+      "coverage_percent": 100.0,
+      "coverage_status": "fully_covered",
+      "covered_lines": 53,
+      "executable_lines": 53,
+      "missing_lines": 0,
+      "module": "bioetl.infrastructure.observability.live_counter_ingest",
+      "path": "src/bioetl/infrastructure/observability/live_counter_ingest.py",
+      "source_lines": 98
+    },
+    {
+      "coverage_percent": 100.0,
+      "coverage_status": "fully_covered",
+      "covered_lines": 36,
+      "executable_lines": 36,
+      "missing_lines": 0,
       "module": "bioetl.infrastructure.observability.logging",
       "path": "src/bioetl/infrastructure/observability/logging.py",
       "source_lines": 183
@@ -57793,7 +57833,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "5f2a9339c18b9571ee5d567d99e1cb60da3d8ea5d6ddbf50aa7e224c968e969a",
+  "source_tree_sha256": "dca4259a8f197b64c70fa6fbc94473d5f8fd6742839055e0f40c95034eb76430",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
@@ -57948,10 +57988,10 @@
         "unmeasured_module_count": 0
       }
     },
-    "source_module_count": 2889,
+    "source_module_count": 2891,
     "status_counts": {
       "coverage_xml_missing": 0,
-      "fully_covered": 2591,
+      "fully_covered": 2593,
       "no_executable_lines": 1,
       "partially_covered": 297,
       "uncovered": 0,

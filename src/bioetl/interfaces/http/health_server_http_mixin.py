@@ -23,7 +23,71 @@ class _RouteRequestSupport(Protocol):
         self,
         writer: asyncio.StreamWriter,
         path: str,
+        *,
+        method: str = "GET",
+        body: bytes = b"",
     ) -> None: ...
+
+
+class _HeaderCapture:
+    """Collect a unique Authorization value and one valid Content-Length."""
+
+    def __init__(self) -> None:
+        self.authorization: bytes | None = None
+        self.duplicate = False
+        self.content_length: int | None = None
+        self.length_duplicate = False
+        self.length_invalid = False
+
+    def observe(self, line: bytes) -> None:
+        """Record one header line."""
+        name, separator, value = line.partition(b":")
+        if not separator:
+            return
+        header = name.strip().lower()
+        if header == b"authorization":
+            self.duplicate = self.duplicate or self.authorization is not None
+            self.authorization = value.strip()
+            return
+        if header != b"content-length":
+            return
+        self.length_duplicate = self.length_duplicate or self.content_length is not None
+        try:
+            self.content_length = int(value.strip())
+        except ValueError:
+            self.length_invalid = True
+
+    def result(self) -> tuple[bytes | None, int | None]:
+        """Return the captured authorization and content length."""
+        content_length = self.content_length
+        if self.length_duplicate or self.length_invalid:
+            content_length = None
+        authorization = None if self.duplicate else self.authorization
+        return authorization, content_length
+
+
+def _format_http_response(
+    status_code: int,
+    content_type: str,
+    body_bytes: bytes,
+    *,
+    status_text: str | None = None,
+    default_phrase: str = "OK",
+) -> bytes:
+    """Serialize one HTTP/1.1 Connection: close response."""
+    if status_text is None:
+        try:
+            status_text = HTTPStatus(status_code).phrase
+        except ValueError:
+            status_text = default_phrase
+    header = (
+        f"HTTP/1.1 {status_code} {status_text}\r\n"
+        f"Content-Type: {content_type}\r\n"
+        f"Content-Length: {len(body_bytes)}\r\n"
+        "Connection: close\r\n"
+        "\r\n"
+    ).encode()
+    return header + body_bytes
 
 
 class HealthServerHTTPMixin:
@@ -91,13 +155,22 @@ class HealthServerHTTPMixin:
             await self._send_response(writer, 400, "Bad Request")
             return
 
-        authorization = await self._consume_headers(reader)
-
-        if method != "GET":
+        authorization, content_length = await self._consume_headers_with_length(reader)
+        route_path = urlsplit(path).path
+        body = b""
+        if method == "POST" and route_path == "/ops/live-counters":
+            if content_length is None or content_length < 0 or content_length > 4096:
+                await self._send_response(writer, 400, "Bad Request")
+                return
+            body = await asyncio.wait_for(
+                reader.readexactly(content_length),
+                timeout=self._header_line_timeout_seconds,
+            )
+        elif method != "GET":
             await self._send_response(writer, 405, "Method Not Allowed")
             return
 
-        if urlsplit(path).path.startswith("/ops/quarantine/"):
+        if route_path.startswith("/ops/quarantine/"):
             token = self._quarantine_http_token
             if token is None:
                 await self._send_response(writer, 404, "Not Found")
@@ -107,7 +180,7 @@ class HealthServerHTTPMixin:
                 return
 
         route_support = cast(_RouteRequestSupport, self)  # pyright: ignore[reportInvalidCast]
-        await route_support._route_request(writer, path)
+        await route_support._route_request(writer, path, method=method, body=body)
 
     @staticmethod
     def _is_authorized_bearer(authorization: bytes | None, token: str) -> bool:
@@ -142,8 +215,14 @@ class HealthServerHTTPMixin:
         Args:
             reader: Async stream reader positioned after the request line.
         """
-        authorization = None
-        duplicate = False
+        authorization, _content_length = await self._consume_headers_with_length(reader)
+        return authorization
+
+    async def _consume_headers_with_length(
+        self, reader: asyncio.StreamReader
+    ) -> tuple[bytes | None, int | None]:
+        """Read headers and capture a single Content-Length value."""
+        capture = _HeaderCapture()
         for _ in range(self._max_header_lines):
             line = await asyncio.wait_for(
                 reader.readline(),
@@ -151,13 +230,10 @@ class HealthServerHTTPMixin:
             )
             if line in (b"\r\n", b"\n", b""):
                 break
-            name, separator, value = line.partition(b":")
-            if separator and name.strip().lower() == b"authorization":
-                duplicate = duplicate or authorization is not None
-                authorization = value.strip()
+            capture.observe(line)
         else:
             raise ValueError("Too many request headers")
-        return None if duplicate else authorization
+        return capture.result()
 
     async def _handle_request_error(
         self,
@@ -223,27 +299,17 @@ class HealthServerHTTPMixin:
         writer: asyncio.StreamWriter,
         response: HealthResponse,
     ) -> None:
-        """Send JSON response.
-
-        Serializes the HealthResponse to JSON and writes a complete HTTP/1.1
-        response with Content-Type: application/json.
-
-        Args:
-            writer: Async stream writer for the outgoing response.
-            response: HealthResponse to serialize and send.
-        """
-        body = response.to_json()
+        """Serialize HealthResponse to JSON and write an HTTP/1.1 response."""
         status_code = response.http_status
         status_text = "OK" if status_code == 200 else "Service Unavailable"
-        http_response = (
-            f"HTTP/1.1 {status_code} {status_text}\r\n"
-            "Content-Type: application/json\r\n"
-            f"Content-Length: {len(body)}\r\n"
-            "Connection: close\r\n"
-            "\r\n"
-            f"{body}"
+        writer.write(
+            _format_http_response(
+                status_code,
+                "application/json",
+                response.to_json().encode("utf-8"),
+                status_text=status_text,
+            )
         )
-        writer.write(http_response.encode("utf-8"))
         await writer.drain()
 
     async def _send_payload_response(
@@ -253,20 +319,8 @@ class HealthServerHTTPMixin:
         payload: dict[str, object],
     ) -> None:
         """Send a generic JSON payload response."""
-        body = json.dumps(payload, default=str)
-        try:
-            status_text = HTTPStatus(status_code).phrase
-        except ValueError:
-            status_text = "OK"
-        http_response = (
-            f"HTTP/1.1 {status_code} {status_text}\r\n"
-            "Content-Type: application/json\r\n"
-            f"Content-Length: {len(body)}\r\n"
-            "Connection: close\r\n"
-            "\r\n"
-            f"{body}"
-        )
-        writer.write(http_response.encode("utf-8"))
+        body = json.dumps(payload, default=str).encode("utf-8")
+        writer.write(_format_http_response(status_code, "application/json", body))
         await writer.drain()
 
     async def _send_text_response(
@@ -278,19 +332,9 @@ class HealthServerHTTPMixin:
         content_type: str = "text/plain; charset=utf-8",
     ) -> None:
         """Send a generic text response."""
-        body_bytes = body.encode("utf-8")
-        try:
-            status_text = HTTPStatus(status_code).phrase
-        except ValueError:
-            status_text = "OK"
-        http_response = (
-            f"HTTP/1.1 {status_code} {status_text}\r\n"
-            f"Content-Type: {content_type}\r\n"
-            f"Content-Length: {len(body_bytes)}\r\n"
-            "Connection: close\r\n"
-            "\r\n"
-        ).encode() + body_bytes
-        writer.write(http_response)
+        writer.write(
+            _format_http_response(status_code, content_type, body.encode("utf-8"))
+        )
         await writer.drain()
 
     async def _send_response(
@@ -299,29 +343,13 @@ class HealthServerHTTPMixin:
         status_code: int,
         message: str,
     ) -> None:
-        """Send plain-text JSON error response.
-
-        Writes an HTTP/1.1 response with a JSON body containing the error message.
-
-        Args:
-            writer: Async stream writer for the outgoing response.
-            status_code: HTTP status code (e.g., 400, 404, 500).
-            message: Human-readable error message included in the JSON body.
-        """
-        body = json.dumps({"error": message})
-        try:
-            status_text = HTTPStatus(status_code).phrase
-        except ValueError:
-            status_text = "Error"
-        http_response = (
-            f"HTTP/1.1 {status_code} {status_text}\r\n"
-            "Content-Type: application/json\r\n"
-            f"Content-Length: {len(body)}\r\n"
-            "Connection: close\r\n"
-            "\r\n"
-            f"{body}"
+        """Send JSON error response with an HTTP/1.1 status line."""
+        body = json.dumps({"error": message}).encode("utf-8")
+        writer.write(
+            _format_http_response(
+                status_code, "application/json", body, default_phrase="Error"
+            )
         )
-        writer.write(http_response.encode("utf-8"))
         await writer.drain()
 
 
