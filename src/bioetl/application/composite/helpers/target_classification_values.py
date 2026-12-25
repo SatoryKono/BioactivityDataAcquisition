@@ -44,6 +44,40 @@ def _canonical_chembl_target(key: str | None) -> bool:
     return target is not None and str(target) == key
 
 
+_COMPOSITE_CANONICAL_SOURCES: Final = (
+    ("taxonomy_id", "chembl.target.taxonomy_id"),
+    ("uniprot_accession", "uniprot.idmapping.uniprot_accession"),
+    ("description", "chembl.target.target_description"),
+)
+
+
+def materialize_composite_canonical_fields(df: pl.DataFrame) -> pl.DataFrame:
+    """Fill schema-seeded null lineage fields from the qualified source columns.
+
+    Composite merge keeps ChEMBL and UniProt values under provider-qualified
+    names. Silver materialization then inserts missing nullable contract columns
+    as null. Owner replay compares the canonical ``taxonomy_id`` alias with the
+    sealed ChEMBL value, so a seeded null would reject a matching source row.
+    A present non-null canonical value is left unchanged.
+    """
+    updates: list[pl.Expr] = []
+    for canonical, source in _COMPOSITE_CANONICAL_SOURCES:
+        if source not in df.columns:
+            continue
+        if canonical not in df.columns:
+            updates.append(pl.col(source).alias(canonical))
+            continue
+        updates.append(
+            pl.when(pl.col(canonical).is_null())
+            .then(pl.col(source))
+            .otherwise(pl.col(canonical))
+            .alias(canonical)
+        )
+    if not updates:
+        return df
+    return df.with_columns(updates)
+
+
 def materialize_v40_target_identity(df: pl.DataFrame) -> pl.DataFrame:
     """Bind the persisted key to the exact agreed ChEMBL aliases."""
     available = [name for name in TARGET_ID_COLUMNS if name in df.columns]

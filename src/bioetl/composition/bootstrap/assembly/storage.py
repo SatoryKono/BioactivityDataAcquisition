@@ -34,6 +34,7 @@ from bioetl.infrastructure.storage.silver.merged_operations import (
 )
 from bioetl.infrastructure.storage.silver_writer import SilverWriter
 from bioetl.application.composite.helpers.target_classification_values import (
+    materialize_composite_canonical_fields,
     materialize_v40_target_identity,
 )
 from bioetl.application.services.target_runtime.classification import (
@@ -118,6 +119,7 @@ def target_v33_silver_materializer(
             df = materialize_v40_target_identity(df)
         elif target_id not in df.columns and qualified_id in df.columns:
             df = df.with_columns(pl.col(qualified_id).alias(target_id))
+        df = materialize_composite_canonical_fields(df)
         table = materialize_merged_silver_schema(
             df.to_dicts(), schema=schema, table_name=table_name
         )

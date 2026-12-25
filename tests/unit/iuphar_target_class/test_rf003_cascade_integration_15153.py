@@ -10,6 +10,9 @@ from pathlib import Path
 
 import pytest
 
+from bioetl.domain.entities.target_classification_boundary import (
+    TargetClassificationInput,
+)
 from bioetl.domain.normalization.target_candidate_policy import CandidatePolicy
 from bioetl.domain.normalization.target_effective_subclass import (
     valid_effective_subclasses,
@@ -30,6 +33,7 @@ from bioetl.infrastructure.adapters.iuphar.target_owner_refusal import (
 )
 from iuphar_target_class.cascade_catalog import Catalog
 from tests.unit.iuphar_target_class.class_review_helpers import load_review_profile
+
 from tests.unit.iuphar_target_class.test_owner_rf003_qualification import (
     _RF112,
     _baseline_row,
@@ -195,6 +199,81 @@ def test_live_v4_overlap_keeps_nullable_when_before_state_is_stale(runtime):
         assert evidence["owner_review_hold"]["blocked_evidence"]
         assert evidence["candidate_step8"]["decision"] == "preserve_nullable"
     assert outcomes == {"CONFLICT_HOLD": 71}
+
+
+def test_qualified_stale_owner_hold_passes_candidate_verify(runtime):
+    policy, raw, _reviews_by_id = _reviews()
+    forms = _forms()
+    key = _overlap_ids()[0]
+    business = _form_business(forms[key])
+    item = TargetClassificationInput(key, business)
+    with human_owner_qualification(raw, policy) as scope:
+        result = runtime["v4"].classify_record(
+            business, input_row_id=key, run_id="overlap-verify", run_started_at=_TIME
+        )
+        evidence = json.loads(str(result.projection["target_subclass_evidence"]))
+        assert evidence["owner_review_disposition"]["disposition"] == "CONFLICT_HOLD"
+        assert result.projection["target_working_subclass"] is None
+        assert key in scope.sealed["target_silver"]
+        runtime["v4"].verify_candidate_decision(
+            item, result, "overlap-verify", _TIME
+        )
+        physical = {**business, **result.projection}
+        assert valid_effective_subclasses(
+            physical,
+            projection_version=EFFECTIVE_SUBCLASS_V4_VERSION,
+            owner_layer="target_silver",
+        )
+    with pytest.raises(ValueError, match="invalid candidate target decision"):
+        runtime["v4"].verify_candidate_decision(
+            item, result, "overlap-verify", _TIME
+        )
+
+
+def test_qualified_composite_hold_accepts_prefixed_chembl_identity(runtime):
+    policy, raw, _reviews_by_id = _reviews()
+    forms = _forms()
+    key = _overlap_ids()[0]
+    business = _form_business(forms[key])
+    adapter = IupharTargetClassificationAdapter(
+        load_review_profile(),
+        table_contract="4.0.0",
+        joined_ec_sources=True,
+        candidate_cascade=runtime["candidate"],
+    )
+    with human_owner_qualification(raw, policy):
+        result = adapter.classify_record(
+            business,
+            input_row_id=f"chembl.target:{key}",
+            run_id="composite-hold",
+            run_started_at=_TIME,
+        )
+        physical = {**business, **result.projection}
+        for name in (
+            "target_type",
+            "taxonomy_id",
+            "primary_component_id",
+            "target_components",
+            "component_descriptions",
+            "component_accessions",
+        ):
+            physical[f"chembl.target.{name}"] = physical.pop(name)
+        for name, value in result.projection.items():
+            physical[f"chembl.target.{name}"] = value
+        physical.pop("chembl.target.target_components")
+        assert valid_effective_subclasses(
+            physical,
+            accepted=result.projection,
+            projection_version=EFFECTIVE_SUBCLASS_V4_VERSION,
+            owner_layer="composite_silver_classification_projection",
+        )
+        stale = {**physical, "chembl.target.taxonomy_id": 10090}
+        assert not valid_effective_subclasses(
+            stale,
+            accepted=result.projection,
+            projection_version=EFFECTIVE_SUBCLASS_V4_VERSION,
+            owner_layer="composite_silver_classification_projection",
+        )
 
 
 @pytest.mark.parametrize("key", sorted(_RF112))

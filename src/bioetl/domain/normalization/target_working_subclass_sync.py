@@ -115,6 +115,9 @@ def restore_owner_unchanged(
     original = _ordinary_owner_original(row, raw)
     if original is None:
         return None
+    qualified = "chembl.target.target_subclass_evidence"
+    if qualified in original:
+        original = {**original, qualified: raw}
     reference = (
         None if accepted is None else {**accepted, "target_subclass_evidence": raw}
     )
@@ -227,13 +230,28 @@ def _required_sealed_fields(expected: Row, layer: str) -> set[str]:
     return required
 
 
+_COMPOSITE_EXCLUDED_SEAL_FIELDS = frozenset({"target_components"})
+
+
+def _sealed_field_present(row: Row, field: str) -> bool:
+    """Composite rows keep ChEMBL identity under the qualified column name."""
+    return field in row or ("chembl.target." + field) in row
+
+
+def _sealed_field_accounted(row: Row, field: str, layer: str) -> bool:
+    """The composite contract drops target_components before the write check."""
+    if _sealed_field_present(row, field):
+        return True
+    return layer.startswith("composite_") and field in _COMPOSITE_EXCLUDED_SEAL_FIELDS
+
+
 def _matches_sealed_fields(row: Row, expected: Row, layer: str) -> bool:
     required = _required_sealed_fields(expected, layer)
     accession = json.loads(str(expected["target_subclass_evidence"]))["accession"]
     return (
         not has_unbound_candidate_axis(row, expected, "")
         and not has_unbound_candidate_axis(row, expected, "chembl.target.")
-        and required.issubset(row)
+        and all(_sealed_field_accounted(row, field, layer) for field in required)
         and consistent_accessions(row, accession)
         and _matches_aliases(row, expected)
     )

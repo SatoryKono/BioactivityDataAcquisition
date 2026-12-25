@@ -365,6 +365,26 @@ def test_graph_independently_verifies_slc_corrections():
         assert FAMILY_SUBCLASS_BY_ID[fid] == "SLC"
 
 
+def test_v40_subclass_decision_restores_the_sealed_owner_layer(monkeypatch):
+    seen: dict[str, str | None] = {}
+
+    def _accept(row, *, accepted=None, owner_layer=None):
+        seen["layer"] = owner_layer
+        return True
+
+    monkeypatch.setattr(
+        "bioetl.domain.normalization.target_subclass_decision.valid_subclass_decision",
+        _accept,
+    )
+    frame = pd.DataFrame([{"target_id": "CHEMBL1"}])
+    assert bool(TargetSchemaV40.subclass_decision(frame).iloc[0])
+    assert seen["layer"] == "target_silver"
+    assert bool(ChEMBLTargetGoldSchemaV40.subclass_decision(frame).iloc[0])
+    assert seen["layer"] == "target_gold"
+    assert bool(CompositeTargetGoldSchemaV200.subclass_decision(frame).iloc[0])
+    assert seen["layer"] == "composite_gold_classification_projection"
+
+
 def test_v40_has_a_separate_physical_identity_even_when_empty():
     previous = frozenset(target_classification_fields_for_version("3.7.0"))
     current = frozenset(target_classification_fields_for_version("4.0.0"))

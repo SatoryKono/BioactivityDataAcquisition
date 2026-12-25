@@ -153,6 +153,61 @@ def test_v40_hash_binds_the_complete_registered_silver_shape(table, plain_id):
     assert frame.to_dicts() == [original]
 
 
+def test_v40_materializer_fills_null_canonical_lineage_from_qualified_sources() -> None:
+    materialize = target_v33_silver_materializer(
+        "composite/target", contract="4.0.0", mode="enrich"
+    )
+    assert materialize is not None
+    frame = pl.DataFrame(
+        [
+            {
+                "_dq_warn": False,
+                "_dq_error": False,
+                "_index": 0,
+                "_source_providers": '["chembl"]',
+                "_enrichment_status": "{}",
+                "entity_id": "chembl:CHEMBL6067621",
+                "chembl.target.target_id": "CHEMBL6067621",
+                "chembl.target.taxonomy_id": 10090,
+                "chembl.target.target_description": "Thioredoxin",
+                "uniprot.idmapping.uniprot_accession": "P10639",
+                "taxonomy_id": None,
+                "uniprot_accession": None,
+                "description": None,
+            }
+        ]
+    )
+    persisted = materialize(frame).to_dicts()[0]
+    assert persisted["taxonomy_id"] == 10090
+    assert persisted["uniprot_accession"] == "P10639"
+    assert persisted["description"] == "Thioredoxin"
+    assert persisted["chembl.target.taxonomy_id"] == 10090
+
+
+def test_v40_materializer_keeps_a_present_canonical_lineage_value() -> None:
+    materialize = target_v33_silver_materializer(
+        "composite/target", contract="4.0.0", mode="enrich"
+    )
+    assert materialize is not None
+    frame = pl.DataFrame(
+        [
+            {
+                "_dq_warn": False,
+                "_dq_error": False,
+                "_index": 0,
+                "_source_providers": '["chembl"]',
+                "_enrichment_status": "{}",
+                "entity_id": "chembl:CHEMBL6067621",
+                "chembl.target.target_id": "CHEMBL6067621",
+                "chembl.target.taxonomy_id": 10090,
+                "taxonomy_id": 9606,
+            }
+        ]
+    )
+    persisted = materialize(frame).to_dicts()[0]
+    assert persisted["taxonomy_id"] == 9606
+
+
 @pytest.mark.parametrize(
     "rows",
     [

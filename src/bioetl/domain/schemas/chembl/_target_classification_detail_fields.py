@@ -201,6 +201,21 @@ def build_target_effective_subclass_model(
             "effective_subclasses", "Effective subclass as canonical JSON text."
         )
         namespace["_gold_contract_version"] = gold_contract_version
+    if owner_layer is not None:
+        # V40 ANNOTATE_ACTIVITY rows keep owner_admission and must restore the
+        # sealed layer before the inherited V34 subclass check can accept them.
+        @pa.dataframe_check
+        def subclass_decision(_cls: type, frame: pd.DataFrame) -> pd.Series:
+            from bioetl.domain.normalization.target_subclass_decision import (
+                valid_subclass_decision,
+            )
+
+            return _check_target_rows(
+                frame,
+                partial(valid_subclass_decision, owner_layer=owner_layer),
+            )
+
+        namespace["subclass_decision"] = subclass_decision
     return type(name, (base,), namespace)
 
 

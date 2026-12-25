@@ -263,6 +263,42 @@ async def test_write_scd2_existing_table(gold_writer, valid_records, strict_sche
         mock_merge_builder.execute.assert_called_once()
 
 
+def test_scd2_snapshot_reconciles_mixed_string_view_files(gold_writer):
+    """A current-key lookup survives Delta files stored as string and string_view."""
+
+    class _MixedDelta:
+        def to_pyarrow_dataset(self):
+            raise pa_arrow.ArrowNotImplementedError(
+                "Function 'greater_equal' has no kernel matching input types "
+                "(string, string_view)"
+            )
+
+        def to_pyarrow_table(self, columns=None, engine=None):
+            assert engine == "datafusion"
+            table = pa_arrow.table(
+                {
+                    "target_id": pa_arrow.array(
+                        ["CHEMBL1", "CHEMBL2"], type=pa_arrow.string_view()
+                    ),
+                    "_is_current": [True, True],
+                    "_version": [1, 1],
+                }
+            )
+            return table.select(columns) if columns else table
+
+    snapshot_filter = gold_writer._build_current_snapshot_filter(
+        business_keys=["target_id"],
+        current_flag_col="_is_current",
+        records=[{"target_id": "CHEMBL2"}],
+    )
+    rows = gold_writer._read_current_scd2_snapshot(
+        _MixedDelta(),
+        columns=["target_id", "_is_current", "_version"],
+        snapshot_filter=snapshot_filter,
+    ).to_pylist()
+    assert rows == [{"target_id": "CHEMBL2", "_is_current": True, "_version": 1}]
+
+
 def test_scd2_current_snapshot_filter_limits_rows_to_incoming_keys(gold_writer):
     """The SCD2 lookup reads only current rows for keys in the active batch."""
     table = pa_arrow.table(
