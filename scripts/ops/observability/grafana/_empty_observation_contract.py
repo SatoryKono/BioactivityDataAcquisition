@@ -293,9 +293,7 @@ def _failed_workflow_runs_confirm_empty(
         return False
     if observed:
         return True
-    standalone = (
-        'bioetl_standalone_pipeline_universe{pipeline=~"$pipeline",run_type=~"$run_type"}'
-    )
+    standalone = 'bioetl_standalone_pipeline_universe{pipeline=~"$pipeline",run_type=~"$run_type"}'
     selected = _scope_pairs(scope)
     return bool(selected) and selected == _scope_pairs(sample_vector(standalone) or [])
 

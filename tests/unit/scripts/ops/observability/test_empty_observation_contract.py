@@ -958,7 +958,7 @@ def test_failed_workflow_runs_empty_requires_standalone_or_observed_counters(
                 {"metric": {"job": job}, "value": [1, "1"]}
                 for job in ("bioetl", "pushgateway", "prometheus")
             ]
-        elif "status=\"failed\"" in query and query.startswith("count_over_time("):
+        elif 'status="failed"' in query and query.startswith("count_over_time("):
             rows = (
                 [{"metric": {}, "value": [1, "2"]}] if gap == "failed-samples" else []
             )

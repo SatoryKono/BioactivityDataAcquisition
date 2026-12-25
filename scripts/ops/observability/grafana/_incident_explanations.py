@@ -31,6 +31,7 @@ _CUSTOM_HIDDEN = "custom.hidden"
 _NOT_PROVIDED = "Not provided"
 _NOT_VERIFIED = "Not verified"
 _SEE_RUNBOOK = "See runbook"
+_UNKNOWN_NOT_RECORDED = "UNKNOWN · not recorded"
 _CELL_NO_WRAP = {"type": "auto", "wrapText": False}
 
 
@@ -680,7 +681,7 @@ def add_stage_source_clocks(payload: dict) -> None:
         ],
         "fieldConfig": {
             "defaults": {
-                "noValue": "UNKNOWN · not recorded",
+                "noValue": _UNKNOWN_NOT_RECORDED,
                 "unit": "none",
                 "custom": {
                     "align": "left",
@@ -714,7 +715,7 @@ def add_stage_source_clocks(payload: dict) -> None:
                                     "type": "value",
                                     "options": {
                                         "-1": {
-                                            "text": "UNKNOWN · not recorded",
+                                            "text": _UNKNOWN_NOT_RECORDED,
                                             "color": "text",
                                         }
                                     },
@@ -724,11 +725,11 @@ def add_stage_source_clocks(payload: dict) -> None:
                                     "options": {
                                         "match": "null+nan",
                                         "result": {
-                                            "text": "UNKNOWN · not recorded",
+                                            "text": _UNKNOWN_NOT_RECORDED,
                                             "color": "gray",
                                         },
                                     },
-                                }
+                                },
                             ],
                         },
                     ],
