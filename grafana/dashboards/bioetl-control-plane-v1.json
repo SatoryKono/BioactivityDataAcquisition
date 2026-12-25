@@ -3082,6 +3082,48 @@
                     "value": true
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Status"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "OK": {
+                            "text": "OK",
+                            "color": "green"
+                          },
+                          "WARN": {
+                            "text": "WARN",
+                            "color": "orange"
+                          },
+                          "WARNING": {
+                            "text": "WARN",
+                            "color": "orange"
+                          },
+                          "ERROR": {
+                            "text": "ERROR",
+                            "color": "red"
+                          },
+                          "INCOMPLETE": {
+                            "text": "INCOMPLETE",
+                            "color": "text"
+                          },
+                          "UNKNOWN": {
+                            "text": "UNKNOWN",
+                            "color": "text"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -3882,6 +3924,28 @@
                   {
                     "id": "noValue",
                     "value": "UNKNOWN"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 160
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "regex",
+                        "options": {
+                          "pattern": "/^(\\S{12})\\S+$/",
+                          "result": {
+                            "text": "$1"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "custom.tooltip.field",
+                    "value": "Checkpoint"
                   }
                 ]
               },
@@ -3934,6 +3998,28 @@
                       "type": "auto",
                       "wrapText": false
                     }
+                  },
+                  {
+                    "id": "custom.inspect",
+                    "value": true
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "regex",
+                        "options": {
+                          "pattern": "/^(\\S{12})\\S+$/",
+                          "result": {
+                            "text": "$1"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "custom.tooltip.field",
+                    "value": "Current"
                   }
                 ]
               },
@@ -4176,7 +4262,7 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "checkpoint_value_short"
+                  "options": "checkpoint_value_full"
                 },
                 "properties": [
                   {
@@ -4197,21 +4283,22 @@
           "options": {
             "footer": {
               "show": true,
-              "enablePagination": true,
+              "enablePagination": false,
               "countRows": true,
               "reducer": [
                 "count"
               ]
             },
             "showHeader": true,
-            "cellHeight": "sm"
+            "cellHeight": "sm",
+            "enablePagination": false
           },
           "targets": [
             {
               "format": "table",
               "parser": "backend",
               "refId": "A",
-              "root_selector": "($listed := $type(rows) = 'array' ? rows : []; $hasRun := $exists(selected_run_id) and selected_run_id != null and selected_run_id != '' and selected_run_id != '-' and selected_run_id != 'All'; $timeout := $exists(status) and (status = 'scope_resolve_timeout' or status = 'evidence_build_timeout'); $msg := $exists(message) and message != ''; $state := function($status, $current){({'anchor': '—', 'status': $status, 'current_value_full': $current, 'checkpoint_value_full': '—'})}; $timeout or $msg ? ($count($listed) > 0 ? $listed : [$state('NO DATA', $msg ? message : 'NO DATA — checkpoint comparison request timed out')]) : ($not($hasRun) ? [$state('N/A', 'N/A — no Run ID selected')] : (($exists(checkpoint_compare) and checkpoint_compare.status = 'MISSING') ? $append($listed, [$state('NO RECORDS', 'NO RECORDS — checkpoint anchors were not recorded for this run')]) : ($count($listed) > 0 ? $listed : [$state('NO DATA', 'NO DATA — checkpoint comparison returned no rows')]))))",
+              "root_selector": "($listed := $type(rows) = 'array' ? rows : []; $hasRun := $exists(selected_run_id) and selected_run_id != null and selected_run_id != '' and selected_run_id != '-' and selected_run_id != 'All'; $timeout := $exists(status) and (status = 'scope_resolve_timeout' or status = 'evidence_build_timeout'); $msg := $exists(message) and message != ''; $state := function($status, $current){({'anchor': '—', 'status': $status, 'current_value_short': $current, 'current_value_full': $current, 'checkpoint_value_short': '—', 'checkpoint_value_full': '—'})}; $timeout or $msg ? ($count($listed) > 0 ? $listed : [$state('NO DATA', $msg ? message : 'NO DATA — checkpoint comparison request timed out')]) : ($not($hasRun) ? [$state('N/A', 'N/A — no Run ID selected')] : (($exists(checkpoint_compare) and checkpoint_compare.status = 'MISSING') ? $append($listed, [$state('NO RECORDS', 'NO RECORDS — checkpoint anchors were not recorded for this run')]) : ($count($listed) > 0 ? $listed : [$state('NO DATA', 'NO DATA — checkpoint comparison returned no rows')]))))",
               "source": "url",
               "type": "json",
               "url": "/ops/control-plane/identity-evidence?pipeline=${pipeline:csv}&run_type=${run_type:csv}&run_id=${run_id}&view=checkpoint_compare",
@@ -4257,9 +4344,9 @@
                 },
                 "indexByName": {
                   "anchor": 0,
-                  "status": 3,
                   "current_value_full": 1,
-                  "checkpoint_value_full": 2
+                  "checkpoint_value_full": 2,
+                  "status": 3
                 },
                 "renameByName": {
                   "anchor": "Parameter",

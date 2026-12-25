@@ -62,11 +62,11 @@ _RUN_ID_LABEL = "Run ID"
 _STARTED_LABEL = "Started (browser time)"
 _COLUMNS = {
     "workflow_id": ("Workflow", None, 80),
-    "pipeline_label": ("Pipeline", None, 151),
+    "pipeline_label": ("Pipeline", None, 100),
     "provider": ("Provider", 60, 50),
-    # Full UUID stays in the hidden identity field and Inspect; keep the preview bounded.
-    "run_label": (_RUN_ID_LABEL, 96, 50),
-    "started_at": (_STARTED_LABEL, None, 134),
+    # Full UUID must stay readable; wrap keeps the 200% width-sum gate.
+    "run_label": (_RUN_ID_LABEL, 180, 180),
+    "started_at": (_STARTED_LABEL, None, 101),
     "duration_display": ("Duration", 70, 50),
     "status": ("Overview", 98, 95),
     "saved_evidence_status": ("Saved Evidence", None, 80),
@@ -304,8 +304,7 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
         "Workflow and Pipeline open passports. Run ID selects the launch. "
         "Open report is a separate action in the Run ID menu or Adaptive Details. "
         "Pipeline shows the full canonical name, including the provider prefix. "
-        "The full UUID is available when focusing the Adaptive Run ID link, in the cell tooltip "
-        "and cell inspection without widening the column or wrapping the row. "
+        "The full UUID is visible in the Run ID cell; tooltip and inspection keep the raw identity. "
         "A source identity mismatch is visible even when the catalog returns matching runs. "
         "Invalid artifact identity or schema cannot provide the Overview outcome; "
         "a terminal ledger outcome is explicitly marked ledger. "
@@ -446,10 +445,10 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
         if name == _RUN_ID_LABEL:
             properties.extend(
                 [
-                    {"id": "custom.wrapText", "value": False},
+                    {"id": "custom.wrapText", "value": True},
                     {
                         "id": _CELL_OPTIONS_ID,
-                        "value": {"type": "auto", "wrapText": False},
+                        "value": {"type": "auto", "wrapText": True},
                     },
                     {"id": "custom.tooltip.field", "value": "run_id"},
                 ]

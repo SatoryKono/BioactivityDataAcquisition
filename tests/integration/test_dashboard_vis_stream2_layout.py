@@ -63,10 +63,32 @@ def test_replay_anchor_tables_hide_internal_columns_and_rename_operator_fields()
     assert excluded["Time"] is True
     assert _organize(compare)["renameByName"]["current_value_full"] == "Current"
     assert _organize(compare)["renameByName"]["checkpoint_value_full"] == "Checkpoint"
-    for pid in (9406, 9408):
-        panel = _panel(dashboard, pid)
-        assert panel["fieldConfig"]["defaults"]["custom"]["inspect"] is True
-        assert panel["options"]["footer"]["enablePagination"] is True
+    assert _organize(compare)["excludeByName"]["current_value_short"] is True
+    assert _organize(compare)["excludeByName"]["checkpoint_value_short"] is True
+    assert _organize(compare)["excludeByName"].get("current_value_full") is not True
+    assert _organize(compare)["excludeByName"].get("checkpoint_value_full") is not True
+    tooltips = {
+        override["matcher"]["options"]: {
+            prop["id"]: prop["value"] for prop in override["properties"]
+        }
+        for override in compare["fieldConfig"]["overrides"]
+        if override["matcher"].get("options") in {"Current", "Checkpoint"}
+    }
+    # Cell inspect returns the raw field. Current/Checkpoint therefore bind the
+    # full hash; the short prefix is display-only so inspect can open the hash.
+    assert tooltips["Current"]["custom.inspect"] is True
+    assert tooltips["Checkpoint"]["custom.inspect"] is True
+    for column in ("Current", "Checkpoint"):
+        mappings = tooltips[column]["mappings"]
+        assert mappings[0]["type"] == "regex"
+        assert mappings[0]["options"]["pattern"] == r"/^(\S{12})\S+$/"
+        assert mappings[0]["options"]["result"]["text"] == "$1"
+    compare = _panel(dashboard, 9406)
+    assert compare["fieldConfig"]["defaults"]["custom"]["inspect"] is True
+    assert compare["options"]["footer"]["enablePagination"] is False
+    evidence = _panel(dashboard, 9408)
+    assert evidence["fieldConfig"]["defaults"]["custom"]["inspect"] is True
+    assert evidence["options"]["footer"]["enablePagination"] is True
 
 
 def test_identity_values_and_gaps_use_short_values_and_compact_height() -> None:

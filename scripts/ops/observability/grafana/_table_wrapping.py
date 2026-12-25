@@ -22,6 +22,9 @@ _VALUE_WRAP_FIELDS = frozenset(
         # Overview 9300: Parameter wrap is the operator_critical named-field
         # contract while Value stays no-wrap for GD-27 first-window height.
         "Parameter",
+        # Full Run ID must wrap inside the widened column; inspect still
+        # exposes the raw UUID.
+        "Run ID",
     }
 )
 
@@ -60,7 +63,8 @@ def _strip_stale_value_wrap(
     """Drop blanket value-wrap left by earlier helper revisions.
 
     Specialized builders set intentional wraps (e.g. Reason) before this runs.
-    Compact-trust / Run ID contracts require those keys absent or false.
+    Compact-trust contracts require those keys absent or false. Run ID wrap
+    is owned by the catalog builder so the full UUID stays visible.
     """
     for override in overrides:
         name = override.get("matcher", {}).get("options")

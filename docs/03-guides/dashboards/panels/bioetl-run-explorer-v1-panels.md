@@ -43,7 +43,7 @@ pipeline identifier and Overview receives the full UUID of the selected row.
 | Workflow | Workflow name; — when absent | Workflow passport |
 | Pipeline | Full pipeline name including the provider prefix | Pipeline passport |
 | Provider | Recorded provider; N/A when absent | Overview Provider Evidence (`9480`) / Incident |
-| Run ID | Short UUID; Select this run writes `$run_id`; full UUID in report link title | Same dashboard Selected Run, then persisted Report |
+| Run ID | Full UUID, wrapped in the Run ID column; Select this run writes `$run_id`; tooltip and inspection keep the raw identity | Same dashboard Selected Run, then persisted Report |
 | Started | YYYY-MM-DD HH:mm with browser UTC offset. Adaptive Details includes the source time in ISO UTC. | Descending sort |
 | Duration | Compact elapsed duration, e.g. 2m 32s; N/A when unavailable | None |
 | Overview | Execution status from a verified report, or an independent ledger event. A foreign identity or unsupported schema is shown explicitly and is not `success`. | Run Overview |

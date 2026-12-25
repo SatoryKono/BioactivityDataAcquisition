@@ -452,9 +452,9 @@ _OVERVIEW_ANSWER_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
     9606: (12, 22, 12, 5),
     9480: (0, 34, 15, 6),
     9481: (15, 34, 9, 6),
-    9460: (0, 40, 15, 6),
-    9482: (15, 40, 9, 6),
-    9483: (0, 46, 24, 6),
+    9460: (0, 40, 15, 9),
+    9482: (15, 40, 9, 9),
+    9483: (0, 49, 24, 6),
 }
 _DQ_FIRST_WINDOW_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
     9400: (0, 2, 24, 3),
@@ -2355,9 +2355,9 @@ _OVERVIEW_BELOW_FOLD_ROW_SPECS: tuple[dict[str, Any], ...] = (
             "scope for the selected Run ID."
         ),
         "children": (
-            (9460, 0, 25, 15, 6),
-            (9482, 15, 25, 9, 6),
-            (9483, 0, 31, 24, 6),
+            (9460, 0, 25, 15, 9),
+            (9482, 15, 25, 9, 9),
+            (9483, 0, 34, 24, 6),
         ),
     },
 )
