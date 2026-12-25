@@ -66,21 +66,6 @@ def test_url_failure_does_not_raise() -> None:
         )
 
 
-def test_blank_ingest_url_skips_post(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("BIOETL_LIVE_COUNTER_INGEST_URL", "  ")
-    with patch.object(forward, "urlopen") as mocked:
-        forward.forward_live_counter_cumulative(
-            "bioetl_records_processed_total",
-            {
-                "pipeline": "chembl_target",
-                "stage": "bronze",
-                "run_type": "incremental",
-            },
-            3,
-        )
-    mocked.assert_not_called()
-
-
 def test_unknown_metric_and_negative_cumulative_are_ignored() -> None:
     with patch.object(forward, "urlopen") as mocked:
         forward.forward_live_counter_cumulative("bioetl_pipeline_runs_total", {}, 1)

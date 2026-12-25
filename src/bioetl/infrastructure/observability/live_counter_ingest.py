@@ -34,19 +34,16 @@ def peer_is_allowed(host: str) -> bool:
     return any(address in network for network in _PRIVATE_NETWORKS)
 
 
-def apply_live_counter_ingest(
-    metrics: MetricsPort | None,
+def _parse_live_counter_payload(
     body: bytes,
-) -> tuple[int, str]:
-    """Validate payload and increment health counters by a positive delta."""
-    if metrics is None:
-        return 503, "Service Unavailable"
+) -> tuple[str, str, dict[str, str], int] | None:
+    """Return validated ingest fields, or None when the body is rejected."""
     try:
         payload = json.loads(body.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
-        return 400, "Bad Request"
+        return None
     if not isinstance(payload, dict):
-        return 400, "Bad Request"
+        return None
     source_id = payload.get("source_id")
     metric = payload.get("metric")
     labels = payload.get("labels")
@@ -62,18 +59,46 @@ def apply_live_counter_ingest(
         or isinstance(cumulative, bool)
         or cumulative < 0
     ):
-        return 400, "Bad Request"
+        return None
     expected = _ALLOWED_LABELS[metric]
     if frozenset(labels) != expected:
-        return 400, "Bad Request"
+        return None
     normalized: dict[str, str] = {}
     for key in sorted(expected):
         value = labels.get(key)
         if not isinstance(value, str) or not value or len(value) > 128:
-            return 400, "Bad Request"
+            return None
         normalized[key] = value
-    frozen = tuple(sorted(normalized.items()))
-    cache_key = (source_id, metric, frozen)
+    return source_id, metric, normalized, cumulative
+
+
+def _ensure_bronze_error_presence(metrics: MetricsPort, labels: dict[str, str]) -> None:
+    """Create the errors presence child after an accepted bronze ingest."""
+    if labels.get("stage") != "bronze":
+        return
+    metrics.increment_counter(
+        "bioetl_errors_total",
+        0,
+        {
+            "pipeline": labels["pipeline"],
+            "stage": "other",
+            "error_code": "none",
+        },
+    )
+
+
+def apply_live_counter_ingest(
+    metrics: MetricsPort | None,
+    body: bytes,
+) -> tuple[int, str]:
+    """Validate payload and increment health counters by a positive delta."""
+    if metrics is None:
+        return 503, "Service Unavailable"
+    parsed = _parse_live_counter_payload(body)
+    if parsed is None:
+        return 400, "Bad Request"
+    source_id, metric, normalized, cumulative = parsed
+    cache_key = (source_id, metric, tuple(sorted(normalized.items())))
     with _LOCK:
         last = _LAST_CUMULATIVE.get(cache_key, 0)
         if cumulative < last:
@@ -82,17 +107,6 @@ def apply_live_counter_ingest(
         if delta:
             metrics.increment_counter(metric, delta, normalized)
             _LAST_CUMULATIVE[cache_key] = cumulative
-        if (
-            metric == "bioetl_records_processed_total"
-            and normalized.get("stage") == "bronze"
-        ):
-            metrics.increment_counter(
-                "bioetl_errors_total",
-                0,
-                {
-                    "pipeline": normalized["pipeline"],
-                    "stage": "other",
-                    "error_code": "none",
-                },
-            )
+        if metric == "bioetl_records_processed_total":
+            _ensure_bronze_error_presence(metrics, normalized)
     return 200, "OK"

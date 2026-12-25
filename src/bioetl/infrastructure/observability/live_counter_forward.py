@@ -53,9 +53,6 @@ def forward_live_counter_cumulative(
         return
     if not live_counter_forward_enabled():
         return
-    url = os.environ.get("BIOETL_LIVE_COUNTER_INGEST_URL", _DEFAULT_URL).strip()
-    if not url:
-        return
     payload = json.dumps(
         {
             "source_id": _SOURCE_ID,
@@ -67,7 +64,7 @@ def forward_live_counter_cumulative(
         separators=(",", ":"),
     ).encode("utf-8")
     request = Request(
-        url,
+        _DEFAULT_URL,
         data=payload,
         method="POST",
         headers={"Content-Type": "application/json"},

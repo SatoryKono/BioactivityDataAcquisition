@@ -165,6 +165,7 @@ class HealthServerHTTPMixin:
         duplicate = False
         content_length: int | None = None
         length_duplicate = False
+        length_invalid = False
         for _ in range(self._max_header_lines):
             line = await asyncio.wait_for(
                 reader.readline(),
@@ -182,11 +183,11 @@ class HealthServerHTTPMixin:
                 try:
                     content_length = int(value.strip())
                 except ValueError:
-                    content_length = -1
+                    length_invalid = True
         else:
             raise ValueError("Too many request headers")
-        if length_duplicate:
-            content_length = -1
+        if length_duplicate or length_invalid:
+            content_length = None
         return (None if duplicate else authorization), content_length
 
     async def _handle_request_error(
