@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "9e8d8c063e5bf6af9ee1d71f0b379fa3a1a016cc",
+  "source_ref": "0612431b9b202a28e3f23c682fdb32ba55a36a4d",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_contract.py": "Adds an in-memory Polars alias copy for V40 identity columns; opens no filesystem, network, thread, or Delta handles.",
+    "src/bioetl/application/composite/helpers/target_classification_features.py": "Re-exports the in-memory identity-alias helper; opens no filesystem, network, thread, or Delta handles.",
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Materializes V40 identity aliases and keeps the existing in-memory classification stage; opens no new filesystem, network, thread, or Delta handles.",
+    "src/bioetl/application/composite/helpers/target_classification_values.py": "Calls the in-memory identity-alias helper after key materialization; opens no filesystem, network, thread, or Delta handles.",
+    "src/bioetl/domain/normalization/target_working_subclass_sync.py": "Checks the qualified evidence key on the copied owner row; pure in-memory validation with no new external handles.",
+    "src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py": "Keeps the existing Pandera schema builders and formatting-only field declarations; opens no filesystem, network, thread, or Delta handles.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter_subclass_fields.py": "Seals the final refused owner row in the active in-memory qualification scope after cascade step 8; opens no new filesystem, network, thread, or Delta handles.",
+    "src/bioetl/infrastructure/storage/delta/partition_path_safety.py": "Chooses filesystem-safe hive partition columns from in-memory Arrow values; the helper itself opens no filesystem, network, thread, or Delta handles.",
+    "src/bioetl/infrastructure/storage/silver/delta_write_execution.py": "Passes the existing Silver Delta write through the same writer, narrowing partition_by only when a hive component would exceed the filesystem limit; adds no new external resource class.",
+    "src/bioetl/infrastructure/storage/silver/pipeline_helpers.py": "Replaces the Silver write context partition columns with the filesystem-safe subset before the existing Delta write; adds no new external resource class."
+  },
+  "line_updates": {
+    "src/bioetl/infrastructure/storage/silver/delta_write_execution.py": {
+      "122": 125,
+      "147": 150,
+      "165": 168,
+      "199": 206,
+      "217": 224,
+      "222": 229,
+      "224": 231,
+      "251": 258,
+      "257": 264,
+      "269": 276,
+      "303": 310,
+      "318": 325,
+      "340": 347,
+      "345": 352,
+      "358": 365,
+      "367": 374,
+      "411": 418,
+      "412": 419,
+      "417": 424
+    }
+  }
+}
