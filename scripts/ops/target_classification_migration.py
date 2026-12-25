@@ -1561,6 +1561,56 @@ def _rf113_scope_audit(
     }
 
 
+def _coerce_cli_exit_code(code: object) -> int:
+    if code is None:
+        return 0
+    if isinstance(code, int):
+        return code
+    return 1
+
+
+def _invoke_qualification_cli(cli_runner: Any, command: list[str]) -> int:
+    try:
+        return int(cli_runner.main(args=command, standalone_mode=False) or 0)
+    except SystemExit as exc:  # NOSONAR - intentional CLI exit-code bridge
+        # Composite CLI exits the process; keep the live owner scope so
+        # the isolated qualification audit is still written.
+        return _coerce_cli_exit_code(exc.code)
+
+
+def _record_owner_qualification_audit(
+    root: Path,
+    configs_root: Path,
+    owner_scope: object | None,
+    owner_pins: tuple[str, str] | None,
+    exit_code: int,
+    kind: str,
+    scope_pins: tuple[str, str] | None,
+    reserve_pins: tuple[str, str] | None,
+) -> None:
+    if owner_scope is None:
+        return
+    from bioetl.domain.normalization.target_candidate_policy import CandidatePolicy
+    from bioetl.domain.normalization.target_owner_review import owner_reviews
+    from bioetl.domain.normalization.target_owner_rf003 import qualification_sha256
+
+    audit_pins = owner_pins
+    if audit_pins is None:
+        candidate = configs_root / _CANDIDATE_V4
+        policy = CandidatePolicy((candidate / _CANDIDATE_ADMISSION).read_bytes())
+        digest = qualification_sha256(
+            owner_reviews(
+                (candidate / _OWNER_DECISIONS).read_bytes(),
+                policy,
+                layer="target_gold",
+            )
+        )
+        audit_pins = (digest, digest)
+    _write_owner_qualification_audit(
+        root, owner_scope, audit_pins, exit_code, kind, scope_pins, reserve_pins
+    )
+
+
 def _run_subclass_qualification(
     kind: str,
     root: Path,
@@ -1622,39 +1672,17 @@ def _run_subclass_qualification(
             table_contract=physical,
         )
     with qualification, owner_context as owner_scope:
-        exit_code = int(cli.main(args=command, standalone_mode=False) or 0)
-        if owner_scope is not None:
-            from bioetl.domain.normalization.target_owner_rf003 import (
-                qualification_sha256,
-            )
-            from bioetl.domain.normalization.target_owner_review import owner_reviews
-            from bioetl.domain.normalization.target_candidate_policy import (
-                CandidatePolicy,
-            )
-
-            audit_pins = owner_pins
-            if audit_pins is None:
-                candidate = layout["configs"] / _CANDIDATE_V4
-                policy = CandidatePolicy(
-                    (candidate / _CANDIDATE_ADMISSION).read_bytes()
-                )
-                digest = qualification_sha256(
-                    owner_reviews(
-                        (candidate / _OWNER_DECISIONS).read_bytes(),
-                        policy,
-                        layer="target_gold",
-                    )
-                )
-                audit_pins = (digest, digest)
-            _write_owner_qualification_audit(
-                root,
-                owner_scope,
-                audit_pins,
-                exit_code,
-                kind,
-                scope_pins,
-                reserve_pins,
-            )
+        exit_code = _invoke_qualification_cli(cli, command)
+        _record_owner_qualification_audit(
+            root,
+            layout["configs"],
+            owner_scope,
+            owner_pins,
+            exit_code,
+            kind,
+            scope_pins,
+            reserve_pins,
+        )
         return exit_code
 
 

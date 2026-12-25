@@ -19,6 +19,9 @@ from deltalake import DeltaTable as DeltaTableType
 
 from bioetl.domain.locking import register_lock_release_barrier
 from bioetl.domain.medallion import SilverWriteMode
+from bioetl.infrastructure.storage.delta.partition_path_safety import (
+    filesystem_safe_partition_cols,
+)
 from bioetl.infrastructure.storage.delta.table_ops import (
     normalize_delta_filesystem_path,
 )
@@ -178,8 +181,12 @@ def _build_plain_delta_write_kwargs(
         "data": request.arrow_data,
         "mode": mode,
     }
-    if request.partition_cols:
-        kwargs["partition_by"] = request.partition_cols
+    safe_partition_cols = filesystem_safe_partition_cols(
+        request.partition_cols,
+        request.arrow_data,
+    )
+    if safe_partition_cols:
+        kwargs["partition_by"] = safe_partition_cols
     if schema_mode is not None:
         kwargs["schema_mode"] = schema_mode
     return kwargs

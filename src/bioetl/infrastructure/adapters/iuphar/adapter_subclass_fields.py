@@ -22,6 +22,10 @@ from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_VERSION,
 )
 from bioetl.domain.normalization.target_owner_qualification import _ACTIVE
+from bioetl.domain.normalization.target_working_subclass_sync import (
+    owner_evidence,
+    owner_source_row,
+)
 from iuphar_target_class.bioetl_input import allows_preliminary_ec
 from iuphar_target_class.effective_policy import candidate_local_projection
 from iuphar_target_class.pipeline import BatchResult, RowResult
@@ -179,4 +183,31 @@ class SubclassProjection:
         row = {**row, **curated_changes}
         if self.candidate_cascade is not None:
             output.update(self.candidate_cascade.project(row, composite=self.composite))
+        self._seal_owner_refusal(business, projection, output)
         return output
+
+    def _seal_owner_refusal(
+        self,
+        business: Mapping[str, object],
+        projection: Mapping[str, object],
+        output: Mapping[str, str | None],
+    ) -> None:
+        """Seal the final refused owner row after cascade step-8 evidence is written."""
+        scope = _ACTIVE.get()
+        final = owner_source_row({**business, **projection, **output})
+        target = str(final.get("target_id"))
+        layers = (
+            (
+                "composite_silver_classification_projection",
+                "composite_gold_classification_projection",
+            )
+            if self.composite
+            else ("target_silver", "target_gold")
+        )
+        if (
+            scope is None
+            or not owner_evidence(final)
+            or target in scope.sealed.get(layers[0], {})
+        ):
+            return
+        scope.seal(layers, target, final)

@@ -25,6 +25,7 @@ from bioetl.application.composite.helpers.target_classification_features import 
     HASH_ANCHOR,
     METADATA_FIELDS,
     composite_classification_fields,
+    materialize_v40_identity_aliases,
     row_hash,
     write_columns,
 )
@@ -71,10 +72,9 @@ class CompositeTargetClassification:
     ) -> None:
         self._ec_axis = table_contract in {"3.5.0", "3.6.0", "3.7.0", "4.0.0"}
         self._effective_subclass = table_contract in {"3.7.0", "4.0.0"}
+        v4 = table_contract == "4.0.0"
         self._projection_version = (
-            EFFECTIVE_SUBCLASS_V4_VERSION
-            if table_contract == "4.0.0"
-            else EFFECTIVE_SUBCLASS_VERSION
+            EFFECTIVE_SUBCLASS_V4_VERSION if v4 else EFFECTIVE_SUBCLASS_VERSION
         )
         self._effective_enzyme = table_contract == "3.6.0"
         self._check_pair: Callable[[MergedTransactionTargets], None] | None = None
@@ -82,12 +82,11 @@ class CompositeTargetClassification:
             "complete_subclass_ec_v1" if self._effective_subclass else target_ec_policy
         ) or ("validated_sources_v1" if self._ec_axis else None)
         self._session = session
-        selected_fields = composite_classification_fields(
+        selected = composite_classification_fields(
             table_contract, gold_contract_version
         )
-        fields = selected_fields if session.mode == "enrich" else ()
-        self._classification_fields = fields
-        self._write_fields = (*fields, *METADATA_FIELDS)
+        self._classification_fields = selected if session.mode == "enrich" else ()
+        self._write_fields = (*self._classification_fields, *METADATA_FIELDS)
         self._decisions: dict[str, dict[str, str | None]] = {}
         self._candidate_reference = (
             session.candidate_reference
@@ -95,7 +94,7 @@ class CompositeTargetClassification:
             else None
         )
         if self._candidate_reference is not None and (
-            table_contract not in {"3.7.0", "4.0.0"} or session.mode != "enrich"
+            not self._effective_subclass or session.mode != "enrich"
         ):
             raise ValueError(
                 "candidate target verification requires V37 or V40 enrichment"
@@ -119,8 +118,7 @@ class CompositeTargetClassification:
         dependency_frames: Mapping[str, pl.DataFrame] | None = None,
     ) -> pl.DataFrame:
         """Classify joined rows and keep the evidence detached."""
-        self._decisions = {}
-        self._accepted = None
+        self._decisions, self._accepted = {}, None
         if (
             isinstance(self._session, TargetClassificationRunState)
             and self._session.candidate_reference is not self._candidate_reference
@@ -129,9 +127,11 @@ class CompositeTargetClassification:
         if not has_targets(df):
             return df
         anchor = HASH_ANCHOR if started_at is None else started_at.isoformat()
-        if self._replay_capture is not None:
-            self._replay_capture._begin(df, run_id, anchor)
-        df = with_source_hash(df)
+        replay = self._replay_capture
+        if replay is not None:
+            replay._begin(df, run_id, anchor)
+        v4 = self._projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
+        df = with_source_hash(materialize_v40_identity_aliases(df) if v4 else df)
         updates, decisions = collect(
             df,
             session=self._session,
@@ -141,11 +141,9 @@ class CompositeTargetClassification:
             classification_fields=self._classification_fields,
             target_ec_policy=self._target_ec_policy,
             candidate_relations=protein_class_relations(dependency_frames)
-            if self._projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
+            if v4
             else None,
-            capture_input=self._replay_capture._record_input
-            if self._replay_capture is not None
-            else None,
+            capture_input=None if replay is None else replay._record_input,
         )
         self._decisions = decisions
         if self._candidate_reference is not None:
@@ -182,14 +180,16 @@ class CompositeTargetClassification:
     def refresh_content_hash(self, df: pl.DataFrame) -> pl.DataFrame:
         """Bind the surviving classification fields into ``content_hash``."""
         has_reference = self._candidate_reference is not None
-        v4 = self._projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
         if has_reference:
             self._accepted_rows().validate(df, self._decisions)
         if df.is_empty() or "target_classification_owner" not in df.columns:
             return df
         if self._materialize_silver is not None:
             df = self._materialize_silver(df)
-            if has_reference and v4:
+            if (
+                has_reference
+                and self._projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
+            ):
                 self._accepted_rows().validate(df, self._decisions)
         hashes = [row_hash(row) for row in df.iter_rows(named=True)]
         result = write_columns(df, {"content_hash": hashes})
@@ -213,9 +213,9 @@ class CompositeTargetClassification:
             except BaseException as refusal:
                 try:
                     self.abandon(run_id)
-                except (OSError, ValueError, RuntimeError) as cleanup_error:
+                except (OSError, ValueError, RuntimeError) as err:
                     refusal.add_note(
-                        f"Unsealed classification abandonment failed: {cleanup_error}"
+                        f"Unsealed classification abandonment failed: {err}"
                     )
                 raise
         return self._session.seal_detached(

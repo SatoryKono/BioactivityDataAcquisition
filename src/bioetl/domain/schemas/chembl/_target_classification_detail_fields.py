@@ -69,17 +69,12 @@ def register_canonical_classification_detail() -> None:
 
 def _detail_field(name: str, description: str) -> object:
     return pa.Field(
-        nullable=True,
-        description=description,
-        canonical_classification_detail=name,
+        nullable=True, description=description, canonical_classification_detail=name
     )
 
 
 def build_target_classification_detail_model(
-    base: type[pa.DataFrameModel],
-    name: str,
-    doc: str,
-    module: str,
+    base: type[pa.DataFrameModel], name: str, doc: str, module: str
 ) -> type[pa.DataFrameModel]:
     """Add the shared detail columns after the columns of ``base``."""
     annotations: dict[str, object] = {}
@@ -128,9 +123,8 @@ def build_target_classification_scalar_model(
         "__annotations__": dict.fromkeys(fields, Series[str]),
         "__module__": module,
         "scalar_pairs": scalar_pairs,
+        **{f: pa.Field(nullable=True, str_matches=r"^\S(?:.*\S)?$") for f in fields},
     }
-    for field in fields:
-        namespace[field] = pa.Field(nullable=True, str_matches=r"^\S(?:.*\S)?$")
     return type(name, (base,), namespace)
 
 
@@ -178,6 +172,7 @@ def build_target_effective_subclass_model(
         "__module__": module,
         "__doc__": "Versioned effective Enzyme and Transporter subclasses.",
         "effective_subclass": effective_subclass,
+        "_owner_layer": owner_layer,
         EFFECTIVE_SUBCLASS_MARKER: pa.Field(
             nullable=True,
             isin=[version],
@@ -212,9 +207,7 @@ def _check_target_rows(
 
 
 def build_target_classification_subclass_model(
-    base: type[pa.DataFrameModel],
-    name: str,
-    module: str,
+    base: type[pa.DataFrameModel], name: str, module: str
 ) -> type[pa.DataFrameModel]:
     """Share the same nullable fields and cross-column DQ across both writers."""
 
@@ -224,16 +217,22 @@ def build_target_classification_subclass_model(
             valid_subclass_decision,
         )
 
-        return _check_target_rows(frame, valid_subclass_decision)
+        owner_layer = getattr(_cls, "_owner_layer", None)
+        predicate = (
+            valid_subclass_decision
+            if owner_layer is None
+            else partial(valid_subclass_decision, owner_layer=owner_layer)
+        )
+        return _check_target_rows(frame, predicate)
 
+    fields = TARGET_CLASSIFICATION_V34_FIELDS
     namespace: dict[str, object] = {
-        "__annotations__": dict.fromkeys(TARGET_CLASSIFICATION_V34_FIELDS, Series[str]),
+        "__annotations__": dict.fromkeys(fields, Series[str]),
         "__module__": module,
         "__doc__": "Nullable working subclass, subgroup, decision status and canonical provenance.",
         "subclass_decision": subclass_decision,
+        **{field: pa.Field(nullable=True) for field in fields},
     }
-    for field_name in TARGET_CLASSIFICATION_V34_FIELDS:
-        namespace[field_name] = pa.Field(nullable=True)
     return type(name, (base,), namespace)
 
 

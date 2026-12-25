@@ -10,6 +10,9 @@ from typing import Final
 
 import polars as pl
 
+from bioetl.application.composite.helpers.target_classification_contract import (
+    materialize_v40_identity_aliases,
+)
 from bioetl.domain.composite.enriched_target_features import (
     first_present as first_present,
 )
@@ -55,9 +58,9 @@ def materialize_v40_target_identity(df: pl.DataFrame) -> pl.DataFrame:
     ):
         raise ValueError("missing, inconsistent or repeated candidate target identity")
     name = TARGET_ID_COLUMNS[0]
-    if name in df.columns and df[name].to_list() == keys:
-        return df
-    return df.with_columns(pl.Series(name, keys, dtype=pl.String))
+    if name not in df.columns or df[name].to_list() != keys:
+        df = df.with_columns(pl.Series(name, keys, dtype=pl.String))
+    return materialize_v40_identity_aliases(df)
 
 
 def put_value(business: JsonDict, key: str, value: object) -> None:
@@ -242,6 +245,4 @@ def _json_array(text: str) -> tuple[object, ...]:
         loaded = json.loads(text)
     except json.JSONDecodeError:
         return ()
-    if isinstance(loaded, list):
-        return tuple(loaded)
-    return ()
+    return tuple(loaded) if isinstance(loaded, list) else ()
