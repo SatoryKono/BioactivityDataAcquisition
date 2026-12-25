@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "2d454189db8ad21982fdc2c3f775ad2c5d60f451",
+  "source_ref": "959cf0705e886dc9ac1440996cd3095b4ffb0b21",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_pins.py": "Validates CONTROL-ROLLBACK-SCOPE-2026-12-23 readback cohorts in pure in-memory helpers; opens no new filesystem, network, thread, or Delta handles."
+  }
+}
