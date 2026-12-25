@@ -287,9 +287,16 @@ def test_qualified_owner_row_passes_v40_composite_hash_gate(review):
             run_id="v40-composite-owner",
             started_at=datetime(2026, 12, 22, tzinfo=UTC),
         )
-        assert "taxonomy_id" not in classified.columns
-        sealed = stage.seal_decision(classified)
+        assert classified["taxonomy_id"][0] == classified["chembl.target.taxonomy_id"][0]
+        assert (
+            classified["target_components"][0]
+            == classified["chembl.target.target_components"][0]
+        )
+        dropped = classified.drop("chembl.target.target_components")
+        sealed = stage.seal_decision(dropped)
         assert sealed["taxonomy_id"][0] == sealed["chembl.target.taxonomy_id"][0]
+        assert "chembl.target.target_components" not in sealed.columns
+        assert sealed["target_components"][0] == joined["chembl.target.target_components"]
         hashed = stage.refresh_content_hash(sealed)
         assert hashed.height == 1
         assert hashed["target_id"][0] == row_id

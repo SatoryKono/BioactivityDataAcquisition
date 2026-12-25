@@ -32,6 +32,7 @@ from bioetl.application.composite.helpers.target_classification_replay import (
     CompositeTargetReplayRecorder,
 )
 from bioetl.application.composite.helpers.target_classification_values import (
+    materialize_v40_identity_aliases,
     materialize_v40_target_identity,
     source_hashes,
 )
@@ -131,6 +132,8 @@ class CompositeTargetClassification:
         anchor = HASH_ANCHOR if started_at is None else started_at.isoformat()
         if self._replay_capture is not None:
             self._replay_capture._begin(df, run_id, anchor)
+        if self._projection_version == EFFECTIVE_SUBCLASS_V4_VERSION:
+            df = materialize_v40_identity_aliases(df)
         df = with_source_hash(df)
         updates, decisions = collect(
             df,

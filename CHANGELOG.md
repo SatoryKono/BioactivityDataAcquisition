@@ -38,10 +38,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   uses the physical `owner_layer`, and a refused owner hold is sealed
   before candidate write. Isolated V40 no longer quarantines the rest of
   a Silver batch after a qualified owner row.
-- **Composite Target 2.0.0 owner hash (#15230):** V40 seal copies joined
-  `chembl.target.*` identity aliases, including `taxonomy_id`, onto the
-  unprefixed merge row before the candidate hash gate. HOLD restore also
-  rewrites `chembl.target.target_subclass_evidence` to the prior evidence.
+- **Composite Target 2.0.0 owner hash (#15230):** V40 apply copies joined
+  `chembl.target.*` identity aliases, including `target_components`, onto
+  the unprefixed merge row before excluded-field drop and the candidate
+  hash gate. HOLD restore also rewrites
+  `chembl.target.target_subclass_evidence` to the prior evidence.
 
 - **IUPHAR shadow qualification (#14343):** capture the RF-004 and RF-005
   candidate projections in the native evidence store while the shadow
