@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "b005a3965170834e6aae40429fd8c4d0aca77601",
-  "source_ref": "d701feb1f3dcdeb02c6141cd2d11af757bc6b70f",
+  "catalog_ref": "6d3aed5ece114e513c1d4c3cdec0a5715120188c",
+  "source_ref": "5f093ea1fece44ba95699a439f46224f45d748b9",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_contract.py": "Holds pure DataFrame identity-alias materialization helper for V40 composite input; no external resource acquisition.",
     "src/bioetl/application/composite/helpers/target_classification_features.py": "Re-exports pure V40 identity-alias helper for composite helpers; no external resource acquisition.",
