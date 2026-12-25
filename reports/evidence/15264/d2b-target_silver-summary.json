@@ -1,0 +1,79 @@
+{
+  "pre_step8_assigned_count": 7593,
+  "schema_version": "bioetl_d2b_diagnostic_summary_v1",
+  "step8_reason_distribution": {
+    "INCOMPLETE_IDENTITY_KEY": 3,
+    "OWNER_REVIEW_HOLD": 748,
+    "SUBCLASS_REVIEW_REQUIRED": 103,
+    "UNKNOWN_PARENT": 894
+  },
+  "step_7_by_effective_class": {
+    "Enzyme": 7,
+    "Ion Channel": 14,
+    "Other Protein Target": 1196,
+    "Receptor": 133,
+    "Transporter": 23
+  },
+  "step_7_fallback_count": 1373,
+  "step_distribution": {
+    "non_cascade:local": 5450,
+    "non_cascade:official": 1742,
+    "non_cascade:owner_approved": 21,
+    "step_1": 135,
+    "step_3": 237,
+    "step_5": 8,
+    "step_7": 1373
+  },
+  "subclass_review_required_by_class": {
+    "<null>": 12,
+    "Ion Channel": 6,
+    "Other Protein Target": 71,
+    "Receptor": 8,
+    "Transporter": 6
+  },
+  "subclass_review_required_by_decision_status": {
+    "requires_review": 103
+  },
+  "subclass_review_required_by_status": {
+    "conflicting": 103
+  },
+  "subclass_review_required_count": 103,
+  "table_label": "target_silver",
+  "top_step_7_go_function": {
+    "DNA binding": 139,
+    "RNA binding": 195,
+    "RNA polymerase II cis-regulatory region sequence-specific DNA binding": 50,
+    "actin binding": 84,
+    "actin filament binding": 53,
+    "cadherin binding": 75,
+    "calcium ion binding": 80,
+    "carbohydrate binding": 44,
+    "chromatin binding": 46,
+    "enzyme binding": 69,
+    "identical protein binding": 180,
+    "lipid binding": 80,
+    "metal ion binding": 221,
+    "microtubule binding": 36,
+    "protein binding": 1082,
+    "protein domain specific binding": 50,
+    "protein heterodimerization activity": 37,
+    "protein homodimerization activity": 59,
+    "protein kinase binding": 76,
+    "protein-macromolecule adaptor activity": 42,
+    "sequence-specific DNA binding": 39,
+    "signaling receptor activity": 33,
+    "signaling receptor binding": 59,
+    "small GTPase binding": 45,
+    "structural molecule activity": 32,
+    "transcription coactivator activity": 34,
+    "transmembrane transporter binding": 31,
+    "ubiquitin protein ligase binding": 49,
+    "unknown": 33,
+    "zinc ion binding": 64
+  },
+  "top_step_7_interpro": {},
+  "top_step_7_keywords": {},
+  "top_step_7_pfam": {},
+  "top_step_7_protein_class_paths": {},
+  "total_rows": 10714
+}

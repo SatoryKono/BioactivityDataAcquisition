@@ -1,0 +1,890 @@
+{
+  "failures": [
+    {
+      "case_id": "RF114-A-CHEMBL1250412",
+      "readback": "target_silver",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL1250412"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL1628470",
+      "readback": "target_silver",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL1628470"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL3714706",
+      "readback": "target_silver",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3714706"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL3721309",
+      "readback": "target_silver",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3721309"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL4879448",
+      "readback": "target_silver",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL4879448"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL5169150",
+      "readback": "target_silver",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5169150"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL5772",
+      "readback": "target_silver",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5772"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL1250412",
+      "readback": "target_gold",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL1250412"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL1628470",
+      "readback": "target_gold",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL1628470"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL3714706",
+      "readback": "target_gold",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3714706"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL3721309",
+      "readback": "target_gold",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3721309"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL4879448",
+      "readback": "target_gold",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL4879448"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL5169150",
+      "readback": "target_gold",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5169150"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL5772",
+      "readback": "target_gold",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5772"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL1250412",
+      "readback": "composite_silver",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL1250412"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL1628470",
+      "readback": "composite_silver",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL1628470"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL3714706",
+      "readback": "composite_silver",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3714706"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL3721309",
+      "readback": "composite_silver",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3721309"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL4879448",
+      "readback": "composite_silver",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL4879448"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL5169150",
+      "readback": "composite_silver",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5169150"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL5772",
+      "readback": "composite_silver",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5772"
+    },
+    {
+      "case_id": "CHEMBL1075194-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL1075194"
+    },
+    {
+      "case_id": "CHEMBL1075198-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL1075198"
+    },
+    {
+      "case_id": "CHEMBL1075262-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL1075262"
+    },
+    {
+      "case_id": "CHEMBL1075263-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL1075263"
+    },
+    {
+      "case_id": "CHEMBL1075316-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL1075316"
+    },
+    {
+      "case_id": "CHEMBL1250366-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL1250366"
+    },
+    {
+      "case_id": "CHEMBL1250405-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL1250405"
+    },
+    {
+      "case_id": "CHEMBL1287626-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL1287626"
+    },
+    {
+      "case_id": "CHEMBL1770041-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL1770041"
+    },
+    {
+      "case_id": "CHEMBL1795124-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL1795124"
+    },
+    {
+      "case_id": "CHEMBL1795147-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL1795147"
+    },
+    {
+      "case_id": "CHEMBL1926495-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL1926495"
+    },
+    {
+      "case_id": "CHEMBL2029193-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL2029193"
+    },
+    {
+      "case_id": "CHEMBL2114-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL2114"
+    },
+    {
+      "case_id": "CHEMBL2150843-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL2150843"
+    },
+    {
+      "case_id": "CHEMBL2176792-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL2176792"
+    },
+    {
+      "case_id": "CHEMBL2176813-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL2176813"
+    },
+    {
+      "case_id": "CHEMBL2224-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL2224"
+    },
+    {
+      "case_id": "CHEMBL2259248-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL2259248"
+    },
+    {
+      "case_id": "CHEMBL227-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL227"
+    },
+    {
+      "case_id": "CHEMBL2289-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL2289"
+    },
+    {
+      "case_id": "CHEMBL2304406-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL2304406"
+    },
+    {
+      "case_id": "CHEMBL2304407-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL2304407"
+    },
+    {
+      "case_id": "CHEMBL2344-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL2344"
+    },
+    {
+      "case_id": "CHEMBL2366456-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL2366456"
+    },
+    {
+      "case_id": "CHEMBL2366467-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL2366467"
+    },
+    {
+      "case_id": "CHEMBL2490-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL2490"
+    },
+    {
+      "case_id": "CHEMBL2603-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL2603"
+    },
+    {
+      "case_id": "CHEMBL2605-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL2605"
+    },
+    {
+      "case_id": "CHEMBL2703-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL2703"
+    },
+    {
+      "case_id": "CHEMBL2720-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL2720"
+    },
+    {
+      "case_id": "CHEMBL2830-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL2830"
+    },
+    {
+      "case_id": "CHEMBL2861-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL2861"
+    },
+    {
+      "case_id": "CHEMBL2882-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL2882"
+    },
+    {
+      "case_id": "CHEMBL3085616-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3085616"
+    },
+    {
+      "case_id": "CHEMBL3122-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3122"
+    },
+    {
+      "case_id": "CHEMBL3217397-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3217397"
+    },
+    {
+      "case_id": "CHEMBL329-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL329"
+    },
+    {
+      "case_id": "CHEMBL3309000-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3309000"
+    },
+    {
+      "case_id": "CHEMBL3309064-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3309064"
+    },
+    {
+      "case_id": "CHEMBL3341575-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3341575"
+    },
+    {
+      "case_id": "CHEMBL3341576-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3341576"
+    },
+    {
+      "case_id": "CHEMBL3374-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3374"
+    },
+    {
+      "case_id": "CHEMBL3453-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3453"
+    },
+    {
+      "case_id": "CHEMBL3573-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3573"
+    },
+    {
+      "case_id": "CHEMBL3707466-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3707466"
+    },
+    {
+      "case_id": "CHEMBL3714703-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3714703"
+    },
+    {
+      "case_id": "CHEMBL3799-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3799"
+    },
+    {
+      "case_id": "CHEMBL3801-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3801"
+    },
+    {
+      "case_id": "CHEMBL3831324-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3831324"
+    },
+    {
+      "case_id": "CHEMBL3879841-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3879841"
+    },
+    {
+      "case_id": "CHEMBL3879848-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3879848"
+    },
+    {
+      "case_id": "CHEMBL3942-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3942"
+    },
+    {
+      "case_id": "CHEMBL3944-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3944"
+    },
+    {
+      "case_id": "CHEMBL3947-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3947"
+    },
+    {
+      "case_id": "CHEMBL3952-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3952"
+    },
+    {
+      "case_id": "CHEMBL3998-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3998"
+    },
+    {
+      "case_id": "CHEMBL4087-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL4087"
+    },
+    {
+      "case_id": "CHEMBL4104-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL4104"
+    },
+    {
+      "case_id": "CHEMBL4105-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL4105"
+    },
+    {
+      "case_id": "CHEMBL4111-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL4111"
+    },
+    {
+      "case_id": "CHEMBL4130-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL4130"
+    },
+    {
+      "case_id": "CHEMBL4169-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL4169"
+    },
+    {
+      "case_id": "CHEMBL4351-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL4351"
+    },
+    {
+      "case_id": "CHEMBL4400-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL4400"
+    },
+    {
+      "case_id": "CHEMBL4523413-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL4523413"
+    },
+    {
+      "case_id": "CHEMBL4523454-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL4523454"
+    },
+    {
+      "case_id": "CHEMBL4724-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL4724"
+    },
+    {
+      "case_id": "CHEMBL4781-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL4781"
+    },
+    {
+      "case_id": "CHEMBL4820-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL4820"
+    },
+    {
+      "case_id": "CHEMBL4845-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL4845"
+    },
+    {
+      "case_id": "CHEMBL4892-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL4892"
+    },
+    {
+      "case_id": "CHEMBL5067-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5067"
+    },
+    {
+      "case_id": "CHEMBL5076-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5076"
+    },
+    {
+      "case_id": "CHEMBL5155-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5155"
+    },
+    {
+      "case_id": "CHEMBL5169098-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5169098"
+    },
+    {
+      "case_id": "CHEMBL5169153-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5169153"
+    },
+    {
+      "case_id": "CHEMBL5176-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5176"
+    },
+    {
+      "case_id": "CHEMBL5291563-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5291563"
+    },
+    {
+      "case_id": "CHEMBL5414-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5414"
+    },
+    {
+      "case_id": "CHEMBL5456-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5456"
+    },
+    {
+      "case_id": "CHEMBL5465308-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5465308"
+    },
+    {
+      "case_id": "CHEMBL5492-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5492"
+    },
+    {
+      "case_id": "CHEMBL5494-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5494"
+    },
+    {
+      "case_id": "CHEMBL5495-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5495"
+    },
+    {
+      "case_id": "CHEMBL5720-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5720"
+    },
+    {
+      "case_id": "CHEMBL5739-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5739"
+    },
+    {
+      "case_id": "CHEMBL5743-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5743"
+    },
+    {
+      "case_id": "CHEMBL5745-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5745"
+    },
+    {
+      "case_id": "CHEMBL5781-LABEL_BYPASS-unbound_label_only",
+      "readback": "composite_gold",
+      "reason": "validator_rejected_original",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5781"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL1250412",
+      "readback": "composite_gold",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL1250412"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL1628470",
+      "readback": "composite_gold",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL1628470"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL3714706",
+      "readback": "composite_gold",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3714706"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL3721309",
+      "readback": "composite_gold",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL3721309"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL4879448",
+      "readback": "composite_gold",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL4879448"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL5169150",
+      "readback": "composite_gold",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5169150"
+    },
+    {
+      "case_id": "RF114-A-CHEMBL5772",
+      "readback": "composite_gold",
+      "reason": "unexplained_unassigned",
+      "status": "ORIGINAL_INVALID",
+      "target_id": "CHEMBL5772"
+    }
+  ],
+  "passed": false,
+  "per_readback": {
+    "composite_gold": {
+      "admitted": 96,
+      "compact_composite_gold": true,
+      "false_admits": 0,
+      "missing_target": 0,
+      "mutation_noop": 0,
+      "original_invalid": 97,
+      "owner_layer": "composite_gold",
+      "scenarios_evaluated": 193,
+      "valid_sealed_hold_or_unassigned": 0
+    },
+    "composite_silver": {
+      "admitted": 100,
+      "compact_composite_gold": false,
+      "false_admits": 0,
+      "missing_target": 0,
+      "mutation_noop": 0,
+      "original_invalid": 7,
+      "owner_layer": "composite_silver",
+      "scenarios_evaluated": 193,
+      "valid_sealed_hold_or_unassigned": 86
+    },
+    "target_gold": {
+      "admitted": 101,
+      "compact_composite_gold": false,
+      "false_admits": 0,
+      "missing_target": 0,
+      "mutation_noop": 0,
+      "original_invalid": 7,
+      "owner_layer": "target_gold",
+      "scenarios_evaluated": 193,
+      "valid_sealed_hold_or_unassigned": 85
+    },
+    "target_silver": {
+      "admitted": 101,
+      "compact_composite_gold": false,
+      "false_admits": 0,
+      "missing_target": 0,
+      "mutation_noop": 0,
+      "original_invalid": 7,
+      "owner_layer": "target_silver",
+      "scenarios_evaluated": 193,
+      "valid_sealed_hold_or_unassigned": 85
+    }
+  },
+  "positive_control_contract": "D3-A:two_class(ADMITTED + VALID_SEALED_HOLD_OR_UNASSIGNED)",
+  "readback_count": 4,
+  "scenarios_count": 193,
+  "schema_version": "bioetl_d3a_readback_validation_report_v1",
+  "total_readbacks": 772,
+  "totals": {
+    "admitted": 398,
+    "false_admits": 0,
+    "missing_target": 0,
+    "mutation_noop": 0,
+    "original_invalid": 118,
+    "valid_sealed_hold_or_unassigned": 256
+  }
+}

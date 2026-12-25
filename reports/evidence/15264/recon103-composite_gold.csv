@@ -1,0 +1,104 @@
+target_id,effective_class,target_working_subclass,target_subclass_status,decision_status,cascade_step,step8_step,step8_reason,is_step7
+CHEMBL1075183,Ion Channel,Voltage-gated ion channels,local,resolved,1,,,false
+CHEMBL1075200,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false
+CHEMBL1075236,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false
+CHEMBL1250412,Ion Channel,,conflicting,requires_review,,,SUBCLASS_REVIEW_REQUIRED,false
+CHEMBL1293245,Ion Channel,Voltage-gated ion channels,fallback,resolved,7,,,true
+CHEMBL1628470,Ion Channel,,conflicting,requires_review,,,SUBCLASS_REVIEW_REQUIRED,false
+CHEMBL1687686,Ion Channel,Voltage-gated ion channels,fallback,resolved,7,,,true
+CHEMBL1770040,Ion Channel,Voltage-gated ion channels,local,resolved,5,,,false
+CHEMBL1884,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL1919,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false
+CHEMBL2150833,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL2163174,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL2189164,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false
+CHEMBL2216746,Ion Channel,Voltage-gated ion channels,local,resolved,1,,,false
+CHEMBL2268011,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false
+CHEMBL2363051,Ion Channel,Ligand-gated ion channels,local,resolved,3,,,false
+CHEMBL2363079,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false
+CHEMBL2363080,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false
+CHEMBL2365,Ion Channel,Other ion channels,local,requires_review,,,,false
+CHEMBL2366470,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL2450,Receptor,G protein-coupled receptors,fallback,resolved,7,,,true
+CHEMBL2853,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL3085614,Ion Channel,Voltage-gated ion channels,local,resolved,1,,,false
+CHEMBL3097,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL3288,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL3308912,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL3317336,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false
+CHEMBL3351206,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false
+CHEMBL3420,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false
+CHEMBL3580493,Receptor,G protein-coupled receptors,fallback,resolved,7,,,true
+CHEMBL3585,Ion Channel,Voltage-gated ion channels,fallback,resolved,7,,,true
+CHEMBL3600276,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL3600277,Ion Channel,Voltage-gated ion channels,fallback,resolved,7,,,true
+CHEMBL3621030,Ion Channel,Ligand-gated ion channels,local,resolved,3,,,false
+CHEMBL3666,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL3714706,Ion Channel,,conflicting,requires_review,,,SUBCLASS_REVIEW_REQUIRED,false
+CHEMBL3721309,Ion Channel,,conflicting,requires_review,,,SUBCLASS_REVIEW_REQUIRED,false
+CHEMBL3745588,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL3808271,Ion Channel,Voltage-gated ion channels,local,resolved,5,,,false
+CHEMBL3817718,Ion Channel,Voltage-gated ion channels,local,resolved,1,,,false
+CHEMBL3879847,Ion Channel,Voltage-gated ion channels,local,resolved,1,,,false
+CHEMBL3896,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false
+CHEMBL3916,Receptor,G protein-coupled receptors,fallback,resolved,7,,,true
+CHEMBL3985,Ion Channel,Voltage-gated ion channels,fallback,resolved,7,,,true
+CHEMBL3988624,Ion Channel,Ligand-gated ion channels,local,resolved,3,,,false
+CHEMBL4020,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL4105706,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL4105767,Ion Channel,Ligand-gated ion channels,local,resolved,3,,,false
+CHEMBL4105925,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL4129,Ion Channel,Voltage-gated ion channels,fallback,resolved,7,,,true
+CHEMBL4295541,Ion Channel,Voltage-gated ion channels,local,resolved,1,,,false
+CHEMBL4295549,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false
+CHEMBL4295638,Ion Channel,Voltage-gated ion channels,local,resolved,1,,,false
+CHEMBL4295675,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL4295676,Receptor,G protein-coupled receptors,fallback,resolved,7,,,true
+CHEMBL4295729,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false
+CHEMBL4295836,Ion Channel,Voltage-gated ion channels,local,resolved,1,,,false
+CHEMBL4467,Receptor,G protein-coupled receptors,fallback,resolved,7,,,true
+CHEMBL4523103,Ion Channel,Voltage-gated ion channels,local,resolved,1,,,false
+CHEMBL4523310,Ion Channel,Voltage-gated ion channels,local,resolved,5,,,false
+CHEMBL4523376,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false
+CHEMBL4523409,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL4523505,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false
+CHEMBL4523513,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL4524026,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false
+CHEMBL4524028,Ion Channel,Voltage-gated ion channels,local,resolved,1,,,false
+CHEMBL4524029,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL4524040,Ion Channel,Voltage-gated ion channels,fallback,resolved,7,,,true
+CHEMBL4630891,Receptor,G protein-coupled receptors,local,resolved,3,,,false
+CHEMBL4676,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false
+CHEMBL4680021,Ion Channel,Voltage-gated ion channels,fallback,resolved,7,,,true
+CHEMBL4725,Receptor,G protein-coupled receptors,fallback,resolved,7,,,true
+CHEMBL4739697,Ion Channel,Ligand-gated ion channels,local,resolved,3,,,false
+CHEMBL4745,Ion Channel,Other ion channels,local,requires_review,,,,false
+CHEMBL4872,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false
+CHEMBL4879448,Receptor,,conflicting,requires_review,,,SUBCLASS_REVIEW_REQUIRED,false
+CHEMBL4907,Ion Channel,Ligand-gated ion channels,local,resolved,3,,,false
+CHEMBL5078,Ion Channel,Ligand-gated ion channels,local,resolved,3,,,false
+CHEMBL5132,Ion Channel,Voltage-gated ion channels,local,resolved,1,,,false
+CHEMBL5135,Ion Channel,Voltage-gated ion channels,local,resolved,1,,,false
+CHEMBL5169123,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL5169129,Receptor,G protein-coupled receptors,fallback,resolved,7,,,true
+CHEMBL5169150,Receptor,,conflicting,requires_review,,,SUBCLASS_REVIEW_REQUIRED,false
+CHEMBL5241,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false
+CHEMBL5254,Ion Channel,Voltage-gated ion channels,local,resolved,1,,,false
+CHEMBL5291567,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL5317,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL5446,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false
+CHEMBL5487,Ion Channel,Voltage-gated ion channels,fallback,resolved,7,,,true
+CHEMBL5557,Ion Channel,Voltage-gated ion channels,local,resolved,1,,,false
+CHEMBL5569,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL5724791,Ion Channel,Voltage-gated ion channels,fallback,resolved,7,,,true
+CHEMBL5725036,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false
+CHEMBL5772,Ion Channel,,conflicting,requires_review,,,SUBCLASS_REVIEW_REQUIRED,false
+CHEMBL5934,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL6045,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL6066239,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL6066272,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL6066333,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL6066437,Ion Channel,Ligand-gated ion channels,local,resolved,3,,,false
+CHEMBL6066835,Ion Channel,Voltage-gated ion channels,local,resolved,1,,,false
+CHEMBL6066915,Receptor,G protein-coupled receptors,fallback,requires_review,7,,,true
+CHEMBL6190,Ion Channel,Voltage-gated ion channels,local,resolved,3,,,false

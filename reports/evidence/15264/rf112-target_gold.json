@@ -1,0 +1,82 @@
+[
+  {
+    "blocked_evidence_present": true,
+    "present": true,
+    "reason": "UNIPROT_IDENTITY_HOLD",
+    "target_id": "CHEMBL1641353",
+    "verdict": "HOLD",
+    "working": "Multifunctional"
+  },
+  {
+    "blocked_evidence_present": true,
+    "present": true,
+    "reason": "UNIPROT_IDENTITY_HOLD",
+    "target_id": "CHEMBL1667666",
+    "verdict": "HOLD",
+    "working": null
+  },
+  {
+    "blocked_evidence_present": true,
+    "present": true,
+    "reason": "UNIPROT_IDENTITY_HOLD",
+    "target_id": "CHEMBL2364674",
+    "verdict": "HOLD",
+    "working": "Transferase"
+  },
+  {
+    "blocked_evidence_present": true,
+    "present": true,
+    "reason": "UNIPROT_IDENTITY_HOLD",
+    "target_id": "CHEMBL2364679",
+    "verdict": "HOLD",
+    "working": "Oxidoreductase"
+  },
+  {
+    "blocked_evidence_present": true,
+    "present": true,
+    "reason": "UNIPROT_IDENTITY_HOLD",
+    "target_id": "CHEMBL4295929",
+    "verdict": "HOLD",
+    "working": null
+  },
+  {
+    "blocked_evidence_present": true,
+    "present": true,
+    "reason": "UNIPROT_IDMAPPING_ABSENT",
+    "target_id": "CHEMBL4739666",
+    "verdict": "REJECT",
+    "working": null
+  },
+  {
+    "blocked_evidence_present": true,
+    "present": true,
+    "reason": "UNIPROT_IDMAPPING_ABSENT",
+    "target_id": "CHEMBL4888438",
+    "verdict": "REJECT",
+    "working": null
+  },
+  {
+    "blocked_evidence_present": true,
+    "present": true,
+    "reason": "UNIPROT_IDMAPPING_ABSENT",
+    "target_id": "CHEMBL5280",
+    "verdict": "REJECT",
+    "working": null
+  },
+  {
+    "blocked_evidence_present": true,
+    "present": true,
+    "reason": "UNIPROT_IDENTITY_HOLD",
+    "target_id": "CHEMBL5635",
+    "verdict": "HOLD",
+    "working": "Multifunctional"
+  },
+  {
+    "blocked_evidence_present": true,
+    "present": true,
+    "reason": "UNIPROT_IDMAPPING_ABSENT",
+    "target_id": "CHEMBL6066827",
+    "verdict": "REJECT",
+    "working": null
+  }
+]

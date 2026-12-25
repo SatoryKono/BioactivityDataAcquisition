@@ -1,0 +1,422 @@
+{
+  "candidate_contracts": {
+    "composite": "2.0.0",
+    "target": "4.0.0"
+  },
+  "candidate_tables": {
+    "composite_gold": {
+      "active_parquet_count": 1,
+      "active_parquet_manifest_sha256": "386facbd384fa3a6d2dd4e354b4d916ae424bc3a9eeeb4dd8493e358fa1ee63b",
+      "active_parquet_sha256": {
+        "part-00000-f10a9ccc-759f-457d-ae8c-dcf0cae7c6aa-c000.snappy.parquet": "99d1140fd5300fbd0c1c1f06e0c09dc0d7e92e7ba40a83fc93712e2f4e7439e3"
+      },
+      "delta_id": "fb861691-38fc-4083-b2f9-8e4ddf25b62e",
+      "path": "data/campaigns/target-classification-15101/output/gold/composite/target",
+      "rows": 10714,
+      "sorted_ids_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "target_class_profile_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "unique_ids": 10714,
+      "version": 0
+    },
+    "composite_silver": {
+      "active_parquet_count": 1,
+      "active_parquet_manifest_sha256": "b9973803921974ddebe00df0c6a17ae94fb5889e38f79d12d9f76a2b9b1efc1c",
+      "active_parquet_sha256": {
+        "part-00000-b79a556f-d372-4c97-8225-bad501ebe700-c000.snappy.parquet": "a16484bf8bc8805bf20d8c679369c55db04a88e7e145da1884e1d7d0db84bf19"
+      },
+      "delta_id": "377ffe59-f4dd-440e-b1de-b2e01414302e",
+      "path": "data/campaigns/target-classification-15101/output/silver/composite/target",
+      "rows": 10714,
+      "sorted_ids_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "target_class_profile_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "unique_ids": 10714,
+      "version": 0
+    },
+    "target_gold": {
+      "active_parquet_count": 12,
+      "active_parquet_manifest_sha256": "2958ddfe0456ce6b6ec54a9aafdddbda5cfffa933da27652f14c8ae181c3111d",
+      "active_parquet_sha256": {
+        "part-00000-253a29b2-c69a-4da1-a949-c7f50a62b7b4-c000.snappy.parquet": "55c9c62e7356852a291ce41531586267db3b96c54f608b64ffa06308ef32ca7d",
+        "part-00000-2d7de779-c63c-4955-b8ba-08d7c7367066-c000.snappy.parquet": "133afb20eb4e07586bbc5fe06b7f2a1417b77bad144103be0e06d2fbfb04ba36",
+        "part-00000-3cbe3a9a-c9de-4f49-9436-e08d125ac7c2-c000.snappy.parquet": "d2c4d041a3b710956c5841e251acac36612713012d7c93ec29be4458240ed92a",
+        "part-00000-4bb7d390-1cbc-495f-8fa4-fdb0a07280f0-c000.snappy.parquet": "20e0e4e0dfce67a8f0ddac616b80726f70d2b1a1a508e9b2d4c5322beff1d47e",
+        "part-00000-7bb7941a-be00-47f9-ae5e-04974532f279-c000.snappy.parquet": "d92b862c791f9fd73bc00f88145cd07f9012afa1be95a49185d74f3940f7c9a2",
+        "part-00000-83c32cee-5e0c-47ca-bec1-6bf32c5207d3-c000.snappy.parquet": "3d316fbd87be73f24573cc518fd9376b86a5aa4f62769391ce4779309af4ee57",
+        "part-00000-955e01e8-5502-41b9-9202-b29ae45b750a-c000.snappy.parquet": "6c88b7eca2fbdbf4d2f4afdd32d82e0bb44dbdaab3fa811fe13b9993e3fd1365",
+        "part-00000-9c1a1da5-8fa1-4a17-910c-bc6e5a76cf56-c000.snappy.parquet": "944b2669bb362cbf724d94b7a1b5d4fe038d655c9c05a04da14145477ce7a875",
+        "part-00000-acf81496-61a0-443d-87db-7c0d0d8c0eb6-c000.snappy.parquet": "43e9cfe886c1a5b45292de5af77d4e9bb1bb281ca1581118a490c356b17a78ff",
+        "part-00000-d460bedc-ea08-49f1-9ff4-62fcfeeef9fe-c000.snappy.parquet": "579d7a77e2fba2b30be2572fb0d9c3f3b5b0ec600bc02ae545e3c13fe1f5feba",
+        "part-00000-f336fc65-ccaf-499d-a989-74b88b99d989-c000.snappy.parquet": "1c2ca588c32f65d6abd312ec7d768c9d92d1e5db2d3a8bab1879b7d872d8a395",
+        "part-00000-fe78b79d-8b8b-4667-980a-97881a280c88-c000.snappy.parquet": "d6d8649e2b2705cfd40b24758ccb3852f5a13bff33469c0f5e7e1018f3039c0b"
+      },
+      "delta_id": "c78e694f-1733-454c-bfc4-70b5d50422b0",
+      "path": "data/campaigns/target-classification-15101/output/gold/chembl/target",
+      "rows": 9142,
+      "sorted_ids_sha256_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "target_class_profile_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "unique_ids": 9142,
+      "version": 11
+    },
+    "target_silver": {
+      "active_parquet_count": 12,
+      "active_parquet_manifest_sha256": "900a1f4e5bf6027cdce254c0f66fd3f378083e861ac62f018a2e19132bf6b876",
+      "active_parquet_sha256": {
+        "target_type=SINGLE%20PROTEIN/part-00000-17ae8498-e266-4a97-8b84-739789ed32e8-c000.snappy.parquet": "c9fb697cd2e83f2bd2f9619e6a442eb30a75a002b0551819ec9da20027f6beba",
+        "target_type=SINGLE%20PROTEIN/part-00000-28d6e20d-22a5-4d91-9284-5a3230c14077-c000.snappy.parquet": "26b7ed0c20e8156315a7f4b383e099a4127d1d25f197947c31de9e8fd90c12d6",
+        "target_type=SINGLE%20PROTEIN/part-00000-3af15298-4036-42e1-ad75-1c18caea96b8-c000.snappy.parquet": "ef80e18f6f3cfaf7a104e40dbf4bc2501a83f1f0e1dd74fa48d75b3e1f738629",
+        "target_type=SINGLE%20PROTEIN/part-00000-540742ba-0b59-4d40-bc7e-7d7b0ef1be0e-c000.snappy.parquet": "47db067e44e2f502b0e7b8b46cc5152303217f9ffb2166180411512ca379354e",
+        "target_type=SINGLE%20PROTEIN/part-00000-57883a60-07d8-4898-a17b-749e97e72377-c000.snappy.parquet": "c3a4b8e6e8951d00cbebdfc4055097687321ca1fd94abed5229f53f7a3bd999f",
+        "target_type=SINGLE%20PROTEIN/part-00000-8cea2221-0fe3-47cb-93c4-d500115e6f82-c000.snappy.parquet": "e5b423c0688fe85f49612a105bb993dcb130670d846115d977afcf0291308bc4",
+        "target_type=SINGLE%20PROTEIN/part-00000-9e5af94d-88c2-4eb5-a5a9-4567fed70c03-c000.snappy.parquet": "d4f76bd59be63c0b0bc2ee3b9301bf2835df5b44b340bdb8882ebcf3f6c15359",
+        "target_type=SINGLE%20PROTEIN/part-00000-ac29e520-09a1-47bc-9222-38fe63e3c510-c000.snappy.parquet": "5befc0fd0a1572a3e7adfd1b2d9f5742557e0ac1f7b74610e08b4e31151bad15",
+        "target_type=SINGLE%20PROTEIN/part-00000-c3c7dbd6-4000-45b0-8d62-19e25d2561ce-c000.snappy.parquet": "3f9705663cb77c683589a83dabea1717a7e56e2718308b6a7ba39dbad7a81912",
+        "target_type=SINGLE%20PROTEIN/part-00000-daf3c403-b9dc-44a7-8965-ac0b82d47d5f-c000.snappy.parquet": "8e2c47146c5b608665ce4252385c01ccab6b9ff9ef6d113c4238ef87f4f15991",
+        "target_type=SINGLE%20PROTEIN/part-00000-e2563557-c8d0-4311-92ae-7e8a42884ea4-c000.snappy.parquet": "61e72fb43b55470863843bb890a9623f278839f96e8d6eeda08541951827294a",
+        "target_type=SINGLE%20PROTEIN/part-00000-fe011e20-f7f2-4fff-93f0-3f6f32eb356c-c000.snappy.parquet": "d90ed49dbec7e6a38b4e69fc411410d82836a4a05f8c45c4445868630134e61a"
+      },
+      "delta_id": "df3a296a-1664-452f-9982-87b87b844a32",
+      "path": "data/campaigns/target-classification-15101/output/silver/chembl/target",
+      "rows": 10714,
+      "sorted_ids_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "target_class_profile_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "unique_ids": 10714,
+      "version": 22
+    }
+  },
+  "candidate_tables_source_branch": "cursor_back/15159-qualification-prep-b078",
+  "candidate_tables_source_commit": "a4a6acb6391accdc3b8b0a8d5e7e6bd4ad3b0d1d",
+  "ci": {
+    "candidate_table_commit_ci_claimed_for_15230_close": false,
+    "closing_pr_ci": "NOT_OPENED",
+    "main_integrity": "success",
+    "measurement_sha": "610bd38fdbdfaad26616c744f0400fd925e35b8e",
+    "no_partial_tree": "success",
+    "type_checking_strict": "success"
+  },
+  "classification_code_changed": false,
+  "closes_15151": false,
+  "closes_15159": false,
+  "closes_15230": false,
+  "closing_pr": false,
+  "d2b": {
+    "composite_gold": {
+      "pre_step8_assigned_count": 7684,
+      "step8_reason_distribution": {
+        "INCOMPLETE_IDENTITY_KEY": 3,
+        "OWNER_REVIEW_HOLD": 735,
+        "SUBCLASS_REVIEW_REQUIRED": 106,
+        "UNKNOWN_PARENT": 809
+      },
+      "step_7_fallback_count": 1377,
+      "subclass_review_required_count": 106,
+      "total_rows": 10714
+    },
+    "composite_silver": {
+      "pre_step8_assigned_count": 7684,
+      "step8_reason_distribution": {
+        "INCOMPLETE_IDENTITY_KEY": 3,
+        "OWNER_REVIEW_HOLD": 735,
+        "SUBCLASS_REVIEW_REQUIRED": 106,
+        "UNKNOWN_PARENT": 809
+      },
+      "step_7_fallback_count": 1377,
+      "subclass_review_required_count": 106,
+      "total_rows": 10714
+    },
+    "target_gold": {
+      "pre_step8_assigned_count": 6439,
+      "step8_reason_distribution": {
+        "OWNER_REVIEW_HOLD": 748,
+        "SUBCLASS_REVIEW_REQUIRED": 103,
+        "UNKNOWN_PARENT": 491
+      },
+      "step_7_fallback_count": 1361,
+      "subclass_review_required_count": 103,
+      "total_rows": 9142
+    },
+    "target_silver": {
+      "pre_step8_assigned_count": 7593,
+      "step8_reason_distribution": {
+        "INCOMPLETE_IDENTITY_KEY": 3,
+        "OWNER_REVIEW_HOLD": 748,
+        "SUBCLASS_REVIEW_REQUIRED": 103,
+        "UNKNOWN_PARENT": 894
+      },
+      "step_7_fallback_count": 1373,
+      "subclass_review_required_count": 103,
+      "total_rows": 10714
+    }
+  },
+  "d3a_193": {
+    "admitted": 398,
+    "false_admits": 0,
+    "original_invalid": 118,
+    "pass": false,
+    "passed": false,
+    "per_readback": {
+      "composite_gold": {
+        "admitted": 96,
+        "compact_composite_gold": true,
+        "false_admits": 0,
+        "missing_target": 0,
+        "mutation_noop": 0,
+        "original_invalid": 97,
+        "owner_layer": "composite_gold",
+        "scenarios_evaluated": 193,
+        "valid_sealed_hold_or_unassigned": 0
+      },
+      "composite_silver": {
+        "admitted": 100,
+        "compact_composite_gold": false,
+        "false_admits": 0,
+        "missing_target": 0,
+        "mutation_noop": 0,
+        "original_invalid": 7,
+        "owner_layer": "composite_silver",
+        "scenarios_evaluated": 193,
+        "valid_sealed_hold_or_unassigned": 86
+      },
+      "target_gold": {
+        "admitted": 101,
+        "compact_composite_gold": false,
+        "false_admits": 0,
+        "missing_target": 0,
+        "mutation_noop": 0,
+        "original_invalid": 7,
+        "owner_layer": "target_gold",
+        "scenarios_evaluated": 193,
+        "valid_sealed_hold_or_unassigned": 85
+      },
+      "target_silver": {
+        "admitted": 101,
+        "compact_composite_gold": false,
+        "false_admits": 0,
+        "missing_target": 0,
+        "mutation_noop": 0,
+        "original_invalid": 7,
+        "owner_layer": "target_silver",
+        "scenarios_evaluated": 193,
+        "valid_sealed_hold_or_unassigned": 85
+      }
+    },
+    "readbacks": 4,
+    "scenarios": 193,
+    "total_readbacks": 772,
+    "valid_sealed_hold_or_unassigned": 256
+  },
+  "four_metrics_tier": {
+    "control_1000_922": "BLOCKED_ABSENT",
+    "full_candidate": {
+      "composite_gold_10714": {
+        "empty": 699,
+        "generic": 272,
+        "specific": 8718,
+        "unresolved": 1025
+      },
+      "composite_silver_10714": {
+        "empty": 699,
+        "generic": 272,
+        "specific": 8718,
+        "unresolved": 1025
+      },
+      "target_gold_9142": {
+        "empty": 742,
+        "generic": 272,
+        "specific": 7471,
+        "unresolved": 657
+      },
+      "target_silver_10714": {
+        "empty": 745,
+        "generic": 272,
+        "specific": 8637,
+        "unresolved": 1060
+      }
+    },
+    "function": "bioetl.infrastructure.audit.gold_v13_audit.tier",
+    "gold_9142_subset": {
+      "composite_gold": {
+        "empty": 696,
+        "generic": 272,
+        "specific": 7478,
+        "unresolved": 696
+      },
+      "composite_silver": {
+        "empty": 696,
+        "generic": 272,
+        "specific": 7478,
+        "unresolved": 696
+      },
+      "target_silver": {
+        "empty": 742,
+        "generic": 272,
+        "specific": 7471,
+        "unresolved": 657
+      }
+    },
+    "groups": [
+      "specific",
+      "generic",
+      "empty",
+      "unresolved"
+    ]
+  },
+  "historical_passport_copied": false,
+  "historical_passport_rewritten": false,
+  "issue": 15264,
+  "local_d_drive_receipts_absent": [
+    "attempt-ai-composite-5-measure.json",
+    "attempt-ai-composite-5-vs-4-business.json",
+    "classify-shortfalls-2984.json",
+    "remeasure-named-cohorts-composite5.json",
+    "physical-772-readback-owner-composite5.json",
+    "rollback-scope-2984-verify.json"
+  ],
+  "measurement_code_sha": "610bd38fdbdfaad26616c744f0400fd925e35b8e",
+  "methodology_branch": "cursor_back/physical-qualification-15230-9d53",
+  "methodology_commit_supervisor": "99de53a86782aadcf99f31cf7856b5c85a23a36f",
+  "native_control": {
+    "expected": {
+      "composite_gold": {
+        "delta_id": "a84b6876-0a3d-4a11-9026-8cf602abdbb1",
+        "rows": 1000
+      },
+      "composite_silver": {
+        "delta_id": "d60d201f-e0b2-4cb4-a908-d78d3cf5b950",
+        "rows": 1000
+      },
+      "target_gold": {
+        "delta_id": "1dac40ee-3f58-4740-a277-9fc34bfd13a4",
+        "rows": 922
+      },
+      "target_silver": {
+        "delta_id": "eff1f50c-8415-4e63-a44a-13f23697d590",
+        "rows": 1000
+      }
+    },
+    "reason": "NATIVE_CONTROL_TABLES_ABSENT",
+    "status": "BLOCKED"
+  },
+  "operational_default": {
+    "composite": "1.7.0",
+    "target": "3.7.0"
+  },
+  "overlap_71": {
+    "all_four_tables": {
+      "class_null": 71,
+      "decision_status": "requires_review",
+      "target_subclass_status": "unassigned",
+      "working_null": 71
+    },
+    "count": 71,
+    "definition": "reports/evidence/15154/cohort-140.csv ∩ APPLY in reports/evidence/15158/qualification-ledger.jsonl",
+    "pass": false,
+    "physical_apply": 0
+  },
+  "parent": 15230,
+  "passport_15101_sha256": "3534d7150a9d2973d0641bf30109f40c8f090e44092dc24f5eb0679f37cc27ed",
+  "pinned_main": "610bd38fdbdfaad26616c744f0400fd925e35b8e",
+  "production_cutover": false,
+  "profiles": {
+    "admission_v1_sha256": "fe38e3e6e3d69d4f3d8596e19ca791170fe1a42defd609e48c945a1c81c97a9a",
+    "cohort_140_sha256": "aced6ab9c896bd1ea0231460aee19dfb2739c49c45dd479ed2383b71e8cc3abe",
+    "owner_decisions_v1_sha256": "f2ac082aecc470344e11dec4d7bc8966b8b998ef2fbadf73ad02a362f7aeb76e",
+    "profile_gold_family_v3_1_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+    "qualification_ledger_sha256": "4e0d078c22b788729ac0e26869fdd959438a37a39f447d8d1863898d07c9fe26",
+    "scenarios_csv_sha256": "e855990d09931ccce3b3c4bfecd646f0ed5d3b96821a682f23aa6a0373af05bb"
+  },
+  "qualification_status": "BLOCKED",
+  "related": [
+    15159,
+    15151,
+    15277
+  ],
+  "remaining_acceptance": [
+    "AUTHENTICATED_INPUT_PIN_15258",
+    "HISTORICAL_15101_DELTA_IDENTITY",
+    "NATIVE_CONTROL_1000_922",
+    "BRONZE_2026_12_21_FULL_COHORT",
+    "ISOLATED_BATCH_ORDER_REPLAY_ON_AUTHENTIC_INPUTS",
+    "STANDALONE_85_OF_103_BEFORE_STEP8",
+    "COMPOSITE_GOLD_9121_OF_9142_BEFORE_STEP8",
+    "PHYSICAL_71_APPLY",
+    "D3A_193_POSITIVE_CONTROL_ORIGINAL_INVALID",
+    "REPLAY_370_SAME_INPUT_RECEIPT",
+    "RF117_DOCUMENTED_BLOCKED_NOT_PASS",
+    "CONTROL_SLICE_FOUR_METRICS",
+    "INDEPENDENT_SCIENTIFIC_CONCLUSION_15159",
+    "OWNER_CUTOVER_DECISION_15275",
+    "CI_ON_CANDIDATE_TABLE_SHA",
+    "SIBLING_15230_CHILDREN_OPEN",
+    "QUALIFICATION_RECEIPT_NOT_ACCEPTED"
+  ],
+  "rf112": {
+    "blocked_evidence_present_all_four_tables": true,
+    "count": 10,
+    "working_filled": {
+      "composite_gold": 5,
+      "composite_silver": 5,
+      "target_gold": 4,
+      "target_silver": 4
+    }
+  },
+  "rf117": {
+    "exception": "RF117-LEGACY-GOLD-EXCEPTION-2026-12-23",
+    "legacy_gold_channel_priority_ids": [
+      "CHEMBL1250412",
+      "CHEMBL1628470",
+      "CHEMBL3714706",
+      "CHEMBL3721309"
+    ],
+    "pass": false,
+    "status": "BLOCKED"
+  },
+  "synthetic_substitution": false,
+  "thresholds_before_step8": {
+    "composite_gold_9142": {
+      "before_step8_including_step7": 7821,
+      "class_filled": 8952,
+      "d2b_pre_step8_assigned_full_10714": 7684,
+      "gold_subset_rows": 9142,
+      "pass": false,
+      "qualifying_excluding_step7_and_step8": 6457,
+      "required": ">=9121/9142",
+      "working_filled_after_all_steps": 8302
+    },
+    "counting_rule": "qualifying fill = target_working_subclass assigned, not step 7 fallback, not step 8; HOLD/NULL/fallback not counted",
+    "standalone_103": {
+      "native_control_silver_1000": "BLOCKED_ABSENT",
+      "note": "96/103 filled working is not the pre-step8 standalone threshold; 56/103 qualifying < 85; native control 1000 absent",
+      "pass": false,
+      "reconstructed_103_on_full_target_silver": {
+        "null_ids": [
+          "CHEMBL1250412",
+          "CHEMBL1628470",
+          "CHEMBL3714706",
+          "CHEMBL3721309",
+          "CHEMBL4879448",
+          "CHEMBL5169150",
+          "CHEMBL5772"
+        ],
+        "present": 103,
+        "qualifying_excluding_step7_and_step8": 56,
+        "step7_filled": 40,
+        "working_filled": 96,
+        "working_null_subclass_review_required": 7
+      },
+      "required": ">=85/103"
+    },
+    "target_gold_9142": {
+      "d2b_pre_step8_assigned_count": 6439,
+      "qualifying_excluding_step7_and_step8": 6439,
+      "working_filled": 8291
+    }
+  },
+  "tooling": {
+    "commands": [
+      "export-d2b",
+      "validate-d3a"
+    ],
+    "module": "scripts.ops.target_qualification_tooling",
+    "sha256": "b6daeaf250d4a050f38e841a8b410b7deecca689af7ced7ee7491dd7446cec83"
+  }
+}

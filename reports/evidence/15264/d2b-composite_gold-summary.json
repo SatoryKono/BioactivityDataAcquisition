@@ -1,0 +1,50 @@
+{
+  "pre_step8_assigned_count": 7684,
+  "schema_version": "bioetl_d2b_diagnostic_summary_v1",
+  "step8_reason_distribution": {
+    "INCOMPLETE_IDENTITY_KEY": 3,
+    "OWNER_REVIEW_HOLD": 735,
+    "SUBCLASS_REVIEW_REQUIRED": 106,
+    "UNKNOWN_PARENT": 809
+  },
+  "step_7_by_effective_class": {
+    "Enzyme": 7,
+    "Ion Channel": 14,
+    "Other Protein Target": 1175,
+    "Receptor": 158,
+    "Transporter": 23
+  },
+  "step_7_fallback_count": 1377,
+  "step_distribution": {
+    "non_cascade:local": 5448,
+    "non_cascade:official": 1756,
+    "non_cascade:owner_approved": 21,
+    "step_1": 156,
+    "step_2": 22,
+    "step_3": 274,
+    "step_5": 7,
+    "step_7": 1377
+  },
+  "subclass_review_required_by_class": {
+    "<null>": 12,
+    "Enzyme": 3,
+    "Ion Channel": 6,
+    "Other Protein Target": 71,
+    "Receptor": 8,
+    "Transporter": 6
+  },
+  "subclass_review_required_by_decision_status": {
+    "requires_review": 106
+  },
+  "subclass_review_required_by_status": {
+    "conflicting": 106
+  },
+  "subclass_review_required_count": 106,
+  "table_label": "composite_gold",
+  "top_step_7_go_function": {},
+  "top_step_7_interpro": {},
+  "top_step_7_keywords": {},
+  "top_step_7_pfam": {},
+  "top_step_7_protein_class_paths": {},
+  "total_rows": 10714
+}

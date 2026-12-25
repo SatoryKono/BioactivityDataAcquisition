@@ -1,0 +1,122 @@
+{
+  "composite_gold": {
+    "full": {
+      "before_step8_working": 9061,
+      "both": 9870,
+      "class_filled": 10521,
+      "qualifying_excl_step7_step8": 7684,
+      "rows": 10714,
+      "working_filled": 9870
+    },
+    "gold9142_subset": {
+      "before_step8_working": 7821,
+      "both": 8302,
+      "class_filled": 8952,
+      "qualifying_excl_step7_step8": 6457,
+      "rows": 9142,
+      "working_filled": 8302
+    },
+    "tier_full": {
+      "empty": 699,
+      "generic": 272,
+      "specific": 8718,
+      "unresolved": 1025
+    },
+    "tier_gold9142": {
+      "empty": 696,
+      "generic": 272,
+      "specific": 7478,
+      "unresolved": 696
+    }
+  },
+  "composite_silver": {
+    "full": {
+      "before_step8_working": 9061,
+      "both": 9870,
+      "class_filled": 10521,
+      "qualifying_excl_step7_step8": 7684,
+      "rows": 10714,
+      "working_filled": 9870
+    },
+    "gold9142_subset": {
+      "before_step8_working": 7821,
+      "both": 8302,
+      "class_filled": 8952,
+      "qualifying_excl_step7_step8": 6457,
+      "rows": 9142,
+      "working_filled": 8302
+    },
+    "tier_full": {
+      "empty": 699,
+      "generic": 272,
+      "specific": 8718,
+      "unresolved": 1025
+    },
+    "tier_gold9142": {
+      "empty": 696,
+      "generic": 272,
+      "specific": 7478,
+      "unresolved": 696
+    }
+  },
+  "target_gold": {
+    "full": {
+      "before_step8_working": 7800,
+      "both": 8291,
+      "class_filled": 8904,
+      "qualifying_excl_step7_step8": 6439,
+      "rows": 9142,
+      "working_filled": 8291
+    },
+    "gold9142_subset": {
+      "before_step8_working": 7800,
+      "both": 8291,
+      "class_filled": 8904,
+      "qualifying_excl_step7_step8": 6439,
+      "rows": 9142,
+      "working_filled": 8291
+    },
+    "tier_full": {
+      "empty": 742,
+      "generic": 272,
+      "specific": 7471,
+      "unresolved": 657
+    },
+    "tier_gold9142": {
+      "empty": 742,
+      "generic": 272,
+      "specific": 7471,
+      "unresolved": 657
+    }
+  },
+  "target_silver": {
+    "full": {
+      "before_step8_working": 8966,
+      "both": 9860,
+      "class_filled": 10473,
+      "qualifying_excl_step7_step8": 7593,
+      "rows": 10714,
+      "working_filled": 9860
+    },
+    "gold9142_subset": {
+      "before_step8_working": 7800,
+      "both": 8291,
+      "class_filled": 8904,
+      "qualifying_excl_step7_step8": 6439,
+      "rows": 9142,
+      "working_filled": 8291
+    },
+    "tier_full": {
+      "empty": 745,
+      "generic": 272,
+      "specific": 8637,
+      "unresolved": 1060
+    },
+    "tier_gold9142": {
+      "empty": 742,
+      "generic": 272,
+      "specific": 7471,
+      "unresolved": 657
+    }
+  }
+}
