@@ -68,10 +68,10 @@
   "input_recheck": [
     {
       "path": "configs/composites/target.yaml",
-      "reason": "PIN_14803",
+      "reason": "RECHECKED_PROTEIN_CLASS_HIERARCHY",
       "sha256_14803": "803057210fa38f67f46dee0128b2003c48a6d93ef196a6bb99309a9d21ca6ec3",
-      "sha256_current": "803057210fa38f67f46dee0128b2003c48a6d93ef196a6bb99309a9d21ca6ec3",
-      "status": "MATCH"
+      "sha256_current": "4865fa387cedf5edb53e443c5e7bd6a2616515e618e6276165845424dfb5dbd5",
+      "status": "REPINNED"
     },
     {
       "path": "configs/entities/chembl/target.yaml",
