@@ -12,13 +12,11 @@ import pytest
 import yaml
 from deltalake import DeltaTable
 
-from bioetl.domain.composite.enriched_target_features import (
-    composite_classification_fields_for_version,
-)
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
     TargetClassificationResult,
 )
+from bioetl.domain.normalization.target_candidate_policy import CandidatePolicy
 from bioetl.domain.normalization.target_composite_gold_validation import (
     valid_projected_effective_subclasses,
 )
@@ -33,6 +31,9 @@ from bioetl.infrastructure.adapters.iuphar.adapter import (
 )
 from bioetl.infrastructure.adapters.iuphar.candidate_cascade import (
     load_candidate_cascade,
+)
+from bioetl.infrastructure.adapters.iuphar.target_owner_human_admission import (
+    human_owner_qualification,
 )
 from bioetl.infrastructure.export.xlsx_workbook import restore_xlsx_table
 from scripts.ops.target_v37_fresh_root import main as rehearsal
@@ -145,15 +146,27 @@ def _path_results(
     result: TargetClassificationResult,
     row: dict[str, object],
     mutated: dict[str, object],
+    *,
+    owner_layer: str | None = None,
 ) -> dict[str, tuple[bool, bool]]:
     version = EFFECTIVE_SUBCLASS_V4_VERSION
-    orig_plain = valid_effective_subclasses(row, projection_version=version)
-    mut_plain = valid_effective_subclasses(mutated, projection_version=version)
+    orig_plain = valid_effective_subclasses(
+        row, projection_version=version, owner_layer=owner_layer
+    )
+    mut_plain = valid_effective_subclasses(
+        mutated, projection_version=version, owner_layer=owner_layer
+    )
     orig_ref = valid_effective_subclasses(
-        row, accepted=result.projection, projection_version=version
+        row,
+        accepted=result.projection,
+        projection_version=version,
+        owner_layer=owner_layer,
     )
     mut_ref = valid_effective_subclasses(
-        mutated, accepted=result.projection, projection_version=version
+        mutated,
+        accepted=result.projection,
+        projection_version=version,
+        owner_layer=owner_layer,
     )
     try:
         adapter.verify_candidate_decision(item, result, _RUN, _WHEN)
@@ -179,29 +192,13 @@ def _path_results(
         mut_pre = True
     except Exception:
         mut_pre = False
-    fields = composite_classification_fields_for_version("2.0.0")
-    projected = {
-        "target_id": row["target_id"],
-        **{key: row[key] for key in fields if key in row},
-    }
-    mut_projected = {
-        **projected,
-        **{
-            key: mutated[key]
-            for key in (
-                "effective_subclasses",
-                "target_subclass_evidence",
-                "classification_evidence_refs",
-                "target_subclass_status",
-            )
-            if key in mutated
-        },
-    }
+    # Owner-qualified rows seal identity fields. A composite field subset drops
+    # those keys, so the projected path validates the classified row itself.
     orig_compact = valid_projected_effective_subclasses(
-        projected, projection_version=version
+        row, projection_version=version, owner_layer=owner_layer
     )
     mut_compact = valid_projected_effective_subclasses(
-        mut_projected, projection_version=version
+        mutated, projection_version=version, owner_layer=owner_layer
     )
     return {
         "valid_effective_subclasses": (orig_plain, mut_plain),
@@ -293,29 +290,43 @@ def test_candidate_local_193_paths_when_business_jsonl_present() -> None:
     cases = _cases()
     missing = [row["target_id"] for row in cases if row["target_id"] not in business]
     assert missing == []
+    assert all(business[row["target_id"]].get("entity_id") for row in cases)
     adapter = _candidate_adapter()
-    items = tuple(
-        TargetClassificationInput(row["target_id"], business[row["target_id"]])
-        for row in cases
-    )
-    classified = adapter.classify_batch(items, run_id=_RUN, run_started_at=_WHEN)
-    by_id = {result.input_row_id: result for result in classified.results}
+    candidate = _ROOT / "configs/reference/iuphar/candidate-v4"
+    policy = CandidatePolicy((candidate / "admission-v1.json").read_bytes())
+    owner_raw = (candidate / "owner-decisions-v1.jsonl").read_bytes()
     false_admits: list[tuple[str, str]] = []
     orig_fail: list[tuple[str, str]] = []
-    for case in cases:
-        item = TargetClassificationInput(case["target_id"], business[case["target_id"]])
-        result = by_id[case["target_id"]]
-        row = {
-            **business[case["target_id"]],
-            **result.projection,
-            "target_id": case["target_id"],
-        }
-        observed = _path_results(adapter, item, result, row, _mutate(row, case))
-        for path, (original_ok, mutated_ok) in observed.items():
-            if not original_ok:
-                orig_fail.append((case["target_id"], path))
-            if mutated_ok:
-                false_admits.append((case["target_id"], path))
+    with human_owner_qualification(owner_raw, policy):
+        items = tuple(
+            TargetClassificationInput(row["target_id"], business[row["target_id"]])
+            for row in cases
+        )
+        classified = adapter.classify_batch(items, run_id=_RUN, run_started_at=_WHEN)
+        by_id = {result.input_row_id: result for result in classified.results}
+        for case in cases:
+            item = TargetClassificationInput(
+                case["target_id"], business[case["target_id"]]
+            )
+            result = by_id[case["target_id"]]
+            row = {
+                **business[case["target_id"]],
+                **result.projection,
+                "target_id": case["target_id"],
+            }
+            observed = _path_results(
+                adapter,
+                item,
+                result,
+                row,
+                _mutate(row, case),
+                owner_layer="target_silver",
+            )
+            for path, (original_ok, mutated_ok) in observed.items():
+                if not original_ok:
+                    orig_fail.append((case["target_id"], path))
+                if mutated_ok:
+                    false_admits.append((case["target_id"], path))
     assert orig_fail == []
     assert false_admits == []
 

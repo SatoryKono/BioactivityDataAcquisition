@@ -23,6 +23,7 @@ from bioetl.domain.normalization.target_effective_subclass_v4 import (
 )
 from bioetl.domain.normalization.target_owner_qualification import _ACTIVE
 from bioetl.domain.normalization.target_working_subclass_sync import (
+    owner_evidence,
     owner_source_row,
     owner_unchanged_evidence,
 )
@@ -175,6 +176,7 @@ class SubclassProjection:
             )
             if owner:
                 if _owner_applied(owner):
+                    self._seal_final_owner(business, projection, owner)
                     return owner
                 output.update(owner)
                 row = {**row, **owner}
@@ -183,8 +185,33 @@ class SubclassProjection:
         row = {**row, **curated_changes}
         if self.candidate_cascade is not None:
             output.update(self.candidate_cascade.project(row, composite=self.composite))
+        self._seal_final_owner(business, projection, output)
         self._seal_unchanged_owner({**business, **projection, **output})
         return output
+
+    def _seal_final_owner(
+        self,
+        business: Mapping[str, object],
+        projection: Mapping[str, object],
+        output: Mapping[str, str | None],
+    ) -> None:
+        """Publish the final owner write projection and freeze later seals."""
+        scope = _ACTIVE.get()
+        row = owner_source_row({**business, **projection, **output})
+        if scope is None or not owner_evidence(row):
+            return
+        target = row.get("target_id")
+        if not isinstance(target, str):
+            raise ValueError("owner projection requires target_id")
+        layers = (
+            (
+                "composite_silver_classification_projection",
+                "composite_gold_classification_projection",
+            )
+            if self.composite
+            else ("target_silver", "target_gold")
+        )
+        scope.publish_final(layers, target, row)
 
     def _seal_unchanged_owner(self, row: Mapping[str, object]) -> None:
         """Seal a metadata-only owner refusal after the final candidate projection."""

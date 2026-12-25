@@ -236,6 +236,11 @@ def test_14803_blob_recheck_names_both_accounted_repins() -> None:
         rows["src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py"]["status"]
         == "REPINNED"
     )
+    assert rows["configs/composites/target.yaml"]["status"] == "REPINNED"
+    assert (
+        rows["configs/composites/target.yaml"]["reason"]
+        == "RECHECKED_PROTEIN_CLASS_HIERARCHY"
+    )
     assert all(
         row["status"] == "MATCH"
         for path, row in rows.items()
@@ -243,6 +248,7 @@ def test_14803_blob_recheck_names_both_accounted_repins() -> None:
         not in {
             "docs/05-operations/runbooks/iuphar-target-classification.md",
             "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py",
+            "configs/composites/target.yaml",
         }
     )
 

@@ -158,8 +158,58 @@ def owner_validation_input(
     return restore_owner_unchanged(row, accepted, layer=layer)
 
 
+_OWNER_WRITE_IDENTITY = (
+    "entity_id",
+    "target_type",
+    "taxonomy_id",
+    "primary_component_id",
+    "target_components",
+    "component_descriptions",
+    "component_accessions",
+)
+
+
+def _owner_write_row(row: Row, layer: str | None) -> Row:
+    """Expose joined ChEMBL identity to the owner write check.
+
+    Composite merge keeps seed identity under ``chembl.target.*`` and drops
+    ``chembl.target.target_components`` before the write boundary. The sealed
+    projection still binds those fields, so the check reads the surviving alias
+    and, only for a composite layer, the sealed value when both keys are gone.
+    """
+    view = dict(row)
+    target = view.get("target_id")
+    alias_target = view.get("chembl.target.target_id")
+    if target is None and isinstance(alias_target, str):
+        view["target_id"] = alias_target
+        target = alias_target
+    for field in _OWNER_WRITE_IDENTITY:
+        alias = "chembl.target." + field
+        if alias not in view:
+            continue
+        # Composite coalesce can keep the seed alias and leave the canonical
+        # identity key present but null. The write check must read that alias.
+        missing = field not in view or view[field] is None
+        if missing and (field not in view or view[alias] is not None):
+            view[field] = view[alias]
+    if not isinstance(layer, str) or not layer.startswith("composite"):
+        return view
+    qualified = _QUALIFIED.get()
+    if qualified is None or not isinstance(target, str):
+        return view
+    expected = qualified.get(layer, {}).get(target)
+    if expected is None:
+        return view
+    for field in _OWNER_WRITE_IDENTITY:
+        alias = "chembl.target." + field
+        if field not in view and alias not in view and field in expected:
+            view[field] = expected[field]
+    return view
+
+
 def matches_working_sync(row: Row, *, layer: str | None = None) -> bool:
     """Refuse self-certified evidence, stale aliases and unbound owner labels."""
+    row = _owner_write_row(row, layer)
     scope = _SEALED.get()
     if scope is not None:
         return _matches_active_sync(row, scope, layer)
@@ -260,6 +310,17 @@ def _matches_sealed_fields(row: Row, expected: Row, layer: str) -> bool:
         and _sealed_fields_present(row, required, layer)
         and consistent_accessions(row, accession)
         and _matches_aliases(row, expected)
+        and _identity_aliases_agree(row)
+    )
+
+
+def _identity_aliases_agree(row: Row) -> bool:
+    """Refuse a joined row whose plain and qualified identity keys disagree."""
+    return all(
+        _same_sealed_field(field, row[alias], row[field])
+        for field in ("target_id", *_OWNER_WRITE_IDENTITY)
+        for alias in ("chembl.target." + field,)
+        if field in row and alias in row
     )
 
 
