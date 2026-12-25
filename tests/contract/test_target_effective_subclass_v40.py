@@ -371,3 +371,110 @@ def test_v40_has_a_separate_physical_identity_even_when_empty():
     assert current - previous == {EFFECTIVE_SUBCLASS_V4_POLICY_FIELD}
     assert classification_profile_name(previous) == "V37"
     assert classification_profile_name(current) == "V40"
+
+
+def test_v40_subclass_check_accepts_sealed_owner_annotation():
+    """Owner annotations stay valid only inside the sealed physical layer."""
+    from bioetl.infrastructure.adapters.iuphar.target_owner_human_admission import (
+        human_owner_qualification,
+    )
+    from bioetl.infrastructure.adapters.iuphar.target_owner_refusal import (
+        project_qualified_owner,
+    )
+    from tests.unit.iuphar_target_class.test_owner_rf003_qualification import (
+        _Cascade,
+        _baseline_row,
+        _forms,
+        _reviews,
+    )
+
+    policy, raw, reviews = _reviews()
+    review = reviews["CHEMBL2231"]
+    row = _baseline_row(review, _forms()["CHEMBL2231"], policy)
+    cascade = _Cascade(reviews, policy)
+    with human_owner_qualification(raw, policy):
+        projected = project_qualified_owner(cascade, row, composite=False)
+        assert projected
+        frame = pd.DataFrame([{**row, **projected}])
+        assert bool(TargetSchemaV40.subclass_decision(frame).iloc[0])
+        assert bool(ChEMBLTargetGoldSchemaV40.subclass_decision(frame).iloc[0])
+    assert not bool(TargetSchemaV40.subclass_decision(frame).iloc[0])
+    assert not bool(ChEMBLTargetGoldSchemaV40.subclass_decision(frame).iloc[0])
+
+
+def test_composite_owner_seal_accepts_prefixed_merged_identity():
+    """Composite write rows keep seed identity under chembl.target aliases."""
+    from bioetl.domain.normalization.target_owner_rf003 import qualify_owner_review
+    from bioetl.domain.normalization.target_working_subclass_sync import (
+        owner_source_row,
+    )
+    from bioetl.infrastructure.adapters.iuphar.target_owner_human_admission import (
+        human_owner_qualification,
+    )
+    from bioetl.infrastructure.adapters.iuphar.target_owner_refusal import (
+        project_qualified_owner,
+    )
+    from tests.unit.iuphar_target_class.test_owner_rf003_qualification import (
+        _Cascade,
+        _baseline_row,
+        _forms,
+        _reviews,
+    )
+
+    policy, raw, reviews = _reviews()
+    forms = _forms()
+    target = next(
+        key
+        for key, review in reviews.items()
+        if qualify_owner_review(review)[0] == "HOLD" and key in forms
+    )
+    row = _baseline_row(reviews[target], forms[target], policy)
+    cascade = _Cascade(reviews, policy)
+    layer = "composite_silver_classification_projection"
+    with human_owner_qualification(raw, policy) as scope:
+        projected = project_qualified_owner(cascade, row, composite=True) or {}
+        sealed = {**row, **projected}
+        scope.seal(
+            (layer, "composite_gold_classification_projection"),
+            target,
+            owner_source_row(sealed),
+        )
+        physical = {
+            "entity_id": sealed["entity_id"],
+            "target_id": sealed["target_id"],
+            **{
+                f"chembl.target.{field}": sealed[field]
+                for field in (
+                    "target_type",
+                    "taxonomy_id",
+                    "primary_component_id",
+                    "component_descriptions",
+                    "component_accessions",
+                )
+            },
+            **{
+                field: sealed[field]
+                for field in sealed
+                if field
+                not in {
+                    "target_type",
+                    "taxonomy_id",
+                    "primary_component_id",
+                    "target_components",
+                    "component_descriptions",
+                    "component_accessions",
+                }
+            },
+        }
+        from bioetl.domain.normalization.target_working_subclass_sync import (
+            matches_owner,
+        )
+
+        expected = scope.sealed[layer][target]
+        assert matches_owner(physical, None, layer=layer)
+        mismatched = {
+            **physical,
+            "chembl.target.primary_component_id": "0",
+        }
+        assert not matches_owner(mismatched, None, layer=layer)
+        assert expected["primary_component_id"] == row["primary_component_id"]

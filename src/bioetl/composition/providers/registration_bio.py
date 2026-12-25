@@ -61,6 +61,9 @@ from bioetl.composition.providers.registration_bio_uniprot import (
 )
 from bioetl.domain.models.filter import ExtractionParams
 from bioetl.infrastructure.adapters.chembl import ChemblAdapter
+from bioetl.infrastructure.adapters.chembl.protein_classification_source_manifest import (
+    resolve_status_receipt_path,
+)
 from bioetl.infrastructure.adapters.input import IDMappingCsvReaderAdapter
 from bioetl.infrastructure.adapters.pubchem import PubChemAdapter
 from bioetl.infrastructure.adapters.uniprot import UniProtAdapter
@@ -98,6 +101,7 @@ def _create_chembl_data_source(
                 ),
                 logger=logger,
                 target_type_mapping_data=current_target_protein_classification_mapping(),
+                status_receipt_path=resolve_status_receipt_path(settings.gold_path),
             ),
             filter_config,
             logger,

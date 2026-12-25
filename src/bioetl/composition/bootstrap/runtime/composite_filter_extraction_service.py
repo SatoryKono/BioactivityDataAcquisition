@@ -161,17 +161,17 @@ class CompositeFilterExtractor:
         keys: pl.DataFrame | None,
     ) -> tuple[tuple[str, ...] | None, str | None, dict[str, tuple[str, ...]] | None]:
         """Resolve single-field or multi-field dependency filter inputs."""
-        filter_ids: tuple[str, ...] | None = None
-        filter_field: str | None = None
-        multi_filter_ids: dict[str, tuple[str, ...]] | None = None
-
         if dep_cfg is None or keys is None or len(keys) == 0:
-            return filter_ids, filter_field, multi_filter_ids
+            return None, None, None
+
+        if getattr(dep_cfg, "pipeline", None) == "chembl_protein_class":
+            return None, None, None
 
         if dep_cfg.is_multi_field_filter:
-            multi_filter_ids = self.extract_multi_filter_ids(dep_cfg, keys)
-            return filter_ids, filter_field, multi_filter_ids
+            return None, None, self.extract_multi_filter_ids(dep_cfg, keys)
 
+        filter_ids: tuple[str, ...] | None = None
+        filter_field: str | None = None
         for key in dep_cfg.join_keys:
             if key not in keys.columns:
                 continue
@@ -182,7 +182,7 @@ class CompositeFilterExtractor:
             filter_field = dep_cfg.filter_field or key
             break
 
-        return filter_ids, filter_field, multi_filter_ids
+        return filter_ids, filter_field, None
 
     def _debug(self, event: str, **kwargs: object) -> None:
         if self._logger is not None:

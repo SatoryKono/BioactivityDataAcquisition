@@ -29,6 +29,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pyarrow as pa
@@ -38,6 +39,8 @@ from bioetl.composition.providers._chembl_target_protein_classification_data_sou
     TargetProteinClassificationSnapshotDataSource,
 )
 from bioetl.infrastructure.adapters.chembl.protein_classification_source_manifest import (
+    load_status_receipt,
+    resolve_status_receipt_path,
     source_manifest,
     with_source_manifest,
 )
@@ -214,6 +217,42 @@ async def test_relation_data_source_derives_rows_from_local_snapshot_tables(
 
 
 @pytest.mark.asyncio
+async def test_relation_data_source_binds_release_from_status_receipt(
+    tmp_path: Path,
+) -> None:
+    receipt = tmp_path / "chembl-status.json"
+    receipt.write_text(
+        '{"status": "UP", "chembl_db_version": "ChEMBL_37"}',
+        encoding="utf-8",
+    )
+    data_source = TargetProteinClassificationSnapshotDataSource(
+        delta_reader=_FakeDeltaReader(),
+        logger=MagicMock(),
+        target_type_mapping_data=ProteinClassTargetTypeMappingData(
+            mapping_version="protein_class_l1_map_v1",
+            entries=(
+                ProteinClassTopLevelMappingEntry("Enzyme", "enzyme", True),
+                ProteinClassTopLevelMappingEntry(
+                    "Unclassified protein",
+                    "unclassified_protein",
+                    False,
+                ),
+            ),
+        ),
+        status_receipt_path=receipt,
+    )
+
+    rows = [
+        row
+        async for row in data_source.fetch("target_protein_classification", limit=10)
+    ]
+
+    assert rows
+    assert {row["chembl_release"] for row in rows} == {"ChEMBL_37"}
+    assert {row["chembl_api_version"] for row in rows} == {"unknown"}
+
+
+@pytest.mark.asyncio
 async def test_relation_data_source_supports_target_filtering(
     data_source: TargetProteinClassificationSnapshotDataSource,
 ) -> None:
@@ -354,6 +393,62 @@ def test_relation_rows_for_target_requires_loaded_snapshot(
 ) -> None:
     with pytest.raises(RuntimeError, match="was not initialized"):
         data_source._relation_rows_for_target("CHEMBL_T1")
+
+
+def test_source_manifest_binds_release_from_status_receipt() -> None:
+    manifest = source_manifest(
+        target_rows=({"target_id": "T1"},),
+        target_component_rows=({"component_id": 10},),
+        protein_class_rows=({"protein_class_id": 3},),
+        status_receipt={
+            "status": "UP",
+            "chembl_db_version": "ChEMBL_37",
+        },
+    )
+
+    assert manifest["chembl_release"] == "ChEMBL_37"
+    assert manifest["chembl_api_version"] == "unknown"
+    assert manifest["source_manifest_status"] == "release_metadata_unavailable"
+
+
+def test_source_manifest_rejects_release_disagreement_with_status_receipt() -> None:
+    with pytest.raises(ValueError, match="disagrees with the ChEMBL status receipt"):
+        source_manifest(
+            target_rows=({"target_id": "T1"},),
+            target_component_rows=({"component_id": 10},),
+            protein_class_rows=(
+                {"protein_class_id": 3, "chembl_release": "ChEMBL_36"},
+            ),
+            status_receipt={
+                "status": "UP",
+                "chembl_db_version": "ChEMBL_37",
+            },
+        )
+
+
+def test_resolve_status_receipt_path_uses_data_dir_receipt(tmp_path: Path) -> None:
+    gold_path = tmp_path / "output" / "gold"
+    gold_path.mkdir(parents=True)
+    assert resolve_status_receipt_path(gold_path) is None
+
+    receipt = tmp_path / "receipts" / "chembl-status.json"
+    receipt.parent.mkdir()
+    receipt.write_text(
+        '{"status": "UP", "chembl_db_version": "ChEMBL_37"}',
+        encoding="utf-8",
+    )
+
+    assert resolve_status_receipt_path(gold_path) == receipt
+
+
+def test_load_status_receipt_requires_up_release(tmp_path: Path) -> None:
+    receipt = tmp_path / "chembl-status.json"
+    receipt.write_text(
+        '{"status": "UP", "chembl_db_version": "ChEMBL_37"}',
+        encoding="utf-8",
+    )
+
+    assert load_status_receipt(receipt)["chembl_db_version"] == "ChEMBL_37"
 
 
 def test_source_manifest_prefers_release_metadata_and_stable_fingerprint() -> None:

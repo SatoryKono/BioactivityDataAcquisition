@@ -195,6 +195,41 @@ class _GoldWriterScd2MergeMixin(_GoldWriterExecutorArrowMixin):
         return current_filter & incoming_filter
 
     @staticmethod
+    def _read_scd2_current_snapshot(
+        dt: Any,  # Any: deltalake DeltaTable untyped
+        columns: list[str],
+        snapshot_filter: Expression,
+    ) -> pa.Table:
+        """Read the current SCD2 projection, reconciling mixed Arrow string types."""
+        import pyarrow as pa
+        import pyarrow.compute as pc
+
+        try:
+            return dt.to_pyarrow_dataset().to_table(
+                columns=columns,
+                filter=snapshot_filter,
+                use_threads=False,
+            )
+        except pa.ArrowNotImplementedError as exc:
+            if "string_view" not in str(exc):
+                raise
+        # Delta rewrites can leave mixed string and string_view files. The
+        # dataset scanner then rejects small is-in filters; DataFusion reads
+        # the pinned snapshot and the filter runs after a string cast.
+        table = dt.to_pyarrow_table(columns=columns, engine="datafusion")
+        arrays: list[pa.ChunkedArray] = []
+        fields: list[pa.Field] = []
+        for field in table.schema:
+            column = table[field.name]
+            if pa.types.is_string_view(field.type):
+                column = pc.cast(column, pa.string())
+                field = pa.field(field.name, pa.string(), nullable=field.nullable)
+            arrays.append(column)
+            fields.append(field)
+        unified = pa.Table.from_arrays(arrays, schema=pa.schema(fields))
+        return unified.filter(snapshot_filter)
+
+    @staticmethod
     def _scd2_projected_columns(
         *,
         business_keys: list[str],
@@ -350,15 +385,16 @@ class _GoldWriterScd2MergeMixin(_GoldWriterExecutorArrowMixin):
             version_col=version_col,
             records=records,
         )
+        snapshot_filter = self._build_current_snapshot_filter(
+            business_keys=business_keys,
+            current_flag_col=current_flag_col,
+            records=records,
+        )
         current_snapshot = await self._run_in_executor(
-            lambda: dt.to_pyarrow_dataset().to_table(
-                columns=projected_columns,
-                filter=self._build_current_snapshot_filter(
-                    business_keys=business_keys,
-                    current_flag_col=current_flag_col,
-                    records=records,
-                ),
-                use_threads=False,
+            lambda: self._read_scd2_current_snapshot(
+                dt,
+                projected_columns,
+                snapshot_filter,
             )
         )
         current_by_key = {

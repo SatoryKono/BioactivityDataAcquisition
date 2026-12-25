@@ -239,6 +239,26 @@ def test_dependency_runoptions_snapshot_single_and_multi_filter() -> None:
         "required_persistence_profile": "degraded_observable",
     }
 
+    protein_dep = SimpleNamespace(
+        pipeline="chembl_protein_class",
+        join_keys=("protein_classification_id",),
+        is_multi_field_filter=False,
+        filter_field="protein_class_id",
+        key_source="chembl_target_component",
+    )
+    protein_factory = builder.build_dependency_factory(
+        dependencies=[protein_dep],
+        bronze_opts=bronze_opts,
+    )
+    _ = protein_factory(
+        "chembl_protein_class",
+        pl.DataFrame({"protein_classification_id": [1583, 118]}),
+    )
+    assert recorder.calls[-1]["filter_ids"] is None
+    assert recorder.calls[-1]["filter_field"] is None
+    assert recorder.calls[-1]["multi_filter_ids"] is None
+    assert recorder.calls[-1]["limit"] is None
+
     _ = factory(
         "pubchem_multi",
         pl.DataFrame({"compound_id": [123], "document_id": ["DOC-1"]}),

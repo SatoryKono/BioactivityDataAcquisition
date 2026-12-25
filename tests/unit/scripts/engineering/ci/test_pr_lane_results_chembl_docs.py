@@ -68,6 +68,20 @@ def test_target_contract_docs_keep_explicit_owners(path: str, owners: set[str]) 
     } <= set(report["selected"])
 
 
+def test_target_protein_classification_spec_selects_receipt_binding_tests() -> None:
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare(
+        ["docs/04-reference/pipelines/chembl/11-target-protein-classification-spec.md"],
+        repo_root=root,
+    )
+    assert report["covers_full_suite"] is False
+    assert {
+        "tests/unit/composition/providers/test_chembl_target_protein_classification_data_source.py",
+        "tests/unit/composition/providers/test_registration_data_sources.py",
+        "tests/architecture/test_documentation_cleanup_inventory.py",
+    } <= set(report["selected"])
+
+
 def test_target_recovery_coverage_report_selects_owned_tests() -> None:
     root = Path(__file__).resolve().parents[5]
     report = build_shadow_compare(
