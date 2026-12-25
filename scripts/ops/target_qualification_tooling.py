@@ -104,6 +104,8 @@ _LEGITIMATE_HOLD_STEP8_REASONS = frozenset(
         "INCOMPLETE_IDENTITY_KEY",
         "UNKNOWN_PARENT",
         "NO_ADMITTED_SUBCLASS_EVIDENCE",
+        # ADR-065 / ADR-068 explicit nullable exception; not an admitted subclass.
+        "SUBCLASS_REVIEW_REQUIRED",
     }
 )
 _D2B_CSV_COLUMNS: tuple[str, ...] = (
