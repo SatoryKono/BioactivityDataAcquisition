@@ -203,9 +203,10 @@ def test_stale_owner_hold_is_sealed_and_replays_before_write(review):
         adapter.verify_candidate_decision(item, result, _RUN, _STARTED)
         physical = {**business, **result.projection, "entity_id": f"chembl:{row_id}"}
         _assert_v40_owner_checks(physical)
-        assert serialize_json_canonical(evidence) == result.projection[
-            "target_subclass_evidence"
-        ]
+        assert (
+            serialize_json_canonical(evidence)
+            == result.projection["target_subclass_evidence"]
+        )
 
 
 class _CompositeEvidence:
@@ -287,7 +288,9 @@ def test_qualified_owner_row_passes_v40_composite_hash_gate(review):
             run_id="v40-composite-owner",
             started_at=datetime(2026, 12, 22, tzinfo=UTC),
         )
-        assert classified["taxonomy_id"][0] == classified["chembl.target.taxonomy_id"][0]
+        assert (
+            classified["taxonomy_id"][0] == classified["chembl.target.taxonomy_id"][0]
+        )
         assert (
             classified["target_components"][0]
             == classified["chembl.target.target_components"][0]
@@ -296,7 +299,9 @@ def test_qualified_owner_row_passes_v40_composite_hash_gate(review):
         sealed = stage.seal_decision(dropped)
         assert sealed["taxonomy_id"][0] == sealed["chembl.target.taxonomy_id"][0]
         assert "chembl.target.target_components" not in sealed.columns
-        assert sealed["target_components"][0] == joined["chembl.target.target_components"]
+        assert (
+            sealed["target_components"][0] == joined["chembl.target.target_components"]
+        )
         hashed = stage.refresh_content_hash(sealed)
         assert hashed.height == 1
         assert hashed["target_id"][0] == row_id
