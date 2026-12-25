@@ -1,0 +1,263 @@
+version: '1.1'
+layer: gold
+runtime:
+  run_id: 8cc14a37-b4f7-5463-9753-44f835d3235c
+  manifest_id: 1a904549-ab7c-51ca-8e6f-83dc51323e04
+  run_type: incremental
+  started_at_utc: '2026-12-25T13:08:58.234125Z'
+  completed_at_utc: '2026-12-25T13:11:54.742706Z'
+  duration_seconds: 0.0
+  exact_replay: false
+  replay_of_run_id: null
+  replay_of_manifest_id: null
+  input_snapshot_fingerprint: null
+pipeline:
+  name: chembl_target
+  provider: chembl
+  entity: target
+  version: 1.2.0
+  git_commit: c6297c9c1245db67ad52a254610103681b6c76c7
+  dependency_lock_hash: sha256:f93b12a18bc80fbcb314e72d2b6df0eb1a37ea68380009266c68c042eedab5a6
+  config_hash: 6a8095b7420636b3a974327ca695fd925fdfdc8a1d746c514f408f28317c43a7
+  resolved_config_hash: 6a8095b7420636b3a974327ca695fd925fdfdc8a1d746c514f408f28317c43a7
+  effective_config_hash: dd64baf07706604081b2b7a7b8ec1a8ec9c901a50595346331637a4be81ee6ec
+  effective_config_artifact_id: effective-config-2ee2fff5d56868f0
+  execution_fingerprint: 20e413b8f572bb7dcc1d8c55f977a6867508e762f3184d18d181e04d0e21ec11
+  contract_ref: chembl.target
+  contract_version: 3.7.0
+  contract_schema_hash: 8affb6e9b01671a709823afbc4d8f123554a1b66f838e02bf60eeaa60cd80488
+  dq_policy_ref: chembl.dq.v1
+  rule_bundle_version: dq-rules.v1.0
+  normalization_profile_ref: chembl.target
+  normalization_profile_version: 1.0.0
+  normalization_profile_hash: 9a849a1e565032c9773a8c4ad247c4ecfa608751ef95b3b23bc883af1fb384ff
+  dq_contract_compatibility_hash: no_dq_policies
+lineage:
+  source_batch_ids: []
+  bronze_paths: []
+  transform_version: ''
+  transform_steps: []
+  source_tables:
+    chembl.target: 22
+schema:
+  contract_path: null
+  version: '1.0'
+  validation: strict
+  columns:
+  - name: entity_id
+    type: string[pyarrow]
+    nullable: false
+  - name: content_hash
+    type: string[pyarrow]
+    nullable: false
+  - name: target_id
+    type: string[pyarrow]
+    nullable: false
+  - name: target_type
+    type: string[pyarrow]
+    nullable: true
+  - name: pref_name
+    type: string[pyarrow]
+    nullable: true
+  - name: taxonomy_id
+    type: float64
+    nullable: true
+  - name: organism
+    type: string[pyarrow]
+    nullable: true
+  - name: organism_class
+    type: string[pyarrow]
+    nullable: true
+  - name: species_group_flag
+    type: bool
+    nullable: true
+  - name: target_protein_synonyms
+    type: string[pyarrow]
+    nullable: true
+  - name: target_gene_synonyms
+    type: string[pyarrow]
+    nullable: true
+  - name: target_ec_numbers
+    type: string[pyarrow]
+    nullable: true
+  - name: target_xref_pdb_ids
+    type: string[pyarrow]
+    nullable: true
+  - name: target_xref_go_component
+    type: string[pyarrow]
+    nullable: true
+  - name: target_xref_go_function
+    type: string[pyarrow]
+    nullable: true
+  - name: target_xref_go_process
+    type: string[pyarrow]
+    nullable: true
+  - name: target_xref_hgnc_ids
+    type: string[pyarrow]
+    nullable: true
+  - name: target_xref_reactome_ids
+    type: string[pyarrow]
+    nullable: true
+  - name: target_xref_uniprot_ids
+    type: string[pyarrow]
+    nullable: true
+  - name: primary_component_id
+    type: float64
+    nullable: true
+  - name: component_accessions
+    type: string[pyarrow]
+    nullable: true
+  - name: component_descriptions
+    type: string[pyarrow]
+    nullable: true
+  - name: component_ids
+    type: string[pyarrow]
+    nullable: true
+  - name: component_types
+    type: string[pyarrow]
+    nullable: true
+  - name: component_relationships
+    type: string[pyarrow]
+    nullable: true
+  - name: target_components
+    type: string[pyarrow]
+    nullable: true
+  - name: cross_references
+    type: string[pyarrow]
+    nullable: true
+  - name: target_component_synonyms
+    type: string[pyarrow]
+    nullable: true
+  - name: iuphar_target_id
+    type: string[pyarrow]
+    nullable: true
+  - name: iuphar_class
+    type: string[pyarrow]
+    nullable: true
+  - name: iuphar_match_status
+    type: string[pyarrow]
+    nullable: true
+  - name: iuphar_annotation_status
+    type: string[pyarrow]
+    nullable: true
+  - name: local_class
+    type: string[pyarrow]
+    nullable: true
+  - name: effective_class
+    type: string[pyarrow]
+    nullable: true
+  - name: effective_source
+    type: string[pyarrow]
+    nullable: true
+  - name: decision_status
+    type: string[pyarrow]
+    nullable: true
+  - name: target_class_profile_sha256
+    type: string[pyarrow]
+    nullable: true
+  - name: iuphar_type_raw
+    type: string[pyarrow]
+    nullable: true
+  - name: iuphar_source_completeness
+    type: string[pyarrow]
+    nullable: true
+  - name: iuphar_family_ids
+    type: string[pyarrow]
+    nullable: true
+  - name: iuphar_subclasses
+    type: string[pyarrow]
+    nullable: true
+  - name: iuphar_family_paths
+    type: string[pyarrow]
+    nullable: true
+  - name: local_status
+    type: string[pyarrow]
+    nullable: true
+  - name: local_subclasses
+    type: string[pyarrow]
+    nullable: true
+  - name: local_rule_ids
+    type: string[pyarrow]
+    nullable: true
+  - name: effective_subclasses
+    type: string[pyarrow]
+    nullable: true
+  - name: conflict_codes
+    type: string[pyarrow]
+    nullable: true
+  - name: classification_evidence_refs
+    type: string[pyarrow]
+    nullable: true
+  - name: iuphar_family_name
+    type: string[pyarrow]
+    nullable: true
+  - name: iuphar_family_id
+    type: string[pyarrow]
+    nullable: true
+  - name: iuphar_type_name
+    type: string[pyarrow]
+    nullable: true
+  - name: iuphar_type_index
+    type: string[pyarrow]
+    nullable: true
+  - name: target_working_subclass
+    type: string[pyarrow]
+    nullable: true
+  - name: target_subgroup
+    type: string[pyarrow]
+    nullable: true
+  - name: target_subclass_status
+    type: string[pyarrow]
+    nullable: true
+  - name: target_subclass_evidence
+    type: string[pyarrow]
+    nullable: true
+  - name: ec_top_level_categories
+    type: string[pyarrow]
+    nullable: true
+  - name: ec_assignment_status
+    type: string[pyarrow]
+    nullable: true
+  - name: ec_evidence
+    type: string[pyarrow]
+    nullable: true
+  - name: effective_subclass_projection_version
+    type: string[pyarrow]
+    nullable: true
+dq_summary:
+  total_records: 42
+  valid_records: 42
+  error_records: 0
+  warning_records: 0
+  error_rate: 0.0
+  column_metrics: {}
+  schema_drift: null
+  validation_passed: true
+  data_freshness_hours: null
+  rule_provenance: []
+output:
+  artifact_id: gold:chembl.target
+  record_count: 42
+  total_bytes: 0
+  content_hash: 7fa4f98d63f4ba263b5c45f86366d01ed221eac6ac36197c0f2488e61bc863a7
+  lineage_fragment_id: gold:006c6fdc5889
+  write_started_at: null
+  write_completed_at: '2026-12-25T13:11:54.742706Z'
+  composite_run_id: null
+  write_duration_ms: null
+output_ext:
+  partition_count: 0
+  format: delta
+scd:
+  enabled: true
+  effective_date_column: _valid_from
+  end_date_column: _valid_to
+  current_flag_column: _is_current
+  new_versions_created: 0
+  records_expired: 0
+environment:
+  hostname: cursor
+  python_version: 3.13.16
+  bioetl_version: 6.1.0
+dq_report_path: /agent/repos/BioactivityDataAcquisition/reports/local/15159-qual-composite-v37/data/output/gold/chembl/target/gold_chembl_target_dq_report.json
+governance: null

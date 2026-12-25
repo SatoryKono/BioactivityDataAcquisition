@@ -1,0 +1,62 @@
+{
+  "checks": {
+    "anomaly_detection": {
+      "anomalies_detected": [],
+      "cold_start_days": 30,
+      "cold_start_mode": true,
+      "current_day": 0,
+      "metrics_monitored": [],
+      "status": "pass"
+    },
+    "business_rules": {
+      "rules": [],
+      "rules_evaluated": 0,
+      "rules_failed": 0,
+      "rules_passed": 0,
+      "status": "pass"
+    },
+    "completeness": {
+      "minimum_threshold": 0.9,
+      "overall_completeness_score": 1.0,
+      "reject_reasons": [],
+      "required_fields": {},
+      "status": "pass"
+    },
+    "record_count": {
+      "delta_from_last_run": 0,
+      "input_records": null,
+      "output_records": null,
+      "quarantine_rate": null,
+      "quarantined_records": null,
+      "status": "pass",
+      "value": 9142
+    },
+    "referential_integrity": {
+      "foreign_keys": {},
+      "status": "pass"
+    },
+    "statistical_profile": {
+      "baseline_period_days": 30,
+      "metrics": {},
+      "status": "pass"
+    }
+  },
+  "data_freshness": {
+    "freshness_lag_hours": 0.0,
+    "freshness_lag_seconds": 0.0,
+    "max_updated_at": null,
+    "status": "pass"
+  },
+  "layer": "gold",
+  "pipeline": "chembl_target",
+  "run_id": "8cc14a37-b4f7-5463-9753-44f835d3235c",
+  "summary": {
+    "failed": 0,
+    "overall_status": "pass",
+    "passed": 6,
+    "total_checks": 6,
+    "warnings": 0
+  },
+  "target_table": "chembl.target",
+  "timestamp": "2026-12-25T13:08:58.234125+00:00"
+}

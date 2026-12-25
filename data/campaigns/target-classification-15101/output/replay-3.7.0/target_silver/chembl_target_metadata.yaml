@@ -1,0 +1,470 @@
+version: '1.1'
+layer: silver
+runtime:
+  run_id: 8cc14a37-b4f7-5463-9753-44f835d3235c
+  manifest_id: 1a904549-ab7c-51ca-8e6f-83dc51323e04
+  run_type: incremental
+  started_at_utc: '2026-12-25T13:11:52.747664Z'
+  completed_at_utc: '2026-12-25T13:11:54.742706Z'
+  duration_seconds: 0.2790619190054713
+  exact_replay: false
+  replay_of_run_id: null
+  replay_of_manifest_id: null
+  input_snapshot_fingerprint: null
+pipeline:
+  name: chembl_target
+  provider: chembl
+  entity: target
+  version: 1.2.0
+  git_commit: c6297c9c1245db67ad52a254610103681b6c76c7
+  dependency_lock_hash: sha256:f93b12a18bc80fbcb314e72d2b6df0eb1a37ea68380009266c68c042eedab5a6
+  config_hash: 6a8095b7420636b3a974327ca695fd925fdfdc8a1d746c514f408f28317c43a7
+  resolved_config_hash: 6a8095b7420636b3a974327ca695fd925fdfdc8a1d746c514f408f28317c43a7
+  effective_config_hash: dd64baf07706604081b2b7a7b8ec1a8ec9c901a50595346331637a4be81ee6ec
+  effective_config_artifact_id: effective-config-2ee2fff5d56868f0
+  execution_fingerprint: 20e413b8f572bb7dcc1d8c55f977a6867508e762f3184d18d181e04d0e21ec11
+  contract_ref: chembl.target
+  contract_version: 3.7.0
+  contract_schema_hash: 8affb6e9b01671a709823afbc4d8f123554a1b66f838e02bf60eeaa60cd80488
+  dq_policy_ref: chembl.dq.v1
+  rule_bundle_version: dq-rules.v1.0
+  normalization_profile_ref: chembl.target
+  normalization_profile_version: 1.0.0
+  normalization_profile_hash: 9a849a1e565032c9773a8c4ad247c4ecfa608751ef95b3b23bc883af1fb384ff
+  dq_contract_compatibility_hash: no_dq_policies
+lineage:
+  source_batch_ids:
+  - 0cd5411f-c883-594a-bac4-57fd3aa60d37
+  bronze_paths:
+  - 2026-12-25/batch_2026-12-25_0cd5411f-c883-594a-bac4-57fd3aa60d37.jsonl.zst
+  transform_version: ''
+  transform_steps: []
+  source_tables: {}
+delta:
+  table_path: /agent/repos/BioactivityDataAcquisition/reports/local/15159-qual-composite-v37/data/output/silver/chembl/target
+  operation: merge
+  primary_key:
+  - target_id
+  partition_by:
+  - target_type
+  version_before: null
+  version_after: 22
+  files_added: 0
+  files_removed: 0
+  rows_inserted: 54
+  rows_updated: 0
+  rows_deleted: 0
+dq_summary:
+  total_records: 54
+  valid_records: 54
+  error_records: 0
+  warning_records: 0
+  error_rate: 0.0
+  column_metrics:
+    entity_id:
+      null_rate: 0.0
+      unique_count: 54
+      min: null
+      max: null
+      mean: null
+    content_hash:
+      null_rate: 0.0
+      unique_count: 54
+      min: null
+      max: null
+      mean: null
+    _index:
+      null_rate: 0.0
+      unique_count: 54
+      min: 11000.0
+      max: 11054.0
+      mean: 11026.592592592593
+    _dq_warn:
+      null_rate: 0.0
+      unique_count: 1
+      min: null
+      max: null
+      mean: null
+    _dq_error:
+      null_rate: 0.0
+      unique_count: 1
+      min: null
+      max: null
+      mean: null
+    target_id:
+      null_rate: 0.0
+      unique_count: 54
+      min: null
+      max: null
+      mean: null
+    pref_name:
+      null_rate: 0.0
+      unique_count: 52
+      min: null
+      max: null
+      mean: null
+    target_type:
+      null_rate: 0.0
+      unique_count: 1
+      min: null
+      max: null
+      mean: null
+    organism:
+      null_rate: 0.0
+      unique_count: 16
+      min: null
+      max: null
+      mean: null
+    taxonomy_id:
+      null_rate: 0.0
+      unique_count: 17
+      min: 485.0
+      max: 559292.0
+      mean: 44082.01851851852
+    organism_class:
+      null_rate: 0.0
+      unique_count: 3
+      min: null
+      max: null
+      mean: null
+    species_group_flag:
+      null_rate: 0.0
+      unique_count: 1
+      min: null
+      max: null
+      mean: null
+    target_description:
+      null_rate: 1.0
+      unique_count: 1
+      min: null
+      max: null
+      mean: null
+    target_components:
+      null_rate: 0.0
+      unique_count: 54
+      min: null
+      max: null
+      mean: null
+    target_component_synonyms:
+      null_rate: 0.0
+      unique_count: 52
+      min: null
+      max: null
+      mean: null
+    target_protein_synonyms:
+      null_rate: 0.0
+      unique_count: 52
+      min: null
+      max: null
+      mean: null
+    target_gene_synonyms:
+      null_rate: 0.0
+      unique_count: 51
+      min: null
+      max: null
+      mean: null
+    target_ec_numbers:
+      null_rate: 0.0
+      unique_count: 32
+      min: null
+      max: null
+      mean: null
+    target_xref_pdb_ids:
+      null_rate: 0.0
+      unique_count: 22
+      min: null
+      max: null
+      mean: null
+    target_xref_go_component:
+      null_rate: 0.0
+      unique_count: 47
+      min: null
+      max: null
+      mean: null
+    target_xref_go_function:
+      null_rate: 0.0
+      unique_count: 51
+      min: null
+      max: null
+      mean: null
+    target_xref_go_process:
+      null_rate: 0.0
+      unique_count: 52
+      min: null
+      max: null
+      mean: null
+    target_xref_hgnc_ids:
+      null_rate: 0.0
+      unique_count: 1
+      min: null
+      max: null
+      mean: null
+    target_xref_reactome_ids:
+      null_rate: 0.0
+      unique_count: 33
+      min: null
+      max: null
+      mean: null
+    target_xref_uniprot_ids:
+      null_rate: 0.0
+      unique_count: 54
+      min: null
+      max: null
+      mean: null
+    cross_references:
+      null_rate: 0.0
+      unique_count: 54
+      min: null
+      max: null
+      mean: null
+    component_accessions:
+      null_rate: 0.0
+      unique_count: 54
+      min: null
+      max: null
+      mean: null
+    primary_component_id:
+      null_rate: 0.0
+      unique_count: 54
+      min: 19405.0
+      max: 27911.0
+      mean: 25732.88888888889
+    component_ids:
+      null_rate: 0.0
+      unique_count: 54
+      min: null
+      max: null
+      mean: null
+    component_types:
+      null_rate: 0.0
+      unique_count: 1
+      min: null
+      max: null
+      mean: null
+    component_relationships:
+      null_rate: 0.0
+      unique_count: 1
+      min: null
+      max: null
+      mean: null
+    component_descriptions:
+      null_rate: 0.0
+      unique_count: 52
+      min: null
+      max: null
+      mean: null
+    iuphar_target_id:
+      null_rate: 0.5370370370370371
+      unique_count: 25
+      min: null
+      max: null
+      mean: null
+    iuphar_class:
+      null_rate: 0.5370370370370371
+      unique_count: 5
+      min: null
+      max: null
+      mean: null
+    iuphar_match_status:
+      null_rate: 0.0
+      unique_count: 2
+      min: null
+      max: null
+      mean: null
+    iuphar_annotation_status:
+      null_rate: 0.5370370370370371
+      unique_count: 2
+      min: null
+      max: null
+      mean: null
+    local_class:
+      null_rate: 0.25925925925925924
+      unique_count: 6
+      min: null
+      max: null
+      mean: null
+    effective_class:
+      null_rate: 0.037037037037037035
+      unique_count: 5
+      min: null
+      max: null
+      mean: null
+    effective_source:
+      null_rate: 0.0
+      unique_count: 5
+      min: null
+      max: null
+      mean: null
+    decision_status:
+      null_rate: 0.0
+      unique_count: 3
+      min: null
+      max: null
+      mean: null
+    target_class_profile_sha256:
+      null_rate: 0.0
+      unique_count: 1
+      min: null
+      max: null
+      mean: null
+    iuphar_type_raw:
+      null_rate: 1.0
+      unique_count: 1
+      min: null
+      max: null
+      mean: null
+    iuphar_source_completeness:
+      null_rate: 0.0
+      unique_count: 2
+      min: null
+      max: null
+      mean: null
+    iuphar_family_ids:
+      null_rate: 0.0
+      unique_count: 25
+      min: null
+      max: null
+      mean: null
+    iuphar_subclasses:
+      null_rate: 0.0
+      unique_count: 8
+      min: null
+      max: null
+      mean: null
+    iuphar_family_paths:
+      null_rate: 0.0
+      unique_count: 25
+      min: null
+      max: null
+      mean: null
+    local_status:
+      null_rate: 0.0
+      unique_count: 2
+      min: null
+      max: null
+      mean: null
+    local_subclasses:
+      null_rate: 0.0
+      unique_count: 1
+      min: null
+      max: null
+      mean: null
+    local_rule_ids:
+      null_rate: 0.0
+      unique_count: 12
+      min: null
+      max: null
+      mean: null
+    effective_subclasses:
+      null_rate: 0.0
+      unique_count: 13
+      min: null
+      max: null
+      mean: null
+    conflict_codes:
+      null_rate: 0.0
+      unique_count: 3
+      min: null
+      max: null
+      mean: null
+    classification_evidence_refs:
+      null_rate: 0.0
+      unique_count: 54
+      min: null
+      max: null
+      mean: null
+    iuphar_family_name:
+      null_rate: 1.0
+      unique_count: 1
+      min: null
+      max: null
+      mean: null
+    iuphar_family_id:
+      null_rate: 1.0
+      unique_count: 1
+      min: null
+      max: null
+      mean: null
+    iuphar_type_name:
+      null_rate: 1.0
+      unique_count: 1
+      min: null
+      max: null
+      mean: null
+    iuphar_type_index:
+      null_rate: 1.0
+      unique_count: 1
+      min: null
+      max: null
+      mean: null
+    target_working_subclass:
+      null_rate: 0.16666666666666666
+      unique_count: 14
+      min: null
+      max: null
+      mean: null
+    target_subgroup:
+      null_rate: 0.9259259259259259
+      unique_count: 4
+      min: null
+      max: null
+      mean: null
+    target_subclass_status:
+      null_rate: 0.0
+      unique_count: 3
+      min: null
+      max: null
+      mean: null
+    target_subclass_evidence:
+      null_rate: 0.0
+      unique_count: 54
+      min: null
+      max: null
+      mean: null
+    ec_top_level_categories:
+      null_rate: 0.0
+      unique_count: 9
+      min: null
+      max: null
+      mean: null
+    ec_assignment_status:
+      null_rate: 0.0
+      unique_count: 3
+      min: null
+      max: null
+      mean: null
+    ec_evidence:
+      null_rate: 0.0
+      unique_count: 54
+      min: null
+      max: null
+      mean: null
+    effective_subclass_projection_version:
+      null_rate: 0.0
+      unique_count: 1
+      min: null
+      max: null
+      mean: null
+  schema_drift: null
+  validation_passed: true
+  data_freshness_hours: null
+  rule_provenance: []
+output:
+  artifact_id: silver:chembl.target@22
+  record_count: 54
+  total_bytes: 0
+  content_hash: 1ddb82c7cbdb23cd6e942d411e69f0644b86dd39a64900fd562f42938506b420
+  lineage_fragment_id: silver:25e348ea8717
+  write_started_at: '2026-12-25T13:11:52.747664Z'
+  write_completed_at: '2026-12-25T13:11:54.742706Z'
+  composite_run_id: null
+  write_duration_ms: 1995
+output_ext:
+  delta_version_before: null
+  delta_version_after: 22
+environment:
+  hostname: cursor
+  python_version: 3.13.16
+  bioetl_version: 6.1.0
+dq_report_path: /agent/repos/BioactivityDataAcquisition/reports/local/15159-qual-composite-v37/data/output/silver/chembl/target/silver_chembl_target_dq_report.json
+governance: null
