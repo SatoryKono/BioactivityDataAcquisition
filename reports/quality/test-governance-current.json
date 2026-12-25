@@ -439,6 +439,13 @@
       "test_name": "test_accepts_exactly_one_delta_version"
     },
     {
+      "category": "helper_asserted",
+      "line": "226",
+      "path": "tests/unit/infrastructure/storage/test_target_v40_rollback_control_scope.py",
+      "rationale": "tests that delegate verification to check/validate/verify helper calls",
+      "test_name": "test_same_cohort_rollback_still_requires_scope_tables"
+    },
+    {
       "category": "intentional_no_exception_contract",
       "line": "118",
       "path": "tests/unit/infrastructure/storage/silver_writer/test_silver_writer_dq.py",
@@ -519,7 +526,7 @@
   "assertless_category_counts": {
     "architecture_helper_guard": 0,
     "benchmark_or_performance": 0,
-    "helper_asserted": 2,
+    "helper_asserted": 3,
     "intentional_no_exception_contract": 67,
     "weak_no_value": 0
   },
@@ -769,6 +776,12 @@
         "intentional_no_exception_contract": 1
       }
     },
+    "tests/unit/infrastructure/storage/test_target_v40_rollback_control_scope.py": {
+      "assertless_tests": 1,
+      "categories": {
+        "helper_asserted": 1
+      }
+    },
     "tests/unit/infrastructure/test_checkpoint.py": {
       "assertless_tests": 2,
       "categories": {
@@ -824,7 +837,7 @@
       }
     }
   },
-  "assertless_total_candidates": 69,
+  "assertless_total_candidates": 70,
   "budget_violations": [],
   "compatibility_examples": [],
   "compatibility_files": [],
@@ -1454,6 +1467,13 @@
         "test_name": "test_accepts_exactly_one_delta_version"
       },
       {
+        "category": "helper_asserted",
+        "line": "226",
+        "path": "tests/unit/infrastructure/storage/test_target_v40_rollback_control_scope.py",
+        "rationale": "tests that delegate verification to check/validate/verify helper calls",
+        "test_name": "test_same_cohort_rollback_still_requires_scope_tables"
+      },
+      {
         "category": "intentional_no_exception_contract",
         "line": "118",
         "path": "tests/unit/infrastructure/storage/silver_writer/test_silver_writer_dq.py",
@@ -1534,7 +1554,7 @@
     "assertless_category_counts": {
       "architecture_helper_guard": 0,
       "benchmark_or_performance": 0,
-      "helper_asserted": 2,
+      "helper_asserted": 3,
       "intentional_no_exception_contract": 67,
       "weak_no_value": 0
     },
@@ -1565,7 +1585,7 @@
       "tests/unit/infrastructure/test_storage_factory.py:820",
       "tests/unit/infrastructure/test_storage_factory.py:832"
     ],
-    "assertless_total_candidates": 69,
+    "assertless_total_candidates": 70,
     "compatibility_examples": [],
     "compatibility_files": [],
     "compatibility_test_files": 0,
@@ -1758,8 +1778,8 @@
         "test_*.py"
       ],
       "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-      "test_glob_file_count": 3767,
-      "test_python_file_count": 4050,
+      "test_glob_file_count": 3777,
+      "test_python_file_count": 4061,
       "top_level_directories": [
         "tests/architecture/",
         "tests/benchmarks/",
@@ -1800,16 +1820,16 @@
       "top_level_directory_count_including_pycache": 16
     },
     "top_duplicate_test_names": [],
-    "total_test_files": 3767,
-    "total_test_functions": 38002,
+    "total_test_files": 3777,
+    "total_test_functions": 38079,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "a8bf85262b7d52f8ecff3a7bd1abbef5c3a2ed253f73b3343fadb71f01250b90",
+  "source_tree_sha256": "93f5609a3a73245c068e13ac3c904bfd9816a628cf8609fb35f86640dbd250ec",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
-    "assertless_total_candidates": 69,
+    "assertless_total_candidates": 70,
     "compatibility_test_files": 0,
     "date_today_call_sites": 0,
     "duplicate_test_name_occurrences": 0,
@@ -1826,8 +1846,8 @@
       "test_*.py"
     ],
     "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-    "test_glob_file_count": 3767,
-    "test_python_file_count": 4050,
+    "test_glob_file_count": 3777,
+    "test_python_file_count": 4061,
     "top_level_directories": [
       "tests/architecture/",
       "tests/benchmarks/",
@@ -1868,8 +1888,8 @@
     "top_level_directory_count_including_pycache": 16
   },
   "top_duplicate_test_names": [],
-  "total_test_files": 3767,
-  "total_test_functions": 38002,
+  "total_test_files": 3777,
+  "total_test_functions": 38079,
   "unreviewed_assertion_bypass_count": 0,
   "uuid4_call_sites": 0
 }

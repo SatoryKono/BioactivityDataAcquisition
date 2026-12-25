@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "214497869e28d445c3c76c4b4e780c27963a5b0d",
+  "source_ref": "692b04cac8e97b49bdc94d11040c5a1438d69178",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_values.py": "Copies already-joined ChEMBL identity into canonical candidate columns when the schema placeholder is null. The change stays in memory and acquires no external resource.",
+    "src/bioetl/domain/normalization/target_owner_qualification.py": "Keeps the finalized owner projection in process memory and rejects a later replay that changes it. No file, client, or retained handle is acquired.",
+    "src/bioetl/domain/normalization/target_working_subclass_sync.py": "Reads joined identity aliases already present on the row before the owner write check. The comparison is in memory and acquires no external resource.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter_subclass_fields.py": "Seals the final owner write projection through the existing in-process qualification scope. No additional external handle is acquired.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_pins.py": "Validates CONTROL-ROLLBACK-SCOPE-2026-12-23 readback cohorts in pure in-memory helpers; opens no new filesystem, network, thread, or Delta handles."
+  }
+}

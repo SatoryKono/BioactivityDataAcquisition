@@ -548,7 +548,8 @@
         "tests/unit/domain/test_protein_class_target_type.py",
         "tests/unit/infrastructure/adapters/chembl/test_protein_classification_graph.py",
         "tests/unit/infrastructure/config/test_protein_class_target_type_loader.py",
-        "tests/unit/infrastructure/validation/test_chembl_target_protein_classification_bool.py"
+        "tests/unit/infrastructure/validation/test_chembl_target_protein_classification_bool.py",
+        "tests/unit/iuphar_target_class/test_chembl_protein_class_15155.py"
       ],
       "contract_yaml_contract_ref": "chembl.protein_class",
       "contract_yaml_contract_version": "1.0.0",
@@ -1092,6 +1093,7 @@
         "tests/unit/infrastructure/storage/test_target_v40_fresh_root_rehearsal.py",
         "tests/unit/infrastructure/storage/test_target_v40_operational_admission.py",
         "tests/unit/infrastructure/storage/test_target_v40_qualification.py",
+        "tests/unit/infrastructure/storage/test_target_v40_rollback_control_scope.py",
         "tests/unit/infrastructure/validation/test_chembl_target_protein_classification_bool.py",
         "tests/unit/iuphar_target_class/test_materialize_target_cascade_15101.py",
         "tests/unit/iuphar_target_class/test_rf000_target_classification.py",
@@ -1944,6 +1946,7 @@
         "tests/unit/infrastructure/storage/test_target_v40_fresh_root_rehearsal.py",
         "tests/unit/infrastructure/storage/test_target_v40_operational_admission.py",
         "tests/unit/infrastructure/storage/test_target_v40_qualification.py",
+        "tests/unit/infrastructure/storage/test_target_v40_rollback_control_scope.py",
         "tests/unit/infrastructure/validation/test_chembl_target_protein_classification_bool.py",
         "tests/unit/iuphar_target_class/test_materialize_target_cascade_15101.py",
         "tests/unit/iuphar_target_class/test_rf000_target_classification.py",
@@ -2857,7 +2860,8 @@
         "tests/unit/infrastructure/adapters/chembl/test_protein_classification_graph.py",
         "tests/unit/infrastructure/audit/test_other_protein_audit.py",
         "tests/unit/infrastructure/config/test_protein_class_target_type_loader.py",
-        "tests/unit/infrastructure/validation/test_chembl_target_protein_classification_bool.py"
+        "tests/unit/infrastructure/validation/test_chembl_target_protein_classification_bool.py",
+        "tests/unit/iuphar_target_class/test_chembl_protein_class_15155.py"
       ],
       "contract_yaml_contract_ref": "uniprot.protein",
       "contract_yaml_contract_version": "1.0.0",
@@ -2924,5 +2928,5 @@
     "gold_enabled": "Effective runtime state of pipeline.sink.gold.enabled after hierarchical config resolution; omitted enabled defaults to true. Never infer this from contract/Pandera availability or from unrelated flags such as filters.input_filter.enabled.",
     "missing_gold_enabled_count": "Runtime-enabled Gold rows whose contract parity_status is not covered."
   },
-  "snapshot_date": "2026-12-23"
+  "snapshot_date": "2026-12-25"
 }
