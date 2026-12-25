@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "214497869e28d445c3c76c4b4e780c27963a5b0d",
-  "source_ref": "692b04cac8e97b49bdc94d11040c5a1438d69178",
+  "catalog_ref": "c6a3e7ec9aac3c2c0af7a6a0214e962f6bcdb801",
+  "source_ref": "8040b2f9845146249654df2fde667d780fcbaf34",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_values.py": "Copies already-joined ChEMBL identity into canonical candidate columns when the schema placeholder is null. The change stays in memory and acquires no external resource.",
     "src/bioetl/domain/normalization/target_owner_qualification.py": "Keeps the finalized owner projection in process memory and rejects a later replay that changes it. No file, client, or retained handle is acquired.",
