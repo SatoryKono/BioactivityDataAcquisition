@@ -53,6 +53,11 @@ _RUNBOOK_14803 = "cc04323acb59d92db98ca28ba2da6536a46755a390ef137dd8612456183e8e
 _RUNBOOK_CURRENT = "231a8ffe56131bde5763ac57606f1af72ee9f074cb6b6f1f1dbd5e43f953f15e"  # pragma: allowlist secret
 _SNAPSHOT_MODELS_14803 = "a055c60d91d91e0c4b185dc342d0a7bb58b628d02de432e3dffec47f7e708985"  # pragma: allowlist secret
 _SNAPSHOT_MODELS_L2D = "8bf8d5a55449d81b32edff4c08cdbf8504adc17684410348d14486cbf2d802dd"  # pragma: allowlist secret
+_COMPOSITE_TARGET = "configs/composites/target.yaml"
+_COMPOSITE_TARGET_14803 = "803057210fa38f67f46dee0128b2003c48a6d93ef196a6bb99309a9d21ca6ec3"  # pragma: allowlist secret
+_COMPOSITE_TARGET_HIERARCHY = (  # pragma: allowlist secret
+    "4865fa387cedf5edb53e443c5e7bd6a2616515e618e6276165845424dfb5dbd5"
+)
 _INPUTS = MappingProxyType(
     {
         "reports/evidence/14803/protocol.md": (
@@ -124,6 +129,11 @@ _REPIN = MappingProxyType(
             _SNAPSHOT_MODELS_14803,
             _SNAPSHOT_MODELS_L2D,
             "RECHECKED_L2D_CANDIDATE_REGISTRATION",
+        ),
+        _COMPOSITE_TARGET: (
+            _COMPOSITE_TARGET_14803,
+            _COMPOSITE_TARGET_HIERARCHY,
+            "RECHECKED_PROTEIN_CLASS_HIERARCHY",
         ),
     }
 )
@@ -304,7 +314,7 @@ def _index(payload: bytes, count: int) -> dict[str, dict[str, str]]:
 
 
 def recheck_14803_blobs(root: Path) -> list[dict[str, str]]:
-    """Recheck every #14803 blob and name the two accounted re-pins."""
+    """Recheck every #14803 blob and name the accounted re-pins."""
     manifest = json.loads(
         read_pinned(
             root,
