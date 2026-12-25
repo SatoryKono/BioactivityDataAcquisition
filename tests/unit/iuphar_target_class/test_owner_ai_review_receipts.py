@@ -504,10 +504,12 @@ def test_mapped_evidence_for_another_protein_cannot_support_owner_operation(
     assert derived[target].verdict == "HOLD"
 
 
-def test_v40_ai_release_requires_complete_actual_artifact_set(
-    policy, monkeypatch, tmp_path
+def _v40_ai_review_release_case(
+    policy, monkeypatch, tmp_path, *, review_overrides=None
 ):
     review, gate, _, artifacts = _fixture(policy, monkeypatch)
+    if review_overrides:
+        review.update(review_overrides)
     blobs = (
         artifacts.blinded_archive,
         artifacts.case_map,
@@ -545,6 +547,15 @@ def test_v40_ai_release_requires_complete_actual_artifact_set(
     )
     release = SimpleNamespace(inputs=[write_ref])
     records = {"independent_review": independent, "owner_review_release": release}
+    return records, independent, scope
+
+
+def test_v40_ai_release_requires_complete_actual_artifact_set(
+    policy, monkeypatch, tmp_path
+):
+    records, independent, scope = _v40_ai_review_release_case(
+        policy, monkeypatch, tmp_path
+    )
     _validate_review_release(tmp_path, records, _OWNER_ACTOR, scope)
     independent.inputs.pop()
     with pytest.raises(ValueError, match="missing its separate exact source artifacts"):
@@ -554,45 +565,14 @@ def test_v40_ai_release_requires_complete_actual_artifact_set(
 def test_v40_operational_review_rejects_owner_instruction_without_release(
     policy, monkeypatch, tmp_path
 ):
-    review, gate, _, artifacts = _fixture(policy, monkeypatch)
-    blobs = (
-        artifacts.blinded_archive,
-        artifacts.case_map,
-        artifacts.authority_evidence,
-        artifacts.policy_approval,
-        artifacts.coordinator_attestation,
-        artifacts.ai_run_receipt,
-        artifacts.ai_primary_output,
-        artifacts.ai_card_evidence,
-        artifacts.ai_mapped_output,
-        artifacts.ai_mapped_evidence,
-        artifacts.ai_source_manifest,
-        artifacts.ai_source_bundle,
+    records, _, scope = _v40_ai_review_release_case(
+        policy,
+        monkeypatch,
+        tmp_path,
+        review_overrides={
+            "schema": "bioetl_owner_human_qualification_v1",
+            "authority": "OWNER-INSTRUCTION-2026-12-24",
+        },
     )
-
-    def reference(name, raw):
-        (tmp_path / name).write_bytes(raw)
-        return _EvidenceReference(path=name, sha256=_sha(raw))
-
-    review["schema"] = "bioetl_owner_human_qualification_v1"
-    review["authority"] = "OWNER-INSTRUCTION-2026-12-24"
-    review_ref = reference("review.json", _bytes(review))
-    write_ref = reference("write.json", _bytes(gate))
-    sources = [
-        reference(name, raw)
-        for name, raw in zip(ai.AI_ARTIFACT_FILES, blobs, strict=True)
-    ]
-    scope = SimpleNamespace(
-        config_root=str(_OWNER.parents[3]),
-        pins=SimpleNamespace(
-            profile_sha256=policy.profile_sha256,
-            candidate_admission_sha256=review["candidate_sha256"],
-        ),
-    )
-    independent = SimpleNamespace(
-        actor=_REVIEWER, authority=ai.AI_REVIEW_AUTHORITY, inputs=[review_ref, *sources]
-    )
-    release = SimpleNamespace(inputs=[write_ref])
-    records = {"independent_review": independent, "owner_review_release": release}
     with pytest.raises(ValueError, match="independent scientific release"):
         _validate_review_release(tmp_path, records, _OWNER_ACTOR, scope)

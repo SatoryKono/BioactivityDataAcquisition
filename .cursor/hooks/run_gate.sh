@@ -12,15 +12,15 @@ deny() {
     exit 2
 }
 
-run_python() {
-    if [ -f "$1" ]; then
-        exec "$1" "$GATE"
+for interpreter in \
+    "$ROOT/.venv-win/Scripts/python.exe" \
+    "$ROOT/.venv/Scripts/python.exe" \
+    "$ROOT/.venv/bin/python"
+do
+    if [ -f "$interpreter" ]; then
+        exec "$interpreter" "$GATE"
     fi
-}
-
-run_python "$ROOT/.venv-win/Scripts/python.exe"
-run_python "$ROOT/.venv/Scripts/python.exe"
-run_python "$ROOT/.venv/bin/python"
+done
 
 if command -v py >/dev/null 2>&1; then
     exec py -3 "$GATE"

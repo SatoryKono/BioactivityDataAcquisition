@@ -28,23 +28,14 @@ from bioetl.infrastructure.storage.target_v40_operational_receipt import (
 # Owner-approved CONTROL-ROLLBACK-SCOPE-2026-12-23. Receipt SHA-256:
 # 20a159bf2b338e26b9ab44cc2326d75cf70fc15182336c4ca73a3c80a6f46ee0
 # Limited native control rehearsal is not a full 10714/9142 legacy replay PASS.
+_COHORT_1000_SHA256 = "d52a275a088e28cfbaca191c71d0fdb2f366c8a8f60a5d775d980cec152bc42d"  # pragma: allowlist secret
+_COHORT_922_SHA256 = "e3edb3e5fb894fb5e415d9a1fbc7683768004bda0c585077b91ed204104f50cb"  # pragma: allowlist secret
+_V40_ROLLBACK_COHORT_MISMATCH = "V40 rollback legacy table cohorts differ"
 _CONTROL_ROLLBACK_COHORTS: Mapping[tuple[object, object], tuple[object, object]] = {
-    ("chembl", "silver"): (
-        1000,
-        "d52a275a088e28cfbaca191c71d0fdb2f366c8a8f60a5d775d980cec152bc42d",
-    ),
-    ("chembl", "gold"): (
-        922,
-        "e3edb3e5fb894fb5e415d9a1fbc7683768004bda0c585077b91ed204104f50cb",
-    ),
-    ("composite", "silver"): (
-        1000,
-        "d52a275a088e28cfbaca191c71d0fdb2f366c8a8f60a5d775d980cec152bc42d",
-    ),
-    ("composite", "gold"): (
-        1000,
-        "d52a275a088e28cfbaca191c71d0fdb2f366c8a8f60a5d775d980cec152bc42d",
-    ),
+    ("chembl", "silver"): (1000, _COHORT_1000_SHA256),
+    ("chembl", "gold"): (922, _COHORT_922_SHA256),
+    ("composite", "silver"): (1000, _COHORT_1000_SHA256),
+    ("composite", "gold"): (1000, _COHORT_1000_SHA256),
 }
 _READBACK_TEXT_FIELDS = (
     "delta_table_id",
@@ -300,12 +291,12 @@ def _require_control_readback(tables: object, *, marker: str) -> None:
         raise ValueError("V40 qualification baseline requires four tables")
     identity = {(table["owner"], table["layer"]): table for table in tables}
     if set(identity) != set(_CONTROL_ROLLBACK_COHORTS):
-        raise ValueError("V40 rollback legacy table cohorts differ")
+        raise ValueError(_V40_ROLLBACK_COHORT_MISMATCH)
     for role, expected in _CONTROL_ROLLBACK_COHORTS.items():
         table = identity[role]
         _require_readback_fields(table, marker=marker)
         if (table.get("row_count"), table.get("key_set_sha256")) != expected:
-            raise ValueError("V40 rollback legacy table cohorts differ")
+            raise ValueError(_V40_ROLLBACK_COHORT_MISMATCH)
 
 
 def _approved_control_rollback(candidate: object, legacy: object) -> bool:
@@ -348,7 +339,7 @@ def _verify_v40_legacy_binding(
     if not isinstance(tables, list) or len(tables) != 4:
         raise ValueError("V40 rollback legacy baseline is incomplete")
     if _table_cohorts(tables) != (expected_cohorts or _scope_cohorts(scope)):
-        raise ValueError("V40 rollback legacy table cohorts differ")
+        raise ValueError(_V40_ROLLBACK_COHORT_MISMATCH)
 
 
 def _verify_control_scope_rollback(
@@ -357,6 +348,8 @@ def _verify_control_scope_rollback(
     """Accept CONTROL-ROLLBACK-SCOPE-2026-12-23 without claiming full replay PASS."""
     if not isinstance(candidate, dict):
         raise ValueError("V40 native qualification baseline is missing")
+    if not isinstance(legacy, dict):
+        raise ValueError("V40 rollback legacy baseline is missing or invalid")
     _verify_v40_baseline_pins(scope, candidate, exact_paths=False)
     _verify_v40_legacy_binding(
         scope,
@@ -368,7 +361,7 @@ def _verify_control_scope_rollback(
         candidate.get("tables"), marker=EFFECTIVE_SUBCLASS_V4_VERSION
     )
     _require_control_readback(
-        legacy.get("tables") if isinstance(legacy, dict) else None,
+        legacy.get("tables"),
         marker=EFFECTIVE_SUBCLASS_VERSION,
     )
 

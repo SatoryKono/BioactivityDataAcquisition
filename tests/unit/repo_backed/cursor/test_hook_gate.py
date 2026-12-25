@@ -504,42 +504,68 @@ def _hook_event() -> str:
     )
 
 
-def test_hook_launcher_allows_git_status() -> None:
-    completed = subprocess.run(
-        ["/bin/sh", "-c", _HOOK_COMMAND],
+def _run_hook(
+    args: list[str], *, cwd: Path, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        args,
         input=_hook_event(),
         text=True,
         capture_output=True,
         check=False,
-        cwd=_ROOT,
+        cwd=cwd,
+        env=env,
     )
+
+
+def _write_isolated_hook_repo(isolated: Path) -> Path:
+    hooks = isolated / ".cursor" / "hooks"
+    hooks.mkdir(parents=True)
+    for src in (_LAUNCHER_PATH, _PS_LAUNCHER_PATH, _GATE_PATH):
+        (hooks / src.name).write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+    return hooks
+
+
+def _link_venv_win_python(isolated: Path) -> None:
+    venv_win = isolated / ".venv-win" / "Scripts"
+    venv_win.mkdir(parents=True)
+    (venv_win / "python.exe").symlink_to(Path(sys.executable).resolve())
+
+
+def _run_ps_launcher(
+    hooks: Path, *, cwd: Path, bindir: Path, home: Path
+) -> subprocess.CompletedProcess[str]:
+    pwsh = _pwsh()
+    assert pwsh is not None
+    return _run_hook(
+        [
+            pwsh,
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(hooks / "run_gate.ps1"),
+        ],
+        cwd=cwd,
+        env={"PATH": str(bindir), "HOME": str(home)},
+    )
+
+
+def test_hook_launcher_allows_git_status() -> None:
+    completed = _run_hook(["/bin/sh", "-c", _HOOK_COMMAND], cwd=_ROOT)
     assert completed.returncode == 0
     assert json.loads(completed.stdout)["permission"] == "allow"
 
 
 def test_hook_launcher_fail_closes_without_interpreter(tmp_path: Path) -> None:
     isolated = tmp_path / "repo"
-    hooks = isolated / ".cursor" / "hooks"
-    hooks.mkdir(parents=True)
-    (hooks / "run_gate.sh").write_text(
-        _LAUNCHER_PATH.read_text(encoding="utf-8"), encoding="utf-8"
-    )
-    (hooks / "run_gate.ps1").write_text(
-        _PS_LAUNCHER_PATH.read_text(encoding="utf-8"), encoding="utf-8"
-    )
-    (hooks / "gate.py").write_text(
-        _GATE_PATH.read_text(encoding="utf-8"), encoding="utf-8"
-    )
+    _write_isolated_hook_repo(isolated)
     bindir = tmp_path / "bin"
     bindir.mkdir()
     (bindir / "dirname").symlink_to("/bin/dirname")
     (bindir / "sh").symlink_to("/bin/sh")
-    completed = subprocess.run(
+    completed = _run_hook(
         ["/bin/sh", "-c", _HOOK_COMMAND],
-        input=_hook_event(),
-        text=True,
-        capture_output=True,
-        check=False,
         cwd=isolated,
         env={"PATH": str(bindir), "HOME": str(tmp_path)},
     )
@@ -555,31 +581,9 @@ def _pwsh() -> str | None:
 def test_powershell_hook_command_allows_git_status() -> None:
     pwsh = _pwsh()
     assert pwsh is not None
-    completed = subprocess.run(
-        [pwsh, "-NoProfile", "-Command", _HOOK_COMMAND],
-        input=_hook_event(),
-        text=True,
-        capture_output=True,
-        check=False,
-        cwd=_ROOT,
-    )
+    completed = _run_hook([pwsh, "-NoProfile", "-Command", _HOOK_COMMAND], cwd=_ROOT)
     assert completed.returncode == 0
     assert json.loads(completed.stdout)["permission"] == "allow"
-
-
-def _write_isolated_hook_repo(isolated: Path) -> Path:
-    hooks = isolated / ".cursor" / "hooks"
-    hooks.mkdir(parents=True)
-    (hooks / "run_gate.sh").write_text(
-        _LAUNCHER_PATH.read_text(encoding="utf-8"), encoding="utf-8"
-    )
-    (hooks / "run_gate.ps1").write_text(
-        _PS_LAUNCHER_PATH.read_text(encoding="utf-8"), encoding="utf-8"
-    )
-    (hooks / "gate.py").write_text(
-        _GATE_PATH.read_text(encoding="utf-8"), encoding="utf-8"
-    )
-    return hooks
 
 
 @pytest.mark.skipif(_pwsh() is None, reason="PowerShell is not installed")
@@ -590,17 +594,11 @@ def test_powershell_hook_command_uses_venv_win_without_path_python(
     assert pwsh is not None
     isolated = tmp_path / "repo"
     _write_isolated_hook_repo(isolated)
-    venv_win = isolated / ".venv-win" / "Scripts"
-    venv_win.mkdir(parents=True)
-    (venv_win / "python.exe").symlink_to(Path(sys.executable).resolve())
+    _link_venv_win_python(isolated)
     bindir = tmp_path / "bin"
     bindir.mkdir()
-    completed = subprocess.run(
+    completed = _run_hook(
         [pwsh, "-NoProfile", "-Command", _HOOK_COMMAND],
-        input=_hook_event(),
-        text=True,
-        capture_output=True,
-        check=False,
         cwd=isolated,
         env={"PATH": str(bindir), "HOME": str(tmp_path)},
     )
@@ -610,38 +608,12 @@ def test_powershell_hook_command_uses_venv_win_without_path_python(
 
 @pytest.mark.skipif(_pwsh() is None, reason="PowerShell is not installed")
 def test_powershell_launcher_uses_venv_win_without_path_python(tmp_path: Path) -> None:
-    pwsh = _pwsh()
-    assert pwsh is not None
     isolated = tmp_path / "repo"
-    hooks = isolated / ".cursor" / "hooks"
-    hooks.mkdir(parents=True)
-    (hooks / "run_gate.ps1").write_text(
-        _PS_LAUNCHER_PATH.read_text(encoding="utf-8"), encoding="utf-8"
-    )
-    (hooks / "gate.py").write_text(
-        _GATE_PATH.read_text(encoding="utf-8"), encoding="utf-8"
-    )
-    venv_win = isolated / ".venv-win" / "Scripts"
-    venv_win.mkdir(parents=True)
-    (venv_win / "python.exe").symlink_to(Path(sys.executable).resolve())
+    hooks = _write_isolated_hook_repo(isolated)
+    _link_venv_win_python(isolated)
     bindir = tmp_path / "bin"
     bindir.mkdir()
-    completed = subprocess.run(
-        [
-            pwsh,
-            "-NoProfile",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-File",
-            str(hooks / "run_gate.ps1"),
-        ],
-        input=_hook_event(),
-        text=True,
-        capture_output=True,
-        check=False,
-        cwd=isolated,
-        env={"PATH": str(bindir), "HOME": str(tmp_path)},
-    )
+    completed = _run_ps_launcher(hooks, cwd=isolated, bindir=bindir, home=tmp_path)
     assert completed.returncode == 0
     assert json.loads(completed.stdout)["permission"] == "allow"
 
@@ -650,17 +622,8 @@ def test_powershell_launcher_uses_venv_win_without_path_python(tmp_path: Path) -
 def test_powershell_launcher_uses_py_minus_3_without_path_python(
     tmp_path: Path,
 ) -> None:
-    pwsh = _pwsh()
-    assert pwsh is not None
     isolated = tmp_path / "repo"
-    hooks = isolated / ".cursor" / "hooks"
-    hooks.mkdir(parents=True)
-    (hooks / "run_gate.ps1").write_text(
-        _PS_LAUNCHER_PATH.read_text(encoding="utf-8"), encoding="utf-8"
-    )
-    (hooks / "gate.py").write_text(
-        _GATE_PATH.read_text(encoding="utf-8"), encoding="utf-8"
-    )
+    hooks = _write_isolated_hook_repo(isolated)
     bindir = tmp_path / "bin"
     bindir.mkdir()
     py_launcher = bindir / "py"
@@ -674,56 +637,17 @@ def test_powershell_launcher_uses_py_minus_3_without_path_python(
         encoding="utf-8",
     )
     py_launcher.chmod(0o755)
-    completed = subprocess.run(
-        [
-            pwsh,
-            "-NoProfile",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-File",
-            str(hooks / "run_gate.ps1"),
-        ],
-        input=_hook_event(),
-        text=True,
-        capture_output=True,
-        check=False,
-        cwd=isolated,
-        env={"PATH": str(bindir), "HOME": str(tmp_path)},
-    )
+    completed = _run_ps_launcher(hooks, cwd=isolated, bindir=bindir, home=tmp_path)
     assert completed.returncode == 0
     assert json.loads(completed.stdout)["permission"] == "allow"
 
 
 @pytest.mark.skipif(_pwsh() is None, reason="PowerShell is not installed")
 def test_powershell_launcher_fail_closes_without_interpreter(tmp_path: Path) -> None:
-    pwsh = _pwsh()
-    assert pwsh is not None
     isolated = tmp_path / "repo"
-    hooks = isolated / ".cursor" / "hooks"
-    hooks.mkdir(parents=True)
-    (hooks / "run_gate.ps1").write_text(
-        _PS_LAUNCHER_PATH.read_text(encoding="utf-8"), encoding="utf-8"
-    )
-    (hooks / "gate.py").write_text(
-        _GATE_PATH.read_text(encoding="utf-8"), encoding="utf-8"
-    )
+    hooks = _write_isolated_hook_repo(isolated)
     bindir = tmp_path / "bin"
     bindir.mkdir()
-    completed = subprocess.run(
-        [
-            pwsh,
-            "-NoProfile",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-File",
-            str(hooks / "run_gate.ps1"),
-        ],
-        input=_hook_event(),
-        text=True,
-        capture_output=True,
-        check=False,
-        cwd=isolated,
-        env={"PATH": str(bindir), "HOME": str(tmp_path)},
-    )
+    completed = _run_ps_launcher(hooks, cwd=isolated, bindir=bindir, home=tmp_path)
     assert completed.returncode == 2
     assert json.loads(completed.stdout)["permission"] == "deny"
