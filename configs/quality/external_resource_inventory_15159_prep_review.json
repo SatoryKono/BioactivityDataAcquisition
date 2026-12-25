@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "dd51120643fd68fa033188acb90d60bbf8d34b30",
-  "source_ref": "0ca45abafda0410c758a076edb08ab52cd43a78f",
+  "catalog_ref": "11bccd78b3db53178bc255b121c8b1c6b8561434",
+  "source_ref": "baddac2a74cb3c107b794bd70b2813f373b0f0f6",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_composite_lineage.py": "Copies qualified taxonomy and UniProt accession columns into nullable composite lineage anchors with in-memory Polars expressions. No file, network, or process acquisition.",
     "src/bioetl/composition/bootstrap/assembly/storage.py": "Calls the in-memory composite lineage fill before the existing V40 identity materializer returns. Existing writer constructors keep their ownership; only source line numbers move with the added import.",
