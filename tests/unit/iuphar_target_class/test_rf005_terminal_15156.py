@@ -108,6 +108,22 @@ def test_admitted_rules_require_matching_parent() -> None:
     assert rf005_function("Transporter", ("GO:0046933",)) == Hit(
         "F-type ATPases", 3, "GO:0046933|rf005"
     )
+    assert rf005_name("Ion Channel", ("P2X7 purinoceptor",)) == Hit(
+        "Ligand-gated ion channels", 1, "name|p2x"
+    )
+    assert rf005_name("Receptor", ("P2X7 purinoceptor",)) is None
+    assert rf005_name(
+        "Ion Channel", ("Sodium channel protein type 7 subunit alpha",)
+    ) == Hit("Voltage-gated ion channels", 1, "name|sodium channel protein")
+    assert rf005_function(
+        "Ion Channel", ("voltage-gated sodium channel activity",)
+    ) == Hit(
+        "Voltage-gated ion channels", 3, "voltage-gated sodium channel activity|rf005"
+    )
+    assert rf005_function("Receptor", ("GO:0015276",)) is None
+    assert rf005_domain("Ion Channel", ("PF00864",)) == Hit(
+        "Ligand-gated ion channels", 6, "PF00864"
+    )
 
 
 def test_abc_evidence_beats_transporter_mode(resolver: Resolver) -> None:
