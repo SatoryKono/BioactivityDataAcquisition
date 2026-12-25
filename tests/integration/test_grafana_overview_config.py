@@ -428,6 +428,8 @@ def test_overview_separates_saved_run_evidence_from_global_alerts() -> None:
             assert token in link["url"]
     domains = panels[9002]["gridPos"]
     identity = panels[9300]["gridPos"]
+    assert context == ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][99]
+    assert domains == ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][9002]
     assert 2005 not in panels
     assert summary["h"] == 5 and verdict["h"] == 5
     assert context["y"] == domains["y"] == summary["y"] + summary["h"]

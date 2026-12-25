@@ -756,6 +756,7 @@ function summarizeRequiredPanel(panel) {
   const {
     collectValueMappings,
     collectFieldFormats,
+    collectFieldNoValues,
   } = require('./capture_table_pages.cjs');
   const type = typeof panel.type === "string" ? panel.type : "unknown";
   return {
@@ -764,6 +765,7 @@ function summarizeRequiredPanel(panel) {
     type,
     ...managedCaptureVisualization(panel),
     noValue: panel.fieldConfig?.defaults?.noValue,
+    fieldNoValues: collectFieldNoValues(panel.fieldConfig),
     valueMappings: collectValueMappings(panel.fieldConfig),
     fieldFormats: collectFieldFormats(panel.fieldConfig),
     gridPos: summarizeFirstWindowPanel(panel).gridPos,
@@ -1914,7 +1916,17 @@ async function collectPanelContainment(page, dashboard) {
             missing: true,
           };
         }
-        const scroller = resolveScroller(container);
+        // TableNG wrap boxes can report a 3px nested overflow while the
+        // role=grid itself does not scroll. For tables, judge the grid.
+        // Nested overflow still fails when that grid actually scrolls.
+        const tableGrid =
+          panel.type === "table"
+            ? container.querySelector('[role="grid"]')
+            : null;
+        const scroller =
+          tableGrid && visible(tableGrid)
+            ? { element: tableGrid, selector: '[role="grid"]' }
+            : resolveScroller(container);
         const box = container.getBoundingClientRect();
         return {
           uid,

@@ -930,6 +930,20 @@ const page={locator:selector=>selector==='[data-viz-panel-key]'?{evaluateAll:asy
         ("<table>&amp;lt;</table>", "<", None, None),
         ("<table><unexpected>lost</unexpected></table>", "lost", None, None),
         ("unexpected", "value", None, None),
+        ("", "Not recorded", "VERIFIED_NO_VALUE_MAPPING", "noValue"),
+        ("", "SELECT RUN", None, None),
+        (
+            "1798207516052",
+            "2026-12-25 14:05 UTC+00:00",
+            "VERIFIED_TIME_FORMAT",
+            "time",
+        ),
+        (
+            "1798207516052",
+            "2026-12-25 14:06 UTC+00:00",
+            None,
+            None,
+        ),
     ],
 )
 def test_inspector_reads_dialog_and_separates_empty_mapping(
@@ -953,10 +967,11 @@ const page={getByRole:role=>role==='dialog'?dialog:{waitFor:async()=>{},click:as
   screenshot:async()=>Buffer.from('test')};
 const valueMappings=[{type:'value',raw:'Provider: run_preflight_provider_observation',
   display:'Provider: saved preflight observation'}];
-const fieldFormats=[{unit:'s',decimals:null}];
+const fieldFormats=[{unit:'s',decimals:null},{unit:'time:YYYY-MM-DD HH:mm [UTC]Z',decimals:null}];
+const fieldNoValues=['Not recorded'];
 captureInspectedValues(page,root,[{text:displayed,clipped:true,role:'gridcell'}],
  {dir:process.argv[2],index:1,outputDir:process.argv[2],pngEvidence:()=>({}),timeout:100,
-  noValue:'value',valueMappings,fieldFormats})
+  noValue:'value',fieldNoValues,valueMappings,fieldFormats})
  .then(results=>console.log(JSON.stringify({results})))
  .catch(error=>console.log(JSON.stringify({error:error.message})));
 """
@@ -999,6 +1014,13 @@ captureInspectedValues(page,root,[{text:displayed,clipped:true,role:'gridcell'}]
                 "display": displayed,
                 "type": "unit",
                 "unit": "s",
+            }
+        elif mapping_type == "time":
+            assert value["mapping"] == {
+                "raw": raw,
+                "display": displayed,
+                "type": "time",
+                "unit": "time:YYYY-MM-DD HH:mm [UTC]Z",
             }
 
 

@@ -197,13 +197,22 @@ function unitDisplayCandidates(raw, fmt) {
   return [...out];
 }
 
-function matchExactOrNoValue(observed, displayed, noValue) {
+function matchExactOrNoValue(observed, displayed, noValue, fieldNoValues) {
   if (observed === displayed) return {status: 'VERIFIED'};
-  if (observed === '' && noValue === displayed) {
-    return {
-      status: 'VERIFIED_NO_VALUE_MAPPING',
-      mapping: {raw: observed, display: displayed, type: 'noValue'},
-    };
+  // Empty Inspect is the raw missing value. Accept it only for the panel
+  // default noValue or an explicit field override such as "Not recorded".
+  // Arbitrary displayed text must still fail.
+  if (observed === '') {
+    const allowed = new Set(
+      [noValue, ...(Array.isArray(fieldNoValues) ? fieldNoValues : [])]
+        .filter(value => typeof value === 'string' && value !== ''),
+    );
+    if (allowed.has(displayed)) {
+      return {
+        status: 'VERIFIED_NO_VALUE_MAPPING',
+        mapping: {raw: observed, display: displayed, type: 'noValue'},
+      };
+    }
   }
   return null;
 }
@@ -247,6 +256,39 @@ function matchUnitFormat(observed, displayed, fieldFormats) {
   return null;
 }
 
+function pad2(value) {
+  return String(value).padStart(2, '0');
+}
+
+function formatGrafanaTime(epochMs, unit) {
+  if (typeof unit !== 'string' || !unit.startsWith('time:')) return null;
+  const date = new Date(epochMs);
+  if (Number.isNaN(date.getTime())) return null;
+  const stamp = `${date.getUTCFullYear()}-${pad2(date.getUTCMonth() + 1)}-${pad2(date.getUTCDate())} ${pad2(date.getUTCHours())}:${pad2(date.getUTCMinutes())}`;
+  if (unit === 'time:YYYY-MM-DD HH:mm') return stamp;
+  if (unit === 'time:YYYY-MM-DD HH:mm [UTC]Z') return `${stamp} UTC+00:00`;
+  return null;
+}
+
+function matchTimeFormat(observed, displayed, fieldFormats) {
+  const raw = String(observed).trim();
+  if (!/^\d{10,13}$/.test(raw)) return null;
+  let epochMs = Number(raw);
+  if (!Number.isFinite(epochMs)) return null;
+  if (raw.length <= 10) epochMs *= 1000;
+  const text = String(displayed).replace(/\s+/g, ' ').trim();
+  for (const fmt of fieldFormats || []) {
+    const formatted = formatGrafanaTime(epochMs, fmt?.unit);
+    if (formatted && formatted === text) {
+      return {
+        status: 'VERIFIED_TIME_FORMAT',
+        mapping: {raw: observed, display: displayed, type: 'time', unit: fmt.unit},
+      };
+    }
+  }
+  return null;
+}
+
 // Only the Overview markdown table has a known Inspect-to-text projection.
 // Plain IDs and labels can legitimately contain angle brackets.
 const tableTags = new Set([
@@ -279,8 +321,8 @@ function matchMarkupText(observed, displayed) {
   return {status: 'VERIFIED_MARKUP_TEXT'};
 }
 
-function inspectMatchesCell(observed, displayed, {noValue, valueMappings, fieldFormats}) {
-  const direct = matchExactOrNoValue(observed, displayed, noValue);
+function inspectMatchesCell(observed, displayed, {noValue, fieldNoValues, valueMappings, fieldFormats}) {
+  const direct = matchExactOrNoValue(observed, displayed, noValue, fieldNoValues);
   if (direct) return direct;
   const markup = matchMarkupText(observed, displayed);
   if (markup) return markup;
@@ -289,7 +331,25 @@ function inspectMatchesCell(observed, displayed, {noValue, valueMappings, fieldF
       || matchRegexMapping(observed, displayed, mapping);
     if (matched) return matched;
   }
-  return matchUnitFormat(observed, displayed, fieldFormats);
+  return matchUnitFormat(observed, displayed, fieldFormats)
+    || matchTimeFormat(observed, displayed, fieldFormats);
+}
+
+function collectFieldNoValues(fieldConfig) {
+  const values = [];
+  const seen = new Set();
+  const push = (value) => {
+    if (typeof value !== 'string' || value === '' || seen.has(value)) return;
+    seen.add(value);
+    values.push(value);
+  };
+  push(fieldConfig?.defaults?.noValue);
+  for (const override of fieldConfig?.overrides || []) {
+    for (const prop of override.properties || []) {
+      if (prop?.id === 'noValue') push(prop.value);
+    }
+  }
+  return values;
 }
 
 async function captureScrollTiles(page, root, {dir,index,outputDir,pngEvidence,timeout,inspect,observe}) {
@@ -340,7 +400,7 @@ function cellTextPattern(text) {
   return new RegExp('^' + text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`) + '(?:Inspect value)?$');
 }
 
-async function captureInspectedValues(page, root, cells, {dir,index,outputDir,pngEvidence,timeout,noValue,valueMappings,fieldFormats,seen,inspectCounter}) {
+async function captureInspectedValues(page, root, cells, {dir,index,outputDir,pngEvidence,timeout,noValue,fieldNoValues,valueMappings,fieldFormats,seen,inspectCounter}) {
   const results=[];
   const known = seen instanceof Set ? seen : new Set(seen || []);
   const counter = inspectCounter || {n: 0};
@@ -372,7 +432,7 @@ async function captureInspectedValues(page, root, cells, {dir,index,outputDir,pn
       const value=dialog.locator('pre');
       await value.waitFor({state:'visible',timeout});
       const observed=await value.innerText();
-      const match=inspectMatchesCell(observed, text, {noValue, valueMappings, fieldFormats});
+      const match=inspectMatchesCell(observed, text, {noValue, fieldNoValues, valueMappings, fieldFormats});
       if(!match)throw new Error('Inspect value differs from the captured table cell');
       counter.n += 1;
       const file=path.join(dir,`page-${index}-inspect-${counter.n}.png`);
@@ -634,6 +694,7 @@ async function captureTablePages(page, {dashboard, outputDir, pngEvidence, timeo
       const inspectOpts = {
         dir,index,outputDir,pngEvidence,timeout,
         noValue:panel.noValue,
+        fieldNoValues:panel.fieldNoValues || [],
         valueMappings:panel.valueMappings || [],
         fieldFormats:panel.fieldFormats || [],
         seen,inspectCounter,
@@ -932,6 +993,7 @@ module.exports={
   mergeInspected,
   collectValueMappings,
   collectFieldFormats,
+  collectFieldNoValues,
   inspectMatchesCell,
   pinRunCatalog,
   nativeCatalogRunIds,
