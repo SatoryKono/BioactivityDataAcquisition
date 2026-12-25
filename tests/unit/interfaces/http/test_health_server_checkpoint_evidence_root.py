@@ -17,7 +17,7 @@ from bioetl.application.services.evidence_location.resolver import (
 from bioetl.application.services.run_reports.evidence_location_paths import (
     default_evidence_root_alias_registry,
 )
-from bioetl.composition.bootstrap.assembly.health_server_checkpoint import (
+from bioetl.composition.bootstrap.assembly.checkpoint import (
     checkpoint_port_for_selected_run,
 )
 from bioetl.composition.control_plane_paths import FileEvidenceReadContextFactory

@@ -11,11 +11,18 @@ Note:
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 from bioetl.application.observability.control_plane_evidence import (
     ControlPlaneEvidenceService,
 )
+from bioetl.application.services.evidence_location.resolver import (
+    EvidenceLocationResolver,
+)
 from bioetl.application.services.run_reports.paths import resolve_report_root
+from bioetl.domain.control_plane.run_evidence_location import (
+    EvidenceLocationLookupCode,
+)
 from bioetl.domain.ports import MetricsPort, RawRunManifestInspectionPort
 from bioetl.infrastructure.control_plane.file_archive_store import FileArchiveStore
 from bioetl.infrastructure.control_plane.file_artifact_lifecycle_store import (
@@ -57,6 +64,7 @@ __all__ = [
     "bootstrap_checkpoint_compatibility_service",
     "bootstrap_composite_checkpoint_writer",
     "bootstrap_quarantine_adapter",
+    "checkpoint_port_for_selected_run",
 ]
 
 
@@ -212,3 +220,36 @@ def bind_selected_evidence_validation(
         replay_object_verifier=context.replay_object_verifier,
         validation_service=validation_service,
     )
+
+
+def checkpoint_port_for_selected_run(
+    resolver: EvidenceLocationResolver,
+) -> Callable[[str, str, str | None], CheckpointPort | None]:
+    """Open the checkpoint store that belongs to the selected run evidence root."""
+    cache: dict[Path, CheckpointPort] = {}
+
+    def _resolve(
+        pipeline: str,
+        run_id: str,
+        runtime_source_id: str | None,
+    ) -> CheckpointPort | None:
+        result = resolver.resolve(
+            kind="pipeline",
+            owner=pipeline,
+            run_id=run_id,
+            expected_runtime_source_id=runtime_source_id,
+        )
+        if result.code in {
+            EvidenceLocationLookupCode.LOCATION_INVALID,
+            EvidenceLocationLookupCode.IDENTITY_CONFLICT,
+        }:
+            raise ValueError("Selected checkpoint evidence location is unavailable")
+        if not result.is_open or result.data_root is None:
+            return None
+        cached = cache.get(result.data_root)
+        if cached is None:
+            cached = bootstrap_checkpoint_adapter("", data_root=result.data_root)
+            cache[result.data_root] = cached
+        return cached
+
+    return _resolve

@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from bioetl.composition.bootstrap.assembly.health_server_checkpoint import (
+from bioetl.composition.bootstrap.assembly.checkpoint import (
     checkpoint_port_for_selected_run,
 )
 

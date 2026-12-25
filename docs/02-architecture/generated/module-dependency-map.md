@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2911`
-- Internal import edges (raw): `10158`
+- Scanned modules: `2910`
+- Internal import edges (raw): `10156`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -24,8 +24,8 @@ flowchart LR
     application -->|1761 OK| application
     application -->|1223 OK| domain
     composition -->|282 OK| application
-    composition -->|708 OK| composition
-    composition -->|350 OK| domain
+    composition -->|707 OK| composition
+    composition -->|349 OK| domain
     composition -->|406 OK| infrastructure
     domain -->|1574 OK| domain
     infrastructure -->|1003 OK| domain
@@ -43,8 +43,8 @@ flowchart LR
 | `application`    | `application`    |    1761 | allowed |
 | `application`    | `domain`         |    1223 | allowed |
 | `composition`    | `application`    |     282 | allowed |
-| `composition`    | `composition`    |     708 | allowed |
-| `composition`    | `domain`         |     350 | allowed |
+| `composition`    | `composition`    |     707 | allowed |
+| `composition`    | `domain`         |     349 | allowed |
 | `composition`    | `infrastructure` |     406 | allowed |
 | `domain`         | `domain`         |    1574 | allowed |
 | `infrastructure` | `domain`         |    1003 | allowed |
@@ -78,8 +78,8 @@ flowchart LR
 | `composition.runtime_builders` | `domain.control_plane`         |      42 |
 | `application.composite`        | `domain.exceptions`            |      39 |
 | `infrastructure.control_plane` | `domain.control_plane`         |      39 |
-| `composition.bootstrap`        | `domain.ports`                 |      37 |
 | `composition.factories`        | `domain.ports`                 |      37 |
+| `composition.bootstrap`        | `domain.ports`                 |      36 |
 | `infrastructure.storage`       | `domain.models`                |      36 |
 | `interfaces.cli`               | `application.services`         |      35 |
 | `interfaces.http`              | `domain.control_plane`         |      33 |
