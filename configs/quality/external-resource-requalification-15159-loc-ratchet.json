@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "7511ea4406cc3019a89b688f26c8123283bb17a2",
+  "source_ref": "bb75794d42ea264df6bad1424860d274baba22c9",
+  "source_reviews": {
+    "src/bioetl/composition/bootstrap/runtime/_dependency_runner_support.py": "Restores the previous in-memory dependency-runner helpers. The hierarchy-dictionary fetch policy moved to filter extraction and still acquires no external resource.",
+    "src/bioetl/composition/bootstrap/runtime/composite_filter_extraction_service.py": "Clears composite fetch filters for chembl_protein_class before a leaf-key filter is built. The change stays in-memory and acquires no external resource.",
+    "src/bioetl/composition/bootstrap/runtime/runner_factory_builder_service.py": "Removes the local hierarchy-dictionary call so the module stays under the 250 LOC ratchet. Filter clearing now happens in the existing extractor and acquires no external resource."
+  }
+}
