@@ -372,7 +372,8 @@ reports/quality/coderabbit/**/auth.*
 .agents/skills/*/*
 !.agents/skills/*/SKILL.md
 # Cursor state stays local. Project hooks are the curated tracked slice:
-# .cursor/hooks.json and .cursor/hooks/gate.py. Rules, MCP, and skills
+# .cursor/hooks.json, .cursor/hooks/gate.py, and the fail-closed launchers
+# .cursor/hooks/run_gate.sh / run_gate.ps1. Rules, MCP, and skills
 # remain machine-local and are not loaded from git.
 .cursor/
 !/.cursor/
@@ -381,6 +382,8 @@ reports/quality/coderabbit/**/auth.*
 !/.cursor/hooks/
 /.cursor/hooks/*
 !/.cursor/hooks/gate.py
+!/.cursor/hooks/run_gate.sh
+!/.cursor/hooks/run_gate.ps1
 .sonarlint/
 .trae/
 .windsurf/

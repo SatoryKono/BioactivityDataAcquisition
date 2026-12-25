@@ -6,7 +6,7 @@
 ## Summary
 
 - Scanned modules: `2911`
-- Internal import edges (raw): `10161`
+- Internal import edges (raw): `10163`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -28,7 +28,7 @@ flowchart LR
     composition -->|349 OK| domain
     composition -->|407 OK| infrastructure
     domain -->|1576 OK| domain
-    infrastructure -->|1004 OK| domain
+    infrastructure -->|1006 OK| domain
     infrastructure -->|2072 OK| infrastructure
     interfaces -->|89 OK| application
     interfaces -->|64 OK| composition
@@ -47,7 +47,7 @@ flowchart LR
 | `composition`    | `domain`         |     349 | allowed |
 | `composition`    | `infrastructure` |     407 | allowed |
 | `domain`         | `domain`         |    1576 | allowed |
-| `infrastructure` | `domain`         |    1004 | allowed |
+| `infrastructure` | `domain`         |    1006 | allowed |
 | `infrastructure` | `infrastructure` |    2072 | allowed |
 | `interfaces`     | `application`    |      89 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
@@ -85,10 +85,10 @@ flowchart LR
 | `composition.bootstrap`        | `application.composite`        |      33 |
 | `interfaces.http`              | `domain.control_plane`         |      33 |
 | `composition.bootstrap`        | `infrastructure.control_plane` |      32 |
+| `infrastructure.storage`       | `domain.normalization`         |      32 |
 | `application.core`             | `domain.ports`                 |      31 |
 | `infrastructure.storage`       | `domain.medallion`             |      31 |
 | `composition.factories`        | `infrastructure.adapters`      |      30 |
-| `infrastructure.storage`       | `domain.normalization`         |      30 |
 | `infrastructure.adapters`      | `domain.exceptions`            |      29 |
 | `application.core`             | `domain.normalization`         |      28 |
 | `composition.runtime_builders` | `infrastructure.config`        |      26 |

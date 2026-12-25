@@ -3,24 +3,24 @@
   "hooks": {
     "beforeShellExecution": [
       {
-        "command": "python .cursor/hooks/gate.py",
+        "command": "echo `# <#` >/dev/null\nsh .cursor/hooks/run_gate.sh\nexit $?\n: <<'POLYEOF' #> > $null\n$hostPath = (Get-Process -Id $PID).Path\n$hookInput = @($input)\nif ($hookInput.Count -gt 0) {\n  $hookInput | & $hostPath -NoProfile -ExecutionPolicy Bypass -File .cursor/hooks/run_gate.ps1\n} else {\n  & $hostPath -NoProfile -ExecutionPolicy Bypass -File .cursor/hooks/run_gate.ps1\n}\nif ($null -eq $LASTEXITCODE) { exit 1 } else { exit $LASTEXITCODE }\nPOLYEOF\n",
         "failClosed": true
       }
     ],
     "preToolUse": [
       {
-        "command": "python .cursor/hooks/gate.py",
+        "command": "echo `# <#` >/dev/null\nsh .cursor/hooks/run_gate.sh\nexit $?\n: <<'POLYEOF' #> > $null\n$hostPath = (Get-Process -Id $PID).Path\n$hookInput = @($input)\nif ($hookInput.Count -gt 0) {\n  $hookInput | & $hostPath -NoProfile -ExecutionPolicy Bypass -File .cursor/hooks/run_gate.ps1\n} else {\n  & $hostPath -NoProfile -ExecutionPolicy Bypass -File .cursor/hooks/run_gate.ps1\n}\nif ($null -eq $LASTEXITCODE) { exit 1 } else { exit $LASTEXITCODE }\nPOLYEOF\n",
         "failClosed": true
       }
     ],
     "sessionStart": [
       {
-        "command": "python .cursor/hooks/gate.py"
+        "command": "echo `# <#` >/dev/null\nsh .cursor/hooks/run_gate.sh\nexit $?\n: <<'POLYEOF' #> > $null\n$hostPath = (Get-Process -Id $PID).Path\n$hookInput = @($input)\nif ($hookInput.Count -gt 0) {\n  $hookInput | & $hostPath -NoProfile -ExecutionPolicy Bypass -File .cursor/hooks/run_gate.ps1\n} else {\n  & $hostPath -NoProfile -ExecutionPolicy Bypass -File .cursor/hooks/run_gate.ps1\n}\nif ($null -eq $LASTEXITCODE) { exit 1 } else { exit $LASTEXITCODE }\nPOLYEOF\n"
       }
     ],
     "postToolUse": [
       {
-        "command": "python .cursor/hooks/gate.py"
+        "command": "echo `# <#` >/dev/null\nsh .cursor/hooks/run_gate.sh\nexit $?\n: <<'POLYEOF' #> > $null\n$hostPath = (Get-Process -Id $PID).Path\n$hookInput = @($input)\nif ($hookInput.Count -gt 0) {\n  $hookInput | & $hostPath -NoProfile -ExecutionPolicy Bypass -File .cursor/hooks/run_gate.ps1\n} else {\n  & $hostPath -NoProfile -ExecutionPolicy Bypass -File .cursor/hooks/run_gate.ps1\n}\nif ($null -eq $LASTEXITCODE) { exit 1 } else { exit $LASTEXITCODE }\nPOLYEOF\n"
       }
     ]
   }
