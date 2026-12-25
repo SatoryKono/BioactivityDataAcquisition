@@ -205,6 +205,10 @@ def test_terminal_observability_contract_paths_route_to_owning_tests() -> None:
             "tests/architecture/test_observability_docs_drift.py",
         ),
         (
+            "docs/04-reference/observability/alerting-guide.md",
+            "tests/integration/test_prometheus_rules_config.py",
+        ),
+        (
             "tests/fixtures/golden/observability/prometheus_metric_inventory.json",
             "tests/unit/infrastructure/observability/test_metrics_golden.py",
         ),
