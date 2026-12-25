@@ -128,7 +128,12 @@ def test_two_clean_builds_match_committed_evidence() -> None:
         ]
         == "RECHECKED_L2D_CANDIDATE_REGISTRATION"
     )
-    assert sum(row["status"] == "MATCH" for row in recheck.values()) == 19
+    assert recheck["configs/composites/target.yaml"]["status"] == "REPINNED"
+    assert (
+        recheck["configs/composites/target.yaml"]["reason"]
+        == "RECHECKED_PROTEIN_CLASS_HIERARCHY"
+    )
+    assert sum(row["status"] == "MATCH" for row in recheck.values()) == 18
     assert summary["versions"]["gold"]["version"] == 13
     assert summary["versions"]["chembl"] == 37
 
