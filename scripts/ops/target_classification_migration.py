@@ -1456,6 +1456,81 @@ def _load_rf113_reserve(
     )
 
 
+def _qualification_physical_readback(
+    kind: str,
+    destinations: dict[str, tuple[Path, Path]],
+    physical: str,
+    exit_code: int,
+) -> tuple[str, dict[str, object]]:
+    """Re-read written V4 tables while the owner seals are still live."""
+    if physical != "4.0.0" or exit_code != 0:
+        return "NOT_RUN", {}
+    from deltalake import DeltaTable
+
+    from bioetl.domain.normalization.target_composite_gold_validation import (
+        valid_projected_effective_subclasses,
+    )
+    from bioetl.domain.normalization.target_effective_subclass import (
+        valid_effective_subclasses,
+    )
+    from bioetl.domain.normalization.target_family_subclass_catalog import (
+        EFFECTIVE_SUBCLASS_V4_VERSION,
+    )
+
+    layers: list[tuple[str, Path, str, bool]] = [
+        ("target_silver", destinations["chembl"][0], "target_silver", False),
+        ("target_gold", destinations["chembl"][1], "target_gold", False),
+    ]
+    if kind == "composite":
+        layers.extend(
+            (
+                (
+                    "composite_silver",
+                    destinations["composite"][0],
+                    "composite_silver_classification_projection",
+                    False,
+                ),
+                (
+                    "composite_gold",
+                    destinations["composite"][1],
+                    "composite_gold_classification_projection",
+                    True,
+                ),
+            )
+        )
+    detail: dict[str, object] = {}
+    failed = False
+    for name, path, owner_layer, projected in layers:
+        if not (path / "_delta_log").is_dir():
+            return "NOT_RUN", {"missing": name}
+        frame = DeltaTable(str(path)).to_pandas(engine="datafusion")
+        if "_is_current" in frame.columns:
+            frame = frame[frame["_is_current"].fillna(False)]
+        records = (
+            frame.astype(object).where(frame.notna(), None).to_dict(orient="records")
+        )
+        bad: list[str] = []
+        check = (
+            valid_projected_effective_subclasses
+            if projected
+            else valid_effective_subclasses
+        )
+        for record in records:
+            if not check(
+                record,
+                projection_version=EFFECTIVE_SUBCLASS_V4_VERSION,
+                owner_layer=owner_layer,
+            ):
+                bad.append(str(record.get("target_id")))
+        detail[name] = {
+            "rows": len(records),
+            "failed": len(bad),
+            "sample_failed": bad[:8],
+        }
+        failed = failed or bool(bad) or not records
+    return ("FAIL" if failed else "PASS"), detail
+
+
 def _write_owner_qualification_audit(
     root: Path,
     scope: OwnerQualification,
@@ -1464,6 +1539,8 @@ def _write_owner_qualification_audit(
     kind: str,
     scope_pins: tuple[str, str] | None = None,
     reserve_pins: tuple[str, str] | None = None,
+    physical_readback: str = "NOT_RUN",
+    physical_readback_detail: dict[str, object] | None = None,
 ) -> None:
     """Record actual per-layer dispositions after the isolated invocation."""
     from bioetl.domain.normalization.target_owner_projection import (
@@ -1518,7 +1595,8 @@ def _write_owner_qualification_audit(
                 "write_admission_sha256": pins[1],
                 "exit_code": exit_code,
                 "production_cutover": False,
-                "physical_readback": "NOT_RUN",
+                "physical_readback": physical_readback,
+                "physical_readback_detail": physical_readback_detail or {},
                 "dispositions": dispositions,
                 **scope_audit,
             },
@@ -1622,7 +1700,13 @@ def _run_subclass_qualification(
             table_contract=physical,
         )
     with qualification, owner_context as owner_scope:
-        exit_code = int(cli.main(args=command, standalone_mode=False) or 0)
+        # run-composite exits through sys.exit. Qualification must keep that
+        # code and still write the owner audit after the isolated invocation.
+        try:
+            exit_code = int(cli.main(args=command, standalone_mode=False) or 0)
+        except SystemExit as exc:
+            code = exc.code
+            exit_code = 0 if code is None else int(code)
         if owner_scope is not None:
             from bioetl.domain.normalization.target_owner_rf003 import (
                 qualification_sha256,
@@ -1646,6 +1730,9 @@ def _run_subclass_qualification(
                     )
                 )
                 audit_pins = (digest, digest)
+            readback, readback_detail = _qualification_physical_readback(
+                kind, destinations, physical, exit_code
+            )
             _write_owner_qualification_audit(
                 root,
                 owner_scope,
@@ -1654,6 +1741,8 @@ def _run_subclass_qualification(
                 kind,
                 scope_pins,
                 reserve_pins,
+                readback,
+                readback_detail,
             )
         return exit_code
 

@@ -10,9 +10,15 @@ from pathlib import Path
 
 import pytest
 
+from bioetl.domain.entities.target_classification_boundary import (
+    TargetClassificationInput,
+)
 from bioetl.domain.normalization.target_candidate_policy import CandidatePolicy
 from bioetl.domain.normalization.target_effective_subclass import (
     valid_effective_subclasses,
+)
+from bioetl.domain.normalization.target_subclass_decision import (
+    valid_subclass_decision,
 )
 from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_VERSION,
@@ -166,34 +172,45 @@ def test_live_v4_overlap_keeps_nullable_when_before_state_is_stale(runtime):
     forms = _forms()
     keys = _overlap_ids()
     outcomes = Counter()
-    for key in keys:
-        business = _form_business(forms[key])
-        original = (
-            runtime["v37"]
-            .classify_record(
+    policy, raw, _reviews_by_id = _reviews()
+    with human_owner_qualification(raw, policy):
+        for key in keys:
+            business = _form_business(forms[key])
+            original = (
+                runtime["v37"]
+                .classify_record(
+                    business,
+                    input_row_id=key,
+                    run_id="overlap-live",
+                    run_started_at=_TIME,
+                )
+                .projection
+            )
+            result = runtime["v4"].classify_record(
                 business, input_row_id=key, run_id="overlap-live", run_started_at=_TIME
             )
-            .projection
-        )
-        projection = (
-            runtime["v4"]
-            .classify_record(
-                business, input_row_id=key, run_id="overlap-live", run_started_at=_TIME
+            projection = result.projection
+            assert all(
+                projection[field] == original[field]
+                for field in original
+                if field.startswith("iuphar_") or field == "decision_status"
             )
-            .projection
-        )
-        assert all(
-            projection[field] == original[field]
-            for field in original
-            if field.startswith("iuphar_") or field == "decision_status"
-        )
-        evidence = json.loads(str(projection["target_subclass_evidence"]))
-        disposition = evidence.get("owner_review_disposition", {})
-        outcomes[str(disposition.get("disposition") or "UNQUALIFIED")] += 1
-        assert "owner_admission" not in evidence
-        assert projection["target_working_subclass"] is None
-        assert evidence["owner_review_hold"]["blocked_evidence"]
-        assert evidence["candidate_step8"]["decision"] == "preserve_nullable"
+            evidence = json.loads(str(projection["target_subclass_evidence"]))
+            disposition = evidence.get("owner_review_disposition", {})
+            outcomes[str(disposition.get("disposition") or "UNQUALIFIED")] += 1
+            assert "owner_admission" not in evidence
+            assert projection["target_working_subclass"] is None
+            assert evidence["owner_review_hold"]["blocked_evidence"]
+            assert evidence["candidate_step8"]["decision"] == "preserve_nullable"
+            runtime["v4"].verify_candidate_decision(
+                TargetClassificationInput(key, business),
+                result,
+                "overlap-live",
+                _TIME,
+            )
+            after = {**business, **projection}
+            assert valid_subclass_decision(after, owner_layer="target_silver")
+            assert not valid_subclass_decision(after)
     assert outcomes == {"CONFLICT_HOLD": 71}
 
 

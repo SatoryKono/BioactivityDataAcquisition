@@ -53,6 +53,7 @@ class OwnerQualification:
     scope_dispositions: dict[str, dict[str, dict[str, object]]] = field(
         default_factory=dict
     )
+    _finalized: dict[str, set[str]] = field(default_factory=dict, repr=False)
     _lock: LockType = field(default_factory=Lock, repr=False)
 
     def record(
@@ -88,6 +89,8 @@ class OwnerQualification:
         projection = owner_seal_fields(row)
         with self._lock:
             for layer in layers:
+                if target in self._finalized.get(layer, ()):
+                    continue
                 rows = self.sealed.setdefault(layer, {})
                 expected = rows.get(target)
                 if expected is not None and expected != projection:
@@ -95,6 +98,21 @@ class OwnerQualification:
                         "Owner projection changed during qualification replay"
                     )
                 rows[target] = MappingProxyType(deepcopy(projection))
+
+    def publish_final(self, layers: tuple[str, ...], target: str, row: Row) -> None:
+        """Seal the write projection after cascade and keep later replay identical."""
+        projection = owner_seal_fields(row)
+        with self._lock:
+            for layer in layers:
+                rows = self.sealed.setdefault(layer, {})
+                finalized = self._finalized.setdefault(layer, set())
+                expected = rows.get(target)
+                if target in finalized and expected != projection:
+                    raise ValueError(
+                        "Owner projection changed during qualification replay"
+                    )
+                rows[target] = MappingProxyType(deepcopy(projection))
+                finalized.add(target)
 
 
 _ACTIVE: ContextVar[OwnerQualification | None] = ContextVar(
