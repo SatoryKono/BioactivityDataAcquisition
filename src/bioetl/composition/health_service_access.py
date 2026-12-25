@@ -10,8 +10,16 @@ from typing import TYPE_CHECKING, cast
 from bioetl.composition import _resource_management, _services
 from bioetl.composition.factories.pipeline import _preflight_health_monitor
 from bioetl.composition.runtime_builders.config_access import get_settings
+from bioetl.domain.ports import MetricsPort
 from bioetl.infrastructure.checkpoint.metrics_rehydrate import (
     rehydrate_checkpoint_metrics,
+)
+from bioetl.infrastructure.observability.live_counter_forward import (
+    disable_live_counter_forward as _disable_live_counter_forward,
+)
+from bioetl.infrastructure.observability.live_counter_ingest import (
+    apply_live_counter_ingest as _apply_live_counter_ingest,
+    peer_is_allowed as _peer_is_allowed,
 )
 from bioetl.infrastructure.time import SystemClock
 
@@ -25,7 +33,6 @@ if TYPE_CHECKING:
     from bioetl.composition._resource_management import (
         QuarantineRuntimeServiceProtocol as _QuarantineRuntimeServiceProtocol,
     )
-    from bioetl.domain.ports import MetricsPort
 
     HealthServerDependencies = _HealthServerDependencies
     HealthServerDependenciesProtocol = _HealthServerDependencies
@@ -36,11 +43,14 @@ else:
     QuarantineRuntimeServiceProtocol = object
 
 __all__ = [
+    "apply_live_counter_ingest",
+    "disable_live_counter_forward",
     "get_bronze_cleanup_service",
     "get_health_server_dependencies",
     "get_health_service",
     "get_quarantine_runtime_service",
     "get_quarantine_service",
+    "live_counter_peer_is_allowed",
     "rehydrate_checkpoint_gauges",
     "rehydrate_provider_health_gauges",
 ]
@@ -90,3 +100,21 @@ def rehydrate_checkpoint_gauges(metrics: MetricsPort) -> int:
 def get_bronze_cleanup_service() -> BronzeCleanupServiceProtocol:
     """Load Bronze cleanup through the ops/health owner seam (#9620)."""
     return _services.get_bronze_cleanup_service()
+
+
+def apply_live_counter_ingest(
+    metrics: MetricsPort | None,
+    body: bytes,
+) -> tuple[int, str]:
+    """Apply one CLI live-counter payload through the health composition seam."""
+    return _apply_live_counter_ingest(metrics, body)
+
+
+def live_counter_peer_is_allowed(host: str) -> bool:
+    """Return whether a health ingest peer is loopback or private."""
+    return _peer_is_allowed(host)
+
+
+def disable_live_counter_forward() -> None:
+    """Stop CLI forwarding after this process becomes the scrape listener."""
+    _disable_live_counter_forward()

@@ -23,6 +23,9 @@ class _RouteRequestSupport(Protocol):
         self,
         writer: asyncio.StreamWriter,
         path: str,
+        *,
+        method: str = "GET",
+        body: bytes = b"",
     ) -> None: ...
 
 
@@ -91,13 +94,22 @@ class HealthServerHTTPMixin:
             await self._send_response(writer, 400, "Bad Request")
             return
 
-        authorization = await self._consume_headers(reader)
-
-        if method != "GET":
+        authorization, content_length = await self._consume_headers_with_length(reader)
+        route_path = urlsplit(path).path
+        body = b""
+        if method == "POST" and route_path == "/ops/live-counters":
+            if content_length is None or content_length < 0 or content_length > 4096:
+                await self._send_response(writer, 400, "Bad Request")
+                return
+            body = await asyncio.wait_for(
+                reader.readexactly(content_length),
+                timeout=self._header_line_timeout_seconds,
+            )
+        elif method != "GET":
             await self._send_response(writer, 405, "Method Not Allowed")
             return
 
-        if urlsplit(path).path.startswith("/ops/quarantine/"):
+        if route_path.startswith("/ops/quarantine/"):
             token = self._quarantine_http_token
             if token is None:
                 await self._send_response(writer, 404, "Not Found")
@@ -107,7 +119,7 @@ class HealthServerHTTPMixin:
                 return
 
         route_support = cast(_RouteRequestSupport, self)  # pyright: ignore[reportInvalidCast]
-        await route_support._route_request(writer, path)
+        await route_support._route_request(writer, path, method=method, body=body)
 
     @staticmethod
     def _is_authorized_bearer(authorization: bytes | None, token: str) -> bool:
@@ -142,8 +154,17 @@ class HealthServerHTTPMixin:
         Args:
             reader: Async stream reader positioned after the request line.
         """
+        authorization, _content_length = await self._consume_headers_with_length(reader)
+        return authorization
+
+    async def _consume_headers_with_length(
+        self, reader: asyncio.StreamReader
+    ) -> tuple[bytes | None, int | None]:
+        """Read headers and capture a single Content-Length value."""
         authorization = None
         duplicate = False
+        content_length: int | None = None
+        length_duplicate = False
         for _ in range(self._max_header_lines):
             line = await asyncio.wait_for(
                 reader.readline(),
@@ -152,12 +173,21 @@ class HealthServerHTTPMixin:
             if line in (b"\r\n", b"\n", b""):
                 break
             name, separator, value = line.partition(b":")
-            if separator and name.strip().lower() == b"authorization":
+            header = name.strip().lower()
+            if separator and header == b"authorization":
                 duplicate = duplicate or authorization is not None
                 authorization = value.strip()
+            elif separator and header == b"content-length":
+                length_duplicate = length_duplicate or content_length is not None
+                try:
+                    content_length = int(value.strip())
+                except ValueError:
+                    content_length = -1
         else:
             raise ValueError("Too many request headers")
-        return None if duplicate else authorization
+        if length_duplicate:
+            content_length = -1
+        return (None if duplicate else authorization), content_length
 
     async def _handle_request_error(
         self,

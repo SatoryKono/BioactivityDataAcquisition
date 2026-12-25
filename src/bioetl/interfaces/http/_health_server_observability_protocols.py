@@ -19,6 +19,7 @@ from bioetl.domain.ports import (
     CheckpointPort,
     HealthMetricsExpositionPort,
     HealthMonitorPort,
+    MetricsPort,
     RunLedgerPort,
     RunManifestPort,
     RunReportStorePort,
@@ -163,6 +164,7 @@ class HealthServerControlPlaneDeps:
     control_plane_evidence_service: ControlPlaneEvidenceService | None = None
     control_plane_integrity_refresher: ControlPlaneMetricsRefresher | None = None
     metrics_exposition: HealthMetricsExpositionPort | None = None
+    metrics: MetricsPort | None = None
     runtime_source_id: str | None = None
     run_report_store: RunReportStorePort | None = None
     evidence_location_resolver: EvidenceLocationResolver | None = None

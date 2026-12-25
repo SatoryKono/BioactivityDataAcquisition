@@ -335,6 +335,7 @@ project_root/
 │   ├── prometheus.yml                 ← Prometheus scrape config
 │   │   ├── global: scrape_interval=15s (default)
 │   │   ├── job=bioetl: scrape_interval=30s, target=bioetl:8000
+│   │   │   health registry filled by live ingest, not Pushgateway
 │   │   ├── job=prometheus, pushgateway, grafana, renderer
 │   │   └── rules: /etc/prometheus/rules/*.yml (alerts, recordings)
 │   │

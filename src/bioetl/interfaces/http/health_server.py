@@ -18,6 +18,7 @@ from bioetl.domain.ports import (
     HealthMetricsExpositionPort,
     HealthMonitorPort,
     LoggerPort,
+    MetricsPort,
     RunLedgerPort,
     RunManifestPort,
     RunReportStorePort,
@@ -76,6 +77,7 @@ class HealthServer(
             "control_plane_evidence_service",
             "control_plane_integrity_refresher",
             "metrics_exposition",
+            "metrics",
             "runtime_source_id",
             "run_report_store",
         }
@@ -145,6 +147,7 @@ class HealthServer(
                     HealthMetricsExpositionPort | None,
                     recognized.get("metrics_exposition"),
                 ),
+                metrics=cast(MetricsPort | None, recognized.get("metrics")),
                 runtime_source_id=cast(str | None, recognized.get("runtime_source_id")),
                 run_report_store=cast(
                     RunReportStorePort | None, recognized.get("run_report_store")
@@ -197,6 +200,7 @@ class HealthServer(
         self._metrics_exposition: HealthMetricsExpositionPort = (
             deps.metrics_exposition or _StaticHealthMetricsExposition()
         )
+        self._metrics = deps.metrics
         self._data_root: str | None = None
         self._prometheus_base_url = (
             prometheus_base_url or DEFAULT_PROMETHEUS_BASE_URL
@@ -266,6 +270,11 @@ class HealthServer(
                     reason_code="HEALTH_SERVER_BIND_FAILED",
                 )
             raise
+        from bioetl.composition.health_service_access import (
+            disable_live_counter_forward,
+        )
+
+        disable_live_counter_forward()
         if self._run_manifest_port is not None:
             self._selector_prewarm_task = asyncio.create_task(
                 prewarm_selector_options(self), name="bioetl-selector-prewarm"

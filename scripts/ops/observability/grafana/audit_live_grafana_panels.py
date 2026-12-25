@@ -98,6 +98,7 @@ class AuditConfig:
     range_to: str = ""
     read_latency_quantile: float = 0.95
     prometheus_step_seconds: float = 300.0
+    alert_history: str = ""
 
 
 @dataclass(frozen=True)
@@ -870,6 +871,9 @@ def _substitute_dashboard_tokens(
     replacements = {
         "$read_latency_quantile": str(config.read_latency_quantile),
         "${read_latency_quantile}": str(config.read_latency_quantile),
+        "${alert_history:doublequote}": '"'
+        + config.alert_history.replace("\\", "\\\\").replace('"', '\\"')
+        + '"',
         "${__timezone}": "UTC",
         "$workflow": workflow,
         "$pipeline": pipeline,
