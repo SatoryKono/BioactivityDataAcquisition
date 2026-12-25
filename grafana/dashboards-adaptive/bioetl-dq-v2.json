@@ -852,9 +852,10 @@
             "align": "left",
             "minWidth": 50,
             "inspect": true,
+            "wrapText": false,
             "cellOptions": {
               "type": "auto",
-              "wrapText": true
+              "wrapText": false
             }
           },
           "color": {
@@ -874,12 +875,54 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "Context"
+            },
+            "properties": [
+              {
+                "id": "custom.minWidth",
+                "value": 134
+              },
+              {
+                "id": "custom.wrapText",
+                "value": true
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "Read at"
             },
             "properties": [
               {
                 "id": "unit",
                 "value": "time:YYYY-MM-DD HH:mm"
+              },
+              {
+                "id": "custom.width",
+                "value": 142
+              },
+              {
+                "id": "custom.minWidth",
+                "value": 142
+              },
+              {
+                "id": "custom.wrapText",
+                "value": true
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true
+                }
               }
             ]
           },
@@ -896,6 +939,25 @@
               {
                 "id": "noValue",
                 "value": "Not recorded"
+              },
+              {
+                "id": "custom.width",
+                "value": 142
+              },
+              {
+                "id": "custom.minWidth",
+                "value": 142
+              },
+              {
+                "id": "custom.wrapText",
+                "value": true
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true
+                }
               }
             ]
           },
@@ -919,6 +981,14 @@
                   "mode": "fixed",
                   "fixedColor": "text"
                 }
+              },
+              {
+                "id": "custom.width",
+                "value": 84
+              },
+              {
+                "id": "custom.minWidth",
+                "value": 84
               }
             ]
           }
