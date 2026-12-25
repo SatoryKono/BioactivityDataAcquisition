@@ -1,10 +1,10 @@
 version: '1.1'
 layer: gold
 runtime:
-  run_id: dddeadb9-4e60-517f-93b6-fe9f6426aa0c
-  manifest_id: 49fd9dde-3530-50a4-a96c-418d996553fe
+  run_id: 7cd93592-5b17-5876-9a05-6e3e6c9164e7
+  manifest_id: 4b89f5f3-b2e7-5604-8a4e-987b1546734f
   run_type: incremental
-  started_at_utc: '2026-12-25T12:08:50.483429Z'
+  started_at_utc: '2026-12-25T15:23:49.074932Z'
   completed_at_utc: '2026-12-25T00:00:00Z'
   duration_seconds: 0.0
   exact_replay: false
@@ -18,11 +18,11 @@ pipeline:
   version: 1.0.0
   git_commit: null
   dependency_lock_hash: null
-  config_hash: d1dd5097f99b9344af2e326a329801410d1e73be6005aa396a985825c29ec94a
-  resolved_config_hash: d1dd5097f99b9344af2e326a329801410d1e73be6005aa396a985825c29ec94a
-  effective_config_hash: 6818c17929e16e2fc0548a27ea1a66252b05d64578f2653d5ce9dd68fb208833
-  effective_config_artifact_id: effective-config-469508e0d1d34ea9
-  execution_fingerprint: 9609a0110b6e7bc4fe7913a0eb4a832618246f3ad74b9720314751f84294de3f
+  config_hash: 5299e2500dc8e03010a2926976579959ac9087c369c07e4647933b8053520103
+  resolved_config_hash: 5299e2500dc8e03010a2926976579959ac9087c369c07e4647933b8053520103
+  effective_config_hash: 2c1c2a234fad9c8ed16180daeae9996cb646b4a907e07cce64c7f20d6d8b64f4
+  effective_config_artifact_id: effective-config-9188050f407a757c
+  execution_fingerprint: 9752df0daf6aeb7aa7d409c54f183ef3716fde919e7300d83b5051f3f41edd51
   contract_ref: null
   contract_version: null
   contract_schema_hash: null
@@ -58,16 +58,16 @@ output:
   artifact_id: gold:composite/target
   record_count: 10714
   total_bytes: 0
-  content_hash: 97436f2cf08217fa0d0a22684bdfe678c91b6620cd00caa26c0ff1a1fec0b0ff
-  lineage_fragment_id: gold:d1c9bc4a328f
+  content_hash: 891895e3f0186a7868a430bf94a9c0a5961ebe70b22f7d1c160ee1f5d9b73034
+  lineage_fragment_id: gold:5960ea4f814f
   write_started_at: null
   write_completed_at: '2026-12-25T00:00:00Z'
-  composite_run_id: dddeadb9-4e60-517f-93b6-fe9f6426aa0c
+  composite_run_id: 7cd93592-5b17-5876-9a05-6e3e6c9164e7
   write_duration_ms: null
 output_ext:
   partition_count: 0
   format: delta
-  composite_run_id: dddeadb9-4e60-517f-93b6-fe9f6426aa0c
+  composite_run_id: 7cd93592-5b17-5876-9a05-6e3e6c9164e7
   source_providers:
   - seed
   - chembl_target_component
