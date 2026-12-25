@@ -44,6 +44,25 @@ def _canonical_chembl_target(key: str | None) -> bool:
     return target is not None and str(target) == key
 
 
+_V40_IDENTITY_ALIASES: Final = (
+    "taxonomy_id",
+    "target_type",
+    "primary_component_id",
+    "target_components",
+    "component_descriptions",
+    "component_accessions",
+)
+
+
+def _materialize_v40_identity_aliases(df: pl.DataFrame) -> pl.DataFrame:
+    """Copy joined ChEMBL identity aliases required by the owner seal."""
+    for field in _V40_IDENTITY_ALIASES:
+        qualified = f"chembl.target.{field}"
+        if field not in df.columns and qualified in df.columns:
+            df = df.with_columns(pl.col(qualified).alias(field))
+    return df
+
+
 def materialize_v40_target_identity(df: pl.DataFrame) -> pl.DataFrame:
     """Bind the persisted key to the exact agreed ChEMBL aliases."""
     available = [name for name in TARGET_ID_COLUMNS if name in df.columns]
@@ -55,9 +74,9 @@ def materialize_v40_target_identity(df: pl.DataFrame) -> pl.DataFrame:
     ):
         raise ValueError("missing, inconsistent or repeated candidate target identity")
     name = TARGET_ID_COLUMNS[0]
-    if name in df.columns and df[name].to_list() == keys:
-        return df
-    return df.with_columns(pl.Series(name, keys, dtype=pl.String))
+    if name not in df.columns or df[name].to_list() != keys:
+        df = df.with_columns(pl.Series(name, keys, dtype=pl.String))
+    return _materialize_v40_identity_aliases(df)
 
 
 def put_value(business: JsonDict, key: str, value: object) -> None:

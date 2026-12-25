@@ -4,11 +4,17 @@ from __future__ import annotations
 
 import json
 from dataclasses import fields, replace
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
+import polars as pl
 import pytest
 
+from bioetl.application.composite.helpers import target_classification_stage as stages
+from bioetl.application.services.target_runtime.classification import (
+    TargetClassificationRunState,
+)
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
 )
@@ -200,3 +206,90 @@ def test_stale_owner_hold_is_sealed_and_replays_before_write(review):
         assert serialize_json_canonical(evidence) == result.projection[
             "target_subclass_evidence"
         ]
+
+
+class _CompositeEvidence:
+    def begin_attempt(self, *, run_id: str, attempt_id: str) -> None:
+        return None
+
+    def prepare_result(
+        self, result: object, *, run_id: str, batch_id: str, attempt_id: str
+    ) -> None:
+        return None
+
+    def seal_attempt(
+        self,
+        *,
+        run_id: str,
+        attempt_id: str,
+        rows: tuple[tuple[str, str], ...],
+        targets: object,
+    ) -> str:
+        return "d" * 64
+
+
+def test_qualified_owner_row_passes_v40_composite_hash_gate(review):
+    business = _business()
+    profile = load_review_profile()
+    starting = IupharTargetClassificationAdapter(
+        profile,
+        table_contract="4.0.0",
+        candidate_cascade=load_candidate_cascade(
+            Path("configs/reference/iuphar"), profile
+        ),
+    )
+    row_id = str(business["target_id"])
+    base = starting.classify_record(
+        business, input_row_id=row_id, run_id=_RUN, run_started_at=_STARTED
+    ).projection
+    adapter, row_id = _adapter_and_review(review, business, base)
+    adapter = IupharTargetClassificationAdapter(
+        profile,
+        table_contract="4.0.0",
+        joined_ec_sources=True,
+        candidate_cascade=adapter._candidate_cascade,
+    )
+    auth = OwnerAuthorization(
+        "synthetic-activity-review",
+        "HOLD",
+        "1" * 64,
+        "2" * 64,
+        "3" * 64,
+        _ROLES,
+        formal_verdict="HOLD",
+        reason="Synthetic signed activity rationale",
+        reason_source_field="scope_reason",
+    )
+    joined = {
+        **{f"chembl.target.{name}": value for name, value in business.items()},
+        **{f"chembl.target.{name}": value for name, value in base.items()},
+        "entity_id": f"chembl:{row_id}",
+        "content_hash": "b" * 64,
+        "uniprot.idmapping.uniprot_accession": "Q00006",
+    }
+    session = TargetClassificationRunState(
+        classifier=adapter,
+        candidate_reference=adapter.verify_candidate_decision,
+        evidence=_CompositeEvidence(),
+        mode="enrich",
+        normalization_version=profile.normalization_version,
+        rules_version=profile.rules_version,
+        classification_schema_version=profile.classification_schema_version,
+        matching_policy_version=profile.matching_policy_version,
+        occurrence_id_factory=lambda: "v40-composite-owner",
+    )
+    stage = stages.CompositeTargetClassification(
+        session, table_contract="4.0.0", gold_contract_version="2.0.0"
+    )
+    with _owner_qualification_rows({row_id: auth}):
+        classified = stage.apply(
+            pl.DataFrame([joined]),
+            run_id="v40-composite-owner",
+            started_at=datetime(2026, 12, 22, tzinfo=UTC),
+        )
+        assert "taxonomy_id" not in classified.columns
+        sealed = stage.seal_decision(classified)
+        assert sealed["taxonomy_id"][0] == sealed["chembl.target.taxonomy_id"][0]
+        hashed = stage.refresh_content_hash(sealed)
+        assert hashed.height == 1
+        assert hashed["target_id"][0] == row_id
