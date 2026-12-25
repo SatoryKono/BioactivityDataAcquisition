@@ -1357,7 +1357,9 @@ def test_runtime_no_terminal_run_treats_success_as_terminal() -> None:
 
     assert 'status=~"success|completed|failed"' in expr
     assert 'increase(bioetl_records_processed_total{stage="bronze"}[30m])' in expr
-    assert 'max_over_time(bioetl_records_processed_total{stage="bronze"}[30m])' not in expr
+    assert (
+        'max_over_time(bioetl_records_processed_total{stage="bronze"}[30m])' not in expr
+    )
 
 
 def test_control_plane_current_status_rules_project_pipeline_signals_to_run_type() -> (
