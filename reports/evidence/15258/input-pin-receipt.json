@@ -1,0 +1,811 @@
+{
+  "aud017": {
+    "approved_proposal_manifest_path": "reports/evidence/15153/control-criterion-v1/acceptance-proposal-manifest.json",
+    "approved_proposal_manifest_sha256": "d3b680a1eadc35d10de33f0ee0492ddfe51dd3082b7e6fb521c4a275af8f9c54",
+    "control_27_csv_sha256": "1be9021e670a2ff53e37258d07d21783101a23c9f71569323998050bae7f79cb",
+    "full_383_csv_sha256": "12bb6d5b0f3aa4131781e33ff681e01d5654ce6fa455d1cf1a49c152781b7d6f",
+    "manifest_path": "reports/evidence/15153/control-criterion-v1/manifest.json",
+    "manifest_sha256": "b954f65185b424f5bfb6939a10a2f39cf5a2439e2ec9121e675b3dc7dc0a6038"
+  },
+  "blocked": {
+    "bronze_chembl_target_2026_12_21": {
+      "expected_batches": 197,
+      "inventory": "reports/evidence/14807/batches.csv",
+      "missing_paths": [
+        "chembl/target/2026-12-21/batch_2026-12-21_f1795b71-4695-58ba-8854-39c805507080.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_3c75ba10-c21b-5ee2-8cae-756459a0c5f0.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_dc1bd241-927f-53a3-9002-569447d0489c.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_233908d6-0097-5ca5-9747-6b7fe0aa6b4c.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_3fbf8862-a992-5339-983e-5d3ff7e48bf3.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_b25940eb-372d-58d3-895d-ffac5ed64fb0.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_50a049a2-ebf9-58e2-8b09-bad3dbd6c153.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_9ba89c12-8625-59e7-b7e1-dd48d9cd6b57.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_85910349-aea7-5fdb-97ac-305c008a9e79.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_19abe2e0-7bb6-56ef-86ce-f259d44b1e74.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_3575e2e6-8337-5f71-946a-bbb859faf072.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_5f07fd48-b2ad-5d8c-a8ca-1ede5fc7ee2a.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_3edc1288-f94e-53fb-b214-168a1a171e4e.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_285cd34f-1a83-5cf5-87f6-2324f3d97a68.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_1c02e9ea-ee12-53a9-ab81-b9bbb46263da.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_5f86c612-3a5b-5ca7-a352-5a796eb1855e.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_61e55978-9805-522e-8927-d195fde93243.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_e21c6805-656d-5a89-ab85-98656d075cfd.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_dbe48705-68be-583a-808a-1fc97388e05c.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_3408b034-5220-5599-9898-87636126f210.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_7f63eb07-2e1b-5986-ab1f-41d3211e2869.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_2fde92cb-398a-516f-92dc-fa716ff29e66.jsonl.zst",
+        "chembl/target/2026-12-21/batch_2026-12-21_d25de9a6-2eb2-59c4-8fc2-f57e30dd50d2.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_ae5a2c0b-4d54-560a-a774-76f02a9cc440.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_415b9a72-980d-5205-968e-169f5030aa1e.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_fe56c273-c0e7-55cd-8894-2de26ac558f0.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_e9a5fbc9-1b41-5ffa-925c-ad950fccc42f.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_312598af-11fd-509c-ac65-47283b327735.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_d3b3edd1-fa61-5bd8-9040-af483ced3d8a.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_f1bffbd5-06d6-5f06-bddc-6bf6d99e41b7.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_1266790c-6a91-5357-aee8-b4f6a73eda01.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_8e557202-0695-5cb8-af88-0be06740ca12.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_cc8d5f82-752c-53e5-b84e-87f28eebb67a.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_0701e283-0108-5386-9d71-4ce128ec0ff2.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_39860e55-ff7e-5ef9-926a-f31bdb475340.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_eee97ada-f391-5c33-90c6-03d3fcacfda0.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_960189db-db00-5ca0-8ff6-d17c236f6b10.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_f331da73-458c-52e3-8ce5-476d6e1ff6c2.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_8df0d247-c5a3-5ad1-9f1f-f005209eb0fe.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_9610d940-89bc-5e6d-803c-748dfcff040d.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_df2d016f-7514-5427-b26d-827d686ba1d0.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_7ea78445-2eb8-5244-abc6-672844760d66.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_5d8c07e1-2f69-5d15-922e-eeb1ec6a3026.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_ac0e1c7b-6a34-5bbf-81ee-d95eab53e149.jsonl.zst",
+        "chembl/target_component/2026-12-21/batch_2026-12-21_842af8d2-db79-5a19-b663-c8c6a566877f.jsonl.zst",
+        "chembl/protein_class/2026-12-21/batch_2026-12-21_c2ff1a91-ce66-5638-9389-66b184df0a40.jsonl.zst",
+        "chembl/protein_class/2026-12-21/batch_2026-12-21_e852d86a-0240-5f2a-bee2-8429bff348b1.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_0073887d-a9e7-5c1a-b016-d780ad6f87ab.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_748fc11a-78c1-5b76-a0f3-45c5dff81e46.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_f6ebef15-9979-53e2-96a0-884d2f4ceeae.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_7f3bdc4d-9107-5f52-a2af-d3a8f62ee66d.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_61ebebf0-ceeb-558e-a696-a02a31ca9cd3.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_348916ff-a99d-51f6-8bc2-b874fc5a93fc.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_66b405e1-88da-5bcc-8f94-ec162c07603e.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_e1ee7aa4-4bec-52f9-ab9d-c3cdbfef9164.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_7ff1b3a1-1235-50fa-b693-05bf731cc30b.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_4779cecb-43ce-5078-9fa8-4d9c0e9aa744.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_12b9bcd7-a919-586a-a65c-76ad183f3e41.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_3ae62643-7c55-5aa9-b85a-a7281db428c5.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_c5f75cb3-b01b-5e39-9828-613565950ffe.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_6eb36a73-497b-5830-b2aa-efa493320c6f.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_7ef4fd9e-eff6-5ba7-a0db-39bc9c2aa5a6.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_5602abed-c875-56a4-b9ca-80721f85e2eb.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_36d3e0df-7046-5493-91a1-6cd4846825ba.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_07f6dd08-c2ee-5726-bff1-cb426740eb20.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_98c24125-abc2-59a7-8746-40d2548195a6.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_371687ae-d22b-5af1-aa8c-93c784825e01.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_1bb72e4f-8569-57ef-b880-f367f1aeb2e5.jsonl.zst",
+        "chembl/target_protein_classification/2026-12-21/batch_2026-12-21_ff7de8bc-a99a-5b08-8592-75730b8fd18a.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_88dcc3fd-2357-5601-a58d-32840d9ab52c.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_9ff87b09-db8e-5c15-b607-13531c827b0b.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_622126bd-2bb7-5aa9-a99b-f3f4fff41ec4.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_af636d55-58fb-5751-aeab-2dcb6b72ec35.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_f7377227-b3fd-56bf-843a-5f3fbec9ddea.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_b859fb52-ffb7-5cfb-825a-669cec483dc6.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_03eaaa27-e9ab-5162-a82c-e3aeac65f417.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_f3a7798c-00ea-5494-ba4c-6d64b47f5145.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_035df0f6-9759-5285-bab7-488b8dbeb5c5.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_bde6a8d3-c95b-5124-9792-ea291fea52bd.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_005e91e2-4585-5e3b-99ee-84ceeafcec8a.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_08d54bb5-e249-517b-8c10-ee760bd7c85e.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_8e858b44-a9dd-5525-b627-c4129a5f76e6.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_617e1525-d3d0-5757-8d7a-bddb64236417.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_94fb6cea-451d-58cf-8bb9-5f0f0c8c86cc.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_06a7df3d-5b4a-57ca-b836-a32d74df0dc4.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_3a666307-06bf-5bb6-b3b6-ba53ad8efb95.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_7429ed6d-33e5-5fb7-a2dd-5c2da7093fea.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_58343faf-6fad-5177-ad7d-9ebb38b03e8c.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_505a0ebb-2ada-5565-b02b-1eed8c087911.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_e4e1dab8-0255-5241-84e0-518b9a05a451.jsonl.zst",
+        "uniprot/idmapping/2026-12-21/batch_2026-12-21_f4a58b82-866d-5d22-9fe8-60e14ed752a8.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_ff34216f-8118-5e93-b6c4-73fc984fd191.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_ba6ba297-90c8-5e7d-a417-7ef159100f15.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_011b43c6-5301-59be-8c21-3a0d2355c822.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_d02f1ced-078b-5332-938a-10aed901259d.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_fdabbf56-983d-59d5-b468-4783562c1d0a.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_1ff3e0e3-d7e8-51d1-93fd-13e5acc0be4e.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_ec18eb09-f7a5-5847-84fc-e10c39c23a79.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_4f06451e-1168-5471-b7b5-8234c3b849f2.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_d23958bf-3a80-5c3c-ba76-5e253f5bd108.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_bfb50a7f-07fa-5313-90f6-7dbbc613efc4.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_4fa419fa-6b0e-5191-8b18-423093d7ea4a.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_ac9ac3e2-7191-50d6-924b-b6247c9c5580.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_e7970155-f9f9-5bfb-87b1-48e856b503aa.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_bfd6899a-f72d-5cf6-aafe-aca0bed65a48.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_35c96430-d2e8-5582-8141-6a5a1820c6a1.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_0e41dd66-614c-5f04-a258-afd30cf36c32.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_260a2a79-d539-5854-b3e5-1737c3f05c2c.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_23b44ce4-e1a4-51b0-8890-8331246d85c2.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_36f05597-ae16-51d4-88f7-fd75394283cc.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_7361e8f4-4a9e-5ae8-bbc8-7c12cbd7b746.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_8f29f337-7076-5133-be68-c804880fdd4a.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_173c9ec6-15f7-58be-8204-13cbab3c5e8e.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_9411a274-eb47-58de-bcbb-bb3e6e0e6835.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_b99bc5de-a748-5ec8-8c26-3e6cdf0864d4.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_86662ef3-9677-5207-a4ad-2cfea2b51e77.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_86b0c71d-f8f4-5b91-9f85-8ab0c96efec3.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_879cee31-92f6-5837-bf32-f8bf88402305.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_ef1a56df-9d79-530e-9cd3-d6693527a048.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_f8fc1dc9-41a1-5e62-b9b4-2c8c8803a500.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_1ff07166-4276-5bab-a8ad-f8a5facde530.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_70e2eadf-e636-55ca-83cb-00cb3fe9eb20.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_8b613e7d-eddf-5f6d-8476-05025ebc7b3e.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_7613adde-7be6-5994-8253-5f8b32445140.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_afc54ad6-702b-55fc-8245-807bf01a3795.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_2308945e-59df-53da-8be6-9a14d19117fc.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_b45ab913-a96f-5b20-9190-ff5150a01f14.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_a01654d2-0c1b-520b-bd59-87a21a9b1f16.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_b2512d25-2bfe-5ea0-b982-bde9e5ea01ad.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_eff557a3-8d46-570d-b283-9c0bd3e5951f.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_11465882-e89c-5142-9fde-2ee0316bcf24.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_3e6148f5-09a6-503f-9bda-767011f3387a.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_f3e06ec1-92a8-57ba-b117-64ee42d90422.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_ee294d86-0fc6-5866-95c9-310de443674b.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_6306f1d9-e126-53fb-ac2a-384fd840251d.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_f4b65185-7dbc-5f0b-928a-fbe23f92b006.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_c3a5e0a0-4363-59a4-adca-e6fca45761f5.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_32931def-19b8-5ffe-afe8-c40c88f227af.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_028f655d-057c-58c8-9d57-930546656870.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_7c14ca0d-0337-5b62-b284-e328ca3b190f.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_19bbc11d-24d9-5686-b85b-d72074cabde1.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_73b09bd1-c0d5-5813-8838-0bf01fa7fc05.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_2d3d0deb-9c9b-5ed2-9e0f-a7b221ba9ac0.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_8adcd450-a2ab-5488-b584-064aa306abc6.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_68a2bb04-bf65-5f58-b1db-09d59434c635.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_d81c3502-2544-5a1e-8615-9b3c67cf1040.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_a22dbfa2-87c9-51b2-afc0-8947b488b8bf.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_8a7afdb5-f490-5653-bf78-1266bbc777ca.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_c4717e3c-1e94-57b2-b81c-c0f8f9dcd84c.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_cd0d5bdb-fdd8-5e6f-a6b8-6dc08758cd59.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_d18ad98b-7013-59d7-a43a-d1f8dcc55f19.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_e6d480b0-790f-5b9b-9dd9-4961561b81bd.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_5fd84f73-8212-5f88-bec5-911911145364.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_bfccb28a-bdcf-51f4-8dec-704f8ffcc78a.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_2a52cf8d-dbb0-531f-a1f0-2c4f2f9776a7.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_94567396-c547-50e7-97b5-6f162d691da2.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_8a664d99-5fe5-57ba-bc6e-902a5f23365e.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_8431532b-173d-5766-8a0d-3e5284a19d03.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_fec83299-76d3-5c01-b7ac-4bd8ffa3812d.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_6168e97b-9e58-5060-b62f-03aa3fd90d42.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_6e46dce9-8211-5952-a243-468c6a1acb3d.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_4d08cf85-2d39-5883-96d4-b4cbf3426767.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_cf9aacef-fa3d-5ee3-a0e8-92cc050d944d.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_2a5bf6d2-ea74-5d73-8993-48c6e808c6f6.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_92de1b82-e4d5-5d78-a915-f42688924201.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_f89864bf-469c-5261-b3fc-092dfdf73129.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_01e04a51-d4cd-54a3-a5e9-207a490ae38c.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_fd1b0c42-ef6c-5112-a087-0e77b04826bd.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_32b3abf1-6cb0-5244-b655-46eb78039fa4.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_a94b7476-ca23-5656-a3bd-f2e18f49116f.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_60718858-7364-5855-aa4e-630d6af263d6.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_e149814c-40b2-5106-8dde-2ff993f81ed9.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_ebad492a-b125-55fc-9d03-1a39fb6c0b7f.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_85a47f01-ffe7-5c9b-a1ac-fd584ba27cfd.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_2ce26bec-ecf0-57f6-8f52-173847e27bc9.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_14cbbc35-4bed-5f04-b59c-caba97595416.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_2154b9a4-09df-57fa-9da8-79e20be1e780.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_b6e6e14d-831b-5ed8-ad29-29e3a4375d10.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_a8eafa2f-089e-5abf-b924-8c0ee022f5b9.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_7f069a6a-421f-5bcc-8356-f1d9f25e698f.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_5da935c7-6a8d-510b-a7b1-31d293546f8a.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_c9e1880f-3d7e-53c7-a388-aef39a131065.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_de71872b-623f-578e-9b22-ffc088138703.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_87ebfdd4-4f6c-5d97-83d1-9b4d0603d34a.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_1ea51671-e810-509d-b930-13d8baf54c5e.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_663debae-6456-56d6-8d91-8a2a737d58ac.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_617ed72e-3307-5093-9cba-3ebf9a34ed3f.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_7d41b19c-7523-5d05-9bfe-50695ab9d84c.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_2c15cfe9-d243-5cde-bca1-ae07bd03f3b4.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_2d133ea7-6c9a-542e-a68c-e4b147526726.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_2603fb24-2c72-5f52-953e-e5891b720137.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_38b469f1-665e-53c0-85e8-a9af522b8e3c.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_b1905ea8-1605-5105-b85b-40b5806f18b5.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_1e368051-4dcf-500d-8b6d-460af7ecdcb9.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_73b4d132-36fe-5d96-ac80-f2d1f7b3724b.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_b737e31d-5b7d-5409-ac93-3a647ff3ac7e.jsonl.zst",
+        "uniprot/protein/2026-12-21/batch_2026-12-21_8fd92bcc-b509-5a9b-9ddf-ee341ff8c96a.jsonl.zst"
+      ],
+      "present_batches": 0,
+      "reason": "NOT_FOUND",
+      "status": "BLOCKED"
+    },
+    "bronze_iuphar": {
+      "checked_paths": [
+        "data/bronze/iuphar",
+        "bronze/iuphar"
+      ],
+      "path": "bronze/iuphar",
+      "reason": "NOT_FOUND",
+      "status": "BLOCKED"
+    },
+    "composite5_composite_gold": {
+      "expected_delta_id": "0c2b45bc-af34-4416-bf92-5f86d62e70e6",
+      "expected_rows": 10714,
+      "reason": "AUTHENTICATED_TABLE_ABSENT",
+      "status": "BLOCKED"
+    },
+    "composite5_composite_silver": {
+      "expected_delta_id": "5cd3ae84-b608-46dc-b5f2-b83728810e72",
+      "expected_rows": 10714,
+      "reason": "AUTHENTICATED_TABLE_ABSENT",
+      "status": "BLOCKED"
+    },
+    "composite5_seed_gold": {
+      "expected_delta_id": "3ca40178-706f-420b-b915-8940cbdcba04",
+      "expected_rows": 9142,
+      "reason": "AUTHENTICATED_TABLE_ABSENT",
+      "status": "BLOCKED"
+    },
+    "composite5_seed_silver": {
+      "expected_delta_id": "7a804827-b9db-4ca6-96e1-16b6d8c10754",
+      "expected_rows": 10714,
+      "reason": "AUTHENTICATED_TABLE_ABSENT",
+      "status": "BLOCKED"
+    },
+    "historical_15101_composite_gold_classification_projection": {
+      "expected_delta_id": "2743ffb3-0d59-4721-af06-5fa0983b787d",
+      "note": "projection_must_not_be_used_as_full_composite",
+      "path": "data/campaigns/target-classification-15101/output/gold/composite/target_classification",
+      "reason": "AUTHENTICATED_TABLE_ABSENT",
+      "status": "BLOCKED"
+    },
+    "historical_15101_composite_silver_classification_projection": {
+      "expected_delta_id": "8e3edebf-c5c6-4ff8-a41e-4841002051ea",
+      "note": "projection_must_not_be_used_as_full_composite",
+      "path": "data/campaigns/target-classification-15101/output/silver/composite/target_classification",
+      "reason": "AUTHENTICATED_TABLE_ABSENT",
+      "status": "BLOCKED"
+    },
+    "historical_15101_target_gold": {
+      "expected_delta_id": "c7398de6-1602-4a86-a1df-894efa019ce7",
+      "path": "data/campaigns/target-classification-15101/output/gold/chembl/target",
+      "reason": "AUTHENTICATED_TABLE_ABSENT_OR_IDENTITY_MISMATCH",
+      "status": "BLOCKED"
+    },
+    "historical_15101_target_silver": {
+      "expected_delta_id": "459c236d-0274-4fc3-9287-a092625ae9be",
+      "path": "data/campaigns/target-classification-15101/output/silver/chembl/target",
+      "reason": "AUTHENTICATED_TABLE_ABSENT_OR_IDENTITY_MISMATCH",
+      "status": "BLOCKED"
+    },
+    "native_control_composite_gold": {
+      "expected_delta_id": "a84b6876-0a3d-4a11-9026-8cf602abdbb1",
+      "expected_rows": 1000,
+      "reason": "AUTHENTICATED_TABLE_ABSENT",
+      "status": "BLOCKED"
+    },
+    "native_control_composite_silver": {
+      "expected_delta_id": "d60d201f-e0b2-4cb4-a908-d78d3cf5b950",
+      "expected_rows": 1000,
+      "reason": "AUTHENTICATED_TABLE_ABSENT",
+      "status": "BLOCKED"
+    },
+    "native_control_target_gold": {
+      "expected_delta_id": "1dac40ee-3f58-4740-a277-9fc34bfd13a4",
+      "expected_parquet_sha256": "5af58e711e1701343091e8012e1c78292d3a55ee9e9cd75b45fa9fad739eae00",
+      "expected_path": "data/campaigns/chembl-target-1000-20261214T062439Z-verified/output/gold/chembl/target",
+      "expected_rows": 922,
+      "expected_version": 0,
+      "reason": "AUTHENTICATED_TABLE_ABSENT",
+      "status": "BLOCKED"
+    },
+    "native_control_target_silver": {
+      "expected_delta_id": "eff1f50c-8415-4e63-a44a-13f23697d590",
+      "expected_parquet_sha256": "29c8fb950b45e9f89147598bc542a75a2504d0b2cdfc3bef69206097291660f9",
+      "expected_path": "data/campaigns/chembl-target-1000-20261214T062439Z-verified/output/silver/chembl/target",
+      "expected_rows": 1000,
+      "expected_version": 0,
+      "reason": "AUTHENTICATED_TABLE_ABSENT",
+      "status": "BLOCKED"
+    },
+    "source_gold_v13": {
+      "expected_delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "expected_version": 13,
+      "reason": "AUTHENTICATED_TABLE_ABSENT",
+      "status": "BLOCKED"
+    },
+    "source_silver_v24": {
+      "expected_delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+      "expected_version": 24,
+      "reason": "AUTHENTICATED_TABLE_ABSENT",
+      "status": "BLOCKED"
+    }
+  },
+  "candidate_tables_from_a4a6acb639": {
+    "composite_gold": {
+      "active_parquet": [
+        {
+          "bytes": 6819878,
+          "path": "part-00000-f10a9ccc-759f-457d-ae8c-dcf0cae7c6aa-c000.snappy.parquet",
+          "sha256": "99d1140fd5300fbd0c1c1f06e0c09dc0d7e92e7ba40a83fc93712e2f4e7439e3"
+        }
+      ],
+      "delta_id": "fb861691-38fc-4083-b2f9-8e4ddf25b62e",
+      "delta_log": [
+        {
+          "bytes": 10882,
+          "file": "00000000000000000000.json",
+          "sha256": "35dd3d2af15b2f84c7962ef023914842364cd1dd5c43e5899df05d178a9fc533"
+        }
+      ],
+      "name": "composite_gold",
+      "readback": "scripts.ops.target_qualification_tooling.load_table_rows",
+      "repo_path": "data/campaigns/target-classification-15101/output/gold/composite/target",
+      "rows": 10714,
+      "sorted_ids_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "target_class_profile_sha256": [
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"
+      ],
+      "target_subclass_family_catalog_sha256": [
+        "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3"
+      ],
+      "unique_target_id": 10714,
+      "version": 0
+    },
+    "composite_silver": {
+      "active_parquet": [
+        {
+          "bytes": 42413993,
+          "path": "part-00000-b79a556f-d372-4c97-8225-bad501ebe700-c000.snappy.parquet",
+          "sha256": "a16484bf8bc8805bf20d8c679369c55db04a88e7e145da1884e1d7d0db84bf19"
+        }
+      ],
+      "delta_id": "377ffe59-f4dd-440e-b1de-b2e01414302e",
+      "delta_log": [
+        {
+          "bytes": 27797,
+          "file": "00000000000000000000.json",
+          "sha256": "fa07bda3d13be696e1e6cd685aa2e458ad3f470613781cf0c04b9d1dfe2b141d"
+        }
+      ],
+      "name": "composite_silver",
+      "readback": "scripts.ops.target_qualification_tooling.load_table_rows",
+      "repo_path": "data/campaigns/target-classification-15101/output/silver/composite/target",
+      "rows": 10714,
+      "sorted_ids_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "target_class_profile_sha256": [
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"
+      ],
+      "target_subclass_family_catalog_sha256": [
+        "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3"
+      ],
+      "unique_target_id": 10714,
+      "version": 0
+    },
+    "target_gold": {
+      "active_parquet": [
+        {
+          "bytes": 3004280,
+          "path": "part-00000-253a29b2-c69a-4da1-a949-c7f50a62b7b4-c000.snappy.parquet",
+          "sha256": "55c9c62e7356852a291ce41531586267db3b96c54f608b64ffa06308ef32ca7d"
+        },
+        {
+          "bytes": 2882884,
+          "path": "part-00000-2d7de779-c63c-4955-b8ba-08d7c7367066-c000.snappy.parquet",
+          "sha256": "133afb20eb4e07586bbc5fe06b7f2a1417b77bad144103be0e06d2fbfb04ba36"
+        },
+        {
+          "bytes": 2769879,
+          "path": "part-00000-3cbe3a9a-c9de-4f49-9436-e08d125ac7c2-c000.snappy.parquet",
+          "sha256": "d2c4d041a3b710956c5841e251acac36612713012d7c93ec29be4458240ed92a"
+        },
+        {
+          "bytes": 3945754,
+          "path": "part-00000-4bb7d390-1cbc-495f-8fa4-fdb0a07280f0-c000.snappy.parquet",
+          "sha256": "20e0e4e0dfce67a8f0ddac616b80726f70d2b1a1a508e9b2d4c5322beff1d47e"
+        },
+        {
+          "bytes": 2653092,
+          "path": "part-00000-7bb7941a-be00-47f9-ae5e-04974532f279-c000.snappy.parquet",
+          "sha256": "d92b862c791f9fd73bc00f88145cd07f9012afa1be95a49185d74f3940f7c9a2"
+        },
+        {
+          "bytes": 2475976,
+          "path": "part-00000-83c32cee-5e0c-47ca-bec1-6bf32c5207d3-c000.snappy.parquet",
+          "sha256": "3d316fbd87be73f24573cc518fd9376b86a5aa4f62769391ce4779309af4ee57"
+        },
+        {
+          "bytes": 3675687,
+          "path": "part-00000-955e01e8-5502-41b9-9202-b29ae45b750a-c000.snappy.parquet",
+          "sha256": "6c88b7eca2fbdbf4d2f4afdd32d82e0bb44dbdaab3fa811fe13b9993e3fd1365"
+        },
+        {
+          "bytes": 2975728,
+          "path": "part-00000-9c1a1da5-8fa1-4a17-910c-bc6e5a76cf56-c000.snappy.parquet",
+          "sha256": "944b2669bb362cbf724d94b7a1b5d4fe038d655c9c05a04da14145477ce7a875"
+        },
+        {
+          "bytes": 2606414,
+          "path": "part-00000-acf81496-61a0-443d-87db-7c0d0d8c0eb6-c000.snappy.parquet",
+          "sha256": "43e9cfe886c1a5b45292de5af77d4e9bb1bb281ca1581118a490c356b17a78ff"
+        },
+        {
+          "bytes": 63941,
+          "path": "part-00000-d460bedc-ea08-49f1-9ff4-62fcfeeef9fe-c000.snappy.parquet",
+          "sha256": "579d7a77e2fba2b30be2572fb0d9c3f3b5b0ec600bc02ae545e3c13fe1f5feba"
+        },
+        {
+          "bytes": 2507146,
+          "path": "part-00000-f336fc65-ccaf-499d-a989-74b88b99d989-c000.snappy.parquet",
+          "sha256": "1c2ca588c32f65d6abd312ec7d768c9d92d1e5db2d3a8bab1879b7d872d8a395"
+        },
+        {
+          "bytes": 2624267,
+          "path": "part-00000-fe78b79d-8b8b-4667-980a-97881a280c88-c000.snappy.parquet",
+          "sha256": "d6d8649e2b2705cfd40b24758ccb3852f5a13bff33469c0f5e7e1018f3039c0b"
+        }
+      ],
+      "delta_id": "c78e694f-1733-454c-bfc4-70b5d50422b0",
+      "delta_log": [
+        {
+          "bytes": 11212,
+          "file": "00000000000000000000.json",
+          "sha256": "32d0dba018fcafe7fdbe15c1feeef96d599daad50eae7d16e75e9e38e7a0079d"
+        },
+        {
+          "bytes": 6039,
+          "file": "00000000000000000001.json",
+          "sha256": "91b74104d508139a2e125e9273b15949126717f7ca340618f951fb178bbe2831"
+        },
+        {
+          "bytes": 5934,
+          "file": "00000000000000000002.json",
+          "sha256": "ce20953c8e72e21183be1148f5c959872420526611b2333dca97366939983e71"
+        },
+        {
+          "bytes": 5966,
+          "file": "00000000000000000003.json",
+          "sha256": "4d97e3ee1f59741d8183af81f66c3bdeb4a2fe57c9cfd51642f4805ba4dc4132"
+        },
+        {
+          "bytes": 5931,
+          "file": "00000000000000000004.json",
+          "sha256": "a56d15c94a8382fb948007201a5cae7e733162bfa88a2e992e22baf85bb6a491"
+        },
+        {
+          "bytes": 5901,
+          "file": "00000000000000000005.json",
+          "sha256": "9314a87717432b9e521bd4797def8ff9b4ba2b789ef6f0b87ed89fd1c11226f8"
+        },
+        {
+          "bytes": 5991,
+          "file": "00000000000000000006.json",
+          "sha256": "97642ee8755331db3a6b0f1a34c6f75d3b344aa5d6e23b1165a083be5ab5ce18"
+        },
+        {
+          "bytes": 6041,
+          "file": "00000000000000000007.json",
+          "sha256": "4a1cb6566f33cd4348926d045b394d4fc5bb1a3f55102117433a0f497e633a73"
+        },
+        {
+          "bytes": 6081,
+          "file": "00000000000000000008.json",
+          "sha256": "be54a51553b444df8126d341e9ea7a4640bd3f87f02041513f98ce9b31852f24"
+        },
+        {
+          "bytes": 6016,
+          "file": "00000000000000000009.json",
+          "sha256": "59f9ef258609ee95fd86156f05bfca8928eefe0b7815294cf5b5147f8468903e"
+        },
+        {
+          "bytes": 6013,
+          "file": "00000000000000000010.json",
+          "sha256": "0ae34d2c075f1f3a81a28e9dcd17101f52c9771042756d4211c9bdbde6dbf273"
+        },
+        {
+          "bytes": 5510,
+          "file": "00000000000000000011.json",
+          "sha256": "2c362824be8856c26d83d3b5fa2b71842a4a047542566925e045f1a02b331e30"
+        }
+      ],
+      "name": "target_gold",
+      "readback": "scripts.ops.target_qualification_tooling.load_table_rows",
+      "repo_path": "data/campaigns/target-classification-15101/output/gold/chembl/target",
+      "rows": 9142,
+      "sorted_ids_sha256_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "target_class_profile_sha256": [
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"
+      ],
+      "target_subclass_family_catalog_sha256": [
+        "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3"
+      ],
+      "unique_target_id": 9142,
+      "version": 11
+    },
+    "target_silver": {
+      "active_parquet": [
+        {
+          "bytes": 3465258,
+          "path": "target_type=SINGLE%20PROTEIN/part-00000-17ae8498-e266-4a97-8b84-739789ed32e8-c000.snappy.parquet",
+          "sha256": "c9fb697cd2e83f2bd2f9619e6a442eb30a75a002b0551819ec9da20027f6beba"
+        },
+        {
+          "bytes": 187338,
+          "path": "target_type=SINGLE%20PROTEIN/part-00000-28d6e20d-22a5-4d91-9284-5a3230c14077-c000.snappy.parquet",
+          "sha256": "26b7ed0c20e8156315a7f4b383e099a4127d1d25f197947c31de9e8fd90c12d6"
+        },
+        {
+          "bytes": 3438100,
+          "path": "target_type=SINGLE%20PROTEIN/part-00000-3af15298-4036-42e1-ad75-1c18caea96b8-c000.snappy.parquet",
+          "sha256": "ef80e18f6f3cfaf7a104e40dbf4bc2501a83f1f0e1dd74fa48d75b3e1f738629"
+        },
+        {
+          "bytes": 3010760,
+          "path": "target_type=SINGLE%20PROTEIN/part-00000-540742ba-0b59-4d40-bc7e-7d7b0ef1be0e-c000.snappy.parquet",
+          "sha256": "47db067e44e2f502b0e7b8b46cc5152303217f9ffb2166180411512ca379354e"
+        },
+        {
+          "bytes": 4004434,
+          "path": "target_type=SINGLE%20PROTEIN/part-00000-57883a60-07d8-4898-a17b-749e97e72377-c000.snappy.parquet",
+          "sha256": "c3a4b8e6e8951d00cbebdfc4055097687321ca1fd94abed5229f53f7a3bd999f"
+        },
+        {
+          "bytes": 3922361,
+          "path": "target_type=SINGLE%20PROTEIN/part-00000-8cea2221-0fe3-47cb-93c4-d500115e6f82-c000.snappy.parquet",
+          "sha256": "e5b423c0688fe85f49612a105bb993dcb130670d846115d977afcf0291308bc4"
+        },
+        {
+          "bytes": 2986338,
+          "path": "target_type=SINGLE%20PROTEIN/part-00000-9e5af94d-88c2-4eb5-a5a9-4567fed70c03-c000.snappy.parquet",
+          "sha256": "d4f76bd59be63c0b0bc2ee3b9301bf2835df5b44b340bdb8882ebcf3f6c15359"
+        },
+        {
+          "bytes": 2845971,
+          "path": "target_type=SINGLE%20PROTEIN/part-00000-ac29e520-09a1-47bc-9222-38fe63e3c510-c000.snappy.parquet",
+          "sha256": "5befc0fd0a1572a3e7adfd1b2d9f5742557e0ac1f7b74610e08b4e31151bad15"
+        },
+        {
+          "bytes": 3015117,
+          "path": "target_type=SINGLE%20PROTEIN/part-00000-c3c7dbd6-4000-45b0-8d62-19e25d2561ce-c000.snappy.parquet",
+          "sha256": "3f9705663cb77c683589a83dabea1717a7e56e2718308b6a7ba39dbad7a81912"
+        },
+        {
+          "bytes": 3258837,
+          "path": "target_type=SINGLE%20PROTEIN/part-00000-daf3c403-b9dc-44a7-8965-ac0b82d47d5f-c000.snappy.parquet",
+          "sha256": "8e2c47146c5b608665ce4252385c01ccab6b9ff9ef6d113c4238ef87f4f15991"
+        },
+        {
+          "bytes": 3053228,
+          "path": "target_type=SINGLE%20PROTEIN/part-00000-e2563557-c8d0-4311-92ae-7e8a42884ea4-c000.snappy.parquet",
+          "sha256": "61e72fb43b55470863843bb890a9623f278839f96e8d6eeda08541951827294a"
+        },
+        {
+          "bytes": 3454873,
+          "path": "target_type=SINGLE%20PROTEIN/part-00000-fe011e20-f7f2-4fff-93f0-3f6f32eb356c-c000.snappy.parquet",
+          "sha256": "d90ed49dbec7e6a38b4e69fc411410d82836a4a05f8c45c4445868630134e61a"
+        }
+      ],
+      "delta_id": "df3a296a-1664-452f-9982-87b87b844a32",
+      "delta_log": [
+        {
+          "bytes": 11194,
+          "file": "00000000000000000000.json",
+          "sha256": "8dc635b19985b2a9bfdad4f5dd1dc8537bb0e725f50d82fc3ec3feb3c01d142a"
+        },
+        {
+          "bytes": 391,
+          "file": "00000000000000000001.json",
+          "sha256": "646977cb8f745cc674eca546a7a28e83943e0d9bf06ed2f75583c80c7582b6e7"
+        },
+        {
+          "bytes": 5785,
+          "file": "00000000000000000002.json",
+          "sha256": "ee78649fdda93afdbbfbb7644e9eb7546844ff0f3edf31f8c685d8858340bbaf"
+        },
+        {
+          "bytes": 391,
+          "file": "00000000000000000003.json",
+          "sha256": "104827cc71fd04e32f209ff2ce853cccc8e2cf609576c53fde0a5f19ee662ade"
+        },
+        {
+          "bytes": 5736,
+          "file": "00000000000000000004.json",
+          "sha256": "29207ab172d92234613bb6e8c6d7d3bba6618cdd47680ff58f81e6d81e41b773"
+        },
+        {
+          "bytes": 391,
+          "file": "00000000000000000005.json",
+          "sha256": "918676c3a56c7f68eea25ad11da4eee58bb5299a83f8f833db5fc58697f78138"
+        },
+        {
+          "bytes": 5843,
+          "file": "00000000000000000006.json",
+          "sha256": "6953de8ab8ec1bd32df5d82836fd4992a9c62985b08e175d685eb87296d680a1"
+        },
+        {
+          "bytes": 391,
+          "file": "00000000000000000007.json",
+          "sha256": "2243b6f19b616c6e8c46c51847501c14fa7bf55f9863f9f07740d3e900f4ce54"
+        },
+        {
+          "bytes": 5714,
+          "file": "00000000000000000008.json",
+          "sha256": "b2cf7a206e9e0179286a6306ab5c46884fe1b8525bea3249fa0665a2456e3b47"
+        },
+        {
+          "bytes": 391,
+          "file": "00000000000000000009.json",
+          "sha256": "ff9f28c7cbf202c5d6ccbd41dfed4105218c6681c9e905b944a4328088a3384a"
+        },
+        {
+          "bytes": 5751,
+          "file": "00000000000000000010.json",
+          "sha256": "cec5969323b50f2782a438988cc75863baf2a27c270b24431a85f4851e9d1b38"
+        },
+        {
+          "bytes": 391,
+          "file": "00000000000000000011.json",
+          "sha256": "4fbaefc2768bedbce246247c913d4c5b7d449e6103f648917f0ed5d82cf9c290"
+        },
+        {
+          "bytes": 5687,
+          "file": "00000000000000000012.json",
+          "sha256": "08a26ee08dfa8e531256fadb1c1303fcd9d5902802a43767eb42ea0357eedfa0"
+        },
+        {
+          "bytes": 391,
+          "file": "00000000000000000013.json",
+          "sha256": "29f8d39e2b10c611d87f17897a3624715ce4b7efb721509b1d93206a00de3d58"
+        },
+        {
+          "bytes": 5700,
+          "file": "00000000000000000014.json",
+          "sha256": "087cfaaa980988cdc087158a3d0801e23e41453fe54e6cb549ee32cf42e1bf52"
+        },
+        {
+          "bytes": 391,
+          "file": "00000000000000000015.json",
+          "sha256": "f3e89a52d7bf4e1a634f5ad598e880095f6b4479d652cd97488de0cacce47294"
+        },
+        {
+          "bytes": 5778,
+          "file": "00000000000000000016.json",
+          "sha256": "28c297fc925007c2f9feff73a0e09d147adbdac0b87527fcdb25a0f15134b0c2"
+        },
+        {
+          "bytes": 391,
+          "file": "00000000000000000017.json",
+          "sha256": "a2b705ab7995ccf1645ca41b08d5739f50b388f9faffe309daecd5f9cbde090f"
+        },
+        {
+          "bytes": 5797,
+          "file": "00000000000000000018.json",
+          "sha256": "4536e4eaa4acfcb3160b1aa549b4bd0f06cc46cf86650482008eb74f0344e4f5"
+        },
+        {
+          "bytes": 391,
+          "file": "00000000000000000019.json",
+          "sha256": "b3ec0034f307578f316b63e621b5b9174caf68b8920cac980904dfc6355cebf9"
+        },
+        {
+          "bytes": 5770,
+          "file": "00000000000000000020.json",
+          "sha256": "059fd44bff0eb0fe67192c615e66e794796bcff6b8b69fe40d580d8f5a67ef08"
+        },
+        {
+          "bytes": 391,
+          "file": "00000000000000000021.json",
+          "sha256": "785b689c70836babe7834255abb23337365dc5b411cb93c2459a35325ad65df6"
+        },
+        {
+          "bytes": 5516,
+          "file": "00000000000000000022.json",
+          "sha256": "7201416c479d9d329ae461d7e441d587dd316bf252cb903b31f2fd8c8ead33a1"
+        }
+      ],
+      "name": "target_silver",
+      "readback": "scripts.ops.target_qualification_tooling.load_table_rows",
+      "repo_path": "data/campaigns/target-classification-15101/output/silver/chembl/target",
+      "rows": 10714,
+      "sorted_ids_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "target_class_profile_sha256": [
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"
+      ],
+      "target_subclass_family_catalog_sha256": [
+        "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3"
+      ],
+      "unique_target_id": 10714,
+      "version": 22
+    }
+  },
+  "classification_code_changed": false,
+  "epic": 15151,
+  "historical_passport_rewritten": false,
+  "identity_rule": "receipt_uuid_version_sha256_not_row_count",
+  "issue": 15258,
+  "operational_default": {
+    "composite": "1.7.0",
+    "operational_admission_sha256": "9a174d707a658f29c61aeca72ab526b7dbc50104b4f158486c27759105306014",
+    "target": "3.7.0",
+    "target_yaml_table_contract": "3.7.0"
+  },
+  "parent": 15230,
+  "passport_15101": {
+    "path": "reports/evidence/15101/passport.json",
+    "sha256": "3534d7150a9d2973d0641bf30109f40c8f090e44092dc24f5eb0679f37cc27ed",
+    "unchanged": true
+  },
+  "passport_comparison": {
+    "target_gold": {
+      "expected": {
+        "delta_id": "c7398de6-1602-4a86-a1df-894efa019ce7",
+        "parquet_sha256": "c95a830f2a6dce8362167181ff047637167901cece189014b1a8fdf6b08bb4ec",
+        "rows": 9142,
+        "sorted_ids_sha256_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+        "version": 0
+      },
+      "keyset_match": true,
+      "observed_delta_id": "c78e694f-1733-454c-bfc4-70b5d50422b0",
+      "observed_rows": 9142,
+      "observed_sorted_ids_sha256_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "observed_version": 11,
+      "parquet_sha256_match": false,
+      "status": "IDENTITY_MISMATCH_NOT_HISTORICAL_PIN",
+      "uuid_match": false,
+      "version_match": false
+    },
+    "target_silver": {
+      "expected": {
+        "delta_id": "459c236d-0274-4fc3-9287-a092625ae9be",
+        "parquet_sha256": "cd609fdaaaeb5bc40c4d3c651c17061991b277691d088dc62e483836f02cdebe",
+        "rows": 10714,
+        "sorted_ids_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+        "version": 0
+      },
+      "keyset_match": true,
+      "observed_delta_id": "df3a296a-1664-452f-9982-87b87b844a32",
+      "observed_rows": 10714,
+      "observed_sorted_ids_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "observed_version": 22,
+      "parquet_sha256_match": false,
+      "status": "IDENTITY_MISMATCH_NOT_HISTORICAL_PIN",
+      "uuid_match": false,
+      "version_match": false
+    }
+  },
+  "pinned_main": "610bd38fdbdfaad26616c744f0400fd925e35b8e",
+  "prep_tip_composite_identity_not_pinned": {
+    "branch_tip": "bf94a789240eb5f3b887f4b9fcd2eeb93639255f",
+    "composite_gold_delta_id": "2252ee8f-7b9c-4720-a832-dffe0277630b",
+    "composite_silver_delta_id": "0d2303fa-3a84-4c1f-aaac-9c36b371bd79",
+    "note": "tip Composite UUID differ from a4a6acb639; this receipt pins the supervisor-named commit only"
+  },
+  "production_cutover": false,
+  "profiles": {
+    "candidate_rf007_admission": {
+      "authority": "qualification-only",
+      "composite_contract": "2.0.0",
+      "path": "configs/reference/iuphar/candidate-v4/admission-v1.json",
+      "sha256": "fe38e3e6e3d69d4f3d8596e19ca791170fe1a42defd609e48c945a1c81c97a9a",
+      "table_contract": "4.0.0"
+    },
+    "candidate_rf007_profile": {
+      "path": "configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json",
+      "sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"
+    },
+    "historical_15101_gold_v0": {
+      "label": "v37-offline-005",
+      "path": "configs/reference/iuphar/v37-offline-005/profile-offline.template.json",
+      "sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477"
+    }
+  },
+  "qualification_status": "BLOCKED",
+  "read_symbols_unweakened": [
+    "scripts.ops.target_qualification_tooling.load_table_rows",
+    "scripts.ops.target_qualification_tooling._load_delta_rows",
+    "scripts.ops.target_qualification_tooling._delta_arrow_table"
+  ],
+  "rf117": {
+    "exception": "RF117-LEGACY-GOLD-EXCEPTION-2026-12-23",
+    "pass": false,
+    "status": "BLOCKED"
+  },
+  "source_branch": "cursor_back/15159-qualification-prep-b078",
+  "source_commit": "a4a6acb6391accdc3b8b0a8d5e7e6bd4ad3b0d1d",
+  "synthetic_substitution": false
+}
