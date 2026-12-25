@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
-import json
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import UUID
@@ -38,6 +36,7 @@ from bioetl.interfaces.http.health_server import (
     HealthServerControlPlaneDeps,
 )
 from tests.helpers.control_plane import InMemoryRunManifestStore
+from tests.helpers.health_server_http import get_health_server_json
 
 pytestmark = pytest.mark.unit
 
@@ -61,33 +60,6 @@ def _manifest() -> RunManifest:
             effective_config_artifact_id="effective-config-selected-run",
         ),
     )
-
-
-async def _get_json(server: HealthServer, path: str) -> tuple[int, dict[str, object]]:
-    assert server._server is not None
-    sockets = server._server.sockets
-    assert sockets is not None
-    port = int(sockets[0].getsockname()[1])
-    reader, writer = await asyncio.open_connection("127.0.0.1", port)
-    try:
-        writer.write(f"GET {path} HTTP/1.1\r\nHost: localhost\r\n\r\n".encode())
-        await writer.drain()
-        response_line = (await reader.readline()).decode().strip()
-        status_code = int(response_line.split(" ", 2)[1])
-        headers: dict[str, str] = {}
-        while True:
-            line = await reader.readline()
-            if line in {b"\r\n", b"\n", b""}:
-                break
-            key, value = line.decode().split(":", 1)
-            headers[key.strip().lower()] = value.strip()
-        body = await reader.read(int(headers.get("content-length", "0")))
-        payload = json.loads(body)
-        assert isinstance(payload, dict)
-        return status_code, payload
-    finally:
-        writer.close()
-        await writer.wait_closed()
 
 
 def _resolver(data_root: Path, report_root: Path) -> EvidenceLocationResolver:
@@ -172,12 +144,12 @@ async def test_selected_run_reads_checkpoint_from_evidence_root(
     )
     await server.start()
     try:
-        status, validation = await _get_json(
+        status, validation = await get_health_server_json(
             server,
             "/ops/control-plane/checkpoint-validation?pipeline=chembl_target"
             f"&run_type=incremental&run_id={manifest.run_id}",
         )
-        _, compare = await _get_json(
+        _, compare = await get_health_server_json(
             server,
             "/ops/control-plane/identity-evidence?pipeline=chembl_target"
             f"&run_type=incremental&run_id={manifest.run_id}&view=checkpoint_compare",
@@ -229,12 +201,12 @@ async def test_missing_evidence_checkpoint_stays_unknown_despite_default_root(
     )
     await server.start()
     try:
-        _, validation = await _get_json(
+        _, validation = await get_health_server_json(
             server,
             "/ops/control-plane/checkpoint-validation?pipeline=chembl_target"
             f"&run_type=incremental&run_id={manifest.run_id}",
         )
-        _, compare = await _get_json(
+        _, compare = await get_health_server_json(
             server,
             "/ops/control-plane/identity-evidence?pipeline=chembl_target"
             f"&run_type=incremental&run_id={manifest.run_id}&view=checkpoint_compare",
