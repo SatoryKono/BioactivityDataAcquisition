@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "ec23e6874db441c8cf4778ec230e8e810ae129f0",
+  "source_ref": "f7435e1573edab5eaf4ccd1524ff02eb5ac87553",
+  "source_reviews": {
+    "src/bioetl/composition/bootstrap/runtime/_dependency_runner_support.py": "Adds an in-memory hierarchy-dictionary policy that clears composite fetch filters for chembl_protein_class. No external resource, client, or retained handle is acquired.",
+    "src/bioetl/composition/bootstrap/runtime/runner_factory_builder_service.py": "Applies the existing hierarchy-dictionary policy before constructing the dependency runner. The change stays in-memory and acquires no external resource."
+  }
+}
