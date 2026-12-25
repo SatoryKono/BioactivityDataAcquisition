@@ -74,12 +74,8 @@ def _shift_children(panel: dict, delta: int) -> None:
         _shift_children(child, delta)
 
 
-def stamp_run_selection_context(payload: dict) -> None:
-    """Replace the old static scope banner; retain its identity and layout slot."""
-    panel_id = {"bioetl-overview-v2": 99, "bioetl-dq-v2": 9400}.get(payload.get("uid"))
-    if panel_id is None:
-        return
-    panel = next(p for p in payload["panels"] if p.get("id") == panel_id)
+def _stamp_selection_geometry(payload: dict, panel: dict) -> dict:
+    """Keep the context card in its first-screen slot before later layout passes."""
     grid = dict(panel["gridPos"])
     if payload["uid"] == "bioetl-dq-v2":
         # Final DQ header geometry is stamped later; keep this pass from
@@ -95,12 +91,22 @@ def stamp_run_selection_context(payload: dict) -> None:
         disclosure_delta = 22 - disclosure["gridPos"]["y"]
         disclosure["gridPos"]["y"] = 22
         _shift_children(disclosure, disclosure_delta)
-    else:
-        grid["h"] = 5
-        # Only the domains under the context banner move in this pass.
-        next(p for p in payload["panels"] if p["id"] == 9002)["gridPos"].update(
-            y=grid["y"] + grid["h"], h=8
-        )
+        return grid
+    grid["h"] = 5
+    # Only the domains under the context banner move in this pass.
+    next(p for p in payload["panels"] if p["id"] == 9002)["gridPos"].update(
+        y=grid["y"] + grid["h"], h=8
+    )
+    return grid
+
+
+def stamp_run_selection_context(payload: dict) -> None:
+    """Replace the old static scope banner; retain its identity and layout slot."""
+    panel_id = {"bioetl-overview-v2": 99, "bioetl-dq-v2": 9400}.get(payload.get("uid"))
+    if panel_id is None:
+        return
+    panel = next(p for p in payload["panels"] if p.get("id") == panel_id)
+    grid = _stamp_selection_geometry(payload, panel)
     panel.clear()
     panel.update(
         {
@@ -247,8 +253,11 @@ def stamp_run_selection_context(payload: dict) -> None:
             "links": [],
         }
     )
-    # A fresh HTTP cache is not fresh source evidence. Display the saved clock
-    # and its age; keep cache policy in the raw context for inspection only.
+    _apply_saved_clock_projection(panel, panel_id)
+
+
+def _apply_saved_clock_projection(panel: dict, panel_id: int) -> None:
+    """Show the saved assessment clock and its age instead of cache freshness."""
     names = [
         "context",
         "context_checked_at",
@@ -280,8 +289,7 @@ def stamp_run_selection_context(payload: dict) -> None:
     context_time_unit = (
         "time:YYYY-MM-DD HH:mm [UTC]Z" if panel_id == 99 else _OPERATOR_TIME_UNIT
     )
-    # Panel 99 first-window grid is ~470px at w=10; Saved age "Not recorded"
-    # needs ~95px. Keep the four columns inside the widened panel.
+    # Panel 99 is w=12 so Saved age "Not recorded" (~95px) fits at width 104.
     saved_age_width = 104 if panel_id == 99 else 84
     panel["fieldConfig"]["overrides"].extend(
         [
@@ -344,36 +352,42 @@ def stamp_run_selection_context(payload: dict) -> None:
         "No cadence or freshness threshold for the run's source data is provided by this endpoint: source freshness remains Not verified. "
         "The reader cache policy does not establish source freshness and is available only in raw context inspection."
     )
+    _finalize_selection_panel(panel, panel_id)
+
+
+def _finalize_selection_panel(panel: dict, panel_id: int) -> None:
     if panel_id == 99:
         panel["description"] += (
             " Read at is the query evaluation clock. Both clocks display the effective UTC offset. "
             "The saved run's start clock is shown in Review Run Identity."
         )
-    if panel_id == 9400:
-        panel["description"] += (
-            " EXPLICIT is the selection context, not a success verdict. "
-            "Saved age is elapsed evidence age, not source freshness."
-        )
-        # Drop overrides for columns this card no longer displays.
-        panel["fieldConfig"]["overrides"] = [
-            override
-            for override in panel["fieldConfig"]["overrides"]
-            if override.get("matcher", {}).get("options")
-            in {"Context", _READ_AT, _SAVED_AT, _SAVED_AGE}
-        ]
-        # Keep the four field labels and values visible without a table header.
-        panel["type"] = "stat"
-        panel["fieldConfig"]["defaults"]["color"] = {"mode": "thresholds"}
-        panel["options"] = {
-            "graphMode": "none",
-            "orientation": "vertical",
-            "wideLayout": True,
-            "textMode": "value_and_name",
-            "text": {"titleSize": 14, "valueSize": 16},
-            "colorMode": "value",
-            "reduceOptions": {
-                "calcs": ["lastNotNull"],
-                "fields": "/.*/",
-                "values": False,
-            },
-        }
+        return
+    if panel_id != 9400:
+        return
+    panel["description"] += (
+        " EXPLICIT is the selection context, not a success verdict. "
+        "Saved age is elapsed evidence age, not source freshness."
+    )
+    # Drop overrides for columns this card no longer displays.
+    panel["fieldConfig"]["overrides"] = [
+        override
+        for override in panel["fieldConfig"]["overrides"]
+        if override.get("matcher", {}).get("options")
+        in {"Context", _READ_AT, _SAVED_AT, _SAVED_AGE}
+    ]
+    # Keep the four field labels and values visible without a table header.
+    panel["type"] = "stat"
+    panel["fieldConfig"]["defaults"]["color"] = {"mode": "thresholds"}
+    panel["options"] = {
+        "graphMode": "none",
+        "orientation": "vertical",
+        "wideLayout": True,
+        "textMode": "value_and_name",
+        "text": {"titleSize": 14, "valueSize": 16},
+        "colorMode": "value",
+        "reduceOptions": {
+            "calcs": ["lastNotNull"],
+            "fields": "/.*/",
+            "values": False,
+        },
+    }

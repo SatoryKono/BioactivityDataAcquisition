@@ -278,7 +278,7 @@ function matchTimeFormat(observed, displayed, fieldFormats) {
   if (raw.length <= 10) epochMs *= 1000;
   const text = String(displayed).replace(/\s+/g, ' ').trim();
   for (const fmt of fieldFormats || []) {
-    const formatted = formatGrafanaTime(epochMs, fmt && fmt.unit);
+    const formatted = formatGrafanaTime(epochMs, fmt?.unit);
     if (formatted && formatted === text) {
       return {
         status: 'VERIFIED_TIME_FORMAT',
