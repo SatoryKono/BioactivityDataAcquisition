@@ -4,13 +4,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from collections.abc import Iterable, Mapping
+from pathlib import Path
 
 from bioetl.domain.types import JsonDict
 
 _DATASET_VERSION = "target-protein-classification-path-v2.1.0"
 _SOURCE_URL = "https://www.ebi.ac.uk/chembl/api/data/protein_classification"
 _UNKNOWN_METADATA = "unknown"
+_STATUS_RECEIPT_ENV = "BIOETL_CHEMBL_STATUS_RECEIPT"
+_STATUS_RECEIPT_NAME = "chembl-status.json"
 
 
 def source_manifest(
@@ -18,26 +22,36 @@ def source_manifest(
     target_rows: Iterable[Mapping[str, object]],
     target_component_rows: Iterable[Mapping[str, object]],
     protein_class_rows: Iterable[Mapping[str, object]],
+    status_receipt: Mapping[str, object] | None = None,
 ) -> JsonDict:
     """Build deterministic source metadata from local snapshot inputs."""
     target_rows_tuple = tuple(target_rows)
     target_component_rows_tuple = tuple(target_component_rows)
     protein_class_rows_tuple = tuple(protein_class_rows)
+    receipt_release, receipt_api_version = _receipt_metadata(status_receipt)
+    row_release = _first_text(
+        protein_class_rows_tuple,
+        "chembl_release",
+        "chembl_db_version",
+        "db_version",
+    )
+    row_api_version = _first_text(
+        protein_class_rows_tuple,
+        "chembl_api_version",
+        "api_version",
+    )
+    chembl_release = _bound_metadata(row_release, receipt_release, "chembl_release")
+    chembl_api_version = _bound_metadata(
+        row_api_version,
+        receipt_api_version,
+        "chembl_api_version",
+    )
     return {
         "dataset_version": _DATASET_VERSION,
         "source_url": _SOURCE_URL,
-        "chembl_release": _first_text(
-            protein_class_rows_tuple,
-            "chembl_release",
-            "chembl_db_version",
-            "db_version",
-        ),
-        "chembl_api_version": _first_text(
-            protein_class_rows_tuple,
-            "chembl_api_version",
-            "api_version",
-        ),
-        "source_manifest_status": _manifest_status(protein_class_rows_tuple),
+        "chembl_release": chembl_release,
+        "chembl_api_version": chembl_api_version,
+        "source_manifest_status": _manifest_status(chembl_release, chembl_api_version),
         "source_snapshot_fingerprint": _source_snapshot_fingerprint(
             target_rows=target_rows_tuple,
             target_component_rows=target_component_rows_tuple,
@@ -47,6 +61,36 @@ def source_manifest(
         "target_component_snapshot_row_count": len(target_component_rows_tuple),
         "protein_class_snapshot_row_count": len(protein_class_rows_tuple),
     }
+
+
+def resolve_status_receipt_path(gold_path: Path) -> Path | None:
+    """Return the pinned local ChEMBL status receipt, if one is configured."""
+    override = os.environ.get(_STATUS_RECEIPT_ENV, "").strip()
+    if override:
+        path = Path(override)
+        if not path.is_file():
+            raise ValueError(f"ChEMBL status receipt is missing: {path}")
+        return path
+    candidate = gold_path.parent.parent / "receipts" / _STATUS_RECEIPT_NAME
+    if candidate.is_file():
+        return candidate
+    return None
+
+
+def load_status_receipt(path: Path) -> JsonDict:
+    """Load and validate one local ChEMBL /status receipt."""
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"ChEMBL status receipt is unreadable: {path}") from exc
+    if not isinstance(payload, dict):
+        raise ValueError("ChEMBL status receipt must be a JSON object")
+    if payload.get("status") != "UP":
+        raise ValueError("ChEMBL status receipt is not UP")
+    release = payload.get("chembl_db_version")
+    if not isinstance(release, str) or not release.strip():
+        raise ValueError("ChEMBL status receipt lacks chembl_db_version")
+    return payload
 
 
 def with_source_manifest(
@@ -74,13 +118,52 @@ def _first_text(
     return _UNKNOWN_METADATA
 
 
-def _manifest_status(rows: Iterable[Mapping[str, object]]) -> str:
+def _manifest_status(release: str, api_version: str) -> str:
     """Return whether release metadata was available in the local snapshot."""
-    release = _first_text(rows, "chembl_release", "chembl_db_version", "db_version")
-    api_version = _first_text(rows, "chembl_api_version", "api_version")
     if release == _UNKNOWN_METADATA or api_version == _UNKNOWN_METADATA:
         return "release_metadata_unavailable"
     return "release_metadata_available"
+
+
+def _receipt_metadata(
+    status_receipt: Mapping[str, object] | None,
+) -> tuple[str, str]:
+    """Return release and API version observed on a validated status receipt."""
+    if status_receipt is None:
+        return _UNKNOWN_METADATA, _UNKNOWN_METADATA
+    if status_receipt.get("status") != "UP":
+        raise ValueError("ChEMBL status receipt is not UP")
+    release = _optional_receipt_text(status_receipt.get("chembl_db_version"))
+    if release == _UNKNOWN_METADATA:
+        raise ValueError("ChEMBL status receipt lacks chembl_db_version")
+    api_version = _optional_receipt_text(
+        status_receipt.get("chembl_api_version"),
+        status_receipt.get("api_version"),
+    )
+    return release, api_version
+
+
+def _bound_metadata(row_value: str, receipt_value: str, field_name: str) -> str:
+    """Prefer snapshot-row metadata and accept a receipt only when rows are silent."""
+    if (
+        row_value != _UNKNOWN_METADATA
+        and receipt_value != _UNKNOWN_METADATA
+        and row_value != receipt_value
+    ):
+        raise ValueError(f"{field_name} disagrees with the ChEMBL status receipt")
+    if row_value != _UNKNOWN_METADATA:
+        return row_value
+    return receipt_value
+
+
+def _optional_receipt_text(*values: object) -> str:
+    for value in values:
+        if value is None:
+            continue
+        stripped = str(value).strip()
+        if stripped:
+            return stripped
+    return _UNKNOWN_METADATA
 
 
 def _source_snapshot_fingerprint(

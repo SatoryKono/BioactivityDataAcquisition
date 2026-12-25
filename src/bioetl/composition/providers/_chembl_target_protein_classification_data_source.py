@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
+from pathlib import Path
 from typing import TYPE_CHECKING, Required, TypedDict, Unpack
 
 from bioetl.application.services.protein.classification_resolution import (
@@ -43,6 +44,7 @@ class _SnapshotSourceArgs(TypedDict, total=False):
     entity_type: str
     index_builder: IndexBuilder
     target_id_resolver: TargetIdResolver
+    status_receipt_path: Path | None
 
 
 def _resolution_factory(

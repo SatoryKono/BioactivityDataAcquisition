@@ -53,9 +53,17 @@ Current canonical summary:
 - Source manifest fields (`dataset_version`, `source_url`, `chembl_release`,
   `chembl_api_version`, `source_manifest_status`,
   `source_snapshot_fingerprint`, and snapshot row counts) make the dictionary
-  build auditable. If the local snapshot lacks ChEMBL status metadata, the
-  release/API fields are explicitly `unknown` and
-  `source_manifest_status=release_metadata_unavailable`.
+  build auditable. `chembl_release` comes from the local protein-class rows when
+  those rows carry it. Otherwise the loader reads a pinned local ChEMBL
+  `/status` receipt (`chembl_db_version`) from
+  `BIOETL_CHEMBL_STATUS_RECEIPT` or `{data_dir}/receipts/chembl-status.json`.
+  The receipt must be `status=UP` and must agree with any release already
+  present on the snapshot rows. If neither the rows nor a receipt provide the
+  value, the field stays `unknown`. `chembl_api_version` follows the same rule.
+  `source_manifest_status=release_metadata_available` only when both release
+  and API version are known; otherwise it is
+  `release_metadata_unavailable`. The snapshot loader still performs no runtime
+  HTTP lookup.
 - Use the live entity config and contract export as the source of truth for current field, hash, and loading behavior.
 
 ## Contract References
