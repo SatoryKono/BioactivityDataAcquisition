@@ -184,6 +184,19 @@ def build_target_effective_subclass_model(
             description="Version of the effective target subclass projection.",
         ),
     }
+    if owner_layer is not None:
+
+        @pa.dataframe_check
+        def subclass_decision(_cls: type, frame: pd.DataFrame) -> pd.Series:
+            from bioetl.domain.normalization.target_subclass_decision import (
+                valid_subclass_decision,
+            )
+
+            return _check_target_rows(
+                frame, partial(valid_subclass_decision, owner_layer=owner_layer)
+            )
+
+        namespace["subclass_decision"] = subclass_decision
     if version == EFFECTIVE_SUBCLASS_V4_VERSION:
         descriptions[EFFECTIVE_SUBCLASS_V4_POLICY_FIELD] = Series[str]
         namespace[EFFECTIVE_SUBCLASS_V4_POLICY_FIELD] = pa.Field(

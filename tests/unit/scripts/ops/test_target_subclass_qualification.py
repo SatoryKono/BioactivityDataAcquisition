@@ -89,6 +89,22 @@ def test_launch_uses_cached_bronze_and_only_attempt_paths(
         runner._run_subclass_qualification(kind, attempt, date(2026, 12, 8))
 
 
+def test_composite_system_exit_still_returns_the_cli_code(
+    attempt: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def execute(*, args: list[str], standalone_mode: bool) -> int:
+        del args, standalone_mode
+        raise SystemExit(0)
+
+    monkeypatch.setattr(cli, "main", execute)
+    assert (
+        runner._run_subclass_qualification(
+            "composite", attempt, date(2026, 12, 8)
+        )
+        == 0
+    )
+
+
 def test_refuses_an_attempt_outside_reports_local(
     tmp_path: Path, attempt: Path
 ) -> None:

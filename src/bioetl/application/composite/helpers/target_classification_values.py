@@ -55,9 +55,34 @@ def materialize_v40_target_identity(df: pl.DataFrame) -> pl.DataFrame:
     ):
         raise ValueError("missing, inconsistent or repeated candidate target identity")
     name = TARGET_ID_COLUMNS[0]
-    if name in df.columns and df[name].to_list() == keys:
-        return df
-    return df.with_columns(pl.Series(name, keys, dtype=pl.String))
+    if name not in df.columns or df[name].to_list() != keys:
+        df = df.with_columns(pl.Series(name, keys, dtype=pl.String))
+    # Seed identity stays under chembl.target.* after the join. Canonical keys
+    # required by the Composite contract must carry those values, including
+    # when a schema placeholder left the canonical column present but null.
+    for field in (
+        "entity_id",
+        "target_type",
+        "organism",
+        "taxonomy_id",
+        "primary_component_id",
+        "component_accessions",
+        "component_descriptions",
+        "target_components",
+    ):
+        alias = f"chembl.target.{field}"
+        if alias not in df.columns:
+            continue
+        if field not in df.columns:
+            df = df.with_columns(pl.col(alias).alias(field))
+            continue
+        df = df.with_columns(
+            pl.when(pl.col(field).is_null() & pl.col(alias).is_not_null())
+            .then(pl.col(alias))
+            .otherwise(pl.col(field))
+            .alias(field)
+        )
+    return df
 
 
 def put_value(business: JsonDict, key: str, value: object) -> None:
