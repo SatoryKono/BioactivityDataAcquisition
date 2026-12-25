@@ -1,0 +1,72 @@
+target_id,signed_verdict,approved_label,previous_working_subclass,outcome,owner_disposition,step8_reason,effective_class,target_working_subclass,target_subclass_status,decision_status,disposition,reason
+CHEMBL1075084,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL1075142,APPLY,Basic helix-loop-helix (BHLH) TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL1075292,APPLY,Basic helix-loop-helix (BHLH) TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL1250349,APPLY,Basic helix-loop-helix (BHLH) TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL1250363,APPLY,Basic helix-loop-helix (BHLH) TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL1293249,APPLY,Zinc finger TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL1687679,APPLY,Zinc finger TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL1687680,APPLY,Zinc finger TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL1687681,APPLY,T-box transcription factors,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL1741165,APPLY,Basic helix-loop-helix (BHLH) TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL1741176,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL2062357,APPLY,Basic helix-loop-helix (BHLH) TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL2146304,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL2176797,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL2176818,APPLY,Homeobox TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL2346484,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL3255,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL3341579,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL3351207,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL3407312,APPLY,Zinc finger TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL3407313,APPLY,Zinc finger TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL3616355,APPLY,Zinc finger TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL3616358,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL3616359,APPLY,Basic helix-loop-helix (BHLH) TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL3632453,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL3734643,APPLY,Basic helix-loop-helix (BHLH) TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL3797018,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL4105716,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL4105727,APPLY,Zinc finger TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL4105872,APPLY,Homeobox TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL4105918,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL4105991,APPLY,Homeobox TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL4105998,APPLY,Basic helix-loop-helix (BHLH) TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL4189,APPLY,Homeobox TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL4261,APPLY,Hypoxia-inducible factors,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL4295726,APPLY,Basic helix-loop-helix (BHLH) TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL4523155,APPLY,Zinc finger TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL4523165,APPLY,Basic helix-loop-helix (BHLH) TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL4523206,APPLY,Zinc finger TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL4523214,APPLY,Zinc finger TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL4523225,APPLY,STAT transcription factors,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL4523233,APPLY,Zinc finger TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL4523303,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL4630821,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL4662942,APPLY,Zinc finger TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL4680035,APPLY,TEAD (transcriptional enhanced associate domain) transcription factors,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL4739685,APPLY,Zinc finger TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL4879442,APPLY,Homeobox TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL5007,APPLY,Zinc finger TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL5029,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL5069376,APPLY,BTB (POZ) domain containing TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL5243,APPLY,Homeobox TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL5291528,APPLY,BTB (POZ) domain containing TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL5291530,APPLY,Homeobox TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL5291556,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL5369,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL5461,APPLY,Zinc finger TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL5465260,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL5498502,APPLY,Zinc finger TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL5587,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL5725029,APPLY,Homeobox TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL5817,APPLY,STAT transcription factors,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL6046,APPLY,Hypoxia-inducible factors,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL6066477,APPLY,Homeobox TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL6067110,APPLY,Homeobox TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL6067123,APPLY,Basic helix-loop-helix (BHLH) TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL6067460,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL6067463,APPLY,Zinc finger TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL6067602,APPLY,Basic helix-loop-helix (BHLH) TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL6067624,APPLY,Basic leucine zipper domain TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable
+CHEMBL6103,APPLY,Zinc finger TFs,,CONFLICT_HOLD,CONFLICT_HOLD,OWNER_REVIEW_HOLD,,,unassigned,requires_review,NULL_HOLD,source_unavailable

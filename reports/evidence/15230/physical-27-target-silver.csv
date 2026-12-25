@@ -1,0 +1,28 @@
+target_id,layer,present,effective_class,effective_subclasses,target_working_subclass,target_subclass_status,decision_status,effective_source,disposition,reason,iuphar_class,owner_disposition,step8_reason
+CHEMBL1818,target_silver,True,Other Protein Target,"[""RNA-binding proteins (RBPs)""]",RNA-binding proteins (RBPs),local,resolved,local_rule,COMPATIBLE_PAIR,candidate_step_3,,,
+CHEMBL2070,target_silver,True,Other Protein Target,"[""Other protein targets""]",Other protein targets,official,requires_review,iuphar_normalized,GENERIC_OFFICIAL,direct_provider_family_type,Other Protein Target,CONFLICT_HOLD,
+CHEMBL2082,target_silver,True,Other Protein Target,"[""RNA-binding proteins (RBPs)""]",RNA-binding proteins (RBPs),fallback,resolved,local_rule,COMPATIBLE_PAIR,candidate_step_7,,,
+CHEMBL2089,target_silver,True,Other Protein Target,"[""Uncharacterized proteins""]",Uncharacterized proteins,fallback,unresolved,none,VARIANT_B_ACCOUNTING,candidate_step_8,,,UNKNOWN_PARENT
+CHEMBL2093,target_silver,True,Other Protein Target,"[""Other protein targets""]",Other protein targets,official,resolved,iuphar_normalized,GENERIC_OFFICIAL,direct_provider_family_type,Other Protein Target,,
+CHEMBL2097,target_silver,True,Other Protein Target,"[""RNA-binding proteins (RBPs)""]",RNA-binding proteins (RBPs),fallback,resolved,local_rule,COMPATIBLE_PAIR,candidate_step_7,,,
+CHEMBL2108,target_silver,True,Other Protein Target,"[""Cyclins""]",Cyclins,local,resolved,local_rule,COMPATIBLE_PAIR,independent_exact_protein_review,,,
+CHEMBL2139,target_silver,True,Other Protein Target,"[""Growth factor-binding proteins""]",Growth factor-binding proteins,local,resolved,local_rule,COMPATIBLE_PAIR,independent_exact_protein_review,,,
+CHEMBL2155,target_silver,True,Other Protein Target,"[""RNA-binding proteins (RBPs)""]",RNA-binding proteins (RBPs),fallback,resolved,local_rule,COMPATIBLE_PAIR,candidate_step_7,,,
+CHEMBL2165,target_silver,True,Other Protein Target,"[""Cyclins""]",Cyclins,local,resolved,local_rule,COMPATIBLE_PAIR,independent_exact_protein_review,,,
+CHEMBL2192,target_silver,True,Other Protein Target,"[""Uncharacterized proteins""]",Uncharacterized proteins,fallback,unresolved,none,VARIANT_B_ACCOUNTING,candidate_step_8,,,UNKNOWN_PARENT
+CHEMBL2205,target_silver,True,Other Protein Target,"[""RNA-binding proteins (RBPs)""]",RNA-binding proteins (RBPs),fallback,resolved,local_rule,COMPATIBLE_PAIR,candidate_step_7,,,
+CHEMBL2388,target_silver,True,Other Protein Target,"[""Uncharacterized proteins""]",Uncharacterized proteins,fallback,unresolved,none,VARIANT_B_ACCOUNTING,candidate_step_8,,,UNKNOWN_PARENT
+CHEMBL2421,target_silver,True,Other Protein Target,"[""RNA-binding proteins (RBPs)""]",RNA-binding proteins (RBPs),fallback,resolved,local_rule,COMPATIBLE_PAIR,candidate_step_7,,,
+CHEMBL2487,target_silver,True,Other Protein Target,"[""RNA-binding proteins (RBPs)""]",RNA-binding proteins (RBPs),fallback,resolved,local_rule,COMPATIBLE_PAIR,candidate_step_7,,,
+CHEMBL2597,target_silver,True,Other Protein Target,"[""Other protein targets""]",Other protein targets,official,resolved,iuphar_normalized,GENERIC_OFFICIAL,direct_provider_family_type,Other Protein Target,,
+CHEMBL263,target_silver,True,Receptor,"[""G protein-coupled receptors""]",G protein-coupled receptors,local,resolved,local_rule,COMPATIBLE_PAIR,exact_component_review,,,
+CHEMBL2719,target_silver,True,Other Protein Target,"[""RNA-binding proteins (RBPs)""]",RNA-binding proteins (RBPs),fallback,resolved,local_rule,COMPATIBLE_PAIR,candidate_step_7,,,
+CHEMBL3201,target_silver,True,Other Protein Target,"[""Other protein targets""]",Other protein targets,official,resolved,iuphar_normalized,GENERIC_OFFICIAL,direct_provider_family_type,Other Protein Target,,
+CHEMBL3418,target_silver,True,Other Protein Target,"[""RNA-binding proteins (RBPs)""]",RNA-binding proteins (RBPs),fallback,resolved,local_rule,COMPATIBLE_PAIR,candidate_step_7,,,
+CHEMBL3465,target_silver,True,Other Protein Target,"[""Other protein targets""]",Other protein targets,official,resolved,iuphar_normalized,GENERIC_OFFICIAL,direct_provider_family_type,Other Protein Target,,
+CHEMBL3475,target_silver,True,Other Protein Target,"[""RNA-binding proteins (RBPs)""]",RNA-binding proteins (RBPs),fallback,resolved,local_rule,COMPATIBLE_PAIR,candidate_step_7,,,
+CHEMBL3881,target_silver,True,Other Protein Target,"[""RNA-binding proteins (RBPs)""]",RNA-binding proteins (RBPs),fallback,resolved,local_rule,COMPATIBLE_PAIR,candidate_step_7,,,
+CHEMBL4550,target_silver,True,Other Protein Target,"[""RNA-binding proteins (RBPs)""]",RNA-binding proteins (RBPs),fallback,resolved,local_rule,COMPATIBLE_PAIR,candidate_step_7,,,
+CHEMBL4798,target_silver,True,Other Protein Target,"[""RNA-binding proteins (RBPs)""]",RNA-binding proteins (RBPs),fallback,resolved,local_rule,COMPATIBLE_PAIR,candidate_step_7,,,
+CHEMBL4869,target_silver,True,Other Protein Target,"[""RNA-binding proteins (RBPs)""]",RNA-binding proteins (RBPs),fallback,resolved,local_rule,COMPATIBLE_PAIR,candidate_step_7,,,
+CHEMBL5444,target_silver,True,Other Protein Target,"[""Other protein targets""]",Other protein targets,official,resolved,iuphar_normalized,GENERIC_OFFICIAL,direct_provider_family_type,Other Protein Target,,

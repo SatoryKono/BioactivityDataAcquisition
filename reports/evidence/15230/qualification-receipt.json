@@ -1,0 +1,2071 @@
+{
+  "adr068_candidate_step8": "VARIANT_B_ACCOUNTING_FALLBACK",
+  "candidate_contracts": {
+    "composite": "2.0.0",
+    "target": "4.0.0"
+  },
+  "candidate_qualification": {
+    "artifacts": {
+      "physical-1694.csv": "8eadaf5da5db318990d985b1932b6765ea64038ff4f8d6a4869fb14b193f79ad",
+      "physical-27-target-silver.csv": "392666acff91815749b805f5784742eedee86365919fef8bce4ffe5f1adf48eb",
+      "physical-309.csv": "f505090ddfbf4a3373bbb605d0918e1f4c3cc53ddeb8a2712c08aa561b74f0f9",
+      "physical-383.csv": "045c43afbb3b621464f868900d72bc484480b1492106eb796527137bddc0d9a0",
+      "physical-401.csv": "8d16bf7a8e18b0adb7ab9b6c9699b2502cd12c18f8d564311960407e67f2daea",
+      "physical-431.csv": "19519b6dd6d6eb3bb46654f8d831271faca1fa976def2f886f778edfb34ff7b5",
+      "physical-71.csv": "d6fd260ea4d257252f22c03702e0b895411af4983d95f0344fe4c620e79c4eed",
+      "physical-gold-43.csv": "677448e25d67eb05cdb1ceb37f524573732c974ece5081f3496d65b88939efc6",
+      "physical-silver-1572.csv": "3e2bfa92bef043ce8b1f3e1533f5a1bd11bc1cb4afeca17e94a7748ce0ed663d"
+    },
+    "batch_order_replay": {
+      "reason": "AUTHENTIC_CASCADE_INPUTS_AND_BRONZE_ABSENT",
+      "status": "BLOCKED"
+    },
+    "candidate": {
+      "classification_projections_are_not_full_composite": true,
+      "csv": {
+        "path": "data/campaigns/target-classification-15101/output/gold/composite.target.csv",
+        "rows": 10714,
+        "sha256": "20cd574e13e230c8c2b1d72bd93725edd9e9e90cf54330900c9358e5dca153a2",
+        "status": "PRESENT"
+      },
+      "missing_artifacts": [],
+      "row_count_is_not_identity": true,
+      "status": "PRESENT",
+      "synthetic_replacement": false,
+      "tables": {
+        "candidate_composite_gold": {
+          "active_parquet": [
+            {
+              "bytes": 6829850,
+              "path": "data/campaigns/target-classification-15101/output/gold/composite/target/part-00000-9fc562ea-9485-44e5-b379-f734132938d9-c000.snappy.parquet",
+              "sha256": "fa5f556dded642fe0a25d3c37ef9d69fa42b38860f1178b95c68c0048376a9d8"
+            }
+          ],
+          "active_parquet_sha256_concat": "61e7d0c93479db858a058a1ea376a18491e47e7c3807ac422c58572349cf5c4f",
+          "delta_id": "2252ee8f-7b9c-4720-a832-dffe0277630b",
+          "expected_keys_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+          "expected_rows": 10714,
+          "historical_15101_delta_id": null,
+          "historical_15101_identity_match": false,
+          "keys_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+          "rows": 10714,
+          "status": "PRESENT",
+          "surface": "candidate_15159",
+          "unique_target_id": 10714,
+          "version": 0
+        },
+        "candidate_composite_silver": {
+          "active_parquet": [
+            {
+              "bytes": 42274854,
+              "path": "data/campaigns/target-classification-15101/output/silver/composite/target/part-00000-50c11c6f-0432-456f-908c-9093da72fbab-c000.snappy.parquet",
+              "sha256": "b9ceb015ddc7a8bce107b9f992ca21d1e1eea91beede70707e7d06ad0356177d"
+            }
+          ],
+          "active_parquet_sha256_concat": "dae22c72ed8ffa59e6911b22167790e3290f51efb237dfd2d913476a4540a616",
+          "delta_id": "0d2303fa-3a84-4c1f-aaac-9c36b371bd79",
+          "expected_keys_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+          "expected_rows": 10714,
+          "historical_15101_delta_id": null,
+          "historical_15101_identity_match": false,
+          "keys_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+          "rows": 10714,
+          "status": "PRESENT",
+          "surface": "candidate_15159",
+          "unique_target_id": 10714,
+          "version": 0
+        },
+        "candidate_target_gold": {
+          "active_parquet": [
+            {
+              "bytes": 3004280,
+              "path": "data/campaigns/target-classification-15101/output/gold/chembl/target/part-00000-253a29b2-c69a-4da1-a949-c7f50a62b7b4-c000.snappy.parquet",
+              "sha256": "55c9c62e7356852a291ce41531586267db3b96c54f608b64ffa06308ef32ca7d"
+            },
+            {
+              "bytes": 2882884,
+              "path": "data/campaigns/target-classification-15101/output/gold/chembl/target/part-00000-2d7de779-c63c-4955-b8ba-08d7c7367066-c000.snappy.parquet",
+              "sha256": "133afb20eb4e07586bbc5fe06b7f2a1417b77bad144103be0e06d2fbfb04ba36"
+            },
+            {
+              "bytes": 2769879,
+              "path": "data/campaigns/target-classification-15101/output/gold/chembl/target/part-00000-3cbe3a9a-c9de-4f49-9436-e08d125ac7c2-c000.snappy.parquet",
+              "sha256": "d2c4d041a3b710956c5841e251acac36612713012d7c93ec29be4458240ed92a"
+            },
+            {
+              "bytes": 3945754,
+              "path": "data/campaigns/target-classification-15101/output/gold/chembl/target/part-00000-4bb7d390-1cbc-495f-8fa4-fdb0a07280f0-c000.snappy.parquet",
+              "sha256": "20e0e4e0dfce67a8f0ddac616b80726f70d2b1a1a508e9b2d4c5322beff1d47e"
+            },
+            {
+              "bytes": 2653092,
+              "path": "data/campaigns/target-classification-15101/output/gold/chembl/target/part-00000-7bb7941a-be00-47f9-ae5e-04974532f279-c000.snappy.parquet",
+              "sha256": "d92b862c791f9fd73bc00f88145cd07f9012afa1be95a49185d74f3940f7c9a2"
+            },
+            {
+              "bytes": 2475976,
+              "path": "data/campaigns/target-classification-15101/output/gold/chembl/target/part-00000-83c32cee-5e0c-47ca-bec1-6bf32c5207d3-c000.snappy.parquet",
+              "sha256": "3d316fbd87be73f24573cc518fd9376b86a5aa4f62769391ce4779309af4ee57"
+            },
+            {
+              "bytes": 3675687,
+              "path": "data/campaigns/target-classification-15101/output/gold/chembl/target/part-00000-955e01e8-5502-41b9-9202-b29ae45b750a-c000.snappy.parquet",
+              "sha256": "6c88b7eca2fbdbf4d2f4afdd32d82e0bb44dbdaab3fa811fe13b9993e3fd1365"
+            },
+            {
+              "bytes": 2975728,
+              "path": "data/campaigns/target-classification-15101/output/gold/chembl/target/part-00000-9c1a1da5-8fa1-4a17-910c-bc6e5a76cf56-c000.snappy.parquet",
+              "sha256": "944b2669bb362cbf724d94b7a1b5d4fe038d655c9c05a04da14145477ce7a875"
+            },
+            {
+              "bytes": 2606414,
+              "path": "data/campaigns/target-classification-15101/output/gold/chembl/target/part-00000-acf81496-61a0-443d-87db-7c0d0d8c0eb6-c000.snappy.parquet",
+              "sha256": "43e9cfe886c1a5b45292de5af77d4e9bb1bb281ca1581118a490c356b17a78ff"
+            },
+            {
+              "bytes": 63941,
+              "path": "data/campaigns/target-classification-15101/output/gold/chembl/target/part-00000-d460bedc-ea08-49f1-9ff4-62fcfeeef9fe-c000.snappy.parquet",
+              "sha256": "579d7a77e2fba2b30be2572fb0d9c3f3b5b0ec600bc02ae545e3c13fe1f5feba"
+            },
+            {
+              "bytes": 2507146,
+              "path": "data/campaigns/target-classification-15101/output/gold/chembl/target/part-00000-f336fc65-ccaf-499d-a989-74b88b99d989-c000.snappy.parquet",
+              "sha256": "1c2ca588c32f65d6abd312ec7d768c9d92d1e5db2d3a8bab1879b7d872d8a395"
+            },
+            {
+              "bytes": 2624267,
+              "path": "data/campaigns/target-classification-15101/output/gold/chembl/target/part-00000-fe78b79d-8b8b-4667-980a-97881a280c88-c000.snappy.parquet",
+              "sha256": "d6d8649e2b2705cfd40b24758ccb3852f5a13bff33469c0f5e7e1018f3039c0b"
+            }
+          ],
+          "active_parquet_sha256_concat": "904ea3da5db8211cb49a080120f87d8b2ae6c8c1d6df98b08216eb364f11076d",
+          "delta_id": "c78e694f-1733-454c-bfc4-70b5d50422b0",
+          "expected_keys_sha256_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+          "expected_rows": 9142,
+          "historical_15101_delta_id": "c7398de6-1602-4a86-a1df-894efa019ce7",
+          "historical_15101_identity_match": false,
+          "keys_sha256_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+          "rows": 9142,
+          "status": "PRESENT",
+          "surface": "candidate_15159",
+          "unique_target_id": 9142,
+          "version": 11
+        },
+        "candidate_target_silver": {
+          "active_parquet": [
+            {
+              "bytes": 3465258,
+              "path": "data/campaigns/target-classification-15101/output/silver/chembl/target/target_type=SINGLE%20PROTEIN/part-00000-17ae8498-e266-4a97-8b84-739789ed32e8-c000.snappy.parquet",
+              "sha256": "c9fb697cd2e83f2bd2f9619e6a442eb30a75a002b0551819ec9da20027f6beba"
+            },
+            {
+              "bytes": 187338,
+              "path": "data/campaigns/target-classification-15101/output/silver/chembl/target/target_type=SINGLE%20PROTEIN/part-00000-28d6e20d-22a5-4d91-9284-5a3230c14077-c000.snappy.parquet",
+              "sha256": "26b7ed0c20e8156315a7f4b383e099a4127d1d25f197947c31de9e8fd90c12d6"
+            },
+            {
+              "bytes": 3438100,
+              "path": "data/campaigns/target-classification-15101/output/silver/chembl/target/target_type=SINGLE%20PROTEIN/part-00000-3af15298-4036-42e1-ad75-1c18caea96b8-c000.snappy.parquet",
+              "sha256": "ef80e18f6f3cfaf7a104e40dbf4bc2501a83f1f0e1dd74fa48d75b3e1f738629"
+            },
+            {
+              "bytes": 3010760,
+              "path": "data/campaigns/target-classification-15101/output/silver/chembl/target/target_type=SINGLE%20PROTEIN/part-00000-540742ba-0b59-4d40-bc7e-7d7b0ef1be0e-c000.snappy.parquet",
+              "sha256": "47db067e44e2f502b0e7b8b46cc5152303217f9ffb2166180411512ca379354e"
+            },
+            {
+              "bytes": 4004434,
+              "path": "data/campaigns/target-classification-15101/output/silver/chembl/target/target_type=SINGLE%20PROTEIN/part-00000-57883a60-07d8-4898-a17b-749e97e72377-c000.snappy.parquet",
+              "sha256": "c3a4b8e6e8951d00cbebdfc4055097687321ca1fd94abed5229f53f7a3bd999f"
+            },
+            {
+              "bytes": 3922361,
+              "path": "data/campaigns/target-classification-15101/output/silver/chembl/target/target_type=SINGLE%20PROTEIN/part-00000-8cea2221-0fe3-47cb-93c4-d500115e6f82-c000.snappy.parquet",
+              "sha256": "e5b423c0688fe85f49612a105bb993dcb130670d846115d977afcf0291308bc4"
+            },
+            {
+              "bytes": 2986338,
+              "path": "data/campaigns/target-classification-15101/output/silver/chembl/target/target_type=SINGLE%20PROTEIN/part-00000-9e5af94d-88c2-4eb5-a5a9-4567fed70c03-c000.snappy.parquet",
+              "sha256": "d4f76bd59be63c0b0bc2ee3b9301bf2835df5b44b340bdb8882ebcf3f6c15359"
+            },
+            {
+              "bytes": 2845971,
+              "path": "data/campaigns/target-classification-15101/output/silver/chembl/target/target_type=SINGLE%20PROTEIN/part-00000-ac29e520-09a1-47bc-9222-38fe63e3c510-c000.snappy.parquet",
+              "sha256": "5befc0fd0a1572a3e7adfd1b2d9f5742557e0ac1f7b74610e08b4e31151bad15"
+            },
+            {
+              "bytes": 3015117,
+              "path": "data/campaigns/target-classification-15101/output/silver/chembl/target/target_type=SINGLE%20PROTEIN/part-00000-c3c7dbd6-4000-45b0-8d62-19e25d2561ce-c000.snappy.parquet",
+              "sha256": "3f9705663cb77c683589a83dabea1717a7e56e2718308b6a7ba39dbad7a81912"
+            },
+            {
+              "bytes": 3258837,
+              "path": "data/campaigns/target-classification-15101/output/silver/chembl/target/target_type=SINGLE%20PROTEIN/part-00000-daf3c403-b9dc-44a7-8965-ac0b82d47d5f-c000.snappy.parquet",
+              "sha256": "8e2c47146c5b608665ce4252385c01ccab6b9ff9ef6d113c4238ef87f4f15991"
+            },
+            {
+              "bytes": 3053228,
+              "path": "data/campaigns/target-classification-15101/output/silver/chembl/target/target_type=SINGLE%20PROTEIN/part-00000-e2563557-c8d0-4311-92ae-7e8a42884ea4-c000.snappy.parquet",
+              "sha256": "61e72fb43b55470863843bb890a9623f278839f96e8d6eeda08541951827294a"
+            },
+            {
+              "bytes": 3454873,
+              "path": "data/campaigns/target-classification-15101/output/silver/chembl/target/target_type=SINGLE%20PROTEIN/part-00000-fe011e20-f7f2-4fff-93f0-3f6f32eb356c-c000.snappy.parquet",
+              "sha256": "d90ed49dbec7e6a38b4e69fc411410d82836a4a05f8c45c4445868630134e61a"
+            }
+          ],
+          "active_parquet_sha256_concat": "12de4275f137b34760e9aaf6c0a1aab3ff6b43293a9adcfe0203c3911c2cb900",
+          "delta_id": "df3a296a-1664-452f-9982-87b87b844a32",
+          "expected_keys_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+          "expected_rows": 10714,
+          "historical_15101_delta_id": "459c236d-0274-4fc3-9287-a092625ae9be",
+          "historical_15101_identity_match": false,
+          "keys_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+          "rows": 10714,
+          "status": "PRESENT",
+          "surface": "candidate_15159",
+          "unique_target_id": 10714,
+          "version": 22
+        }
+      }
+    },
+    "four_metrics": {
+      "composite_gold_tiers_recomputed": {
+        "empty": 699,
+        "generic": 272,
+        "specific": 8762,
+        "unresolved": 981
+      },
+      "composite_silver_tiers_recomputed": {
+        "empty": 699,
+        "generic": 272,
+        "specific": 8762,
+        "unresolved": 981
+      },
+      "control_gold": {
+        "reason": "NATIVE_CONTROL_GOLD_922_ABSENT",
+        "status": "BLOCKED"
+      },
+      "control_silver": {
+        "reason": "NATIVE_CONTROL_SILVER_1000_ABSENT",
+        "status": "BLOCKED"
+      },
+      "full_gold": {
+        "both": 8291,
+        "both_null": 238,
+        "class_only": 613,
+        "rows": 9142,
+        "tiers": {
+          "empty": 742,
+          "generic": 272,
+          "specific": 7471,
+          "unresolved": 657
+        },
+        "working_only": 0
+      },
+      "full_gold_tiers_recomputed": {
+        "empty": 742,
+        "generic": 272,
+        "specific": 7471,
+        "unresolved": 657
+      },
+      "full_silver": {
+        "both": 9860,
+        "both_null": 241,
+        "class_only": 613,
+        "rows": 10714,
+        "tiers": {
+          "empty": 745,
+          "generic": 272,
+          "specific": 8637,
+          "unresolved": 1060
+        },
+        "working_only": 0
+      },
+      "full_silver_tiers_recomputed": {
+        "empty": 745,
+        "generic": 272,
+        "specific": 8637,
+        "unresolved": 1060
+      },
+      "tier_note": "Uncharacterized proteins is unresolved, never specific"
+    },
+    "historical_and_control": {
+      "control": {
+        "control_target_gold": {
+          "expected": {
+            "delta_id": "1dac40ee-3f58-4740-a277-9fc34bfd13a4",
+            "name": "control_target_gold",
+            "parquet_sha256": "5af58e711e1701343091e8012e1c78292d3a55ee9e9cd75b45fa9fad739eae00",
+            "repo_path": "data/campaigns/chembl-target-1000-20261214T062439Z-verified/output/gold/chembl/target",
+            "rows": 922
+          },
+          "reason": "AUTHENTICATED_TABLE_ABSENT",
+          "status": "BLOCKED"
+        },
+        "control_target_silver": {
+          "expected": {
+            "delta_id": "eff1f50c-8415-4e63-a44a-13f23697d590",
+            "name": "control_target_silver",
+            "parquet_sha256": "29c8fb950b45e9f89147598bc542a75a2504d0b2cdfc3bef69206097291660f9",
+            "repo_path": "data/campaigns/chembl-target-1000-20261214T062439Z-verified/output/silver/chembl/target",
+            "rows": 1000
+          },
+          "reason": "AUTHENTICATED_TABLE_ABSENT",
+          "status": "BLOCKED"
+        }
+      },
+      "historical_15101": {
+        "15101_composite_gold_classification_projection": {
+          "expected_delta_id": "2743ffb3-0d59-4721-af06-5fa0983b787d",
+          "reason": "CLASSIFICATION_PROJECTION_ABSENT",
+          "status": "BLOCKED"
+        },
+        "15101_composite_silver_classification_projection": {
+          "expected_delta_id": "8e3edebf-c5c6-4ff8-a41e-4841002051ea",
+          "reason": "CLASSIFICATION_PROJECTION_ABSENT",
+          "status": "BLOCKED"
+        },
+        "15101_target_gold": {
+          "expected_delta_id": "c7398de6-1602-4a86-a1df-894efa019ce7",
+          "observed_delta_id": "c78e694f-1733-454c-bfc4-70b5d50422b0",
+          "observed_rows": 9142,
+          "observed_version": 11,
+          "reason": "CANDIDATE_SURFACE_IS_NOT_HISTORICAL_15101",
+          "status": "BLOCKED"
+        },
+        "15101_target_silver": {
+          "expected_delta_id": "459c236d-0274-4fc3-9287-a092625ae9be",
+          "observed_delta_id": "df3a296a-1664-452f-9982-87b87b844a32",
+          "observed_rows": 10714,
+          "observed_version": 22,
+          "reason": "CANDIDATE_SURFACE_IS_NOT_HISTORICAL_15101",
+          "status": "BLOCKED"
+        }
+      },
+      "missing_artifacts": [
+        "historical:silver/chembl/target:459c236d-0274-4fc3-9287-a092625ae9be",
+        "historical:gold/chembl/target:c7398de6-1602-4a86-a1df-894efa019ce7",
+        "silver/composite/target_classification",
+        "gold/composite/target_classification",
+        "data/campaigns/chembl-target-1000-20261214T062439Z-verified/output/silver/chembl/target",
+        "data/campaigns/chembl-target-1000-20261214T062439Z-verified/output/gold/chembl/target",
+        "reports/audit-runs/etl-16-15037-20261221/restored-rf103/reports/local/gold13-0025-a58d6f14/a2/full/data/output"
+      ],
+      "native_composite_control_tables": {
+        "reason": "NATIVE_COMPOSITE_CONTROL_UUID_UNBOUND",
+        "required_scope": "1000/922/1000/1000",
+        "status": "BLOCKED"
+      },
+      "source_snapshots_present": false
+    },
+    "physical_gate": "CANDIDATE_TABLES_READ",
+    "production_cutover": false,
+    "qualification_status": "PENDING",
+    "registers_physical": {
+      "boundary_ids": {
+        "CHEMBL1075094": {
+          "composite_gold": {
+            "decision_status": "resolved",
+            "disposition": "GENERIC_OFFICIAL",
+            "effective_class": "Other Protein Target",
+            "effective_source": "iuphar_normalized",
+            "effective_subclasses": "[\"Other protein targets\"]",
+            "iuphar_class": "Other Protein Target",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "direct_provider_family_type",
+            "step8_reason": "",
+            "target_subclass_status": "official",
+            "target_working_subclass": "Other protein targets"
+          },
+          "composite_silver": {
+            "decision_status": "resolved",
+            "disposition": "GENERIC_OFFICIAL",
+            "effective_class": "Other Protein Target",
+            "effective_source": "iuphar_normalized",
+            "effective_subclasses": "[\"Other protein targets\"]",
+            "iuphar_class": "Other Protein Target",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "direct_provider_family_type",
+            "step8_reason": "",
+            "target_subclass_status": "official",
+            "target_working_subclass": "Other protein targets"
+          },
+          "target_gold": {
+            "decision_status": "resolved",
+            "disposition": "GENERIC_OFFICIAL",
+            "effective_class": "Other Protein Target",
+            "effective_source": "iuphar_normalized",
+            "effective_subclasses": "[\"Other protein targets\"]",
+            "iuphar_class": "Other Protein Target",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "direct_provider_family_type",
+            "step8_reason": "",
+            "target_subclass_status": "official",
+            "target_working_subclass": "Other protein targets"
+          },
+          "target_silver": {
+            "decision_status": "resolved",
+            "disposition": "GENERIC_OFFICIAL",
+            "effective_class": "Other Protein Target",
+            "effective_source": "iuphar_normalized",
+            "effective_subclasses": "[\"Other protein targets\"]",
+            "iuphar_class": "Other Protein Target",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "direct_provider_family_type",
+            "step8_reason": "",
+            "target_subclass_status": "official",
+            "target_working_subclass": "Other protein targets"
+          }
+        },
+        "CHEMBL2065": {
+          "composite_gold": {
+            "decision_status": "requires_review",
+            "disposition": "COMPATIBLE_PAIR",
+            "effective_class": "Enzyme",
+            "effective_source": "local_rule",
+            "effective_subclasses": "[\"Hydrolase\"]",
+            "iuphar_class": "",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "candidate_step_2",
+            "step8_reason": "",
+            "target_subclass_status": "local",
+            "target_working_subclass": "Hydrolase"
+          },
+          "composite_silver": {
+            "decision_status": "requires_review",
+            "disposition": "COMPATIBLE_PAIR",
+            "effective_class": "Enzyme",
+            "effective_source": "local_rule",
+            "effective_subclasses": "[\"Hydrolase\"]",
+            "iuphar_class": "",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "candidate_step_2",
+            "step8_reason": "",
+            "target_subclass_status": "local",
+            "target_working_subclass": "Hydrolase"
+          },
+          "target_gold": {
+            "decision_status": "",
+            "disposition": "MISSING",
+            "effective_class": "",
+            "effective_subclasses": "",
+            "present": false,
+            "target_subclass_status": "",
+            "target_working_subclass": ""
+          },
+          "target_silver": {
+            "decision_status": "requires_review",
+            "disposition": "COMPATIBLE_PAIR",
+            "effective_class": "Enzyme",
+            "effective_source": "local_rule",
+            "effective_subclasses": "[\"Hydrolase\"]",
+            "iuphar_class": "",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "exact_component_review",
+            "step8_reason": "",
+            "target_subclass_status": "local",
+            "target_working_subclass": "Hydrolase"
+          }
+        },
+        "CHEMBL2669": {
+          "composite_gold": {
+            "decision_status": "unresolved",
+            "disposition": "COMPATIBLE_PAIR",
+            "effective_class": "Enzyme",
+            "effective_source": "local_rule",
+            "effective_subclasses": "[\"Regulatory enzyme subunit\"]",
+            "iuphar_class": "",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "candidate_step_0",
+            "step8_reason": "",
+            "target_subclass_status": "local",
+            "target_working_subclass": "Regulatory enzyme subunit"
+          },
+          "composite_silver": {
+            "decision_status": "unresolved",
+            "disposition": "COMPATIBLE_PAIR",
+            "effective_class": "Enzyme",
+            "effective_source": "local_rule",
+            "effective_subclasses": "[\"Regulatory enzyme subunit\"]",
+            "iuphar_class": "",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "candidate_step_0",
+            "step8_reason": "",
+            "target_subclass_status": "local",
+            "target_working_subclass": "Regulatory enzyme subunit"
+          },
+          "target_gold": {
+            "decision_status": "unresolved",
+            "disposition": "VARIANT_B_ACCOUNTING",
+            "effective_class": "Other Protein Target",
+            "effective_source": "none",
+            "effective_subclasses": "[\"Uncharacterized proteins\"]",
+            "iuphar_class": "",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "candidate_step_8",
+            "step8_reason": "UNKNOWN_PARENT",
+            "target_subclass_status": "fallback",
+            "target_working_subclass": "Uncharacterized proteins"
+          },
+          "target_silver": {
+            "decision_status": "unresolved",
+            "disposition": "VARIANT_B_ACCOUNTING",
+            "effective_class": "Other Protein Target",
+            "effective_source": "none",
+            "effective_subclasses": "[\"Uncharacterized proteins\"]",
+            "iuphar_class": "",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "candidate_step_8",
+            "step8_reason": "UNKNOWN_PARENT",
+            "target_subclass_status": "fallback",
+            "target_working_subclass": "Uncharacterized proteins"
+          }
+        },
+        "CHEMBL3390824": {
+          "composite_gold": {
+            "decision_status": "unresolved",
+            "disposition": "NULL_HOLD",
+            "effective_class": "",
+            "effective_source": "none",
+            "effective_subclasses": "[]",
+            "iuphar_class": "",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "source_unavailable",
+            "step8_reason": "INCOMPLETE_IDENTITY_KEY",
+            "target_subclass_status": "unassigned",
+            "target_working_subclass": ""
+          },
+          "composite_silver": {
+            "decision_status": "unresolved",
+            "disposition": "NULL_HOLD",
+            "effective_class": "",
+            "effective_source": "none",
+            "effective_subclasses": "[]",
+            "iuphar_class": "",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "source_unavailable",
+            "step8_reason": "INCOMPLETE_IDENTITY_KEY",
+            "target_subclass_status": "unassigned",
+            "target_working_subclass": ""
+          },
+          "target_gold": {
+            "decision_status": "",
+            "disposition": "MISSING",
+            "effective_class": "",
+            "effective_subclasses": "",
+            "present": false,
+            "target_subclass_status": "",
+            "target_working_subclass": ""
+          },
+          "target_silver": {
+            "decision_status": "unresolved",
+            "disposition": "NULL_HOLD",
+            "effective_class": "",
+            "effective_source": "none",
+            "effective_subclasses": "[]",
+            "iuphar_class": "",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "source_unavailable",
+            "step8_reason": "INCOMPLETE_IDENTITY_KEY",
+            "target_subclass_status": "unassigned",
+            "target_working_subclass": ""
+          }
+        },
+        "CHEMBL5500294": {
+          "composite_gold": {
+            "decision_status": "unresolved",
+            "disposition": "NULL_HOLD",
+            "effective_class": "",
+            "effective_source": "none",
+            "effective_subclasses": "[]",
+            "iuphar_class": "",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "source_unavailable",
+            "step8_reason": "INCOMPLETE_IDENTITY_KEY",
+            "target_subclass_status": "unassigned",
+            "target_working_subclass": ""
+          },
+          "composite_silver": {
+            "decision_status": "unresolved",
+            "disposition": "NULL_HOLD",
+            "effective_class": "",
+            "effective_source": "none",
+            "effective_subclasses": "[]",
+            "iuphar_class": "",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "source_unavailable",
+            "step8_reason": "INCOMPLETE_IDENTITY_KEY",
+            "target_subclass_status": "unassigned",
+            "target_working_subclass": ""
+          },
+          "target_gold": {
+            "decision_status": "",
+            "disposition": "MISSING",
+            "effective_class": "",
+            "effective_subclasses": "",
+            "present": false,
+            "target_subclass_status": "",
+            "target_working_subclass": ""
+          },
+          "target_silver": {
+            "decision_status": "unresolved",
+            "disposition": "NULL_HOLD",
+            "effective_class": "",
+            "effective_source": "none",
+            "effective_subclasses": "[]",
+            "iuphar_class": "",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "source_unavailable",
+            "step8_reason": "INCOMPLETE_IDENTITY_KEY",
+            "target_subclass_status": "unassigned",
+            "target_working_subclass": ""
+          }
+        },
+        "CHEMBL5500295": {
+          "composite_gold": {
+            "decision_status": "unresolved",
+            "disposition": "NULL_HOLD",
+            "effective_class": "",
+            "effective_source": "none",
+            "effective_subclasses": "[]",
+            "iuphar_class": "",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "source_unavailable",
+            "step8_reason": "INCOMPLETE_IDENTITY_KEY",
+            "target_subclass_status": "unassigned",
+            "target_working_subclass": ""
+          },
+          "composite_silver": {
+            "decision_status": "unresolved",
+            "disposition": "NULL_HOLD",
+            "effective_class": "",
+            "effective_source": "none",
+            "effective_subclasses": "[]",
+            "iuphar_class": "",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "source_unavailable",
+            "step8_reason": "INCOMPLETE_IDENTITY_KEY",
+            "target_subclass_status": "unassigned",
+            "target_working_subclass": ""
+          },
+          "target_gold": {
+            "decision_status": "",
+            "disposition": "MISSING",
+            "effective_class": "",
+            "effective_subclasses": "",
+            "present": false,
+            "target_subclass_status": "",
+            "target_working_subclass": ""
+          },
+          "target_silver": {
+            "decision_status": "unresolved",
+            "disposition": "NULL_HOLD",
+            "effective_class": "",
+            "effective_source": "none",
+            "effective_subclasses": "[]",
+            "iuphar_class": "",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "source_unavailable",
+            "step8_reason": "INCOMPLETE_IDENTITY_KEY",
+            "target_subclass_status": "unassigned",
+            "target_working_subclass": ""
+          }
+        },
+        "CHEMBL6067278": {
+          "composite_gold": {
+            "decision_status": "unresolved",
+            "disposition": "VARIANT_B_ACCOUNTING",
+            "effective_class": "Other Protein Target",
+            "effective_source": "none",
+            "effective_subclasses": "[\"Uncharacterized proteins\"]",
+            "iuphar_class": "",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "candidate_step_8",
+            "step8_reason": "UNKNOWN_PARENT",
+            "target_subclass_status": "fallback",
+            "target_working_subclass": "Uncharacterized proteins"
+          },
+          "composite_silver": {
+            "decision_status": "unresolved",
+            "disposition": "VARIANT_B_ACCOUNTING",
+            "effective_class": "Other Protein Target",
+            "effective_source": "none",
+            "effective_subclasses": "[\"Uncharacterized proteins\"]",
+            "iuphar_class": "",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "candidate_step_8",
+            "step8_reason": "UNKNOWN_PARENT",
+            "target_subclass_status": "fallback",
+            "target_working_subclass": "Uncharacterized proteins"
+          },
+          "target_gold": {
+            "decision_status": "unresolved",
+            "disposition": "VARIANT_B_ACCOUNTING",
+            "effective_class": "Other Protein Target",
+            "effective_source": "none",
+            "effective_subclasses": "[\"Uncharacterized proteins\"]",
+            "iuphar_class": "",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "candidate_step_8",
+            "step8_reason": "UNKNOWN_PARENT",
+            "target_subclass_status": "fallback",
+            "target_working_subclass": "Uncharacterized proteins"
+          },
+          "target_silver": {
+            "decision_status": "unresolved",
+            "disposition": "VARIANT_B_ACCOUNTING",
+            "effective_class": "Other Protein Target",
+            "effective_source": "none",
+            "effective_subclasses": "[\"Uncharacterized proteins\"]",
+            "iuphar_class": "",
+            "owner_disposition": "",
+            "present": true,
+            "reason": "candidate_step_8",
+            "step8_reason": "UNKNOWN_PARENT",
+            "target_subclass_status": "fallback",
+            "target_working_subclass": "Uncharacterized proteins"
+          }
+        }
+      },
+      "control_27_on_full_silver_not_native_control": {
+        "count": 27,
+        "dispositions": {
+          "COMPATIBLE_PAIR": 18,
+          "GENERIC_OFFICIAL": 6,
+          "VARIANT_B_ACCOUNTING": 3
+        },
+        "native_control_slice": "BLOCKED"
+      },
+      "full_383_target_silver": {
+        "count": 383,
+        "dispositions": {
+          "COMPATIBLE_PAIR": 159,
+          "GENERIC_OFFICIAL": 65,
+          "MISSING_SCALAR": 5,
+          "NULL_HOLD": 51,
+          "UNRESOLVED_ARRAY_SCALAR": 10,
+          "VARIANT_B_ACCOUNTING": 93
+        }
+      },
+      "global_rf004": {
+        "composite_gold": {
+          "counts": {
+            "COMPATIBLE_PAIR": 8654,
+            "DIFFERENT_SPECIFIC_LABEL_HOLD": 10,
+            "GENERIC_OFFICIAL": 272,
+            "MISSING_SCALAR": 145,
+            "NULL_HOLD": 699,
+            "RF001_NOMENCLATURE": 96,
+            "UNRESOLVED_ARRAY_SCALAR": 73,
+            "VARIANT_B_ACCOUNTING": 765
+          },
+          "incompatible_ids_sha256_lf": "12f7d6c48708a94b3ebb48388fe96cc05d044c3bcb7684a8a593dce57e1ce5c4",
+          "incompatible_or_unknown": 83
+        },
+        "composite_silver": {
+          "counts": {
+            "COMPATIBLE_PAIR": 8654,
+            "DIFFERENT_SPECIFIC_LABEL_HOLD": 10,
+            "GENERIC_OFFICIAL": 272,
+            "MISSING_SCALAR": 145,
+            "NULL_HOLD": 699,
+            "RF001_NOMENCLATURE": 96,
+            "UNRESOLVED_ARRAY_SCALAR": 73,
+            "VARIANT_B_ACCOUNTING": 765
+          },
+          "incompatible_ids_sha256_lf": "12f7d6c48708a94b3ebb48388fe96cc05d044c3bcb7684a8a593dce57e1ce5c4",
+          "incompatible_or_unknown": 83
+        },
+        "target_gold": {
+          "counts": {
+            "COMPATIBLE_PAIR": 7363,
+            "DIFFERENT_SPECIFIC_LABEL_HOLD": 10,
+            "GENERIC_OFFICIAL": 272,
+            "MISSING_SCALAR": 109,
+            "NULL_HOLD": 742,
+            "RF001_NOMENCLATURE": 96,
+            "UNRESOLVED_ARRAY_SCALAR": 59,
+            "VARIANT_B_ACCOUNTING": 491
+          },
+          "incompatible_ids_sha256_lf": "74b967128c14724c568f22909038cafd02feb85be7ecdaaf7b677674ed828700",
+          "incompatible_or_unknown": 69
+        },
+        "target_silver": {
+          "counts": {
+            "COMPATIBLE_PAIR": 8529,
+            "DIFFERENT_SPECIFIC_LABEL_HOLD": 10,
+            "GENERIC_OFFICIAL": 272,
+            "MISSING_SCALAR": 109,
+            "NULL_HOLD": 745,
+            "RF001_NOMENCLATURE": 96,
+            "UNRESOLVED_ARRAY_SCALAR": 59,
+            "VARIANT_B_ACCOUNTING": 894
+          },
+          "incompatible_ids_sha256_lf": "74b967128c14724c568f22909038cafd02feb85be7ecdaaf7b677674ed828700",
+          "incompatible_or_unknown": 69
+        }
+      },
+      "overlap_71": {
+        "apply": 0,
+        "conflict_hold": 71,
+        "count": 71,
+        "other": 0
+      },
+      "rf004_309": {
+        "chembl1075094": {
+          "decision_status": "resolved",
+          "disposition": "GENERIC_OFFICIAL",
+          "effective_class": "Other Protein Target",
+          "effective_source": "iuphar_normalized",
+          "effective_subclasses": "[\"Other protein targets\"]",
+          "iuphar_class": "Other Protein Target",
+          "owner_disposition": "",
+          "present": true,
+          "reason": "direct_provider_family_type",
+          "step8_reason": "",
+          "target_subclass_status": "official",
+          "target_working_subclass": "Other protein targets"
+        },
+        "count": 309
+      },
+      "rf005_401": {
+        "both_null": 3,
+        "count": 401,
+        "working_filled": 398
+      },
+      "rf005_431": {
+        "both_null": 3,
+        "count": 431,
+        "working_filled": 428
+      },
+      "rf005_gold_43": {
+        "count": 43,
+        "register_mismatches": 21
+      },
+      "rf005_silver_1572": {
+        "count": 1572,
+        "register_mismatches": 11
+      },
+      "rf112": [
+        {
+          "blocked_evidence_preserved": true,
+          "owner_apply_reapplied": false,
+          "owner_disposition": "IDENTITY_HOLD",
+          "reason": "multiple_confirmed_ec_subclasses",
+          "signed_reason": "UNIPROT_IDENTITY_HOLD",
+          "signed_verdict": "HOLD",
+          "target_id": "CHEMBL1641353",
+          "target_subclass_status": "local",
+          "target_working_subclass": "Multifunctional"
+        },
+        {
+          "blocked_evidence_preserved": true,
+          "owner_apply_reapplied": false,
+          "owner_disposition": "IDENTITY_HOLD",
+          "reason": "source_unavailable",
+          "signed_reason": "UNIPROT_IDENTITY_HOLD",
+          "signed_verdict": "HOLD",
+          "target_id": "CHEMBL1667666",
+          "target_subclass_status": "unassigned",
+          "target_working_subclass": ""
+        },
+        {
+          "blocked_evidence_preserved": true,
+          "owner_apply_reapplied": false,
+          "owner_disposition": "IDENTITY_HOLD",
+          "reason": "confirmed_ec_group",
+          "signed_reason": "UNIPROT_IDENTITY_HOLD",
+          "signed_verdict": "HOLD",
+          "target_id": "CHEMBL2364674",
+          "target_subclass_status": "local",
+          "target_working_subclass": "Transferase"
+        },
+        {
+          "blocked_evidence_preserved": true,
+          "owner_apply_reapplied": false,
+          "owner_disposition": "IDENTITY_HOLD",
+          "reason": "confirmed_ec_group",
+          "signed_reason": "UNIPROT_IDENTITY_HOLD",
+          "signed_verdict": "HOLD",
+          "target_id": "CHEMBL2364679",
+          "target_subclass_status": "local",
+          "target_working_subclass": "Oxidoreductase"
+        },
+        {
+          "blocked_evidence_preserved": true,
+          "owner_apply_reapplied": false,
+          "owner_disposition": "IDENTITY_HOLD",
+          "reason": "source_unavailable",
+          "signed_reason": "UNIPROT_IDENTITY_HOLD",
+          "signed_verdict": "HOLD",
+          "target_id": "CHEMBL4295929",
+          "target_subclass_status": "unassigned",
+          "target_working_subclass": ""
+        },
+        {
+          "blocked_evidence_preserved": true,
+          "owner_apply_reapplied": false,
+          "owner_disposition": "IDENTITY_HOLD",
+          "reason": "source_unavailable",
+          "signed_reason": "UNIPROT_IDMAPPING_ABSENT",
+          "signed_verdict": "REJECT",
+          "target_id": "CHEMBL4739666",
+          "target_subclass_status": "unassigned",
+          "target_working_subclass": ""
+        },
+        {
+          "blocked_evidence_preserved": true,
+          "owner_apply_reapplied": false,
+          "owner_disposition": "IDENTITY_HOLD",
+          "reason": "source_unavailable",
+          "signed_reason": "UNIPROT_IDMAPPING_ABSENT",
+          "signed_verdict": "REJECT",
+          "target_id": "CHEMBL4888438",
+          "target_subclass_status": "unassigned",
+          "target_working_subclass": ""
+        },
+        {
+          "blocked_evidence_preserved": true,
+          "owner_apply_reapplied": false,
+          "owner_disposition": "IDENTITY_HOLD",
+          "reason": "source_unavailable",
+          "signed_reason": "UNIPROT_IDMAPPING_ABSENT",
+          "signed_verdict": "REJECT",
+          "target_id": "CHEMBL5280",
+          "target_subclass_status": "unassigned",
+          "target_working_subclass": ""
+        },
+        {
+          "blocked_evidence_preserved": true,
+          "owner_apply_reapplied": false,
+          "owner_disposition": "IDENTITY_HOLD",
+          "reason": "multiple_confirmed_ec_subclasses",
+          "signed_reason": "UNIPROT_IDENTITY_HOLD",
+          "signed_verdict": "HOLD",
+          "target_id": "CHEMBL5635",
+          "target_subclass_status": "local",
+          "target_working_subclass": "Multifunctional"
+        },
+        {
+          "blocked_evidence_preserved": true,
+          "owner_apply_reapplied": false,
+          "owner_disposition": "IDENTITY_HOLD",
+          "reason": "source_unavailable",
+          "signed_reason": "UNIPROT_IDMAPPING_ABSENT",
+          "signed_verdict": "REJECT",
+          "target_id": "CHEMBL6066827",
+          "target_subclass_status": "unassigned",
+          "target_working_subclass": ""
+        }
+      ],
+      "rf112_preserved": {
+        "blocked_evidence_preserved": 10,
+        "count": 10,
+        "owner_apply_reapplied": 0
+      },
+      "slc_and_regression": [
+        {
+          "decision_status": "resolved",
+          "disposition": "COMPATIBLE_PAIR",
+          "effective_class": "Transporter",
+          "effective_source": "keyword_rule",
+          "effective_subclasses": "[\"SLC\"]",
+          "iuphar_class": "",
+          "layer": "target_silver",
+          "owner_disposition": "CONFLICT_HOLD",
+          "present": true,
+          "reason": "independent_exact_protein_review",
+          "step8_reason": "",
+          "target_id": "CHEMBL2865",
+          "target_subclass_status": "local",
+          "target_working_subclass": "SLC"
+        },
+        {
+          "decision_status": "resolved",
+          "disposition": "COMPATIBLE_PAIR",
+          "effective_class": "Transporter",
+          "effective_source": "keyword_rule",
+          "effective_subclasses": "[\"SLC\"]",
+          "iuphar_class": "",
+          "layer": "target_gold",
+          "owner_disposition": "CONFLICT_HOLD",
+          "present": true,
+          "reason": "independent_exact_protein_review",
+          "step8_reason": "",
+          "target_id": "CHEMBL2865",
+          "target_subclass_status": "local",
+          "target_working_subclass": "SLC"
+        },
+        {
+          "decision_status": "resolved",
+          "disposition": "COMPATIBLE_PAIR",
+          "effective_class": "Transporter",
+          "effective_source": "keyword_rule",
+          "effective_subclasses": "[\"SLC\"]",
+          "iuphar_class": "",
+          "layer": "composite_silver",
+          "owner_disposition": "CONFLICT_HOLD",
+          "present": true,
+          "reason": "independent_exact_protein_review",
+          "step8_reason": "",
+          "target_id": "CHEMBL2865",
+          "target_subclass_status": "local",
+          "target_working_subclass": "SLC"
+        },
+        {
+          "decision_status": "resolved",
+          "disposition": "COMPATIBLE_PAIR",
+          "effective_class": "Transporter",
+          "effective_source": "keyword_rule",
+          "effective_subclasses": "[\"SLC\"]",
+          "iuphar_class": "",
+          "layer": "composite_gold",
+          "owner_disposition": "CONFLICT_HOLD",
+          "present": true,
+          "reason": "independent_exact_protein_review",
+          "step8_reason": "",
+          "target_id": "CHEMBL2865",
+          "target_subclass_status": "local",
+          "target_working_subclass": "SLC"
+        },
+        {
+          "decision_status": "resolved",
+          "disposition": "COMPATIBLE_PAIR",
+          "effective_class": "Transporter",
+          "effective_source": "keyword_rule",
+          "effective_subclasses": "[\"SLC\"]",
+          "iuphar_class": "",
+          "layer": "target_silver",
+          "owner_disposition": "",
+          "present": true,
+          "reason": "candidate_step_1",
+          "step8_reason": "",
+          "target_id": "CHEMBL3313",
+          "target_subclass_status": "local",
+          "target_working_subclass": "SLC"
+        },
+        {
+          "decision_status": "resolved",
+          "disposition": "COMPATIBLE_PAIR",
+          "effective_class": "Transporter",
+          "effective_source": "keyword_rule",
+          "effective_subclasses": "[\"SLC\"]",
+          "iuphar_class": "",
+          "layer": "target_gold",
+          "owner_disposition": "",
+          "present": true,
+          "reason": "candidate_step_1",
+          "step8_reason": "",
+          "target_id": "CHEMBL3313",
+          "target_subclass_status": "local",
+          "target_working_subclass": "SLC"
+        },
+        {
+          "decision_status": "resolved",
+          "disposition": "COMPATIBLE_PAIR",
+          "effective_class": "Transporter",
+          "effective_source": "keyword_rule",
+          "effective_subclasses": "[\"SLC\"]",
+          "iuphar_class": "",
+          "layer": "composite_silver",
+          "owner_disposition": "",
+          "present": true,
+          "reason": "candidate_step_1",
+          "step8_reason": "",
+          "target_id": "CHEMBL3313",
+          "target_subclass_status": "local",
+          "target_working_subclass": "SLC"
+        },
+        {
+          "decision_status": "resolved",
+          "disposition": "COMPATIBLE_PAIR",
+          "effective_class": "Transporter",
+          "effective_source": "keyword_rule",
+          "effective_subclasses": "[\"SLC\"]",
+          "iuphar_class": "",
+          "layer": "composite_gold",
+          "owner_disposition": "",
+          "present": true,
+          "reason": "candidate_step_1",
+          "step8_reason": "",
+          "target_id": "CHEMBL3313",
+          "target_subclass_status": "local",
+          "target_working_subclass": "SLC"
+        },
+        {
+          "decision_status": "resolved",
+          "disposition": "COMPATIBLE_PAIR",
+          "effective_class": "Transporter",
+          "effective_source": "keyword_rule",
+          "effective_subclasses": "[\"SLC\"]",
+          "iuphar_class": "",
+          "layer": "target_silver",
+          "owner_disposition": "CONFLICT_HOLD",
+          "present": true,
+          "reason": "independent_exact_protein_review",
+          "step8_reason": "",
+          "target_id": "CHEMBL3770",
+          "target_subclass_status": "local",
+          "target_working_subclass": "SLC"
+        },
+        {
+          "decision_status": "resolved",
+          "disposition": "COMPATIBLE_PAIR",
+          "effective_class": "Transporter",
+          "effective_source": "keyword_rule",
+          "effective_subclasses": "[\"SLC\"]",
+          "iuphar_class": "",
+          "layer": "target_gold",
+          "owner_disposition": "CONFLICT_HOLD",
+          "present": true,
+          "reason": "independent_exact_protein_review",
+          "step8_reason": "",
+          "target_id": "CHEMBL3770",
+          "target_subclass_status": "local",
+          "target_working_subclass": "SLC"
+        },
+        {
+          "decision_status": "resolved",
+          "disposition": "COMPATIBLE_PAIR",
+          "effective_class": "Transporter",
+          "effective_source": "keyword_rule",
+          "effective_subclasses": "[\"SLC\"]",
+          "iuphar_class": "",
+          "layer": "composite_silver",
+          "owner_disposition": "CONFLICT_HOLD",
+          "present": true,
+          "reason": "independent_exact_protein_review",
+          "step8_reason": "",
+          "target_id": "CHEMBL3770",
+          "target_subclass_status": "local",
+          "target_working_subclass": "SLC"
+        },
+        {
+          "decision_status": "resolved",
+          "disposition": "COMPATIBLE_PAIR",
+          "effective_class": "Transporter",
+          "effective_source": "keyword_rule",
+          "effective_subclasses": "[\"SLC\"]",
+          "iuphar_class": "",
+          "layer": "composite_gold",
+          "owner_disposition": "CONFLICT_HOLD",
+          "present": true,
+          "reason": "independent_exact_protein_review",
+          "step8_reason": "",
+          "target_id": "CHEMBL3770",
+          "target_subclass_status": "local",
+          "target_working_subclass": "SLC"
+        },
+        {
+          "decision_status": "resolved",
+          "disposition": "COMPATIBLE_PAIR",
+          "effective_class": "Transporter",
+          "effective_source": "keyword_rule",
+          "effective_subclasses": "[\"SLC\"]",
+          "iuphar_class": "",
+          "layer": "target_silver",
+          "owner_disposition": "",
+          "present": true,
+          "reason": "independent_exact_protein_review",
+          "step8_reason": "",
+          "target_id": "CHEMBL4271",
+          "target_subclass_status": "local",
+          "target_working_subclass": "SLC"
+        },
+        {
+          "decision_status": "resolved",
+          "disposition": "COMPATIBLE_PAIR",
+          "effective_class": "Transporter",
+          "effective_source": "keyword_rule",
+          "effective_subclasses": "[\"SLC\"]",
+          "iuphar_class": "",
+          "layer": "target_gold",
+          "owner_disposition": "",
+          "present": true,
+          "reason": "independent_exact_protein_review",
+          "step8_reason": "",
+          "target_id": "CHEMBL4271",
+          "target_subclass_status": "local",
+          "target_working_subclass": "SLC"
+        },
+        {
+          "decision_status": "resolved",
+          "disposition": "COMPATIBLE_PAIR",
+          "effective_class": "Transporter",
+          "effective_source": "keyword_rule",
+          "effective_subclasses": "[\"SLC\"]",
+          "iuphar_class": "",
+          "layer": "composite_silver",
+          "owner_disposition": "",
+          "present": true,
+          "reason": "independent_exact_protein_review",
+          "step8_reason": "",
+          "target_id": "CHEMBL4271",
+          "target_subclass_status": "local",
+          "target_working_subclass": "SLC"
+        },
+        {
+          "decision_status": "resolved",
+          "disposition": "COMPATIBLE_PAIR",
+          "effective_class": "Transporter",
+          "effective_source": "keyword_rule",
+          "effective_subclasses": "[\"SLC\"]",
+          "iuphar_class": "",
+          "layer": "composite_gold",
+          "owner_disposition": "",
+          "present": true,
+          "reason": "independent_exact_protein_review",
+          "step8_reason": "",
+          "target_id": "CHEMBL4271",
+          "target_subclass_status": "local",
+          "target_working_subclass": "SLC"
+        }
+      ],
+      "step7_1694": {
+        "batch_invariance": "BLOCKED_AUTHENTIC_INPUTS_ABSENT",
+        "count": 1694,
+        "current_reasons": {
+          "3": 11,
+          "7": 1090,
+          "candidate_step_8": 291,
+          "conflicting_provider_evidence": 48,
+          "direct_provider_family_type": 172,
+          "independent_exact_protein_review": 1,
+          "source_unavailable": 81
+        },
+        "current_share": 0.10173604629456785,
+        "current_step7": 1090,
+        "historical_share": 0.15811088295687886,
+        "parent_subclass_conflicts": 23,
+        "share_reduced": true
+      }
+    },
+    "remaining_acceptance": [
+      "HISTORICAL_15101_DELTA_IDENTITY",
+      "NATIVE_CONTROL_1000_922",
+      "STANDALONE_85_OF_103_CONTROL_GAPS",
+      "ISOLATED_BATCH_ORDER_REPLAY_ON_AUTHENTIC_INPUTS",
+      "REPLAY_370_SAME_INPUT_RECEIPT",
+      "CONTROL_SLICE_FOUR_METRICS",
+      "INDEPENDENT_SCIENTIFIC_CONCLUSION_15159",
+      "COMPOSITE_GOLD_9121_OF_9142_BEFORE_STEP8",
+      "RF005_GOLD_43_REGISTER_EXPECTATIONS",
+      "RF005_SILVER_1572_REGISTER_EXPECTATIONS",
+      "PHYSICAL_71_SIGNED_APPLY_ABSENT_ALL_CONFLICT_HOLD",
+      "GLOBAL_RF004_ZERO_INCOMPATIBLE"
+    ],
+    "replay_370": {
+      "reason": "AUTHENTIC_SAME_INPUT_BRONZE_AND_RECEIPT_ABSENT",
+      "status": "BLOCKED"
+    },
+    "rf117": {
+      "exception": "RF117-LEGACY-GOLD-EXCEPTION-2026-12-23",
+      "pass": false,
+      "status": "BLOCKED"
+    },
+    "status": "PHYSICAL_READBACK_COMPLETE_ACCEPTANCE_OPEN",
+    "thresholds_before_step8": {
+      "composite_gold_9142_after": {
+        "both": 8302,
+        "effective_class": 8952,
+        "rows": 9142,
+        "target_working_subclass": 8302
+      },
+      "composite_gold_before_step8": {
+        "both": 7865,
+        "denominator": 9142,
+        "effective_class": 8515,
+        "fallback_hold_null_counted": false,
+        "required_both_or_class": 9121,
+        "rows": 9142,
+        "target_working_subclass": 7865
+      },
+      "composite_gold_before_step8_pass": false,
+      "standalone_control_103": {
+        "reason": "NATIVE_CONTROL_SILVER_1000_ABSENT",
+        "required": ">=85/103",
+        "status": "BLOCKED"
+      },
+      "target_gold_after": {
+        "both": 8291,
+        "effective_class": 8904,
+        "rows": 9142,
+        "target_working_subclass": 8291
+      },
+      "target_gold_before_step8": {
+        "both": 7800,
+        "effective_class": 8413,
+        "rows": 9142,
+        "target_working_subclass": 7800
+      },
+      "target_silver_after": {
+        "both": 9860,
+        "effective_class": 10473,
+        "rows": 10714,
+        "target_working_subclass": 9860
+      }
+    },
+    "xlsx_readback": {
+      "committed": false,
+      "status": "PASS",
+      "tables": {
+        "composite_gold": {
+          "ids_round_trip": true,
+          "path": "reports/local/15230-xlsx/composite_gold.xlsx",
+          "rows": 10714,
+          "workbook_bytes_are_not_identity": true,
+          "working_subclass_round_trip": true
+        },
+        "composite_silver": {
+          "ids_round_trip": true,
+          "path": "reports/local/15230-xlsx/composite_silver.xlsx",
+          "rows": 10714,
+          "workbook_bytes_are_not_identity": true,
+          "working_subclass_round_trip": true
+        },
+        "target_gold": {
+          "ids_round_trip": true,
+          "path": "reports/local/15230-xlsx/target_gold.xlsx",
+          "rows": 9142,
+          "workbook_bytes_are_not_identity": true,
+          "working_subclass_round_trip": true
+        },
+        "target_silver": {
+          "ids_round_trip": true,
+          "path": "reports/local/15230-xlsx/target_silver.xlsx",
+          "rows": 10714,
+          "workbook_bytes_are_not_identity": true,
+          "working_subclass_round_trip": true
+        }
+      }
+    }
+  },
+  "final_candidate_run": "PHYSICAL_READBACK_COMPLETE_ACCEPTANCE_OPEN",
+  "four_metrics": {
+    "composite_gold_tiers_recomputed": {
+      "empty": 699,
+      "generic": 272,
+      "specific": 8762,
+      "unresolved": 981
+    },
+    "composite_silver_tiers_recomputed": {
+      "empty": 699,
+      "generic": 272,
+      "specific": 8762,
+      "unresolved": 981
+    },
+    "control_gold": {
+      "reason": "NATIVE_CONTROL_GOLD_922_ABSENT",
+      "status": "BLOCKED"
+    },
+    "control_silver": {
+      "reason": "NATIVE_CONTROL_SILVER_1000_ABSENT",
+      "status": "BLOCKED"
+    },
+    "full_gold": {
+      "both": 8291,
+      "both_null": 238,
+      "class_only": 613,
+      "rows": 9142,
+      "tiers": {
+        "empty": 742,
+        "generic": 272,
+        "specific": 7471,
+        "unresolved": 657
+      },
+      "working_only": 0
+    },
+    "full_gold_tiers_recomputed": {
+      "empty": 742,
+      "generic": 272,
+      "specific": 7471,
+      "unresolved": 657
+    },
+    "full_silver": {
+      "both": 9860,
+      "both_null": 241,
+      "class_only": 613,
+      "rows": 10714,
+      "tiers": {
+        "empty": 745,
+        "generic": 272,
+        "specific": 8637,
+        "unresolved": 1060
+      },
+      "working_only": 0
+    },
+    "full_silver_tiers_recomputed": {
+      "empty": 745,
+      "generic": 272,
+      "specific": 8637,
+      "unresolved": 1060
+    },
+    "tier_note": "Uncharacterized proteins is unresolved, never specific"
+  },
+  "historical_passport_rewritten": false,
+  "implementation_merged": {
+    "#15155": "09961517a10e3da9341ca65d8ff6c7860faa720e",
+    "#15156": "c6297c9c1245db67ad52a254610103681b6c76c7"
+  },
+  "issue": 15230,
+  "open_dependencies": [
+    "#15159"
+  ],
+  "operational_default": {
+    "composite": "1.7.0",
+    "target": "3.7.0"
+  },
+  "physical": {
+    "candidate_15159_tables_absent": [],
+    "classification_projections_are_not_full_composite": true,
+    "historical_tables": {
+      "15101_composite_gold_classification_projection": {
+        "expected": {
+          "delta_id": "2743ffb3-0d59-4721-af06-5fa0983b787d",
+          "name": "15101_composite_gold_classification_projection",
+          "repo_path": "data/campaigns/target-classification-15101/output/gold/composite/target_classification",
+          "rows": 9142,
+          "surface": "historical_15101",
+          "version": 0
+        },
+        "reason": "AUTHENTICATED_TABLE_ABSENT",
+        "status": "BLOCKED"
+      },
+      "15101_composite_silver_classification_projection": {
+        "expected": {
+          "delta_id": "8e3edebf-c5c6-4ff8-a41e-4841002051ea",
+          "name": "15101_composite_silver_classification_projection",
+          "repo_path": "data/campaigns/target-classification-15101/output/silver/composite/target_classification",
+          "rows": 10714,
+          "surface": "historical_15101",
+          "version": 0
+        },
+        "reason": "AUTHENTICATED_TABLE_ABSENT",
+        "status": "BLOCKED"
+      },
+      "15101_target_gold": {
+        "expected": {
+          "delta_id": "c7398de6-1602-4a86-a1df-894efa019ce7",
+          "name": "15101_target_gold",
+          "parquet_sha256": "c95a830f2a6dce8362167181ff047637167901cece189014b1a8fdf6b08bb4ec",
+          "repo_path": "data/campaigns/target-classification-15101/output/gold/chembl/target",
+          "rows": 9142,
+          "sorted_ids_sha256_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+          "surface": "historical_15101",
+          "version": 0
+        },
+        "observed": {
+          "delta_id": "c78e694f-1733-454c-bfc4-70b5d50422b0",
+          "parquet_sha256": [
+            "55c9c62e7356852a291ce41531586267db3b96c54f608b64ffa06308ef32ca7d",
+            "133afb20eb4e07586bbc5fe06b7f2a1417b77bad144103be0e06d2fbfb04ba36",
+            "d2c4d041a3b710956c5841e251acac36612713012d7c93ec29be4458240ed92a",
+            "20e0e4e0dfce67a8f0ddac616b80726f70d2b1a1a508e9b2d4c5322beff1d47e",
+            "d92b862c791f9fd73bc00f88145cd07f9012afa1be95a49185d74f3940f7c9a2",
+            "3d316fbd87be73f24573cc518fd9376b86a5aa4f62769391ce4779309af4ee57",
+            "6c88b7eca2fbdbf4d2f4afdd32d82e0bb44dbdaab3fa811fe13b9993e3fd1365",
+            "944b2669bb362cbf724d94b7a1b5d4fe038d655c9c05a04da14145477ce7a875",
+            "43e9cfe886c1a5b45292de5af77d4e9bb1bb281ca1581118a490c356b17a78ff",
+            "579d7a77e2fba2b30be2572fb0d9c3f3b5b0ec600bc02ae545e3c13fe1f5feba",
+            "1c2ca588c32f65d6abd312ec7d768c9d92d1e5db2d3a8bab1879b7d872d8a395",
+            "d6d8649e2b2705cfd40b24758ccb3852f5a13bff33469c0f5e7e1018f3039c0b"
+          ],
+          "rows": 9142,
+          "version": 11
+        },
+        "reason": "IDENTITY_MISMATCH_NOT_HISTORICAL_PIN",
+        "status": "BLOCKED"
+      },
+      "15101_target_silver": {
+        "expected": {
+          "delta_id": "459c236d-0274-4fc3-9287-a092625ae9be",
+          "name": "15101_target_silver",
+          "parquet_sha256": "cd609fdaaaeb5bc40c4d3c651c17061991b277691d088dc62e483836f02cdebe",
+          "repo_path": "data/campaigns/target-classification-15101/output/silver/chembl/target",
+          "rows": 10714,
+          "sorted_ids_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+          "surface": "historical_15101",
+          "version": 0
+        },
+        "observed": {
+          "delta_id": "df3a296a-1664-452f-9982-87b87b844a32",
+          "parquet_sha256": [
+            "c9fb697cd2e83f2bd2f9619e6a442eb30a75a002b0551819ec9da20027f6beba",
+            "26b7ed0c20e8156315a7f4b383e099a4127d1d25f197947c31de9e8fd90c12d6",
+            "ef80e18f6f3cfaf7a104e40dbf4bc2501a83f1f0e1dd74fa48d75b3e1f738629",
+            "47db067e44e2f502b0e7b8b46cc5152303217f9ffb2166180411512ca379354e",
+            "c3a4b8e6e8951d00cbebdfc4055097687321ca1fd94abed5229f53f7a3bd999f",
+            "e5b423c0688fe85f49612a105bb993dcb130670d846115d977afcf0291308bc4",
+            "d4f76bd59be63c0b0bc2ee3b9301bf2835df5b44b340bdb8882ebcf3f6c15359",
+            "5befc0fd0a1572a3e7adfd1b2d9f5742557e0ac1f7b74610e08b4e31151bad15",
+            "3f9705663cb77c683589a83dabea1717a7e56e2718308b6a7ba39dbad7a81912",
+            "8e2c47146c5b608665ce4252385c01ccab6b9ff9ef6d113c4238ef87f4f15991",
+            "61e72fb43b55470863843bb890a9623f278839f96e8d6eeda08541951827294a",
+            "d90ed49dbec7e6a38b4e69fc411410d82836a4a05f8c45c4445868630134e61a"
+          ],
+          "rows": 10714,
+          "version": 22
+        },
+        "reason": "IDENTITY_MISMATCH_NOT_HISTORICAL_PIN",
+        "status": "BLOCKED"
+      },
+      "control_target_gold": {
+        "expected": {
+          "delta_id": "1dac40ee-3f58-4740-a277-9fc34bfd13a4",
+          "name": "control_target_gold",
+          "parquet_sha256": "5af58e711e1701343091e8012e1c78292d3a55ee9e9cd75b45fa9fad739eae00",
+          "repo_path": "data/campaigns/chembl-target-1000-20261214T062439Z-verified/output/gold/chembl/target",
+          "rows": 922,
+          "sorted_ids_sha256_lf": "e3edb3e5fb894fb5e415d9a1fbc7683768004bda0c585077b91ed204104f50cb",
+          "surface": "historical_control",
+          "version": 0
+        },
+        "reason": "AUTHENTICATED_TABLE_ABSENT",
+        "status": "BLOCKED"
+      },
+      "control_target_silver": {
+        "expected": {
+          "delta_id": "eff1f50c-8415-4e63-a44a-13f23697d590",
+          "name": "control_target_silver",
+          "parquet_sha256": "29c8fb950b45e9f89147598bc542a75a2504d0b2cdfc3bef69206097291660f9",
+          "repo_path": "data/campaigns/chembl-target-1000-20261214T062439Z-verified/output/silver/chembl/target",
+          "rows": 1000,
+          "sorted_ids_sha256_lf": "d52a275a088e28cfbaca191c71d0fdb2f366c8a8f60a5d775d980cec152bc42d",
+          "surface": "historical_control",
+          "version": 0
+        },
+        "reason": "AUTHENTICATED_TABLE_ABSENT",
+        "status": "BLOCKED"
+      }
+    },
+    "later_isolated_15154_not_15101_substitute": true,
+    "later_isolated_15154_tables": [
+      {
+        "delta_id": "e980a2b0-052f-45ff-8d40-dff8b593336c",
+        "name": "15154_isolated_target_silver",
+        "note": "authenticated equivalent, not a 15101 substitute",
+        "reason": "AUTHENTICATED_TABLE_UNLOCATED",
+        "rows": 10714,
+        "status": "BLOCKED",
+        "version": 22
+      },
+      {
+        "delta_id": "1ec9441c-1567-4cce-abc5-048d9c1ea00f",
+        "name": "15154_isolated_target_gold",
+        "note": "authenticated equivalent, not a 15101 substitute",
+        "reason": "AUTHENTICATED_TABLE_UNLOCATED",
+        "rows": 9142,
+        "status": "BLOCKED",
+        "version": 11
+      }
+    ],
+    "missing_artifacts": [
+      "data/campaigns/chembl-target-1000-20261214T062439Z-verified/output",
+      "reports/audit-runs/etl-16-15037-20261221/restored-rf103/reports/local/gold13-0025-a58d6f14/a2/full/data/output",
+      "data/campaigns/target-classification-15101/output/silver/chembl/target",
+      "data/campaigns/target-classification-15101/output/gold/chembl/target",
+      "data/campaigns/target-classification-15101/output/silver/composite/target_classification",
+      "data/campaigns/target-classification-15101/output/gold/composite/target_classification",
+      "data/campaigns/chembl-target-1000-20261214T062439Z-verified/output/silver/chembl/target",
+      "data/campaigns/chembl-target-1000-20261214T062439Z-verified/output/gold/chembl/target",
+      "D:\\github\\BioactivityDataAcquisition-worktrees\\target-15153-integration\\reports\\local\\15159-v40-rf112-20261222\\rf004-proposed-replacement\\per-id-21778.csv",
+      "D:\\github\\BioactivityDataAcquisition-worktrees\\target-15153-integration\\reports\\local\\15159-v40-rf112-20261222\\rf004-proposed-replacement\\parent-compatibility-21778.csv",
+      "D:\\github\\BioactivityDataAcquisition-worktrees\\target-15153-integration\\reports\\local\\15159-v40-rf112-20261222\\prepare-rf004-criterion-replacement.py",
+      "D:\\github\\BioactivityDataAcquisition-worktrees\\target-15153-integration\\reports\\local\\15159-v40-rf112-20261222\\verify-rf004-parent-compatibility.py",
+      "D:/github/BioactivityDataAcquisition/data/campaigns/chembl-target-1000-20261214T062439Z-verified/output/silver/chembl/target/target_type=SINGLE%20PROTEIN/part-00000-00ab89c9-631b-41a0-8d59-fb590d1b4e56-c000.snappy.parquet",
+      "D:/github/BioactivityDataAcquisition/data/campaigns/target-classification-15101/output/silver/chembl/target/target_type=SINGLE%20PROTEIN/part-00001-3a37bbd0-67a9-481a-b377-88338cd5cd1f-c000.snappy.parquet",
+      "D:/github/BioactivityDataAcquisition/data/campaigns/chembl-target-1000-20261214T062439Z-verified/output/gold/chembl/target/part-00000-3d3f0c3d-b8a4-4fe0-bab3-8871b2bb04c1-c000.snappy.parquet",
+      "D:/github/BioactivityDataAcquisition/data/campaigns/target-classification-15101/output/gold/chembl/target/part-00001-afaa6ba6-4c67-462b-a10b-39f18b98730c-c000.snappy.parquet",
+      "15154_isolated_target_silver:e980a2b0-052f-45ff-8d40-dff8b593336c:v22",
+      "15154_isolated_target_gold:1ec9441c-1567-4cce-abc5-048d9c1ea00f:v11"
+    ],
+    "native_composite_control_tables": {
+      "reason": "NATIVE_COMPOSITE_CONTROL_UUID_UNBOUND",
+      "required_scope": "1000/922/1000/1000",
+      "rf005b_1000_1000_is_not_approved_rollback": true,
+      "status": "BLOCKED"
+    },
+    "retained_full_ledgers": {
+      "parent-compatibility-21778.csv": {
+        "bytes": 3128818,
+        "retained_path": "D:\\github\\BioactivityDataAcquisition-worktrees\\target-15153-integration\\reports\\local\\15159-v40-rf112-20261222\\rf004-proposed-replacement\\parent-compatibility-21778.csv",
+        "sha256": "5e8841e8b8979f476851b3b586b5ca69bbd287ad9663d5e8e41f271a3159432d"
+      },
+      "per-id-21778.csv": {
+        "bytes": 6040926,
+        "retained_path": "D:\\github\\BioactivityDataAcquisition-worktrees\\target-15153-integration\\reports\\local\\15159-v40-rf112-20261222\\rf004-proposed-replacement\\per-id-21778.csv",
+        "sha256": "c3d3ffd7cde7c27352c072889b88daf751aff39bbaedaa8cc13d8b16fd29598d"
+      }
+    },
+    "retained_parquet_paths": [
+      "D:/github/BioactivityDataAcquisition/data/campaigns/chembl-target-1000-20261214T062439Z-verified/output/silver/chembl/target/target_type=SINGLE%20PROTEIN/part-00000-00ab89c9-631b-41a0-8d59-fb590d1b4e56-c000.snappy.parquet",
+      "D:/github/BioactivityDataAcquisition/data/campaigns/target-classification-15101/output/silver/chembl/target/target_type=SINGLE%20PROTEIN/part-00001-3a37bbd0-67a9-481a-b377-88338cd5cd1f-c000.snappy.parquet",
+      "D:/github/BioactivityDataAcquisition/data/campaigns/chembl-target-1000-20261214T062439Z-verified/output/gold/chembl/target/part-00000-3d3f0c3d-b8a4-4fe0-bab3-8871b2bb04c1-c000.snappy.parquet",
+      "D:/github/BioactivityDataAcquisition/data/campaigns/target-classification-15101/output/gold/chembl/target/part-00001-afaa6ba6-4c67-462b-a10b-39f18b98730c-c000.snappy.parquet"
+    ],
+    "retained_reproduction_scripts": {
+      "prepare-rf004-criterion-replacement.py": {
+        "path": "D:\\github\\BioactivityDataAcquisition-worktrees\\target-15153-integration\\reports\\local\\15159-v40-rf112-20261222\\prepare-rf004-criterion-replacement.py",
+        "sha256": "7b758b453f4f4558a9287be4d2c2c5237c2266e8e818030796a01172cd8c121a"
+      },
+      "verify-rf004-parent-compatibility.py": {
+        "path": "D:\\github\\BioactivityDataAcquisition-worktrees\\target-15153-integration\\reports\\local\\15159-v40-rf112-20261222\\verify-rf004-parent-compatibility.py",
+        "sha256": "b4d9dccc7bd8a1f7bb9864c2de2b89a77d8622b247ebfcfa167709a3cf0f3791"
+      }
+    },
+    "row_count_is_not_identity": true,
+    "source_snapshots": [
+      {
+        "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+        "file": "part-00001-45cc172d-d7f9-4d1b-8164-3b7275a2f8c9-c000.snappy.parquet",
+        "file_sha256": "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d",
+        "name": "source_gold_v13",
+        "passport_source": "reports/audit-runs/etl-16-15037-20261221/restored-rf103/reports/local/gold13-0025-a58d6f14/a2/full/data/output",
+        "rows": 9142,
+        "version": 13
+      },
+      {
+        "delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+        "file": "part-00001-e137617f-7f63-4b64-8da0-d6486cacb99c-c000.snappy.parquet",
+        "file_sha256": "c68c77c9d78fb9722df1ee2bae5619f0b6695c58b96498160734354f6590c119",
+        "name": "source_silver_v24",
+        "passport_source": "reports/audit-runs/etl-16-15037-20261221/restored-rf103/reports/local/gold13-0025-a58d6f14/a2/full/data/output",
+        "rows": 10714,
+        "version": 24
+      }
+    ],
+    "status": "BLOCKED",
+    "synthetic_replacement": false
+  },
+  "physical_status": "BLOCKED",
+  "pinned_main": "610bd38fdbdfaad26616c744f0400fd925e35b8e",
+  "pinned_registers_commit": "8a23862b363c5ef432694c0f37567775cdc4c0ac",
+  "production_cutover": false,
+  "qualification_status": "PENDING",
+  "registers": {
+    "control_27": {
+      "count": 27,
+      "distinct_specific": 2,
+      "ids": [
+        "CHEMBL1818",
+        "CHEMBL2070",
+        "CHEMBL2082",
+        "CHEMBL2089",
+        "CHEMBL2093",
+        "CHEMBL2097",
+        "CHEMBL2108",
+        "CHEMBL2139",
+        "CHEMBL2155",
+        "CHEMBL2165",
+        "CHEMBL2192",
+        "CHEMBL2205",
+        "CHEMBL2388",
+        "CHEMBL2421",
+        "CHEMBL2487",
+        "CHEMBL2597",
+        "CHEMBL263",
+        "CHEMBL2719",
+        "CHEMBL3201",
+        "CHEMBL3418",
+        "CHEMBL3465",
+        "CHEMBL3475",
+        "CHEMBL3881",
+        "CHEMBL4550",
+        "CHEMBL4798",
+        "CHEMBL4869",
+        "CHEMBL5444"
+      ],
+      "ids_sha256_lf": "59f4dfd010d752b6b7c7c1728960f448bc4f2987d9a7b2c2f2b53574c311a034",
+      "owner_overlap": 1,
+      "parent_conflicts": 25
+    },
+    "full_383": {
+      "count": 383,
+      "distinct_specific": 2,
+      "ids_sha256_lf": "578699bf36a5cced6bd14db589707311be317fbe67b4ac83946121243547ae8f",
+      "owner_overlap": 43,
+      "parent_conflicts": 381
+    },
+    "historical_aud017": "MISSING_AUTHENTICATED_COHORT",
+    "overlap_71": {
+      "count": 71,
+      "ids": [
+        "CHEMBL1075084",
+        "CHEMBL1075142",
+        "CHEMBL1075292",
+        "CHEMBL1250349",
+        "CHEMBL1250363",
+        "CHEMBL1293249",
+        "CHEMBL1687679",
+        "CHEMBL1687680",
+        "CHEMBL1687681",
+        "CHEMBL1741165",
+        "CHEMBL1741176",
+        "CHEMBL2062357",
+        "CHEMBL2146304",
+        "CHEMBL2176797",
+        "CHEMBL2176818",
+        "CHEMBL2346484",
+        "CHEMBL3255",
+        "CHEMBL3341579",
+        "CHEMBL3351207",
+        "CHEMBL3407312",
+        "CHEMBL3407313",
+        "CHEMBL3616355",
+        "CHEMBL3616358",
+        "CHEMBL3616359",
+        "CHEMBL3632453",
+        "CHEMBL3734643",
+        "CHEMBL3797018",
+        "CHEMBL4105716",
+        "CHEMBL4105727",
+        "CHEMBL4105872",
+        "CHEMBL4105918",
+        "CHEMBL4105991",
+        "CHEMBL4105998",
+        "CHEMBL4189",
+        "CHEMBL4261",
+        "CHEMBL4295726",
+        "CHEMBL4523155",
+        "CHEMBL4523165",
+        "CHEMBL4523206",
+        "CHEMBL4523214",
+        "CHEMBL4523225",
+        "CHEMBL4523233",
+        "CHEMBL4523303",
+        "CHEMBL4630821",
+        "CHEMBL4662942",
+        "CHEMBL4680035",
+        "CHEMBL4739685",
+        "CHEMBL4879442",
+        "CHEMBL5007",
+        "CHEMBL5029",
+        "CHEMBL5069376",
+        "CHEMBL5243",
+        "CHEMBL5291528",
+        "CHEMBL5291530",
+        "CHEMBL5291556",
+        "CHEMBL5369",
+        "CHEMBL5461",
+        "CHEMBL5465260",
+        "CHEMBL5498502",
+        "CHEMBL5587",
+        "CHEMBL5725029",
+        "CHEMBL5817",
+        "CHEMBL6046",
+        "CHEMBL6066477",
+        "CHEMBL6067110",
+        "CHEMBL6067123",
+        "CHEMBL6067460",
+        "CHEMBL6067463",
+        "CHEMBL6067602",
+        "CHEMBL6067624",
+        "CHEMBL6103"
+      ],
+      "ids_sha256_lf": "bc7eb2923e50378f5f70db5e42118d32a24f0ab6697937355cfe3022857c8821"
+    },
+    "physical_gate": "CANDIDATE_TABLES_READ",
+    "rf004_309": {
+      "chembl1075094": "BROAD_TO_SPECIFIC_CANDIDATE",
+      "count": 309,
+      "ids_sha256_lf": "b7fc5f5c6a6046d1fd95d0347aea6f703417a44e3493dcc739c42a940f87955d",
+      "local": 4,
+      "official": 305,
+      "relationships": {
+        "ADR066_ACTIVITY_ONLY": 1,
+        "BROAD_TO_SPECIFIC_CANDIDATE": 241,
+        "DIFFERENT_SPECIFIC_LABEL_HOLD": 2,
+        "PARENT_OR_UNADMITTED_LABEL_CONFLICT": 65
+      }
+    },
+    "rf005_gold_43": {
+      "count": 43,
+      "disposition": {
+        "MAPPED_CANDIDATE_COMPOSITE": 1,
+        "RETAIN_15101_ASSIGNMENT": 22,
+        "VARIANT_B_FALLBACK": 20
+      },
+      "ids_sha256_lf": "b34dcf0ef995cc278db47935422f58ea089379d2240e9cfeda703689d7b220d7",
+      "physical_replay": {
+        "count": 43,
+        "register_mismatches": 21
+      }
+    },
+    "rf005_silver_1572": {
+      "chembl2065_full_silver_disposition": "PRESERVE_WORKING_SUBCLASS",
+      "count": 1572,
+      "disposition": {
+        "INCOMPLETE_IDENTITY_KEY": 3,
+        "KNOWN_PARENT_NULL_SUBCLASS": 11,
+        "MAPPED_CANDIDATE": 148,
+        "PRESERVE_WORKING_SUBCLASS": 1141,
+        "VARIANT_B_FALLBACK": 269
+      },
+      "ids_sha256_lf": "c5b807139d44c453a213bc21f33f4e5b06ab430a1c3989df02f643919e96cea6",
+      "missing_both_401": {
+        "count": 401,
+        "ids_sha256_lf": "2f4a89ffe3d20ef32b5f391802eee581532b12869b2b7cfae6388195c30e1ec7"
+      },
+      "no_component_2": [
+        "CHEMBL5500294",
+        "CHEMBL5500295"
+      ],
+      "physical_replay": {
+        "count": 1572,
+        "register_mismatches": 11
+      },
+      "scalar_missing_431": {
+        "count": 431,
+        "ids_sha256_lf": "1efb1d6cd520f5221a398d8f6c5c83e708a67122722ea47123c537fb54ba6c5b"
+      }
+    },
+    "rf112": [
+      {
+        "blocked_evidence": [
+          "66de9843d2d19db1a286ec959f8fa50941f59f67dde8afb1c77c9b8eb9fa0fc6"
+        ],
+        "reason": "UNIPROT_IDENTITY_HOLD",
+        "target_id": "CHEMBL1641353",
+        "verdict": "HOLD"
+      },
+      {
+        "blocked_evidence": [
+          "fb2c1452b68e79af16d1854dcd431461de5e9ea45f8f4982780b396e1c6126a2"
+        ],
+        "reason": "UNIPROT_IDENTITY_HOLD",
+        "target_id": "CHEMBL1667666",
+        "verdict": "HOLD"
+      },
+      {
+        "blocked_evidence": [
+          "13b60eef719c2d034356a207d353bab638fd004782120a789146d020309674f9"
+        ],
+        "reason": "UNIPROT_IDENTITY_HOLD",
+        "target_id": "CHEMBL2364674",
+        "verdict": "HOLD"
+      },
+      {
+        "blocked_evidence": [
+          "7c70d6f28933986ff2c82419317a97f6ad23be5b5551e0cec4c9bc5d28547ca2"
+        ],
+        "reason": "UNIPROT_IDENTITY_HOLD",
+        "target_id": "CHEMBL2364679",
+        "verdict": "HOLD"
+      },
+      {
+        "blocked_evidence": [
+          "4c6732b82fa3261208072681d855426c2a0c9b54f43fba47a88e68be038d64c0"
+        ],
+        "reason": "UNIPROT_IDENTITY_HOLD",
+        "target_id": "CHEMBL4295929",
+        "verdict": "HOLD"
+      },
+      {
+        "blocked_evidence": [
+          "638de5f43de989580f674d8ee0ad044cd0676a16ce18b320b8c339ac3be5558d"
+        ],
+        "reason": "UNIPROT_IDMAPPING_ABSENT",
+        "target_id": "CHEMBL4739666",
+        "verdict": "REJECT"
+      },
+      {
+        "blocked_evidence": [
+          "feeea41abe3a8efac0ecf4940649758f79902eff805742e9c5e006ff3c42a731"
+        ],
+        "reason": "UNIPROT_IDMAPPING_ABSENT",
+        "target_id": "CHEMBL4888438",
+        "verdict": "REJECT"
+      },
+      {
+        "blocked_evidence": [
+          "9d401565c75e9f264840e24598267b908a7a92bb8c69695d2694251261753625"
+        ],
+        "reason": "UNIPROT_IDMAPPING_ABSENT",
+        "target_id": "CHEMBL5280",
+        "verdict": "REJECT"
+      },
+      {
+        "blocked_evidence": [
+          "6f2bc0bf13aea408e9db0e227863561fba7d4d90eb5aecfbf3510b9871a38647"
+        ],
+        "reason": "UNIPROT_IDENTITY_HOLD",
+        "target_id": "CHEMBL5635",
+        "verdict": "HOLD"
+      },
+      {
+        "blocked_evidence": [
+          "792dddfe56a51b2ac706c094c1720ac089dd426cbd4b0109bbde257693a66f80"
+        ],
+        "reason": "UNIPROT_IDMAPPING_ABSENT",
+        "target_id": "CHEMBL6066827",
+        "verdict": "REJECT"
+      }
+    ],
+    "slc_controls": [
+      "CHEMBL2865",
+      "CHEMBL3313",
+      "CHEMBL3770",
+      "CHEMBL4271"
+    ],
+    "step7_1694": {
+      "count": 1694,
+      "ids_sha256_lf": "9ad8a97ecda87b93e940c45813235b344c86256a83b9213060d509eef430d9f8",
+      "mode_share_reduction": {
+        "batch_invariance": "BLOCKED_AUTHENTIC_INPUTS_ABSENT",
+        "count": 1694,
+        "current_reasons": {
+          "3": 11,
+          "7": 1090,
+          "candidate_step_8": 291,
+          "conflicting_provider_evidence": 48,
+          "direct_provider_family_type": 172,
+          "independent_exact_protein_review": 1,
+          "source_unavailable": 81
+        },
+        "current_share": 0.10173604629456785,
+        "current_step7": 1090,
+        "historical_share": 0.15811088295687886,
+        "parent_subclass_conflicts": 23,
+        "share_reduced": true
+      },
+      "owner_overlap": 97,
+      "physical_replay": "READBACK_ONLY",
+      "post_15158_status": {
+        "MAPPED_CANDIDATE": 3,
+        "OWNER_APPLY": 95,
+        "OWNER_REJECT": 2,
+        "REMAINS_FOR_CASCADE": 1594
+      }
+    }
+  },
+  "remaining_acceptance": [
+    "HISTORICAL_15101_DELTA_IDENTITY",
+    "NATIVE_CONTROL_1000_922",
+    "STANDALONE_85_OF_103_CONTROL_GAPS",
+    "ISOLATED_BATCH_ORDER_REPLAY_ON_AUTHENTIC_INPUTS",
+    "REPLAY_370_SAME_INPUT_RECEIPT",
+    "CONTROL_SLICE_FOUR_METRICS",
+    "INDEPENDENT_SCIENTIFIC_CONCLUSION_15159",
+    "COMPOSITE_GOLD_9121_OF_9142_BEFORE_STEP8",
+    "RF005_GOLD_43_REGISTER_EXPECTATIONS",
+    "RF005_SILVER_1572_REGISTER_EXPECTATIONS",
+    "PHYSICAL_71_SIGNED_APPLY_ABSENT_ALL_CONFLICT_HOLD",
+    "GLOBAL_RF004_ZERO_INCOMPATIBLE",
+    "QUALIFICATION_RECEIPT_PENDING_UNTIL_ACCEPTANCE"
+  ],
+  "rf117": {
+    "exception": "RF117-LEGACY-GOLD-EXCEPTION-2026-12-23",
+    "pass": false,
+    "status": "BLOCKED"
+  },
+  "rollback_rehearsal": "OWNED_BY_15159_NOT_CLAIMED",
+  "thresholds_before_step8": {
+    "composite_gold_9142_after": {
+      "both": 8302,
+      "effective_class": 8952,
+      "rows": 9142,
+      "target_working_subclass": 8302
+    },
+    "composite_gold_before_step8": {
+      "both": 7865,
+      "denominator": 9142,
+      "effective_class": 8515,
+      "fallback_hold_null_counted": false,
+      "required_both_or_class": 9121,
+      "rows": 9142,
+      "target_working_subclass": 7865
+    },
+    "composite_gold_before_step8_pass": false,
+    "standalone_control_103": {
+      "reason": "NATIVE_CONTROL_SILVER_1000_ABSENT",
+      "required": ">=85/103",
+      "status": "BLOCKED"
+    },
+    "target_gold_after": {
+      "both": 8291,
+      "effective_class": 8904,
+      "rows": 9142,
+      "target_working_subclass": 8291
+    },
+    "target_gold_before_step8": {
+      "both": 7800,
+      "effective_class": 8413,
+      "rows": 9142,
+      "target_working_subclass": 7800
+    },
+    "target_silver_after": {
+      "both": 9860,
+      "effective_class": 10473,
+      "rows": 10714,
+      "target_working_subclass": 9860
+    }
+  },
+  "tracked_pins": {
+    "configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+    "configs/reference/iuphar/candidate-v4/admission-v1.json": "fe38e3e6e3d69d4f3d8596e19ca791170fe1a42defd609e48c945a1c81c97a9a",
+    "configs/reference/iuphar/candidate-v4/cascade-v1.jsonl": "e59c34801986cfad0a7fd7d09da7a23293e2a8deae5b55b63c55aec3b600aff9",
+    "configs/reference/iuphar/candidate-v4/chembl-protein-class-l1-l5-v1.json": "1dc4f95f5e6fa97494e2c0258279b26614ff710e14ee098cbea3d2bb08e00a1c",
+    "configs/reference/iuphar/candidate-v4/chembl-protein-class-v1.json": "c279643582b20fc71fce1acc4ac098695b797bb5c3fc332c867317f50e7906de",
+    "configs/reference/iuphar/candidate-v4/owner-decisions-v1.jsonl": "f2ac082aecc470344e11dec4d7bc8966b8b998ef2fbadf73ad02a362f7aeb76e",
+    "configs/reference/iuphar/operational-admission.json": "9a174d707a658f29c61aeca72ab526b7dbc50104b4f158486c27759105306014",
+    "reports/evidence/14343/admission-and-archived-xlsx.json": "f8a0768f2d56725d4c1ab2633886042701ca75f28181a76d49ebeff7310979a8",
+    "reports/evidence/15101/passport.json": "3534d7150a9d2973d0641bf30109f40c8f090e44092dc24f5eb0679f37cc27ed",
+    "reports/evidence/15101/regression.csv": "48b981b4f9c282adce72a9bc0cc76023733d89ba9b0e5713c1ace190aa0e4363",
+    "reports/evidence/15153/control-criterion-v1/acceptance-proposal-manifest.json": "d3b680a1eadc35d10de33f0ee0492ddfe51dd3082b7e6fb521c4a275af8f9c54",
+    "reports/evidence/15153/control-criterion-v1/control-incompatible-or-unadmitted-27.csv": "1be9021e670a2ff53e37258d07d21783101a23c9f71569323998050bae7f79cb",
+    "reports/evidence/15153/control-criterion-v1/full-incompatible-or-unadmitted-383.csv": "12bb6d5b0f3aa4131781e33ff681e01d5654ce6fa455d1cf1a49c152781b7d6f",
+    "reports/evidence/15153/control-criterion-v1/manifest.json": "b954f65185b424f5bfb6939a10a2f39cf5a2439e2ec9121e675b3dc7dc0a6038",
+    "reports/evidence/15153/control-criterion-v1/parent-compatibility-manifest.json": "e957e93c3254e1bf57accc78a70109b5832fb52654f9e59a3ffd8e44c6df98ed",
+    "reports/evidence/15153/control-criterion-v1/publication-manifest.json": "2cdd7494a580f12278c3b58156a9cfc6a2275b1fa8a66d049da38ad6eb47ae2e",
+    "reports/evidence/15153/rf004-baseline-audit.csv": "646432437a9e541150c4341882ae40446a6ca7269db0da0e141398442e9b30a1",
+    "reports/evidence/15154/cohort-140.csv": "aced6ab9c896bd1ea0231460aee19dfb2739c49c45dd479ed2383b71e8cc3abe",
+    "reports/evidence/15154/physical-workflow-1-provenance.json": "dc2158c267fad1dc41acf70157ba7cb7aa06cee059d361b070bf9d647d526364",
+    "reports/evidence/15155/step7-1694-post-15158.csv": "d733bcaadaa5a11421ab08f73152c22f9a28c05db4e9b8f753118c7f6e43e22f",
+    "reports/evidence/15155/step7-1694.csv": "e27f6db6fc0febc22c91780afa701a5356682f4d4a44e3ea4cb6f88742346bd1",
+    "reports/evidence/15156/gold-remaining-21.csv": "2fa568a4bd4cbda878ce9844e97fd52b6520e16bf3db6209f0412fdea3cac0bc",
+    "reports/evidence/15156/replacement-criterion-v1/proposal-manifest.json": "c657d5d3878d4496236aa57cee28058c17e86add906a506ecdd83ce189b2eac7",
+    "reports/evidence/15156/replacement-criterion-v1/silver-only-missing-both-401.csv": "92ffe590d05bf3ff1082e90b6c8ecb860fdf47ab57ac1505ca2a00f9ac93a06c",
+    "reports/evidence/15156/replacement-criterion-v1/silver-only-no-component-2.csv": "6046b0d0740546656c67f4dac292a6c46004bd107d1e4cf78f48083b2c557cff",
+    "reports/evidence/15156/replacement-criterion-v1/silver-only-scalar-missing-431.csv": "390a247617be8fb04881645efe9b972074f06a4368af80a803974cc52b985432",
+    "reports/evidence/15156/rf005-gold-43-disposition.csv": "a44663ca50aeae7dc259de9cee7f6aecf613434b430cc7b4b0426d8320c0af78",
+    "reports/evidence/15156/rf005-silver-1572-disposition.csv": "ab114623836f8a835a44bddff708de145082904545e1d88455361b121eb94054",
+    "reports/evidence/15156/silver-only-1572.csv": "b6ab27956da2f670e299e63124c17ac4c4e7f835aff1c7526e926404f30b5a12",
+    "reports/evidence/15158/identity-forms.jsonl": "f3d667129555120f7070ed4aabc794d2905db2d9d124b5f0f0d62f4d66beb563",
+    "reports/evidence/15158/qualification-ledger.jsonl": "4e0d078c22b788729ac0e26869fdd959438a37a39f447d8d1863898d07c9fe26",
+    "src/bioetl/domain/normalization/target_cascade_contract.py": "60564b69a4fed40d15c8c3a559a72468ccc5f7ea9091a278b9b9d4890de6276c",
+    "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py": "e5ff0017ddf07fea6430df579b677c45b820d6fdd4089f0dfb1d82462f85f9af",
+    "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade_step8.py": "1a521f429730904d8aa3c0d69f107316130e79e0212d70cf4623fe646cbc7390",
+    "src/iuphar_target_class/candidate_protein_class.py": "666e25dd35ba2b733374eb186756fad107964a5aef7cda662b158af5a7b2b5b2",
+    "src/iuphar_target_class/cascade_catalog.py": "c673d500007b09a84afa00d5339f190b338879222fe5541334cf3a67f0b9d367",
+    "src/iuphar_target_class/cascade_fallback.py": "647637ca6870569fe12443a46f52a0b3aaee27eff599dd752b258f96f616d2b7",
+    "src/iuphar_target_class/rf005_admitted_rules.py": "7e07e3a1b897747c6c08d2bec7fca7ca3e1dd262f1f75495fb14cf5b726083dd"
+  },
+  "transferred_physical_remainders": [
+    "#15155",
+    "#15156"
+  ]
+}
