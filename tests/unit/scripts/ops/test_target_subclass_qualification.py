@@ -89,6 +89,44 @@ def test_launch_uses_cached_bronze_and_only_attempt_paths(
         runner._run_subclass_qualification(kind, attempt, date(2026, 12, 8))
 
 
+def test_physical_readback_stays_not_run_without_written_tables(
+    tmp_path: Path,
+) -> None:
+    destinations = {
+        "chembl": (tmp_path / "silver", tmp_path / "gold"),
+        "composite": (tmp_path / "cs", tmp_path / "cg"),
+    }
+    status, detail = runner._qualification_physical_readback(
+        "workflow", destinations, "4.0.0", 0
+    )
+    assert status == "NOT_RUN"
+    assert detail == {"missing": "target_silver"}
+
+
+def test_physical_readback_fails_an_invalid_written_row(tmp_path: Path) -> None:
+    from deltalake import write_deltalake
+    import pyarrow as pa
+
+    silver = tmp_path / "silver"
+    gold = tmp_path / "gold"
+    table = pa.table({"target_id": ["CHEMBL1"], "effective_class": ["Receptor"]})
+    write_deltalake(str(silver), table)
+    write_deltalake(str(gold), table)
+    destinations = {
+        "chembl": (silver, gold),
+        "composite": (tmp_path / "cs", tmp_path / "cg"),
+    }
+    status, detail = runner._qualification_physical_readback(
+        "workflow", destinations, "4.0.0", 0
+    )
+    assert status == "FAIL"
+    assert detail["target_silver"] == {
+        "rows": 1,
+        "failed": 1,
+        "sample_failed": ["CHEMBL1"],
+    }
+
+
 def test_composite_system_exit_still_returns_the_cli_code(
     attempt: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
