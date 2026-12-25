@@ -864,6 +864,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         OBSERVABILITY_DOCS_DRIFT_TEST,
         "tests/unit/infrastructure/observability/test_prometheus_metadata_contract.py",
     ),
+    "docs/04-reference/contracts/observability.md": (
+        OBSERVABILITY_DOCS_DRIFT_TEST,
+        "tests/architecture/test_observability_docs_sync.py",
+    ),
     "docs/03-guides/workflows.md": (
         "tests/architecture/test_workflow_cli_running_boundaries.py",
     ),
