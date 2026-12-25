@@ -194,10 +194,10 @@ def test_run_explorer_processing_status_fits_zoom_with_inspectable_run_id() -> N
     assert fields["Overview"]["custom.width"] == 98
     assert fields["Overview"]["custom.minWidth"] == 95
     assert fields["Started (browser time)"]["unit"] == "time:YYYY-MM-DD HH:mm [UTC]Z"
-    assert fields["Run ID"]["custom.width"] == 96
+    assert fields["Run ID"]["custom.width"] == 180
+    assert fields["Run ID"]["custom.minWidth"] == 180
     assert fields["Run ID"]["custom.inspect"] is True
-    assert fields["Run ID"]["custom.wrapText"] is False
-    assert fields["Run ID"]["custom.cellOptions"]["wrapText"] is False
+    assert fields["Run ID"]["custom.wrapText"] is True
     assert any(
         "${__data.fields.run_id}" in link["title"] for link in fields["Run ID"]["links"]
     )

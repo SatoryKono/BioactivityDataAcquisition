@@ -512,7 +512,8 @@ _CHECKPOINT_EMPTY_ROWS = (
     "status = 'evidence_build_timeout'); "
     "$msg := $exists(message) and message != ''; "
     "$state := function($status, $current){("
-    "{'anchor': '—', 'status': $status, 'current_value_full': $current, "
+    "{'anchor': '—', 'status': $status, 'current_value_short': $current, "
+    "'current_value_full': $current, 'checkpoint_value_short': '—', "
     "'checkpoint_value_full': '—'"
     "})}; "
     "$timeout or $msg ? "
@@ -1974,6 +1975,10 @@ def _stamp_checkpoint_empty_rows(data: dict[str, Any]) -> None:
     for target in panel.get("targets") or []:
         if isinstance(target, dict) and "root_selector" in target:
             target["root_selector"] = _CHECKPOINT_EMPTY_ROWS
+    # Six checkpoint anchors fit the h=9 grid; pagination hid rows 5–6.
+    options = panel.setdefault("options", {})
+    options["enablePagination"] = False
+    options.setdefault("footer", {})["enablePagination"] = False
     description = str(panel.get("description") or "")
     note = (
         " A blank grid is not used: N/A means no Run ID is selected, "

@@ -7,6 +7,10 @@ _OPERATOR_TIME_UNIT = "time:YYYY-MM-DD HH:mm"
 _READ_AT = "Read at"
 _SAVED_AT = "Saved at"
 _SAVED_AGE = "Saved age"
+_CELL_OPTIONS = "custom.cellOptions"
+_CUSTOM_MIN_WIDTH = "custom.minWidth"
+_WRAP_TEXT = "custom.wrapText"
+_CUSTOM_WIDTH = "custom.width"
 
 _TIMESTAMP_SECONDS = (
     "$secs := function($t){( "
@@ -142,7 +146,8 @@ def stamp_run_selection_context(payload: dict) -> None:
                         "align": "left",
                         "minWidth": 50,
                         "inspect": True,
-                        "cellOptions": {"type": "auto", "wrapText": True},
+                        "wrapText": False,
+                        "cellOptions": {"type": "auto", "wrapText": False},
                     },
                 },
                 "overrides": [
@@ -150,8 +155,8 @@ def stamp_run_selection_context(payload: dict) -> None:
                         "matcher": {"id": "byName", "options": "Evidence freshness"},
                         "properties": [
                             {
-                                "id": "custom.cellOptions",
-                                "value": {"type": "color-text", "wrapText": True},
+                                "id": _CELL_OPTIONS,
+                                "value": {"type": "color-text", "wrapText": False},
                             },
                             {
                                 "id": "mappings",
@@ -278,9 +283,28 @@ def stamp_run_selection_context(payload: dict) -> None:
     panel["fieldConfig"]["overrides"].extend(
         [
             {
+                "matcher": {"id": "byName", "options": "Context"},
+                "properties": [
+                    {"id": _CUSTOM_MIN_WIDTH, "value": 134},
+                    {"id": _WRAP_TEXT, "value": True},
+                    {
+                        "id": _CELL_OPTIONS,
+                        "value": {"type": "auto", "wrapText": True},
+                    },
+                ],
+            },
+            {
                 "matcher": {"id": "byName", "options": _READ_AT},
                 "properties": [
                     {"id": "unit", "value": context_time_unit},
+                    # Date stays on the first line; the UTC offset wraps intact.
+                    {"id": _CUSTOM_WIDTH, "value": 142},
+                    {"id": _CUSTOM_MIN_WIDTH, "value": 142},
+                    {"id": _WRAP_TEXT, "value": True},
+                    {
+                        "id": _CELL_OPTIONS,
+                        "value": {"type": "auto", "wrapText": True},
+                    },
                 ],
             },
             {
@@ -288,6 +312,13 @@ def stamp_run_selection_context(payload: dict) -> None:
                 "properties": [
                     {"id": "unit", "value": context_time_unit},
                     {"id": "noValue", "value": "Not recorded"},
+                    {"id": _CUSTOM_WIDTH, "value": 142},
+                    {"id": _CUSTOM_MIN_WIDTH, "value": 142},
+                    {"id": _WRAP_TEXT, "value": True},
+                    {
+                        "id": _CELL_OPTIONS,
+                        "value": {"type": "auto", "wrapText": True},
+                    },
                 ],
             },
             {
@@ -299,6 +330,8 @@ def stamp_run_selection_context(payload: dict) -> None:
                     {"id": "unit", "value": "s"},
                     {"id": "noValue", "value": "Not recorded"},
                     {"id": "color", "value": {"mode": "fixed", "fixedColor": "text"}},
+                    {"id": _CUSTOM_WIDTH, "value": 84},
+                    {"id": _CUSTOM_MIN_WIDTH, "value": 84},
                 ],
             },
         ]

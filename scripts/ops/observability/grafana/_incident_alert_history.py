@@ -321,9 +321,9 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
             "Shows the first three alerts. Open Browse Global Alerts for the complete list.",
         )
         for field, width in (
-            ("severity", 62),
-            ("alertstate", 75),
-            ("alertname", 203),
+            ("severity", 88),
+            ("alertstate", 96),
+            ("alertname", 260),
             ("Since", 129),
         ):
             _update_field(panel, field, {_HIDDEN: False, _WIDTH: width})

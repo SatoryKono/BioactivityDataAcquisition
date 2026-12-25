@@ -1522,9 +1522,10 @@
             "align": "left",
             "minWidth": 50,
             "inspect": true,
+            "wrapText": false,
             "cellOptions": {
               "type": "auto",
-              "wrapText": true
+              "wrapText": false
             }
           }
         },
@@ -1539,7 +1540,7 @@
                 "id": "custom.cellOptions",
                 "value": {
                   "type": "color-text",
-                  "wrapText": true
+                  "wrapText": false
                 }
               },
               {
@@ -1582,12 +1583,54 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "Context"
+            },
+            "properties": [
+              {
+                "id": "custom.minWidth",
+                "value": 134
+              },
+              {
+                "id": "custom.wrapText",
+                "value": true
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "Read at"
             },
             "properties": [
               {
                 "id": "unit",
                 "value": "time:YYYY-MM-DD HH:mm [UTC]Z"
+              },
+              {
+                "id": "custom.width",
+                "value": 142
+              },
+              {
+                "id": "custom.minWidth",
+                "value": 142
+              },
+              {
+                "id": "custom.wrapText",
+                "value": true
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true
+                }
               }
             ]
           },
@@ -1604,6 +1647,25 @@
               {
                 "id": "noValue",
                 "value": "Not recorded"
+              },
+              {
+                "id": "custom.width",
+                "value": 142
+              },
+              {
+                "id": "custom.minWidth",
+                "value": 142
+              },
+              {
+                "id": "custom.wrapText",
+                "value": true
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true
+                }
               }
             ]
           },
@@ -1627,6 +1689,14 @@
                   "mode": "fixed",
                   "fixedColor": "text"
                 }
+              },
+              {
+                "id": "custom.width",
+                "value": 84
+              },
+              {
+                "id": "custom.minWidth",
+                "value": 84
               }
             ]
           }
@@ -3118,7 +3188,7 @@
             "x": 0,
             "y": 25,
             "w": 15,
-            "h": 6
+            "h": 9
           },
           "datasource": {
             "type": "datasource",
@@ -3605,7 +3675,7 @@
             "x": 15,
             "y": 25,
             "w": 9,
-            "h": 6
+            "h": 9
           },
           "datasource": {
             "type": "datasource",
@@ -3824,7 +3894,7 @@
           "description": "SELECTED RUN · Persisted FK comparison in the exact parent workflow. selected-snapshot means absence only inside the pinned reference, not absence from the complete provider. Expiry can affect all selected rows while execution succeeds; remaining rows and scope stay explicit. Missing evidence is UNKNOWN and failed requests remain QUERY ERROR. Saved Evidence and Replay Readiness retain their independent checks. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. An empty comparison is not a blank table: N/A means no Run ID is selected, NO RECORDS means no runs are in scope, NO DATA means FK comparison rows were not returned.",
           "gridPos": {
             "x": 0,
-            "y": 31,
+            "y": 34,
             "w": 24,
             "h": 6
           },
